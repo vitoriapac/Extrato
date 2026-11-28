@@ -17,7 +17,7 @@ test('ErrorNotebookView — renderiza métricas e mensagem de deck vazio quando 
   );
 
   assert.ok(html.includes('Caderno de Erros Ativo'));
-  assert.ok(html.includes('Revisões Hoje'));
+  assert.ok(html.includes('Revisões hoje'));
   assert.ok(html.includes('0 cards'));
   assert.ok(html.includes('Nenhum cartão para revisar hoje'));
 });
@@ -50,5 +50,5 @@ test('ErrorNotebookView — renderiza card ativo com enunciado e botão de revel
   assert.ok(html.includes('É cabível mandado de segurança contra ato de gestão comercial?'));
   assert.ok(html.includes('Direito Constitucional'));
   assert.ok(html.includes('Remédios Constitucionais'));
-  assert.ok(html.includes('Revelar Pegadinha'));
+  assert.ok(html.includes('Revelar pegadinha'));
 });

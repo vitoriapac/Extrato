@@ -22,7 +22,7 @@ export function SyllabusHealthCard({
     <article class="chart-card p-card flex flex-col justify-between h-full" aria-labelledby="syllabusHealthTitle">
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
         <div>
-          <h3 id="syllabusHealthTitle" class="font-semibold text-base text-content-primary m-0">
+          <h3 id="syllabusHealthTitle" class="analytical-title">
             Saúde do Edital por disciplina
           </h3>
           <p class="text-xs text-content-secondary m-0 mt-1">

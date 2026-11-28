@@ -120,7 +120,7 @@ export function ActivityHeatmap({
     >
       {controls && (
         <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <h3 class="font-semibold text-base text-content-primary m-0">Consistência de estudos</h3>
+          <h3 class="analytical-title">Consistência de estudos</h3>
           <select
             aria-label="Período do heatmap"
             data-delegated-change="setHeatmapFilter('weeks',this.value)"

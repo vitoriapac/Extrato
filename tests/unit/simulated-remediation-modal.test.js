@@ -77,14 +77,14 @@ test('SimulatedRemediationModal — renderiza dados do diagnóstico, top 3 sangr
   assert.match(html, /-16,7 p\.p\./);
 
   // Top 3 vulnerabilidades
-  assert.match(html, /Top 3 Vulnerabilidades — Maior Sangria de Pontos/);
+  assert.match(html, /Passo 1 · Top 3 Pontos de Atenção — Maior Perda de Pontos/);
   assert.match(html, /Jurisprudência TCU/);
   assert.match(html, /Amostragem/);
   assert.match(html, /Orçamento Público/);
-  assert.match(html, /-12 pontos perdidos/);
+  assert.match(html, /-12 pts/);
 
   // Plano de 7 dias
-  assert.match(html, /Plano de Remediação — 7 Dias/);
+  assert.match(html, /Passo 3 · Plano de remediação — 7 dias/);
   assert.match(html, /60% Foco Crítico/);
   assert.match(html, /40% Manutenção/);
   assert.match(html, /Dia 1/);

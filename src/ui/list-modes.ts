@@ -145,4 +145,8 @@ export const OUTSIDE_THE_MOUNTER: Array<{ file: string; reason: string }> = [
     file: 'src/ui/performance/performance-questions-renderer.ts',
     reason: '"Mostrar todas as N disciplinas" é uma dobra com memória (data-fold-key), não um limite de itens',
   },
+  {
+    file: 'src/ui/tabs/calendar/EssayEvolutionCard.tsx',
+    reason: 'botão em Preact com estado próprio para expandir histórico curto de redações na Agenda',
+  },
 ];

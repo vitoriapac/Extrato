@@ -67,7 +67,7 @@ export function PerformanceTrendCard({
           <div>
             <h3
               id="performanceTrendTitle"
-              class="font-semibold text-base text-content-primary m-0"
+              class="analytical-title"
             >
               Evolução de acertos e simulados
             </h3>

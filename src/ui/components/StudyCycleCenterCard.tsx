@@ -77,7 +77,7 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
         <div class="space-y-2 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <Icon name="repeat" size={16} class="icon-inline text-accent shrink-0" />
-            <h3 id="studyCycleCenterTitle" class="module-heading__title m-0 text-content-primary">
+            <h3 id="studyCycleCenterTitle" class="analytical-title">
               Central do Ciclo de Estudos
             </h3>
             <Badge variant={statusBadgeVariant} icon={false} className="font-data">

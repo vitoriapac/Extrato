@@ -960,14 +960,14 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
       const summaryEl = moreActionsEl.querySelector('summary') as HTMLElement | null;
       const getMenuItems = () =>
         Array.from(moreActionsEl.querySelectorAll('[role="menuitem"]') || []) as HTMLElement[];
-      summaryEl?.addEventListener('keydown', (event: any) => {
+      summaryEl?.addEventListener('keydown', (event: KeyboardEvent) => {
         if (event.key === 'ArrowDown') {
           event.preventDefault();
           if (!moreActionsEl.open) moreActionsEl.open = true;
           getMenuItems()[0]?.focus();
         }
       });
-      moreActionsEl.addEventListener('keydown', (event: any) => {
+      moreActionsEl.addEventListener('keydown', (event: KeyboardEvent) => {
         const items = getMenuItems();
         if (!items.length) return;
         const activeIdx = items.indexOf(d.activeElement as HTMLElement);
@@ -990,13 +990,13 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
         }
       });
     }
-    d.addEventListener?.('keydown', (event: any) => {
+    d.addEventListener?.('keydown', (event: KeyboardEvent) => {
       if (event.key === 'Escape') closePopovers(true);
     });
-    d.addEventListener?.('click', (event: any) => {
+    d.addEventListener?.('click', (event: MouseEvent) => {
       for (const id of ['agendaMoreActions', 'agendaMoreFilters']) {
         const el = d.getElementById(id) as HTMLDetailsElement | null;
-        if (el?.open && !el.contains?.(event.target)) {
+        if (el?.open && !el.contains?.(event.target as Node)) {
           el.open = false;
           el.querySelector('summary')?.setAttribute('aria-expanded', 'false');
         }

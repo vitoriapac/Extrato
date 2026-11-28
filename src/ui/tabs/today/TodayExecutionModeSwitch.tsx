@@ -37,7 +37,6 @@ export function TodayExecutionModeSwitch({
           variant="ghost"
           size="small"
           className="daily-focus-toggle"
-          title="Mostra apenas a próxima tarefa e o cronômetro, ocultando análises secundárias"
           aria-pressed={dailyFocusMode}
           onClick={() => onToggleDailyFocus(!dailyFocusMode)}
         >

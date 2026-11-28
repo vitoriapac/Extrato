@@ -260,7 +260,7 @@
     border-radius:var(--radius-card);padding:var(--space-6);margin-bottom:16px;
   }
   .chart-card h3{
-    font-family:var(--font-display);font-size:clamp(16px,1.5vw,18px);font-weight:var(--font-weight-semibold);
+    font-family:var(--font-display);font-size:clamp(16px,1.6vw,20px);font-weight:var(--font-weight-semibold);
     line-height:1.3;text-transform:none;letter-spacing:normal;color:var(--heading);margin:0 0 16px;
   }
   .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
@@ -2204,7 +2204,7 @@ body.pip-timer-window{margin:0;min-height:100vh;background:var(--paper);color:va
 .performance-scope-note{margin:0;color:var(--ink-muted,var(--ink));font-size:12px}
 .performance-story{padding:var(--space-4);background:var(--paper);min-width:0}
 
-.performance-story h3{margin:var(--space-2) 0;font-size:clamp(20px,2vw,26px)}
+.performance-story h3{margin:var(--space-2) 0;font-size:clamp(16px,1.6vw,20px)}
 .performance-story p{margin:0;line-height:1.5}.performance-story ul{margin:var(--space-3) 0 0;padding-left:var(--space-4)}.performance-story li{margin-top:var(--space-2)}
 .performance-details{border-top:1px solid var(--paper-line);min-width:0}.performance-details>summary{cursor:pointer;padding:var(--space-3) 0;color:var(--ink);font-weight:600}.performance-details__body{min-width:0}
 .performance-comparison-heading{display:flex;justify-content:space-between;align-items:start;gap:var(--space-3);flex-wrap:wrap}.performance-comparison-heading>div{flex:1 1 min(320px,100%);min-width:0}.performance-subject-comparison{min-width:0}.performance-comparison-heading label{display:grid;gap:var(--space-2)}.performance-subject-comparison .performance-table-scroll{max-height:none}.performance-subject-comparison table{min-width:780px}.performance-sample-note{color:var(--ink-muted,var(--ink));font-size:12px}
@@ -2355,7 +2355,7 @@ body.pip-timer-window{margin:0;min-height:100vh;background:var(--paper);color:va
 #performanceSectionContent{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);min-width:0}
 .performance-summary,.performance-block,.performance-details{min-width:0;background:var(--surface-card);border:1px solid var(--border-subtle)}
 .performance-summary{display:grid;gap:var(--space-4);padding:clamp(var(--space-4),2vw,var(--space-6))}
-.performance-summary .performance-story{padding:0 0 0 var(--space-3);background:transparent}
+.performance-summary .performance-story{padding:0;background:transparent}
 .performance-summary .performance-kpis{padding-top:var(--space-3);border-top:1px solid var(--border-subtle)}
 .performance-summary .performance-method-note{padding-top:var(--space-2);border-top:1px solid var(--border-subtle)}
 .performance-block{padding:var(--space-4) clamp(var(--space-4),2vw,var(--space-6))}
@@ -2589,7 +2589,9 @@ body:has(#moreTabButton[aria-expanded="true"]) .save-indicator{visibility:hidden
 /* Nav icons: icon before the label on desktop, above it in the bottom bar, alone under 375px. */
 .tab-btn:not(.more-tab-btn){display:inline-flex;align-items:center;justify-content:center;gap:8px;padding-inline:12px}
 /* Tablet estreito: as 8 abas somavam 759px em 715px e cortavam "Instruções"; 8px de respiro lateral as faz caber. */
-@media (min-width:761px) and (max-width:1050px){.tab-btn:not(.more-tab-btn){padding-inline:8px}}
+/* As sete áreas cabem na barra sem cortar "Planejamento": respiro curto e, abaixo de 1280px, sem ícone. */
+@media (min-width:761px){.tab-btn:not(.more-tab-btn){padding-inline:8px}}
+@media (min-width:761px) and (max-width:1279px){.primary-nav-shell .tab-btn .tab-icon{display:none}}
 .tab-icon{flex:0 0 auto}
 @media(max-width:760px){
   .primary-nav-shell .tabs{flex:1 1 auto}
@@ -3442,7 +3444,6 @@ body:has(#panel-dashboard.active #enterDemoHeroBtn) .app-footer__item--stacked{d
 .kpi-cell{box-shadow:inset 0 3px 0 var(--secondary)}
 .stat-cell{box-shadow:inset 0 3px 0 var(--secondary-strong)}
 .tab-btn.active{box-shadow:inset 0 -3px 0 var(--secondary)}
-.section-title::before{content:"";display:inline-block;width:4px;height:.9em;margin-right:var(--space-2);background:var(--secondary-strong);vertical-align:-.1em}
 .overview-eyebrow,.overview-section-heading{color:var(--ink-soft)}
 .overview-section-heading::after{background:color-mix(in srgb,var(--secondary-strong) 35%,var(--paper-line))}
 .overview-action-buttons>.btn:not(.ghost):not(.tonal):not(:disabled){background:var(--secondary);color:var(--on-secondary);font-weight:var(--font-weight-semibold)}
@@ -3460,12 +3461,10 @@ body:has(#panel-dashboard.active #enterDemoHeroBtn) .app-footer__item--stacked{d
 .meta-progress-fill.over{background:var(--green)}
 .timer-goal-progress::-webkit-progress-value{background:var(--secondary-strong)}
 .timer-goal-progress::-moz-progress-bar{background:var(--secondary-strong)}
-.chart-card>h3::before{content:"";display:inline-block;width:4px;height:.85em;margin-right:var(--space-2);background:var(--secondary-strong);vertical-align:-.05em}
 table.log thead th{border-bottom:2px solid var(--secondary-strong)}
 .btn.tertiary,.overview-alert-related,.module-heading__eyebrow{text-decoration-color:var(--secondary-strong)}
 .tab-btn.active .tab-icon{color:var(--secondary)}
 .more-tab-btn.active{box-shadow:inset 0 -3px 0 var(--secondary)}
-.chart-card>h3.module-heading__title::before{content:none}
 
 /* Botão de topo: círculo com seta centralizada. */
 .back-to-top{justify-content:center;width:48px;height:48px;padding:0;border-radius:50%;font-size:20px;line-height:1}
@@ -3610,7 +3609,6 @@ button.compact-brand.brand-home{gap:8px}
   .global-search-row--in-nav .global-search-trigger{flex:0 0 auto;min-height:36px;padding:0 10px;gap:8px}
   .global-search-row--in-nav .global-search-trigger__placeholder,.global-search-row--in-nav .global-search-trigger__kbd{display:none}
   .global-search-row--in-nav .global-search-trigger__short{display:inline;font-size:var(--text-small);font-weight:var(--font-weight-medium);color:var(--ink)}
-  @media(min-width:1100px){.global-search-row--in-nav .global-search-trigger__kbd{display:inline-flex}}
   .global-search-row--in-nav .preferences-menu__trigger{display:inline-flex;min-height:36px}
   .global-search-row--in-nav .preferences-menu__items{display:none}
   .global-search-row--in-nav .preferences-menu.is-open .preferences-menu__items{
@@ -3935,3 +3933,15 @@ button.performance-window{position:relative}button.performance-window::after{con
 .daily-focus-toggle__state{padding:0 6px;border-radius:var(--radius-control);border:1px solid var(--paper-line);font-family:var(--font-data);font-size:var(--text-micro);color:var(--ink-soft)}
 .daily-focus-toggle[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--accent)}
 .daily-focus-toggle[aria-pressed="true"] .daily-focus-toggle__state{background:var(--action-primary-bg);border-color:var(--action-primary-bg);color:var(--action-primary-text)}
+
+/* Consistência entre abas: todo contêiner com moldura usa os raios do sistema; títulos usam a serifa. */
+.overview-nav,.kpi-grid,.stat-grid,.month-grid,.analytics-toolbar,#panel-questoes .analytics-toolbar,.performance-toolbar,.performance-summary,.performance-block,.performance-details,.help-topic,.instruction-example,.calibration-grid>article{border-radius:var(--radius-card)}
+.overview-signal,.overdue-group,.recommendation-impact{border-radius:var(--radius-control)}
+.stat-grid,.month-grid,.overdue-group{overflow:hidden}
+#panel-instrucoes :is(h3,h4){font-family:var(--font-display)}
+/* Barra de seções sem seletor no celular ficaria como uma caixa vazia. */
+@media(max-width:760px){.overview-nav:not(:has(.overview-nav-mobile)){display:none}}
+/* Duas colunas no celular: o item ímpar do fim ocupa a linha, sem célula vazia. */
+@media(max-width:460px){:is(.kpi-grid,.stat-grid)>:last-child:nth-child(odd){grid-column:1/-1}}
+/* Entre 761px e 1023px a busca desce para a segunda linha; as abas usam a largura toda. */
+@media(min-width:761px) and (max-width:1023px){.primary-nav-shell{flex-wrap:wrap}.primary-nav-shell>.tabs{flex:1 0 100%}.primary-nav-shell>.global-search-row--in-nav{margin-left:auto}}

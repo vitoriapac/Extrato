@@ -33,7 +33,7 @@ test('VerticalizedSyllabusView — renderiza tabela de disciplinas com etapas de
     })
   );
 
-  assert.match(html, /Edital Verticalizado Interativo/);
+  assert.match(html, /Edital verticalizado interativo/);
   assert.match(html, /Direito Constitucional/);
   assert.match(html, /Direitos Individuais e Coletivos/);
   assert.match(html, /Teoria/);

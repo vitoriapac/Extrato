@@ -52,7 +52,7 @@ export function PhaseRoadmapTimeline({
           <div class="p-3 rounded-default bg-accent-subtle text-accent-emphasis flex items-center justify-center shrink-0">
             <Icon name="flag" size={20} />
           </div>
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-semibold uppercase tracking-wider text-accent-emphasis">
                 Fase Atual
@@ -61,7 +61,7 @@ export function PhaseRoadmapTimeline({
                 • Prova em {formatDate(examDate)}
               </span>
             </div>
-            <h4 class="text-sm font-semibold text-content-primary">{phaseLabel}</h4>
+            <h4 class="text-sm font-semibold text-content-primary break-words">{phaseLabel}</h4>
             {phaseGuidance && (
               <p class="text-xs text-content-secondary break-words m-0 mt-1" data-phase-guidance="true">
                 {phaseGuidance}
@@ -70,7 +70,7 @@ export function PhaseRoadmapTimeline({
           </div>
         </div>
 
-        <div class="text-right">
+        <div class="min-w-0 text-right">
           <div class="text-2xl font-semibold font-mono tracking-tight text-content-primary">
             {daysRemaining}
             <span class="text-xs font-normal text-content-secondary ml-1">dias</span>

@@ -34,7 +34,7 @@ export function TodayGoalCard({
     return (
       <article class="chart-card p-card" aria-labelledby="todayGoalTitle">
         <div class="flex items-center justify-between mb-2">
-          <h3 id="todayGoalTitle" class="font-semibold text-base text-content-primary m-0">
+          <h3 id="todayGoalTitle" class="analytical-title">
             Meta de hoje
           </h3>
           <span class="text-xs font-data text-content-secondary">{dateLabel}</span>
@@ -52,7 +52,7 @@ export function TodayGoalCard({
   return (
     <article class="chart-card p-card" aria-labelledby="todayGoalTitle">
       <div class="flex items-center justify-between mb-3">
-        <h3 id="todayGoalTitle" class="font-semibold text-base text-content-primary m-0">
+        <h3 id="todayGoalTitle" class="analytical-title">
           Meta de hoje
         </h3>
         <span class="text-xs font-data text-content-secondary">{dateLabel}</span>
@@ -125,7 +125,7 @@ export function WeeklyReviewLoadCard({ data }: { data: WeeklyReviewLoadData }): 
     <article class="chart-card p-card" aria-labelledby="reviewLoadTitle">
       <div class="flex items-center justify-between mb-2">
         <div>
-          <h3 id="reviewLoadTitle" class="font-semibold text-base text-content-primary m-0">
+          <h3 id="reviewLoadTitle" class="analytical-title">
             Tarefas e revisões
           </h3>
           <p class="text-xs text-content-secondary m-0 mt-1">Semana atual</p>
@@ -201,7 +201,7 @@ export function ConsistencyMiniHeatmapCard({
   return (
     <article class="chart-card p-card" aria-labelledby="consistencyTitle">
       <div class="flex items-center justify-between mb-2">
-        <h3 id="consistencyTitle" class="font-semibold text-base text-content-primary m-0">
+        <h3 id="consistencyTitle" class="analytical-title">
           Consistência (4 Semanas)
         </h3>
         <span class="text-xs font-data text-content-secondary">
