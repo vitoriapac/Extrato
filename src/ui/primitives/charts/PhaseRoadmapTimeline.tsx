@@ -120,7 +120,7 @@ export function PhaseRoadmapTimeline({
             >
               <div>
                 <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
-                  <span class="text-xs font-semibold leading-tight break-words">{item.label}</span>
+                  <span class="text-xs font-semibold leading-normal break-words">{item.label}</span>
                   {isCurrent && (
                     <span
                       class={`px-1 py-0.5 rounded text-xs uppercase tracking-wider ${badgeClass}`}
@@ -134,7 +134,7 @@ export function PhaseRoadmapTimeline({
                     </span>
                   )}
                 </div>
-                <p class="text-xs leading-snug break-words text-content-secondary">
+                <p class="text-xs leading-normal break-words text-content-secondary">
                   {item.description}
                 </p>
               </div>
