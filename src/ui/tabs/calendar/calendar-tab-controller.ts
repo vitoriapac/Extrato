@@ -938,20 +938,32 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
 
     d.getElementById('clearAgendaFiltersBtn')?.addEventListener('click', clearAgendaFilters);
 
-    const closePopovers = () => {
+    const closePopovers = (restoreFocus = false) => {
       for (const id of ['agendaMoreActions', 'agendaMoreFilters']) {
         const el = d.getElementById(id) as HTMLDetailsElement | null;
-        if (el?.open) el.open = false;
+        if (el?.open) {
+          el.open = false;
+          const summary = el.querySelector('summary') as HTMLElement | null;
+          summary?.setAttribute('aria-expanded', 'false');
+          if (restoreFocus) summary?.focus();
+        }
       }
     };
+    for (const id of ['agendaMoreActions', 'agendaMoreFilters']) {
+      const el = d.getElementById(id) as HTMLDetailsElement | null;
+      el?.addEventListener('toggle', () => {
+        el.querySelector('summary')?.setAttribute('aria-expanded', el.open ? 'true' : 'false');
+      });
+    }
     d.addEventListener?.('keydown', (event: any) => {
-      if (event.key === 'Escape') closePopovers();
+      if (event.key === 'Escape') closePopovers(true);
     });
     d.addEventListener?.('click', (event: any) => {
       for (const id of ['agendaMoreActions', 'agendaMoreFilters']) {
         const el = d.getElementById(id) as HTMLDetailsElement | null;
         if (el?.open && !el.contains?.(event.target)) {
           el.open = false;
+          el.querySelector('summary')?.setAttribute('aria-expanded', 'false');
         }
       }
     });

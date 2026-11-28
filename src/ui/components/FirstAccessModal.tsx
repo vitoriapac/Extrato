@@ -8,7 +8,6 @@ export interface FirstAccessModalProps {
   onStartGuidedPlan: () => void;
   onStartDemo: () => void;
   onExploreManually?: () => void;
-  onPasteSyllabus?: () => void;
 }
 
 export function FirstAccessModal({
@@ -17,7 +16,6 @@ export function FirstAccessModal({
   onStartGuidedPlan,
   onStartDemo,
   onExploreManually,
-  onPasteSyllabus,
 }: FirstAccessModalProps) {
   if (!open) return null;
 
@@ -34,11 +32,6 @@ export function FirstAccessModal({
   const handleExploreManually = () => {
     onClose();
     onExploreManually?.();
-  };
-
-  const handlePasteSyllabus = () => {
-    onClose();
-    onPasteSyllabus?.();
   };
 
   return (
@@ -66,12 +59,15 @@ export function FirstAccessModal({
                 01
               </span>
               <div className="min-w-0 space-y-1">
-                <h4 className="text-base font-semibold text-content-primary m-0">
-                  Montar meu plano guiado
-                </h4>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h4 className="text-base font-semibold text-content-primary m-0">
+                    Montar meu plano guiado
+                  </h4>
+                  <span className="status-badge status-badge--info">Recomendado</span>
+                </div>
                 <p className="text-xs text-content-secondary m-0 leading-relaxed">
-                  4 lançamentos iniciais: prova e prazo, disponibilidade semanal, edital ou
-                  matérias e a prévia do plano antes de salvar.
+                  4 lançamentos iniciais: prova e prazo, disponibilidade semanal, edital (catálogo,
+                  PDF ou manual) e prévia do plano antes de salvar.
                 </p>
               </div>
             </div>
@@ -116,27 +112,14 @@ export function FirstAccessModal({
 
         {/* Rodapé: Opção Manual */}
         <footer className="pt-2 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={handleExploreManually}
-              className="btn tertiary text-xs"
-              aria-label="Configurar manualmente ou explorar livremente"
-            >
-              Configurar manualmente
-            </button>
-            {onPasteSyllabus && (
-              <button
-                type="button"
-                onClick={handlePasteSyllabus}
-                className="btn tertiary text-xs"
-                aria-label="Colar conteúdo do edital em PDF"
-              >
-                <Icon name="file-text" size={12} class="shrink-0" />
-                <span>Colar edital (PDF)</span>
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={handleExploreManually}
+            className="btn tertiary text-xs"
+            aria-label="Configurar manualmente ou explorar livremente"
+          >
+            Configurar manualmente
+          </button>
         </footer>
       </div>
     </Dialog>

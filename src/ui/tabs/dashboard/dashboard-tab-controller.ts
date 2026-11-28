@@ -529,8 +529,15 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     if (!doc) return;
     const state = deps.getState ? deps.getState() : {};
     const input = doc.getElementById('examDateInput') as HTMLInputElement | null;
-    if (input && doc.activeElement !== input) {
+    const editorWrap = doc.getElementById('examDateEditorWrap') as HTMLElement | null;
+    const displayEl = doc.getElementById('examDateDisplay') as HTMLElement | null;
+    if (input && (!editorWrap || editorWrap.hidden) && doc.activeElement !== input) {
       input.value = state.examDate || '';
+    }
+    if (displayEl) {
+      displayEl.textContent = state.examDate
+        ? state.examDate.split('-').reverse().join('/')
+        : 'Não definida';
     }
     const fig = doc.getElementById('examCountdownFigure');
     renderExamProgress();

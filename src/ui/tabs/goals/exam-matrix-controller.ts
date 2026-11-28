@@ -600,11 +600,55 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
       });
     }
 
-    ctx.document
-      .getElementById('examDateInput')
-      ?.addEventListener('change', function (this: HTMLInputElement) {
-        ctx.updateExamBlueprint?.('examDate', this.value);
-      });
+    const examDateInput = ctx.document.getElementById('examDateInput') as HTMLInputElement | null;
+    const examDateEditBtn = ctx.document.getElementById('examDateEditBtn') as HTMLButtonElement | null;
+    const examDateEditorWrap = ctx.document.getElementById('examDateEditorWrap') as HTMLElement | null;
+    const examDateConfirmBtn = ctx.document.getElementById('examDateConfirmBtn') as HTMLButtonElement | null;
+    const examDateCancelBtn = ctx.document.getElementById('examDateCancelBtn') as HTMLButtonElement | null;
+    const examDateDisplay = ctx.document.getElementById('examDateDisplay') as HTMLElement | null;
+
+    const closeExamDateEditor = (restoreFocus = false) => {
+      if (examDateEditorWrap) examDateEditorWrap.hidden = true;
+      if (examDateEditBtn) {
+        examDateEditBtn.hidden = false;
+        examDateEditBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (examDateDisplay) examDateDisplay.hidden = false;
+      if (restoreFocus) examDateEditBtn?.focus();
+    };
+
+    const commitExamDate = () => {
+      if (!examDateInput) return;
+      ctx.updateExamBlueprint?.('examDate', examDateInput.value);
+      closeExamDateEditor(true);
+    };
+
+    examDateEditBtn?.addEventListener('click', () => {
+      if (!examDateEditorWrap) return;
+      const currentVal = ctx.getState?.()?.examDate || '';
+      if (examDateInput) examDateInput.value = currentVal;
+      examDateEditorWrap.hidden = false;
+      examDateEditBtn.hidden = true;
+      examDateEditBtn.setAttribute('aria-expanded', 'true');
+      if (examDateDisplay) examDateDisplay.hidden = true;
+      examDateInput?.focus();
+    });
+
+    examDateConfirmBtn?.addEventListener('click', commitExamDate);
+    examDateCancelBtn?.addEventListener('click', () => {
+      if (examDateInput) examDateInput.value = ctx.getState?.()?.examDate || '';
+      closeExamDateEditor(true);
+    });
+    examDateInput?.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        commitExamDate();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        if (examDateInput) examDateInput.value = ctx.getState?.()?.examDate || '';
+        closeExamDateEditor(true);
+      }
+    });
   }
 
   return {

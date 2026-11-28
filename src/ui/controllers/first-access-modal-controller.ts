@@ -207,17 +207,6 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
           markFirstAccessDismissed(context.storage);
           close({ restoreFocus: true });
         },
-        onPasteSyllabus: context.onPasteSyllabus
-          ? () => {
-              markFirstAccessDismissed(context.storage);
-              close();
-              context.onPasteSyllabus?.();
-            }
-          : undefined,
-        onOpenSalesLanding: () => {
-          const win = context.window || (typeof window !== 'undefined' ? window : null);
-          win?.location?.assign('/');
-        },
       }),
       container
     );
