@@ -408,7 +408,7 @@ export function createShellUiController(options: ShellUiControllerOptions) {
     const data = document.getElementById('openDataManagementHeaderBtn');
     const theme = document.getElementById('themeToggleBtn');
     if (!row || !nav || !home || !items || !menu || !data || !theme || !window.matchMedia) return () => {};
-    const query = window.matchMedia('(min-width: 768px)');
+    const query = window.matchMedia('(min-width: 761px)');
     let inNav: boolean | null = null;
     const place = () => {
       if (inNav === query.matches) return;

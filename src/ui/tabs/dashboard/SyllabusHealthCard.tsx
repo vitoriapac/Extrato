@@ -97,11 +97,13 @@ export function SyllabusHealthCard({
                   </span>
                 </div>
 
-                <div class="grid grid-cols-12 gap-3 items-center">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-3 items-center">
                   {/* Cobertura de Tópicos (Barra Empilhada: Concluído + Em andamento) */}
-                  <div class="col-span-8">
+                  <div class="sm:col-span-8">
                     <div
                       class="w-full h-2 bg-surface-card rounded-[2px] overflow-hidden flex"
+                      role="img"
+                      aria-label={`Cobertura de ${subject.name}: ${subject.concludedPct}% concluído, ${subject.inProgressPct}% em andamento`}
                       title={`Concluído: ${subject.concludedPct}%, Em andamento: ${subject.inProgressPct}%`}
                     >
                       <div
@@ -116,8 +118,16 @@ export function SyllabusHealthCard({
                   </div>
 
                   {/* Aproveitamento em Questões (Bullet Bar com marcador de meta) */}
-                  <div class="col-span-4 flex items-center gap-2">
-                    <div class="w-full h-2 bg-surface-card rounded-[2px] overflow-hidden relative">
+                  <div class="sm:col-span-4 flex items-center gap-2">
+                    <div
+                      class="w-full h-2 bg-surface-card rounded-[2px] overflow-hidden relative"
+                      role="img"
+                      aria-label={
+                        hasAccuracy
+                          ? `Acerto em ${subject.name}: ${formatDecimal(subject.accuracy!)}%, meta ${formatDecimal(subject.target)}%`
+                          : `Sem questões registradas para ${subject.name}, meta ${formatDecimal(subject.target)}%`
+                      }
+                    >
                       {hasAccuracy && (
                         <div
                           class={`h-full ${isAttention ? 'bg-amber' : 'bg-green'}`}
@@ -135,7 +145,7 @@ export function SyllabusHealthCard({
                         !hasAccuracy
                           ? 'text-content-secondary'
                           : isAttention
-                            ? 'text-content-secondary'
+                            ? 'text-amber'
                             : subject.status === 'ok'
                               ? 'text-green'
                               : 'text-content-secondary'

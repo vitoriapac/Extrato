@@ -62,7 +62,7 @@
   .panel,.chart-card,.dashboard-grid,.kpi-grid,.stat-grid,.log-table-wrap,.cal-table-wrap{min-width:0;max-width:100%}
   .panel{overflow-x:clip}
   .overview-pair{display:block}
-  .overview-nav{position:sticky;top:0;z-index:15;display:flex;gap:4px;overflow-x:auto;margin:0 0 var(--space-4);padding:8px;background:var(--paper);border:1px solid var(--paper-line);scrollbar-width:thin}
+  .overview-nav{position:sticky;top:var(--sticky-stack-height,52px);z-index:20;display:flex;gap:4px;overflow-x:auto;margin:0 0 var(--space-4);padding:8px;background:var(--paper);border:1px solid var(--paper-line);scrollbar-width:thin}
   .overview-nav a{flex:0 0 auto;padding:8px 12px;color:var(--ink-soft);font:var(--text-micro) var(--font-body);text-decoration:none}
   .overview-nav a:hover,.overview-nav a:focus-visible{background:var(--slate-bg);color:var(--heading);outline:2px solid var(--accent);outline-offset:-2px}
   [id^="overview-"]{scroll-margin-top:72px}
@@ -1508,7 +1508,7 @@ table.cal thead th{font-size:var(--text-xs)}
 
 @media (max-width:760px){
   .overview-nav{
-    top:60px;z-index:80;margin:0 0 24px;padding:8px;
+    top:var(--sticky-stack-height,52px);z-index:80;margin:0 0 24px;padding:8px;
     box-shadow:0 1px 0 var(--paper-line)
   }
   .overview-nav a{min-height:40px;padding:8px 12px}

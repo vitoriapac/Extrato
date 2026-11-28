@@ -8,7 +8,6 @@ export interface FirstAccessModalProps {
   onStartGuidedPlan: () => void;
   onStartDemo: () => void;
   onExploreManually?: () => void;
-  onOpenSalesLanding?: () => void;
   onPasteSyllabus?: () => void;
 }
 

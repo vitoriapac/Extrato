@@ -16,8 +16,8 @@
 <link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/tailwind.css?v=f52ccd9822a8">
-<link rel="stylesheet" href="styles/app.css?v=f52ccd9822a8">
+<link rel="stylesheet" href="styles/tailwind.css?v=9cdb34bfb358">
+<link rel="stylesheet" href="styles/app.css?v=9cdb34bfb358">
 <link rel="stylesheet" href="styles/print.css" media="print">
 </head>
 <body>
@@ -84,7 +84,7 @@
       </div>
       <div class="exam-countdown-figure" id="examCountdownFigure"></div>
       <span class="exam-phase-chip" id="examPhaseChip" hidden></span>
-      <div class="exam-progress" id="examProgress" style="display:none;"></div>
+      <div class="exam-progress" id="examProgress" hidden></div>
     </div>
   </div>
 
@@ -104,7 +104,7 @@
         <button class="theme-toggle-btn" id="optionalModulesBtn" type="button" aria-haspopup="dialog"><span class="theme-toggle-label">Módulos</span></button>
       </div>
     </div>
-    <a class="theme-toggle-btn" id="openHelpMenuLink" href="#instrucoes" aria-label="Instruções e ajuda"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-help-circle" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg><span class="theme-toggle-label">Ajuda</span></a>
+    <a class="theme-toggle-btn" id="openHelpMenuLink" href="#instrucoes" aria-label="Instruções e ajuda"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-help-circle" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg><span class="theme-toggle-label">Instruções</span></a>
     <button class="theme-toggle-btn" id="themeToggleBtn" title="Alternar modo claro/escuro" aria-label="Mudar para o tema escuro"><span id="themeToggleIcon" aria-hidden="true"></span><span class="theme-toggle-label">Tema</span><span class="pref-state" id="themeToggleState"></span></button>
   </div>
 
@@ -114,7 +114,7 @@
       <div class="tabs" role="tablist" aria-label="Seções do extrato">
         <button class="tab-btn active" id="tab-dashboard" role="tab" aria-selected="true" aria-controls="panel-dashboard" data-tab="dashboard"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-layout-dashboard tab-icon" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg><span class="tab-label"><span class="tab-label-long">Visão geral</span><span class="tab-label-short">Visão</span></span></button>
         <button class="tab-btn" id="tab-hoje" role="tab" aria-selected="false" aria-controls="panel-hoje" data-tab="hoje"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-sun tab-icon" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span class="tab-label">Hoje</span></button>
-        <button class="tab-btn" id="tab-agenda" role="tab" aria-selected="false" aria-controls="panel-agenda" data-tab="agenda"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-repeat tab-icon" aria-hidden="true"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><path d="m7 22-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></svg><span class="tab-label"><span class="tab-label-long">Agenda</span><span class="tab-label-short">Agenda</span></span></button>
+        <button class="tab-btn" id="tab-agenda" role="tab" aria-selected="false" aria-controls="panel-agenda" data-tab="agenda"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-calendar tab-icon" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg><span class="tab-label"><span class="tab-label-long">Agenda</span><span class="tab-label-short">Agenda</span></span></button>
         <button class="tab-btn" id="tab-questoes" role="tab" aria-selected="false" aria-controls="panel-questoes" data-tab="questoes"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-list-check tab-icon" aria-hidden="true"><path d="M16 5H3"></path><path d="M16 12H3"></path><path d="M11 19H3"></path><path d="m15 18 2 2 4-4"></path></svg><span class="tab-label"><span class="tab-label-long">Questões &amp; Simulados</span><span class="tab-label-short">Questões</span></span></button>
         <button class="tab-btn tab-secondary" id="tab-desempenho" role="tab" aria-selected="false" aria-controls="panel-desempenho" data-tab="desempenho"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-chart-line tab-icon" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="m19 9-5 5-4-4-3 3"></path></svg><span class="tab-label">Desempenho</span></button>
         <button class="tab-btn tab-secondary" id="tab-disciplinas" role="tab" aria-selected="false" aria-controls="panel-disciplinas" data-tab="disciplinas"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-books tab-icon" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg><span class="tab-label"><span class="tab-label-long">Disciplinas</span><span class="tab-label-short">Disciplinas</span></span></button>
@@ -373,7 +373,7 @@
 
         <details class="decision-fold" id="todayAlertsFold" data-remember="today-alerts">
           <summary>Alertas e pontos de atenção</summary>
-          <div class="chart-card" id="todayAlertsCard">
+          <div class="pt-3 border-t border-border-subtle" id="todayAlertsCard">
             <h3>Atenção</h3>
             <div id="alertasInteligentesList"></div>
           </div>
@@ -718,7 +718,7 @@
     <details class="chart-card question-analysis-card" id="examFitCard" data-remember="questions-exam-fit" data-advanced="Banca, ritmo e refeitas"><summary>Banca, ritmo e questões refeitas</summary>
       <div id="examFitMount"></div>
     </details>
-    <details class="chart-card decision-fold" id="recommendationCalibrationDetails" data-remember="questions-calibration">
+    <details class="decision-fold" id="recommendationCalibrationDetails" data-remember="questions-calibration">
       <summary>Calibração e auditoria das recomendações</summary>
       <section aria-label="Histórico de recomendações"><h3>Recomendações · 30 dias</h3><div id="recommendationHistorySummary"></div></section>
       <details class="limits-disclosure"><summary aria-label="Limites da calibração">Como ler: limites</summary><p class="analytics-note">Resultados medidos por fator dominante. Os dados servem para auditoria e não alteram os pesos automaticamente.</p></details>
@@ -743,13 +743,13 @@
       <button class="btn ghost small" type="button" data-performance-jump="consistency">Ver histórico de consistência<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-arrow-right icon-inline--end icon-inline" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
     </section>
 
-    <section class="chart-card card--default metas-planning" id="metasPlanning" aria-labelledby="metasPlanningTitle"><header class="module-heading"><h3 class="module-heading__title" id="metasPlanningTitle">Plano semanal até a prova</h3></header><div id="analysisPlanningContext"></div><div id="examStudyPlan"></div><p class="helper-text">Nada é salvo nem entra no calendário sem a sua confirmação. <a href="#instrucoes">Como calculamos a evidência &rarr;</a></p><div id="adaptivePlanningHistory" data-advanced="histórico de adaptações"></div></section>
+    <section class="chart-card card--default metas-planning" id="metasPlanning" aria-labelledby="metasPlanningTitle"><header class="module-heading"><h3 class="module-heading__title" id="metasPlanningTitle">Plano semanal até a prova</h3></header><div id="analysisPlanningContext"></div><div id="examStudyPlan"></div><p class="helper-text">Nada é salvo nem entra no calendário sem a sua confirmação. <a href="#instrucoes" class="inline-flex items-center gap-1">Como calculamos a evidência<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-arrow-right icon-inline" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></p><div id="adaptivePlanningHistory" data-advanced="histórico de adaptações"></div></section>
 
 
 
     <section class="chart-card card--default metas-replan"><header class="module-heading module-heading--compact"><h3 class="module-heading__title">Replanejamento da semana</h3><p class="module-heading__description">Compara execução e planejamento e sugere onde redistribuir o saldo de horas pendente. Nenhum ajuste é aplicado sem confirmação.</p></header><div id="weeklyReplan"></div></section>
 
-    <details class="chart-card decision-fold metas-adjust" id="metasAdjust" data-remember="planning-week-adjust"><summary>Ajustar metas e disponibilidade<small class="decision-fold__hint">Mudar quanto e quando você estuda</small></summary>
+    <details class="decision-fold metas-adjust" id="metasAdjust" data-remember="planning-week-adjust"><summary>Ajustar metas e disponibilidade<small class="decision-fold__hint">Mudar quanto e quando você estuda</small></summary>
     <section class="metas-adjust-panel metas-goals" id="metasActiveGoals" data-metas-section aria-labelledby="metasActiveGoalsTitle"><header class="module-heading"><h3 class="module-heading__title" id="metasActiveGoalsTitle">Metas ativas</h3><p class="module-heading__description">Metas de rendimento e volume semanal desejado. Ajuste os valores conforme a sua fase de estudo.</p></header><div id="metasContainer"></div></section>
 
     <section class="metas-adjust-panel metas-capacity" id="metasCapacity" aria-labelledby="metasCapacityTitle"><header class="module-heading"><h3 class="module-heading__title" id="metasCapacityTitle">Disponibilidade semanal</h3><p class="module-heading__description">Informe quanto tempo você tem disponível em cada dia. Esse total é a base que abastece o cálculo de horas de cada disciplina.</p></header><div id="weeklyHoursGoals"></div></section>
@@ -778,7 +778,7 @@
       <div id="ritmoContainer"></div>
     </div>
 
-    <details class="chart-card decision-fold" id="careerBenchmarkFold" data-remember="planning-career-benchmark"><summary>Referência de ritmo por carreira</summary><div id="performanceCareerBenchmarkMount"></div></details>
+    <details class="decision-fold" id="careerBenchmarkFold" data-remember="planning-career-benchmark"><summary>Referência de ritmo por carreira</summary><div id="performanceCareerBenchmarkMount"></div></details>
     </section>
     <section class="metas-subpanel" id="metasSub-fechamento" data-metas-subpanel="fechamento" role="tabpanel" aria-labelledby="metasTab-fechamento" tabindex="0" hidden>
     <section class="chart-card metas-close-section" id="metasCloseSection" data-metas-section aria-labelledby="metasCloseTitle">
@@ -845,7 +845,7 @@
   <link rel="modulepreload" href="src/chunks/chunk-PJ3MCI22.js">
   <link rel="modulepreload" href="src/chunks/chunk-SUIAGQ6E.js">
   <link rel="modulepreload" href="src/chunks/chunk-U2JQVAN3.js">
-  <script type="module" src="src/app.bundle.js?v=f52ccd9822a8"></script>
+  <script type="module" src="src/app.bundle.js?v=9cdb34bfb358"></script>
   <script src="src/pwa.js"></script>
 </body>
 </html>
