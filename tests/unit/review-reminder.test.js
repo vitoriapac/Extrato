@@ -15,8 +15,8 @@ test('resumo do lembrete guarda só datas e conta o que venceu no dia', () => {
       { id: 'c', topicId: 't', date: '2026-11-01', status: 'Concluído' },
     ],
     flashcards: [
-      { id: 'f1', status: 'pending' },
-      { id: 'f2', status: 'reviewing', nextReviewDate: '2026-11-27' },
+      /** @type {any} */ ({ id: 'f1', status: 'pending' }),
+      /** @type {any} */ ({ id: 'f2', status: 'reviewing', nextReviewDate: '2026-11-27' }),
     ],
   });
   assert.deepEqual(Object.keys(digest).sort(), ['flashcardDates', 'reviewDates']);

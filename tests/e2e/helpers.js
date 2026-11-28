@@ -76,6 +76,12 @@ export async function selectSubjectCombobox(
   selector = '#timerSubjectSelect',
   target = { index: 1 }
 ) {
+  if (selector === '#timerSubjectSelect') {
+    const fold = page.locator('#timerManualSelectorsFold');
+    if ((await fold.count()) > 0 && !(await fold.evaluate(el => el.open))) {
+      await fold.locator('summary').click();
+    }
+  }
   const input = page.locator(selector);
   await input.click();
   const inputId = await input.getAttribute('id');

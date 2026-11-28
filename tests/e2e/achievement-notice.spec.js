@@ -13,6 +13,8 @@ async function startAfterFirstRead(page) {
 
 async function finishQuestionSession(page) {
   await activateTab(page, 'hoje');
+  const fold = page.locator('#timerManualSelectorsFold');
+  if (!(await fold.evaluate(el => el.open))) await fold.locator('summary').click();
   await page.locator('#timerTypeSelect').selectOption('questions');
   await page.locator('#timerStartBtn').click();
   await expect.poll(() => page.locator('#studyTimerDisplay').textContent()).not.toBe('00:00');

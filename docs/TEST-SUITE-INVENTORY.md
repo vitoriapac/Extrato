@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-403 arquivos Node e 83 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+408 arquivos Node e 83 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -302,6 +302,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/onda3-primitives-integration.test.js | node | Aplicação | functional | — | contract, integration | none |
 | tests/unit/onda4-modals-and-css.test.js | node | Aplicação | functional | — | contract, viewport | none |
 | tests/unit/opportunity-cost-analytics.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/optional-modules.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/overview-view-model.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/packages-3-5.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/performance-accuracy-delta.test.js | node | Desempenho | functional | — | contract | none |
@@ -318,6 +319,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/phase-strategy.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/pip-timer-controller.test.js | node | Aplicação | functional | — | contract, viewport | none |
 | tests/unit/plan-execution-snapshot.test.js | node | Planejamento | critical | — | contract | none |
+| tests/unit/plan-swap.test.js | node | Planejamento | functional | — | contract | none |
 | tests/unit/planning-repository.test.js | node | Planejamento | critical | — | contract | none |
 | tests/unit/planning-services.test.js | node | Planejamento | critical | — | contract | none |
 | tests/unit/planning-subtabs.test.js | node | Planejamento | critical | — | contract | none |
@@ -382,6 +384,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/review-practice.test.js | node | Revisões | functional | — | contract | none |
 | tests/unit/review-queue-summary.test.js | node | Revisões | functional | — | contract | none |
 | tests/unit/review-redistribution.test.js | node | Revisões | functional | — | contract | none |
+| tests/unit/review-reminder.test.js | node | Revisões | functional | — | contract | none |
 | tests/unit/review-service.test.js | node | Revisões | functional | — | contract | none |
 | tests/unit/review-view-model.test.js | node | Revisões | functional | — | contract | none |
 | tests/unit/reviews-calendar-components.test.js | node | Revisões | functional | — | contract | none |
@@ -450,12 +453,14 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/subjects-tab-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/sustainability-insights.test.js | node | Sustentabilidade | functional | — | contract | none |
 | tests/unit/syllabus-health-view-model.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/syllabus-triage.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/tab-router.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/test-impact-selection.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/timer-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/timer-coordinator.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/timer-ui-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/today-components.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/today-review-load.test.js | node | Revisões | functional | — | contract | none |
 | tests/unit/today-subtabs.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/today-tab-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/today-view-model.test.js | node | Aplicação | functional | — | contract | none |

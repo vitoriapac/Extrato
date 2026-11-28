@@ -2520,6 +2520,31 @@
       "file": "tests/e2e/performance-diagnosis-lean.spec.js",
       "tier": "FULL",
       "rationale": "Preservar cobertura completa; matrizes e cenários complementares ficam no Full."
+    },
+    {
+      "file": "tests/unit/optional-modules.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Resolução de módulos opcionais (sono, conquistas, diário) em Node."
+    },
+    {
+      "file": "tests/unit/plan-swap.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regra pura de troca de item no plano diário sem mutação duplicada."
+    },
+    {
+      "file": "tests/unit/review-reminder.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regra pura de digest e contagem de lembretes diários de revisão."
+    },
+    {
+      "file": "tests/unit/syllabus-triage.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regra pura de triagem de edital e classificação de tópicos."
+    },
+    {
+      "file": "tests/unit/today-review-load.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regra pura de carga semanal de revisões e pendências em Hoje."
     }
   ]
 }

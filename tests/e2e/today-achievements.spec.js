@@ -78,6 +78,8 @@ test('o aviso "Ver conquistas" abre a subaba de Hoje', async ({ page }) => {
     window.__EXTRATO_TEST__.getState().achievementsBaselined = true;
   });
   await activateTab(page, 'hoje');
+  const fold = page.locator('#timerManualSelectorsFold');
+  if (!(await fold.evaluate(el => el.open))) await fold.locator('summary').click();
   await page.locator('#timerTypeSelect').selectOption('questions');
   await page.locator('#timerStartBtn').click();
   await expect.poll(() => page.locator('#studyTimerDisplay').textContent()).not.toBe('00:00');

@@ -413,19 +413,20 @@ test('captureFocusOnOpen guarda a origem do foco antes de showModal(), e só na 
   const previous = globalThis.document;
   const trigger = { closest: () => null };
   const body = {};
-  globalThis.document = { activeElement: trigger, body };
+  const mockDoc = /** @type {any} */ ({ activeElement: trigger, body });
+  globalThis.document = mockDoc;
   try {
     const ref = { current: null };
     captureFocusOnOpen(true, false, ref);
     assert.equal(ref.current, trigger, 'abertura guarda o botão que abriu');
     const inside = { closest: () => ({}) };
-    globalThis.document.activeElement = inside;
+    mockDoc.activeElement = inside;
     captureFocusOnOpen(true, true, ref);
     assert.equal(ref.current, trigger, 'rerender com o diálogo aberto não troca a origem');
     const fresh = { current: null };
     captureFocusOnOpen(true, false, fresh);
     assert.equal(fresh.current, null, 'foco já dentro de um diálogo aberto não vira origem');
-    globalThis.document.activeElement = body;
+    mockDoc.activeElement = body;
     captureFocusOnOpen(true, false, fresh);
     assert.equal(fresh.current, null, 'body não é origem');
     captureFocusOnOpen(false, false, fresh);
