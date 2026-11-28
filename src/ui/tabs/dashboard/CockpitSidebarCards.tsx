@@ -132,7 +132,11 @@ export function WeeklyReviewLoadCard({ data }: { data: WeeklyReviewLoadData }): 
         </div>
         <span
           class={`text-xs font-data font-semibold ${
-            overdueCount > 0 ? 'text-amber' : 'text-green'
+            overdueCount >= 3
+              ? 'text-amber'
+              : overdueCount > 0
+                ? 'text-content-secondary'
+                : 'text-green'
           }`}
         >
           {overdueCount === 0

@@ -242,7 +242,9 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
 
     // Parado, o cartão é só uma "Sessão livre"; relógio e controles de sessão aparecem ao começar.
     const idle = !hasTime && !isRunning;
-    document.getElementById('study-timer')?.classList?.toggle('is-idle', idle);
+    const timerEl = document.getElementById('study-timer');
+    timerEl?.classList?.toggle('is-idle', idle);
+    timerEl?.classList?.toggle('is-running', isRunning);
     const title = document.getElementById('studyTimerTitle');
     if (title) title.textContent = idle ? 'Sessão livre' : 'Cronômetro de estudo';
   }

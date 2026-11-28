@@ -8,6 +8,7 @@ test('registra dificuldade percebida na sessão e respeita os campos por ativida
   await expect(page.locator('#testReport')).toBeVisible();
   await page.locator('#testReport').evaluate(element => element.remove());
   await activateTab(page, 'hoje');
+  await page.locator('#timerManualSelectorsFold > summary').click();
   await page.locator('#timerTypeSelect').selectOption('questions');
   await page.locator('#timerStartBtn').click();
   await expect.poll(() => page.locator('#studyTimerDisplay').textContent()).not.toBe('00:00');
@@ -36,6 +37,7 @@ test('conclui uma sessão pelo cronômetro e registra o histórico uma única ve
 }) => {
   await page.goto('/');
   await activateTab(page, 'hoje');
+  await page.locator('#timerManualSelectorsFold > summary').click();
   await page.locator('#timerTypeSelect').selectOption('questions');
   await page.locator('#timerStartBtn').click();
   await expect.poll(() => page.locator('#studyTimerDisplay').textContent()).not.toBe('00:00');
@@ -61,6 +63,7 @@ test('conclusão de revisão registra retenção percebida sem mostrar campos de
   await expect(page.locator('#testReport')).toBeVisible();
   await page.locator('#testReport').evaluate(element => element.remove());
   await activateTab(page, 'hoje');
+  await page.locator('#timerManualSelectorsFold > summary').click();
   await page.locator('#timerTypeSelect').selectOption('review');
   await page.locator('#timerStartBtn').click();
   await expect.poll(() => page.locator('#studyTimerDisplay').textContent()).not.toBe('00:00');
@@ -91,6 +94,7 @@ test('sessão de simulado encaminha ao cadastro próprio do simulado', async ({ 
     api.renderAll();
   });
   await activateTab(page, 'hoje');
+  await page.locator('#timerManualSelectorsFold > summary').click();
   await page.locator('#timerTypeSelect').selectOption('simulation');
   await page.locator('#timerStartBtn').click();
   await expect.poll(() => page.locator('#studyTimerDisplay').textContent()).not.toBe('00:00');

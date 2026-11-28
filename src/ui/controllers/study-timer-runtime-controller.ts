@@ -639,6 +639,23 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
   function bindEvents() {
     document.getElementById('timerStartBtn')!.addEventListener('click', startTimer);
     document.getElementById('timerPauseBtn')!.addEventListener('click', () => pauseTimer());
+    document.addEventListener?.('keydown', event => {
+      if (!event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      const timerPanel = document.getElementById('panel-hoje');
+      const isTimerContext = Boolean(timerPanel?.classList.contains('active') || isTimerRunning());
+      if (!isTimerContext) return;
+      const key = String(event.key || '').toLowerCase();
+      if (key === 'p') {
+        event.preventDefault();
+        if (isTimerRunning()) pauseTimer();
+        else startTimer();
+      } else if (key === 'f') {
+        event.preventDefault();
+        document.getElementById('timerFocusToggle')?.click();
+      }
+    });
     const handleSubjectChange = (subjectId: string | null) => {
       const state = getState();
       state.activeTimer.subjectId = subjectId || null;

@@ -955,6 +955,41 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
         el.querySelector('summary')?.setAttribute('aria-expanded', el.open ? 'true' : 'false');
       });
     }
+    const moreActionsEl = d.getElementById('agendaMoreActions') as HTMLDetailsElement | null;
+    if (moreActionsEl) {
+      const summaryEl = moreActionsEl.querySelector('summary') as HTMLElement | null;
+      const getMenuItems = () =>
+        Array.from(moreActionsEl.querySelectorAll('[role="menuitem"]') || []) as HTMLElement[];
+      summaryEl?.addEventListener('keydown', (event: any) => {
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          if (!moreActionsEl.open) moreActionsEl.open = true;
+          getMenuItems()[0]?.focus();
+        }
+      });
+      moreActionsEl.addEventListener('keydown', (event: any) => {
+        const items = getMenuItems();
+        if (!items.length) return;
+        const activeIdx = items.indexOf(d.activeElement as HTMLElement);
+        if (activeIdx < 0) return;
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          items[(activeIdx + 1) % items.length]?.focus();
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          items[(activeIdx - 1 + items.length) % items.length]?.focus();
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          items[0]?.focus();
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          items[items.length - 1]?.focus();
+        } else if (event.key === 'Tab') {
+          moreActionsEl.open = false;
+          summaryEl?.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
     d.addEventListener?.('keydown', (event: any) => {
       if (event.key === 'Escape') closePopovers(true);
     });

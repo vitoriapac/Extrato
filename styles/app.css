@@ -2937,6 +2937,10 @@ html[data-density="compact"] .overview-section-heading{margin-top:var(--space-6)
 /* Cronômetro parado fora do modo foco = "Sessão livre": só o contexto e Iniciar; no modo foco, o relógio 00:00 e controles adequados aparecem. */
 body:not(.timer-focus-active) .study-timer-card.is-idle .timer-display{display:none}
 .study-timer-card.is-idle :is(#timerResetBtn,#timerFinishBtn,#timerPipBtn){display:none}
+/* Sessão ativa em Hoje: blocos secundários recuam suavemente sem esconder dados. */
+body:not(.timer-focus-active) #panel-hoje:has(#study-timer.is-running) :is(.today-recommendation-card,.today-agenda-card,.today-metas-section,.today-more-details,#todayAlertsFold,#todayExecutionSummary){opacity:.72;transition:opacity var(--motion-duration,160ms) ease}
+body:not(.timer-focus-active) #panel-hoje:has(#study-timer.is-running) :is(.today-recommendation-card,.today-agenda-card,.today-metas-section,.today-more-details,#todayAlertsFold,#todayExecutionSummary):is(:hover,:focus-within){opacity:1}
+@media(prefers-reduced-motion:reduce){body:not(.timer-focus-active) #panel-hoje:has(#study-timer.is-running) :is(.today-recommendation-card,.today-agenda-card,.today-metas-section,.today-more-details,#todayAlertsFold,#todayExecutionSummary){transition:none}}
 .weekly-priority-choice{align-items:flex-start}.weekly-priority-choice span small{display:block;margin-top:2px;color:var(--ink-soft);font-size:var(--text-xs)}
 .weekly-applied{display:grid;gap:var(--space-2);justify-items:start;padding:var(--space-3) var(--space-4);margin-bottom:var(--space-2);border:1px solid var(--border-default);border-top:3px solid var(--accent)}.weekly-applied p{margin:0;color:var(--heading)}
 /* Piso de 12px do DESIGN.md nos rótulos que ainda estavam em 11px. */
@@ -3606,6 +3610,7 @@ button.compact-brand.brand-home{gap:8px}
   .global-search-row--in-nav .global-search-trigger{flex:0 0 auto;min-height:36px;padding:0 10px;gap:8px}
   .global-search-row--in-nav .global-search-trigger__placeholder,.global-search-row--in-nav .global-search-trigger__kbd{display:none}
   .global-search-row--in-nav .global-search-trigger__short{display:inline;font-size:var(--text-small);font-weight:var(--font-weight-medium);color:var(--ink)}
+  @media(min-width:1100px){.global-search-row--in-nav .global-search-trigger__kbd{display:inline-flex}}
   .global-search-row--in-nav .preferences-menu__trigger{display:inline-flex;min-height:36px}
   .global-search-row--in-nav .preferences-menu__items{display:none}
   .global-search-row--in-nav .preferences-menu.is-open .preferences-menu__items{

@@ -1,5 +1,6 @@
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
+import { addLocalDays, formatLocalDate, parseLocalDate as parseCoreLocalDate } from '../../../core/date-utils.js';
 import { mountPreact } from '../../preact-mount.js';
 import {
   buildConsistencyStrip,
@@ -109,15 +110,11 @@ export interface DashboardTabControllerDeps {
 
 export function createDashboardTabController(deps: DashboardTabControllerDeps = {}) {
   const doc = deps.document || (typeof document !== 'undefined' ? document : null);
-  const todayISO = deps.todayISO || (() => new Date().toISOString().slice(0, 10));
-  const parseLocalDate = deps.parseLocalDate || ((s: string) => new Date(s + 'T00:00:00'));
+  const todayISO = deps.todayISO || (() => formatLocalDate(new Date()) || '');
+  const parseLocalDate =
+    deps.parseLocalDate || ((s: string) => parseCoreLocalDate(s) || new Date(s + 'T12:00:00'));
   const addDays =
-    deps.addDays ||
-    ((s: string, d: number) => {
-      const dt = new Date(s + 'T00:00:00');
-      dt.setDate(dt.getDate() + d);
-      return dt.toISOString().slice(0, 10);
-    });
+    deps.addDays || ((s: string, d: number) => addLocalDays(s, d) || s);
   const formatDecimal =
     deps.formatDecimal || ((v: any) => (v != null ? Number(v).toLocaleString('pt-BR') : '0'));
   const formatDatePt = deps.formatDatePt || ((s: string) => s);

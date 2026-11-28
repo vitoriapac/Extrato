@@ -37,11 +37,12 @@ export function TodayExecutionModeSwitch({
           variant="ghost"
           size="small"
           className="daily-focus-toggle"
+          title="Mostra apenas a próxima tarefa e o cronômetro, ocultando análises secundárias"
           aria-pressed={dailyFocusMode}
           onClick={() => onToggleDailyFocus(!dailyFocusMode)}
         >
           <Icon name="target" size={14} class="icon-inline" />
-          Modo Foco
+          Foco na fila
           {/* Preferência ligada/desligada, como em Preferências: não compete com Iniciar. */}
           <span class="daily-focus-toggle__state">{dailyFocusMode ? 'Ligado' : 'Desligado'}</span>
         </Button>

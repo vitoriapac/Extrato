@@ -1,6 +1,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import type { TopicBookmark } from '../../../core/types.js';
 import { BookmarkBadge } from '../../components/BookmarkBadge.js';
+import { Button } from '../../primitives/button.js';
 import { Icon } from '../../primitives/icon.js';
 
 // Same names as the wizard steps (build-onboarding-view-model.ts), in the same order.
@@ -322,15 +323,17 @@ export function NextActionCard({
           <div className="flex flex-wrap items-center gap-2">
             {renderActionButton()}
             {onOpenTopicIntelligence && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="small"
                 onClick={onOpenTopicIntelligence}
-                className="btn btn--subtle text-xs inline-flex items-center gap-1 px-3 py-2 rounded-default border border-border-default bg-surface-card hover:bg-surface-subtle text-primary transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1"
                 aria-label={`Abrir Ficha Inteligente de ${what.topicName}`}
               >
                 <Icon name="file-text" size={13} class="shrink-0 text-secondary" />
                 <span>Detalhar ficha</span>
-              </button>
+              </Button>
             )}
           </div>
           {(practiceLinks || model.practiceLinks) && (
