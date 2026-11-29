@@ -395,6 +395,12 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
           `<button type="button" class="btn ghost small" data-performance-investigate="${key}" aria-pressed="${key === performanceViewState.section}">${label}</button>`
       )
       .join('')}</div>`;
+    const nothingYet =
+      performanceViewState.section === 'overview' &&
+      !(state.questoes || []).length &&
+      !(state.studySessions || []).length &&
+      !(state.simulados || []).length;
+    panel?.toggleAttribute?.('data-performance-empty', nothingYet);
     const sectionHtml = beginnerGate
       ? renderBeginnerState(performanceViewState.section, beginner)
       : examSection
@@ -418,7 +424,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
                     ? renderBeginnerState('questions', beginner)
                     : renderPerformanceSection(proofModels!.questions!, renderOptions)
                 ))
-        : renderPerformanceSection(pageModel!, renderOptions);
+        : renderPerformanceSection(pageModel!, { ...renderOptions, nothingYet });
 
     if ((target as HTMLElement).dataset && !(target as HTMLElement).dataset.foldMemory) {
       (target as HTMLElement).dataset.foldMemory = 'true';

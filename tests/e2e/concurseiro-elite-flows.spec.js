@@ -76,6 +76,7 @@ test.describe('concurseiro elite flows', () => {
     await page.locator('#calActivityTitle').fill('Estudo de Caso Controle Externo');
     await page.locator('#calActivityKind').selectOption('essay');
     await page.locator('#calEssayKind').selectOption('estudo_caso');
+    await page.getByText('Correção detalhada e critérios (opcional)').click();
     await page.locator('#calEssayScoringMode').selectOption('cebraspe_linhas');
     await page.locator('#calEssayStatus').selectOption('graded');
     await page.locator('#calEssayScore').fill('18');

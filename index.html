@@ -16,8 +16,8 @@
 <link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/tailwind.css?v=128367c39a6c">
-<link rel="stylesheet" href="styles/app.css?v=128367c39a6c">
+<link rel="stylesheet" href="styles/tailwind.css?v=74d26ec6cd74">
+<link rel="stylesheet" href="styles/app.css?v=74d26ec6cd74">
 <link rel="stylesheet" href="styles/print.css" media="print">
 </head>
 <body>
@@ -457,7 +457,11 @@
   <!-- AGENDA: revisões espaçadas e tarefas de estudo numa aba só (antes eram Agenda e Calendário) -->
   <div class="panel" id="panel-agenda" role="tabpanel" aria-labelledby="tab-agenda" data-calendar-view="month">
     <header class="page-header">
-      <div class="page-header__text"><h2>Sua agenda de preparação</h2><p>Compromissos, simulados, redações, tarefas de estudo e revisões espaçadas num só lugar.</p></div>
+      <div class="page-header__text"><h2>Sua agenda de preparação</h2><p>Compromissos, simulados, redações, tarefas de estudo e revisões espaçadas num só lugar.</p><details class="limits-disclosure">
+      <summary>Como revisões e atividades são organizadas</summary>
+      <p class="helper-text helper-text--compact">Revisões espaçadas nascem ao concluir tópicos em Disciplinas (24h, 7 e 30 dias); atividades personalizadas incluem tarefas, simulados, redações e eventos. <a href="#instrucoes" class="text-brand dark:text-accent hover:underline inline-flex items-center gap-1 text-xs font-medium ml-1" title="Ver modelo de retenção e curva de esquecimento nas Instruções">Entenda o modelo de retenção <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-arrow-right icon-inline" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></p>
+    </details>
+      </div>
       <div class="page-header__actions">
         <details class="relative" id="agendaMoreActions">
           <summary class="btn ghost list-none cursor-pointer" aria-haspopup="menu" aria-expanded="false">Mais ações</summary>
@@ -470,12 +474,15 @@
         <button class="btn" id="addCalRowBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-plus icon-inline" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Adicionar atividade</button>
       </div>
     </header>
-    <details class="limits-disclosure">
-      <summary>Como revisões e atividades são organizadas</summary>
-      <p class="helper-text helper-text--compact">Revisões espaçadas nascem ao concluir tópicos em Disciplinas (24h, 7 e 30 dias); atividades personalizadas incluem tarefas, simulados, redações e eventos. <a href="#instrucoes" class="text-brand dark:text-accent hover:underline inline-flex items-center gap-1 text-xs font-medium ml-1" title="Ver modelo de retenção e curva de esquecimento nas Instruções">Entenda o modelo de retenção <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-arrow-right icon-inline" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></p>
-    </details>
 
-    <button class="btn ghost small mobile-filter-toggle" id="agendaFiltersToggleBtn" type="button" aria-expanded="false" aria-controls="agendaFilters" data-delegated-click="toggleFilterPanel('agenda')">Filtros</button>
+    <nav class="overview-nav mb-4" aria-label="Seções da Agenda">
+      <div class="overview-nav-links">
+        <a href="#agendaStatusTitle">Status e filas</a>
+        <a href="#agendaTasksTitle">Calendário</a>
+        <a href="#agendaReviewsTitle">Revisões espaçadas</a>
+      </div>
+      <button class="btn ghost small mobile-filter-toggle" id="agendaFiltersToggleBtn" type="button" aria-expanded="false" aria-controls="agendaFilters" data-delegated-click="toggleFilterPanel('agenda')">Filtros</button>
+    </nav>
     <div class="cal-filters responsive-filters" id="agendaFilters">
       <div id="agendaFilterSubjectMount" class="agenda-filter-subject-mount"></div>
       <label for="agendaFilterStatus" class="sr-only">Filtrar por status</label>
@@ -524,34 +531,26 @@
                 <select id="calFilterMes" aria-label="Filtrar tarefas por mês"><option value="">Todos os meses</option></select>
     </div>
 
-    <nav class="overview-nav mb-4" aria-label="Seções da Agenda">
-      <div class="overview-nav-links">
-        <a href="#agendaStatusTitle">Status e filas</a>
-        <a href="#agendaTasksTitle">Calendário</a>
-        <a href="#agendaReviewsTitle">Revisões espaçadas</a>
-      </div>
-    </nav>
-
     <section class="agenda-section" aria-labelledby="agendaStatusTitle">
       <div class="section-head">
-        <h3 class="section-title" id="agendaStatusTitle">Status das tarefas de estudo e revisões espaçadas</h3>
+        <h3 class="section-title" id="agendaStatusTitle">Status e filas</h3>
       </div>
       <div class="kpi-grid" id="calIndicadores"></div>
 
       <div class="agenda-summary-grid">
         <p class="agenda-summary-empty" role="status">Nada pendente, nada para hoje e nenhuma revisão próxima. Adicione uma atividade ou gere as revisões a partir dos concluídos.</p>
         <div class="chart-card" id="agendaAtrasadasCard">
-          <h3>Tarefas de estudo e revisões atrasadas</h3>
+          <h3>Atrasadas</h3>
           <ul class="upcoming-list" id="calAtrasadas"></ul>
         </div>
 
         <div class="chart-card">
-          <h3>Tarefas de estudo e compromissos de hoje</h3>
+          <h3>Hoje</h3>
           <ul class="upcoming-list" id="calTarefasHoje"></ul>
         </div>
 
         <div class="chart-card">
-          <h3 id="upcomingTitle">Próximas tarefas de estudo e revisões espaçadas</h3>
+          <h3 id="upcomingTitle">Próximas</h3>
           <ul class="upcoming-list" id="upcomingList"></ul>
           <div id="upcomingFooter"></div>
         </div>
@@ -637,13 +636,6 @@
 
   <!-- QUESTÕES & SIMULADOS -->
   <div class="panel" id="panel-questoes" role="tabpanel" aria-labelledby="tab-questoes">
-    <nav class="overview-nav mb-4" aria-label="Seções de Questões e Simulados">
-      <div class="overview-nav-links">
-        <a href="#questoesSectionHeading">Questões</a>
-        <a href="#simuladosSectionHeading">Simulados</a>
-        <a href="#topicPerformanceCard">Análises</a>
-      </div>
-    </nav>
     <div class="section-head module-heading module-heading--section">
       <h2 class="module-heading__title" id="questoesSectionHeading">Questões resolvidas</h2>
       <button class="btn ghost small" type="button" id="errorNotebookToggleBtn" data-testid="error-notebook-toggle" aria-pressed="false">Caderno de Erros (Flashcards)</button>
@@ -653,11 +645,18 @@
       <input type="file" id="questionsImportFile" accept=".csv,text/csv,.tsv,text/tab-separated-values" hidden>
       <button class="btn ghost small" type="button" data-performance-jump="questions">Ver evolução de precisão e erros<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-arrow-right icon-inline--end icon-inline" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
     </div>
-    <div class="kpi-grid mb-4" id="kpiGrid"></div>
+    <nav class="overview-nav mb-4" aria-label="Seções de Questões e Simulados">
+      <div class="overview-nav-links">
+        <a href="#questoesSectionHeading">Questões</a>
+        <a href="#simuladosSectionHeading">Simulados</a>
+        <a href="#topicPerformanceCard">Análises</a>
+      </div>
+    </nav>
     <div id="errorNotebookMount" hidden></div>
     <div id="questionsMainContainer">
     <div id="quickQuestionEntryMount" class="mb-3"></div>
     <div id="cebraspeRiskStripMount" class="mb-3" hidden></div>
+    <div class="kpi-grid mb-4" id="kpiGrid"></div>
     <div id="weakTopicsMount"></div>
     <div class="log-table-wrap">
       <table class="log responsive-history-table">
@@ -842,16 +841,16 @@
   <link rel="modulepreload" href="src/chunks/chunk-5PFPAWQM.js">
   <link rel="modulepreload" href="src/chunks/chunk-5PPDGYDZ.js">
   <link rel="modulepreload" href="src/chunks/chunk-7BZAU5DQ.js">
+  <link rel="modulepreload" href="src/chunks/chunk-CSPESJTT.js">
   <link rel="modulepreload" href="src/chunks/chunk-EPH6HTAM.js">
   <link rel="modulepreload" href="src/chunks/chunk-FGVLQL72.js">
   <link rel="modulepreload" href="src/chunks/chunk-GNUX5AIA.js">
   <link rel="modulepreload" href="src/chunks/chunk-IVOVVXKA.js">
   <link rel="modulepreload" href="src/chunks/chunk-OTRHJ3S4.js">
   <link rel="modulepreload" href="src/chunks/chunk-PJ3MCI22.js">
-  <link rel="modulepreload" href="src/chunks/chunk-QBJDTI6G.js">
   <link rel="modulepreload" href="src/chunks/chunk-SUIAGQ6E.js">
   <link rel="modulepreload" href="src/chunks/chunk-U2JQVAN3.js">
-  <script type="module" src="src/app.bundle.js?v=128367c39a6c"></script>
+  <script type="module" src="src/app.bundle.js?v=74d26ec6cd74"></script>
   <script src="src/pwa.js"></script>
 </body>
 </html>

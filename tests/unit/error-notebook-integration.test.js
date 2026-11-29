@@ -144,7 +144,8 @@ test('TodayReviewQueueCard some sem revisões e soma tópicos e flashcards em mi
       },
     })
   );
-  assert.ok(html.includes('Revisão de hoje: 37 min'));
+  assert.ok(html.includes('Revisão de hoje: 30 min'), 'acima do limite, o título diz o que cabe');
+  assert.ok(html.includes('há 37 min na fila'));
   assert.ok(html.includes('7 flashcards'));
   assert.ok(html.includes('Revisar agora'));
   assert.ok(html.includes('Hoje cabem'), 'acima do teto diz quanto cabe hoje');

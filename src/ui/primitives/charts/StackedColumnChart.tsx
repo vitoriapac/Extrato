@@ -31,7 +31,15 @@ export function StackedColumnChart({
   // Uma data a cada ~70 unidades do viewBox: com 30 colunas (ou numa tela estreita) os rótulos se sobrepunham.
   const labelStep = Math.max(1, Math.ceil(geom.columns.length / Math.max(2, Math.floor(width / 70))));
 
+  // A cor nunca é a única leitura: cada disciplina presente aparece pelo nome.
+  const legend = [
+    ...new Map(
+      geom.columns.flatMap(col => col.segments).map(seg => [seg.subjectName, seg.colorSlot])
+    ),
+  ];
+
   return (
+    <>
     <div
       class={`chart-stacked-columns-wrap ${className}`}
       tabIndex={0}
@@ -118,5 +126,16 @@ export function StackedColumnChart({
         })}
       </svg>
     </div>
+    {legend.length > 0 && (
+      <ul class="chart-stacked-columns-legend" aria-label="Disciplinas no gráfico">
+        {legend.map(([name, slot]) => (
+          <li key={name}>
+            <span class={`subject-color-swatch subject-color-${slot}`} aria-hidden="true" />
+            {name}
+          </li>
+        ))}
+      </ul>
+    )}
+    </>
   );
 }

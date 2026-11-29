@@ -3587,7 +3587,7 @@ button.compact-brand.brand-home{gap:8px}
 .global-search-row>.theme-toggle-btn .pref-state{display:none}
 .preferences-menu__items .theme-toggle-btn[aria-pressed="true"]{background:var(--info-bg);border-color:var(--accent)}
 .preferences-menu__items .theme-toggle-btn[aria-pressed="true"] .pref-state{background:var(--action-primary-bg);border-color:var(--action-primary-bg);color:var(--action-primary-text)}
-@media(max-width:767px){
+@media(max-width:760px){
   .global-search-row{flex-wrap:wrap;gap:8px}
   .global-search-row .global-search-trigger{flex:1 1 100%}
   .global-search-row .theme-toggle-btn{flex:1 1 auto;padding:0 8px;gap:6px;font-size:var(--text-micro);min-height:44px}
@@ -3604,7 +3604,7 @@ button.compact-brand.brand-home{gap:8px}
 }
 
 /* Desktop: busca e Preferências ficam na linha das abas (o JS move a linha; ver initControlsPlacement). */
-@media(min-width:768px){
+@media(min-width:761px){
   .global-search-row--in-nav{position:relative;flex:0 0 auto;align-self:center;margin:0;padding:0 var(--space-2);gap:8px}
   .global-search-row--in-nav .global-search-trigger{flex:0 0 auto;min-height:36px;padding:0 10px;gap:8px}
   .global-search-row--in-nav .global-search-trigger__placeholder,.global-search-row--in-nav .global-search-trigger__kbd{display:none}
@@ -3940,8 +3940,56 @@ button.performance-window{position:relative}button.performance-window::after{con
 .stat-grid,.month-grid,.overdue-group{overflow:hidden}
 #panel-instrucoes :is(h3,h4){font-family:var(--font-display)}
 /* Barra de seções sem seletor no celular ficaria como uma caixa vazia. */
-@media(max-width:760px){.overview-nav:not(:has(.overview-nav-mobile)){display:none}}
+@media(max-width:760px){.overview-nav:not(:has(.overview-nav-mobile)):not(:has(button)){display:none}.overview-nav:not(:has(.overview-nav-mobile)):has(button)>button{width:100%}}
 /* Duas colunas no celular: o item ímpar do fim ocupa a linha, sem célula vazia. */
 @media(max-width:460px){:is(.kpi-grid,.stat-grid)>:last-child:nth-child(odd){grid-column:1/-1}}
-/* Entre 761px e 1023px a busca desce para a segunda linha; as abas usam a largura toda. */
-@media(min-width:761px) and (max-width:1023px){.primary-nav-shell{flex-wrap:wrap}.primary-nav-shell>.tabs{flex:1 0 100%}.primary-nav-shell>.global-search-row--in-nav{margin-left:auto}}
+/* Entre 761px e 1023px busca, Preferências e Instruções ficam só com o ícone, na linha das abas. */
+@media(min-width:761px) and (max-width:1023px){.primary-nav-shell .tab-btn:not(.more-tab-btn){padding-inline:5px}.primary-nav-shell>.global-search-row--in-nav{gap:4px;padding:0;margin-left:auto}.global-search-row--in-nav .theme-toggle-label,.global-search-row--in-nav .global-search-trigger__short{display:none}.global-search-row--in-nav>.theme-toggle-btn,.global-search-row--in-nav .preferences-menu__trigger,.global-search-row--in-nav .global-search-trigger{min-width:36px;justify-content:center;padding:0 8px}.global-search-row--in-nav .preferences-menu__items .theme-toggle-label{display:inline}.primary-nav-shell>.global-search-row--in-nav{flex-wrap:nowrap;flex:0 0 auto}.global-search-row--in-nav .preferences-menu{flex:0 0 auto}.global-search-row--in-nav .preferences-menu__trigger{width:auto}.global-search-row--in-nav .global-search-trigger{flex:0 0 auto}}
+/* Mapa de atividade abre nas semanas recentes; a margem automática o mantém à esquerda quando cabe. */
+@media(min-width:601px){.heatmap-grid-wrap{display:flex;flex-direction:row-reverse}.heatmap-grid-wrap>*{flex:none;margin-right:auto}}
+/* Colunas fixas na lista de disciplinas: a barra de progresso alinha em todas as linhas. */
+@media(min-width:761px){.subject-header-actions .subject-progress-pill{min-width:30ch;text-align:right}.subject-recent-accuracy{min-width:19ch;text-align:right}}
+/* Toda dobra mostra a seta: display flex apagava o marcador nativo. */
+.performance-details>summary{display:list-item;padding-block:var(--space-3)}
+/* Prontidão: o número de hoje se lê sozinho e o número grande diz de quando é. */
+.readiness-today{display:block;color:var(--brand-on-header);font:600 var(--text-lg)/1.3 var(--font-body)}
+.readiness-close-note{display:block;margin-bottom:4px}
+/* Celular: Buscar e Preferências numa linha; Instruções fica em Mais; o cabeçalho perde o que a faixa já diz. */
+@media(max-width:760px){
+  #openHelpMenuLink{display:none}
+  .global-search-row{flex-wrap:nowrap}
+  .global-search-row .global-search-trigger{flex:1 1 auto;min-width:0}
+  .global-search-row .preferences-menu{flex:0 0 auto}
+  .global-search-row .preferences-menu__items .theme-toggle-btn{flex-direction:row;justify-content:flex-start;gap:10px;width:100%;padding:0 10px}
+  .global-search-row .preferences-menu__items .theme-toggle-label{font-size:var(--text-small)}
+  .global-search-row .preferences-menu.is-open .preferences-menu__items{min-width:220px}
+  .statement .statement-account{display:none}
+}
+/* Celular, Questões: as quatro ações em duas colunas, para o registro aparecer sem rolar. */
+@media(max-width:600px){#panel-questoes .section-head.module-heading--section{display:grid;grid-template-columns:1fr 1fr;gap:8px}#panel-questoes .section-head.module-heading--section>.module-heading__title{grid-column:1/-1}#panel-questoes .section-head.module-heading--section .btn{width:100%;min-width:0}}
+@media(max-width:560px){
+  .statement:not(.statement--compact) .statement-top{padding-bottom:4px;margin-bottom:6px}
+  .statement:not(.statement--compact) .statement-title{font-size:18px}
+  .statement .demo-header-badge{margin-top:0;margin-bottom:4px}
+  .statement .readiness-close-note{display:inline}
+  .global-search-row{margin-top:8px}
+}
+/* Disciplinas: a linha inteira abre os tópicos; os controles ficam acima da área de clique. */
+.subject-header{position:relative}.subject-header-trigger::after{content:"";position:absolute;inset:0}
+.subject-header:hover{background:var(--tab-hover-bg)}
+.subject-header-actions>.subject-toggle,.subject-header-actions>.subject-action-menu{position:relative;z-index:1}
+.subject-action-menu[open]{z-index:5}
+/* Agenda: seções e filtros numa linha só. */
+.overview-nav>.mobile-filter-toggle{margin-left:auto;flex:0 0 auto}
+#panel-agenda .page-header__text .limits-disclosure,#panel-agenda header .limits-disclosure{margin:var(--space-1) 0 0}
+/* Desempenho sem registros: nada para filtrar. */
+#panel-desempenho[data-performance-empty] .performance-toolbar,#panel-desempenho[data-performance-empty] .performance-toolbar+*{display:none}
+.overview-nav>.mobile-filter-toggle{align-self:center;margin:0 0 0 auto}
+/* Celular, Disciplinas: barra numa linha; acerto, seta e menu na seguinte. */
+@media(max-width:760px){.subject-header-actions .subject-progress-bar{flex:1 1 100%}.subject-header-actions .subject-recent-accuracy{flex:1 1 auto}.subject-header-actions>.subject-toggle.btn{flex:0 0 auto;min-width:44px;justify-content:center}}
+/* Linha do tempo: disciplinas pelo nome, além da cor. */
+.chart-stacked-columns-legend{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-3);margin:var(--space-2) 0 0;padding:0;list-style:none;font-size:var(--text-small);color:var(--text-secondary)}.chart-stacked-columns-legend li{display:inline-flex;align-items:center;gap:var(--space-1)}.chart-stacked-columns-legend .subject-color-swatch{width:8px;height:8px;min-height:0;border-radius:2px;background:var(--subject-color,currentColor)}
+/* Central de Ajuda: sem faixa vazia só para o botão de link. */
+.help-topic{position:relative}.help-topic-top--bare{position:absolute;top:var(--space-3);right:var(--space-3)}.help-topic-top--bare+h4{padding-right:var(--space-10)}
+/* Aviso "Salvo" encostado no canto onde a coluna ocupa a largura toda. */
+@media(min-width:761px) and (max-width:1279px){.save-indicator{left:4px;bottom:4px;padding:4px 8px}}

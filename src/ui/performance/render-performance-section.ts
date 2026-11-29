@@ -19,6 +19,7 @@ export function renderPerformanceSection(
     subjectView,
     selectedQuestionSubjects = [],
     weeklyCapacityMinutes = null,
+    nothingYet = false,
   }: any = {}
 ) {
   switch (pageModel.section) {
@@ -41,6 +42,7 @@ export function renderPerformanceSection(
         achievementCapacityMinutes: pageModel.achievementCapacityMinutes,
         adherenceContext: pageModel.adherenceContext,
         recoveryPlan: pageModel.recoveryPlan,
+        nothingYet,
       });
     case 'questions':
       return renderPerformanceQuestions({

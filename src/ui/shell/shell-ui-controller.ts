@@ -396,32 +396,26 @@ export function createShellUiController(options: ShellUiControllerOptions) {
   }
 
   /**
-   * Desktop: a busca e as Preferências (Dados, Essencial, Densidade, Tema) ficam na linha das abas.
-   * Celular: a linha volta para baixo do cabeçalho, onde estava. Os elementos são movidos, não recriados.
+   * Dados e Tema moram no menu Preferências em qualquer largura. No desktop a busca vai para a linha
+   * das abas; no celular volta para baixo do cabeçalho. Os elementos são movidos, não recriados.
    */
   function initControlsPlacement(): () => void {
     const row = document.querySelector<HTMLElement>('.global-search-row');
     const nav = document.querySelector<HTMLElement>('.primary-nav-shell');
     const home = row?.previousElementSibling;
     const items = document.getElementById('preferencesMenuItems');
-    const menu = document.getElementById('preferencesMenu');
     const data = document.getElementById('openDataManagementHeaderBtn');
     const theme = document.getElementById('themeToggleBtn');
-    if (!row || !nav || !home || !items || !menu || !data || !theme || !window.matchMedia) return () => {};
+    if (!row || !nav || !home || !items || !data || !theme || !window.matchMedia) return () => {};
+    items.prepend(data);
+    items.append(theme);
     const query = window.matchMedia('(min-width: 761px)');
     let inNav: boolean | null = null;
     const place = () => {
       if (inNav === query.matches) return;
       inNav = query.matches;
-      if (query.matches) {
-        nav.append(row);
-        items.prepend(data);
-        items.append(theme);
-      } else {
-        home.after(row);
-        row.insertBefore(data, menu);
-        row.append(theme);
-      }
+      if (query.matches) nav.append(row);
+      else home.after(row);
       row.classList.toggle('global-search-row--in-nav', query.matches);
     };
     place();

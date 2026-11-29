@@ -23,11 +23,17 @@ export function TodayReviewQueueCard({
       data-over-cap={load.overCap ? 'true' : 'false'}
     >
       <p class="m-0 text-content-primary">
-        <strong>Revisão de hoje: {formatMinutes(load.totalMinutes)}</strong>
+        <strong>
+          Revisão de hoje:{' '}
+          {formatMinutes(load.overCap ? load.capMinutes! : load.totalMinutes)}
+        </strong>
         {load.capMinutes != null && (
           <span class="text-content-secondary">
             {' '}
-            · teto {formatMinutes(load.capMinutes)} ({load.budgetPct}% da meta do dia)
+            {load.overCap
+              ? `· há ${formatMinutes(load.totalMinutes)} na fila`
+              : `· limite ${formatMinutes(load.capMinutes)}`}{' '}
+            ({load.budgetPct}% da meta do dia)
           </span>
         )}
       </p>

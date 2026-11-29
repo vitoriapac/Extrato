@@ -313,7 +313,7 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
               em dias sem estudo.
             </p>
             {props.onOpenPlanningCycle && (
-              <Button variant="primary" size="small" onClick={props.onOpenPlanningCycle}>
+              <Button variant="tertiary" size="small" onClick={props.onOpenPlanningCycle}>
                 <Icon name="settings" size={13} class="icon-inline" />
                 <span>Montar o ciclo na Central do Ciclo</span>
               </Button>

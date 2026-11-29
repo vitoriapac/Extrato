@@ -739,7 +739,7 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     const title = doc.getElementById('upcomingTitle');
     const footer = doc.getElementById('upcomingFooter');
     if (title)
-      title.textContent = `Tarefas de estudo e revisões espaçadas a partir de hoje · ${allUpcoming.length}`;
+      title.textContent = `Próximas · ${allUpcoming.length}`;
     if (ul) {
       // Todos os itens: "Mostrar mais" é do montador de listas (#upcomingList).
       mountUpcomingList(ul, allUpcoming);

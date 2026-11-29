@@ -20,7 +20,7 @@ function renderReadinessSub(readiness: Record<string, any>) {
   const [, mm, dd] = String(readiness.closeDate || '').split('-');
   const close =
     readiness.preview != null && dd
-      ? `<span class="readiness-close-note">Último fechamento (${dd}/${mm}) · hoje ${readiness.preview}/100 (prévia)</span> · `
+      ? `<strong class="readiness-today">Hoje ${readiness.preview}/100 (prévia)</strong><span class="readiness-close-note">O número grande é o último fechamento (${dd}/${mm}).</span> `
       : '';
   if (!missing.length)
     return `${close}${lead} · ${readiness.availableFactors} de ${readiness.totalFactors} fatores disponíveis`;

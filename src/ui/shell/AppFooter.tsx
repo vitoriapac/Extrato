@@ -17,6 +17,8 @@ export interface AppFooterProps {
 export const APP_FOOTER_SHORTCUTS = Object.freeze([
   { keys: ['Ctrl/⌘', 'K'], label: 'busca' },
   { keys: ['Ctrl/⌘', 'Shift', '1–7'], label: 'troca de área' },
+  { keys: ['Alt', '1–5'], label: 'subabas de Desempenho' },
+  { keys: ['Alt', '6–9'], label: 'período' },
   { keys: ['Esc'], label: 'fecha' },
 ]);
 

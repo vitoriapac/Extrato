@@ -39,7 +39,7 @@ export function RealWeekBanner({
           </h4>
           <p class="text-xs text-content-secondary leading-relaxed max-w-2xl m-0">
             {hasOverdue && hasDeficit
-              ? `Você tem ${overdueCount} ${overdueCount === 1 ? 'pendência atrasada' : 'pendências atrasadas'} e ${formatPlanMinutes(deficitMinutes)} a redistribuir. Resgate em blocos curtos ou redistribua nos próximos dias; seu histórico fica como está.`
+              ? `Há atrasos e ${formatPlanMinutes(deficitMinutes)} a redistribuir. Resgate em blocos curtos ou redistribua nos próximos dias; seu histórico fica como está.`
               : hasOverdue
                 ? `Você tem ${overdueCount} ${overdueCount === 1 ? 'pendência aguardando resgate' : 'pendências aguardando resgate'}. Uma missão guiada de até 30 minutos recupera as essenciais.`
                 : `Você tem ${formatPlanMinutes(deficitMinutes)} de tarefas marcadas ainda por fazer nesta semana. Redistribua nos próximos dias, respeitando sua disponibilidade.`}

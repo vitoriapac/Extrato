@@ -18,6 +18,7 @@ import {
   renderPreparationReading,
   renderRecommendationFollowupSummary,
 } from './preparation-reading-renderer.js';
+import { renderNothingYet } from './performance-beginner-state.js';
 
 const shown = (value: number | null | undefined) => (value == null ? '—' : formatDecimal(value));
 const change = (value: number | null | undefined) =>
@@ -43,6 +44,7 @@ export function renderPerformanceOverview(
     recommendationFollowup = [],
     comparisonModel = null,
     readinessChange = null,
+    nothingYet = false,
   }: any = {}
 ) {
   const current = model.current || {},
@@ -77,5 +79,7 @@ export function renderPerformanceOverview(
   const readingHtml = renderWeekSummary(weekSummary, { escapeHtml });
   const preparationHtml = renderPreparationReading(preparationReading);
   const followupHtml = renderRecommendationFollowupSummary(recommendationFollowup, { escapeHtml });
-  return `${preparationHtml}${followupHtml}${readingHtml}${renderPerformanceSummary(renderPerformanceStory({ title: 'Como sua preparação evoluiu', summary, details: insights }), kpis, method)}${renderPerformanceDetails('Evolução da Prontidão', `${readinessChange ? renderReadinessChangeExplanation(readinessChange, { formatDate, escapeHtml }) : ''}<section class="performance-block"><h3>Prontidão ao longo do tempo</h3>${history}</section><div id="performanceReadinessMount"></div>`, 'performance-details performance-details--trajectory')}${renderPerformanceDetails('Principais mudanças', `<section class="performance-block">${changes}${range.comparePrevious ? renderComparisonCriteria() : ''}</section>`)}`;
+  const trajectory = renderPerformanceDetails('Evolução da Prontidão', `${readinessChange ? renderReadinessChangeExplanation(readinessChange, { formatDate, escapeHtml }) : ''}<section class="performance-block"><h3>Prontidão ao longo do tempo</h3>${history}</section><div id="performanceReadinessMount"></div>`, 'performance-details performance-details--trajectory');
+  if (nothingYet) return `${renderNothingYet()}${trajectory}`;
+  return `${preparationHtml}${followupHtml}${readingHtml}${renderPerformanceSummary(renderPerformanceStory({ title: 'Como sua preparação evoluiu', summary, details: insights }), kpis, method)}${trajectory}${renderPerformanceDetails('Principais mudanças', `<section class="performance-block">${changes}${range.comparePrevious ? renderComparisonCriteria() : ''}</section>`)}`;
 }

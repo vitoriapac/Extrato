@@ -415,8 +415,8 @@ test('carga da semana nomeia itens mistos e não os chama todos de revisões', (
   const html = render(h(CockpitSidebarCards, { model }));
   assert.match(html, /Tarefas e revisões/);
   assert.match(html, /Semana atual/);
-  assert.match(html, /1 pendência atrasada/);
-  assert.doesNotMatch(html, /1 revisão atrasada/);
+  // A contagem mora em "A prova hoje"; o cartão da semana não a repete.
+  assert.doesNotMatch(html, /1 pendência atrasada|1 revisão atrasada/);
 });
 
 test('tópico legado sem status segue a mesma leitura não iniciado da disciplina', async () => {

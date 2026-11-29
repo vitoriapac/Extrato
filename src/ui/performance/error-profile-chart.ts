@@ -20,20 +20,11 @@ export function renderErrorProfileChart({
 }: ErrorProfileChartProps): string {
   if (!totalErrors) return '';
 
-  const validCategories = categories.filter(c => c.count > 0);
-  const allParts: Array<{ label: string; count: number; tone: string; color: string }> = [
-    ...validCategories.map((c, i) => {
-      const tones = [
-        // Categorias são identidade, não estado: cores de disciplina (sem âmbar nem vermelho) e todas distintas.
-        { tone: 'attention', color: 'var(--subject-2)' },
-        { tone: 'secondary', color: 'var(--subject-1)' },
-        { tone: 'primary', color: 'var(--subject-3)' },
-        { tone: 'muted', color: 'var(--subject-4)' },
-      ];
-      const selected = tones[i % tones.length];
-      return { label: c.label, count: c.count, tone: selected.tone, color: selected.color };
-    }),
-  ];
+  // Tipos de erro não são disciplinas: uma cor só, do maior para o menor, com o tom marcando a posição.
+  const allParts: Array<{ label: string; count: number; tone: string; color: string }> = categories
+    .filter(c => c.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .map(c => ({ label: c.label, count: c.count, tone: 'primary', color: 'var(--chart-series-primary)' }));
 
   if (uncategorizedCount > 0) {
     allParts.push({
@@ -44,25 +35,27 @@ export function renderErrorProfileChart({
     });
   }
 
+  const shade = (index: number) => Math.max(0.3, 1 - index * 0.14).toFixed(2);
+
   // Segmentos da barra empilhada superior
   let accumulated = 0;
   const segmentsSvg = allParts
-    .map(part => {
+    .map((part, index) => {
       const share = (part.count / totalErrors) * 100;
       const x = accumulated;
       accumulated += share;
-      const opacity = part.tone === 'neutral' ? '0.2' : '0.85';
+      const opacity = part.tone === 'neutral' ? '0.2' : shade(index);
       return `<rect x="${x.toFixed(2)}%" y="0" width="${share.toFixed(2)}%" height="100%" fill="${part.color}" fill-opacity="${opacity}" rx="0"><title>${escapeHtml(part.label)}: ${part.count} erros (${Math.round(share)}%)</title></rect>`;
     })
     .join('');
 
   // Linhas detalhadas de cada categoria
   const rowsHtml = allParts
-    .map(part => {
+    .map((part, index) => {
       const share = Math.round((part.count / totalErrors) * 100);
       return `<div class="error-profile-row flex items-center justify-between text-xs py-2 border-b border-surface-subtle last:border-0">
         <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${part.color}; opacity:${part.tone === 'neutral' ? '0.35' : '1'}"></span>
+          <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${part.color}; opacity:${part.tone === 'neutral' ? '0.35' : shade(index)}"></span>
           <span class="font-medium text-content-primary">${escapeHtml(part.label)}</span>
         </div>
         <div class="flex items-center gap-3">

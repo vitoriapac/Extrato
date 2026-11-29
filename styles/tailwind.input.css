@@ -2814,7 +2814,7 @@
   .app-footer-shell {
     width: 100%;
     margin-top: 0;
-    padding: var(--space-5) 0 var(--space-4);
+    padding: var(--space-3) 0 var(--space-2);
     border-top: 3px solid var(--footer-secondary);
     background-color: var(--footer-bg);
     color: var(--footer-text);
@@ -2825,7 +2825,7 @@
 
   .app-footer {
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-2);
     width: min(100%, 1280px);
     margin-inline: auto;
     padding-inline: clamp(16px, 2.5vw, 32px);
@@ -2847,7 +2847,7 @@
 
   .app-footer__list {
     display: grid;
-    gap: var(--space-1);
+    gap: 0;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -2860,7 +2860,7 @@
   .app-footer__link {
     display: inline-flex;
     align-items: center;
-    min-height: 2.25rem;
+    min-height: 1.75rem;
     margin: 0;
     padding: 0;
     border: 0;
@@ -2910,7 +2910,7 @@
   .app-footer__text {
     display: inline-flex;
     align-items: center;
-    min-height: 2.25rem;
+    min-height: 1.75rem;
     color: var(--footer-text);
   }
 
@@ -2924,7 +2924,7 @@
     align-items: center;
     gap: var(--space-2) var(--space-4);
     margin: 0;
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-1) var(--space-4);
     border-radius: var(--radius-control);
     background: var(--footer-surface);
     border: 1px solid var(--footer-border);
@@ -2977,7 +2977,7 @@
     justify-content: space-between;
     gap: var(--space-2) var(--space-4);
     margin: 0;
-    padding-top: var(--space-4);
+    padding-top: var(--space-2);
     border-top: 1px solid var(--footer-border-subtle);
     color: var(--footer-text-muted);
     font-size: var(--text-xs);

@@ -41,16 +41,16 @@ test('Caderno de Erros alterna visão, cria flashcard e processa repetição esp
 
   // Verifica cabeçalho e métricas
   await expect(mount).toContainText('Caderno de Erros Ativo & Flashcards');
-  await expect(mount).toContainText('Revisões Hoje');
+  await expect(mount).toContainText('Revisões hoje');
 
   // Abre modal de novo card
-  const newCardBtn = mount.getByRole('button', { name: /\+ Novo Card/i });
+  const newCardBtn = mount.getByRole('button', { name: /Novo Card/i });
   await expect(newCardBtn).toBeVisible();
   await newCardBtn.click();
 
   const modal = page.locator('dialog[open]');
   await expect(modal).toBeVisible();
-  await expect(modal).toContainText('Novo Card de Erro & Flashcard');
+  await expect(modal).toContainText('Novo card de erro e flashcard');
 
   // Preenche formulário do card
   const textareas = modal.locator('textarea');
@@ -73,7 +73,7 @@ test('Caderno de Erros alterna visão, cria flashcard e processa repetição esp
   );
 
   // Clica para revelar a resposta
-  const revealBtn = mount.getByRole('button', { name: /Revelar Pegadinha & Resposta/i });
+  const revealBtn = mount.getByRole('button', { name: /Revelar pegadinha e resposta/i });
   await expect(revealBtn).toBeVisible();
   await revealBtn.click();
 
@@ -104,7 +104,7 @@ test('Acessibilidade por teclado fecha modais com Escape sem keyboard traps', as
   const mount = page.locator('#errorNotebookMount');
 
   // Abre modal
-  await mount.getByRole('button', { name: /\+ Novo Card/i }).click();
+  await mount.getByRole('button', { name: /Novo Card/i }).click();
   const modal = page.locator('dialog[open]');
   await expect(modal).toBeVisible();
 
@@ -113,7 +113,7 @@ test('Acessibilidade por teclado fecha modais com Escape sem keyboard traps', as
   await expect(modal).not.toBeVisible();
 
   // Verifica foco restaurado no botão gatilho
-  const triggerBtn = mount.getByRole('button', { name: /\+ Novo Card/i });
+  const triggerBtn = mount.getByRole('button', { name: /Novo Card/i });
   await expect(triggerBtn).toBeFocused();
 });
 
@@ -232,7 +232,8 @@ test('revisões automáticas e manuais mantêm histórico e contagens coerentes'
     return topic.id;
   });
   await activateTab(page, 'agenda');
-  await page.getByRole('button', { name: 'Gerar a partir dos concluídos' }).click();
+  await page.locator('#agendaMoreActions > summary').click();
+  await page.getByRole('menuitem', { name: 'Gerar revisões espaçadas dos concluídos' }).click();
   const generated = await page.evaluate(id => window.__EXTRATO_TEST__.getState().reviewAgenda.filter(item => item.topicId === id).map(item => item.id), topicId);
   expect(generated.length).toBeGreaterThan(0);
   await page.locator('#addAgendaRowBtn').click();

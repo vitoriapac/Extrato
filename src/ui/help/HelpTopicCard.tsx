@@ -56,7 +56,9 @@ export function HelpTopicCard({ entry }: HelpTopicCardProps): JSX.Element {
       data-help-keywords={allKeywords}
       data-help-search={searchIndex}
     >
-      <div class="mb-2 flex items-center justify-between gap-2 border-b border-border/40 pb-2 text-xs">
+      <div
+        class={`help-topic-top text-xs ${isDefaultMeta ? 'help-topic-top--bare' : 'mb-2 flex items-center justify-between gap-2 border-b border-border/40 pb-2'}`}
+      >
         <div class="flex items-center gap-2">
           {!isDefaultMeta && (
             <>

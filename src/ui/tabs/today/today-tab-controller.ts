@@ -568,13 +568,16 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
 
     if (!plan && priorities.length === 0) {
       container.innerHTML =
-        '<div class="upcoming-empty">Nenhuma atividade elegível para o tempo disponível. Confira os pré-requisitos e a meta de hoje.</div>';
+        '<div class="upcoming-empty">Ainda não há o que distribuir hoje. Cadastre disciplinas e tópicos ou ajuste suas horas disponíveis.</div>' +
+        ((state.subjects || []).length
+          ? '<a class="btn ghost small" href="#planejamento">Ajustar horas em Planejamento</a>'
+          : '<a class="btn ghost small" href="#disciplinas">Cadastrar disciplinas</a>');
       return;
     }
     if (!plan) {
       container.innerHTML = latestStudyPlan()
         ? '<div class="upcoming-empty">Nenhuma atividade do plano semanal foi distribuída para hoje. Confira a distribuição em Planejamento.</div>'
-        : '<div class="upcoming-empty">Confirme um plano em Planejamento para organizar as atividades de hoje.</div>';
+        : '<div class="upcoming-empty">Confirme um plano para organizar as atividades de hoje.</div><a class="btn ghost small" href="#planejamento">Montar meu plano</a>';
       return;
     }
 

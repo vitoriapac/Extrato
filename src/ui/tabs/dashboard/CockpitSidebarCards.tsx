@@ -130,19 +130,9 @@ export function WeeklyReviewLoadCard({ data }: { data: WeeklyReviewLoadData }): 
           </h3>
           <p class="text-xs text-content-secondary m-0 mt-1">Semana atual</p>
         </div>
-        <span
-          class={`text-xs font-data font-semibold ${
-            overdueCount >= 3
-              ? 'text-amber'
-              : overdueCount > 0
-                ? 'text-content-secondary'
-                : 'text-green'
-          }`}
-        >
-          {overdueCount === 0
-            ? 'Em dia'
-            : `${overdueCount} ${overdueCount === 1 ? 'pendência atrasada' : 'pendências atrasadas'}`}
-        </span>
+        {overdueCount === 0 && (
+          <span class="text-xs font-data font-semibold text-green">Em dia</span>
+        )}
       </div>
 
       <div class="grid grid-cols-7 gap-2 items-end h-28 pt-3 pb-1 border-b border-border-default">

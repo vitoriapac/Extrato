@@ -188,6 +188,8 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
           onTopics: () => {
             const target = agenda.ownerDocument.getElementById('agendaBody');
             if (!target) return;
+            const fold = target.closest?.('details');
+            if (fold) fold.open = true;
             target.tabIndex = -1;
             target.focus();
             target.scrollIntoView({ block: 'start' });

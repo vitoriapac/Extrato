@@ -708,6 +708,12 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
     agendaUiState.editingIsNew = true;
     agendaUiState.draft = cloneRecord(item);
     renderAgenda();
+    const body = getDoc()?.getElementById('agendaBody');
+    const fold = body?.closest?.('details') as HTMLDetailsElement | null | undefined;
+    if (fold) {
+      fold.open = true;
+      body!.querySelector?.('tr.row-editing')?.scrollIntoView?.({ block: 'center' });
+    }
   }
 
   function editAgenda(id: string) {

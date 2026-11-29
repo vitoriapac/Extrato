@@ -59,7 +59,7 @@ test('RealWeekBanner — combina atrasos e déficit com microcopy sem culpa e am
     })
   );
 
-  assert.match(html, /5 pendências atrasadas e 2 h a redistribuir/);
+  assert.match(html, /Há atrasos e 2 h a redistribuir/);
   assert.match(html, /seu histórico fica como está/);
   assert.match(html, /Resgatar atrasos/);
   assert.match(html, /Redistribuir saldo pendente/);

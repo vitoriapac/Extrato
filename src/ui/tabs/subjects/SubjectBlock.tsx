@@ -109,11 +109,9 @@ export function SubjectBlock({
           >
             <span style={{ width: `${Math.max(0, Math.min(100, progressPercent))}%` }} />
           </span>
-          {typeof accuracy30 === 'number' && (
-            <span class="subject-recent-accuracy">
-              Acerto · 30 dias <b>{formatPercent(accuracy30)}</b>
-            </span>
-          )}
+          <span class="subject-recent-accuracy">
+            Acerto · 30 dias <b>{typeof accuracy30 === 'number' ? formatPercent(accuracy30) : '—'}</b>
+          </span>
           <button
             type="button"
             class="subject-toggle btn ghost small"
@@ -124,8 +122,9 @@ export function SubjectBlock({
             data-delegated-click={`event.stopPropagation();toggleSubject('${subject.id}')`}
           >
             <Icon name={collapsed ? 'chevron-right' : 'chevron-down'} size={16} />
-            {collapsed ? 'Abrir tópicos' : 'Fechar tópicos'}
-            <span class="sr-only"> de {subject.name}</span>
+            <span class="sr-only">
+              {collapsed ? 'Abrir tópicos' : 'Fechar tópicos'} de {subject.name}
+            </span>
           </button>
           <details
             class="action-menu subject-action-menu"

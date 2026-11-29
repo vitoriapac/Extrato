@@ -3,6 +3,7 @@ import type {
   MixedReviewBatch,
   WeeklyReviewBudgetEvaluation,
 } from '../../domain/reviews/mixed-review-batch.js';
+import { formatPlanMinutes } from '../../core/format-duration.js';
 import { suggestReviewRating } from '../../domain/reviews.js';
 import { BottomSheet } from '../primitives/bottom-sheet.js';
 import { Button } from '../primitives/button.js';
@@ -33,27 +34,32 @@ export function MixedReviewBudgetPanel({
             Orçamento semanal de revisão:{' '}
             {budget.budgetMinutes > 0 ? (
               <>
-                <strong class="font-mono tabular-nums">{budget.usedMinutes}</strong> de{' '}
-                <strong class="font-mono tabular-nums">{budget.budgetMinutes} min</strong>{' '}
-                (teto <span class="font-mono tabular-nums">{budget.budgetPct}%</span>)
+                <strong class="font-mono tabular-nums">
+                  {formatPlanMinutes(budget.usedMinutes)}
+                </strong>{' '}
+                de{' '}
+                <strong class="font-mono tabular-nums">
+                  {formatPlanMinutes(budget.budgetMinutes)}
+                </strong>{' '}
+                (limite: <span class="font-mono tabular-nums">{budget.budgetPct}%</span>)
               </>
             ) : (
               <>
-                teto <strong class="font-mono tabular-nums">{budget.budgetPct}%</strong> da carga semanal
+                limite de <strong class="font-mono tabular-nums">{budget.budgetPct}%</strong> da carga semanal
               </>
             )}
           </span>
           {budget.exceeded && (
             <span class="status-badge status-badge--warning" role="status">
-              Acima do teto — prefira bateria mista por questões
+              Acima do limite — prefira bateria mista por questões
             </span>
           )}
         </div>
         <label htmlFor="weeklyReviewBudgetSelect" class="flex items-center gap-1.5">
-          <span class="text-content-secondary">Teto:</span>
+          <span class="text-content-secondary">Limite:</span>
           <select
             id="weeklyReviewBudgetSelect"
-            aria-label="Teto semanal de revisão em porcentagem"
+            aria-label="Limite semanal de revisão em porcentagem"
             class="select-control min-h-control text-xs py-1 px-2 rounded border border-border-default bg-surface-card text-content-primary"
             value={orcamentoRevisaoPct != null ? String(orcamentoRevisaoPct) : ''}
             onChange={e => onChangeBudgetPct(e.currentTarget.value)}
