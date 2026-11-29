@@ -509,14 +509,19 @@ for (const width of [320, 375]) {
     const clipped = await page
       .locator('.chart-phase-roadmap')
       .first()
-      .evaluate(
-        root =>
-          [...root.querySelectorAll('*')].filter(
+      .evaluate(root =>
+        [...root.querySelectorAll('*')]
+          .filter(
             item =>
               item.scrollWidth > item.clientWidth + 1 || item.scrollHeight > item.clientHeight + 1
-          ).length
+          )
+          // descreve o elemento: o corte só aparece no Linux do CI, e a contagem não dizia onde
+          .map(
+            item =>
+              `${item.tagName} "${item.textContent.trim().slice(0, 30)}" [${item.getAttribute('class')}] largura ${item.scrollWidth}/${item.clientWidth} altura ${item.scrollHeight}/${item.clientHeight}`
+          )
       );
-    expect(clipped).toBe(0);
+    expect(clipped).toEqual([]);
 
     // A tabela de acerto do Fechamento tem região rolável com nome e foco.
     await openPlanningSubtab(page, 'historico');
