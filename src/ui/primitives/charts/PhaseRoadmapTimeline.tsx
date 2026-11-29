@@ -71,7 +71,7 @@ export function PhaseRoadmapTimeline({
         </div>
 
         <div class="min-w-0 text-right">
-          <div class="text-2xl font-semibold font-mono tracking-tight text-content-primary">
+          <div class="text-2xl leading-normal font-semibold font-mono tracking-tight text-content-primary">
             {daysRemaining}
             <span class="text-xs font-normal text-content-secondary ml-1">dias</span>
           </div>
