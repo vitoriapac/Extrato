@@ -1987,6 +1987,11 @@
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
     },
     {
+      "file": "tests/unit/study-day-summary.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regra pura do resumo estudado por dia; roda sob UTC e America/Sao_Paulo."
+    },
+    {
       "file": "tests/unit/study-material.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato para Central de Materiais por Tópico e sanitização de URLs."
