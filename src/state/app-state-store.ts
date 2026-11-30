@@ -1,3 +1,5 @@
+import type { AppState } from '../core/types.js';
+
 export interface AppStateStoreOptions {
   getState: () => any;
   pickPersistentState: (state: any) => any;
@@ -15,6 +17,8 @@ export interface AppStateStoreOptions {
   onSaved?: () => void;
   onRenderActive?: () => void;
   showToast: (msg: string) => void;
+  /** Ajusta o estado antes de cada serialização (ex.: cópia da prova em foco). */
+  beforePersist?: (state: AppState) => void;
 }
 
 export function createAppStateStore(opts: AppStateStoreOptions) {
@@ -29,6 +33,10 @@ export function createAppStateStore(opts: AppStateStoreOptions) {
   // The previous state for automatic backups comes from memory: a full localStorage stops
   // updating silently, and reading it back would back up the same old copy every day.
   let lastSerialized: string | null = null;
+  const serialize = (state = opts.getState()) => {
+    opts.beforePersist?.(state);
+    return JSON.stringify(opts.pickPersistentState(state));
+  };
   const previousSnapshot = () => lastSerialized ?? opts.readLocalState(opts.STORAGE_KEY);
   const blocked = () => {
     if (!opts.isPersistenceBlocked?.()) return false;
@@ -74,7 +82,7 @@ export function createAppStateStore(opts: AppStateStoreOptions) {
     if (blocked()) return;
     const previousRaw = previousSnapshot();
     state.updatedAt = opts.nowISO();
-    const serialized = JSON.stringify(opts.pickPersistentState(state));
+    const serialized = serialize(state);
     lastSerialized = serialized;
     opts.writeLocalState(serialized);
     clearTimeout(saveTimeout);
@@ -98,7 +106,7 @@ export function createAppStateStore(opts: AppStateStoreOptions) {
     saveTimeout = null;
     const state = opts.getState();
     const previousRaw = previousSnapshot();
-    lastSerialized = JSON.stringify(opts.pickPersistentState(state));
+    lastSerialized = serialize(state);
     const flush = enqueueSave(lastSerialized, previousRaw);
     const result = flush.then(async () => {
       stateTransactionActive = true;
@@ -117,7 +125,7 @@ export function createAppStateStore(opts: AppStateStoreOptions) {
   }
 
   async function saveState(
-    serialized: string = JSON.stringify(opts.pickPersistentState(opts.getState())),
+    serialized: string = serialize(),
     previousRaw: string | null = null,
     notify = true
   ): Promise<void> {
@@ -191,7 +199,7 @@ export function createAppStateStore(opts: AppStateStoreOptions) {
       saveTimeout = null;
       const state = opts.getState();
       const previousRaw = previousSnapshot();
-      const serialized = JSON.stringify(opts.pickPersistentState(state));
+      const serialized = serialize(state);
       lastSerialized = serialized;
       await enqueueSave(serialized, previousRaw);
     }

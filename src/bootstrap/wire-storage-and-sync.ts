@@ -17,6 +17,7 @@ import {
   createBackupRestoreCoordinator,
 } from '../storage/backup-restore-controller.js';
 import { createStateSyncCoordinator } from '../state/state-sync-coordinator.js';
+import { syncExamProfiles } from '../application/exams/exam-profiles-sync.js';
 import { createBackupModalController } from '../ui/controllers/backup-modal-controller.js';
 import { createRemoteSyncProvider } from '../storage/remote-sync-provider.js';
 import { createRemoteSyncController } from '../ui/controllers/remote-sync-controller.js';
@@ -99,6 +100,7 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
     rotateAutomaticBackup,
     nowISO: deps.nowISO,
     getState: deps.getState,
+    beforePersist: state => syncExamProfiles(state, deps.todayISO()),
     setState: deps.setState,
     ensureStateDefaults: deps.ensureStateDefaults,
     observePlanningCapacity: deps.observePlanningCapacity,

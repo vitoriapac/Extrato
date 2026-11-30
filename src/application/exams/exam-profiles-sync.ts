@@ -1,0 +1,86 @@
+import type { AppState, ExamBlueprint, ExamProfile } from '../../core/types.js';
+import { structuredCloneSafe } from '../../core/utils.js';
+import { selectFocusExamId } from '../../domain/exams/exam-balance-policy.js';
+import { invalidateExamDerived } from './exam-scope-transition.js';
+
+export function focusExamProfile(state: AppState): ExamProfile | null {
+  return (state.examProfiles || []).find(p => p.id === state.examFocusId) ?? null;
+}
+
+function blueprintFromProfile(profile: ExamProfile): ExamBlueprint {
+  const { id, name: _n, interest: _i, status: _s, allContent, ...fields } =
+    structuredCloneSafe(profile);
+  return { ...fields, activeExamTags: allContent ? [] : [id] } as ExamBlueprint;
+}
+
+function applyFocusBlueprint(state: AppState, profile: ExamProfile): void {
+  state.examBlueprint = blueprintFromProfile(profile);
+  state.examDate = state.examBlueprint.examDate ?? '';
+}
+
+/**
+ * Mantém `state.examBlueprint` como cópia da prova em foco. Sem perfis, não faz nada.
+ * Nunca toca histórico nem o plano confirmado: só descarta os derivados da prova.
+ */
+export function syncExamProfiles(
+  state: AppState,
+  today: string
+): { focusId: string | null; focusChanged: boolean } {
+  const profiles = state.examProfiles;
+  if (!Array.isArray(profiles) || !profiles.length) return { focusId: null, focusChanged: false };
+  const previousId = state.examFocusId;
+  const blueprint = state.examBlueprint;
+  // 1. A amarra de examDate (state.examDate vence) e depois blueprint → perfil do foco anterior.
+  if (blueprint) {
+    if (!state.examDate && blueprint.examDate) state.examDate = blueprint.examDate;
+    blueprint.examDate = state.examDate || null;
+    const index = profiles.findIndex(p => p.id === previousId);
+    if (index >= 0) {
+      const { id, name, interest, status, allContent } = profiles[index];
+      const { activeExamTags: _tags, ...fields } = structuredCloneSafe(blueprint);
+      profiles[index] = {
+        ...fields,
+        id,
+        name,
+        interest,
+        status,
+        ...(allContent ? { allContent } : {}),
+      };
+    }
+  }
+  // 2. Prova ativa com data passada vira realizada.
+  for (const p of profiles) if (p.status === 'ativa' && p.examDate && p.examDate < today) p.status = 'realizada';
+  // 3. Novo foco.
+  const focusId = selectFocusExamId(profiles, today);
+  const focusChanged = focusId !== previousId;
+  if (focusChanged) {
+    const focus = profiles.find(p => p.id === focusId);
+    if (focus) applyFocusBlueprint(state, focus);
+    else if (state.examBlueprint) {
+      // 5. Sem prova ativa: fica o blueprint do último foco, sem data.
+      state.examBlueprint.examDate = null;
+      state.examDate = '';
+    }
+    state.examFocusId = focusId;
+    invalidateExamDerived(state);
+  }
+  return { focusId, focusChanged };
+}
+
+export function upsertExamProfile(state: AppState, profile: ExamProfile, today: string): void {
+  const next = structuredCloneSafe(profile);
+  const index = state.examProfiles.findIndex(p => p.id === next.id);
+  if (index >= 0) state.examProfiles[index] = next;
+  else state.examProfiles.push(next);
+  // O blueprint é a cópia viva do foco: sem isto o sync devolveria a versão antiga ao perfil.
+  if (next.id === state.examFocusId) applyFocusBlueprint(state, next);
+  syncExamProfiles(state, today);
+  invalidateExamDerived(state);
+}
+
+/** Remove só o perfil; assuntos, sessões e simulados ficam como estão. */
+export function removeExamProfile(state: AppState, id: string, today: string): void {
+  state.examProfiles = state.examProfiles.filter(p => p.id !== id);
+  syncExamProfiles(state, today);
+  invalidateExamDerived(state);
+}

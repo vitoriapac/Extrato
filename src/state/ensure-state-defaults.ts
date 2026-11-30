@@ -6,6 +6,7 @@ import { PRIORITY_ALGORITHM_VERSION } from '../domain/analytics/priority-score.j
 import { EXAM_INTELLIGENCE_VERSION } from '../domain/exam-intelligence/config.js';
 import { ADAPTIVE_PLANNING_VERSION } from '../domain/planning/adaptive-planning.js';
 import { createAdaptiveReviewState, REVIEW_RATINGS } from '../domain/reviews.js';
+import { syncExamProfiles } from '../application/exams/exam-profiles-sync.js';
 import { normalizeStudySession } from '../domain/sessions/study-session.js';
 import { CURRENT_SCHEMA_VERSION, DIFFICULTY_OPTIONS } from './schema.js';
 import { assignSubjectColors } from '../domain/subjects/subject-color.js';
@@ -116,9 +117,15 @@ export function ensureStateDefaultsWithDeps(deps: EnsureStateDefaultsDependencie
       : state.metas.horasDiarias;
   }
   if (typeof state.examDate !== 'string') state.examDate = '';
-  state.examBlueprint = normalizeExamBlueprint(state.examBlueprint, state.examDate);
   state.examProfiles = normalizeExamProfiles(state.examProfiles);
   if (typeof state.examFocusId !== 'string') state.examFocusId = null;
+  // Os ids dos perfis valem como tag ativa; sem eles o foco sumiria de activeExamTags a cada carga.
+  state.examBlueprint = normalizeExamBlueprint(
+    state.examBlueprint,
+    state.examDate,
+    state.examProfiles.map(p => p.id)
+  );
+  syncExamProfiles(state, todayISO());
   state.algorithmVersions = normalizeAlgorithmVersions(state.algorithmVersions);
   state.algorithmVersions.recommendations = PRIORITY_ALGORITHM_VERSION;
   state.algorithmVersions.examIntelligence = EXAM_INTELLIGENCE_VERSION;

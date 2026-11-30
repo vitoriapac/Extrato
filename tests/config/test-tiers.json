@@ -1062,6 +1062,11 @@
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
     },
     {
+      "file": "tests/unit/exam-profiles-sync.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
+    },
+    {
       "file": "tests/unit/exam-report-weekly-focus.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
@@ -2407,6 +2412,11 @@
       "rationale": "Contrato Node pré-existente: valida realismo do dataset da Demo sem inflacionamento artificial."
     },
     {
+      "file": "tests/unit/exam-balance-policy.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
+    },
+    {
       "file": "tests/unit/exam-count-import.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node pré-existente: contagem e importação de prova anterior por tópico."
@@ -2505,6 +2515,11 @@
       "file": "tests/unit/schema-migration-v37.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato de migração determinística v1/v36 -> v37 preservando snapshots históricos."
+    },
+    {
+      "file": "tests/unit/schema-migration-v38.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato de migração v37 -> v38: perfis de prova a partir do blueprint legado."
     },
     {
       "file": "tests/unit/simulated-remediation-quick-wins.test.js",

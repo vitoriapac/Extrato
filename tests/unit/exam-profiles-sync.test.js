@@ -1,0 +1,244 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  syncExamProfiles,
+  upsertExamProfile,
+  removeExamProfile,
+  focusExamProfile,
+} from '../../src/application/exams/exam-profiles-sync.js';
+import { createAppStateStore } from '../../src/state/app-state-store.js';
+import { ensureStateDefaultsWithDeps } from '../../src/state/ensure-state-defaults.js';
+import { addLocalDays, daysBetweenCalendarDates } from '../../src/core/date-utils.js';
+import { isFinalStretchActive } from '../../src/domain/planning/final-stretch-policy.js';
+
+const TODAY = '2026-11-30';
+const inDays = n => addLocalDays(TODAY, n);
+
+/** @returns {any} */
+function profile(id, overrides = {}) {
+  return {
+    id,
+    name: id.toUpperCase(),
+    interest: 'principal',
+    status: 'ativa',
+    examDate: inDays(60),
+    targetScore: 70,
+    subjects: [],
+    ...overrides,
+  };
+}
+
+function blueprintOf(p) {
+  const { id, name, interest, status, allContent, ...fields } = structuredClone(p);
+  return { ...fields, activeExamTags: allContent ? [] : [id] };
+}
+
+/** @returns {any} */
+function stateWith(profiles, focusId = profiles[0]?.id ?? null) {
+  const focus = profiles.find(p => p.id === focusId);
+  const blueprint = focus ? blueprintOf(focus) : { examDate: null, subjects: [], activeExamTags: [] };
+  return {
+    examProfiles: structuredClone(profiles),
+    examFocusId: focusId,
+    examBlueprint: blueprint,
+    examDate: blueprint.examDate ?? '',
+    diagnosis: { stale: true },
+    readiness: { stale: true },
+    subjects: [{ id: 's1', topics: [{ id: 't1' }] }],
+    studySessions: [{ id: 'ss1' }],
+    simulacoes: [{ id: 'sim1' }],
+  };
+}
+
+test('edição em examBlueprint.cutoff chega ao perfil em foco depois do sync', () => {
+  const state = stateWith([profile('a'), profile('b', { interest: 'normal' })]);
+  state.examBlueprint.cutoff = { score: 62 };
+  const result = syncExamProfiles(state, TODAY);
+  assert.deepEqual(result, { focusId: 'a', focusChanged: false });
+  assert.deepEqual(state.examProfiles[0].cutoff, { score: 62 });
+  assert.equal('activeExamTags' in state.examProfiles[0], false);
+  assert.equal(state.examProfiles[0].name, 'A');
+  // Sem troca de foco, os derivados não são descartados.
+  assert.deepEqual(state.diagnosis, { stale: true });
+});
+
+test('prova em foco passa da data: vira realizada e o foco muda para a outra', () => {
+  const state = stateWith([
+    profile('a', { examDate: inDays(-1) }),
+    profile('b', { interest: 'normal', examDate: inDays(40) }),
+  ]);
+  const result = syncExamProfiles(state, TODAY);
+  assert.deepEqual(result, { focusId: 'b', focusChanged: true });
+  assert.equal(state.examProfiles[0].status, 'realizada');
+  assert.equal(state.examFocusId, 'b');
+  assert.equal(state.examBlueprint.examDate, inDays(40));
+  assert.equal(state.examDate, inDays(40));
+  assert.deepEqual(state.examBlueprint.activeExamTags, ['b']);
+  assert.equal(state.diagnosis, null);
+  assert.equal(state.readiness, null);
+});
+
+test('prova de hoje continua ativa', () => {
+  const state = stateWith([profile('a', { examDate: TODAY })]);
+  syncExamProfiles(state, TODAY);
+  assert.equal(state.examProfiles[0].status, 'ativa');
+  assert.equal(state.examFocusId, 'a');
+});
+
+test('import de snapshot com outro foco: examBlueprint é a cópia do foco do snapshot', () => {
+  const state = stateWith([profile('a'), profile('b', { interest: 'normal' })]);
+  const snapshotV38 = stateWith(
+    [profile('x', { targetScore: 81 }), profile('y', { interest: 'treino' })],
+    'x'
+  );
+  snapshotV38.examBlueprint.cutoff = { score: 55 };
+  Object.assign(state, structuredClone(snapshotV38));
+  const result = syncExamProfiles(state, TODAY);
+  assert.equal(result.focusId, 'x');
+  assert.equal(state.examBlueprint.targetScore, 81);
+  assert.deepEqual(state.examBlueprint.cutoff, { score: 55 });
+  assert.deepEqual(state.examProfiles.find(p => p.id === 'x').cutoff, { score: 55 });
+  assert.deepEqual(state.examBlueprint.activeExamTags, ['x']);
+});
+
+test('removeExamProfile da prova em foco: foco passa para a outra sem tocar conteúdo', () => {
+  const state = stateWith([profile('a'), profile('b', { interest: 'normal', targetScore: 50 })]);
+  const before = structuredClone({
+    subjects: state.subjects,
+    studySessions: state.studySessions,
+    simulacoes: state.simulacoes,
+  });
+  removeExamProfile(state, 'a', TODAY);
+  assert.deepEqual(
+    state.examProfiles.map(p => p.id),
+    ['b']
+  );
+  assert.equal(state.examFocusId, 'b');
+  assert.equal(state.examBlueprint.targetScore, 50);
+  assert.equal(focusExamProfile(state).id, 'b');
+  assert.deepEqual(state.subjects, before.subjects);
+  assert.deepEqual(state.studySessions, before.studySessions);
+  assert.deepEqual(state.simulacoes, before.simulacoes);
+});
+
+test('todas as provas realizadas ou arquivadas: foco null e examDate null', () => {
+  const state = stateWith([
+    profile('a', { examDate: inDays(-3) }),
+    profile('b', { interest: 'normal', status: 'arquivada' }),
+  ]);
+  const result = syncExamProfiles(state, TODAY);
+  assert.deepEqual(result, { focusId: null, focusChanged: true });
+  assert.equal(state.examFocusId, null);
+  assert.equal(state.examBlueprint.examDate, null);
+  assert.equal(state.examDate, '');
+  // Mantém o resto do blueprint do último foco.
+  assert.equal(state.examBlueprint.targetScore, 70);
+  assert.equal(focusExamProfile(state), null);
+  // A prova realizada guarda a própria data.
+  assert.equal(state.examProfiles[0].examDate, inDays(-3));
+  // Novo sync é estável.
+  assert.deepEqual(syncExamProfiles(state, TODAY), { focusId: null, focusChanged: false });
+});
+
+test('sem perfis o sync é no-op e não mexe na prova configurada', () => {
+  /** @type {any} */
+  const state = {
+    examProfiles: [],
+    examFocusId: null,
+    examDate: inDays(20),
+    examBlueprint: { examDate: inDays(20), targetScore: 75, activeExamTags: ['bb-escriturario'] },
+  };
+  const before = structuredClone(state);
+  assert.deepEqual(syncExamProfiles(state, TODAY), { focusId: null, focusChanged: false });
+  assert.deepEqual(state, before);
+});
+
+test('state.examDate vence o blueprint antes de copiar para o perfil', () => {
+  const state = stateWith([profile('a')]);
+  state.examDate = inDays(45);
+  syncExamProfiles(state, TODAY);
+  assert.equal(state.examBlueprint.examDate, inDays(45));
+  assert.equal(state.examProfiles[0].examDate, inDays(45));
+});
+
+test('Normal a 10 dias e Principal a 30: reta final ativa; Normal virando Treino devolve a Principal', () => {
+  const state = stateWith(
+    [
+      profile('principal', { interest: 'principal', examDate: inDays(30) }),
+      profile('normal', { interest: 'normal', examDate: inDays(10) }),
+    ],
+    'principal'
+  );
+  syncExamProfiles(state, TODAY);
+  assert.equal(state.examFocusId, 'normal');
+  assert.equal(state.examDate, inDays(10));
+  assert.equal(isFinalStretchActive(daysBetweenCalendarDates(TODAY, state.examDate)), true);
+
+  /** @type {any} */
+  const normal = { ...focusExamProfile(state), interest: 'treino' };
+  upsertExamProfile(state, normal, TODAY);
+  assert.equal(state.examFocusId, 'principal');
+  assert.equal(state.examDate, inDays(30));
+  assert.equal(isFinalStretchActive(daysBetweenCalendarDates(TODAY, state.examDate)), false);
+  assert.equal(state.examProfiles.find(p => p.id === 'normal').interest, 'treino');
+});
+
+test('upsertExamProfile do foco atualiza o blueprint e invalida derivados', () => {
+  const state = stateWith([profile('a', { allContent: true })]);
+  upsertExamProfile(state, { ...state.examProfiles[0], targetScore: 90 }, TODAY);
+  assert.equal(state.examBlueprint.targetScore, 90);
+  assert.deepEqual(state.examBlueprint.activeExamTags, []);
+  assert.equal(state.examProfiles[0].targetScore, 90);
+  assert.equal(state.diagnosis, null);
+  upsertExamProfile(state, profile('c', { interest: 'treino' }), TODAY);
+  assert.deepEqual(
+    state.examProfiles.map(p => p.id),
+    ['a', 'c']
+  );
+});
+
+test('scheduleSave chama beforePersist antes de serializar', () => {
+  const calls = [];
+  /** @type {any} */
+  const state = { n: 1 };
+  const store = createAppStateStore({
+    getState: () => state,
+    pickPersistentState: s => {
+      calls.push(`pick:${s.n}`);
+      return s;
+    },
+    writeLocalState: () => {},
+    readLocalState: () => null,
+    STORAGE_KEY: 'k',
+    nowISO: () => '2026-11-30T12:00:00Z',
+    isDemoMode: () => false,
+    rotateAutomaticBackup: async () => true,
+    showToast: () => {},
+    beforePersist: (/** @type {any} */ s) => {
+      calls.push('before');
+      s.n = 2;
+    },
+  });
+  store.scheduleSave();
+  store.cancelPendingSave();
+  assert.deepEqual(calls, ['before', 'pick:2']);
+});
+
+test('ensureStateDefaults preserva o id do foco em activeExamTags e sincroniza', () => {
+  /** @type {any} */
+  let state = stateWith([profile('exam-default', { allContent: false })]);
+  state.examBlueprint.targetScore = 40;
+  ensureStateDefaultsWithDeps({
+    getState: () => state,
+    setState: next => {
+      state = next;
+    },
+    nowISO: () => '2026-11-30T12:00:00.000Z',
+    todayISO: () => TODAY,
+    normalizeHistoryEvent: () => {},
+    normalizeErrorBreakdown: () => {},
+    refreshAllTopicReviewStats: () => {},
+  });
+  assert.deepEqual(state.examBlueprint.activeExamTags, ['exam-default']);
+  assert.equal(state.examProfiles[0].targetScore, 40);
+});

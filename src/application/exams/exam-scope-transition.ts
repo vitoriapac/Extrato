@@ -20,7 +20,12 @@ export function setActiveExamTags(
   if (!changed) return false;
   state.examBlueprint.activeExamTags = next;
   if (configuredAt) state.examBlueprint.configuredAt = configuredAt;
-  for (const field of DERIVED_FIELDS) if (field in state) state[field] = null;
+  invalidateExamDerived(state);
   return true;
+}
+/** Descarta os caches derivados da prova; histórico e plano confirmado ficam intactos. */
+export function invalidateExamDerived(state: object): void {
+  const target = state as Record<string, unknown>;
+  for (const field of DERIVED_FIELDS) if (field in target) target[field] = null;
 }
 export { DERIVED_FIELDS };

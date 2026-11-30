@@ -30,6 +30,7 @@ export interface StateSyncCoordinatorOptions {
   flashSaved: () => void;
   showToast: (message: string) => void;
   sessionStorage?: Storage;
+  beforePersist?: (state: AppState) => void;
 }
 
 export function createStateSyncCoordinator(options: StateSyncCoordinatorOptions) {
@@ -107,6 +108,7 @@ export function createStateSyncCoordinator(options: StateSyncCoordinatorOptions)
     notifyRemoteState: serialized => notifyRemoteState(serialized),
     onSaved: () => flashSaved(),
     showToast,
+    beforePersist: options.beforePersist,
   });
 
   stateChannel?.addEventListener('message', event => {

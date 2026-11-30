@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-408 arquivos Node e 83 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+411 arquivos Node e 83 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -217,6 +217,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/evidence-badge.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/evidence-quality.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/evidence-scope-migration.test.js | node | Aplicação | critical | — | contract | none |
+| tests/unit/exam-balance-policy.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/exam-count-import.test.js | node | Inteligência da prova | critical | — | contract | none |
 | tests/unit/exam-cutoff-scores.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/exam-cutoff.test.js | node | Inteligência da prova | functional | — | contract | none |
@@ -233,6 +234,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/exam-matrix-controller.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/exam-matrix.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/exam-planning-integration.test.js | node | Inteligência da prova | critical | — | contract, integration | none |
+| tests/unit/exam-profiles-sync.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/exam-report-weekly-focus.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/exam-scope-transition.test.js | node | Inteligência da prova | critical | — | contract | none |
 | tests/unit/exam-scope.test.js | node | Inteligência da prova | critical | — | contract | none |
@@ -398,6 +400,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/routine-sustainability.test.js | node | Sustentabilidade | functional | — | contract | none |
 | tests/unit/row-action-names.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/schema-migration-v37.test.js | node | Aplicação | critical | — | contract | none |
+| tests/unit/schema-migration-v38.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/schema-v36-migration.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/scroll-behavior.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/search-controller.test.js | node | Aplicação | functional | — | contract | none |
