@@ -16,6 +16,7 @@ const SCALAR_PERSISTENT_KEYS = [
   'schemaVersion',
   'executionMode',
   'examDate',
+  'examFocusId',
   'lastBackupAt',
   'lastExportAt',
   'achievementsBaselined',

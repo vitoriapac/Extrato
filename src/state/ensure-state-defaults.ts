@@ -15,6 +15,7 @@ import { normalizeSleepEntry } from '../domain/sleep-log.js';
 import {
   normalizeAlgorithmVersions,
   normalizeExamBlueprint,
+  normalizeExamProfiles,
   normalizeTopicStrategy,
 } from './strategic.js';
 
@@ -116,6 +117,8 @@ export function ensureStateDefaultsWithDeps(deps: EnsureStateDefaultsDependencie
   }
   if (typeof state.examDate !== 'string') state.examDate = '';
   state.examBlueprint = normalizeExamBlueprint(state.examBlueprint, state.examDate);
+  state.examProfiles = normalizeExamProfiles(state.examProfiles);
+  if (typeof state.examFocusId !== 'string') state.examFocusId = null;
   state.algorithmVersions = normalizeAlgorithmVersions(state.algorithmVersions);
   state.algorithmVersions.recommendations = PRIORITY_ALGORITHM_VERSION;
   state.algorithmVersions.examIntelligence = EXAM_INTELLIGENCE_VERSION;

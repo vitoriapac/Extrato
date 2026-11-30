@@ -988,6 +988,7 @@ export function validateBackupData(
     'lawNotebook',
     'jurisprudenceNotebook',
     'sleepLog',
+    'examProfiles',
   ];
   const envelope = validateBackupEnvelope(data, {
     currentVersion: options.currentSchemaVersion ?? CURRENT_SCHEMA_VERSION,

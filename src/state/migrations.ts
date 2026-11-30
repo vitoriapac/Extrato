@@ -14,8 +14,10 @@ import { CURRENT_SCHEMA_VERSION } from './schema.ts';
 import {
   normalizeTopicStrategy,
   normalizeExamBlueprint,
+  normalizeExamProfiles,
   normalizeAlgorithmVersions,
 } from './strategic.ts';
+import { EXAM_TAG_LABELS } from '../domain/exams/exam-constants.ts';
 
 export interface StateMigratorOptions {
   nowISO: () => string;
@@ -529,6 +531,34 @@ export function createStateMigrator({
     return data;
   }
 
+  // Cada tag legada vira um perfil de prova; sem tags, um perfil único "Minha prova".
+  function migrateV37toV38(data: Record<string, unknown>) {
+    const blueprint = normalizeExamBlueprint(data.examBlueprint, data.examDate as string);
+    const { activeExamTags: tags, ...fields } = blueprint;
+    const base = tags.length
+      ? tags.map((tag, index) => ({
+          ...structuredClone(fields),
+          id: tag,
+          name: EXAM_TAG_LABELS[tag] || tag,
+          interest: index === 0 ? 'principal' : 'normal',
+          status: 'ativa',
+        }))
+      : [
+          {
+            ...structuredClone(fields),
+            // Id derivado de configuredAt para a migração ser repetível.
+            id: `exam-${(blueprint.configuredAt || 'default').replace(/[^a-z0-9]/gi, '')}`,
+            name: 'Minha prova',
+            interest: 'principal',
+            status: 'ativa',
+            allContent: true,
+          },
+        ];
+    data.examProfiles = normalizeExamProfiles(base);
+    data.examFocusId = (data.examProfiles as Array<{ id: string }>)[0]?.id ?? null;
+    return data;
+  }
+
   function migrateV36toV37(data: Record<string, unknown>) {
     if (Array.isArray(data.subjects)) {
       data.subjects.forEach(subject => {
@@ -610,6 +640,7 @@ export function createStateMigrator({
         34: migrateV34toV35,
         35: migrateV35toV36,
         36: migrateV36toV37,
+        37: migrateV37toV38,
       },
     });
   }

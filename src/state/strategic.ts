@@ -6,7 +6,14 @@ import { normalizeBanca, normalizeQuestionMinutes } from '../domain/questions/ba
 import { normalizeExamCutoff } from '../domain/analytics/cutoff-reference.ts';
 import { normalizePostExam } from '../domain/planning/post-exam.ts';
 import { isSafeId } from '../core/utils.ts';
-import type { ExamBlockConfig, ExamBlueprint, ExamPriority, Topic } from '../core/types.ts';
+import { EXAM_INTEREST_FACTORS } from '../domain/exams/exam-balance-policy.ts';
+import type {
+  ExamBlockConfig,
+  ExamBlueprint,
+  ExamPriority,
+  ExamProfile,
+  Topic,
+} from '../core/types.ts';
 
 export const DEFAULT_ALGORITHM_VERSIONS = Object.freeze({
   readiness: 1,
@@ -67,7 +74,11 @@ export function normalizeExamBlocks(rawBlocks: unknown): ExamBlockConfig[] {
   return normalized;
 }
 
-export function normalizeExamBlueprint(value: unknown = {}, legacyExamDate = ''): ExamBlueprint {
+export function normalizeExamBlueprint(
+  value: unknown = {},
+  legacyExamDate = '',
+  allowedTags: string[] = []
+): ExamBlueprint {
   const source: Record<string, any> =
     value && typeof value === 'object' && !Array.isArray(value)
       ? (value as Record<string, any>)
@@ -91,7 +102,7 @@ export function normalizeExamBlueprint(value: unknown = {}, legacyExamDate = '')
             source.activeExamTags.filter(
               (tag: unknown): tag is string =>
                 typeof tag === 'string' &&
-                ['bb-escriturario', 'caixa-tbn', 'caixa-tbn-ti'].includes(tag)
+                ['bb-escriturario', 'caixa-tbn', 'caixa-tbn-ti', ...allowedTags].includes(tag)
             )
           ),
         ]
@@ -155,6 +166,27 @@ export function normalizeExamBlueprint(value: unknown = {}, legacyExamDate = '')
         }
       : {}),
   };
+}
+
+export function normalizeExamProfiles(value: unknown, legacyExamDate = ''): ExamProfile[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const profiles: ExamProfile[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !item.id) continue;
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    const { activeExamTags: _tags, ...blueprint } = normalizeExamBlueprint(item, legacyExamDate);
+    profiles.push({
+      ...blueprint,
+      id: item.id,
+      name: typeof item.name === 'string' && item.name.trim() ? item.name.trim() : 'Minha prova',
+      interest: item.interest in EXAM_INTEREST_FACTORS ? item.interest : 'normal',
+      status: ['ativa', 'realizada', 'arquivada'].includes(item.status) ? item.status : 'ativa',
+      ...(item.allContent === true ? { allContent: true } : {}),
+    });
+  }
+  return profiles;
 }
 
 export function normalizeAlgorithmVersions(value: unknown = {}): Record<string, number> {

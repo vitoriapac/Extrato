@@ -1,5 +1,6 @@
 import type { AdaptiveReviewState } from '../domain/reviews.ts';
 import type { SimulationScoring } from '../domain/exams/simulation-score.ts';
+import type { ExamInterest } from '../domain/exams/exam-balance-policy.ts';
 /**
  * @fileoverview Definições de tipos centrais do StudyTrack para TypeScript e JSDoc.
  */
@@ -301,6 +302,18 @@ export interface ExamBlueprint {
   protocolChecks?: { examDate: string; keys: string[] } | null;
   /** Gabarito preliminar e prazo de recurso da prova de `examDate`. */
   postExam?: PostExamRecord | null;
+}
+
+export type ExamProfileStatus = 'ativa' | 'realizada' | 'arquivada';
+
+/** Prova-alvo; reaproveita os campos do plano de prova, sem as tags legadas. */
+export interface ExamProfile extends Omit<ExamBlueprint, 'activeExamTags'> {
+  id: string;
+  name: string;
+  interest: ExamInterest;
+  status: ExamProfileStatus;
+  /** Prova sem edital: considera todo o conteúdo cadastrado. */
+  allContent?: boolean;
 }
 
 export interface PostExamRecord {
@@ -646,6 +659,8 @@ export interface AppState {
   metas: Metas;
   examDate: string;
   examBlueprint: ExamBlueprint;
+  examProfiles: ExamProfile[];
+  examFocusId: string | null;
   algorithmVersions: Record<string, number>;
   progressHistory: ProgressHistoryEntry[];
   readinessSnapshots: ReadinessSnapshot[];
