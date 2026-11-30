@@ -738,14 +738,9 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
     if (history) history.innerHTML = renderDecisionHistory(model.decisionHistory, options);
     // Sem retratos nem decisões, o modo Essencial mostra uma frase em vez do botão "Mostrar" sozinho.
     const emptyNote = doc.getElementById('weeklyHistoryEmpty');
-    const historySection = doc.getElementById('metasHistorySection');
     const historyEmpty =
       !(state.weeklyCloseSnapshots || []).length && !model.decisionHistory.items.length;
     emptyNote?.classList?.toggle('is-empty', historyEmpty);
-    const reveal = historySection?.previousElementSibling as HTMLElement | null;
-    if (reveal?.classList?.contains('advanced-reveal'))
-      reveal.hidden =
-        historyEmpty || Boolean(historySection?.classList?.contains('is-advanced-open'));
     if (simReplan) simReplan.innerHTML = renderPostSimulationReplan(model.postSimulation, options);
   }
 

@@ -2921,9 +2921,9 @@ html[data-density="compact"] .overview-section-heading{margin-top:var(--space-6)
 .readiness-factor-action:focus-visible{outline:2px solid var(--brand-on-header);outline-offset:2px}
 
 /* ===== MODO ESSENCIAL (F10) ===== */
-.advanced-reveal,.term-hint{display:none}
-[data-essential="on"] [data-advanced]:not(.is-advanced-open){display:none}
-[data-essential="on"] .advanced-reveal:not([hidden]){display:inline-flex;margin:var(--space-2) 0 var(--space-4)}
+.term-hint{display:none}
+[data-advanced][data-advanced-locked]{display:none!important}
+.advanced-locked{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:var(--space-2) 0 var(--space-4);font:var(--text-xs) var(--font-body);color:var(--ink-soft)}
 [data-essential="on"] .term-hint,.performance-reading .term-hint,#approvalDashboard .term-hint{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:4px;padding:0;vertical-align:middle;background:transparent;border:1px solid currentColor;border-radius:50%;color:inherit;font:600 var(--text-micro)/1 var(--font-body);cursor:pointer;opacity:.8}
 [data-essential="on"] .term-hint,.performance-reading .term-hint,#approvalDashboard .term-hint{position:relative}
 [data-essential="on"] .term-hint::after,.performance-reading .term-hint::after,#approvalDashboard .term-hint::after{content:"";position:absolute;inset:-11px}
@@ -3722,8 +3722,6 @@ body.timer-focus-active .achievement-toast-viewport{top:auto;bottom:max(var(--sp
 .plan-roadmap__step.is-current{color:var(--heading)}.plan-roadmap__step.is-current .plan-roadmap__mark{background:var(--action-primary-bg);border-color:var(--action-primary-bg);color:var(--action-primary-text)}.plan-roadmap__step.is-current .plan-roadmap__label{font-weight:600}
 .plan-roadmap__step.is-done .plan-roadmap__mark{background:var(--surface-card-muted);color:var(--chart-series-primary)}
 @media (max-width:560px){.plan-roadmap__step{grid-template-columns:2rem minmax(0,1fr)}.plan-roadmap__action{grid-column:1/-1}.plan-roadmap__action .btn{width:100%}}
-/* Essencial: metas marcadas como avançadas continuam escondidas mesmo com o display próprio do cartão. */
-[data-essential="on"] #metasContainer .meta-card[data-advanced]:not(.is-advanced-open){display:none}
 .plan-roadmap__date{display:flex;flex-direction:column;gap:2px;font:var(--text-xs) var(--font-body);color:var(--ink-soft)}.plan-roadmap__date input{min-height:var(--touch-target);padding:var(--space-1) var(--space-2);border:1px solid var(--border-control);border-radius:var(--radius-control);background:var(--paper);color:var(--ink);font:var(--text-body) var(--font-data)}
 /* Ritmo: o próximo passo quando a meta fica abaixo do necessário ou o ritmo termina depois da prova. */
 .pace-next{margin:var(--space-2) 0;padding:var(--space-2) var(--space-3);border:1px solid var(--chart-series-secondary);background:var(--surface-card-muted)}.pace-next p{margin:0 0 var(--space-1);font:var(--text-small) var(--font-body);color:var(--ink);max-width:none}.pace-next__actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}

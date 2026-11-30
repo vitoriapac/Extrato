@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-422 arquivos Node e 84 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+423 arquivos Node e 84 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -218,6 +218,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/essay-and-pre-edital.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/essay-cebraspe-and-technical.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/essential-mode.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/essential-unlock-decoration.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/evidence-badge.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/evidence-quality.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/evidence-scope-migration.test.js | node | Aplicação | critical | — | contract | none |

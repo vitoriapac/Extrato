@@ -62,38 +62,16 @@ test('a Semana marca como avançados a execução das prioridades, o histórico 
     { priorityPlannedMinutes: 60, priorityExecutedMinutes: 30, strategicAdherence: 50 },
     '09/11 a 15/11'
   );
-  assert.match(priorities, /data-advanced="execução das prioridades"/);
+  assert.match(
+    priorities,
+    /data-advanced="Execução das prioridades" data-advanced-key="execucao-estrategica"/
+  );
   assert.match(
     readFileSync('index.html', 'utf8'),
-    /id="adaptivePlanningHistory" data-advanced="histórico de adaptações"/
+    /id="adaptivePlanningHistory" data-advanced="Histórico de adaptações" data-advanced-key="adaptacoes"/
   );
   const controller = readFileSync('src/ui/tabs/goals/study-plan-builder-controller.ts', 'utf8');
   assert.match(controller, /'Revisar proposta de estratégia', 'estratégia por fase'/);
-});
-
-test('decorateAdvancedReveals põe "Mostrar …" antes do bloco avançado e uma vez só', async () => {
-  const { decorateAdvancedReveals } = await import('../../src/ui/essential-mode.js');
-  const made = [];
-  const block = {
-    dataset: { advanced: 'execução das prioridades' },
-    ownerDocument: {
-      createElement: () => {
-        const el = { className: '', textContent: '', addEventListener() {}, type: '' };
-        made.push(el);
-        return el;
-      },
-    },
-    before(el) {
-      block.inserted = el;
-    },
-  };
-  const root = /** @type {any} */ ({
-    querySelectorAll: () => (block.dataset.advancedReady === undefined ? [block] : []),
-  });
-  decorateAdvancedReveals(root);
-  decorateAdvancedReveals(root);
-  assert.equal(made.length, 1);
-  assert.equal(block.inserted.textContent, 'Mostrar execução das prioridades');
 });
 
 test('modo completo é sugerido a quem tem 14 dias de registros ou 300 questões (item 10)', async () => {

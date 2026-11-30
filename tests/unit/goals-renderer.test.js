@@ -107,5 +107,6 @@ test('metas enxutas: sem meta mensal na tela; só acerto, dias e questões ficam
     ['Simulados na semana', true],
   ]);
   assert.match(html, /data-advanced="meta de aderência"/);
+  assert.equal((html.match(/data-advanced-key="metas-avancadas"/g) || []).length, 2);
   assert.equal(JSON.stringify(goals).includes('mensal'), true, 'o dado salvo continua no estado');
 });

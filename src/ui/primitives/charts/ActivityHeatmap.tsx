@@ -155,6 +155,8 @@ export function ActivityHeatmap({
             type="button"
             aria-pressed={!isCalendar}
             data-delegated-click="setHeatmapMode('hours')"
+            data-advanced="Horários do dia"
+            data-advanced-key="cronobiologia"
             class={`btn small inline-flex items-center gap-2${!isCalendar ? ' active' : ' ghost'}`}
           >
             <Icon name="clock" size={13} />
@@ -305,14 +307,21 @@ export function ActivityHeatmap({
 
           {/* Celular: a grade de 364 dias não tem alvo de toque utilizável; as últimas 12 semanas viram uma lista. */}
           {hasActivity && isCalendar && (
-            <ul class="heatmap-weekly-mobile" aria-label="Dias com atividade nas últimas 12 semanas">
+            <ul
+              class="heatmap-weekly-mobile"
+              aria-label="Dias com atividade nas últimas 12 semanas"
+            >
               {weeklyActivity(days).map(week => (
                 <li key={week.start}>
                   <span>
                     Semana de {week.start.slice(8, 10)}/{week.start.slice(5, 7)}
                   </span>
                   <span class="heatmap-weekly-mobile__bar" aria-hidden="true">
-                    <i style={{ width: `${Math.round((week.active / Math.max(1, week.total)) * 100)}%` }} />
+                    <i
+                      style={{
+                        width: `${Math.round((week.active / Math.max(1, week.total)) * 100)}%`,
+                      }}
+                    />
                   </span>
                   <span>
                     {week.active} de {week.total} {week.total === 1 ? 'dia' : 'dias'}

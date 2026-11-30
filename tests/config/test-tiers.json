@@ -987,6 +987,11 @@
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
     },
     {
+      "file": "tests/unit/essential-unlock-decoration.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Decoração do Essencial por evidência e aviso de liberação, sem browser."
+    },
+    {
       "file": "tests/unit/essential-mode.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato unitário rápido no Node."

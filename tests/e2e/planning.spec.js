@@ -282,7 +282,7 @@ test('perfil vazio abre a Semana com o roteiro de 4 passos e uma única ação c
   expect(solid).toEqual([]);
 });
 
-test('modo Essencial esconde os blocos avançados da Semana atrás de "Mostrar …" e o modo completo mostra tudo', async ({
+test('modo Essencial: sem evidência a Semana mostra linhas de bloqueio; com dados as análises já aparecem abertas', async ({
   page,
 }) => {
   test.setTimeout(150_000);
@@ -290,14 +290,10 @@ test('modo Essencial esconde os blocos avançados da Semana atrás de "Mostrar �
   await openDemo(page);
   await openPlanningSubtab(page, 'semana');
   const priorities = page.locator('#metasSub-semana .metas-priority-summary');
-  await page.evaluate(() => document.documentElement.removeAttribute('data-essential'));
-  await expect(priorities).toBeVisible();
   await page.evaluate(() => document.documentElement.setAttribute('data-essential', 'on'));
-  await expect(priorities).toBeHidden();
-  const reveal = page.getByRole('button', { name: 'Mostrar execução das prioridades' });
-  await expect(reveal).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Mostrar histórico de adaptações' })).toBeVisible();
-  await reveal.click();
+  await expect(priorities).toBeVisible();
+  await expect(page.locator('.advanced-locked')).toHaveCount(0);
+  await page.evaluate(() => document.documentElement.removeAttribute('data-essential'));
   await expect(priorities).toBeVisible();
 });
 
@@ -316,18 +312,23 @@ test('perfil vazio mostra a disponibilidade fora da dobra e não inventa capacid
   await expect(summary).toContainText('Não informada');
   await expect(page.locator('#metasSub-semana')).not.toContainText('17 h 30 min');
   // O passo "Horas por dia" do roteiro não aparece como feito com o padrão do app.
-  await expect(page.locator('.plan-roadmap__step.is-done', { hasText: 'Horas por dia' })).toHaveCount(0);
+  await expect(
+    page.locator('.plan-roadmap__step.is-done', { hasText: 'Horas por dia' })
+  ).toHaveCount(0);
 });
 
-test('metas: o modo Essencial mostra 3 e o modo completo mostra todas', async ({ page }) => {
+test('metas: o modo Essencial sem dados mostra 4 (a aderência não tem regra de evidência), no completo mostra todas', async ({
+  page,
+}) => {
   test.setTimeout(150_000);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openDemo(page);
+  await page.goto('/?test=1');
+  await page.locator('#testReport').evaluate(node => node.remove());
   await openPlanningSubtab(page, 'semana');
   await page.locator('#metasAdjust').evaluate(node => (node.open = true));
   const cards = page.locator('#metasContainer .meta-card');
   await page.evaluate(() => document.documentElement.setAttribute('data-essential', 'on'));
-  await expect(cards.locator('visible=true')).toHaveCount(3);
+  await expect(cards.locator('visible=true')).toHaveCount(4);
   await page.evaluate(() => document.documentElement.removeAttribute('data-essential'));
   // Acerto, dias, aderência, tópicos, questões e simulados; a meta mensal saiu da tela.
   await expect(cards.locator('visible=true')).toHaveCount(6);
@@ -469,7 +470,7 @@ test('Histórico da demo tem menos de 20 dobras à vista e pagina decisões e fe
   await expect(retrato.locator('.weekly-adherence').first()).toBeAttached();
 });
 
-test('Histórico vazio no Essencial explica o que vai aparecer, sem botão solitário', async ({
+test('Histórico vazio no Essencial explica o que vai aparecer e quando libera', async ({
   page,
 }) => {
   test.setTimeout(150_000);
@@ -484,8 +485,8 @@ test('Histórico vazio no Essencial explica o que vai aparecer, sem botão solit
   await openPlanningSubtab(page, 'historico');
   await expect(page.locator('#weeklyHistoryEmpty')).toBeVisible();
   await expect(
-    page.getByRole('button', { name: /^Mostrar Retratos e histórico de decisões/ })
-  ).toBeHidden();
+    page.locator('.advanced-locked', { hasText: 'Retratos e histórico de decisões' })
+  ).toContainText('libera com 2 fechamentos semanais (você tem 0)');
 });
 
 for (const width of [320, 375]) {

@@ -1,4 +1,10 @@
-// Essential mode (F10) decorations: one-click reveals for advanced analyses and short term hints.
+// Essential mode (F10) decorations: evidence-based locks for advanced analyses and short term hints.
+import {
+  ADVANCED_UNLOCK_RULES,
+  evaluateAdvancedUnlocks,
+  type AdvancedKey,
+} from '../domain/analytics/advanced-unlocks.js';
+
 export const TERM_HINTS: Readonly<Record<string, string>> = Object.freeze({
   prontidao:
     'Nota de 0 a 100 que junta cobertura, domínio, retenção, consistência e simulados. Não é chance de aprovação.',
@@ -43,30 +49,118 @@ export function decorateTermHints(root: ParentNode = document) {
   });
 }
 
-/** Opens an essential-mode [data-advanced] block and hides its "Mostrar …" button; callers that jump to a block (Ctrl+K, deep links) use this so essential mode never strands them. */
+export type AdvancedUnlocks = ReturnType<typeof evaluateAdvancedUnlocks>;
+type DecorationContext = { essentialOn: boolean; unlocks: AdvancedUnlocks };
+
+// Blocos que a pessoa abriu com "Ver mesmo assim"; vale até recarregar e sobrevive aos renders.
+const openedKeys = new Set<string>();
+let lastContext: DecorationContext | null = null;
+
+const lockLineOf = (block: HTMLElement) => {
+  const before = block.previousElementSibling as HTMLElement | null;
+  return before?.classList.contains('advanced-locked') ? before : null;
+};
+
+function openBlock(block: HTMLElement) {
+  if (block.dataset.advancedLocked === undefined) return;
+  block.hidden = false;
+  delete block.dataset.advancedLocked;
+}
+
+/** Opens a [data-advanced] block and drops its lock line; callers that jump to a block (Ctrl+K, deep links) use this so essential mode never strands them. */
 export function revealAdvanced(block: HTMLElement | null | undefined, focus = true) {
   if (!block) return;
+  if (block.dataset.advancedKey) openedKeys.add(block.dataset.advancedKey);
   block.classList.add('is-advanced-open');
-  const before = block.previousElementSibling as HTMLElement | null;
-  if (before?.classList.contains('advanced-reveal')) before.hidden = true;
+  openBlock(block);
+  lockLineOf(block)?.remove();
   if (!focus) return;
   if (!block.matches('button,a,summary,input,select,textarea,[tabindex]')) block.tabIndex = -1;
   block.focus({ preventScroll: true });
 }
 
-/** Puts a "Mostrar …" button before each [data-advanced] block; in essential mode it opens that block. */
-export function decorateAdvancedReveals(root: ParentNode = document) {
-  root
-    .querySelectorAll<HTMLElement>('[data-advanced]:not([data-advanced-ready])')
-    .forEach(block => {
-      block.dataset.advancedReady = '';
-      const button = block.ownerDocument.createElement('button');
-      button.type = 'button';
-      button.className = 'btn ghost small advanced-reveal';
-      button.textContent = `Mostrar ${block.dataset.advanced}`;
-      button.addEventListener('click', () => revealAdvanced(block));
-      block.before(button);
-    });
+/**
+ * Essencial ligado: cada [data-advanced] com chave conhecida fica aberto se a evidência já libera,
+ * ou escondido atrás de uma linha de bloqueio com "Ver mesmo assim". Idempotente: roda a cada render.
+ * Sem `ctx`, usa o último recebido (renders parciais de um container).
+ */
+export function decorateAdvancedReveals(
+  root: ParentNode = document,
+  ctx: DecorationContext | null = lastContext
+) {
+  if (ctx) lastContext = ctx;
+  if (!ctx || typeof root?.querySelectorAll !== 'function') return;
+  // Blocos movidos entre containers deixam a linha para trás; recomeçar evita linhas órfãs.
+  root.querySelectorAll('.advanced-locked').forEach(line => line.remove());
+  root.querySelectorAll<HTMLElement>('[data-advanced]').forEach(block => {
+    const key = block.dataset.advancedKey as AdvancedKey | undefined;
+    const rule = key ? ADVANCED_UNLOCK_RULES[key] : undefined;
+    const unlock = key ? ctx.unlocks[key] : undefined;
+    if (
+      !ctx.essentialOn ||
+      !key ||
+      !rule ||
+      !unlock ||
+      unlock.unlocked ||
+      openedKeys.has(key) ||
+      block.classList.contains('is-advanced-open')
+    ) {
+      openBlock(block);
+      return;
+    }
+    block.hidden = true;
+    block.dataset.advancedLocked = '';
+    const doc = block.ownerDocument;
+    const line = doc.createElement('p');
+    line.className = 'advanced-locked';
+    line.textContent = `${rule.label} · libera com ${unlock.need} ${unlock.unitLabel} (você tem ${unlock.have})`;
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'btn ghost small';
+    button.textContent = 'Ver mesmo assim';
+    button.addEventListener('click', () => revealAdvanced(block));
+    line.append(button);
+    block.before(line);
+  });
+}
+
+/**
+ * Avisa uma vez cada análise recém-liberada. A primeira chamada (nada gravado) e o modo completo
+ * só gravam em silêncio, para quem atualiza o app não receber uma rajada de avisos.
+ */
+export function createUnlockNotifier({
+  storage,
+  key = 'studytrack.essential.unlocked',
+}: {
+  storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
+  key?: string;
+}) {
+  return {
+    notify(unlocks: AdvancedUnlocks, essentialOn: boolean): string | null {
+      const open = (Object.keys(ADVANCED_UNLOCK_RULES) as AdvancedKey[]).filter(
+        k => unlocks[k]?.unlocked
+      );
+      let seen: string[] | null = null;
+      try {
+        const parsed = JSON.parse(storage?.getItem(key) ?? 'null');
+        seen = Array.isArray(parsed) ? parsed : null;
+      } catch {
+        seen = null;
+      }
+      const fresh = seen ? open.filter(k => !seen.includes(k)) : [];
+      if (!seen || fresh.length) {
+        try {
+          storage?.setItem(key, JSON.stringify([...new Set([...(seen ?? []), ...open])]));
+        } catch {
+          // Modo privado: sem registro, nada é anunciado.
+        }
+      }
+      if (!essentialOn || !fresh.length) return null;
+      return fresh.length === 1
+        ? `Nova análise liberada: ${ADVANCED_UNLOCK_RULES[fresh[0] as AdvancedKey].label}`
+        : `${fresh.length} análises liberadas`;
+    },
+  };
 }
 
 /** Evidência mínima para sugerir o modo completo a quem começou no Essencial. */

@@ -515,17 +515,11 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     );
     if (activeSubs.length === 0 || !hasPlanningContext) {
       mount.hidden = true;
-      const before = mount.previousElementSibling as HTMLElement | null;
-      if (before?.classList?.contains('advanced-reveal')) before.hidden = true;
       return;
     }
 
     mount.hidden = false;
     decorateAdvancedReveals(subSemana);
-    const before = mount.previousElementSibling as HTMLElement | null;
-    if (before?.classList?.contains('advanced-reveal')) {
-      before.hidden = mount.classList.contains('is-advanced-open');
-    }
 
     syncCycleDraftFromState();
     const cycle = (state.studyCycle || null) as StudyCycleQueue | null;

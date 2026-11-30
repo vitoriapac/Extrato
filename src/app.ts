@@ -27,7 +27,9 @@ import {
   createEssentialController,
   createPreferencesController,
 } from './ui/controllers/preferences-controller.js';
+import { evaluateAdvancedUnlocks } from './domain/analytics/advanced-unlocks.js';
 import {
+  createUnlockNotifier,
   decorateAdvancedReveals,
   decorateTermHints,
   renderEssentialGraduation,
@@ -93,13 +95,28 @@ const syncEssentialGraduation = () =>
     storage: localStorage,
     onShowFull: () => essentialController.set(false),
   });
+// Só depois da carga inicial: com o estado ainda vazio, a primeira gravação do aviso causaria uma rajada.
+let essentialUnlocksReady = false;
+const unlockNotifier = createUnlockNotifier({ storage: localStorage });
+const syncEssentialUnlocks = () => {
+  if (!essentialUnlocksReady) return;
+  const unlocks = evaluateAdvancedUnlocks(state);
+  const essentialOn = essentialController.current();
+  decorateAdvancedReveals(document, { essentialOn, unlocks });
+  const message = unlockNotifier.notify(unlocks, essentialOn);
+  if (message) showToast(message);
+};
 document.getElementById('essentialToggleBtn')?.addEventListener('click', () => {
   essentialController.toggle();
   syncEssentialGraduation();
 });
+// Qualquer troca do modo (botão, aviso de transição, ajuste direto) redecora as análises.
+new MutationObserver(syncEssentialUnlocks).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ['data-essential'],
+});
 // O rodapé precisa existir antes dos controladores que ligam listeners nos seus botões.
 mountAppFooter(document);
-decorateAdvancedReveals(document);
 decorateTermHints(document);
 
 let state: AppState = createDefaultState();
@@ -368,7 +385,10 @@ masterRenderer = createMasterRenderer({
     uiControllers.weeklyCloseModalController.renderStudyTrack32Insights(),
   errorBoundary,
   scheduleSave: storageAndSync.scheduleSave,
-  onRenderFinish: domainAnalytics.studyCandidateService.clearRenderCandidatesCache,
+  onRenderFinish: () => {
+    domainAnalytics.studyCandidateService.clearRenderCandidatesCache();
+    syncEssentialUnlocks();
+  },
 });
 
 const render = (scope = 'all') => masterRenderer.render(scope);
@@ -400,6 +420,8 @@ const activateInitialTab = () => {
     testMode: TEST_MODE,
   });
   syncEssentialGraduation();
+  essentialUnlocksReady = true;
+  syncEssentialUnlocks();
   uiControllers.tabRouter.activateInitialTab();
   uiControllers.firstAccessModalController?.checkAndTrigger();
   scheduleAchievementCheck();

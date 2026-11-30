@@ -632,7 +632,7 @@ export function createStudyPlanBuilderController(deps: StudyPlanBuilderControlle
           ? '<button class="btn" type="button" data-delegated-click="calculateStudyPlanPreview()">Calcular proposta semanal</button>'
           : '<a class="btn" href="#planejamento/prova">Definir data da prova</a>';
       const whatIf =
-        '<button class="btn tertiary" type="button" data-delegated-click="openWhatIfSimulator()">Simular &quot;E se?&quot;</button>';
+        '<button class="btn tertiary" type="button" data-advanced="Simulador de Cenários — E se?" data-advanced-key="e-se" data-delegated-click="openWhatIfSimulator()">Simular &quot;E se?&quot;</button>';
       const phaseView = phaseStrategyController.view();
       const phaseProposal = latest && !phaseView ? currentPhaseStrategy() : null;
       if (latest) {
@@ -651,7 +651,7 @@ export function createStudyPlanBuilderController(deps: StudyPlanBuilderControlle
           timeStyle: 'short',
         });
         const inline = (action: string, label: string, advanced = '') =>
-          `<button class="btn tertiary" type="button"${advanced ? ` data-advanced="${advanced}"` : ''} data-delegated-click="${action}">${label}</button>`;
+          `<button class="btn tertiary" type="button"${advanced ? ` data-advanced="Meta de tópicos e simulados na semana" data-advanced-key="metas-avancadas"` : ''} data-delegated-click="${action}">${label}</button>`;
         const stateLine = `<div class="confirmed-plan-note"><strong>Plano ${formatPlanMinutes(latest.weeklyPlannedMinutes)}/semana</strong><span title="Confirmado em ${confirmedAt}">com tarefa marcada ${formatPlanMinutes(marked)} · ${missing > 0 ? `falta marcar ${formatPlanMinutes(missing)}` : 'tudo marcado'} · prova em ${latest.examDate ? formatDatePt(latest.examDate) : 'data não definida'}</span>${activeOperation ? inline('undoLatestDailyPlanGeneration()', 'Desfazer última distribuição') : ''}${phaseProposal?.state === 'proposal' ? inline('previewPhaseStrategy()', 'Revisar proposta de estratégia', 'estratégia por fase') : ''}${latest.phaseStrategy?.status === 'applied' ? inline('revertPhaseStrategy()', 'Reverter última estratégia por fase', 'estratégia por fase') : ''}</div>`;
         container.innerHTML = `${stateLine}<div class="study-plan-actions">${primaryAction}<button class="btn tertiary" type="button" data-delegated-click="calculateStudyPlanPreview()">Recalcular plano</button>${whatIf}</div>${phaseProposal?.state === 'cooldown' ? `<p class="helper-text">${escapeHtml((phaseProposal as { reason?: string }).reason)}</p>` : ''}${phaseView ? renderPhaseStrategy(phaseView, { preview: phaseView.state === 'proposal', canRevert: false }) : ''}`;
         decorateReveals(rawContainer);
