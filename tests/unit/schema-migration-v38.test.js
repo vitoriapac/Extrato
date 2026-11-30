@@ -107,6 +107,7 @@ test('validador de backup exige examProfiles como lista quando presente', () => 
   assert.equal(bad.valid, false);
   assert.match(bad.message, /examProfiles/);
   for (const extra of [{ examProfiles: [] }, {}]) {
+    /** @type {any} */
     const r = validateBackupData({ schemaVersion: 38, subjects: [], ...extra });
     assert.doesNotMatch(String(r.message), /examProfiles/);
   }

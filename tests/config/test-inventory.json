@@ -6495,7 +6495,7 @@
         "../../src/core/date-utils.js",
         "../../src/domain/planning/final-stretch-policy.js"
       ],
-      "staticTestDeclarations": 12,
+      "staticTestDeclarations": 14,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

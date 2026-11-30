@@ -121,9 +121,40 @@ test('removeExamProfile da prova em foco: foco passa para a outra sem tocar cont
   assert.deepEqual(state.simulacoes, before.simulacoes);
 });
 
-test('todas as provas realizadas ou arquivadas: foco null e examDate null', () => {
+test('prova única legada com data passada: realizada, segue em foco e mantém data e pós-prova', () => {
+  const postExam = { examDate: inDays(-3), submittedAt: '2026-11-28' };
+  const state = stateWith([profile('a', { examDate: inDays(-3) })]);
+  state.examBlueprint.postExam = postExam;
+  const result = syncExamProfiles(state, TODAY);
+  assert.deepEqual(result, { focusId: 'a', focusChanged: false });
+  assert.equal(state.examProfiles[0].status, 'realizada');
+  assert.equal(state.examFocusId, 'a');
+  assert.equal(state.examBlueprint.examDate, inDays(-3));
+  assert.equal(state.examDate, inDays(-3));
+  assert.deepEqual(state.examBlueprint.postExam, postExam);
+  assert.deepEqual(state.examProfiles[0].postExam, postExam);
+  assert.deepEqual(state.diagnosis, { stale: true });
+});
+
+test('sem prova ativa, o foco vai para a realizada mais recente', () => {
+  const state = stateWith(
+    [
+      profile('a', { status: 'realizada', examDate: inDays(-30) }),
+      profile('b', { status: 'realizada', examDate: inDays(-5), targetScore: 66 }),
+      profile('c', { status: 'arquivada', examDate: inDays(-1) }),
+    ],
+    'a'
+  );
+  const result = syncExamProfiles(state, TODAY);
+  assert.deepEqual(result, { focusId: 'b', focusChanged: true });
+  assert.equal(state.examBlueprint.examDate, inDays(-5));
+  assert.equal(state.examDate, inDays(-5));
+  assert.equal(state.examBlueprint.targetScore, 66);
+});
+
+test('todas as provas arquivadas: foco null e examDate null', () => {
   const state = stateWith([
-    profile('a', { examDate: inDays(-3) }),
+    profile('a', { status: 'arquivada', examDate: inDays(-3) }),
     profile('b', { interest: 'normal', status: 'arquivada' }),
   ]);
   const result = syncExamProfiles(state, TODAY);
@@ -134,7 +165,7 @@ test('todas as provas realizadas ou arquivadas: foco null e examDate null', () =
   // Mantém o resto do blueprint do último foco.
   assert.equal(state.examBlueprint.targetScore, 70);
   assert.equal(focusExamProfile(state), null);
-  // A prova realizada guarda a própria data.
+  // A prova arquivada guarda a própria data.
   assert.equal(state.examProfiles[0].examDate, inDays(-3));
   // Novo sync é estável.
   assert.deepEqual(syncExamProfiles(state, TODAY), { focusId: null, focusChanged: false });

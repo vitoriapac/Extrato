@@ -51,13 +51,19 @@ export function syncExamProfiles(
   // 2. Prova ativa com data passada vira realizada.
   for (const p of profiles) if (p.status === 'ativa' && p.examDate && p.examDate < today) p.status = 'realizada';
   // 3. Novo foco.
-  const focusId = selectFocusExamId(profiles, today);
+  // Sem prova ativa, a realizada mais recente segue em foco: mantém o fluxo pós-prova (gabarito, recurso).
+  const focusId =
+    selectFocusExamId(profiles, today) ??
+    profiles
+      .filter(p => p.status === 'realizada')
+      .sort((a, b) => (b.examDate ?? '').localeCompare(a.examDate ?? ''))[0]?.id ??
+    null;
   const focusChanged = focusId !== previousId;
   if (focusChanged) {
     const focus = profiles.find(p => p.id === focusId);
     if (focus) applyFocusBlueprint(state, focus);
     else if (state.examBlueprint) {
-      // 5. Sem prova ativa: fica o blueprint do último foco, sem data.
+      // 5. Nenhuma prova ativa nem realizada: fica o blueprint do último foco, sem data.
       state.examBlueprint.examDate = null;
       state.examDate = '';
     }
