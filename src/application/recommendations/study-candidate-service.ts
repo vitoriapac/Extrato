@@ -7,6 +7,7 @@ import {
   calculateCoverageRhythm,
   calculateOverdueReviewsCount,
 } from '../../domain/planning/rhythm-estimator.js';
+import { examWeight } from '../../domain/exams/exam-balance-policy.js';
 import { buildStudyCandidates } from '../build-study-candidates.js';
 import { buildStudyPlan } from '../build-study-plan.js';
 import { recommendStudy } from '../recommend-study.js';
@@ -229,6 +230,10 @@ export function createStudyCandidateService(deps: StudyCandidateServiceDependenc
         ),
       ])
     );
+    const examProfiles = (state.examProfiles || [])
+      .filter(p => p.status === 'ativa')
+      .map(p => ({ ...p, weight: examWeight(p, todayISO()) }))
+      .filter((p): p is typeof p & { weight: number } => p.weight != null);
     return (
       buildStudyCandidates({
         priorities,
@@ -242,6 +247,7 @@ export function createStudyCandidateService(deps: StudyCandidateServiceDependenc
         activeExamTags: state.examBlueprint.activeExamTags || [],
         exams: state.exams,
         examQuestions: state.examQuestions,
+        ...(examProfiles.length >= 2 ? { examProfiles } : {}),
       })
         // Topics left out by the syllabus triage leave planning and suggestions, not the analytics.
         .filter(item => !(item.topicId && getTopicById(item.topicId)?.topic?.outOfStrategy))

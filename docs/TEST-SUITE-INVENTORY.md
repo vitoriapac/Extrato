@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-411 arquivos Node e 83 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+412 arquivos Node e 83 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -165,6 +165,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/cloud-saas-provider.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/cockpit-sidebar-view-model.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/cognitive-profile.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/combined-exam-impact.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/composite-score-projection.test.js | node | Trajetória | functional | — | contract | none |
 | tests/unit/consolidated-signal-contract.test.js | node | Datas | critical | — | contract | none |
 | tests/unit/consolidated-signals.test.js | node | Datas | critical | — | contract | none |

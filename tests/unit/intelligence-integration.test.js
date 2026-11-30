@@ -272,7 +272,7 @@ test('saúde da revisão alimenta a prioridade com o mesmo contrato dos demais s
     'algorithmVersion',
   ])
     assert.ok(key in scored);
-  assert.equal(scored.algorithmVersion, 5);
+  assert.equal(scored.algorithmVersion, 6);
   assert.ok(scored.factors.reviewHealthRisk > 40);
   assert.ok(scored.reasons.includes('saúde da revisão (revisões feitas no prazo) requer atenção'));
 });

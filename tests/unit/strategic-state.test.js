@@ -59,7 +59,7 @@ test('normaliza pesos e versões de algoritmos', () => {
     readiness: 2,
     retention: 1,
     reviewHealth: 1,
-    recommendations: 5,
+    recommendations: 6,
     examIntelligence: 1,
     adaptivePlanning: 5,
     recommendationOutcomes: 1,

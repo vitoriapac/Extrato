@@ -4,7 +4,7 @@ import {
   describeScoreEvidence,
 } from './score-evidence.js';
 
-export const PRIORITY_ALGORITHM_VERSION = 5;
+export const PRIORITY_ALGORITHM_VERSION = 6;
 export const PRIORITY_WEIGHTS = Object.freeze({
   examImpact: 0.225,
   retentionRisk: 0.175,
@@ -30,6 +30,14 @@ export interface PriorityCandidate {
   [key: string]: any;
 }
 
+function distanceText(days: number | null | undefined) {
+  if (days == null) return 'sem data';
+  if (days < 14) return days === 1 ? 'em 1 dia' : `em ${days} dias`;
+  if (days < 60) return `em ${Math.round(days / 7)} semanas`;
+  const months = Math.round(days / 30);
+  return months === 1 ? 'em 1 mês' : `em ${months} meses`;
+}
+
 /**
  * Calcula a pontuação e justificativa de prioridade para um tópico ou candidato de estudo.
  */
@@ -44,7 +52,19 @@ export function calculatePriorityScore(candidate: PriorityCandidate = {}) {
   if (result.factors.reviewHealthRisk >= 40) reasons.push('saúde da revisão (revisões feitas no prazo) requer atenção');
   if (result.factors.retentionRisk >= 40) reasons.push('retenção estimada pede reforço');
   if (result.factors.masteryGap >= 40) reasons.push('há margem relevante para melhorar o domínio');
-  if (result.factors.examImpact >= 60) reasons.push('alto impacto configurado na prova');
+  if (result.factors.examImpact >= 60) {
+    const sources = candidate.examImpactSources as
+      | Array<{ impact: number; name: string; daysToExam: number | null }>
+      | undefined;
+    reasons.push(
+      sources?.length
+        ? 'vale ' +
+            sources
+              .map(s => `${Math.round(s.impact)} em ${s.name} (${distanceText(s.daysToExam)})`)
+              .join(' e ')
+        : 'alto impacto configurado na prova'
+    );
+  }
   if (result.factors.recencyRisk >= 40) reasons.push('tempo elevado sem contato');
   const evidence = describeScoreEvidence({
     completeness: result.completeness,

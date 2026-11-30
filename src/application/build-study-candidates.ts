@@ -4,7 +4,21 @@ import { withPrerequisiteEligibility } from '../domain/study-eligibility.js';
 import { buildTopicSignals } from '../domain/analytics/topic-signals.js';
 import { buildTopicExamProfile } from './exam-intelligence/build-topic-exam-profile.js';
 import { resolveValidatedExamImpact } from '../domain/exam-intelligence/validated-impact.js';
+import { combineExamImpacts } from '../domain/exams/exam-balance-policy.js';
+import { isTopicInExamScope } from '../domain/exams/exam-scope.js';
+import { daysBetweenCalendarDates } from '../core/date-utils.js';
+import { TOPIC_IMPACT_SOURCES } from '../domain/analytics/topic-strategy.js';
 import { EXAM_INTELLIGENCE_VERSION } from '../domain/exam-intelligence/config.js';
+
+interface CombinedExamProfile {
+  id: string;
+  name: string;
+  weight: number;
+  subjects: Array<{ subjectId: string }>;
+  allContent?: boolean;
+  banca?: string;
+  examDate: string | null;
+}
 
 export function buildStudyCandidates({
   priorities = [],
@@ -18,7 +32,9 @@ export function buildStudyCandidates({
   activeExamTags = [],
   exams = [],
   examQuestions = [],
+  examProfiles = [],
 }: any = {}) {
+  const profiles: CombinedExamProfile[] = examProfiles;
   const catalog = new Map<string, any>(topics.map((topic: any) => [topic.id, topic]));
   const candidates = priorities.map((priority: any) => {
     const topic = catalog.get(priority.topicId),
@@ -34,7 +50,35 @@ export function buildStudyCandidates({
       examQuestions,
     });
     const validatedImpact = resolveValidatedExamImpact(examProfile);
-    const examImpact = validatedImpact.value;
+    let examImpact = validatedImpact.value;
+    let examImpactSources: unknown[] | undefined;
+    if (profiles.length >= 2) {
+      const entries = profiles.map(p => {
+        const tags = p.allContent ? [] : [p.id];
+        const profile = buildTopicExamProfile({
+          topic,
+          subjectConfig: p.subjects.find(s => s.subjectId === priority.subjectId),
+          activeExamTags: tags,
+          exams: p.banca ? exams.filter((e: { banca?: string }) => !e.banca || e.banca === p.banca) : exams,
+          examQuestions,
+        });
+        const resolved = resolveValidatedExamImpact(profile);
+        const impact = profile.impactSource === TOPIC_IMPACT_SOURCES.MISSING ? null : (resolved.value ?? null);
+        return { p, weight: p.weight, impact, inScope: isTopicInExamScope(topic, tags) };
+      });
+      examImpact = combineExamImpacts(entries);
+      examImpactSources = entries
+        .flatMap(e => (e.inScope && e.impact != null ? [{ ...e, impact: e.impact }] : []))
+        .sort((a, b) => b.weight * b.impact - a.weight * a.impact)
+        .slice(0, 3)
+        .map(e => ({
+          examId: e.p.id,
+          name: e.p.name,
+          impact: e.impact,
+          examDate: e.p.examDate ?? null,
+          daysToExam: e.p.examDate ? daysBetweenCalendarDates(today, e.p.examDate) : null,
+        }));
+    }
     const mastery = diagnosis?.mastery?.confidence > 0 ? diagnosis.mastery.score : null;
     const daysSinceContact = diagnosis?.lastActivity
       ? Math.max(0, Number(priority.diasSemEstudar) || 0)
@@ -108,6 +152,7 @@ export function buildStudyCandidates({
       action: priority.recommendedAction,
       risk,
       ...signals,
+      ...(examImpactSources ? { examImpactSources } : {}),
       examIntelligence: {
         ...examProfile,
         ...validatedImpact,
