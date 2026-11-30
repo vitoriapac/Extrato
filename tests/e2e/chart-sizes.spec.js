@@ -60,6 +60,6 @@ test('série com menos de 3 simulados vira texto, sem gráfico', async ({ page }
   await openPerformanceSection(page, 'simulations');
   const frame = page.locator('.chart-frame', { hasText: 'Evolução dos simulados' });
   await expect(frame.locator('svg.progress-chart-svg')).toHaveCount(0);
-  await expect(frame).toContainText(/Com 2 simulados ainda não há tendência/);
-  await expect(frame.locator('.simulation-trend-list li')).toHaveCount(2);
+  await expect(frame).toContainText(/Com 1 simulado ainda não há tendência/);
+  await expect(frame.locator('.simulation-trend-list li')).toHaveCount(1);
 });

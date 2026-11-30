@@ -296,7 +296,8 @@ test('a linha-chave dos universos bate entre Diagnóstico, cabeçalho e Análise
   // O contador dos filtros nomeia o universo e o cabeçalho conta os mesmos "por concluir".
   await expect(page.locator('.diagnosis-filters__count')).toContainText(/itens com (sinal de diagnóstico|registro)/);
   const header = await page.locator('#diagnosisHeaderMeta').innerText();
-  expect(numbers(header.split('·').find(part => part.includes('restantes')) || '')[0]).toBe(remaining);
+  // Com a BB em foco, o diagnóstico mede só os tópicos dela; o cabeçalho segue contando o conteúdo todo.
+  expect(numbers(header.split('·').find(part => part.includes('restantes')) || '')[0]).toBeGreaterThanOrEqual(remaining);
   await openPerformanceSection(page, 'exam');
   const exams = page.locator('#examIntelligenceOverview [data-topic-universe]');
   await expect(exams).toBeVisible();

@@ -185,8 +185,9 @@ export function generateDemoData({
       examDate: shiftDate(state.examDate, 75),
     },
   ];
+  // A disciplina só da Caixa (índice 14) fica sem meta: com a BB em foco, as metas do editor somam 220.
   // Repartição da meta global de questões da semana (demoScenario.goals.weeklyQuestions = 220) entre as 17 disciplinas: a soma fecha.
-  const demoQuestionShares = [40, 20, 14, 25, 12, 14, 10, 10, 10, 8, 8, 8, 8, 8, 8, 8, 9];
+  const demoQuestionShares = [40, 20, 14, 33, 12, 14, 10, 10, 10, 8, 8, 8, 8, 8, 0, 8, 9];
   state.metasPorDisciplina = state.subjects.map((subject: any, index: any) => ({
     id: `demo-subject-goal-${index + 1}`,
     subjectId: subject.id,
@@ -315,9 +316,7 @@ export function generateDemoData({
   state.lastBackupAt = timestamp(today);
   state.lastExportAt = timestamp(shiftDate(today, -3)!);
   state.updatedAt = timestamp(today);
-  // Por último: o foco vem da regra real. A demo continua analisando o conjunto das duas provas,
-  // então o recorte de tópicos do blueprint não é reduzido ao da prova em foco.
+  // Por último: o foco vem da regra real; o histórico acima já foi montado com as duas provas.
   syncExamProfiles(state, today);
-  state.examBlueprint.activeExamTags = [EXAM_TAGS.BB, EXAM_TAGS.CAIXA];
   return state;
 }

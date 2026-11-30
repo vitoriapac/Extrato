@@ -119,7 +119,8 @@ test('inteligência da prova e planejamento preservam escopo, dados e capacidade
     topics,
     blueprint: demo.examBlueprint,
   });
-  assert.equal(quality.coveragePercent, 92);
+  // A demo abre com a BB em foco: a cobertura do edital é medida só nela.
+  assert.equal(quality.coveragePercent, 94.6);
   assert.equal(quality.confidence, 'moderate');
   assert.equal(demo.studyPlans[0].weeklyAvailableMinutes, 720);
   assert.equal(demo.studyPlans[0].weeklyPlannedMinutes, 720);
@@ -176,7 +177,7 @@ test('a demo tem duas provas-alvo e a BB (Principal) em foco', () => {
   );
   assert.equal(demo.examFocusId, EXAM_TAGS.BB);
   assert.equal(demo.examProfiles[0].examDate, demo.examDate);
-  assert.deepEqual(demo.examBlueprint.activeExamTags, [EXAM_TAGS.BB, EXAM_TAGS.CAIXA]);
+  assert.deepEqual(demo.examBlueprint.activeExamTags, [EXAM_TAGS.BB]);
   const days = (Date.parse(demo.examProfiles[1].examDate) - Date.parse(demo.examDate)) / 86_400_000;
   assert.equal(days, 75);
 });

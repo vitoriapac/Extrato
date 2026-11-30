@@ -108,7 +108,7 @@ export function buildDemoRecommendations(
         questionIds: [before.id],
         resolved: before.resolved,
         correct: before.correct,
-        activeExamTags: [EXAM_TAGS.BB, EXAM_TAGS.CAIXA],
+        activeExamTags: [EXAM_TAGS.BB],
       },
     };
     const snapshot = captureRecommendationSnapshot(recommendation, { baseline, createdAt });
@@ -281,11 +281,11 @@ export function buildDemoWeeklyCloses(
       sessions: currentSessions,
       subjects,
       capacityHistory,
-      activeExamTags: [EXAM_TAGS.BB, EXAM_TAGS.CAIXA],
+      activeExamTags: [EXAM_TAGS.BB],
       snapshots,
     });
     const cutoff = addLocalDays(end, 1),
-      activeExamTags = [EXAM_TAGS.BB, EXAM_TAGS.CAIXA];
+      activeExamTags = [EXAM_TAGS.BB];
     weeklyClose.adherence.sustainability = buildSustainabilityModel({
       today: cutoff,
       activeExamTags,
@@ -302,7 +302,7 @@ export function buildDemoWeeklyCloses(
     });
     const model = {
       period: { start, end },
-      activeExamTags: [EXAM_TAGS.BB, EXAM_TAGS.CAIXA],
+      activeExamTags: [EXAM_TAGS.BB],
       weeklyClose,
       gapMap: buildGapMap(candidates),
       decisionHistory: buildDecisionHistory(feedback, {

@@ -163,7 +163,7 @@ export function buildDemoPlanning(
       freezePlanExecution(item, {
         date: plan.date,
         capturedAt: stamp(plan.date),
-        activeExamTags: [EXAM_TAGS.BB, EXAM_TAGS.CAIXA],
+        activeExamTags: [EXAM_TAGS.BB],
       });
     }
   const source = subjectByName(subjects, scenario.adaptivePlanning.example.from),
