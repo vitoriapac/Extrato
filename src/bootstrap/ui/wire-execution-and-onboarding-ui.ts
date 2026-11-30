@@ -247,6 +247,7 @@ export function wireExecutionAndOnboardingUi(deps: Record<string, any>) {
     addDays,
     showConfirm,
     persistAndRender,
+    createSafetyBackup: deps.createSafetyBackup,
     intelligenceCandidates: studyCandidateService.intelligenceCandidates,
     startGuidedTimerSession: opts => studyTimerRuntime.startGuidedTimerSession(opts),
     createManualReview: payload => services.reviewService?.createManualReview?.(payload),

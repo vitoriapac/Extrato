@@ -113,3 +113,4 @@ Uma função pura `getDueFlashcards(cards, todayDate)` determina os cartões que
 - O schema valida arrays sem reescrever ou destruir histórico em caso de payload parcial.
 - Relações com `topicId` ou `subjectId` órfãos são preservadas e assinaladas na UI em vez de causar falhas em lote.
 - O modo **Aquecimento Pré-Prova** (`selectWarmupFlashcards`) filtra cartões por disciplina, banca ou motivo de erro para revisão livre antes de simulados/provas **sem mutar** `intervalDays`, `easeFactor` ou `nextReviewDate`.
+- O agrupamento por diploma/súmula (`extractNormativeGroup`, `groupFlashcardsByNorm` e filtro `normGroup` em `filterFlashcards`) lê apenas o campo `reference` já existente (ex.: `CF`, `Lei ...`, `Decreto ...`, `Súmula STF`, códigos) e envia referências não reconhecidas para `"Outras"`, sem criar coleção separada.

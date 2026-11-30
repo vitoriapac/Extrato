@@ -92,6 +92,7 @@ export interface TodayTabControllerContext {
   addDays?: (iso: string, days: number) => string;
   showConfirm?: (message: string, onConfirm: () => void, onCancel?: () => void, opts?: any) => void;
   persistAndRender?: () => void;
+  createSafetyBackup?: () => Promise<unknown> | unknown;
 }
 
 export function createTodayTabController(ctx: TodayTabControllerContext) {

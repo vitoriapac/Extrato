@@ -570,6 +570,23 @@ export function createStateMigrator({
     return data;
   }
 
+  // v38: ciclos pós-prova arquivados e estratégia de ordem/tempo nos simulados.
+  function migrateV37toV38(data: Record<string, unknown>) {
+    if (!Array.isArray(data.archivedExamCycles)) {
+      data.archivedExamCycles = [];
+    }
+    if (Array.isArray(data.simulados)) {
+      (data.simulados as Array<Record<string, unknown>>).forEach(sim => {
+        if (!sim || typeof sim !== 'object') return;
+        if (sim.blockOrder === undefined) sim.blockOrder = null;
+        if (sim.timeShortageId === undefined) sim.timeShortageId = null;
+        if (sim.blankByTimeCount === undefined) sim.blankByTimeCount = null;
+      });
+    }
+    data.schemaVersion = 38;
+    return data;
+  }
+
   function migrateState(data: Record<string, any>) {
     return runStateMigrations(data, {
       currentVersion: CURRENT_SCHEMA_VERSION,
@@ -610,6 +627,7 @@ export function createStateMigrator({
         34: migrateV34toV35,
         35: migrateV35toV36,
         36: migrateV36toV37,
+        37: migrateV37toV38,
       },
     });
   }

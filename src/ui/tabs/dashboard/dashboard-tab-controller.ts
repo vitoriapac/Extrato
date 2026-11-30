@@ -35,6 +35,7 @@ import { buildCockpitSidebarViewModel } from '../../../application/analytics/bui
 import { buildWeeklyPerformanceBrief } from '../../../application/performance/build-weekly-performance-brief.js';
 import { createDashboardHeatmapController } from './dashboard-heatmap-controller.js';
 import { buildHeaderViewModel } from '../../../application/analytics/build-header-view-model.js';
+import { calculateRollingWeeksConsistency } from '../../../domain/analytics/consistency.js';
 import {
   lastWeeklyCloseReadiness,
   readinessWeeklyTrend,
@@ -620,12 +621,19 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
       (state.reviewAgenda || []).filter((a: any) => a.date >= today && a.status !== 'Concluído')
         .length;
     const activityDates = deps.getActivityDates ? deps.getActivityDates() : new Set<string>();
+    const rollingWeeks = calculateRollingWeeksConsistency({
+      activeDates: activityDates,
+      today,
+      windowWeeks: 12,
+      minActiveDaysPerWeek: state.metas?.consistenciaSemanal ?? 3,
+    });
     const model = buildHeaderViewModel({
       readiness,
       subjects: state.subjects || [],
       topics,
       upcomingReviews: revisoesPrevistas,
       streak: deps.computeStreak ? deps.computeStreak(activityDates) : 0,
+      rollingWeeksSummary: rollingWeeks.summaryText,
       examDate: state.examDate || '',
       planNumber: doc.getElementById('planNumber')?.textContent || '',
       today,

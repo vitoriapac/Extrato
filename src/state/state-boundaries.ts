@@ -28,6 +28,7 @@ export const PERSISTENT_COLLECTIONS = Object.freeze([
   'lawNotebook',
   'jurisprudenceNotebook',
   'sleepLog',
+  'archivedExamCycles',
 ] as const);
 
 export const PERSISTENT_OBJECTS = Object.freeze([

@@ -6,7 +6,7 @@ import {
 } from '../exams/simulation-score.js';
 import type { ExamBlockConfig } from '../../core/types.ts';
 
-export const POST_SIMULATION_REPLAN_VERSION = '2.1.0';
+export const POST_SIMULATION_REPLAN_VERSION = '2.2.0';
 type Row = Record<string, any>;
 const n = (value: unknown) => (Number.isFinite(Number(value)) ? Number(value) : null);
 
@@ -56,6 +56,12 @@ export function buildPostSimulationReplan({
       simulationId: simulation.id,
     };
   let remaining = Math.max(0, Number(availableMinutes));
+  const shortageId =
+    typeof simulation.timeShortageId === 'string' && simulation.timeShortageId.trim()
+      ? simulation.timeShortageId.trim()
+      : null;
+  const blankByTime = Math.max(0, Math.floor(Number(simulation.blankByTimeCount) || 0));
+  const pacingNotices: string[] = [];
   const requested = rows
       .map((row: Row) => {
         const accuracy = Math.round(scorePercent(row, simulation.scoring)),
@@ -66,8 +72,26 @@ export function buildPostSimulationReplan({
             bp?.minScore != null && Number(bp.minScore) > 0 && accuracy < Number(bp.minScore),
           belowBlockMin = Boolean(bp?.blockId && failedBlockIds.has(bp.blockId)),
           belowMinimum = belowSubjectMin || belowBlockMin,
-          requestedMinutes = accuracy < 50 || belowMinimum ? 30 : accuracy < 70 ? 15 : 0,
+          isTimeShortageTarget = Boolean(
+            shortageId &&
+              blankByTime > 0 &&
+              (row.subjectId === shortageId || bp?.blockId === shortageId)
+          ),
+          rowTotal = Math.max(1, Number(row.total) || 1),
+          answeredTotal = Math.max(1, rowTotal - Math.min(blankByTime, rowTotal)),
+          answeredAccuracy = Math.round(((Number(row.correct) || 0) / answeredTotal) * 100),
+          primarilyTimeShortage =
+            isTimeShortageTarget &&
+            (blankByTime / rowTotal >= 0.25 || answeredAccuracy >= 70),
+          rawRequestedMinutes = accuracy < 50 || belowMinimum ? 30 : accuracy < 70 ? 15 : 0,
+          requestedMinutes =
+            primarilyTimeShortage && !belowMinimum ? 0 : rawRequestedMinutes,
           weightedLoss = (100 - accuracy) * weight;
+        if (primarilyTimeShortage && rawRequestedMinutes > 0) {
+          pacingNotices.push(
+            `Desempenho em ${subject?.name || 'disciplina'} afetado por falta de tempo — ajuste a ordem dos blocos antes de aumentar horas de teoria.`
+          );
+        }
         return {
           subjectId: row.subjectId || null,
           subjectName: subject?.name || 'Disciplina não identificada',
@@ -75,11 +99,13 @@ export function buildPostSimulationReplan({
           belowMinimum,
           weightedLoss,
           requestedMinutes,
-          reason: belowMinimum
-            ? `Abaixo do mínimo eliminatório (${accuracy}%) no simulado; priorizar recuperação.`
-            : requestedMinutes
-              ? `Desempenho de ${accuracy}% no simulado; reforçar questões e revisão.`
-              : 'Desempenho sem déficit crítico identificado.',
+          reason: primarilyTimeShortage
+            ? `Queda em ${subject?.name || 'disciplina'} associada à falta de tempo (${blankByTime} sem resposta).`
+            : belowMinimum
+              ? `Abaixo do mínimo eliminatório (${accuracy}%) no simulado; priorizar recuperação.`
+              : requestedMinutes
+                ? `Desempenho de ${accuracy}% no simulado; reforçar questões e revisão.`
+                : 'Desempenho sem déficit crítico identificado.',
         };
       })
       .filter(item => item.requestedMinutes > 0)
@@ -110,6 +136,7 @@ export function buildPostSimulationReplan({
     simulationDate: simulation.date,
     adjustments,
     unallocatedMinutes,
+    pacingNotices,
     evidence: {
       rows: rows.length,
       minimumQuestions,

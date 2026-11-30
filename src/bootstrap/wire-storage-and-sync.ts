@@ -206,6 +206,8 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
   return {
     sha256,
     rotateAutomaticBackup,
+    createSafetyBackup: () =>
+      rotateAutomaticBackup(JSON.stringify(pickPersistentState(deps.getState()))),
     validateBackupData,
     stateSyncCoordinator,
     backupRestoreCoordinator,

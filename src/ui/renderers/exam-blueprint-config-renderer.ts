@@ -34,7 +34,7 @@ export function renderExamBlueprintConfigView({
 
   const undatedCtaHtml =
     blueprint?.preEdital && !blueprint?.examDate
-      ? '<p class="context-note"><strong>Pré-edital.</strong> Sem data, o app não cobra prazo nem posiciona as fases. Quando o edital sair, defina a data da prova: o modo pré-edital se encerra sozinho.</p>'
+      ? `<div class="context-note space-y-2"><p class="m-0"><strong>Pré-edital.</strong> Sem data, o app não cobra prazo nem posiciona as fases. Quando o edital sair, defina a data da prova: o modo pré-edital se encerra sozinho.</p><div class="exam-undated-cta__controls"><input type="date" id="examUndatedDateInput" aria-label="Data da prova após publicação do edital"><button type="button" class="btn small" data-delegated-click="applyUndatedExamDate()">O edital saiu</button></div></div>`
       : !blueprint?.examDate
         ? `<div class="exam-undated-cta"><label for="examUndatedDateInput">Defina a data prevista da prova para destravar as fases até o edital</label><div class="exam-undated-cta__controls"><input type="date" id="examUndatedDateInput" aria-label="Data prevista da prova"><button type="button" class="btn small" data-delegated-click="applyUndatedExamDate()">Definir data da prova</button></div></div>`
         : '';

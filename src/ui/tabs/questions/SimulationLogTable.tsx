@@ -23,6 +23,9 @@ export interface SimulationItem {
   wrong?: number | null;
   scoring?: 'padrao' | 'certo-errado';
   breakdown?: SimulationBreakdownItem[];
+  blockOrder?: string[] | null;
+  timeShortageId?: string | null;
+  blankByTimeCount?: number | null;
 }
 
 export interface SimulationViewModel {
@@ -86,7 +89,7 @@ export interface SimulationLogTableProps {
   isMobile?: boolean;
   getViewModel: (sim: SimulationItem) => SimulationViewModel;
   getSubjectOptionsHtml: (selectedSubjectId?: string | null) => string;
-  subjects?: any[];
+  subjects?: Array<{ id: string; name?: string; archived?: boolean }>;
   footerHtml?: string;
 }
 
@@ -216,6 +219,60 @@ export function SimulationLogTable({
                     />{' '}
                     Certo ou errado (um erro anula um acerto)
                   </label>
+                  <details class="w-full rounded-default border border-border-subtle bg-surface-elevated p-2 text-xs">
+                    <summary class="cursor-pointer font-medium text-content-secondary">
+                      Estratégia e tempo (opcional)
+                    </summary>
+                    <div class="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <label>
+                        Faltou tempo em
+                        <select
+                          class="select-control"
+                          value={draft.timeShortageId || ''}
+                          data-delegated-change="updateSimulationDraft('timeShortageId',this.value)"
+                        >
+                          <option value="">Não faltou</option>
+                          {(subjects || [])
+                            .filter(
+                              (s): s is { id: string; name: string; archived?: boolean } =>
+                                Boolean(s && typeof s === 'object' && !s.archived && s.id)
+                            )
+                            .map(s => (
+                              <option
+                                key={s.id}
+                                value={s.id}
+                                selected={draft.timeShortageId === s.id}
+                              >
+                                {s.name}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                      <label>
+                        Em branco por falta de tempo
+                        <input
+                          type="number"
+                          min="0"
+                          value={draft.blankByTimeCount ?? ''}
+                          placeholder="0"
+                          data-delegated-input="updateSimulationDraft('blankByTimeCount',this.value)"
+                        />
+                      </label>
+                      <label>
+                        Ordem dos blocos
+                        <input
+                          type="text"
+                          value={
+                            Array.isArray(draft.blockOrder)
+                              ? draft.blockOrder.join(', ')
+                              : draft.blockOrder || ''
+                          }
+                          placeholder="Ex.: P2, P1"
+                          data-delegated-input="updateSimulationDraft('blockOrder',this.value)"
+                        />
+                      </label>
+                    </div>
+                  </details>
                   <div class="inline-edit-actions">
                     <button
                       type="button"

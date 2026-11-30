@@ -57,6 +57,7 @@ export function ensureStateDefaultsWithDeps(deps: EnsureStateDefaultsDependencie
   if (!Array.isArray(state.learningJournal)) state.learningJournal = [];
   if (!Array.isArray(state.topicEquivalences)) state.topicEquivalences = [];
   if (!Array.isArray(state.studyMaterials)) state.studyMaterials = [];
+  if (!Array.isArray(state.archivedExamCycles)) state.archivedExamCycles = [];
   // Coleção opcional, sem migração: backups antigos chegam sem ela e começam vazios.
   state.lawNotebook = (Array.isArray(state.lawNotebook) ? state.lawNotebook : [])
     .map(normalizeLaw)

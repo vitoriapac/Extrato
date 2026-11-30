@@ -10,8 +10,8 @@ const { migrateState } = createStateMigrator({
   errorCategoryKeys: ['naoSabia', 'chute', 'letraLei', 'jurisprudencia'],
 });
 
-test('migração v1 e v36 para v37 inicializa campos da Onda 1/2 sem mutar snapshots históricos', () => {
-  assert.equal(CURRENT_SCHEMA_VERSION, 37);
+test('migração v1 e v36 para v37+ inicializa campos da Onda 1/2 sem mutar snapshots históricos', () => {
+  assert.ok(CURRENT_SCHEMA_VERSION >= 37);
 
   const frozenWeekly = [{ id: 'wc-1', weekStart: '2026-11-01', adherencePct: 85 }];
   const v36 = {
@@ -46,7 +46,7 @@ test('migração v1 e v36 para v37 inicializa campos da Onda 1/2 sem mutar snaps
   };
 
   const migrated = migrateState(v36);
-  assert.equal(migrated.schemaVersion, 37);
+  assert.equal(migrated.schemaVersion, CURRENT_SCHEMA_VERSION);
   assert.equal(migrated.subjects[0].topics[0].lastLawReadAt, null);
   assert.equal(migrated.subjects[0].topics[0].legislativeUpdatePending, false);
   assert.equal(migrated.subjects[0].topics[0].legislativeUpdateNote, null);
@@ -58,6 +58,6 @@ test('migração v1 e v36 para v37 inicializa campos da Onda 1/2 sem mutar snaps
   const fromV1 = migrateState({
     subjects: [{ name: 'Português', topics: [{ name: 'Crase' }] }],
   });
-  assert.equal(fromV1.schemaVersion, 37);
+  assert.equal(fromV1.schemaVersion, CURRENT_SCHEMA_VERSION);
   assert.equal(fromV1.subjects[0].topics[0].legislativeUpdatePending, false);
 });

@@ -74,8 +74,13 @@ export function renderHeroHeader(model: Record<string, any>, { document }: any) 
   document.getElementById('statAndamento').textContent = stats.inProgress;
   document.getElementById('statConcluido').textContent = stats.completed;
   document.getElementById('statRevisoes').textContent = stats.upcomingReviews;
-  document.getElementById('statStreak').textContent =
-    `${model.streak.days} ${model.streak.days === 1 ? 'dia' : 'dias'}`;
+  const statStreakEl = document.getElementById('statStreak');
+  if (statStreakEl) {
+    statStreakEl.textContent = `${model.streak.days} ${model.streak.days === 1 ? 'dia' : 'dias'}`;
+    if (model.streak?.rollingWeeksSummary) {
+      statStreakEl.title = model.streak.rollingWeeksSummary;
+    }
+  }
 
   const statement = document.querySelector?.('.statement');
   const isFirstRun =
@@ -111,6 +116,11 @@ export function renderCompactHeader(model: Record<string, any>, { document, form
     document.getElementById('compactStreakDays').textContent = String(days);
     document.getElementById('compactStreakUnit').textContent = days === 1 ? 'dia' : 'dias';
     const label = document.getElementById('compactStreakLabel');
-    if (label) label.textContent = `${days === 1 ? 'dia' : 'dias'} de sequência`;
+    if (label) {
+      const base = `${days === 1 ? 'dia' : 'dias'} de sequência`;
+      label.textContent = model.streak?.rollingWeeksSummary
+        ? `${base} · ${model.streak.rollingWeeksSummary}`
+        : base;
+    }
   }
 }

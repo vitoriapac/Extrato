@@ -29,6 +29,7 @@ export interface WireUiControllersDeps {
   openExamImport: (presetId?: string, source?: string) => void;
   openStructuredImportFromOnboarding: () => void;
   scheduleSave: (options?: { silent?: boolean }) => void;
+  createSafetyBackup?: () => Promise<unknown> | unknown;
   render: (scope?: string) => void;
   persistAndRender: () => void;
   renderAll: () => void;

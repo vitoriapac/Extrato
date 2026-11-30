@@ -147,6 +147,25 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
         draft.guessed == null || optional(draft.guessedCorrect) == null
           ? null
           : pace.guessedCorrect;
+      draft.blankByTimeCount = optional(draft.blankByTimeCount);
+      draft.timeShortageId =
+        typeof draft.timeShortageId === 'string' && draft.timeShortageId.trim()
+          ? draft.timeShortageId.trim()
+          : null;
+      if (typeof draft.blockOrder === 'string') {
+        const parsedOrder = draft.blockOrder
+          .split(/[,>→]+/)
+          .map((s: string) => s.trim())
+          .filter(Boolean);
+        draft.blockOrder = parsedOrder.length ? parsedOrder : null;
+      } else if (Array.isArray(draft.blockOrder)) {
+        const clean = draft.blockOrder
+          .map((s: unknown) => String(s ?? '').trim())
+          .filter(Boolean);
+        draft.blockOrder = clean.length ? clean : null;
+      } else {
+        draft.blockOrder = null;
+      }
       return draft;
     },
     onSaved: (saved: Record<string, any>) => {
@@ -240,18 +259,26 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
   function updateSimulationDraft(field: string, value: any): void {
     simulationEditController.update(
       field,
-      ['wrong', 'durationMinutes', 'guessed', 'guessedCorrect'].includes(field) &&
+      ['wrong', 'durationMinutes', 'guessed', 'guessedCorrect', 'blankByTimeCount'].includes(field) &&
         String(value).trim() === ''
         ? null
-        : ['correct', 'total', 'wrong', 'durationMinutes', 'guessed', 'guessedCorrect'].includes(
-              field
-            )
+        : [
+              'correct',
+              'total',
+              'wrong',
+              'durationMinutes',
+              'guessed',
+              'guessedCorrect',
+              'blankByTimeCount',
+            ].includes(field)
           ? Math.max(0, Math.floor(Number(value) || 0))
-          : field === 'scoring'
-            ? value === true || value === 'certo-errado'
-              ? 'certo-errado'
-              : 'padrao'
-            : value
+          : field === 'timeShortageId'
+            ? String(value ?? '').trim() || null
+            : field === 'scoring'
+              ? value === true || value === 'certo-errado'
+                ? 'certo-errado'
+                : 'padrao'
+              : value
     );
     // O campo Erradas só aparece em Certo ou errado: redesenha ao trocar o tipo.
     if (field === 'scoring') renderSimulados();

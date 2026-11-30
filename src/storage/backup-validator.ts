@@ -237,6 +237,14 @@ export function validateNormalizedBackup(data: any): { valid: true } | BackupVal
         (isFiniteNonNegative(item.guessedCorrect) &&
           Number(item.guessedCorrect) <= Number(item.guessed ?? 0))
       ) ||
+      !(item.blankByTimeCount == null || isFiniteNonNegative(item.blankByTimeCount)) ||
+      !(item.timeShortageId == null || textOk(item.timeShortageId, 200)) ||
+      !(
+        item.blockOrder == null ||
+        (Array.isArray(item.blockOrder) &&
+          item.blockOrder.length <= 50 &&
+          item.blockOrder.every((id: unknown) => textOk(id, 200)))
+      ) ||
       !Array.isArray(item.breakdown)
     )
       return fail('Um simulado possui dados inválidos.');
@@ -668,6 +676,21 @@ export function validateNormalizedBackup(data: any): { valid: true } | BackupVal
     return fail('O backup contém registros de sono inválidos.');
   const cycleError = validateStudyCycle(data.studyCycle);
   if (cycleError) return fail(cycleError);
+  if (data.archivedExamCycles !== undefined) {
+    if (!Array.isArray(data.archivedExamCycles) || data.archivedExamCycles.length > 500) {
+      return fail('O campo "archivedExamCycles" é inválido.');
+    }
+    for (const item of data.archivedExamCycles) {
+      if (
+        !isPlainObject(item) ||
+        !isSafeId(item.id) ||
+        !isISODate(item.examDate) ||
+        !isISODate(item.archivedAt)
+      ) {
+        return fail('Um ciclo de prova arquivado possui dados inválidos.');
+      }
+    }
+  }
   return { valid: true };
 }
 
@@ -988,6 +1011,7 @@ export function validateBackupData(
     'lawNotebook',
     'jurisprudenceNotebook',
     'sleepLog',
+    'archivedExamCycles',
   ];
   const envelope = validateBackupEnvelope(data, {
     currentVersion: options.currentSchemaVersion ?? CURRENT_SCHEMA_VERSION,

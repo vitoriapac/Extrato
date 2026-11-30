@@ -2504,7 +2504,32 @@
     {
       "file": "tests/unit/schema-migration-v37.test.js",
       "tier": "FAST_GATE",
-      "rationale": "Contrato de migração determinística v1/v36 -> v37 preservando snapshots históricos."
+      "rationale": "Contrato de migração determinística v1/v36 -> v37+ preservando snapshots históricos."
+    },
+    {
+      "file": "tests/unit/schema-migration-v38.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato de migração determinística v1/v37 -> v38 e validação de backup para ciclos arquivados e estratégia de tempo."
+    },
+    {
+      "file": "tests/unit/simulation-pacing-and-replan.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regras puras de custo de falta de tempo no simulado e replanejamento consciente de ritmo."
+    },
+    {
+      "file": "tests/unit/rolling-weeks-consistency.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Consistência em janela móvel de 12 semanas com cálculo em data civil local."
+    },
+    {
+      "file": "tests/unit/publish-edital-transition.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Prévia sem efeitos colaterais e aplicação confirmada da transição pré-edital para pós-edital."
+    },
+    {
+      "file": "tests/unit/error-notebook-norm-filter.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Extração, agrupamento e filtro por norma/súmula no Caderno de Erros."
     },
     {
       "file": "tests/unit/simulated-remediation-quick-wins.test.js",

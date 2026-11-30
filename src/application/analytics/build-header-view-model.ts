@@ -23,6 +23,7 @@ export function buildHeaderViewModel({
   topics = [],
   upcomingReviews = 0,
   streak = 0,
+  rollingWeeksSummary = null,
   examDate = null,
   planNumber = '',
   today = null,
@@ -75,6 +76,6 @@ export function buildHeaderViewModel({
     exam: { date: examDate, daysRemaining },
     plan: { number: planNumber },
     stats: { subjects: flat.subjects, contentPercent, inProgress, completed, upcomingReviews },
-    streak: { days: streak },
+    streak: { days: streak, rollingWeeksSummary },
   };
 }
