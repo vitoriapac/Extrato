@@ -151,3 +151,61 @@ test('ExamImportModalController - applyPresetBlueprintDefaults', () => {
   assert.equal(state.examBlueprint.subjects[0].expectedQuestions, 10);
   assert.deepEqual(getActiveTags(), ['bb']);
 });
+
+const focusProfile = () => ({
+  id: 'a',
+  name: 'Prova A',
+  examDate: '2027-03-01',
+  targetScore: 80,
+  masteryTarget: 80,
+  configuredAt: null,
+  subjects: [{ subjectId: 'sub-x', expectedQuestions: 5, questionWeight: 2, priority: 'alta' }],
+  interest: 'principal',
+  status: 'ativa',
+});
+
+test('ExamImportModalController - edital de outra prova vai para o perfil dela, sem tocar o foco', () => {
+  const { doc } = createMockDom();
+  const { context, state, getActiveTags } = createBaseContext(doc);
+  /** @type {any} */ (state).examProfiles = [focusProfile()];
+  /** @type {any} */ (state).examFocusId = 'a';
+  /** @type {any} */ (state).examDate = '2027-03-01';
+  Object.assign(state.examBlueprint, {
+    examDate: '2027-03-01',
+    targetScore: 80,
+    masteryTarget: 80,
+    configuredAt: null,
+    subjects: structuredClone(focusProfile().subjects),
+  });
+  const before = structuredClone(state.examBlueprint);
+  const controller = createExamImportModalController(
+    /** @type {any} */ ({ ...context, todayISO: () => '2026-11-30' })
+  );
+
+  controller.applyPresetBlueprintDefaults(context.EXAM_PRESETS[0]);
+
+  assert.deepEqual(state.examBlueprint, before);
+  assert.equal(getActiveTags(), null);
+  const profiles = /** @type {any} */ (state).examProfiles;
+  const bb = profiles.find(p => p.id === 'bb');
+  assert.deepEqual(
+    bb.subjects.map(s => [s.subjectId, s.expectedQuestions, s.questionWeight]),
+    [['sub-1', 10, 1.5]]
+  );
+  assert.deepEqual(profiles.find(p => p.id === 'a').subjects, focusProfile().subjects);
+});
+
+test('ExamImportModalController - sem perfis, o edital vai para o blueprint e vira a primeira prova', () => {
+  const { doc } = createMockDom();
+  const { context, state } = createBaseContext(doc);
+  const controller = createExamImportModalController(
+    /** @type {any} */ ({ ...context, todayISO: () => '2026-11-30' })
+  );
+
+  controller.applyPresetBlueprintDefaults(context.EXAM_PRESETS[0]);
+
+  assert.equal(state.examBlueprint.subjects.length, 1);
+  const [first] = /** @type {any} */ (state).examProfiles;
+  assert.equal(first.id, 'bb');
+  assert.equal(first.subjects[0].subjectId, 'sub-1');
+});

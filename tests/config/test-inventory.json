@@ -6192,7 +6192,7 @@
         "node:assert/strict",
         "../../src/features/exam-import/exam-import-modal-controller.js"
       ],
-      "staticTestDeclarations": 2,
+      "staticTestDeclarations": 4,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

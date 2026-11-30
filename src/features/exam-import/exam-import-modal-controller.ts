@@ -10,7 +10,11 @@ import {
 } from './exam-import-renderer.js';
 import { createEditalImportFacade } from '../../application/subjects/edital-import-facade.js';
 import { createExamImportController } from './exam-import-controller.js';
-import { ensureCatalogExamProfiles } from '../../application/exams/exam-profiles-sync.js';
+import {
+  ensureCatalogExamProfiles,
+  upsertExamProfile,
+} from '../../application/exams/exam-profiles-sync.js';
+import type { ExamBlueprintSubject, ExamProfile } from '../../core/types.js';
 import { formatLocalDate } from '../../core/date-utils.js';
 
 export interface ExamImportModalControllerContext {
@@ -116,20 +120,20 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
     );
   }
 
-  function applyPresetBlueprintDefaults(preset: Record<string, any>) {
+  /** Pesos oficiais do edital para as disciplinas que ainda não têm configuração. */
+  function presetSubjectConfigs(
+    preset: Record<string, any>,
+    existing: Array<{ subjectId: string | null }>
+  ) {
     const source = (preset.sources || []).length === 1 ? preset.sources[0] : null;
-    if (!source || !(ctx.EXAM_SOURCES as Record<string, any>)[source]?.official) return;
+    if (!source || !(ctx.EXAM_SOURCES as Record<string, any>)[source]?.official) return null;
+    const configured = new Set(existing.map(item => item.subjectId));
+    const configs: ExamBlueprintSubject[] = [];
     for (const subject of ctx.state.subjects || []) {
-      if (
-        (ctx.state.examBlueprint?.subjects || []).some((item: any) => item.subjectId === subject.id)
-      ) {
-        continue;
-      }
+      if (configured.has(subject.id)) continue;
       const metric = subject.examMetrics?.[source];
       if (!metric || metric.mappingType !== 'direct' || metric.expectedQuestions == null) continue;
-      if (!ctx.state.examBlueprint) ctx.state.examBlueprint = { subjects: [], activeExamTags: [] };
-      if (!ctx.state.examBlueprint.subjects) ctx.state.examBlueprint.subjects = [];
-      ctx.state.examBlueprint.subjects.push({
+      configs.push({
         subjectId: subject.id,
         expectedQuestions: metric.expectedQuestions,
         questionWeight: metric.questionWeight!,
@@ -140,13 +144,37 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
         mappingType: metric.mappingType,
       });
     }
-    const tags = ctx.normalizeExamTags(preset.examTags || []);
-    ctx.setActiveExamTags(ctx.state, tags, { configuredAt: nowISO() });
-    ensureCatalogExamProfiles(
-      ctx.state,
-      tags,
-      ctx.todayISO?.() ?? formatLocalDate(new Date()) ?? ''
-    );
+    return configs;
+  }
+
+  function applyPresetBlueprintDefaults(preset: Record<string, any>) {
+    const state = ctx.state;
+    const today = ctx.todayISO?.() ?? formatLocalDate(new Date()) ?? '';
+    const tags: string[] = ctx.normalizeExamTags(preset.examTags || []);
+    const profiles: ExamProfile[] = state.examProfiles || [];
+    // Edital de outra prova: os pesos vão para o perfil dela, sem tocar a prova em foco.
+    if (profiles.length && tags.length && !tags.includes(state.examFocusId)) {
+      ensureCatalogExamProfiles(state, tags, today);
+      for (const tag of tags) {
+        const profile = state.examProfiles.find((p: ExamProfile) => p.id === tag);
+        const configs = presetSubjectConfigs(preset, profile.subjects || []);
+        if (configs?.length)
+          upsertExamProfile(
+            state,
+            { ...profile, subjects: [...(profile.subjects || []), ...configs] },
+            today
+          );
+      }
+      return;
+    }
+    const configs = presetSubjectConfigs(preset, state.examBlueprint?.subjects || []);
+    if (configs) {
+      if (!state.examBlueprint) state.examBlueprint = { subjects: [], activeExamTags: [] };
+      if (!state.examBlueprint.subjects) state.examBlueprint.subjects = [];
+      state.examBlueprint.subjects.push(...configs);
+      ctx.setActiveExamTags(state, tags, { configuredAt: nowISO() });
+    }
+    ensureCatalogExamProfiles(state, tags, today);
   }
 
   function syncExamSubjectCheckboxes() {

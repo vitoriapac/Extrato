@@ -303,10 +303,6 @@ export function buildDelegatedActionHandlers(
       c.sessionHistory?.updateStudySessionDraft?.(...args),
 
     // Exam Matrix / Blueprint
-    addExamProfile: (...args: unknown[]) => c.examMatrix?.addExamProfile?.(...args),
-    editExamProfile: (...args: unknown[]) => c.examMatrix?.editExamProfile?.(...args),
-    archiveExamProfile: (...args: unknown[]) => c.examMatrix?.archiveExamProfile?.(...args),
-    deleteExamProfile: (...args: unknown[]) => c.examMatrix?.deleteExamProfile?.(...args),
     includeTopicInExam: (topicId: string) => c.examMatrix?.includeTopicInExam?.(topicId),
     updateExamBlueprint: (...args: any[]) =>
       (c.examMatrix?.updateExamBlueprint || c.goalsBlueprint?.updateExamBlueprint)?.(...args),
