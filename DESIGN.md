@@ -438,6 +438,9 @@ Em Plano da semana a conciliação abre com uma **frase-herói** em serifa ("Est
 ### Filas da Agenda
 Três filas rotuladas por tipo e período: Vencidas, Hoje e Próx. 7 dias, cada uma com o total e a divisão em Revisão espaçada e Tarefa de estudo. Vencidas só ganha ênfase quando há itens ("Nada atrasado" quando vazia). O calendário Mês continua visível no desktop, abaixo das filas.
 
+### Linha "Estudado" da Agenda (`.cal-studied`)
+Nos dias com estudo, a célula do Mês e a visão Semana mostram uma linha com horas e questões (`2h10 · 35q`). Usa `var(--ink)`, não a cor secundária, por contraste (a secundária falhou no axe). Abaixo de 760px mostra só as horas, ou "35q" num dia só com questões. Nos dias com estudo, `maxEventsPerDay` cai para 2 e o "+N mais" conta todas as atividades do dia. A gaveta do dia traz a seção "Estudado" com o detalhe.
+
 ### Selos de janela e de evidência (Desempenho)
 Dois selos pequenos, sem ícone, explicam a base de um número ou de um bloco. O **selo de janela** (`performance-window`, fundo ardósia e texto tinta-suave, Sans 600 12px) usa só "7 dias", "período", "semana atual" e "histórico" e acompanha todo percentual de aderência, simulado e turno; no Preact (`<WindowBadge />`), detalhes extras da janela são expostos por `<Tooltip>` acessível (enquanto o helper em HTML mantém `title` escapado). O **selo de evidência** (`performance-evidence`, fundo âmbar claro e texto âmbar) aparece no cabeçalho do bloco com "amostra pequena", "confiança baixa" ou "sem dados suficientes". Os dois são componentes ([`window-badge.tsx`](src/ui/performance/window-badge.tsx) e [`evidence-badge.tsx`](src/ui/performance/evidence-badge.tsx)), nunca escritos à mão. As dobras de Desempenho lembram se estavam abertas ao redesenhar a tela.
 
@@ -449,6 +452,8 @@ O aviso (`#toast`, renderizado declarativamente via `<Toast>` / `<ToastViewport>
 
 ### Modo Essencial
 Preferência por navegador, ligada por padrão para quem começa sem dados. Análises avançadas (`[data-advanced]`) ficam atrás de um botão "Mostrar …" que abre só aquela análise; termos técnicos do topo (`[data-term]`) ganham um "?" de 24px que revela uma dica curta abaixo do rótulo.
+
+**Liberação por evidência.** Cada análise avançada tem uma regra em `ADVANCED_UNLOCK_RULES` ([`advanced-unlocks.ts`](src/domain/analytics/advanced-unlocks.ts)): uma métrica, um limite e o rótulo da unidade (`UNLOCK_UNIT_LABELS`). Enquanto o limite não é atingido, no lugar do botão "Mostrar …" aparece a linha `.advanced-locked` ("libera com N questões (você tem H)") com o botão "Ver mesmo assim", que vale só até recarregar. Ao atingir o limite, um aviso único ("Nova análise liberada: X" ou "N análises liberadas"), guardado em `studytrack.essential.unlocked`, avisa da liberação. Uma análise liberada nunca volta a bloquear, mesmo que os dados diminuam.
 
 ### Dobra de decisão (`.decision-fold`)
 Disclosure de nível de página para uma camada de análise inteira (por exemplo, balanço, radar e retenção em Desempenho). Sem moldura própria: o resumo é Fraunces 600 (14px, cor de título) e, aberta, uma linha de 1px em `paper-line` o separa do conteúdo, que traz seus próprios cards; nunca aninha card dentro de card. A escolha de abrir ou fechar é lembrada.

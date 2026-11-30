@@ -1,6 +1,6 @@
 # Modo essencial por evidência e "Estudado no dia" na Agenda
 
-Status: aprovado em 30/11/2026
+Status: implementado em 30/11/2026
 
 ## Por quê
 
