@@ -1,6 +1,6 @@
 # Várias provas-alvo com equilíbrio automático — design
 
-Data: 30/11/2026 · Status: aprovado em 30/11/2026
+Data: 30/11/2026 · Status: implementado em 30/11/2026
 
 ## Intenção
 
