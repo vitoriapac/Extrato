@@ -38,7 +38,7 @@ O seletor de visualização (`examFocusOverride`) **fica fora desta entrega**. O
 
 ---
 
-### Tarefa 1: Política de equilíbrio e escolha do foco (domínio puro)
+### Task 1: Política de equilíbrio e escolha do foco (domínio puro)
 
 **Arquivos:**
 - Criar: `src/domain/exams/exam-balance-policy.ts`
@@ -68,7 +68,7 @@ Usa `FINAL_STRETCH_THRESHOLD_DAYS` (15) de `src/domain/planning/final-stretch-po
 - [ ] **Passo 4:** rodar os testes de novo, também com `TZ=America/Sao_Paulo`. Esperado: PASS.
 - [ ] **Passo 5:** commit `feat(exams): politica de equilibrio entre provas e escolha do foco`.
 
-### Tarefa 2: Tipo `ExamProfile`, normalização e migração v37 → v38
+### Task 2: Tipo `ExamProfile`, normalização e migração v37 → v38
 
 **Arquivos:**
 - Modificar: `src/core/types.ts` (próximo a `ExamBlueprint`, L273), `src/state/strategic.ts` (`normalizeExamBlueprint`, L70; filtro de tags ~L88-96), `src/state/schema.ts` (`CURRENT_SCHEMA_VERSION`), `src/state/migrations.ts` (adicionar `migrateV37toV38` e registrar `37:` no mapa ~L612), `src/state/state-boundaries.ts` (`pickPersistentState` inclui `examProfiles`), `src/storage/backup-validator.ts` (aceitar `examProfiles` opcional, validar que é um array)
@@ -98,7 +98,7 @@ export function normalizeExamBlueprint(value: unknown, legacyExamDate?: string, 
 - [ ] **Passo 4:** `npm run test:unit` e `npm run check:types`. Esperado: PASS.
 - [ ] **Passo 5:** commit `feat(state): perfis de prova e migracao v38`.
 
-### Tarefa 3: `syncExamProfiles` e ciclo de vida da prova
+### Task 3: `syncExamProfiles` e ciclo de vida da prova
 
 **Arquivos:**
 - Criar: `src/application/exams/exam-profiles-sync.ts`
@@ -134,7 +134,7 @@ Algoritmo de `syncExamProfiles`, nesta ordem:
 - [ ] **Passo 4:** `npm run test:unit`. Esperado: PASS.
 - [ ] **Passo 5:** commit `feat(exams): sincroniza prova em foco com os perfis`.
 
-### Tarefa 4: Impacto combinado na prioridade
+### Task 4: Impacto combinado na prioridade
 
 **Arquivos:**
 - Modificar: `src/application/build-study-candidates.ts` (novo parâmetro `examProfiles`), `src/application/recommendations/study-candidate-service.ts:233` (passar `examProfiles`), `src/domain/analytics/priority-score.ts` (`PRIORITY_ALGORITHM_VERSION = 6`; a razão de `examImpact` passa a usar `candidate.examImpactSources`)
@@ -163,7 +163,7 @@ A razão de `examImpact ≥ 60`, com fontes, vira: `vale ${impacto} em ${nome} (
 - [ ] **Passo 4:** `npm run test:unit` e `npm run check:types`. Esperado: PASS. Atualizar os testes existentes que fixam a versão 5 só onde eles verificam a versão corrente; os snapshots históricos com 5 permanecem.
 - [ ] **Passo 5:** commit `feat(priority): impacto na prova combina todas as provas ativas`.
 
-### Tarefa 5: Recorte do plano pela união das provas e mapa de consumidores
+### Task 5: Recorte do plano pela união das provas e mapa de consumidores
 
 **Arquivos:**
 - Modificar: `src/domain/exams/exam-scope.ts` (adicionar `planScopeTags`), os consumidores "decide o que estudar" (candidatos, triagem, agenda/revisões, Saúde do Edital, ciclo, plano semanal/diário), `ARCHITECTURE.md` (§ "Escopo analítico por concurso": tabela com os 54 arquivos classificados)
@@ -182,7 +182,7 @@ Método: listar com `grep -rl examBlueprint src` (54 arquivos) e classificar cad
 - [ ] **Passo 4:** `npm run test:fast`. Esperado: PASS.
 - [ ] **Passo 5:** commit `feat(planning): plano considera o conteudo de todas as provas ativas`.
 
-### Tarefa 6: Snapshots com `examProfileId`
+### Task 6: Snapshots com `examProfileId`
 
 **Arquivos:**
 - Modificar: os escritores de snapshot que já gravam `activeExamTags`: `src/application/analytics/weekly-close-snapshot.ts`, `src/application/analytics/readiness-history.ts` e o snapshot de prioridade do plano (`prioritySnapshot`/`planPrioritySnapshot`, localizar com `graphify explain "prioritySnapshot"`). Os leitores que filtram por prova passam a usar `examProfileId ?? primeiroPerfil.id`.
@@ -194,7 +194,7 @@ Método: listar com `grep -rl examBlueprint src` (54 arquivos) e classificar cad
 - [ ] **Passo 4:** `npm run test:unit`. Esperado: PASS.
 - [ ] **Passo 5:** commit `feat(history): snapshots registram a prova em foco`.
 
-### Tarefa 7: Tela "Minhas provas" e selo no cabeçalho
+### Task 7: Tela "Minhas provas" e selo no cabeçalho
 
 **Arquivos:**
 - Criar: `src/ui/components/ExamProfilesPanel.tsx`
@@ -216,7 +216,7 @@ Comportamento:
 - [ ] **Passo 4:** `npm run test:unit`, `npm run check:types`, `npm run build`. Esperado: PASS.
 - [ ] **Passo 5:** commit `feat(ui): tela Minhas provas e selo de outras provas`.
 
-### Tarefa 8: Demonstração com duas provas e E2E
+### Task 8: Demonstração com duas provas e E2E
 
 **Arquivos:**
 - Modificar: `src/demo/demo-generator.ts` (~L147): perfis BB Escriturário (`principal`, data atual da demo) e Caixa TBN (`normal`, data da demo + 75 dias)
@@ -229,7 +229,7 @@ Comportamento:
 - [ ] **Passo 4:** `npm run test:fast`, depois `npm run check:all`. Esperado: tudo verde; snapshots visuais atualizados só onde a demo mudou de propósito.
 - [ ] **Passo 5:** commit `test(e2e): jornada com varias provas e demo com duas provas`.
 
-### Tarefa 9: Documentação
+### Task 9: Documentação
 
 - [ ] Atualizar o README (item de funcionalidade "Várias provas com equilíbrio automático", de 1 a 2 frases), a Central de Ajuda (`src/ui/help/help-content.ts`: um tópico explicando interesse, foco e reta final) e o status do spec para "implementado".
 - [ ] `graphify update .`, `npm run check:format`.
