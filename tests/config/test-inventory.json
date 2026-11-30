@@ -12385,9 +12385,10 @@
         "node:assert/strict",
         "../../src/domain/exams/exam-scope.js",
         "../../src/application/analytics/readiness-history.js",
+        "../../src/application/planning/distribute-study-plan.js",
         "../../src/application/analytics/weekly-close-snapshot.js"
       ],
-      "staticTestDeclarations": 2,
+      "staticTestDeclarations": 3,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

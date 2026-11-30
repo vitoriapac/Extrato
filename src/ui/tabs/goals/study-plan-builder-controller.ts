@@ -448,6 +448,7 @@ export function createStudyPlanBuilderController(deps: StudyPlanBuilderControlle
 
     dailyPlanPreview = deps.dailyPlanService.calculate({
       studyPlan,
+      examProfileId: deps.getState().examFocusId ?? null,
       days,
       dueReviews,
       eligibleTopicIds: deps

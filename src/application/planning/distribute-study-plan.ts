@@ -25,6 +25,7 @@ export function buildDailyPlanProposal({
   dueReviews = [],
   reserveRatio = PLAN_RESERVE_RATIO,
   eligibleTopicIds = null,
+  examProfileId = null,
 }: any = {}) {
   if (!studyPlan?.id || !Array.isArray(studyPlan.items))
     return {
@@ -150,6 +151,7 @@ export function buildDailyPlanProposal({
     state: plannedMinutes ? 'proposal' : 'insufficient',
     studyPlanId: studyPlan.id,
     activeExamTags: [...(studyPlan.activeExamTags || [])],
+    examProfileId,
     days: proposalDays,
     plannedMinutes,
     unallocatedMinutes,
@@ -247,6 +249,7 @@ export function applyDailyPlanProposal({
       freezePlanExecution(plan.items.at(-1), {
         date: day.date,
         activeExamTags: proposal.activeExamTags || [],
+        examProfileId: proposal.examProfileId ?? null,
         capturedAt: now,
         studyPlanId: proposal.studyPlanId,
       });
