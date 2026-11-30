@@ -56,6 +56,8 @@ import { buildPlanExecution } from '../../application/goals/build-plan-execution
 import { isCapacityInformed } from '../../application/goals/capacity-informed.js';
 import { buildWeekReconciliationFromExecution } from '../../ui/tabs/goals/week-reconciliation.js';
 import { formatDateBR } from '../../core/format-date.js';
+import { normalizeExamTags, statePlanScopeTags } from '../../domain/exams/exam-scope.js';
+import { resolveExamEvidenceScope } from '../../domain/exams/exam-evidence-scope.js';
 
 export interface WeeklyCloseModalControllerDeps {
   document?: any;
@@ -398,11 +400,23 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
     const dailyPlansSource = deps.planningRepository?.getDailyPlans
       ? deps.planningRepository.getDailyPlans()
       : state.dailyPlans || [];
+    // Execução do plano (planejado, estudado) cobre todas as provas ativas; acerto e Prontidão, o foco.
+    const planTags = statePlanScopeTags(state);
+    const planScope =
+      normalizeExamTags(planTags).join('|') ===
+      normalizeExamTags(state.examBlueprint?.activeExamTags).join('|')
+        ? scope
+        : resolveExamEvidenceScope({
+            subjects: state.subjects || [],
+            activeExamTags: planTags,
+            sessions: state.studySessions || [],
+          });
+    const planTopicIds = new Set(planScope.content.eligibleTopics.map((item: any) => item.id));
 
     const scopedPlans = dailyPlansSource.map((plan: any) => ({
       ...plan,
       items: (plan.items || []).filter(
-        (item: any) => !item.topicId || scopedTopicIds.has(item.topicId)
+        (item: any) => !item.topicId || planTopicIds.has(item.topicId)
       ),
     }));
     const scopedRecommendations = (state.recommendationFeedback || []).filter(
@@ -416,7 +430,7 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
           ? deps.readinessResult(deps.computeApprovalMetrics())
           : null,
       today: todayISO(),
-      sessions: scope.sessions.included,
+      sessions: planScope.sessions.included,
       questions: scope.questions.included,
       dailyPlans: scopedPlans,
       weeklyCloseSnapshots: state.weeklyCloseSnapshots || [],
@@ -424,6 +438,7 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
         dailyPlans: state.dailyPlans || [],
         sessions: state.studySessions || [],
         subjects: state.subjects || [],
+        planScopeTags: planTags,
         capacityHistory: state.planningCapacityHistory || [],
         adherenceTarget: state.metas?.aderenciaSemanal,
       },
@@ -471,6 +486,7 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
         hoursByDay: state.metas?.horasPorDia,
         subjects: state.subjects,
         activeExamTags: state.examBlueprint?.activeExamTags || [],
+        planScopeTags: planTags,
       });
       const weekReconciliation = () =>
         buildWeekReconciliationFromExecution(
@@ -599,6 +615,7 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
           hoursByDay: state.metas?.horasPorDia,
           subjects: state.subjects,
           activeExamTags: state.examBlueprint?.activeExamTags || [],
+          planScopeTags: planTags,
         }),
         goalWeeks: deps.computeWeeklyHistory ? deps.computeWeeklyHistory(8) : [],
         metas: state.metas || {},

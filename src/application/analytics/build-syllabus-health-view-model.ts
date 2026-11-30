@@ -1,5 +1,10 @@
 import { addLocalDays } from '../../core/date-utils.js';
 import { buildSubjectAccuracy } from './build-subject-accuracy.js';
+import {
+  combineExamImpacts,
+  examWeight as examProfileWeight,
+} from '../../domain/exams/exam-balance-policy.js';
+import type { ExamBlueprintSubject, ExamProfile } from '../../core/types.js';
 
 export interface SyllabusHealthSubject {
   id: string;
@@ -50,14 +55,35 @@ export function buildSyllabusHealthViewModel(state: any, today?: string): Syllab
   });
 
   // Mesmo peso dos alertas: questões esperadas × peso da questão, do blueprint.
-  const examWeight = new Map<string, number>(
-    (state.examBlueprint?.subjects || [])
-      .filter((row: { subjectId?: string }) => row.subjectId)
-      .map((row: { subjectId: string; expectedQuestions?: number; questionWeight?: number }) => [
-        row.subjectId,
-        (Number(row.expectedQuestions) || 0) * (Number(row.questionWeight) || 1),
-      ])
-  );
+  const weightsOf = (rows: ExamBlueprintSubject[] = []) =>
+    new Map<string, number>(
+      rows
+        .filter(row => row.subjectId)
+        .map(row => [
+          row.subjectId as string,
+          (Number(row.expectedQuestions) || 0) * (Number(row.questionWeight) || 1),
+        ])
+    );
+  const focusWeights = weightsOf(state.examBlueprint?.subjects);
+  // Com 2+ provas ativas, pontos em jogo = Σ w·pontos / Σ w (pontos é linear no peso da
+  // disciplina); prova sem a disciplina no edital sai da conta. Com uma, o edital em foco.
+  const liveExams = today
+    ? ((state.examProfiles || []) as ExamProfile[])
+        .filter(profile => profile.status === 'ativa')
+        .map(profile => ({
+          w: examProfileWeight(profile, today),
+          weights: weightsOf(profile.subjects),
+        }))
+        .filter((exam): exam is { w: number; weights: Map<string, number> } => exam.w != null)
+    : [];
+  const subjectWeight = (subjectId: string) =>
+    liveExams.length < 2
+      ? focusWeights.get(subjectId)
+      : combineExamImpacts(
+          liveExams
+            .filter(exam => exam.weights.has(subjectId))
+            .map(exam => ({ weight: exam.w, impact: exam.weights.get(subjectId)!, inScope: true }))
+        );
 
   const subjects: SyllabusHealthSubject[] = activeSubjects.map((s: any) => {
     const topics = Array.isArray(s.topics) ? s.topics : [];
@@ -80,7 +106,7 @@ export function buildSyllabusHealthViewModel(state: any, today?: string): Syllab
       accuracy == null ? null : acc?.personal?.accuracy != null ? 'questions' : 'simulations';
     const target = acc ? acc.target : (state.metas?.metaAprovacao ?? 80);
     const gap = accuracy != null ? Math.round((accuracy - target) * 10) / 10 : null;
-    const weight = examWeight.get(s.id) || 0;
+    const weight = subjectWeight(s.id) || 0;
     const pointsAtStake =
       gap != null && weight > 0 ? Math.round(Math.max(0, -gap) * weight) / 100 : null;
 

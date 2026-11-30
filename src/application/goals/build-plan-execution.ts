@@ -23,6 +23,7 @@ export function buildPlanExecution({
   historyWeeks = 8,
   subjects = [],
   activeExamTags = [],
+  planScopeTags = activeExamTags,
 }: any = {}) {
   const start = weekStart(today);
   if (!start) return { state: 'empty', days: [] as any[], history: [] as any[] };
@@ -89,6 +90,7 @@ export function buildPlanExecution({
     sessions,
     subjects,
     activeExamTags,
+    planScopeTags,
     historyWeeks,
   });
   return {

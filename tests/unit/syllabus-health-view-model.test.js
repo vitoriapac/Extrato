@@ -125,3 +125,51 @@ test('buildSyllabusHealthViewModel: abaixo da meta ordena por pontos em jogo, n�
   assert.equal(subjects[0].pointsAtStake, 4.5); // 45 pts × 10%
   assert.equal(subjects[1].pointsAtStake, 1.5); // 5 pts × 30%
 });
+
+const multiExamState = profiles => {
+  const subject = id => ({ id, name: id, topics: [] });
+  const row = (subjectId, expectedQuestions, questionWeight = 1) => ({
+    subjectId,
+    expectedQuestions,
+    questionWeight,
+  });
+  const a = {
+    id: 'a',
+    name: 'A',
+    status: 'ativa',
+    interest: 'principal',
+    examDate: null,
+    subjects: [row('ingles', 5), row('especificos', 20, 1.5)],
+  };
+  const b = { ...a, id: 'b', name: 'B', subjects: [row('especificos', 10)] };
+  return {
+    subjects: [subject('ingles'), subject('especificos')],
+    questoes: [
+      { subjectId: 'ingles', date: '2026-11-20', resolved: 20, correct: 10 }, // 30 p.p. abaixo
+      { subjectId: 'especificos', date: '2026-11-20', resolved: 20, correct: 14 }, // 10 p.p.
+    ],
+    metas: { metaAprovacao: 80 },
+    examBlueprint: { activeExamTags: ['a'], subjects: a.subjects },
+    examProfiles: profiles === 1 ? [a] : [a, b],
+  };
+};
+
+test('pontos em jogo combinam as provas ativas pelo peso de cada prova', () => {
+  const by = Object.fromEntries(
+    buildSyllabusHealthViewModel(multiExamState(2), '2026-11-30').subjects.map(s => [s.id, s])
+  );
+  // Mesmo peso: (30 + 10) / 2 = 20 pts × 10%.
+  assert.equal(by.especificos.pointsAtStake, 2);
+  // Só A tem Inglês no edital: B sai da conta.
+  assert.equal(by.ingles.pointsAtStake, 1.5);
+});
+
+test('com uma prova ativa os pontos em jogo são os do edital em foco', () => {
+  const single = multiExamState(1);
+  const { examProfiles, ...withoutProfiles } = single;
+  assert.deepEqual(
+    buildSyllabusHealthViewModel(single, '2026-11-30'),
+    buildSyllabusHealthViewModel(withoutProfiles, '2026-11-30')
+  );
+  assert.equal(examProfiles.length, 1);
+});

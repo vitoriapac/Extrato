@@ -81,6 +81,7 @@ function service() {
     studySessions: [],
     exams: [],
     examQuestions: [],
+    subjects: [{ id: 's', name: 'S', topics }],
     metas: { horasPorDia: { seg: 2, ter: 2 }, semanal: 0 },
   };
   const find = id => {
@@ -102,9 +103,8 @@ function service() {
     activeTopics: () => topics,
     activeSubjects: () => [{ id: 's', name: 'S' }],
     isActiveStudyReference: () => true,
-    examScopedTopics: () => [],
-    examScopedRecords: records => records,
-    examEvidenceContext: () => ({ questions: { included: [] } }),
+    examScopedTopics: () => topics.filter(t => t.examTags.includes('a')),
+    examEvidenceContext: () => ({ questions: { included: [] }, sessions: { included: [] } }),
     diagnoseTopic: () => null,
     getTopicDifficulty: () => 'Médio',
     taxaErroDisciplina: () => null,
@@ -116,7 +116,7 @@ function service() {
     getSubjectWeeklyTrend: () => [],
     metaHoursToday: () => 2,
     uniqueTopicsCompletedBetween: () => 0,
-    getRevisoesUnificadas: () => [],
+    getRevisoesUnificadas: () => state.reviewAgenda,
     isRendering: () => false,
   });
 }
@@ -135,4 +135,11 @@ test('a triagem do edital considera o conteúdo de todas as provas ativas', () =
   const ids = [...triage.keep, ...triage.cut].map(item => item.topicId);
   assert.ok(ids.includes('tb'));
   assert.ok(!ids.includes('tc'));
+});
+
+test('o alerta de revisões atrasadas conta as revisões de todas as provas ativas', () => {
+  const alert = service()
+    .computeAlertasInteligentes()
+    .find(item => item.id === 'reviews-overdue');
+  assert.ok(alert, 'revisão atrasada da prova B gera alerta');
 });

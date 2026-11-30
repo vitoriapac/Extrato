@@ -161,3 +161,24 @@ test('60 previstos, 40 vinculados e 30 adicionais explicam 70 estudados sem cré
   assert.match(html, /Estudo sem vínculo ao plano: 30 min/);
   assert.equal(JSON.stringify(result), before);
 });
+
+test('aderência conta o plano de todas as provas ativas e mantém o carimbo de foco', () => {
+  const scoped = [
+    { id: 's', topics: [{ id: 't', examTags: ['b'] }] },
+    { id: 'other', topics: [{ id: 'u', examTags: ['a'] }] },
+  ];
+  const input = {
+    start: '2026-09-28',
+    end: '2026-10-04',
+    today: '2026-10-03',
+    subjects: scoped,
+    dailyPlans: [{ id: 'p', date: '2026-10-01', items: [item('b-item', true)] }],
+    sessions: [session('one', 'b-item', 60)],
+    activeExamTags: ['a'],
+  };
+  assert.equal(buildAdherenceModel(input).summary.plannedMinutes, 0);
+  const union = buildAdherenceModel({ ...input, planScopeTags: ['a', 'b'] });
+  assert.equal(union.summary.plannedMinutes, 60);
+  assert.equal(union.summary.executedMinutes, 60);
+  assert.deepEqual(union.activeExamTags, ['a']);
+});

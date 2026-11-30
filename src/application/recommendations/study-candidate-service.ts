@@ -14,6 +14,7 @@ import { recommendStudy } from '../recommend-study.js';
 import { firstActivityDate } from '../selectors/first-activity-date.js';
 import { buildSyllabusTriage } from '../../domain/planning/syllabus-triage.js';
 import { isTopicInExamScope, statePlanScopeTags } from '../../domain/exams/exam-scope.js';
+import { classifyEvidenceScope, indexExamTopics } from '../../domain/exams/exam-evidence-scope.js';
 import { evaluateWeeklyReviewBudget } from '../../domain/reviews/mixed-review-batch.js';
 
 export interface StudyCandidateServiceDependencies {
@@ -34,7 +35,6 @@ export interface StudyCandidateServiceDependencies {
     topicId?: string | null
   ) => boolean;
   examScopedTopics: () => any[];
-  examScopedRecords: (records?: any[]) => any[];
   examEvidenceContext: () => any;
   diagnoseTopic: (subjectId: string, topicId: string) => any;
   getTopicDifficulty: (topicId?: string | null) => string;
@@ -93,7 +93,6 @@ export function createStudyCandidateService(deps: StudyCandidateServiceDependenc
     activeSubjects,
     isActiveStudyReference,
     examScopedTopics,
-    examScopedRecords,
     examEvidenceContext,
     diagnoseTopic,
     getTopicDifficulty,
@@ -431,16 +430,24 @@ export function createStudyCandidateService(deps: StudyCandidateServiceDependenc
       historyStart: firstActivityDate(state),
       weekStart,
     });
-    const scopedReviews = examScopedRecords(getRevisoesUnificadas()),
-      hardTopicsWithoutReview = examScopedTopics().filter(
-        topic =>
-          topic.difficulty === 'Difícil' &&
-          topic.status !== 'Concluído' &&
-          !scopedReviews.some(
-            review =>
-              (review.topicId || review.topicRef) === topic.id && review.status !== 'Concluído'
-          )
-      ).length;
+    // Revisões são manutenção de todas as provas ativas, como os candidatos.
+    const planTags = statePlanScopeTags(state),
+      topicIndex = indexExamTopics(state.subjects);
+    const scopedReviews = getRevisoesUnificadas().filter(
+        review =>
+          classifyEvidenceScope(review, state.subjects, planTags, topicIndex).includedInExamMetrics
+      ),
+      hardTopicsWithoutReview = activeTopics()
+        .filter(topic => isTopicInExamScope(topic, planTags))
+        .filter(
+          topic =>
+            topic.difficulty === 'Difícil' &&
+            topic.status !== 'Concluído' &&
+            !scopedReviews.some(
+              review =>
+                (review.topicId || review.topicRef) === topic.id && review.status !== 'Concluído'
+            )
+        ).length;
     return buildIntelligentAlerts({
       today,
       overdueReviews: scopedReviews.filter(

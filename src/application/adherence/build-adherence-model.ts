@@ -14,6 +14,8 @@ export function buildAdherenceModel({
   sessions = [],
   subjects = [],
   activeExamTags = [],
+  // A aderência mede o plano, que cobre todas as provas ativas; o carimbo do modelo segue no foco.
+  planScopeTags = activeExamTags,
   capacityHistory = [],
 }: any = {}) {
   if (
@@ -37,7 +39,7 @@ export function buildAdherenceModel({
   }));
   const historicalIndex = indexExamTopics(historicalSubjects);
   const included = (record: Record<string, any>) =>
-    classifyEvidenceScope(record, historicalSubjects, activeExamTags, historicalIndex)
+    classifyEvidenceScope(record, historicalSubjects, planScopeTags, historicalIndex)
       .includedInExamMetrics;
   const scopedPlans = dailyPlans
     .filter((plan: any) =>

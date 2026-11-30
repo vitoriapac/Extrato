@@ -36,6 +36,7 @@ import { countStudyDaysThisWeek } from '../../../application/performance/study-d
 import { renderIconSvg } from '../../primitives/icon.js';
 import { renderRhythmBurnup } from '../../renderers/rhythm-burnup-renderer.js';
 import { buildRhythmGoalWarning } from '../../../application/goals/rhythm-goal-warning.js';
+import { statePlanScopeTags } from '../../../domain/exams/exam-scope.js';
 
 const DEFAULT_WEEKDAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] as const;
 
@@ -170,6 +171,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
       hoursByDay: state.metas?.horasPorDia,
       subjects: state.subjects,
       activeExamTags: state.examBlueprint?.activeExamTags || [],
+      planScopeTags: statePlanScopeTags(state),
     });
     // Antes de a pessoa informar as horas, a capacidade é só o padrão do app e não deve aparecer como número.
     model.capacityInformed = isCapacityInformed(state);
