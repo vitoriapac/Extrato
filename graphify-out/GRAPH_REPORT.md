@@ -1,7 +1,7 @@
 # Graph Report - Extrato-varias-provas  (2026-11-30)
 
 ## Corpus Check
-- 1535 files · ~1,770,827 words
+- 1535 files · ~1,770,954 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: (none) 7, .woff2 6, .css 6)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8668d2bc`
+- Built from commit: `3f2faa7e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

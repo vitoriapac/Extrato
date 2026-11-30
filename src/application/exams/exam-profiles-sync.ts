@@ -48,8 +48,12 @@ export function syncExamProfiles(
       };
     }
   }
-  // 2. Prova ativa com data passada vira realizada.
-  for (const p of profiles) if (p.status === 'ativa' && p.examDate && p.examDate < today) p.status = 'realizada';
+  // 2. Status segue a data civil nos dois sentidos; arquivada nunca muda.
+  for (const p of profiles) {
+    const past = Boolean(p.examDate && p.examDate < today);
+    if (p.status === 'ativa' && past) p.status = 'realizada';
+    else if (p.status === 'realizada' && !past) p.status = 'ativa';
+  }
   // 3. Novo foco.
   // Sem prova ativa, a realizada mais recente segue em foco: mantém o fluxo pós-prova (gabarito, recurso).
   const focusId =

@@ -152,6 +152,35 @@ test('sem prova ativa, o foco vai para a realizada mais recente', () => {
   assert.equal(state.examBlueprint.targetScore, 66);
 });
 
+test('realizada em foco com data futura volta a ativa e segue em foco diante de uma Treino', () => {
+  const state = stateWith([profile('a', { examDate: inDays(-3) })]);
+  syncExamProfiles(state, TODAY);
+  assert.equal(state.examProfiles[0].status, 'realizada');
+  state.examDate = inDays(300);
+  state.examBlueprint.examDate = inDays(300);
+  syncExamProfiles(state, TODAY);
+  assert.equal(state.examProfiles[0].status, 'ativa');
+  assert.equal(state.examProfiles[0].examDate, inDays(300));
+  assert.equal(state.examFocusId, 'a');
+  upsertExamProfile(state, profile('t', { interest: 'treino', examDate: inDays(400) }), TODAY);
+  assert.equal(state.examFocusId, 'a');
+  assert.equal(state.examDate, inDays(300));
+});
+
+test('realizada sem data volta a ativa; arquivada com data futura continua arquivada', () => {
+  const state = stateWith(
+    [
+      profile('a', { status: 'realizada', examDate: null }),
+      profile('b', { status: 'arquivada', examDate: inDays(30) }),
+    ],
+    'a'
+  );
+  syncExamProfiles(state, TODAY);
+  assert.equal(state.examProfiles[0].status, 'ativa');
+  assert.equal(state.examProfiles[1].status, 'arquivada');
+  assert.equal(state.examFocusId, 'a');
+});
+
 test('todas as provas arquivadas: foco null e examDate null', () => {
   const state = stateWith([
     profile('a', { status: 'arquivada', examDate: inDays(-3) }),
