@@ -9,6 +9,17 @@ export function focusExamProfile(state: AppState): ExamProfile | null {
   return (state.examProfiles || []).find(p => p.id === state.examFocusId) ?? null;
 }
 
+/** A prova em foco lê os pesos do examBlueprint: a cópia no perfil só alcança o blueprint depois do sync. */
+export function profilesWithLiveFocus(
+  profiles: ExamProfile[] | undefined,
+  focusId: string | null | undefined,
+  focusSubjects: ExamProfile['subjects'] | undefined
+): ExamProfile[] {
+  return (profiles || []).map(p =>
+    p.id === focusId && focusSubjects ? { ...p, subjects: focusSubjects } : p
+  );
+}
+
 function blueprintFromProfile(profile: ExamProfile): ExamBlueprint {
   const {
     id,

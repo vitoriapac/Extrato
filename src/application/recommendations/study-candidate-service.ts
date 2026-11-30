@@ -8,6 +8,7 @@ import {
   calculateOverdueReviewsCount,
 } from '../../domain/planning/rhythm-estimator.js';
 import { examWeight } from '../../domain/exams/exam-balance-policy.js';
+import { profilesWithLiveFocus } from '../exams/exam-profiles-sync.js';
 import { buildStudyCandidates } from '../build-study-candidates.js';
 import { buildStudyPlan } from '../build-study-plan.js';
 import { recommendStudy } from '../recommend-study.js';
@@ -231,7 +232,11 @@ export function createStudyCandidateService(deps: StudyCandidateServiceDependenc
         ),
       ])
     );
-    const examProfiles = (state.examProfiles || [])
+    const examProfiles = profilesWithLiveFocus(
+      state.examProfiles,
+      state.examFocusId,
+      state.examBlueprint?.subjects
+    )
       .filter(p => p.status === 'ativa')
       .map(p => ({ ...p, weight: examWeight(p, todayISO()) }))
       .filter((p): p is typeof p & { weight: number } => p.weight != null);

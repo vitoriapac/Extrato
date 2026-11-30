@@ -4,6 +4,7 @@ import {
   combineExamImpacts,
   examWeight as examProfileWeight,
 } from '../../domain/exams/exam-balance-policy.js';
+import { profilesWithLiveFocus } from '../exams/exam-profiles-sync.js';
 import type { ExamBlueprintSubject, ExamProfile } from '../../core/types.js';
 
 export interface SyllabusHealthSubject {
@@ -68,7 +69,11 @@ export function buildSyllabusHealthViewModel(state: any, today?: string): Syllab
   // Com 2+ provas ativas, pontos em jogo = Σ w·pontos / Σ w (pontos é linear no peso da
   // disciplina); prova sem a disciplina no edital sai da conta. Com uma, o edital em foco.
   const liveExams = today
-    ? ((state.examProfiles || []) as ExamProfile[])
+    ? profilesWithLiveFocus(
+        state.examProfiles as ExamProfile[],
+        state.examFocusId,
+        state.examBlueprint?.subjects
+      )
         .filter(profile => profile.status === 'ativa')
         .map(profile => ({
           w: examProfileWeight(profile, today),

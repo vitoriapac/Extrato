@@ -173,3 +173,19 @@ test('com uma prova ativa os pontos em jogo são os do edital em foco', () => {
   );
   assert.equal(examProfiles.length, 1);
 });
+
+test('a prova em foco usa os pesos do blueprint, não a cópia antiga do perfil', () => {
+  const state = multiExamState(2);
+  state.examFocusId = 'a';
+  // Edição de pesos ainda não sincronizada com o perfil: só o blueprint tem Específicos = 40.
+  state.examBlueprint.subjects = [
+    { subjectId: 'especificos', expectedQuestions: 40, questionWeight: 1 },
+  ];
+  const by = Object.fromEntries(
+    buildSyllabusHealthViewModel(state, '2026-11-30').subjects.map(s => [s.id, s])
+  );
+  // (30*0 + ...) A=40q x10p.p.; B=10q x 10p.p. -> média 25 x 10p.p. = 2.5
+  assert.equal(by.especificos.pointsAtStake, 2.5);
+  // Inglês saiu do edital em foco: só B existe e B não o tem.
+  assert.equal(by.ingles.pointsAtStake, null);
+});

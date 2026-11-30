@@ -304,3 +304,23 @@ test('ensureStateDefaults preserva o id do foco em activeExamTags e sincroniza',
   assert.deepEqual(state.examBlueprint.activeExamTags, ['exam-default']);
   assert.equal(state.examProfiles[0].targetScore, 40);
 });
+
+test('profilesWithLiveFocus — só a prova em foco troca os pesos pelos do blueprint', async () => {
+  const { profilesWithLiveFocus } =
+    await import('../../src/application/exams/exam-profiles-sync.js');
+  /** @type {any} */
+  const stale = [{ subjectId: 's', expectedQuestions: 1, questionWeight: 1 }];
+  /** @type {any} */
+  const live = [{ subjectId: 's', expectedQuestions: 9, questionWeight: 1 }];
+  const [a, b] = profilesWithLiveFocus(
+    /** @type {any} */ ([
+      { id: 'a', subjects: stale },
+      { id: 'b', subjects: stale },
+    ]),
+    'a',
+    live
+  );
+  assert.equal(a.subjects, live);
+  assert.equal(b.subjects, stale);
+  assert.deepEqual(profilesWithLiveFocus(undefined, 'a', live), []);
+});
