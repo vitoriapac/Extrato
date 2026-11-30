@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-421 arquivos Node e 84 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+422 arquivos Node e 84 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -125,6 +125,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/adherence-presentation.test.js | node | Aderência | critical | — | contract | none |
 | tests/unit/adherence-target.test.js | node | Aderência | critical | — | contract | none |
 | tests/unit/admin-backoffice.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/advanced-unlocks.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/alert-lifecycle.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/allocation-balance-view-model.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/amicro-chart-transitions.test.js | node | Aplicação | functional | — | contract | none |
