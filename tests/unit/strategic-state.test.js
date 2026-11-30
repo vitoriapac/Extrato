@@ -79,3 +79,10 @@ test('preserva meta disciplinar nula como herança da meta geral', () => {
   assert.equal(blueprint.subjects[0].masteryTarget, null);
   assert.equal(blueprint.subjects[1].masteryTarget, 0);
 });
+
+import { normalizeExamProfiles } from '../../src/state/strategic.js';
+
+test('interesse herdado do protótipo (toString) volta ao padrão normal', () => {
+  const [profile] = normalizeExamProfiles([{ id: 'a', interest: 'toString' }]);
+  assert.equal(profile.interest, 'normal');
+});

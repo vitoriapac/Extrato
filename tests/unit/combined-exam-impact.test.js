@@ -66,3 +66,15 @@ test('versão 6 e razão cita as provas', () => {
     score.reasons.join('|')
   );
 });
+
+test('razão diz "hoje" quando a prova é hoje', () => {
+  const c = run(
+    [],
+    [profile('a', { name: 'TRT-2', examDate: today }), profile('b', { name: 'TRF-3' })]
+  );
+  const score = calculatePriorityScore(c);
+  assert.ok(
+    score.reasons.some(r => String(r).includes('TRT-2 (hoje)')),
+    score.reasons.join('|')
+  );
+});

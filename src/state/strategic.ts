@@ -181,7 +181,7 @@ export function normalizeExamProfiles(value: unknown, legacyExamDate = ''): Exam
       ...blueprint,
       id: item.id,
       name: typeof item.name === 'string' && item.name.trim() ? item.name.trim() : 'Minha prova',
-      interest: item.interest in EXAM_INTEREST_FACTORS ? item.interest : 'normal',
+      interest: Object.hasOwn(EXAM_INTEREST_FACTORS, item.interest) ? item.interest : 'normal',
       status: ['ativa', 'realizada', 'arquivada'].includes(item.status) ? item.status : 'ativa',
       ...(item.allContent === true ? { allContent: true } : {}),
     });

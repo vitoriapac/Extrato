@@ -32,6 +32,7 @@ export interface PriorityCandidate {
 
 function distanceText(days: number | null | undefined) {
   if (days == null) return 'sem data';
+  if (days === 0) return 'hoje';
   if (days < 14) return days === 1 ? 'em 1 dia' : `em ${days} dias`;
   if (days < 60) return `em ${Math.round(days / 7)} semanas`;
   const months = Math.round(days / 30);
