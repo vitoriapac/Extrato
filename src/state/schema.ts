@@ -75,11 +75,12 @@ export const CALENDAR_ACTIVITY_LABELS: Record<CalendarActivityKind, string> = {
   manual_review: 'Revisão',
 };
 
-export const ESSAY_STATUS_OPTIONS: Array<{ value: 'draft' | 'written' | 'graded'; label: string }> = [
-  { value: 'draft', label: 'A fazer' },
-  { value: 'written', label: 'Entregue / Aguardando nota' },
-  { value: 'graded', label: 'Corrigida' },
-];
+export const ESSAY_STATUS_OPTIONS: Array<{ value: 'draft' | 'written' | 'graded'; label: string }> =
+  [
+    { value: 'draft', label: 'A fazer' },
+    { value: 'written', label: 'Entregue / Aguardando nota' },
+    { value: 'graded', label: 'Corrigida' },
+  ];
 
 export const ESSAY_KIND_OPTIONS: Array<{ value: EssayKind; label: string }> = [
   { value: 'redacao', label: 'Redação geral' },
@@ -93,9 +94,10 @@ export const ESSAY_SCORING_MODE_OPTIONS: Array<{ value: EssayScoringMode; label:
   { value: 'cebraspe_linhas', label: 'Cebraspe (desconto por linha)' },
 ];
 
-export const CALENDAR_RECURRENCE_OPTIONS: Array<{ value: CalendarRecurrenceRule; label: string }> = [
-  { value: 'none', label: 'Sem recorrência' },
-  { value: 'weekly', label: 'Toda semana' },
-  { value: 'biweekly', label: 'A cada 15 dias' },
-  { value: 'monthly', label: 'Todo mês' },
-];
+export const CALENDAR_RECURRENCE_OPTIONS: Array<{ value: CalendarRecurrenceRule; label: string }> =
+  [
+    { value: 'none', label: 'Sem recorrência' },
+    { value: 'weekly', label: 'Toda semana' },
+    { value: 'biweekly', label: 'A cada 15 dias' },
+    { value: 'monthly', label: 'Todo mês' },
+  ];

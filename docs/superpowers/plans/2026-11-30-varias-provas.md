@@ -41,20 +41,41 @@ O seletor de visualização (`examFocusOverride`) **fica fora desta entrega**. O
 ### Task 1: Política de equilíbrio e escolha do foco (domínio puro)
 
 **Arquivos:**
+
 - Criar: `src/domain/exams/exam-balance-policy.ts`
 - Teste: `tests/unit/exam-balance-policy.test.js`
 
 **Interfaces — produz:**
+
 ```ts
 export type ExamInterest = 'principal' | 'normal' | 'treino';
 export const EXAM_INTEREST_FACTORS: Readonly<Record<ExamInterest, number>>; // 1, 0.7, 0.4
 export const EXAM_URGENCY_DECAY_DAYS = 90;
 export const PRE_EDITAL_URGENCY = 0.25;
-export function examUrgency(examDate: string | null, today: string, preEdital?: boolean): number | null; // null = data passada
-export function examWeight(profile: { examDate: string | null; preEdital?: boolean; interest: ExamInterest }, today: string): number | null;
-export function combineExamImpacts(entries: Array<{ weight: number; impact: number | null; inScope: boolean }>): number | null;
-export function selectFocusExamId(profiles: Array<{ id: string; examDate: string | null; preEdital?: boolean; interest: ExamInterest; status: string }>, today: string): string | null;
+export function examUrgency(
+  examDate: string | null,
+  today: string,
+  preEdital?: boolean
+): number | null; // null = data passada
+export function examWeight(
+  profile: { examDate: string | null; preEdital?: boolean; interest: ExamInterest },
+  today: string
+): number | null;
+export function combineExamImpacts(
+  entries: Array<{ weight: number; impact: number | null; inScope: boolean }>
+): number | null;
+export function selectFocusExamId(
+  profiles: Array<{
+    id: string;
+    examDate: string | null;
+    preEdital?: boolean;
+    interest: ExamInterest;
+    status: string;
+  }>,
+  today: string
+): string | null;
 ```
+
 Usa `FINAL_STRETCH_THRESHOLD_DAYS` (15) de `src/domain/planning/final-stretch-policy.ts` e a diferença de datas civis já usada no projeto (`daysBetweenCalendarDates` em `src/application/projection/projection-status.ts`; se a camada não permitir importar dali, mova a função para `src/core` e reexporte).
 
 - [ ] **Passo 1: Testes que falham**
@@ -71,19 +92,29 @@ Usa `FINAL_STRETCH_THRESHOLD_DAYS` (15) de `src/domain/planning/final-stretch-po
 ### Task 2: Tipo `ExamProfile`, normalização e migração v37 → v38
 
 **Arquivos:**
+
 - Modificar: `src/core/types.ts` (próximo a `ExamBlueprint`, L273), `src/state/strategic.ts` (`normalizeExamBlueprint`, L70; filtro de tags ~L88-96), `src/state/schema.ts` (`CURRENT_SCHEMA_VERSION`), `src/state/migrations.ts` (adicionar `migrateV37toV38` e registrar `37:` no mapa ~L612), `src/state/state-boundaries.ts` (`pickPersistentState` inclui `examProfiles`), `src/storage/backup-validator.ts` (aceitar `examProfiles` opcional, validar que é um array)
 - Teste: `tests/unit/schema-migration-v38.test.js`; atualizar a asserção `CURRENT_SCHEMA_VERSION === 37` em `tests/unit/schema-migration-v37.test.js`
 
 **Interfaces — produz:**
+
 ```ts
 export interface ExamProfile extends Omit<ExamBlueprint, 'activeExamTags'> {
-  id: string; name: string; interest: ExamInterest;
-  status: 'ativa' | 'realizada' | 'arquivada'; allContent?: boolean;
+  id: string;
+  name: string;
+  interest: ExamInterest;
+  status: 'ativa' | 'realizada' | 'arquivada';
+  allContent?: boolean;
 }
 // AppState ganha: examProfiles: ExamProfile[]; examFocusId: string | null (persistido)
 export function normalizeExamProfiles(value: unknown, legacyExamDate?: string): ExamProfile[]; // em strategic.ts
-export function normalizeExamBlueprint(value: unknown, legacyExamDate?: string, allowedTags?: string[]): ExamBlueprint;
+export function normalizeExamBlueprint(
+  value: unknown,
+  legacyExamDate?: string,
+  allowedTags?: string[]
+): ExamBlueprint;
 ```
+
 `allowedTags` soma-se às 3 tags legadas no filtro de `activeExamTags`.
 
 - [ ] **Passo 1: Testes que falham** (`createStateMigrator` como em `schema-migration-v37.test.js`)
@@ -101,20 +132,28 @@ export function normalizeExamBlueprint(value: unknown, legacyExamDate?: string, 
 ### Task 3: `syncExamProfiles` e ciclo de vida da prova
 
 **Arquivos:**
+
 - Criar: `src/application/exams/exam-profiles-sync.ts`
 - Modificar: `src/state/ensure-state-defaults.ts` (chamar logo depois de `normalizeExamBlueprint`, L118, e antes da amarra `examDate`, L127), `src/state/app-state-store.ts` (`scheduleSave`, antes de serializar: chamar via um novo `opts.beforePersist?.(state)` ligado no app), `src/application/exams/exam-scope-transition.ts` (exportar `invalidateExamDerived(state)` reutilizando `DERIVED_FIELDS`)
 - Teste: `tests/unit/exam-profiles-sync.test.js`
 
 **Interfaces:**
+
 - Consome: `selectFocusExamId`, `examWeight` (Tarefa 1); `ExamProfile`, `normalizeExamProfiles` (Tarefa 2).
 - Produz:
+
 ```ts
-export function syncExamProfiles(state: AppState, today: string): { focusId: string | null; focusChanged: boolean };
+export function syncExamProfiles(
+  state: AppState,
+  today: string
+): { focusId: string | null; focusChanged: boolean };
 export function upsertExamProfile(state: AppState, profile: ExamProfile, today: string): void; // e invalida derivados
 export function removeExamProfile(state: AppState, id: string, today: string): void; // não toca topics/sessões/simulados
 export function focusExamProfile(state: AppState): ExamProfile | null;
 ```
+
 Algoritmo de `syncExamProfiles`, nesta ordem:
+
 1. Copia os campos de `state.examBlueprint` para o perfil cujo `id` é o foco anterior (`state.examFocusId`, persistido).
 2. Marca como `realizada` todo perfil `ativa` com data anterior a `today`.
 3. Recalcula o foco.
@@ -137,14 +176,17 @@ Algoritmo de `syncExamProfiles`, nesta ordem:
 ### Task 4: Impacto combinado na prioridade
 
 **Arquivos:**
+
 - Modificar: `src/application/build-study-candidates.ts` (novo parâmetro `examProfiles`), `src/application/recommendations/study-candidate-service.ts:233` (passar `examProfiles`), `src/domain/analytics/priority-score.ts` (`PRIORITY_ALGORITHM_VERSION = 6`; a razão de `examImpact` passa a usar `candidate.examImpactSources`)
 - Teste: `tests/unit/combined-exam-impact.test.js`
 
 **Interfaces:**
+
 - Consome: `examWeight`, `combineExamImpacts` (Tarefa 1).
 - Produz: `buildStudyCandidates({ ..., examProfiles?: Array<{ id; name; weight; subjects; allContent?; banca?; examDate }> })`. Cada candidato ganha `examImpactSources: Array<{ examId; name; impact: number; examDate: string | null }>` (no máximo 3, ordenados por `weight × impact`).
 
 Com 0 ou 1 perfil, mantém o caminho atual sem mudar nada. Com 2 ou mais:
+
 - para cada perfil P, chamar `buildTopicExamProfile({ topic, subjectConfig: P.subjects.find(s => s.subjectId === priority.subjectId), activeExamTags: P.allContent ? [] : [P.id], exams: P.banca ? exams.filter(e => !e.banca || e.banca === P.banca) : exams, examQuestions })` + `resolveValidatedExamImpact`;
 - `inScope` = `isTopicInExamScope(topic, P.allContent ? [] : [P.id])`;
 - fonte `missing` → `impact: null`.
@@ -166,6 +208,7 @@ A razão de `examImpact ≥ 60`, com fontes, vira: `vale ${impacto} em ${nome} (
 ### Task 5: Recorte do plano pela união das provas e mapa de consumidores
 
 **Arquivos:**
+
 - Modificar: `src/domain/exams/exam-scope.ts` (adicionar `planScopeTags`), os consumidores "decide o que estudar" (candidatos, triagem, agenda/revisões, Saúde do Edital, ciclo, plano semanal/diário), `ARCHITECTURE.md` (§ "Escopo analítico por concurso": tabela com os 54 arquivos classificados)
 - Teste: `tests/unit/plan-scope-tags.test.js`
 
@@ -185,6 +228,7 @@ Método: listar com `grep -rl examBlueprint src` (54 arquivos) e classificar cad
 ### Task 6: Snapshots com `examProfileId`
 
 **Arquivos:**
+
 - Modificar: os escritores de snapshot que já gravam `activeExamTags`: `src/application/analytics/weekly-close-snapshot.ts`, `src/application/analytics/readiness-history.ts` e o snapshot de prioridade do plano (`prioritySnapshot`/`planPrioritySnapshot`, localizar com `graphify explain "prioritySnapshot"`). Os leitores que filtram por prova passam a usar `examProfileId ?? primeiroPerfil.id`.
 - Teste: estender os testes desses módulos.
 
@@ -197,11 +241,13 @@ Método: listar com `grep -rl examBlueprint src` (54 arquivos) e classificar cad
 ### Task 7: Tela "Minhas provas" e selo no cabeçalho
 
 **Arquivos:**
+
 - Criar: `src/ui/components/ExamProfilesPanel.tsx`
 - Modificar: `src/ui/renderers/exam-blueprint-config-renderer.ts:72` (os checkboxes de tags legadas saem e o painel é montado no lugar), `src/ui/tabs/goals/exam-matrix-controller.ts` (`toggleActiveExamTag` sai, e entram as ações `addExamProfile`, `editExamProfile`, `archiveExamProfile`, `deleteExamProfile`, registradas em `src/ui/navigation/delegated-actions-registry.ts:306`), o cabeçalho de prontidão/prova (selo "+N provas")
 - Teste: `tests/unit/exam-profiles-panel.test.js` (render com `preact-render-to-string`, como os outros componentes)
 
 Comportamento:
+
 - **Lista:** nome, data ou "Pré-edital", contagem de dias, interesse e status, com Adicionar, Editar, Arquivar e Excluir.
 - **Editar:** abre um formulário próprio (nome, data, pré-edital, banca, interesse, "Vale para todo o conteúdo") para qualquer prova. Pesos, corte, blocos e discursiva continuam no editor atual, que edita a prova em foco (veja o Desvio 2). Nas outras provas, a linha mostra "Pesos e corte: editáveis quando ela estiver em foco".
 - **Adicionar:** nome, data, banca, interesse, mais uma lista de disciplinas com checkbox. As marcadas recebem o `id` da prova em `topic.examTags` de todos os seus tópicos. A importação pelo catálogo ou por starter pack cria o perfil com o `id` do catálogo.
@@ -219,6 +265,7 @@ Comportamento:
 ### Task 8: Demonstração com duas provas e E2E
 
 **Arquivos:**
+
 - Modificar: `src/demo/demo-generator.ts` (~L147): perfis BB Escriturário (`principal`, data atual da demo) e Caixa TBN (`normal`, data da demo + 75 dias)
 - Criar: `tests/e2e/multi-exam.spec.js`
 - Atualizar: os snapshots visuais afetados, seguindo `docs/VISUAL-TEST-POLICY.md`

@@ -472,7 +472,10 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
         ...(subjectIds.size ? {} : { allContent: true }),
       });
       type TaggedTopic = { examTags?: string[] };
-      for (const subject of (state.subjects || []) as Array<{ id: string; topics?: TaggedTopic[] }>) {
+      for (const subject of (state.subjects || []) as Array<{
+        id: string;
+        topics?: TaggedTopic[];
+      }>) {
         if (!subjectIds.has(subject.id)) continue;
         for (const topic of subject.topics || [])
           topic.examTags = [...new Set([...(topic.examTags || []), profile.id])];
@@ -703,10 +706,18 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
     }
 
     const examDateInput = ctx.document.getElementById('examDateInput') as HTMLInputElement | null;
-    const examDateEditBtn = ctx.document.getElementById('examDateEditBtn') as HTMLButtonElement | null;
-    const examDateEditorWrap = ctx.document.getElementById('examDateEditorWrap') as HTMLElement | null;
-    const examDateConfirmBtn = ctx.document.getElementById('examDateConfirmBtn') as HTMLButtonElement | null;
-    const examDateCancelBtn = ctx.document.getElementById('examDateCancelBtn') as HTMLButtonElement | null;
+    const examDateEditBtn = ctx.document.getElementById(
+      'examDateEditBtn'
+    ) as HTMLButtonElement | null;
+    const examDateEditorWrap = ctx.document.getElementById(
+      'examDateEditorWrap'
+    ) as HTMLElement | null;
+    const examDateConfirmBtn = ctx.document.getElementById(
+      'examDateConfirmBtn'
+    ) as HTMLButtonElement | null;
+    const examDateCancelBtn = ctx.document.getElementById(
+      'examDateCancelBtn'
+    ) as HTMLButtonElement | null;
     const examDateDisplay = ctx.document.getElementById('examDateDisplay') as HTMLElement | null;
 
     const closeExamDateEditor = (restoreFocus = false) => {

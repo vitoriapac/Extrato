@@ -75,8 +75,16 @@ const BASE_HELP_CATEGORIES: any[] = [
         id: 'study-cycle-guide',
         title: 'Ciclo de Estudos e Gráfico de Donut',
         kind: 'feature',
-        summary: 'Fila rotativa por disciplina com blocos de 15 a 120 minutos e divisão visual em donut.',
-        keywords: ['ciclo de estudos', 'sequência flexível', 'donut', 'blocos', 'adaptativo', 'equilibrado'],
+        summary:
+          'Fila rotativa por disciplina com blocos de 15 a 120 minutos e divisão visual em donut.',
+        keywords: [
+          'ciclo de estudos',
+          'sequência flexível',
+          'donut',
+          'blocos',
+          'adaptativo',
+          'equilibrado',
+        ],
         concepts: ['ciclo de estudos', 'fila rotativa', 'gráfico de donut'],
         questions: ['Como funciona o Ciclo de Estudos?', 'O que o gráfico de donut mostra?'],
         paragraphs: [
@@ -94,9 +102,19 @@ const BASE_HELP_CATEGORIES: any[] = [
         title: 'Leitura do Extrato, Estudo Rápido e Diário',
         kind: 'feature',
         summary: 'Respostas auditáveis, blocos curtos para imprevistos e registro qualitativo.',
-        keywords: ['leitura do extrato', 'copiloto', 'orientação guiada', 'estudo rápido', 'tenho x minutos', 'diário de aprendizagem'],
+        keywords: [
+          'leitura do extrato',
+          'copiloto',
+          'orientação guiada',
+          'estudo rápido',
+          'tenho x minutos',
+          'diário de aprendizagem',
+        ],
         concepts: ['leitura do extrato', 'estudo rápido', 'diário de aprendizagem'],
-        questions: ['Como a Leitura do Extrato decide o que estudar?', 'Para que serve o Diário de Aprendizagem?'],
+        questions: [
+          'Como a Leitura do Extrato decide o que estudar?',
+          'Para que serve o Diário de Aprendizagem?',
+        ],
         paragraphs: [
           'A Leitura do Extrato responde perguntas práticas ("O que estudar agora?", "Tenho 30 minutos", "Como foi minha semana?", "Por que meu ciclo sugere X?") usando somente seus dados locais, sem alterar planos automaticamente.',
           'O Estudo rápido monta uma sessão de 15, 30, 45 ou 60 minutos aproveitando revisões atrasadas, prioridade ou bloco do ciclo. O Diário de Aprendizagem registra dúvidas, energia e dificuldade por sessão, permitindo transformar uma dúvida em revisão agendada.',
@@ -121,7 +139,8 @@ const BASE_HELP_CATEGORIES: any[] = [
       {
         id: 'calendar-guide',
         title: 'Agenda: Mês, Semana, Lista, Redações e Simulados',
-        summary: 'Centralize tarefas, simulados, redações especializadas, eventos e revisões com controle de carga.',
+        summary:
+          'Centralize tarefas, simulados, redações especializadas, eventos e revisões com controle de carga.',
         keywords: ['agenda', 'calendário', 'semana', 'redação', 'simulado', 'sobrecarga', 'ics'],
         paragraphs: [
           'A Agenda reúne revisões espaçadas e atividades personalizadas (Tarefa, Simulado, Redação, Evento e Revisão livre) nas visões Mês, Semana e Lista, com criação rápida por dia, arrastar e soltar com Desfazer e exportação .ics.',
@@ -560,7 +579,12 @@ recommendation.bullets = [
   'Consulte a justificativa e a força das evidências.',
   'Antes de mudar a carga, confira a prévia e confirme a alteração.',
 ];
-recommendation.keywords = ['sugestão do diagnóstico', 'próxima ação', 'recomendação', 'justificativa'];
+recommendation.keywords = [
+  'sugestão do diagnóstico',
+  'próxima ação',
+  'recomendação',
+  'justificativa',
+];
 recommendation.flow = null;
 
 const planningGuide = BASE_HELP_CATEGORIES.find(category => category.id === 'guide-workflows');
@@ -787,7 +811,15 @@ dataGuide.entries.push({
   id: 'imports-guide',
   title: 'Importar com revisão',
   summary: 'Confira o formato e a prévia do fluxo escolhido.',
-  keywords: ['importação', 'importar', 'JSON', 'edital', 'provas históricas', 'contar prova', 'incidência'],
+  keywords: [
+    'importação',
+    'importar',
+    'JSON',
+    'edital',
+    'provas históricas',
+    'contar prova',
+    'incidência',
+  ],
   visual: {
     type: 'flow',
     title: 'Importação de provas históricas',

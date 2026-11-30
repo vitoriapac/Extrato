@@ -61,9 +61,9 @@ export function normalizeExamBlocks(rawBlocks: unknown): ExamBlockConfig[] {
     const name = typeof item.name === 'string' ? item.name.trim().slice(0, 80) : '';
     if (!id || !name || !isSafeId(id) || seen.has(id)) continue;
     seen.add(id);
-    const min =
-      item.minScore != null && item.minScore !== '' ? Number(item.minScore) : NaN;
-    const minScore = Number.isFinite(min) && min > 0 && min <= 100 ? Math.round(min * 10) / 10 : null;
+    const min = item.minScore != null && item.minScore !== '' ? Number(item.minScore) : NaN;
+    const minScore =
+      Number.isFinite(min) && min > 0 && min <= 100 ? Math.round(min * 10) / 10 : null;
     normalized.push({
       id,
       name,

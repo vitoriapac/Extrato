@@ -49,11 +49,11 @@ A autora quer que **o app equilibre as provas sozinho**: o estudante cadastra as
 
 ## Abordagens consideradas
 
-| | Abordagem | Custo | Problema |
-|---|---|---|---|
-| A | Lista de provas e um blueprint "mesclado" montado na hora para os consumidores atuais | Baixo | Mistura corte, blocos e discursiva de provas diferentes: números sem sentido |
-| B | Todos os 54 consumidores de `examBlueprint` passam a receber qual prova analisam | Alto | Mexe em 54 arquivos e seus testes; risco de regressão alto num app estável |
-| **C** | **Lista de provas; só o fator `examImpact` usa todas; o resto usa a prova em foco** | **Médio** | Exige separar consumidores "do plano" e "da prova" com clareza |
+|       | Abordagem                                                                             | Custo     | Problema                                                                     |
+| ----- | ------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------- |
+| A     | Lista de provas e um blueprint "mesclado" montado na hora para os consumidores atuais | Baixo     | Mistura corte, blocos e discursiva de provas diferentes: números sem sentido |
+| B     | Todos os 54 consumidores de `examBlueprint` passam a receber qual prova analisam      | Alto      | Mexe em 54 arquivos e seus testes; risco de regressão alto num app estável   |
+| **C** | **Lista de provas; só o fator `examImpact` usa todas; o resto usa a prova em foco**   | **Médio** | Exige separar consumidores "do plano" e "da prova" com clareza               |
 
 **Escolhida: C.** Entrega o equilíbrio onde ele importa (o que estudar) sem inventar números onde misturar provas não faz sentido, e mantém a mudança contida.
 
@@ -68,7 +68,7 @@ A autora quer que **o app equilibre as provas sozinho**: o estudante cadastra as
   - `status: 'ativa' | 'realizada' | 'arquivada'`.
   - `allContent?: boolean`: a prova vale para todo o conteúdo, sem recorte por tag (veja Migração).
 - Nova preferência `state.examFocusOverride: string | null` (`null` = automática). Ela só muda qual prova os painéis "da prova" mostram. **Não muda o plano.**
-- `state.examBlueprint` continua existindo e continua gravado, como **cópia da prova em foco**. Os consumidores atuais o leem e escrevem nele como hoje, e o validador de backup (`src/storage/backup-validator.ts:496-506`) continua satisfeito. *Decisão minha, depois da revisão:* compartilhar a mesma referência não sobrevive ao código atual, que recria o blueprint em `ensure-state-defaults.ts:118`, no import (`wire-import-controllers.ts:166`), na demo e no importador de edital.
+- `state.examBlueprint` continua existindo e continua gravado, como **cópia da prova em foco**. Os consumidores atuais o leem e escrevem nele como hoje, e o validador de backup (`src/storage/backup-validator.ts:496-506`) continua satisfeito. _Decisão minha, depois da revisão:_ compartilhar a mesma referência não sobrevive ao código atual, que recria o blueprint em `ensure-state-defaults.ts:118`, no import (`wire-import-controllers.ts:166`), na demo e no importador de edital.
 - **Sincronização num ponto só:** a função `syncExamProfiles(state)` copia `examBlueprint` para o perfil em foco (as edições feitas no blueprint prevalecem), recalcula o foco e, se o foco mudou, recria `examBlueprint` a partir do novo perfil. Ela roda em `ensureStateDefaults`, depois de qualquer import ou carga de demo, e antes de cada gravação. Cada um dos pontos que recriam o blueprint ganha um teste.
 - `examBlueprint.activeExamTags` da prova em foco passa a ser `[foco.id]`, ou `[]` se ela tiver `allContent`. O filtro de tags permitidas em `normalizeExamBlueprint` (`src/state/strategic.ts`, hoje só BB/Caixa) passa a aceitar os `id`s dos perfis existentes.
 - `state.examDate` (a segunda cópia da data, usada em cerca de 58 lugares) continua sincronizada com `examBlueprint.examDate`, ou seja, com a data da prova em foco.
@@ -95,9 +95,9 @@ Para cada prova ativa P (status `ativa`, data não passada ou pré-edital):
 **Impacto combinado** = `Σ_P (w_P × impacto_P) / Σ_P w_P`, somando em todas as provas ativas (não só nas que contêm o tópico).
 
 - Tópico que **não pertence** a P: `impacto_P = 0` e P entra no denominador. É isso que faz o conteúdo exclusivo de uma prova pesar só pela fatia dela.
-- Tópico que pertence a P, mas para o qual a cadeia atual (`resolveTopicExamImpact`) não acha nenhum dado (fonte `missing`, por exemplo uma disciplina fora de `P.subjects`): P **sai do numerador e do denominador** desse tópico. *Decisão minha:* falta de dado não é peso zero. Assim um tópico pessoal não perde prioridade só porque se cadastrou uma segunda prova sem configurar a disciplina dele. Se nenhuma prova tiver dado, o fator fica nulo, como hoje.
+- Tópico que pertence a P, mas para o qual a cadeia atual (`resolveTopicExamImpact`) não acha nenhum dado (fonte `missing`, por exemplo uma disciplina fora de `P.subjects`): P **sai do numerador e do denominador** desse tópico. _Decisão minha:_ falta de dado não é peso zero. Assim um tópico pessoal não perde prioridade só porque se cadastrou uma segunda prova sem configurar a disciplina dele. Se nenhuma prova tiver dado, o fator fica nulo, como hoje.
 
-Consequências: um tópico máximo em todas as provas vale 100. Um tópico exclusivo de uma prova vale proporcionalmente à fatia de peso dela. Com uma prova só, o resultado é idêntico ao de hoje. As constantes (90 dias, 0,25, níveis de interesse) ficam num único arquivo de política, com teste. *Decisão minha nos valores:* um Treino a 10 dias (w = 0,4) ainda perde para uma Principal a 30 dias (w ≈ 0,86), o que atende ao anti-objetivo.
+Consequências: um tópico máximo em todas as provas vale 100. Um tópico exclusivo de uma prova vale proporcionalmente à fatia de peso dela. Com uma prova só, o resultado é idêntico ao de hoje. As constantes (90 dias, 0,25, níveis de interesse) ficam num único arquivo de política, com teste. _Decisão minha nos valores:_ um Treino a 10 dias (w = 0,4) ainda perde para uma Principal a 30 dias (w ≈ 0,86), o que atende ao anti-objetivo.
 
 O resultado entra em `PRIORITY_WEIGHTS.examImpact` sem mudar os outros fatores. Sobe `PRIORITY_ALGORITHM_VERSION` para 6. Os snapshots antigos mantêm a versão 5.
 
@@ -114,14 +114,14 @@ Explicação: a razão "alto impacto configurado na prova" passa a citar as prov
 
 ### Quem usa o quê
 
-| Usa todas as provas (recorte = união das provas ativas) | Usa a prova em foco |
-|---|---|
-| Candidatos de estudo e Próxima ação | Prontidão e histórico de prontidão |
-| Plano semanal e diário, Ciclo de Estudos | "A prova hoje", faixa projetada, corte |
-| Triagem do edital | Blocos eliminatórios, mínimo por disciplina, discursiva |
-| Revisões espaçadas e Caderno de Erros (manutenção de todas) | Simulados e Autópsia (de cada simulado, pela prova dele) |
-| Saúde do Edital por pontos em jogo (com impacto combinado) | Reta final, protocolo da semana, pós-prova |
-| Agenda | Relatório PDF (cabeçalho com a prova em foco e a lista das demais) |
+| Usa todas as provas (recorte = união das provas ativas)     | Usa a prova em foco                                                |
+| ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| Candidatos de estudo e Próxima ação                         | Prontidão e histórico de prontidão                                 |
+| Plano semanal e diário, Ciclo de Estudos                    | "A prova hoje", faixa projetada, corte                             |
+| Triagem do edital                                           | Blocos eliminatórios, mínimo por disciplina, discursiva            |
+| Revisões espaçadas e Caderno de Erros (manutenção de todas) | Simulados e Autópsia (de cada simulado, pela prova dele)           |
+| Saúde do Edital por pontos em jogo (com impacto combinado)  | Reta final, protocolo da semana, pós-prova                         |
+| Agenda                                                      | Relatório PDF (cabeçalho com a prova em foco e a lista das demais) |
 
 O construtor deve mapear cada um dos 54 consumidores numa das duas colunas. O critério é: **decide o que estudar → todas; mede se passa nesta prova → foco**.
 
@@ -155,7 +155,7 @@ O construtor deve mapear cada um dos 54 consumidores numa das duas colunas. O cr
 
 ### Demonstração
 
-*Decisão minha:* o modo demonstração passa a ter duas provas (BB Escriturário Principal e Caixa TBN Normal, com datas diferentes), para que o recurso apareça na demo. Os testes visuais afetados devem ser atualizados.
+_Decisão minha:_ o modo demonstração passa a ter duas provas (BB Escriturário Principal e Caixa TBN Normal, com datas diferentes), para que o recurso apareça na demo. Os testes visuais afetados devem ser atualizados.
 
 ## Testes esperados
 

@@ -259,7 +259,7 @@ npm run build
 npm run check
 ```
 
-`src/app.bundle.js`, `src/exam-catalog.bundle.js`, `src/report.bundle.js`, `src/help.bundle.js`, `src/demo.bundle.js`, `index.html` e `service-worker.js` são artefatos gerados e não devem ser editados para alterar suas versões manualmente. O build calcula um fingerprint determinístico dos fontes e assets, aplica o mesmo valor às URLs versionadas e ao nome do cache PWA, e injeta essa versão no carregamento sob demanda dos módulos desacoplados (catálogo de editais e Central de Ajuda). A implantação no GitHub Pages executa `npm ci` e `npm run build` antes de preparar o site. `npm run check:bundle` verifica a reprodução dos bundles e dos arquivos versionados. O bundle principal não incorpora os dados completos do catálogo nem os guias da Central de Ajuda; ambos são carregados sob demanda via *code-splitting*.
+`src/app.bundle.js`, `src/exam-catalog.bundle.js`, `src/report.bundle.js`, `src/help.bundle.js`, `src/demo.bundle.js`, `index.html` e `service-worker.js` são artefatos gerados e não devem ser editados para alterar suas versões manualmente. O build calcula um fingerprint determinístico dos fontes e assets, aplica o mesmo valor às URLs versionadas e ao nome do cache PWA, e injeta essa versão no carregamento sob demanda dos módulos desacoplados (catálogo de editais e Central de Ajuda). A implantação no GitHub Pages executa `npm ci` e `npm run build` antes de preparar o site. `npm run check:bundle` verifica a reprodução dos bundles e dos arquivos versionados. O bundle principal não incorpora os dados completos do catálogo nem os guias da Central de Ajuda; ambos são carregados sob demanda via _code-splitting_.
 
 ## Persistência
 
@@ -490,7 +490,7 @@ No backend SaaS (`supabase/`), o webhook `abacatepay-webhook` liquida pedidos po
 
 ## Fatiamento arquitetural do orquestrador (`src/app.ts`)
 
-O orquestrador principal `src/app.ts` foi reduzido originalmente de 10.921 para 146 linhas nas Fases 1–10 de modularização (mantendo hoje **370 linhas** de composição pura após o wiring de SaaS/nuvem/modais), atuando estritamente como *Pure Composition Root* sem funções de regra de negócio, seletores ou manipulação imperativa de DOM. Toda a orquestração foi decomposta em módulos desacoplados com responsabilidade única:
+O orquestrador principal `src/app.ts` foi reduzido originalmente de 10.921 para 146 linhas nas Fases 1–10 de modularização (mantendo hoje **370 linhas** de composição pura após o wiring de SaaS/nuvem/modais), atuando estritamente como _Pure Composition Root_ sem funções de regra de negócio, seletores ou manipulação imperativa de DOM. Toda a orquestração foi decomposta em módulos desacoplados com responsabilidade única:
 
 - `src/bootstrap/wire-dependencies.ts`: instanciação unificada de providers de armazenamento (real e demo), repositórios de coleções e serviços de domínio/aplicação.
 - `src/bootstrap/wire-ui-controllers.ts` e `src/bootstrap/ui/*.ts`: composição modular de todos os controladores de abas, modais e fluxos visuais através de 4 sub-wirers especializados (`wire-analytics-and-planning-ui.ts`, `wire-practice-and-catalog-ui.ts`, `wire-temporal-and-support-ui.ts` e `wire-execution-and-onboarding-ui.ts`).

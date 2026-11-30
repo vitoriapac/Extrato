@@ -24,16 +24,20 @@ test('gráficos de Desempenho ficam dentro do cartão, sem rolagem, com texto le
           const box = svg.getBoundingClientRect();
           const view = svg.viewBox?.baseVal;
           if (!box.width || svg.closest('[hidden]') || !view || view.width < 250) return;
-          const card = svg.closest('.chart-card, .performance-block, .chart-frame, section, article');
+          const card = svg.closest(
+            '.chart-card, .performance-block, .chart-frame, section, article'
+          );
           const limit = (card || svg.parentElement).getBoundingClientRect();
           const label = svg.getAttribute('aria-label') || svg.parentElement.className.toString();
           if (box.right > limit.right + 1) found.push(`${label}: passa do cartão`);
           if (!svg.classList.contains('chart-fit')) found.push(`${label}: sem ajuste`);
           // Séries temporais no desktop: entre 3:1 e 4:1 (o radar e a Matriz têm formato próprio).
-          const isSeries = !svg.classList.contains('radar-svg') && !svg.classList.contains('chart-matrix');
+          const isSeries =
+            !svg.classList.contains('radar-svg') && !svg.classList.contains('chart-matrix');
           if (window.innerWidth >= 1024 && isSeries) {
             const ratio = box.width / box.height;
-            if (ratio < 2.9 || ratio > 4.25) found.push(`${label}: proporção ${ratio.toFixed(1)}:1`);
+            if (ratio < 2.9 || ratio > 4.25)
+              found.push(`${label}: proporção ${ratio.toFixed(1)}:1`);
           }
           if (window.innerWidth < 600 && box.height < 180)
             found.push(`${label}: altura de ${Math.round(box.height)} px no celular`);
@@ -41,9 +45,13 @@ test('gráficos de Desempenho ficam dentro do cartão, sem rolagem, com texto le
           const fonts = [...svg.querySelectorAll('text')].map(
             t => parseFloat(getComputedStyle(t).fontSize) * scale
           );
-          if (fonts.length && Math.min(...fonts) < 11.5) found.push(`${label}: texto de ${Math.min(...fonts)} px`);
+          if (fonts.length && Math.min(...fonts) < 11.5)
+            found.push(`${label}: texto de ${Math.min(...fonts)} px`);
           for (let el = svg.parentElement; el && el !== card; el = el.parentElement)
-            if (el.scrollWidth > el.clientWidth + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowX))
+            if (
+              el.scrollWidth > el.clientWidth + 1 &&
+              ['auto', 'scroll'].includes(getComputedStyle(el).overflowX)
+            )
               found.push(`${label}: rolagem lateral`);
         });
         return found;

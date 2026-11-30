@@ -150,7 +150,9 @@ function ExamProfileForm({
                 {subject.name}
               </label>
             ))}
-            <small class="text-secondary">Sem nenhuma marcada, a prova vale para todo o conteúdo.</small>
+            <small class="text-secondary">
+              Sem nenhuma marcada, a prova vale para todo o conteúdo.
+            </small>
           </fieldset>
         )
       ) : (
@@ -222,7 +224,9 @@ export function ExamProfilesPanel({
               )}
             </div>
             {several && profile.id !== focusId && (
-              <small class="text-secondary">Pesos e corte: editáveis quando ela estiver em foco</small>
+              <small class="text-secondary">
+                Pesos e corte: editáveis quando ela estiver em foco
+              </small>
             )}
             <div class="flex flex-wrap gap-2">
               <Button

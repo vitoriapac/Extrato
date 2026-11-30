@@ -26,10 +26,7 @@ import {
 import { buildWeeklyPerformanceBrief } from '../performance/build-weekly-performance-brief.js';
 
 export type WeeklyClosingWindowStatus =
-  | 'partial_preview'
-  | 'closed_ready'
-  | 'already_finalized'
-  | 'insufficient_data';
+  'partial_preview' | 'closed_ready' | 'already_finalized' | 'insufficient_data';
 
 export interface CivilWeekWindow {
   weekStartLocal: string;
@@ -102,9 +99,7 @@ export function resolveCivilWeekWindow(
     periodLabel: formatPeriodBR(weekStartLocal, weekEndLocal),
     previousPeriodLabel: formatPeriodBR(previousStartLocal, previousEndLocal),
     isPartialCurrentWeek,
-    windowLabel: isPartialCurrentWeek
-      ? 'Prévia da semana em andamento'
-      : 'Semana civil concluída',
+    windowLabel: isPartialCurrentWeek ? 'Prévia da semana em andamento' : 'Semana civil concluída',
   };
 }
 
@@ -144,9 +139,7 @@ function summarizeJournalReflections(
   };
 }
 
-export function buildWeeklyClosingRitualViewModel(
-  options: BuildWeeklyClosingRitualOptions
-) {
+export function buildWeeklyClosingRitualViewModel(options: BuildWeeklyClosingRitualOptions) {
   const {
     today,
     referenceDate = null,
@@ -173,11 +166,11 @@ export function buildWeeklyClosingRitualViewModel(
   const weekSessions = sessions.filter(s => inRange(s?.date, weekStartLocal, weekEndLocal));
   const prevSessions = sessions.filter(s => inRange(s?.date, previousStartLocal, previousEndLocal));
   const weekQuestions = questions.filter(q => inRange(q?.date, weekStartLocal, weekEndLocal));
-  const prevQuestions = questions.filter(q => inRange(q?.date, previousStartLocal, previousEndLocal));
+  const prevQuestions = questions.filter(q =>
+    inRange(q?.date, previousStartLocal, previousEndLocal)
+  );
   const weekReviewsDone = reviews.filter(
-    r =>
-      r?.status === 'Concluído' &&
-      inRange(r.completedAt || r.date, weekStartLocal, weekEndLocal)
+    r => r?.status === 'Concluído' && inRange(r.completedAt || r.date, weekStartLocal, weekEndLocal)
   );
   const weekPlans = selectWeeklyPlans(dailyPlans, weekStartLocal, weekEndLocal);
   const prevPlans = selectWeeklyPlans(dailyPlans, previousStartLocal, previousEndLocal);
@@ -260,7 +253,8 @@ export function buildWeeklyClosingRitualViewModel(
       .at(-1) || null;
 
   const hasEnoughData =
-    weeklyClose.state !== 'insufficient' && (studiedMinutes > 0 || resolved > 0 || weekPlans.plannedMinutes > 0);
+    weeklyClose.state !== 'insufficient' &&
+    (studiedMinutes > 0 || resolved > 0 || weekPlans.plannedMinutes > 0);
   const windowStatus: WeeklyClosingWindowStatus = !hasEnoughData
     ? 'insufficient_data'
     : existingSnapshot

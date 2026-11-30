@@ -42,23 +42,26 @@ test('equilíbrio: escolha do foco', () => {
   const p = (id, examDate, interest, status = 'ativa') => ({ id, examDate, interest, status });
   assert.equal(
     selectFocusExamId([p('a', '2026-12-30', 'principal'), p('b', '2026-12-10', 'normal')], TODAY),
-    'b',
+    'b'
   );
   assert.equal(
     selectFocusExamId([p('a', '2026-12-30', 'principal'), p('t', '2026-12-10', 'treino')], TODAY),
-    'a',
+    'a'
   );
   assert.equal(
     selectFocusExamId([p('a', '2026-12-12', 'principal'), p('b', '2026-12-05', 'normal')], TODAY),
-    'b',
+    'b'
   );
   assert.equal(
     selectFocusExamId([p('a', '2027-02-01', 'normal'), p('b', '2027-01-01', 'normal')], TODAY),
-    'b',
+    'b'
   );
   assert.equal(
-    selectFocusExamId([p('a', '2026-12-05', 'principal', 'arquivada'), p('b', '2027-03-01', 'treino')], TODAY),
-    'b',
+    selectFocusExamId(
+      [p('a', '2026-12-05', 'principal', 'arquivada'), p('b', '2027-03-01', 'treino')],
+      TODAY
+    ),
+    'b'
   );
   assert.equal(selectFocusExamId([], TODAY), null);
   assert.equal(selectFocusExamId([p('solo', null, 'normal')], TODAY), 'solo');

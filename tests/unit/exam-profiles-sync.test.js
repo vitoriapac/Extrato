@@ -36,7 +36,9 @@ function blueprintOf(p) {
 /** @returns {any} */
 function stateWith(profiles, focusId = profiles[0]?.id ?? null) {
   const focus = profiles.find(p => p.id === focusId);
-  const blueprint = focus ? blueprintOf(focus) : { examDate: null, subjects: [], activeExamTags: [] };
+  const blueprint = focus
+    ? blueprintOf(focus)
+    : { examDate: null, subjects: [], activeExamTags: [] };
   return {
     examProfiles: structuredClone(profiles),
     examFocusId: focusId,

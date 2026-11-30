@@ -507,11 +507,11 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     const activeSubs = (state.subjects || []).filter((s: any) => s && !s.archived);
     const hasPlanningContext = Boolean(
       forceVisible ||
-        state.examDate ||
-        isCapacityInformed(state) ||
-        (Array.isArray(state.studyPlans) && state.studyPlans.length > 0) ||
-        (Array.isArray(state.studySessions) && state.studySessions.length > 0) ||
-        state.studyCycle
+      state.examDate ||
+      isCapacityInformed(state) ||
+      (Array.isArray(state.studyPlans) && state.studyPlans.length > 0) ||
+      (Array.isArray(state.studySessions) && state.studySessions.length > 0) ||
+      state.studyCycle
     );
     if (activeSubs.length === 0 || !hasPlanningContext) {
       mount.hidden = true;
@@ -533,7 +533,10 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     const weeklyHoursMap = state.metas?.horasPorDia;
     const weeklyHoursTotal = isCapacityInformed(state)
       ? weeklyHoursMap && typeof weeklyHoursMap === 'object'
-        ? Object.values(weeklyHoursMap).reduce((sum: number, val: any) => sum + (Number(val) || 0), 0)
+        ? Object.values(weeklyHoursMap).reduce(
+            (sum: number, val: any) => sum + (Number(val) || 0),
+            0
+          )
         : Math.max(0, Number(state.metas?.horasDiarias || 0)) * 7
       : 0;
     const weeklyCapacityMinutes = Math.round(weeklyHoursTotal * 60);

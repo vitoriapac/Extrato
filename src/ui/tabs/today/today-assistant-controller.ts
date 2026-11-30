@@ -161,7 +161,10 @@ export function createTodayAssistantController({
     const executionMode: ExecutionMode = state?.executionMode === 'agenda' ? 'agenda' : 'sequence';
     const subjects = state?.subjects || [];
     const candidates = ctx.intelligenceCandidates ? ctx.intelligenceCandidates() : [];
-    const recs = orderByDiagnosisQueue(getCurrentStudyRecommendations() || [], ctx.diagnosisQueue?.());
+    const recs = orderByDiagnosisQueue(
+      getCurrentStudyRecommendations() || [],
+      ctx.diagnosisQueue?.()
+    );
     const cycle = (state?.studyCycle || null) as StudyCycleQueue | null;
     const currentBlock = cycle ? getCurrentCycleBlock(cycle) : null;
     const overdueReviews = collectOverdueReviewsForQuickStudy();

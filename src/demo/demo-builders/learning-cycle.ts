@@ -67,7 +67,8 @@ export function buildDemoRecommendations(
       after = records.length > 1 ? records.at(-1) : null;
     // As duas últimas recomendações são recentes: o fechamento da semana atual sempre tem um foco a mostrar.
     const recentFrom = scenario.targets.recommendations - 2;
-    const recent = today && index >= recentFrom ? addLocalDays(today, -2 - 2 * (index - recentFrom)) : null;
+    const recent =
+      today && index >= recentFrom ? addLocalDays(today, -2 - 2 * (index - recentFrom)) : null;
     const baseDate = addLocalDays(before.date, 1);
     const date = recent && recent > baseDate! ? recent : baseDate,
       createdAt = stamp(date!),
@@ -82,7 +83,8 @@ export function buildDemoRecommendations(
     const beforeScore = Math.round((before.correct / before.resolved) * 100),
       afterScore = after ? Math.round((after.correct / after.resolved) * 100) : null;
     // O domínio é um índice composto e se move mais devagar que o acerto bruto; na demo, metade da variação.
-    const masteryOf = (accuracy: number) => Math.round(beforeScore * 0.9 + (accuracy - beforeScore) * 0.5);
+    const masteryOf = (accuracy: number) =>
+      Math.round(beforeScore * 0.9 + (accuracy - beforeScore) * 0.5);
     const score = Math.round(100 * (item.topic.examImportance || 0) * (1 - beforeScore / 100));
     const reasons = [
       `Prova: impacto configurado de ${Math.round((item.topic.examImportance || 0) * 100)}/100.`,

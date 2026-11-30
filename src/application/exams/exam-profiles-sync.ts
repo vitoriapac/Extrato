@@ -10,8 +10,14 @@ export function focusExamProfile(state: AppState): ExamProfile | null {
 }
 
 function blueprintFromProfile(profile: ExamProfile): ExamBlueprint {
-  const { id, name: _n, interest: _i, status: _s, allContent, ...fields } =
-    structuredCloneSafe(profile);
+  const {
+    id,
+    name: _n,
+    interest: _i,
+    status: _s,
+    allContent,
+    ...fields
+  } = structuredCloneSafe(profile);
   return { ...fields, activeExamTags: allContent ? [] : [id] } as ExamBlueprint;
 }
 

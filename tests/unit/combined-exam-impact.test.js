@@ -4,7 +4,7 @@ import { buildStudyCandidates } from '../../src/application/build-study-candidat
 import { calculatePriorityScore } from '../../src/domain/analytics/priority-score.js';
 
 const today = '2026-11-30';
-const subjects = (q) => [{ subjectId: 's1', expectedQuestions: q, questionWeight: 1 }];
+const subjects = q => [{ subjectId: 's1', expectedQuestions: q, questionWeight: 1 }];
 const profile = (id, extra = {}) => ({
   id,
   name: id.toUpperCase(),
@@ -17,8 +17,19 @@ const run = (topicTags, examProfiles, blueprint = subjects(20)) =>
   buildStudyCandidates({
     today,
     blueprint,
-    topics: [{ id: 't1', name: 't1', subjectId: 's1', status: 'Em andamento', examTags: topicTags, prerequisites: [] }],
-    priorities: [{ topicId: 't1', subjectId: 's1', topicName: 't1', subjectName: 'S', tipo: 'continuar' }],
+    topics: [
+      {
+        id: 't1',
+        name: 't1',
+        subjectId: 's1',
+        status: 'Em andamento',
+        examTags: topicTags,
+        prerequisites: [],
+      },
+    ],
+    priorities: [
+      { topicId: 't1', subjectId: 's1', topicName: 't1', subjectName: 'S', tipo: 'continuar' },
+    ],
     examProfiles,
   })[0];
 
@@ -35,12 +46,23 @@ test('tópico marcado nas duas provas pesa mais que o marcado em uma', () => {
 test('tópico pessoal usa o impacto da prova que configura a disciplina', () => {
   const only = run([], [profile('a'), profile('b', { subjects: [] })]);
   assert.equal(only.examImpact, 80);
-  assert.deepEqual(only.examImpactSources.map(s => s.examId), ['a']);
+  assert.deepEqual(
+    only.examImpactSources.map(s => s.examId),
+    ['a']
+  );
 });
 
 test('versão 6 e razão cita as provas', () => {
-  const c = run([], [profile('a', { name: 'TRT-2' }), profile('b', { name: 'TRF-3', examDate: '2027-04-30' })]);
+  const c = run(
+    [],
+    [profile('a', { name: 'TRT-2' }), profile('b', { name: 'TRF-3', examDate: '2027-04-30' })]
+  );
   const score = calculatePriorityScore(c);
   assert.equal(score.algorithmVersion, 6);
-  assert.ok(score.reasons.some((r) => String(r).includes('TRT-2 (em 3 semanas)') && String(r).includes('TRF-3 (em 5 meses)')), score.reasons.join('|'));
+  assert.ok(
+    score.reasons.some(
+      r => String(r).includes('TRT-2 (em 3 semanas)') && String(r).includes('TRF-3 (em 5 meses)')
+    ),
+    score.reasons.join('|')
+  );
 });

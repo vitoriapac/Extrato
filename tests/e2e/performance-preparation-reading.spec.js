@@ -39,7 +39,13 @@ test('Leitura da preparação cabe em 375 px sem rolagem lateral', async ({ page
   await expect(page.locator('.performance-reading')).toBeVisible();
   const action = page.locator('.performance-reading__todo');
   const readiness = page.locator('.performance-reading__how');
-  expect(await action.evaluate((node, other) => Boolean(node.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING), await readiness.elementHandle())).toBe(true);
+  expect(
+    await action.evaluate(
+      (node, other) =>
+        Boolean(node.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING),
+      await readiness.elementHandle()
+    )
+  ).toBe(true);
   expect((await action.boundingBox()).y).toBeLessThan((await readiness.boundingBox()).y);
   await expectNoPageOverflow(page);
 });
@@ -160,7 +166,9 @@ test('Diagnóstico recebe Matriz, ordenações (Balanço, Radar) e Queda; Por di
   await expect(balance).toHaveJSProperty('open', false);
   await balance.locator(':scope > summary').click();
   // Balanço e Radar viraram ordenações do Extrato.
-  await expect(page.getByRole('heading', { name: /Radar de Vulnerabilidades|Balanço: Tempo/ })).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { name: /Radar de Vulnerabilidades|Balanço: Tempo/ })
+  ).toHaveCount(0);
   await page.locator('details[data-fold-key=diagnosis-filters] > summary').click();
   await page.locator('[data-diagnosis-filter=sort]').selectOption('allocation');
   await expect(page.locator('.diagnosis-group > summary').first()).toContainText('edital');
@@ -250,7 +258,11 @@ test('Resumo dos últimos 7 dias aparece aberto abaixo da Leitura, com selo e se
   const order = await page.evaluate(() => {
     const reading = document.querySelector('.performance-reading');
     const summary = document.querySelector('#bloco-resumo');
-    return Boolean(reading && summary && reading.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return Boolean(
+      reading &&
+      summary &&
+      reading.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING
+    );
   });
   expect(order).toBe(true);
 });
@@ -270,17 +282,25 @@ test('A projeção até a prova mora em Simulados; a Visão geral mostra a faixa
   await expect(page.locator('.achievement-projection')).toBeVisible();
 });
 
-test('"O que mais pesa" conta os tópicos da fila do Diagnóstico sem nomeá-los', async ({ page }) => {
+test('"O que mais pesa" conta os tópicos da fila do Diagnóstico sem nomeá-los', async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   await openDemo(page);
   await activateTab(page, 'desempenho');
-  const pulled = (await page.locator('.performance-reading__list li span').allInnerTexts()).join(' ');
+  const pulled = (await page.locator('.performance-reading__list li span').allInnerTexts()).join(
+    ' '
+  );
   const count = Number(/(\d+) tópicos? fracos? de alto impacto/.exec(pulled)?.[1]);
   expect(count).toBeGreaterThan(0);
-  await expect(page.locator('.performance-reading__list [data-performance-investigate="diagnosis"]').first()).toBeVisible();
+  await expect(
+    page.locator('.performance-reading__list [data-performance-investigate="diagnosis"]').first()
+  ).toBeVisible();
 });
 
-test('a linha-chave dos universos bate entre Diagnóstico, cabeçalho e Análise de resultados', async ({ page }) => {
+test('a linha-chave dos universos bate entre Diagnóstico, cabeçalho e Análise de resultados', async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   await page.clock.install({ time: new Date('2026-11-14T12:00:00-03:00') });
   await openDemo(page);
@@ -294,20 +314,28 @@ test('a linha-chave dos universos bate entre Diagnóstico, cabeçalho e Análise
   expect(withSignal).toBeLessThanOrEqual(inScope);
   expect(remaining).toBeLessThanOrEqual(inScope);
   // O contador dos filtros nomeia o universo e o cabeçalho conta os mesmos "por concluir".
-  await expect(page.locator('.diagnosis-filters__count')).toContainText(/itens com (sinal de diagnóstico|registro)/);
+  await expect(page.locator('.diagnosis-filters__count')).toContainText(
+    /itens com (sinal de diagnóstico|registro)/
+  );
   const header = await page.locator('#diagnosisHeaderMeta').innerText();
   // Com a BB em foco, o diagnóstico mede só os tópicos dela; o cabeçalho segue contando o conteúdo todo.
-  expect(numbers(header.split('·').find(part => part.includes('restantes')) || '')[0]).toBeGreaterThanOrEqual(remaining);
+  expect(
+    numbers(header.split('·').find(part => part.includes('restantes')) || '')[0]
+  ).toBeGreaterThanOrEqual(remaining);
   await openPerformanceSection(page, 'exam');
   const exams = page.locator('#examIntelligenceOverview [data-topic-universe]');
   await expect(exams).toBeVisible();
   const [examScope, examRemaining, mapped] = numbers(await exams.innerText());
   expect([examScope, examRemaining]).toEqual([inScope, remaining]);
   expect(mapped).toBeLessThanOrEqual(examScope);
-  await expect(page.locator('#examIntelligenceOverview strong')).toContainText('tópicos do edital mapeados ao histórico da banca');
+  await expect(page.locator('#examIntelligenceOverview strong')).toContainText(
+    'tópicos do edital mapeados ao histórico da banca'
+  );
 });
 
-test('atalhos Alt, busca e restaurar padrão no Diagnóstico, e o que já está firme na Leitura', async ({ page }) => {
+test('atalhos Alt, busca e restaurar padrão no Diagnóstico, e o que já está firme na Leitura', async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   await openDemo(page);
   await activateTab(page, 'desempenho');
@@ -315,7 +343,10 @@ test('atalhos Alt, busca e restaurar padrão no Diagnóstico, e o que já está 
   await expect(page.locator('[data-steady="true"] li').first()).toContainText(/na meta|cumprida/);
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('Alt+3');
-  await expect(page.getByRole('tab', { name: 'Diagnóstico', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Diagnóstico', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  );
   const count = page.locator('.diagnosis-filters__count');
   const total = await count.innerText();
   const search = page.locator('[data-diagnosis-search]');
@@ -329,7 +360,10 @@ test('atalhos Alt, busca e restaurar padrão no Diagnóstico, e o que já está 
   // Período: Alt + 6 é 7 dias (e o atalho não dispara dentro de um campo de texto).
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('Alt+1');
-  await expect(page.getByRole('tab', { name: 'Resumo', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Resumo', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  );
   await page.locator('body').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('Alt+6');
   await expect(page.locator('#performancePeriod')).toHaveValue('7');

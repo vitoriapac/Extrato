@@ -59,11 +59,14 @@ export function buildStudyCandidates({
           topic,
           subjectConfig: p.subjects.find(s => s.subjectId === priority.subjectId),
           activeExamTags: tags,
-          exams: p.banca ? exams.filter((e: { banca?: string }) => !e.banca || e.banca === p.banca) : exams,
+          exams: p.banca
+            ? exams.filter((e: { banca?: string }) => !e.banca || e.banca === p.banca)
+            : exams,
           examQuestions,
         });
         const resolved = resolveValidatedExamImpact(profile);
-        const impact = profile.impactSource === TOPIC_IMPACT_SOURCES.MISSING ? null : (resolved.value ?? null);
+        const impact =
+          profile.impactSource === TOPIC_IMPACT_SOURCES.MISSING ? null : (resolved.value ?? null);
         return { p, weight: p.weight, impact, inScope: isTopicInExamScope(topic, tags) };
       });
       examImpact = combineExamImpacts(entries);

@@ -491,10 +491,18 @@ export function createStateMigrator({
         return {
           ...item,
           essayTheme: typeof item.essayTheme === 'string' ? item.essayTheme : null,
-          essayScore: Number.isFinite(Number(item.essayScore)) && item.essayScore !== null ? Number(item.essayScore) : null,
-          essayMaxScore: Number.isFinite(Number(item.essayMaxScore)) && item.essayMaxScore !== null ? Number(item.essayMaxScore) : null,
+          essayScore:
+            Number.isFinite(Number(item.essayScore)) && item.essayScore !== null
+              ? Number(item.essayScore)
+              : null,
+          essayMaxScore:
+            Number.isFinite(Number(item.essayMaxScore)) && item.essayMaxScore !== null
+              ? Number(item.essayMaxScore)
+              : null,
           essayStatus:
-            item.essayStatus === 'draft' || item.essayStatus === 'written' || item.essayStatus === 'graded'
+            item.essayStatus === 'draft' ||
+            item.essayStatus === 'written' ||
+            item.essayStatus === 'graded'
               ? item.essayStatus
               : item.status === 'Concluído'
                 ? 'written'
@@ -562,15 +570,22 @@ export function createStateMigrator({
   function migrateV36toV37(data: Record<string, unknown>) {
     if (Array.isArray(data.subjects)) {
       data.subjects.forEach(subject => {
-        if (!subject || typeof subject !== 'object' || !Array.isArray((subject as Record<string, unknown>).topics)) return;
-        ((subject as Record<string, unknown>).topics as Array<Record<string, unknown>>).forEach(topic => {
-          if (!topic || typeof topic !== 'object') return;
-          if (topic.lastLawReadAt === undefined) topic.lastLawReadAt = null;
-          if (typeof topic.legislativeUpdatePending !== 'boolean') {
-            topic.legislativeUpdatePending = false;
+        if (
+          !subject ||
+          typeof subject !== 'object' ||
+          !Array.isArray((subject as Record<string, unknown>).topics)
+        )
+          return;
+        ((subject as Record<string, unknown>).topics as Array<Record<string, unknown>>).forEach(
+          topic => {
+            if (!topic || typeof topic !== 'object') return;
+            if (topic.lastLawReadAt === undefined) topic.lastLawReadAt = null;
+            if (typeof topic.legislativeUpdatePending !== 'boolean') {
+              topic.legislativeUpdatePending = false;
+            }
+            if (topic.legislativeUpdateNote === undefined) topic.legislativeUpdateNote = null;
           }
-          if (topic.legislativeUpdateNote === undefined) topic.legislativeUpdateNote = null;
-        });
+        );
       });
     }
     if (Array.isArray(data.errorFlashcards)) {

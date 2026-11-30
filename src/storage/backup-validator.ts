@@ -766,7 +766,10 @@ function validateLawNotebook(entries: unknown): string {
     ) {
       return 'Uma lei do caderno possui recorte de artigos inválido.';
     }
-    if (entry.hotArticles != null && (typeof entry.hotArticles !== 'string' || entry.hotArticles.length > 200)) {
+    if (
+      entry.hotArticles != null &&
+      (typeof entry.hotArticles !== 'string' || entry.hotArticles.length > 200)
+    ) {
       return 'Uma lei do caderno possui marcação de artigos inválida.';
     }
     if (

@@ -1,6 +1,10 @@
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
-import { addLocalDays, formatLocalDate, parseLocalDate as parseCoreLocalDate } from '../../../core/date-utils.js';
+import {
+  addLocalDays,
+  formatLocalDate,
+  parseLocalDate as parseCoreLocalDate,
+} from '../../../core/date-utils.js';
 import { mountPreact } from '../../preact-mount.js';
 import {
   buildConsistencyStrip,
@@ -114,8 +118,7 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
   const todayISO = deps.todayISO || (() => formatLocalDate(new Date()) || '');
   const parseLocalDate =
     deps.parseLocalDate || ((s: string) => parseCoreLocalDate(s) || new Date(s + 'T12:00:00'));
-  const addDays =
-    deps.addDays || ((s: string, d: number) => addLocalDays(s, d) || s);
+  const addDays = deps.addDays || ((s: string, d: number) => addLocalDays(s, d) || s);
   const formatDecimal =
     deps.formatDecimal || ((v: any) => (v != null ? Number(v).toLocaleString('pt-BR') : '0'));
   const formatDatePt = deps.formatDatePt || ((s: string) => s);
@@ -749,8 +752,7 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     const ul = doc.getElementById('upcomingList');
     const title = doc.getElementById('upcomingTitle');
     const footer = doc.getElementById('upcomingFooter');
-    if (title)
-      title.textContent = `Próximas · ${allUpcoming.length}`;
+    if (title) title.textContent = `Próximas · ${allUpcoming.length}`;
     if (ul) {
       // Todos os itens: "Mostrar mais" é do montador de listas (#upcomingList).
       mountUpcomingList(ul, allUpcoming);

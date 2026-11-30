@@ -1,7 +1,9 @@
 import { buildDailyExecutionModel } from '../daily-execution/build-daily-execution-model.js';
 
 export function canGenerateAutomaticTodayPlan(state: Record<string, any>, activePlan: unknown) {
-  return !activePlan && Boolean((state.studySessions || []).length || (state.questoes || []).length);
+  return (
+    !activePlan && Boolean((state.studySessions || []).length || (state.questoes || []).length)
+  );
 }
 
 export function buildTodayViewModel({

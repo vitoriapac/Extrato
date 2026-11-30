@@ -21,7 +21,7 @@ interface ExamProfileLike {
 export function examUrgency(
   examDate: string | null,
   today: string,
-  _preEdital = false,
+  _preEdital = false
 ): number | null {
   // sem data = pré-edital, com ou sem a flag; data inválida continua fora do equilíbrio
   if (examDate == null) return PRE_EDITAL_URGENCY;
@@ -37,7 +37,7 @@ export function examWeight(profile: ExamProfileLike, today: string): number | nu
 }
 
 export function combineExamImpacts(
-  entries: Array<{ weight: number; impact: number | null; inScope: boolean }>,
+  entries: Array<{ weight: number; impact: number | null; inScope: boolean }>
 ): number | null {
   let num = 0;
   let den = 0;
@@ -51,11 +51,11 @@ export function combineExamImpacts(
 
 export function selectFocusExamId(
   profiles: Array<ExamProfileLike & { id: string; status: string }>,
-  today: string,
+  today: string
 ): string | null {
   const live = profiles
-    .filter((p) => p.status === 'ativa')
-    .map((p) => ({
+    .filter(p => p.status === 'ativa')
+    .map(p => ({
       id: p.id,
       weight: examWeight(p, today),
       days: p.examDate ? daysBetweenCalendarDates(today, p.examDate) : null,
@@ -65,7 +65,9 @@ export function selectFocusExamId(
   const byDate = (a: { days: number | null }, b: { days: number | null }) =>
     (a.days ?? Infinity) - (b.days ?? Infinity);
   const close = live
-    .filter((p) => p.interest !== 'treino' && p.days != null && p.days <= FINAL_STRETCH_THRESHOLD_DAYS)
+    .filter(
+      p => p.interest !== 'treino' && p.days != null && p.days <= FINAL_STRETCH_THRESHOLD_DAYS
+    )
     .sort(byDate);
   if (close.length) return close[0].id;
   live.sort((a, b) => b.weight - a.weight || byDate(a, b));

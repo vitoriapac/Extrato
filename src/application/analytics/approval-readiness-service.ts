@@ -15,9 +15,7 @@ import {
 } from '../../domain/analytics/approval-metrics.js';
 import { calculateGoalConsistency } from '../../domain/analytics/consistency.js';
 import { calculateSubjectRadar } from '../../domain/analytics/multidimensional-radar.js';
-import {
-  calculateReadinessScore,
-} from '../../domain/analytics/readiness-score.js';
+import { calculateReadinessScore } from '../../domain/analytics/readiness-score.js';
 import { buildCalibratedScoreProjection } from '../../domain/forecasts/calibrated-score-projection.js';
 import { blueprintWeightedMean } from '../../domain/exams/blueprint-weights.js';
 import { buildPerformanceForecast } from '../../domain/forecasts/performance-forecast.js';

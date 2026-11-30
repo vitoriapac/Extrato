@@ -2,10 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
-import {
-  ExamProfilesPanel,
-  ExamOthersBadge,
-} from '../../src/ui/components/ExamProfilesPanel.js';
+import { ExamProfilesPanel, ExamOthersBadge } from '../../src/ui/components/ExamProfilesPanel.js';
 import { createExamMatrixController } from '../../src/ui/tabs/goals/exam-matrix-controller.js';
 import { ensureCatalogExamProfiles } from '../../src/application/exams/exam-profiles-sync.js';
 
@@ -62,13 +59,21 @@ test('ExamProfilesPanel — três provas: linhas, interesse e status em pt-BR', 
     assert.match(html, new RegExp(label));
   assert.match(html, /faltam 91 dias/);
   assert.match(html, /Em foco/);
-  assert.equal((html.match(/Pesos e corte: editáveis quando ela estiver em foco/g) || []).length, 2);
+  assert.equal(
+    (html.match(/Pesos e corte: editáveis quando ela estiver em foco/g) || []).length,
+    2
+  );
 });
 
 test('ExamOthersBadge — some com uma prova não arquivada e lista as outras', () => {
   const props = { focusId: 'a', formatDate: d => d.split('-').reverse().join('/') };
   assert.equal(
-    render(h(ExamOthersBadge, { ...props, profiles: [profile('a'), profile('b', { status: 'arquivada' })] })),
+    render(
+      h(ExamOthersBadge, {
+        ...props,
+        profiles: [profile('a'), profile('b', { status: 'arquivada' })],
+      })
+    ),
     ''
   );
   const html = render(
