@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { activateTab } from './helpers.js';
-import { waitForAppReady } from './helpers/app-state.js';
+import { activateTab, openPlanningSubtab } from './helpers.js';
+import { waitForAppReady, seedBbAndCaixaProfiles } from './helpers/app-state.js';
 
 test('troca e combina concursos sem reutilizar a matriz anterior', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-09-29T12:00:00-03:00') });
   await page.goto('/?test=1');
   await waitForAppReady(page);
   await page.evaluate(() => {
@@ -37,25 +38,29 @@ test('troca e combina concursos sem reutilizar a matriz anterior', async ({ page
         masteryTarget: null,
       },
     ];
-    state.examBlueprint.activeExamTags = [];
     api.setState(state);
     api.renderAll();
   });
-  await activateTab(page, 'metas');
-  const checks = page.locator('#examBlueprintConfig .active-exams input[type=checkbox]'),
-    bb = checks.nth(0),
-    caixa = checks.nth(1);
-  await expect(bb).toBeAttached();
-  await bb.evaluate(input => input.click());
-  await expect(bb).toBeChecked();
-  await expect(caixa).not.toBeChecked();
-  await caixa.evaluate(input => input.click());
-  await expect(bb).toBeChecked();
-  await expect(caixa).toBeChecked();
-  await bb.evaluate(input => input.click());
-  await expect(bb).not.toBeChecked();
-  await expect(caixa).toBeChecked();
-  expect(
-    await page.evaluate(() => window.__EXTRATO_TEST__.getState().examBlueprint.activeExamTags)
-  ).toEqual(['caixa-tbn']);
+  await seedBbAndCaixaProfiles(page, { bbDate: '2026-12-01', caixaDate: '2027-03-01' });
+  await page.locator('#testReport').evaluate(element => element.remove());
+  await openPlanningSubtab(page, 'prova');
+  const tags = () =>
+    page.evaluate(() => window.__EXTRATO_TEST__.getState().examBlueprint.activeExamTags);
+  const row = name => page.locator('[data-exam-profile-row]', { hasText: name });
+  // Em foco: só a Principal (BB); a matriz é a dela.
+  expect(await tags()).toEqual(['bb-escriturario']);
+  await expect(row('Caixa TBN')).toContainText('Ativa');
+  // Arquivar a em foco passa a matriz para a outra, sem reaproveitar a anterior.
+  await row('BB Escriturário')
+    .getByRole('button', { name: /Arquivar/ })
+    .click();
+  expect(await tags()).toEqual(['caixa-tbn']);
+  await expect(row('Caixa TBN')).toContainText('Em foco');
+  // Desarquivar combina as duas provas ativas; o foco segue a Principal.
+  await row('BB Escriturário')
+    .getByRole('button', { name: /Desarquivar/ })
+    .click();
+  await expect(row('BB Escriturário')).toContainText('Ativa');
+  await expect(row('Caixa TBN')).toContainText('Ativa');
+  expect(await tags()).toEqual(['bb-escriturario']);
 });

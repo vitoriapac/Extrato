@@ -359,7 +359,8 @@
       ],
       "imports": [
         "@playwright/test",
-        "./helpers.js"
+        "./helpers.js",
+        "./helpers/app-state.js"
       ],
       "staticTestDeclarations": 1,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
@@ -871,6 +872,33 @@
         "test:e2e",
         "test:full UTC",
         "Full E2E SP subset"
+      ],
+      "stability": "not_assessed",
+      "removalDecision": "retain_pending_contract_review"
+    },
+    {
+      "file": "tests/e2e/multi-exam.spec.js",
+      "layer": "browser",
+      "area": "Inteligência da prova",
+      "areaBasis": "filename_hint",
+      "criticality": "functional",
+      "roles": [
+        "journey"
+      ],
+      "imports": [
+        "@playwright/test",
+        "./helpers.js",
+        "./helpers/app-state.js"
+      ],
+      "staticTestDeclarations": 1,
+      "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
+      "measuredCases": 0,
+      "observedCaseSeconds": null,
+      "durationBasis": "not_measured_per_file",
+      "snapshotPlatform": "none",
+      "currentGates": [
+        "test:e2e",
+        "test:full UTC"
       ],
       "stability": "not_assessed",
       "removalDecision": "retain_pending_contract_review"
@@ -5190,7 +5218,7 @@
         "../../src/domain/exams/exam-scope.js",
         "../../src/application/exam-intelligence/build-exam-data-quality.js"
       ],
-      "staticTestDeclarations": 6,
+      "staticTestDeclarations": 7,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

@@ -322,9 +322,13 @@ export function ExamOthersBadge({ profiles, focusId, formatDate }: ExamOthersBad
   return (
     <Popover
       triggerLabel={label}
-      triggerVariant="ghost"
       panelRole="dialog"
       className="exam-others-badge"
+      trigger={props => (
+        <button type="button" class="exam-phase-chip" {...props}>
+          {label}
+        </button>
+      )}
     >
       <ul class="m-0 flex list-none flex-col gap-1 p-2 text-sm">
         {others.map(p => (

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { activateTab, openPerformanceSection } from './helpers.js';
+import { activateTab, openPerformanceSection, openPlanningSubtab } from './helpers.js';
+import { seedBbAndCaixaProfiles } from './helpers/app-state.js';
 
 test('diagnóstico consolida o escopo atual sem modificar planos ou registros pessoais', async ({
   page,
@@ -38,7 +39,6 @@ test('diagnóstico consolida o escopo atual sem modificar planos ou registros pe
         ],
       },
     ];
-    state.examBlueprint.activeExamTags = ['bb-escriturario'];
     state.studySessions = [];
     state.questoes = [];
     state.reviewAgenda = [];
@@ -46,6 +46,7 @@ test('diagnóstico consolida o escopo atual sem modificar planos ou registros pe
     api.setState(state);
     api.renderAll();
   });
+  await seedBbAndCaixaProfiles(page, { bbDate: '2026-12-01', caixaDate: '2027-03-01' });
   await activateTab(page, 'desempenho');
   await openPerformanceSection(page, 'diagnosis');
   const model = await page.evaluate(() => window.__EXTRATO_TEST__.getConsolidatedDiagnosis());
@@ -71,15 +72,12 @@ test('diagnóstico consolida o escopo atual sem modificar planos ou registros pe
   expect(
     (await page.evaluate(() => window.__EXTRATO_TEST__.getConsolidatedDiagnosis())).rows
   ).toHaveLength(model.rows.length);
-  await activateTab(page, 'metas');
+  // Trocar o foco para a Caixa (arquivando a BB) troca o recorte do diagnóstico.
+  await openPlanningSubtab(page, 'prova');
   await page
-    .locator('#examBlueprintConfig .active-exams input')
-    .nth(1)
-    .evaluate(input => input.click());
-  await page
-    .locator('#examBlueprintConfig .active-exams input')
-    .nth(0)
-    .evaluate(input => input.click());
+    .locator('[data-exam-profile-row]', { hasText: 'BB Escriturário' })
+    .getByRole('button', { name: /Arquivar/ })
+    .click();
   await activateTab(page, 'desempenho');
   const changed = await page.evaluate(() => window.__EXTRATO_TEST__.getConsolidatedDiagnosis());
   expect(changed.activeExamTags).toEqual(['caixa-tbn']);

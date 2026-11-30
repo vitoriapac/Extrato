@@ -3484,6 +3484,10 @@ table.log thead th{border-bottom:2px solid var(--secondary-strong)}
 /* Fase atual: no cabeçalho como etiqueta; a faixa só aparece dentro do convite de primeiro uso. */
 .exam-phase-chip{white-space:nowrap;font:500 var(--text-micro) var(--font-body);color:var(--brand-on-header);border:1px solid color-mix(in srgb,var(--on-brand) 25%,transparent);border-radius:var(--radius-control);padding:2px 8px}
 .exam-phase-chip[hidden]{display:none}
+/* O selo "+N provas" reaproveita a etiqueta do cabeçalho, mas é um botão que abre a lista. */
+button.exam-phase-chip{background:transparent;cursor:pointer}
+button.exam-phase-chip:hover{background:color-mix(in srgb,var(--on-brand) 10%,transparent)}
+button.exam-phase-chip:focus-visible{outline:2px solid var(--brand-on-header);outline-offset:1px}
 #panel-dashboard>#overviewExamPhase{display:none}
 
 /* A faixa compacta entra no fluxo da barra fixa ao rolar; a margem negativa devolve a altura para o conteúdo não pular.

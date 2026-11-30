@@ -31,3 +31,41 @@ export async function waitForRenderSettled(page, selector) {
     )
     .toBeTruthy();
 }
+
+/**
+ * Parte do estado do teste (já com blueprint e tópicos prontos) e o transforma em duas provas:
+ * BB Escriturário (Principal, foco) e Caixa TBN (Normal), ambas ativas.
+ */
+export async function seedBbAndCaixaProfiles(page, { bbDate, caixaDate }) {
+  await page.evaluate(
+    ({ bbDate, caixaDate }) => {
+      const api = window.__EXTRATO_TEST__,
+        state = structuredClone(api.getState()),
+        { activeExamTags: _tags, ...fields } = state.examBlueprint;
+      state.examDate = bbDate;
+      state.examProfiles = [
+        {
+          ...fields,
+          examDate: bbDate,
+          id: 'bb-escriturario',
+          name: 'BB Escriturário',
+          interest: 'principal',
+          status: 'ativa',
+        },
+        {
+          ...fields,
+          examDate: caixaDate,
+          id: 'caixa-tbn',
+          name: 'Caixa TBN',
+          interest: 'normal',
+          status: 'ativa',
+        },
+      ];
+      state.examFocusId = 'bb-escriturario';
+      state.examBlueprint.activeExamTags = ['bb-escriturario'];
+      api.setState(state);
+      api.renderAll();
+    },
+    { bbDate, caixaDate }
+  );
+}

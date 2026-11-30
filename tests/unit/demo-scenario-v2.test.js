@@ -165,3 +165,18 @@ test('recomendações e fechamentos mantêm resultado medido separado de meta na
   );
   assert.equal(demo.readinessHistory, undefined);
 });
+
+test('a demo tem duas provas-alvo e a BB (Principal) em foco', () => {
+  assert.deepEqual(
+    demo.examProfiles.map(p => [p.id, p.interest, p.status]),
+    [
+      [EXAM_TAGS.BB, 'principal', 'ativa'],
+      [EXAM_TAGS.CAIXA, 'normal', 'ativa'],
+    ]
+  );
+  assert.equal(demo.examFocusId, EXAM_TAGS.BB);
+  assert.equal(demo.examProfiles[0].examDate, demo.examDate);
+  assert.deepEqual(demo.examBlueprint.activeExamTags, [EXAM_TAGS.BB, EXAM_TAGS.CAIXA]);
+  const days = (Date.parse(demo.examProfiles[1].examDate) - Date.parse(demo.examDate)) / 86_400_000;
+  assert.equal(days, 75);
+});

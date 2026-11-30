@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-415 arquivos Node e 83 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+415 arquivos Node e 84 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -52,6 +52,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/e2e/goals-groups.spec.js | browser | Metas | functional | 4.6 | journey, viewport | none |
 | tests/e2e/historical-capacity.spec.js | browser | Capacidade | critical | 1.6 | journey | none |
 | tests/e2e/legacy-backup.spec.js | browser | Backup | critical | 2.9 | journey | none |
+| tests/e2e/multi-exam.spec.js | browser | Inteligência da prova | functional | — | journey | none |
 | tests/e2e/navigation-hash.spec.js | browser | Aplicação | functional | — | journey | none |
 | tests/e2e/onboarding.spec.js | browser | Onboarding | functional | 60.1 | journey, viewport | none |
 | tests/e2e/performance-diagnosis-lean.spec.js | browser | Desempenho | functional | — | journey, demo | none |

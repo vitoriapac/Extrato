@@ -10,6 +10,7 @@ import { buildDemoSubjects } from './demo-builders/subjects.js';
 import { buildDemoStudyHistory } from './demo-builders/study-history.js';
 import { buildDemoAchievementUnlocks } from './demo-builders/achievement-dates.js';
 import { EXAM_TAGS } from '../domain/exams/exam-constants.js';
+import { syncExamProfiles } from '../application/exams/exam-profiles-sync.js';
 import {
   buildDemoSimulations,
   addDemoEssays,
@@ -165,6 +166,25 @@ export function generateDemoData({
       };
     }),
   };
+  // Duas provas-alvo: BB (Principal) e Caixa (Normal, 75 dias depois). O foco vem da regra real.
+  const { activeExamTags: _tags, ...profileFields } = state.examBlueprint;
+  state.examProfiles = [
+    {
+      ...profileFields,
+      id: EXAM_TAGS.BB,
+      name: 'BB Escriturário',
+      interest: 'principal',
+      status: 'ativa',
+    },
+    {
+      ...profileFields,
+      id: EXAM_TAGS.CAIXA,
+      name: 'Caixa TBN',
+      interest: 'normal',
+      status: 'ativa',
+      examDate: shiftDate(state.examDate, 75),
+    },
+  ];
   // Repartição da meta global de questões da semana (demoScenario.goals.weeklyQuestions = 220) entre as 17 disciplinas: a soma fecha.
   const demoQuestionShares = [40, 20, 14, 25, 12, 14, 10, 10, 10, 8, 8, 8, 8, 8, 8, 8, 9];
   state.metasPorDisciplina = state.subjects.map((subject: any, index: any) => ({
@@ -295,5 +315,9 @@ export function generateDemoData({
   state.lastBackupAt = timestamp(today);
   state.lastExportAt = timestamp(shiftDate(today, -3)!);
   state.updatedAt = timestamp(today);
+  // Por último: o foco vem da regra real. A demo continua analisando o conjunto das duas provas,
+  // então o recorte de tópicos do blueprint não é reduzido ao da prova em foco.
+  syncExamProfiles(state, today);
+  state.examBlueprint.activeExamTags = [EXAM_TAGS.BB, EXAM_TAGS.CAIXA];
   return state;
 }

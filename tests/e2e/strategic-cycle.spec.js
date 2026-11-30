@@ -337,14 +337,25 @@ test('reversão, cooldown, escopo e falta de dados preservam o histórico em mob
   );
   await expect(page.locator('#examStudyPlan')).toContainText('Aguarde 14 dias');
   await openPlanningSubtab(page, 'prova');
+  // Segunda prova (Caixa); arquivar a BB passa o foco e o recorte para ela.
+  await page.evaluate(() => {
+    const api = window.__EXTRATO_TEST__,
+      state = structuredClone(api.getState()),
+      bb = state.examProfiles[0];
+    state.examProfiles.push({
+      ...structuredClone(bb),
+      id: 'caixa-tbn',
+      name: 'Caixa TBN',
+      interest: 'normal',
+      examDate: '2027-03-01',
+    });
+    api.setState(state);
+    api.renderAll();
+  });
   await page
-    .locator('#examBlueprintConfig summary')
-    .filter({ hasText: 'Opções gerais da prova' })
+    .locator('[data-exam-profile-row="bb-escriturario"]')
+    .getByRole('button', { name: /Arquivar/ })
     .click();
-  const caixa = page.locator('#examBlueprintConfig').getByLabel('Caixa — TBN', { exact: true });
-  const bb = page.locator('#examBlueprintConfig input[data-delegated-change*="bb-escriturario"]');
-  await caixa.locator('..').click();
-  await bb.locator('..').click();
   await activateTab(page, 'desempenho');
   await openPerformanceSection(page, 'exam');
   await expect(page.locator('#examHistoricalMatrix')).toContainText('1 prova completa');
