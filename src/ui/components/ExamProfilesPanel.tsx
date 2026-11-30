@@ -21,6 +21,8 @@ export interface ExamProfilesPanelProps {
   focusId: string | null;
   today: string;
   subjects: Array<{ id: string; name: string }>;
+  /** Provas com ao menos um tópico marcado: só elas podem deixar de valer para todo o conteúdo. */
+  scopedProfileIds?: string[];
   onAdd: (draft: ExamProfileDraft) => void;
   onEdit: (id: string, draft: ExamProfileDraft) => void;
   onArchive: (id: string) => void;
@@ -48,16 +50,18 @@ function whenText(profile: ExamProfile, today: string): string {
   return `${date} · ${days > 0 ? `faltam ${count}` : `há ${count}`}`;
 }
 
-function ExamProfileForm({
+export function ExamProfileForm({
   initial,
   subjects,
   isNew,
+  canNarrow = true,
   onSave,
   onCancel,
 }: {
   initial: ExamProfileDraft;
   subjects: Array<{ id: string; name: string }>;
   isNew: boolean;
+  canNarrow?: boolean;
   onSave: (draft: ExamProfileDraft) => void;
   onCancel: () => void;
 }) {
@@ -75,7 +79,7 @@ function ExamProfileForm({
       onSubmit={event => {
         event.preventDefault();
         if (!draft.name.trim()) return;
-        onSave({ ...draft, name: draft.name.trim() });
+        onSave({ ...draft, name: draft.name.trim(), allContent: draft.allContent || !canNarrow });
       }}
     >
       <div class="grid gap-3 sm:grid-cols-2">
@@ -156,14 +160,22 @@ function ExamProfileForm({
           </fieldset>
         )
       ) : (
-        <label class="flex min-h-touch items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={draft.allContent}
-            onChange={e => set({ allContent: (e.target as HTMLInputElement).checked })}
-          />
-          Vale para todo o conteúdo
-        </label>
+        <div class="flex flex-col gap-1">
+          <label class="flex min-h-touch items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={draft.allContent || !canNarrow}
+              disabled={!canNarrow}
+              onChange={e => set({ allContent: (e.target as HTMLInputElement).checked })}
+            />
+            Vale para todo o conteúdo
+          </label>
+          {!canNarrow && (
+            <small class="text-secondary">
+              Marque disciplinas desta prova para recortar o conteúdo.
+            </small>
+          )}
+        </div>
       )}
       <div class="flex flex-wrap gap-2">
         <Button type="submit" variant="primary" size="small" className="min-h-touch">
@@ -192,6 +204,7 @@ export function ExamProfilesPanel({
   focusId,
   today,
   subjects,
+  scopedProfileIds = [],
   onAdd,
   onEdit,
   onArchive,
@@ -266,6 +279,7 @@ export function ExamProfilesPanel({
                 initial={toDraft(profile)}
                 subjects={subjects}
                 isNew={false}
+                canNarrow={scopedProfileIds.includes(profile.id)}
                 onCancel={close}
                 onSave={draft => {
                   close();

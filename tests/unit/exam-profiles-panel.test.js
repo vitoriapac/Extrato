@@ -2,8 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
-import { ExamProfilesPanel, ExamOthersBadge } from '../../src/ui/components/ExamProfilesPanel.js';
-import { createExamMatrixController } from '../../src/ui/tabs/goals/exam-matrix-controller.js';
+import {
+  ExamProfilesPanel,
+  ExamOthersBadge,
+  ExamProfileForm,
+} from '../../src/ui/components/ExamProfilesPanel.js';
+import {
+  createExamMatrixController,
+  examChangeToast,
+  hasConfirmedPlanThisWeek,
+  scopedProfileIds,
+} from '../../src/ui/tabs/goals/exam-matrix-controller.js';
 import { ensureCatalogExamProfiles } from '../../src/application/exams/exam-profiles-sync.js';
 
 const TODAY = '2026-11-30';
@@ -217,7 +226,7 @@ test('editExamProfile — plano confirmado ativo mostra o aviso do plano mantido
   assert.equal(b.interest, 'treino');
   assert.equal(b.allContent, true);
   assert.deepEqual(toasts, [
-    'As prioridades mudaram com a nova prova; o plano desta semana continua como está.',
+    'Prova salva. As prioridades mudaram com a alteração nas provas; o plano desta semana continua como está.',
   ]);
 });
 
@@ -252,4 +261,71 @@ test('deleteExamProfile — com uma prova só, não pede confirmação nem exclu
   assert.equal(confirms.length, 0);
   assert.equal(state.examProfiles.length, 1);
   assert.equal(persists(), 0);
+});
+
+test('hasConfirmedPlanThisWeek — só plano confirmado, não desfeito e da semana corrente', () => {
+  const at = day => ({ confirmedAt: `${day}T12:00:00.000Z` });
+  assert.equal(hasConfirmedPlanThisWeek([at('2026-11-30')], TODAY), true);
+  assert.equal(hasConfirmedPlanThisWeek([at('2026-09-01')], TODAY), false);
+  assert.equal(hasConfirmedPlanThisWeek([{ ...at('2026-11-30'), undoneAt: 'x' }], TODAY), false);
+  assert.equal(hasConfirmedPlanThisWeek([{}], TODAY), false);
+  assert.equal(hasConfirmedPlanThisWeek(undefined, TODAY), false);
+});
+
+test('examChangeToast — mantém o retorno da ação e muda o texto ao adicionar', () => {
+  assert.equal(examChangeToast('Prova arquivada.', false, false), 'Prova arquivada.');
+  assert.equal(
+    examChangeToast('Prova excluída.', true, false),
+    'Prova excluída. As prioridades mudaram com a alteração nas provas; o plano desta semana continua como está.'
+  );
+  assert.equal(
+    examChangeToast('Prova salva.', true, true),
+    'Prova salva. As prioridades mudaram com a nova prova; o plano desta semana continua como está.'
+  );
+});
+
+test('editExamProfile — plano confirmado em outra semana não mostra o aviso', () => {
+  const state = baseState([profile('a', { interest: 'principal' }), profile('b')]);
+  state.studyPlans = [{ id: 'p1', confirmedAt: '2026-09-01T08:00:00.000Z' }];
+  const { controller, toasts } = controllerFor(state);
+  controller.archiveExamProfile('b');
+  assert.deepEqual(toasts, ['Prova arquivada.']);
+});
+
+test('scopedProfileIds — ids presentes em examTags de algum tópico', () => {
+  assert.deepEqual(
+    scopedProfileIds([
+      { topics: [{ examTags: ['a'] }, {}] },
+      { topics: [{ examTags: ['a', 'b'] }] },
+    ]),
+    ['a', 'b']
+  );
+  assert.deepEqual(scopedProfileIds(undefined), []);
+});
+
+test('ExamProfileForm — "Vale para todo o conteúdo" só destrava com tópicos marcados', () => {
+  const form = canNarrow =>
+    render(
+      h(ExamProfileForm, {
+        initial: {
+          name: 'A',
+          examDate: null,
+          preEdital: false,
+          banca: '',
+          interest: 'normal',
+          allContent: true,
+        },
+        subjects: [],
+        isNew: false,
+        canNarrow,
+        onSave: noop,
+        onCancel: noop,
+      })
+    );
+  const locked = form(false);
+  assert.ok(locked.includes('<input type="checkbox" checked disabled/>'));
+  assert.match(locked, /Marque disciplinas desta prova para recortar o conteúdo./);
+  const open = form(true);
+  assert.doesNotMatch(open, /<input type="checkbox"[^>]* disabled/);
+  assert.doesNotMatch(open, /Marque disciplinas desta prova/);
 });

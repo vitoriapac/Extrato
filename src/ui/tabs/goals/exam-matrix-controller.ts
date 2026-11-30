@@ -23,6 +23,31 @@ import {
 import type { ExamProfile } from '../../../core/types.js';
 import { ExamProfilesPanel, type ExamProfileDraft } from '../../components/ExamProfilesPanel.js';
 import { studiedTopicsOutsideScope } from '../../../domain/exams/exam-scope.js';
+import { isSameWeek, localDateISO } from '../../../application/selectors/app-selectors.js';
+
+/** Ids de prova que aparecem em ao menos um tópico (examTags). */
+export function scopedProfileIds(
+  subjects: Array<{ topics?: Array<{ examTags?: string[] }> }> | undefined
+): string[] {
+  return [...new Set((subjects || []).flatMap(s => s.topics || []).flatMap(t => t.examTags || []))];
+}
+
+/** O aviso "plano mantido" só vale para um plano confirmado e não desfeito da semana corrente. */
+export function hasConfirmedPlanThisWeek(
+  plans: Array<{ confirmedAt?: string | null; undoneAt?: string | null }> | undefined,
+  today: string
+): boolean {
+  return (plans || []).some(
+    plan => plan.confirmedAt && !plan.undoneAt && isSameWeek(localDateISO(plan.confirmedAt), today)
+  );
+}
+
+/** Mantém o retorno da ação ("Prova arquivada.") e acrescenta o aviso quando há plano da semana. */
+export function examChangeToast(done: string, planKept: boolean, added: boolean): string {
+  if (!planKept) return done;
+  const why = added ? 'com a nova prova' : 'com a alteração nas provas';
+  return `${done} As prioridades mudaram ${why}; o plano desta semana continua como está.`;
+}
 
 export interface ExamMatrixControllerContext {
   document: Document;
@@ -423,6 +448,7 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
           id: s.id,
           name: s.name,
         })),
+        scopedProfileIds: scopedProfileIds(state.subjects),
         onAdd: addExamProfile,
         onEdit: editExamProfile,
         onArchive: archiveExamProfile,
@@ -433,7 +459,7 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
   }
 
   /** Toda alteração de prova passa por aqui: o plano confirmado não muda, só as prioridades. */
-  function commitExamProfile(change: (state: any) => void, done: string) {
+  function commitExamProfile(change: (state: any) => void, done: string, added = false) {
     ctx.getProgressiveLists?.()?.reset?.();
     ctx.resetRecordListLimits();
     ctx.captureReadinessBeforeStrategy('Antes de alterar as provas');
@@ -441,14 +467,8 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
     change(state);
     ctx.invalidatePlanPreview();
     ctx.persistAndRender();
-    const planKept = (state.studyPlans || []).some(
-      (plan: { confirmedAt?: string | null; undoneAt?: string | null }) =>
-        plan.confirmedAt && !plan.undoneAt
-    );
     ctx.showToast(
-      planKept
-        ? 'As prioridades mudaram com a nova prova; o plano desta semana continua como está.'
-        : done
+      examChangeToast(done, hasConfirmedPlanThisWeek(state.studyPlans, today()), added)
     );
   }
 
@@ -464,24 +484,28 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
 
   function addExamProfile(draft: ExamProfileDraft) {
     const subjectIds = new Set(draft.subjectIds || []);
-    commitExamProfile(state => {
-      const profile = draftExamProfile(state, {
-        id: ctx.idGenerator('exam'),
-        ...profileFields(draft),
-        // Nenhuma disciplina marcada: a prova vale para todo o conteúdo.
-        ...(subjectIds.size ? {} : { allContent: true }),
-      });
-      type TaggedTopic = { examTags?: string[] };
-      for (const subject of (state.subjects || []) as Array<{
-        id: string;
-        topics?: TaggedTopic[];
-      }>) {
-        if (!subjectIds.has(subject.id)) continue;
-        for (const topic of subject.topics || [])
-          topic.examTags = [...new Set([...(topic.examTags || []), profile.id])];
-      }
-      upsertExamProfile(state, profile, today());
-    }, 'Prova salva.');
+    commitExamProfile(
+      state => {
+        const profile = draftExamProfile(state, {
+          id: ctx.idGenerator('exam'),
+          ...profileFields(draft),
+          // Nenhuma disciplina marcada: a prova vale para todo o conteúdo.
+          ...(subjectIds.size ? {} : { allContent: true }),
+        });
+        type TaggedTopic = { examTags?: string[] };
+        for (const subject of (state.subjects || []) as Array<{
+          id: string;
+          topics?: TaggedTopic[];
+        }>) {
+          if (!subjectIds.has(subject.id)) continue;
+          for (const topic of subject.topics || [])
+            topic.examTags = [...new Set([...(topic.examTags || []), profile.id])];
+        }
+        upsertExamProfile(state, profile, today());
+      },
+      'Prova salva.',
+      true
+    );
   }
 
   function editExamProfile(id: string, draft: ExamProfileDraft) {
