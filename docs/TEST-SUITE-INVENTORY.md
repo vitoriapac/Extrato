@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-413 arquivos Node e 83 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+415 arquivos Node e 83 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -235,6 +235,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/exam-matrix-controller.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/exam-matrix.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/exam-planning-integration.test.js | node | Inteligência da prova | critical | — | contract, integration | none |
+| tests/unit/exam-profiles-panel.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/exam-profiles-sync.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/exam-report-weekly-focus.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/exam-scope-transition.test.js | node | Inteligência da prova | critical | — | contract | none |
@@ -421,6 +422,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/simulation-weighted-and-blocks.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/simulations-tab-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/sleep-log.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/snapshot-exam-profile.test.js | node | Inteligência da prova | critical | — | contract | none |
 | tests/unit/split-question-goal.test.js | node | Metas | functional | — | contract | none |
 | tests/unit/stability-phase-comparison.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/starter-packs.test.js | node | Aplicação | functional | — | contract | none |

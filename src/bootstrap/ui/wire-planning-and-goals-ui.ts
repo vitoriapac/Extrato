@@ -139,6 +139,7 @@ export function wirePlanningAndGoalsUi(deps: Record<string, any>) {
     escapeAttr,
     formatDatePt,
     showToast,
+    showConfirm,
     persistAndRender,
     captureReadinessBeforeStrategy: approvalReadinessService.captureReadinessBeforeStrategy,
     invalidatePlanPreview: () => studyPlanBuilderController.clearStudyPlanPreviewState(),

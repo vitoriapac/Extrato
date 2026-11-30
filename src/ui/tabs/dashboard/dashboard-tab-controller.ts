@@ -7,6 +7,7 @@ import {
   renderConsistencyStrip,
 } from '../../renderers/consistency-strip-renderer.js';
 import { QuickStatsGrid, type QuickStatsData } from './QuickStatsGrid.js';
+import { ExamOthersBadge } from '../../components/ExamProfilesPanel.js';
 import { buildTopicStatusSummary } from '../../../application/subjects/build-topic-status-summary.js';
 import { SubjectProgressList, type SubjectProgressItem } from './SubjectProgressList.js';
 import { UpcomingReviewsList, type UpcomingReviewItem } from './UpcomingReviewsList.js';
@@ -538,6 +539,16 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     }
     const fig = doc.getElementById('examCountdownFigure');
     renderExamProgress();
+    const othersMount = doc.getElementById('examOthersBadgeMount');
+    if (othersMount)
+      mountPreact(
+        h(ExamOthersBadge, {
+          profiles: state.examProfiles || [],
+          focusId: state.examFocusId ?? null,
+          formatDate: (date: string) => date.split('-').reverse().join('/'),
+        }),
+        othersMount
+      );
     if (!fig) return;
 
     if (!state.examDate) {

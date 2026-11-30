@@ -204,7 +204,7 @@ export function mountProgressiveLists({ document, window }: { document: any; win
       return;
     }
     const action = event.target.closest('[data-delegated-click]')?.dataset.delegatedClick || '';
-    if (/^(toggleActiveExamTag|setSubjectExamFilter|clearSessionHistoryFilters)/.test(action))
+    if (/^(setSubjectExamFilter|clearSessionHistoryFilters)/.test(action))
       reset();
     const button = event.target.closest('[data-progressive-toggle]');
     if (!button) return;

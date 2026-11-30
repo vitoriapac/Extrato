@@ -144,6 +144,7 @@ export function wireImportControllers(deps: WireImportControllersDeps) {
     showToast: deps.showToast,
     pluralize: deps.pluralize,
     nowISO: deps.nowISO,
+    todayISO: deps.todayISO,
     escapeHtml: deps.escapeHtml,
     escapeAttr: deps.escapeAttr,
     examBadges: deps.examBadges,

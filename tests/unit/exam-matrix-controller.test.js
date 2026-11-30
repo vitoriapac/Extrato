@@ -152,22 +152,6 @@ test('createExamMatrixController — renderExamMasteryMatrix gera tabela com mé
   assert.ok(container.innerHTML.includes('Português'));
 });
 
-test('createExamMatrixController — toggleActiveExamTag adiciona e remove concurso ativo', () => {
-  const { doc, win } = createMockDom();
-  const { ctx, state, persists, readinessCaptures } = createBaseContext(doc, win);
-  const controller = createExamMatrixController(ctx);
-
-  controller.toggleActiveExamTag('caixa-tbn', true);
-
-  assert.ok(state.examBlueprint.activeExamTags.includes('caixa-tbn'));
-  assert.equal(persists(), 1);
-  assert.equal(readinessCaptures.length, 1);
-
-  controller.toggleActiveExamTag('caixa-tbn', false);
-  assert.equal(state.examBlueprint.activeExamTags.includes('caixa-tbn'), false);
-  assert.equal(persists(), 2);
-});
-
 test('createExamMatrixController — updateExamClassificationReview renderiza perguntas no modal', () => {
   const { doc, win } = createMockDom();
   const { ctx } = createBaseContext(doc, win);

@@ -1,0 +1,239 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { h } from 'preact';
+import { render } from 'preact-render-to-string';
+import {
+  ExamProfilesPanel,
+  ExamOthersBadge,
+} from '../../src/ui/components/ExamProfilesPanel.js';
+import { createExamMatrixController } from '../../src/ui/tabs/goals/exam-matrix-controller.js';
+import { ensureCatalogExamProfiles } from '../../src/application/exams/exam-profiles-sync.js';
+
+const TODAY = '2026-11-30';
+
+/** @returns {any} */
+const profile = (id, extra = {}) => ({
+  id,
+  name: `Prova ${id}`,
+  examDate: '2027-03-01',
+  targetScore: 80,
+  masteryTarget: 80,
+  configuredAt: null,
+  subjects: [],
+  interest: 'normal',
+  status: 'ativa',
+  ...extra,
+});
+
+const noop = () => {};
+const panel = (profiles, focusId = profiles[0]?.id ?? null) =>
+  render(
+    h(ExamProfilesPanel, {
+      profiles,
+      focusId,
+      today: TODAY,
+      subjects: [{ id: 's1', name: 'Português' }],
+      onAdd: noop,
+      onEdit: noop,
+      onArchive: noop,
+      onDelete: noop,
+    })
+  );
+
+test('ExamProfilesPanel — uma prova: só a linha e Adicionar, sem status', () => {
+  const html = panel([profile('a', { interest: 'principal' })]);
+  assert.equal((html.match(/data-exam-profile-row/g) || []).length, 1);
+  assert.match(html, /Prova a/);
+  assert.match(html, /Adicionar prova/);
+  assert.doesNotMatch(html, /Ativa/);
+  assert.doesNotMatch(html, /editáveis quando ela estiver em foco/);
+});
+
+test('ExamProfilesPanel — três provas: linhas, interesse e status em pt-BR', () => {
+  const html = panel([
+    profile('a', { interest: 'principal' }),
+    profile('b', { examDate: null, preEdital: true }),
+    profile('c', { interest: 'treino', status: 'arquivada' }),
+  ]);
+  assert.equal((html.match(/data-exam-profile-row/g) || []).length, 3);
+  for (const label of ['Principal', 'Normal', 'Treino', 'Ativa', 'Arquivada', 'Pré-edital'])
+    assert.match(html, new RegExp(label));
+  assert.match(html, /faltam 91 dias/);
+  assert.match(html, /Em foco/);
+  assert.equal((html.match(/Pesos e corte: editáveis quando ela estiver em foco/g) || []).length, 2);
+});
+
+test('ExamOthersBadge — some com uma prova não arquivada e lista as outras', () => {
+  const props = { focusId: 'a', formatDate: d => d.split('-').reverse().join('/') };
+  assert.equal(
+    render(h(ExamOthersBadge, { ...props, profiles: [profile('a'), profile('b', { status: 'arquivada' })] })),
+    ''
+  );
+  const html = render(
+    h(ExamOthersBadge, { ...props, profiles: [profile('a'), profile('b'), profile('c')] })
+  );
+  assert.match(html, /\+2 provas/);
+});
+
+function controllerFor(state, extra = {}) {
+  const toasts = [];
+  const confirms = [];
+  let persists = 0;
+  /** @type {any} */
+  const doc = { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] };
+  const controller = createExamMatrixController({
+    document: doc,
+    window: /** @type {any} */ ({}),
+    getState: () => state,
+    examEvidenceContext: () => ({ questions: { included: [] } }),
+    intelligenceCandidates: () => [],
+    examScopedTopics: () => [],
+    activeTopics: () => [],
+    activeSubjects: () => [],
+    currentAchievementProjection: () => ({ model: {} }),
+    nowISO: () => `${TODAY}T12:00:00.000Z`,
+    todayISO: () => TODAY,
+    idGenerator: prefix => `${prefix}-new`,
+    escapeHtml: s => s,
+    escapeAttr: s => s,
+    formatDatePt: s => s,
+    showToast: message => toasts.push(message),
+    showConfirm: (message, onConfirm, _cancel, options) =>
+      confirms.push({ message, onConfirm, options }),
+    persistAndRender: () => persists++,
+    captureReadinessBeforeStrategy: noop,
+    invalidatePlanPreview: noop,
+    resetRecordListLimits: noop,
+    EXAM_TAGS: {},
+    EXAM_SOURCES: {},
+    ...extra,
+  });
+  return { controller, toasts, confirms, persists: () => persists };
+}
+
+/** @returns {any} */
+const baseState = (profiles = [profile('a', { interest: 'principal' })]) => ({
+  examDate: profiles[0]?.examDate || '',
+  examBlueprint: {
+    examDate: profiles[0]?.examDate || null,
+    targetScore: 80,
+    masteryTarget: 80,
+    activeExamTags: [],
+    configuredAt: null,
+    subjects: [],
+  },
+  examProfiles: profiles,
+  examFocusId: profiles[0]?.id ?? null,
+  studyPlans: [],
+  subjects: [
+    { id: 's1', name: 'Português', topics: [{ id: 't1', examTags: ['a'] }, { id: 't2' }] },
+    { id: 's2', name: 'Matemática', topics: [{ id: 't3' }] },
+  ],
+});
+
+test('deleteExamProfile — só remove depois da confirmação', () => {
+  const state = baseState([profile('a', { interest: 'principal' }), profile('b')]);
+  const { controller, confirms, persists } = controllerFor(state);
+  controller.deleteExamProfile('b');
+  assert.equal(state.examProfiles.length, 2);
+  assert.equal(persists(), 0);
+  assert.equal(confirms.length, 1);
+  assert.match(confirms[0].message, /Tópicos, sessões e simulados continuam\./);
+  confirms[0].onConfirm();
+  assert.deepEqual(
+    state.examProfiles.map(p => p.id),
+    ['a']
+  );
+  assert.equal(persists(), 1);
+  assert.equal(state.subjects[0].topics[0].examTags.includes('a'), true);
+});
+
+test('addExamProfile — marca os tópicos das disciplinas escolhidas sem tirar outras tags', () => {
+  const state = baseState();
+  const { controller, toasts } = controllerFor(state);
+  controller.addExamProfile({
+    name: 'Caixa',
+    examDate: '2027-06-01',
+    preEdital: false,
+    banca: 'Cesgranrio',
+    interest: 'normal',
+    allContent: false,
+    subjectIds: ['s1'],
+  });
+  const created = state.examProfiles.find(p => p.id === 'exam-new');
+  assert.equal(created.name, 'Caixa');
+  assert.equal(created.banca, 'Cesgranrio');
+  assert.equal(created.allContent, undefined);
+  assert.deepEqual(state.subjects[0].topics[0].examTags, ['a', 'exam-new']);
+  assert.deepEqual(state.subjects[0].topics[1].examTags, ['exam-new']);
+  assert.equal(state.subjects[1].topics[0].examTags, undefined);
+  assert.equal(state.examFocusId, 'a');
+  assert.deepEqual(toasts, ['Prova salva.']);
+});
+
+test('addExamProfile — sem perfis, a primeira prova herda o blueprint configurado', () => {
+  const state = baseState([]);
+  state.examDate = '2027-02-10';
+  state.examBlueprint.examDate = '2027-02-10';
+  state.examBlueprint.subjects = [{ subjectId: 's1', expectedQuestions: 10, questionWeight: 1 }];
+  const { controller } = controllerFor(state);
+  controller.addExamProfile({
+    name: 'Minha prova',
+    examDate: null,
+    preEdital: false,
+    banca: '',
+    interest: 'principal',
+    allContent: false,
+    subjectIds: [],
+  });
+  const [first] = state.examProfiles;
+  assert.equal(first.examDate, '2027-02-10');
+  assert.equal(first.subjects.length, 1);
+  assert.equal(first.allContent, true);
+  assert.equal(state.examFocusId, first.id);
+});
+
+test('editExamProfile — plano confirmado ativo mostra o aviso do plano mantido', () => {
+  const state = baseState([profile('a', { interest: 'principal' }), profile('b')]);
+  state.studyPlans = [{ id: 'p1', confirmedAt: `${TODAY}T08:00:00.000Z` }];
+  const { controller, toasts } = controllerFor(state);
+  controller.editExamProfile('b', {
+    name: 'Prova B nova',
+    examDate: '2027-03-01',
+    preEdital: false,
+    banca: '',
+    interest: 'treino',
+    allContent: true,
+  });
+  const b = state.examProfiles.find(p => p.id === 'b');
+  assert.equal(b.name, 'Prova B nova');
+  assert.equal(b.interest, 'treino');
+  assert.equal(b.allContent, true);
+  assert.deepEqual(toasts, [
+    'As prioridades mudaram com a nova prova; o plano desta semana continua como está.',
+  ]);
+});
+
+test('archiveExamProfile — arquiva e desarquiva', () => {
+  const state = baseState([profile('a', { interest: 'principal' }), profile('b')]);
+  const { controller } = controllerFor(state);
+  controller.archiveExamProfile('b');
+  assert.equal(state.examProfiles[1].status, 'arquivada');
+  controller.archiveExamProfile('b');
+  assert.equal(state.examProfiles[1].status, 'ativa');
+});
+
+test('ensureCatalogExamProfiles — cria perfil com o id e o rótulo do catálogo, sem duplicar', () => {
+  const state = baseState([]);
+  state.examBlueprint.activeExamTags = ['bb-escriturario'];
+  ensureCatalogExamProfiles(state, ['bb-escriturario'], TODAY);
+  ensureCatalogExamProfiles(state, ['bb-escriturario', 'caixa-tbn'], TODAY);
+  assert.deepEqual(
+    state.examProfiles.map(p => [p.id, p.name, p.interest, p.allContent]),
+    [
+      ['bb-escriturario', 'Banco do Brasil — Escriturário', 'principal', undefined],
+      ['caixa-tbn', 'Caixa — TBN', 'normal', undefined],
+    ]
+  );
+  assert.equal(state.examFocusId, 'bb-escriturario');
+});

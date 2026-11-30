@@ -10,6 +10,8 @@ import {
 } from './exam-import-renderer.js';
 import { createEditalImportFacade } from '../../application/subjects/edital-import-facade.js';
 import { createExamImportController } from './exam-import-controller.js';
+import { ensureCatalogExamProfiles } from '../../application/exams/exam-profiles-sync.js';
+import { formatLocalDate } from '../../core/date-utils.js';
 
 export interface ExamImportModalControllerContext {
   document: Document;
@@ -31,6 +33,7 @@ export interface ExamImportModalControllerContext {
   showToast: (msg: string) => void;
   pluralize: (count: number, singular: string, plural?: string) => string;
   nowISO?: () => string;
+  todayISO?: () => string;
   escapeHtml?: (s: string) => string;
   escapeAttr?: (s: string) => string;
   examBadges?: (topic: Record<string, any>) => string;
@@ -137,9 +140,13 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
         mappingType: metric.mappingType,
       });
     }
-    ctx.setActiveExamTags(ctx.state, ctx.normalizeExamTags(preset.examTags || []), {
-      configuredAt: nowISO(),
-    });
+    const tags = ctx.normalizeExamTags(preset.examTags || []);
+    ctx.setActiveExamTags(ctx.state, tags, { configuredAt: nowISO() });
+    ensureCatalogExamProfiles(
+      ctx.state,
+      tags,
+      ctx.todayISO?.() ?? formatLocalDate(new Date()) ?? ''
+    );
   }
 
   function syncExamSubjectCheckboxes() {

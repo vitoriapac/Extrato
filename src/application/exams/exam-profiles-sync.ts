@@ -1,6 +1,8 @@
 import type { AppState, ExamBlueprint, ExamProfile } from '../../core/types.js';
 import { structuredCloneSafe } from '../../core/utils.js';
 import { selectFocusExamId } from '../../domain/exams/exam-balance-policy.js';
+import { EXAM_TAG_LABELS } from '../../domain/exams/exam-constants.js';
+import { normalizeExamProfiles } from '../../state/strategic.js';
 import { invalidateExamDerived } from './exam-scope-transition.js';
 
 export function focusExamProfile(state: AppState): ExamProfile | null {
@@ -93,4 +95,48 @@ export function removeExamProfile(state: AppState, id: string, today: string): v
   state.examProfiles = state.examProfiles.filter(p => p.id !== id);
   syncExamProfiles(state, today);
   invalidateExamDerived(state);
+}
+
+/**
+ * Monta um perfil completo. Sem perfis, a primeira prova herda o blueprint já configurado
+ * (principal, todo o conteúdo) para nada se perder; os campos preenchidos vencem o herdado.
+ */
+export function draftExamProfile(
+  state: AppState,
+  fields: Partial<ExamProfile> & Pick<ExamProfile, 'id' | 'name'>
+): ExamProfile {
+  const blueprint = state.examBlueprint;
+  const seed =
+    !state.examProfiles?.length &&
+    Boolean(state.examDate || blueprint?.examDate || blueprint?.subjects?.length);
+  let base: Record<string, unknown> = { interest: 'normal' };
+  if (seed) {
+    const { activeExamTags: _tags, ...inherited } = structuredCloneSafe(blueprint);
+    base = {
+      ...inherited,
+      examDate: state.examDate || blueprint.examDate,
+      interest: 'principal',
+      allContent: true,
+    };
+  }
+  // Campo vazio no formulário não apaga o que veio do blueprint.
+  const filled = Object.fromEntries(
+    Object.entries(fields).filter(([, v]) => v != null && v !== '' && v !== false)
+  );
+  return normalizeExamProfiles([{ ...base, ...filled }])[0];
+}
+
+/** Importação pelo catálogo: cada concurso vira um perfil com o id do catálogo, sem duplicar. */
+export function ensureCatalogExamProfiles(state: AppState, tags: string[], today: string): void {
+  if (!Array.isArray(state.examProfiles)) state.examProfiles = [];
+  for (const tag of tags) {
+    if (state.examProfiles.some(p => p.id === tag)) continue;
+    const first = !state.examProfiles.length;
+    // Prova do catálogo vale só para os tópicos marcados com a tag dela.
+    const { allContent: _all, ...profile } = draftExamProfile(state, {
+      id: tag,
+      name: EXAM_TAG_LABELS[tag] ?? tag,
+    });
+    upsertExamProfile(state, { ...profile, interest: first ? 'principal' : 'normal' }, today);
+  }
 }

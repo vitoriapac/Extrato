@@ -15,7 +15,13 @@ import { renderExamIntelligence } from '../../renderers/exam-intelligence-render
 import { renderExamClassificationReview } from '../../renderers/exam-classification-review-renderer.js';
 import { reviewExamClassification } from '../../../application/exam-intelligence/review-exam-classification.js';
 import { buildExamMasteryMatrix } from '../../../domain/analytics/exam-mastery-matrix.js';
-import { setActiveExamTags } from '../../../application/exams/exam-scope-transition.js';
+import {
+  draftExamProfile,
+  removeExamProfile,
+  upsertExamProfile,
+} from '../../../application/exams/exam-profiles-sync.js';
+import type { ExamProfile } from '../../../core/types.js';
+import { ExamProfilesPanel, type ExamProfileDraft } from '../../components/ExamProfilesPanel.js';
 import { studiedTopicsOutsideScope } from '../../../domain/exams/exam-scope.js';
 
 export interface ExamMatrixControllerContext {
@@ -36,6 +42,12 @@ export interface ExamMatrixControllerContext {
   escapeAttr: (text: string) => string;
   formatDatePt: (date: string) => string;
   showToast: (message: string) => void;
+  showConfirm?: (
+    message: string,
+    onConfirm: () => void,
+    onCancel?: () => void,
+    options?: { title?: string; confirmLabel?: string }
+  ) => void;
   persistAndRender: () => void;
   captureReadinessBeforeStrategy: (reason: string) => void;
   invalidatePlanPreview: () => void;
@@ -321,6 +333,7 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
       }),
       document: ctx.document,
     });
+    renderExamProfilesPanel();
     renderExamIntelligenceSection();
     renderExamMasteryMatrix();
   }
@@ -395,28 +408,115 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
     );
   }
 
-  function toggleActiveExamTag(tag: string, checked: boolean) {
+  const today = () => (ctx.todayISO ? ctx.todayISO() : ctx.nowISO().slice(0, 10));
+
+  function renderExamProfilesPanel() {
+    const mount = ctx.document.getElementById('examProfilesMount');
+    if (!mount) return;
+    const state = ctx.getState();
+    mountPreact(
+      h(ExamProfilesPanel, {
+        profiles: state.examProfiles || [],
+        focusId: state.examFocusId ?? null,
+        today: today(),
+        subjects: ctx.activeSubjects().map((s: { id: string; name: string }) => ({
+          id: s.id,
+          name: s.name,
+        })),
+        onAdd: addExamProfile,
+        onEdit: editExamProfile,
+        onArchive: archiveExamProfile,
+        onDelete: deleteExamProfile,
+      }),
+      mount
+    );
+  }
+
+  /** Toda alteração de prova passa por aqui: o plano confirmado não muda, só as prioridades. */
+  function commitExamProfile(change: (state: any) => void, done: string) {
     ctx.getProgressiveLists?.()?.reset?.();
     ctx.resetRecordListLimits();
-
-    const valid = ['bb-escriturario', 'caixa-tbn', 'caixa-tbn-ti'];
-    if (!valid.includes(tag)) return;
-
+    ctx.captureReadinessBeforeStrategy('Antes de alterar as provas');
     const state = ctx.getState();
-    const values = new Set(state.examBlueprint?.activeExamTags || []);
-    checked ? values.add(tag) : values.delete(tag);
+    change(state);
+    ctx.invalidatePlanPreview();
+    ctx.persistAndRender();
+    const planKept = (state.studyPlans || []).some(
+      (plan: { confirmedAt?: string | null; undoneAt?: string | null }) =>
+        plan.confirmedAt && !plan.undoneAt
+    );
+    ctx.showToast(
+      planKept
+        ? 'As prioridades mudaram com a nova prova; o plano desta semana continua como está.'
+        : done
+    );
+  }
 
-    if (
-      JSON.stringify([...values].sort()) !==
-      JSON.stringify([...(state.examBlueprint?.activeExamTags || [])].sort())
-    ) {
-      ctx.captureReadinessBeforeStrategy('Antes de alterar o concurso ativo');
-    }
+  function profileFields(draft: ExamProfileDraft) {
+    return {
+      name: draft.name,
+      examDate: draft.examDate || null,
+      preEdital: draft.preEdital,
+      banca: draft.banca.trim() || null,
+      interest: draft.interest,
+    };
+  }
 
-    if (setActiveExamTags(state, [...values] as string[], { configuredAt: ctx.nowISO() })) {
-      ctx.invalidatePlanPreview();
-      ctx.persistAndRender();
-    }
+  function addExamProfile(draft: ExamProfileDraft) {
+    const subjectIds = new Set(draft.subjectIds || []);
+    commitExamProfile(state => {
+      const profile = draftExamProfile(state, {
+        id: ctx.idGenerator('exam'),
+        ...profileFields(draft),
+        // Nenhuma disciplina marcada: a prova vale para todo o conteúdo.
+        ...(subjectIds.size ? {} : { allContent: true }),
+      });
+      type TaggedTopic = { examTags?: string[] };
+      for (const subject of (state.subjects || []) as Array<{ id: string; topics?: TaggedTopic[] }>) {
+        if (!subjectIds.has(subject.id)) continue;
+        for (const topic of subject.topics || [])
+          topic.examTags = [...new Set([...(topic.examTags || []), profile.id])];
+      }
+      upsertExamProfile(state, profile, today());
+    }, 'Prova salva.');
+  }
+
+  function editExamProfile(id: string, draft: ExamProfileDraft) {
+    const current = (ctx.getState().examProfiles || []).find((p: ExamProfile) => p.id === id);
+    if (!current) return;
+    const { allContent: _all, ...rest } = current as ExamProfile;
+    commitExamProfile(
+      state =>
+        upsertExamProfile(
+          state,
+          { ...rest, ...profileFields(draft), ...(draft.allContent ? { allContent: true } : {}) },
+          today()
+        ),
+      'Prova salva.'
+    );
+  }
+
+  /** Arquivar é reversível: a prova volta como ativa e o sync acerta o status pela data. */
+  function archiveExamProfile(id: string) {
+    const current = (ctx.getState().examProfiles || []).find((p: ExamProfile) => p.id === id);
+    if (!current) return;
+    const archived = current.status === 'arquivada';
+    commitExamProfile(
+      state =>
+        upsertExamProfile(state, { ...current, status: archived ? 'ativa' : 'arquivada' }, today()),
+      archived ? 'Prova desarquivada.' : 'Prova arquivada.'
+    );
+  }
+
+  function deleteExamProfile(id: string) {
+    const current = (ctx.getState().examProfiles || []).find((p: ExamProfile) => p.id === id);
+    if (!current) return;
+    ctx.showConfirm?.(
+      `A prova ${current.name} sai da lista. Tópicos, sessões e simulados continuam.`,
+      () => commitExamProfile(state => removeExamProfile(state, id, today()), 'Prova excluída.'),
+      undefined,
+      { title: 'Excluir prova?', confirmLabel: 'Excluir' }
+    );
   }
 
   function bindEvents() {
@@ -659,7 +759,10 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
     updateExamClassificationReview,
     closeExamClassificationReview,
     applyUndatedExamDate,
-    toggleActiveExamTag,
+    addExamProfile,
+    editExamProfile,
+    archiveExamProfile,
+    deleteExamProfile,
     includeTopicInExam,
     bindEvents,
     getFilters: () => ({ ...examMatrixFilters }),
