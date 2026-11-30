@@ -61,6 +61,7 @@ const DESTINATIONS: Readonly<
   today: { tab: 'hoje', selector: '#panel-hoje' },
   calendar: { tab: 'agenda', selector: '#calendarMonthCard' },
   planning: { tab: 'metas', selector: '#examStudyPlan' },
+  exams: { tab: 'metas', subtab: 'prova', selector: '#examProfilesMount' },
   weekly: { tab: 'dashboard', selector: '#weeklyCloseDashboard' },
   diagnosis: { tab: 'desempenho', selector: '#diagnosisCenter' },
   achievements: { tab: 'hoje', subtab: 'conquistas', selector: '#badgesGrid' },
@@ -311,7 +312,10 @@ export function createHelpController({
     if (!destination) return;
     activateTab(destination.tab);
     if (destination.section) openPerformanceSection(document, destination.section);
-    if (destination.subtab) document.getElementById(`todayTab-${destination.subtab}`)?.click();
+    if (destination.subtab) {
+      const prefix = destination.tab === 'metas' ? 'metasTab' : 'todayTab';
+      document.getElementById(`${prefix}-${destination.subtab}`)?.click();
+    }
     window.requestAnimationFrame(() => {
       const target =
         document.querySelector(destination.selector) ||

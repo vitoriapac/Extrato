@@ -387,11 +387,11 @@ const BASE_HELP_CATEGORIES: any[] = [
         summary: 'Prepare mais de uma prova: interesse, foco e reta final.',
         flow: ['Interesse da prova', 'Urgência pela data', 'Plano equilibrado'],
         paragraphs: [
-          'Em Planejamento, Minhas provas lista cada prova com nome, data, interesse e status. Cada prova tem um interesse: Principal, Normal ou Treino. O plano equilibra as provas ativas pela urgência (quanto mais perto a data) vezes o interesse, e a revisão espaçada de todos os tópicos continua rodando.',
-          'Uma prova fica em foco e alimenta os painéis da prova, como o cabeçalho e A prova hoje. Por padrão o foco é automático; você pode fixar uma prova no seletor de visualização. Quando outras provas estão ativas, o cabeçalho mostra o selo "+N provas".',
+          'Em Planejamento, na aba Prova, Minhas provas lista cada prova com nome, data, interesse e status. Cada prova tem um interesse: Principal, Normal ou Treino. O plano equilibra as provas ativas pela urgência (quanto mais perto a data) vezes o interesse, e a revisão espaçada de todos os tópicos continua rodando.',
+          'Uma prova fica em foco e alimenta os painéis da prova, como o cabeçalho e A prova hoje. O foco é automático. Quando outras provas estão ativas, o cabeçalho mostra o selo "+N provas".',
           'Reta final: uma prova Principal ou Normal a 15 dias ou menos assume o foco, e o plano inteiro passa para o modo de reta final com o horizonte na data dela. Treino nunca assume o foco por proximidade; só a urgência dela sobe. Mudanças nas provas não alteram o plano da semana já confirmado; valem para as sugestões e para o próximo plano. Com uma prova só, tudo funciona como antes.',
         ],
-        action: { label: 'Abrir Minhas provas', target: 'planning' },
+        action: { label: 'Abrir Minhas provas', target: 'exams' },
       },
       {
         id: 'exam-history',

@@ -219,3 +219,43 @@ test('createHelpController — clique em copiar atalho copia url para clipboard 
   assert.equal(writtenText, 'http://localhost:3000/app#instrucoes?topic=error-notebook-guide');
   assert.equal(copyBtn.textContent, 'Copiado');
 });
+
+test('createHelpController — "Minhas provas" abre a subaba Prova de Metas', () => {
+  const helpCenter = createMockElement('helpCenter');
+  const clicked = [];
+  const queried = [];
+  const doc = {
+    getElementById(id) {
+      if (id === 'helpCenter') return helpCenter;
+      return id.startsWith('metasTab') ? { click: () => clicked.push(id) } : null;
+    },
+    querySelector(selector) {
+      queried.push(selector);
+      return null;
+    },
+    querySelectorAll() {
+      return [];
+    },
+    addEventListener() {},
+  };
+  let tab = '';
+  const controller = createHelpController({
+    document: doc,
+    window: { matchMedia: () => ({ matches: false }), requestAnimationFrame: fn => fn() },
+    activateTab: t => {
+      tab = t;
+    },
+    renderHelpCenter: () => '<div id="helpGroups"></div>',
+  });
+  controller.mount();
+  controller.navigate('exams');
+  assert.equal(tab, 'metas');
+  assert.deepEqual(clicked, ['metasTab-prova']);
+  assert.ok(queried.includes('#examProfilesMount'));
+});
+
+test('ajuda — a ação de Várias provas aponta para o painel Minhas provas', () => {
+  const entry = HELP_CATEGORIES.flatMap(c => c.entries).find(e => e.id === 'multiple-exams');
+  assert.equal(entry.action.target, 'exams');
+  assert.doesNotMatch(entry.paragraphs.join(' '), /seletor de visualização/);
+});
