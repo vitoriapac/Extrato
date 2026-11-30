@@ -370,6 +370,7 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
       freezePlanExecution(item, {
         date: plan.date,
         activeExamTags: state.examBlueprint?.activeExamTags || [],
+        examProfileId: state.examFocusId ?? null,
         capturedAt: createdAt,
       })
     );

@@ -430,7 +430,7 @@ export function createTodayAssistantController({
           const outcome = finalizeWeeklyClosingIdempotent(
             state.weeklyCloseSnapshots,
             weeklyClosing,
-            { nowISO, idGenerator: uid }
+            { nowISO, idGenerator: uid, examProfileId: state.examFocusId ?? null }
           );
           scheduleSave();
           _showToast(

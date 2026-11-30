@@ -475,6 +475,7 @@ export function createStudyRecommendationController(deps: StudyRecommendationCon
     freezePlanExecution(item, {
       date: todayISO(),
       activeExamTags: state.examBlueprint?.activeExamTags || [],
+      examProfileId: state.examFocusId ?? null,
       capturedAt: nowISO(),
     });
     return item;

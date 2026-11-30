@@ -20,6 +20,7 @@ export function createReadinessSnapshot({
   id,
   date,
   activeExamTags = [],
+  examProfileId = null,
   metrics,
   savedAt,
   captureKind = 'weekly-close',
@@ -37,6 +38,7 @@ export function createReadinessSnapshot({
     date,
     savedAt: savedAt || `${date}T23:59:59.000Z`,
     activeExamTags: normalizeExamTags(activeExamTags),
+    examProfileId,
     examPhase:
       examPhase?.state && examPhase.state !== 'undated'
         ? { state: examPhase.state, label: examPhase.label }

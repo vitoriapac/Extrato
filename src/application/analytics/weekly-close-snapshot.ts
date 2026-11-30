@@ -2,13 +2,14 @@ import { strategicScopeKey } from './build-strategic-timeline.js';
 export const WEEKLY_CLOSE_SNAPSHOT_VERSION = 3;
 export function createWeeklyCloseSnapshot(
   model: Record<string, any>,
-  { savedAt, id, examPhase = null }: any = {}
+  { savedAt, id, examPhase = null, examProfileId = null }: any = {}
 ) {
   if (!model?.period || model.weeklyClose?.state === 'insufficient') return null;
   return {
     id,
     period: { ...model.period },
     activeExamTags: Array.isArray(model.activeExamTags) ? [...model.activeExamTags] : null,
+    examProfileId,
     savedAt,
     examPhase:
       examPhase?.state && examPhase.state !== 'undated'

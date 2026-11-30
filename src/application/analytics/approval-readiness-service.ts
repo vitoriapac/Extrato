@@ -428,6 +428,7 @@ export function createApprovalReadinessService(deps: ApprovalReadinessServiceDep
         eventKey,
         examPhase: recordedExamPhase(),
         activeExamTags: state.examBlueprint?.activeExamTags || [],
+        examProfileId: state.examFocusId ?? null,
         metrics: readinessFactors(computeApprovalMetrics()),
       });
     return upsertReadinessSnapshot(state.readinessSnapshots, snapshot!);
@@ -444,6 +445,7 @@ export function createApprovalReadinessService(deps: ApprovalReadinessServiceDep
       eventKey: uid('readiness-event'),
       examPhase: recordedExamPhase(),
       activeExamTags: state.examBlueprint?.activeExamTags || [],
+      examProfileId: state.examFocusId ?? null,
       metrics: readinessFactors(computeApprovalMetrics()),
     });
   }

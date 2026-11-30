@@ -164,6 +164,7 @@ export function createWeeklyCloseController({
       freezePlanExecution(plan.items.at(-1), {
         date: item.date,
         activeExamTags: model.activeExamTags || [],
+        examProfileId: getState().examFocusId ?? null,
         capturedAt: clock.nowISO(),
       });
       plan.plannedMinutes = plan.items.reduce(

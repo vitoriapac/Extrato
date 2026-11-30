@@ -191,6 +191,7 @@ export function applyReplan({
     created.executionSnapshot = capturePlanExecution(created, {
       date: allocation.date,
       activeExamTags: sourceItem.executionSnapshot.activeExamTags,
+      examProfileId: sourceItem.executionSnapshot.examProfileId ?? null,
       capturedAt: now,
       originItemId: sourceItem.executionSnapshot.originItemId,
     });

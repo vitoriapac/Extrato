@@ -4,6 +4,7 @@ type Row = Record<string, any>;
 interface ExecutionContext {
   date?: string | null;
   activeExamTags?: string[];
+  examProfileId?: string | null;
   capturedAt?: string | null;
   studyPlanId?: string | null;
   originItemId?: string | null;
@@ -16,6 +17,7 @@ export function capturePlanExecution(
   {
     date = null,
     activeExamTags = [],
+    examProfileId = null,
     capturedAt = null,
     studyPlanId = item.studyPlanId || null,
     originItemId = null,
@@ -31,6 +33,7 @@ export function capturePlanExecution(
     type: item.type || null,
     plannedMinutes: Math.max(0, Number(item.plannedMinutes) || 0),
     activeExamTags: normalizeExamTags(activeExamTags),
+    examProfileId,
     studyPlanId,
     originItemId: originItemId || item.id || null,
     validFrom: date,

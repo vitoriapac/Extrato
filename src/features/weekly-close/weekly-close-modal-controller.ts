@@ -165,7 +165,11 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
     getState: () => deps.getState(),
     buildProposal: buildWeeklyCloseActionProposal,
     createSnapshot: (model: Record<string, any>, options: Record<string, any>) =>
-      createWeeklyCloseSnapshot(model, { ...options, examPhase: recordedExamPhase() }),
+      createWeeklyCloseSnapshot(model, {
+        ...options,
+        examPhase: recordedExamPhase(),
+        examProfileId: deps.getState().examFocusId ?? null,
+      }),
     upsertSnapshot: upsertWeeklyCloseSnapshot,
     clock: { today: todayISO, nowISO, addDays },
     idGenerator: uid,
@@ -333,6 +337,7 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
       savedAt: null,
       id: 'preview',
       examPhase: recordedExamPhase(),
+      examProfileId: deps.getState().examFocusId ?? null,
     });
   }
 
@@ -359,6 +364,7 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
       savedAt: nowISO(),
       id: uid('weekly-close'),
       examPhase: recordedExamPhase(),
+      examProfileId: deps.getState().examFocusId ?? null,
     });
     if (!snapshot) return showToast('Ainda não há dados suficientes para salvar o fechamento.');
     if (!state.weeklyCloseSnapshots) state.weeklyCloseSnapshots = [];

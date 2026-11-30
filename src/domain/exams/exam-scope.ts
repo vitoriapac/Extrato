@@ -135,3 +135,9 @@ export function studiedTopicsOutsideScope({
     .filter(row => row.minutes > 0 || row.questions > 0)
     .sort((a, b) => b.minutes - a.minutes || b.questions - a.questions);
 }
+
+// Snapshots anteriores às várias provas não têm o campo: pertencem à primeira prova.
+export const snapshotExamProfileId = (
+  snapshot: { examProfileId?: string | null } | null | undefined,
+  profiles: ReadonlyArray<{ id: string }>
+): string | null => snapshot?.examProfileId ?? profiles[0]?.id ?? null;

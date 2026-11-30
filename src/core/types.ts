@@ -237,6 +237,8 @@ export interface ReadinessSnapshot {
   confidence: number;
   factors: Record<string, number>;
   algorithmVersion: string;
+  /** Ausente nos registros anteriores às várias provas: valem como a primeira prova. */
+  examProfileId?: string | null;
 }
 
 export interface Clock {
@@ -605,6 +607,7 @@ export interface RecommendationHistoryEntry {
 
 export interface WeeklyCloseSnapshot {
   id?: string;
+  examProfileId?: string | null;
 }
 
 export interface AlertState {

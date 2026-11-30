@@ -415,9 +415,11 @@ export function finalizeWeeklyClosingIdempotent(
   {
     nowISO,
     idGenerator = (prefix = 'weekly-close') => `${prefix}_${Date.now()}`,
+    examProfileId = null,
   }: {
     nowISO: () => string;
     idGenerator?: (prefix?: string) => string;
+    examProfileId?: string | null;
   }
 ) {
   if (!ritualModel || ritualModel.weeklyClose?.state === 'insufficient') {
@@ -432,6 +434,7 @@ export function finalizeWeeklyClosingIdempotent(
   const candidate = createWeeklyCloseSnapshot(ritualModel, {
     savedAt: nowISO(),
     id: idGenerator('weekly-close'),
+    examProfileId,
   });
   if (!candidate) {
     return {

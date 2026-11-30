@@ -87,3 +87,10 @@ test('legacy activities remain unclassified and retain their original representa
   assert.equal(historicalExecutionItem(item), item);
   assert.equal(item.executionSnapshot, undefined);
 });
+
+test('execution snapshot records examProfileId, defaulting to null', () => {
+  const a = freezePlanExecution({ id: 'a' }, { date: '2026-10-01', examProfileId: 'prova-2' });
+  const b = freezePlanExecution({ id: 'b' }, { date: '2026-10-01' });
+  assert.equal(a.executionSnapshot.examProfileId, 'prova-2');
+  assert.equal(b.executionSnapshot.examProfileId, null);
+});
