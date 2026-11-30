@@ -4304,7 +4304,7 @@
         "../../src/application/build-study-candidates.js",
         "../../src/domain/analytics/priority-score.js"
       ],
-      "staticTestDeclarations": 4,
+      "staticTestDeclarations": 5,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -6554,7 +6554,7 @@
         "../../src/ui/tabs/goals/exam-matrix-controller.js",
         "../../src/application/exams/exam-profiles-sync.js"
       ],
-      "staticTestDeclarations": 10,
+      "staticTestDeclarations": 15,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -6588,7 +6588,7 @@
         "../../src/core/date-utils.js",
         "../../src/domain/planning/final-stretch-policy.js"
       ],
-      "staticTestDeclarations": 16,
+      "staticTestDeclarations": 17,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -7547,7 +7547,7 @@
         "../../src/ui/help/help-content.js",
         "../../src/domain/help/help-feedback.js"
       ],
-      "staticTestDeclarations": 5,
+      "staticTestDeclarations": 7,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -12851,9 +12851,10 @@
       "imports": [
         "node:test",
         "node:assert/strict",
+        "../../src/state/strategic.js",
         "../../src/state/strategic.js"
       ],
-      "staticTestDeclarations": 5,
+      "staticTestDeclarations": 6,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -13600,7 +13601,7 @@
         "node:assert/strict",
         "../../src/application/analytics/build-syllabus-health-view-model.js"
       ],
-      "staticTestDeclarations": 7,
+      "staticTestDeclarations": 8,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
