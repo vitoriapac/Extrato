@@ -1,7 +1,7 @@
 # Graph Report - Extrato-varias-provas  (2026-11-30)
 
 ## Corpus Check
-- 1532 files · ~1,768,092 words
+- 1532 files · ~1,768,121 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: (none) 7, .woff2 6, .css 6)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4cc159a4`
+- Built from commit: `eaa9006e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1813,7 +1813,7 @@ Nodes (4): Evidência local e limites, Preparação, Publicação da landing e d
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `window()` connect `Spec: modo-sessao` to `app.ts`, `format-number.ts`, `app.bundle.js`, `h`, `expectNoPageOverflow`, `timer-coordinator.ts`?**
-  _High betweenness centrality (0.303) - this node is a cross-community bridge._
+  _High betweenness centrality (0.296) - this node is a cross-community bridge._
 - **Are the 69 inferred relationships involving `t()` (e.g. with `$a()` and `p()`) actually correct?**
   _`t()` has 69 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `@babel/core`, `@babel/preset-react`, `@babel/preset-typescript` to the rest of the system?**

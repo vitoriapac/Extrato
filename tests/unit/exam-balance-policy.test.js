@@ -16,6 +16,9 @@ test('equilíbrio: urgência por dias restantes', () => {
   near(examUrgency('2027-01-14', TODAY), 0.75);
   near(examUrgency('2027-03-15', TODAY), 0.5);
   assert.equal(examUrgency(null, TODAY, true), 0.25);
+  assert.equal(examUrgency(null, TODAY), 0.25);
+  assert.equal(examUrgency(null, TODAY, false), 0.25);
+  assert.equal(examUrgency('data-invalida', TODAY), null);
   assert.equal(examUrgency('2026-11-29', TODAY), null);
 });
 
@@ -58,4 +61,5 @@ test('equilíbrio: escolha do foco', () => {
     'b',
   );
   assert.equal(selectFocusExamId([], TODAY), null);
+  assert.equal(selectFocusExamId([p('solo', null, 'normal')], TODAY), 'solo');
 });

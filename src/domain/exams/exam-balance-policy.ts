@@ -21,9 +21,10 @@ interface ExamProfileLike {
 export function examUrgency(
   examDate: string | null,
   today: string,
-  preEdital = false,
+  _preEdital = false,
 ): number | null {
-  if (!examDate) return preEdital ? PRE_EDITAL_URGENCY : null;
+  // sem data = pré-edital, com ou sem a flag; data inválida continua fora do equilíbrio
+  if (examDate == null) return PRE_EDITAL_URGENCY;
   const days = daysBetweenCalendarDates(today, examDate);
   if (days == null || days < 0) return null;
   if (days <= FINAL_STRETCH_THRESHOLD_DAYS) return 1;
