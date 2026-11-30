@@ -845,6 +845,9 @@
   .cal-legend li{display:flex;align-items:center;gap:8px;}
   .cal-legend .cal-event{padding:0 4px;}
   .cal-event-more{font-size:var(--text-micro);color:var(--ink-soft);font-family:var(--font-body);padding:2px 8px;}
+  .cal-studied{font-family:var(--font-data);font-size:var(--text-micro);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;}
+  .cal-studied-compact{display:none;}
+  @media(max-width:760px){.cal-studied-full{display:none;}.cal-studied-compact{display:inline;}}
   table.cal{width:100%;border-collapse:collapse;font-size:13px;min-width:1000px;}
   table.cal thead th{
     text-align:left;font-family:var(--font-body);font-size:var(--text-micro);text-transform:uppercase;

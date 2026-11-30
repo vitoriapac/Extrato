@@ -366,6 +366,11 @@
       ]
     },
     {
+      "file": "tests/e2e/calendar-studied.spec.js",
+      "tier": "FULL",
+      "rationale": "Jornada E2E do Estudado na Agenda: linha na célula, seção na gaveta e célula a 320px sem estourar."
+    },
+    {
       "file": "tests/e2e/agenda-evolution.spec.js",
       "tier": "FULL",
       "rationale": "Jornada E2E dirigida da nova Agenda (criação no modal, visão Semana, integração e conclusão em Hoje)."
@@ -700,6 +705,11 @@
       "file": "tests/unit/calendar-projection.test.js",
       "tier": "FAST_GATE",
       "rationale": "Regras puras de projeção da Agenda, carga diária, eventos e buckets sem DOM."
+    },
+    {
+      "file": "tests/unit/calendar-studied-cell.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Célula do mês com linha de estudo: limite de atividades, +N mais e aria-label, em Node puro."
     },
     {
       "file": "tests/unit/calendar-load.test.js",

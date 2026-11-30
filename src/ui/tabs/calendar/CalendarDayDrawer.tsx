@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import type { DailyCalendarLoad, UnifiedCalendarItem } from '../../../domain/calendar/calendar-projection.js';
 import { formatPlanMinutes } from '../../../core/format-duration.js';
 import { CALENDAR_ACTIVITY_LABELS } from '../../../state/schema.js';
+import type { StudyDaySummary } from '../../../domain/calendar/study-day-summary.js';
 import { Button } from '../../primitives/button.js';
 import { Icon } from '../../primitives/icon.js';
 
@@ -12,6 +13,11 @@ export interface CalendarDayDrawerProps {
   items: UnifiedCalendarItem[];
   load: DailyCalendarLoad;
   availableMinutes?: number;
+  /** Resumo do dia; `undefined` com `showStudied` significa "nada registrado". */
+  studied?: StudyDaySummary;
+  /** Falso em dia futuro: a seção Estudado não aparece. */
+  showStudied?: boolean;
+  subjectNames?: Record<string, string>;
   onAddForDate: (date: string) => void;
   onEditItem: (id: string) => void;
   onCompleteItem: (item: UnifiedCalendarItem) => void;
@@ -26,6 +32,13 @@ function kindLabel(kind: UnifiedCalendarItem['kind']): string {
   return CALENDAR_ACTIVITY_LABELS[kind] || 'Tarefa';
 }
 
+function studyParts(s: { minutes: number; questions: number; correct: number }): string {
+  const q = s.questions
+    ? `${s.questions} ${s.questions === 1 ? 'questão' : 'questões'}, ${Math.round((s.correct / s.questions) * 100)}%`
+    : '';
+  return [s.minutes ? formatPlanMinutes(s.minutes) : '', q].filter(Boolean).join(' · ');
+}
+
 function formatLoadMinutes(minutes: number): string {
   if (minutes <= 0) return '0 min estimados';
   return `${formatPlanMinutes(minutes)} estimados`;
@@ -37,6 +50,9 @@ export function CalendarDayDrawer({
   items,
   load,
   availableMinutes = 0,
+  studied,
+  showStudied = false,
+  subjectNames = {},
   onAddForDate,
   onEditItem,
   onCompleteItem,
@@ -120,6 +136,33 @@ export function CalendarDayDrawer({
           Conflito de horário detectado entre{' '}
           <strong>{load.conflicts[0].first.title}</strong> e{' '}
           <strong>{load.conflicts[0].second.title}</strong>.
+        </div>
+      )}
+
+      {showStudied && (
+        <div class="cal-studied-section space-y-1 border-t border-border-subtle pt-2">
+          <h5 class="m-0 text-xs font-semibold uppercase tracking-wide text-content-secondary">Estudado</h5>
+          {studied && (studied.minutes || studied.questions || studied.simulations.length) ? (
+            <ul class="m-0 p-0 list-none text-sm text-content-primary space-y-0.5">
+              {(studied.minutes > 0 || studied.questions > 0) && (
+                <li class="font-medium">{studyParts(studied)}</li>
+              )}
+              {studied.subjects
+                .filter(sub => sub.minutes > 0 || sub.questions > 0)
+                .map(sub => (
+                  <li key={sub.subjectId} class="text-content-secondary">
+                    {subjectNames[sub.subjectId] || 'Sem matéria'} · {studyParts(sub)}
+                  </li>
+                ))}
+              {studied.simulations.map(sim => (
+                <li key={sim.id} class="text-content-secondary">
+                  Simulado{sim.scorePct != null ? ` · ${sim.scorePct}%` : ''}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="m-0 text-xs text-content-secondary">Nada registrado neste dia</p>
+          )}
         </div>
       )}
 

@@ -11,11 +11,14 @@ import {
   buildEssayEvolutionSummary,
   computeDailyCalendarLoad,
   getAvailableMinutesForDate,
+  getWeekDates,
   sortCalendarItemsForDay,
   type UnifiedCalendarItem,
 } from '../../../domain/calendar/calendar-projection.js';
 import { buildCalendarIcs } from '../../../domain/calendar/calendar-ics.js';
 import { addLocalDays, formatLocalDate } from '../../../core/date-utils.js';
+import { summarizeStudyByDay } from '../../../domain/calendar/study-day-summary.js';
+import type { AppState } from '../../../core/types.js';
 import { CalendarDayDrawer } from './CalendarDayDrawer.js';
 import { CalendarWeekView } from './CalendarWeekView.js';
 import { EssayEvolutionCard } from './EssayEvolutionCard.js';
@@ -487,6 +490,19 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
     );
   }
 
+  // Leitura única por render: o estado do contexto é o AppState completo em runtime.
+  function studiedBetween(from: string, to: string) {
+    return summarizeStudyByDay(ctx.state as unknown as AppState, from, to);
+  }
+
+  // Mesma faixa de 42 dias da grade do mês (começa no domingo da semana do dia 1).
+  function monthStudied() {
+    const m = calendarUiState.month;
+    const first = new Date(m.getFullYear(), m.getMonth(), 1);
+    const from = formatLocalDate(new Date(m.getFullYear(), m.getMonth(), 1 - first.getDay())) || '';
+    return studiedBetween(from, addLocalDays(from, 41) || from);
+  }
+
   function renderMonthCalendar() {
     const doc = getDoc();
     if (!doc) return;
@@ -509,6 +525,7 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
       escapeHtml,
       escapeAttr,
       maxEventsPerDay: MONTH_MAX_EVENTS_PER_DAY,
+      studied: monthStudied(),
     });
     const titleEl = doc.getElementById('calendarMonthTitle');
     if (titleEl) titleEl.textContent = result.title;
@@ -523,12 +540,14 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
     if (!canMountPreact(mount)) return;
     const today = todayISO();
     const anchor = (calendarUiState as any).weekAnchorDate || today;
+    const weekDates = getWeekDates(anchor);
     mountPreact(
       h(CalendarWeekView, {
         anchorDate: anchor,
         today,
         selectedDate: (calendarUiState as any).selectedDate || null,
         items: getFilteredUnifiedItems(),
+        studied: studiedBetween(weekDates[0] || anchor, weekDates[6] || anchor),
         onPrevWeek: () => {
           (calendarUiState as any).weekAnchorDate = addLocalDays(anchor, -7) || anchor;
           renderWeekCalendar();
@@ -577,6 +596,9 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
         items: dayItems,
         load,
         availableMinutes,
+        showStudied: Boolean(selectedDate) && selectedDate <= todayISO(),
+        studied: selectedDate ? studiedBetween(selectedDate, selectedDate).get(selectedDate) : undefined,
+        subjectNames: Object.fromEntries((ctx.state.subjects || []).map((s: any) => [s.id, s.name])),
         onAddForDate: (date: string) => openActivityModalForDate(date),
         onEditItem: (id: string) => openActivityModalForEdit(id),
         onCompleteItem: (item: UnifiedCalendarItem) => completeUnifiedReview(item.id, item.origem),

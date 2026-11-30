@@ -9,6 +9,7 @@ import {
 import { formatPlanMinutes } from '../../../core/format-duration.js';
 import { parseLocalDate } from '../../../core/date-utils.js';
 import { CALENDAR_ACTIVITY_LABELS } from '../../../state/schema.js';
+import { formatStudyDayShort, type StudyDaySummary } from '../../../domain/calendar/study-day-summary.js';
 import { Button } from '../../primitives/button.js';
 import { Icon } from '../../primitives/icon.js';
 
@@ -17,6 +18,7 @@ export interface CalendarWeekViewProps {
   today: string;
   selectedDate: string | null;
   items: UnifiedCalendarItem[];
+  studied?: Map<string, StudyDaySummary>;
   onPrevWeek: () => void;
   onNextWeek: () => void;
   onTodayWeek: () => void;
@@ -33,6 +35,7 @@ export function CalendarWeekView({
   today,
   selectedDate,
   items,
+  studied,
   onPrevWeek,
   onNextWeek,
   onTodayWeek,
@@ -145,6 +148,12 @@ export function CalendarWeekView({
                   <Icon name="plus" size={14} />
                 </button>
               </div>
+
+              {studied?.has(date) && formatStudyDayShort(studied.get(date)!, false) && (
+                <p class="cal-studied-week font-mono tabular-nums text-xs text-content-secondary m-0">
+                  {formatStudyDayShort(studied.get(date)!, false)}
+                </p>
+              )}
 
               <div class="space-y-1.5 flex-1">
                 {dayItems.length === 0 ? (
