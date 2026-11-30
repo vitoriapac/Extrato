@@ -47,6 +47,8 @@ test('ExamProfilesPanel — uma prova: só a linha e Adicionar, sem status', () 
   assert.match(html, /Adicionar prova/);
   assert.doesNotMatch(html, /Ativa/);
   assert.doesNotMatch(html, /editáveis quando ela estiver em foco/);
+  assert.doesNotMatch(html, /Excluir/);
+  assert.doesNotMatch(html, /Arquivar/);
 });
 
 test('ExamProfilesPanel — três provas: linhas, interesse e status em pt-BR', () => {
@@ -236,4 +238,13 @@ test('ensureCatalogExamProfiles — cria perfil com o id e o rótulo do catálog
     ]
   );
   assert.equal(state.examFocusId, 'bb-escriturario');
+});
+
+test('deleteExamProfile — com uma prova só, não pede confirmação nem exclui', () => {
+  const state = baseState();
+  const { controller, confirms, persists } = controllerFor(state);
+  controller.deleteExamProfile('a');
+  assert.equal(confirms.length, 0);
+  assert.equal(state.examProfiles.length, 1);
+  assert.equal(persists(), 0);
 });

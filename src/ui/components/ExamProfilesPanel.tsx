@@ -245,14 +245,17 @@ export function ExamProfilesPanel({
                   <span class="sr-only"> {profile.name}</span>
                 </Button>
               )}
-              <Button
-                variant="danger"
-                size="small"
-                className="min-h-touch"
-                onClick={() => onDelete(profile.id)}
-              >
-                Excluir<span class="sr-only"> {profile.name}</span>
-              </Button>
+              {/* Sem outra prova para assumir o foco, excluir a única deixaria o app órfão. */}
+              {several && (
+                <Button
+                  variant="danger"
+                  size="small"
+                  className="min-h-touch"
+                  onClick={() => onDelete(profile.id)}
+                >
+                  Excluir<span class="sr-only"> {profile.name}</span>
+                </Button>
+              )}
             </div>
             {editing === profile.id && (
               <ExamProfileForm

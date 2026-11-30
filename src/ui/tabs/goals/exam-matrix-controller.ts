@@ -509,8 +509,10 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
   }
 
   function deleteExamProfile(id: string) {
-    const current = (ctx.getState().examProfiles || []).find((p: ExamProfile) => p.id === id);
-    if (!current) return;
+    const profiles: ExamProfile[] = ctx.getState().examProfiles || [];
+    const current = profiles.find(p => p.id === id);
+    // A única prova não sai: sem perfis o sync para e o foco ficaria na prova excluída.
+    if (!current || profiles.length <= 1) return;
     ctx.showConfirm?.(
       `A prova ${current.name} sai da lista. Tópicos, sessões e simulados continuam.`,
       () => commitExamProfile(state => removeExamProfile(state, id, today()), 'Prova excluída.'),
