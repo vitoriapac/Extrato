@@ -298,7 +298,7 @@ test('"O que mais pesa" conta os tópicos da fila do Diagnóstico sem nomeá-los
   ).toBeVisible();
 });
 
-test('a linha-chave dos universos bate entre Diagnóstico, cabeçalho e Análise de resultados', async ({
+test('a linha-chave dos universos é coerente entre Diagnóstico, cabeçalho e Análise de resultados', async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -318,7 +318,8 @@ test('a linha-chave dos universos bate entre Diagnóstico, cabeçalho e Análise
     /itens com (sinal de diagnóstico|registro)/
   );
   const header = await page.locator('#diagnosisHeaderMeta').innerText();
-  // Com a BB em foco, o diagnóstico mede só os tópicos dela; o cabeçalho segue contando o conteúdo todo.
+  // Dívida conhecida: a contagem do cabeçalho não é escopada pelo foco (conta o conteúdo todo), por isso só
+  // vale >=, não igualdade; o diagnóstico mede só os tópicos da prova em foco.
   expect(
     numbers(header.split('·').find(part => part.includes('restantes')) || '')[0]
   ).toBeGreaterThanOrEqual(remaining);
