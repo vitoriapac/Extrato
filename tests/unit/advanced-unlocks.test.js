@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createDefaultState } from '../../src/state/defaults.js';
-import { evaluateAdvancedUnlocks } from '../../src/domain/analytics/advanced-unlocks.js';
+import {
+  ADVANCED_UNLOCK_RULES,
+  evaluateAdvancedUnlocks,
+} from '../../src/domain/analytics/advanced-unlocks.js';
 
 const withQuestions = n => {
   const state = createDefaultState();
@@ -52,4 +55,10 @@ test('retencao conta só revisões concluídas e usa o rótulo da unidade', () =
   const r = evaluateAdvancedUnlocks(state).retencao;
   assert.equal(r.have, 1);
   assert.equal(r.unitLabel, 'revisões concluídas');
+});
+
+test('rótulos iguais ao data-advanced dos blocos da interface', () => {
+  assert.equal(ADVANCED_UNLOCK_RULES.retencao.label, 'Retenção por tópico');
+  assert.equal(ADVANCED_UNLOCK_RULES['topicos-erros'].label, 'Análise por tópico e erros');
+  assert.equal(ADVANCED_UNLOCK_RULES.adaptacoes.label, 'Histórico de adaptações');
 });

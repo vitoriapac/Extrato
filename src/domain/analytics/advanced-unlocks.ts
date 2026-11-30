@@ -42,20 +42,20 @@ const rule = (label: string, metric: UnlockMetric, need: number) => ({ label, me
 export const ADVANCED_UNLOCK_RULES: Readonly<
   Record<AdvancedKey, { label: string; metric: UnlockMetric; need: number }>
 > = {
-  'topicos-erros': rule('Tópicos com mais erros', 'questions', 50),
+  'topicos-erros': rule('Análise por tópico e erros', 'questions', 50),
   'mapa-lacunas': rule('Mapa de lacunas', 'questions', 100),
-  'banca-ritmo': rule('Banca e ritmo', 'questions', 100),
-  'matriz-edital': rule('Matriz do edital', 'questionsWithBlueprint', 50),
-  retencao: rule('Retenção', 'completedReviews', 10),
+  'banca-ritmo': rule('Banca, ritmo e refeitas', 'questions', 100),
+  'matriz-edital': rule('Matriz Edital × Domínio', 'questionsWithBlueprint', 50),
+  retencao: rule('Retenção por tópico', 'completedReviews', 10),
   'estudo-sessoes': rule('Estudo e sessões', 'sessionWeeks', 4),
-  cronobiologia: rule('Cronobiologia', 'sessionWeeks', 4),
-  'metas-avancadas': rule('Metas avançadas', 'sessionWeeks', 4),
-  'execucao-estrategica': rule('Execução estratégica', 'sessionWeeks', 4),
-  'simulado-resumo': rule('Resumo dos simulados', 'simulations', 1),
-  'replanejamento-simulado': rule('Replanejamento por simulado', 'simulations', 3),
-  'e-se': rule('Simulador E se?', 'simulations', 3),
-  retratos: rule('Retratos', 'weeklyCloses', 2),
-  adaptacoes: rule('Adaptações', 'weeklyCloses', 2),
+  cronobiologia: rule('Horários do dia', 'sessionWeeks', 4),
+  'metas-avancadas': rule('Meta de tópicos e simulados na semana', 'sessionWeeks', 4),
+  'execucao-estrategica': rule('Execução das prioridades', 'sessionWeeks', 4),
+  'simulado-resumo': rule('Resumo, diagnóstico e replanejamento', 'simulations', 1),
+  'replanejamento-simulado': rule('Replanejamento pós-simulado', 'simulations', 3),
+  'e-se': rule('Simulador de Cenários — E se?', 'simulations', 3),
+  retratos: rule('Retratos e histórico de decisões', 'weeklyCloses', 2),
+  adaptacoes: rule('Histórico de adaptações', 'weeklyCloses', 2),
   'inteligencia-prova': rule('Inteligência da prova', 'historicalExams', 1),
 };
 
