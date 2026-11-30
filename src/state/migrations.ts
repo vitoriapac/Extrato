@@ -539,8 +539,8 @@ export function createStateMigrator({
     return data;
   }
 
-  // Cada tag legada vira um perfil de prova; sem tags, um perfil único "Minha prova".
-  function migrateV37toV38(data: Record<string, unknown>) {
+  // v39: cada tag legada vira um perfil de prova; sem tags, um perfil único "Minha prova".
+  function migrateV38toV39(data: Record<string, unknown>) {
     const blueprint = normalizeExamBlueprint(data.examBlueprint, data.examDate as string);
     const { activeExamTags: tags, ...fields } = blueprint;
     const base = tags.length
@@ -564,6 +564,7 @@ export function createStateMigrator({
         ];
     data.examProfiles = normalizeExamProfiles(base);
     data.examFocusId = (data.examProfiles as Array<{ id: string }>)[0]?.id ?? null;
+    data.schemaVersion = 39;
     return data;
   }
 
@@ -615,6 +616,23 @@ export function createStateMigrator({
     return data;
   }
 
+  // v38: ciclos pós-prova arquivados e estratégia de ordem/tempo nos simulados.
+  function migrateV37toV38(data: Record<string, unknown>) {
+    if (!Array.isArray(data.archivedExamCycles)) {
+      data.archivedExamCycles = [];
+    }
+    if (Array.isArray(data.simulados)) {
+      (data.simulados as Array<Record<string, unknown>>).forEach(sim => {
+        if (!sim || typeof sim !== 'object') return;
+        if (sim.blockOrder === undefined) sim.blockOrder = null;
+        if (sim.timeShortageId === undefined) sim.timeShortageId = null;
+        if (sim.blankByTimeCount === undefined) sim.blankByTimeCount = null;
+      });
+    }
+    data.schemaVersion = 38;
+    return data;
+  }
+
   function migrateState(data: Record<string, any>) {
     return runStateMigrations(data, {
       currentVersion: CURRENT_SCHEMA_VERSION,
@@ -656,6 +674,7 @@ export function createStateMigrator({
         35: migrateV35toV36,
         36: migrateV36toV37,
         37: migrateV37toV38,
+        38: migrateV38toV39,
       },
     });
   }

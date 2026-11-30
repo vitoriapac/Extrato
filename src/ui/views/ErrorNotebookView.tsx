@@ -4,6 +4,7 @@ import {
   getDueFlashcards,
   calculateFlashcardDeckStats,
   filterFlashcards,
+  groupFlashcardsByNorm,
   reviewErrorFlashcard,
   selectWarmupFlashcards,
   type CreateFlashcardInput,
@@ -71,6 +72,7 @@ export function ErrorNotebookView({
   // Filtros do catálogo
   const [filterSubjectId, setFilterSubjectId] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<ErrorFlashcardStatus | 'all'>('all');
+  const [filterNormGroup, setFilterNormGroup] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Modal de novo card
@@ -221,9 +223,12 @@ export function ErrorNotebookView({
     return s?.topics.find(t => t.id === topicId)?.name || 'Tópico';
   }
 
+  const normGroups = groupFlashcardsByNorm(flashcards);
+
   const catalogFiltered = filterFlashcards(flashcards, {
     subjectId: filterSubjectId === 'all' ? undefined : filterSubjectId,
     status: filterStatus,
+    normGroup: filterNormGroup,
     query: searchQuery,
   });
 
@@ -688,6 +693,22 @@ export function ErrorNotebookView({
                 <option value="reviewing">Em fixação</option>
                 <option value="mastered">Dominados</option>
               </select>
+
+              {normGroups.length > 0 && (
+                <select
+                  class="min-h-control text-xs px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                  value={filterNormGroup}
+                  onChange={e => setFilterNormGroup((e.target as HTMLSelectElement).value)}
+                  aria-label="Filtrar por norma ou súmula"
+                >
+                  <option value="all">Todas as normas/súmulas</option>
+                  {normGroups.map(item => (
+                    <option key={item.group} value={item.group}>
+                      {item.group} ({item.pendingOrReviewing} pend. / {item.total})
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
 
             <input

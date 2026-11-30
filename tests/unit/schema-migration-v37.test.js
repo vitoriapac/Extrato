@@ -10,7 +10,7 @@ const { migrateState } = createStateMigrator({
   errorCategoryKeys: ['naoSabia', 'chute', 'letraLei', 'jurisprudencia'],
 });
 
-test('migração v1 e v36 para v37 inicializa campos da Onda 1/2 sem mutar snapshots históricos', () => {
+test('migração v1 e v36 para v37+ inicializa campos da Onda 1/2 sem mutar snapshots históricos', () => {
   assert.ok(CURRENT_SCHEMA_VERSION >= 37);
 
   const frozenWeekly = [{ id: 'wc-1', weekStart: '2026-11-01', adherencePct: 85 }];

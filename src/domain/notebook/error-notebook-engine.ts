@@ -50,6 +50,7 @@ export interface FlashcardFilters {
   topicId?: string;
   errorCategory?: string;
   status?: ErrorFlashcardStatus | 'all';
+  normGroup?: string | 'all';
   query?: string;
 }
 
@@ -242,6 +243,59 @@ export function calculateFlashcardDeckStats(
   };
 }
 
+export interface NormativeGroupSummary {
+  group: string;
+  total: number;
+  pendingOrReviewing: number;
+}
+
+/**
+ * Extrai o diploma normativo ou súmula de uma referência (ex.: "CF art. 37" -> "CF",
+ * "Súmula 473 STF" -> "Súmula STF", "Lei 14.133/21" -> "Lei 14.133/21").
+ * Referências não reconhecidas vão para "Outras"; ausentes retornam null.
+ */
+export function extractNormativeGroup(reference?: string | null): string | null {
+  const raw = String(reference ?? '').trim();
+  if (!raw) return null;
+
+  const sumulaMatch = raw.match(/\bS[uú]mula(?:\s+Vinculante)?\b.*?\b(STF|STJ|TST|TSE)\b/i);
+  if (sumulaMatch) return `Súmula ${sumulaMatch[1].toUpperCase()}`;
+  if (/\bS[uú]mula\b/i.test(raw)) return 'Súmula';
+
+  const leiMatch = raw.match(/\bLei(?:\s+(?:Complementar|Delegada|n[º°.]*))?\s*([\d.]+(?:\/\d{2,4})?)/i);
+  if (leiMatch) return `Lei ${leiMatch[1]}`;
+  if (/\bLei\b/i.test(raw)) return 'Lei';
+
+  const decretoMatch = raw.match(/\bDecreto(?:\s+n[º°.]*)?\s*([\d.]+(?:\/\d{2,4})?)/i);
+  if (decretoMatch) return `Decreto ${decretoMatch[1]}`;
+  if (/\bDecreto\b/i.test(raw)) return 'Decreto';
+
+  if (/\b(CF|Constitui[çc][ãa]o\s+Federal|CRFB)\b/i.test(raw)) return 'CF';
+
+  const codeMatch = raw.match(/\b(CPC|CPP|CTN|CLT|CDC|ECA|CP|CC)\b/);
+  if (codeMatch) return codeMatch[1];
+
+  return 'Outras';
+}
+
+/** Agrupa flashcards que possuem referência normativa por diploma/súmula. */
+export function groupFlashcardsByNorm(cards: ErrorFlashcard[] = []): NormativeGroupSummary[] {
+  const map = new Map<string, NormativeGroupSummary>();
+  for (const card of cards) {
+    const group = extractNormativeGroup(card.reference);
+    if (!group) continue;
+    const entry = map.get(group) || { group, total: 0, pendingOrReviewing: 0 };
+    entry.total += 1;
+    if (card.status !== 'mastered') {
+      entry.pendingOrReviewing += 1;
+    }
+    map.set(group, entry);
+  }
+  return [...map.values()].sort(
+    (a, b) => b.pendingOrReviewing - a.pendingOrReviewing || b.total - a.total || a.group.localeCompare(b.group)
+  );
+}
+
 /**
  * Aplica filtros ao conjunto de flashcards.
  */
@@ -254,13 +308,17 @@ export function filterFlashcards(
     if (filters.topicId && card.topicId !== filters.topicId) return false;
     if (filters.errorCategory && card.errorCategory !== filters.errorCategory) return false;
     if (filters.status && filters.status !== 'all' && card.status !== filters.status) return false;
+    if (filters.normGroup && filters.normGroup !== 'all') {
+      if (extractNormativeGroup(card.reference) !== filters.normGroup) return false;
+    }
 
     if (filters.query && filters.query.trim()) {
       const q = filters.query.toLowerCase().trim();
       const matchStatement = card.statementSummary.toLowerCase().includes(q);
       const matchTrap = card.bancaTrap ? card.bancaTrap.toLowerCase().includes(q) : false;
       const matchConcept = card.correctConcept.toLowerCase().includes(q);
-      if (!matchStatement && !matchTrap && !matchConcept) return false;
+      const matchRef = card.reference ? card.reference.toLowerCase().includes(q) : false;
+      if (!matchStatement && !matchTrap && !matchConcept && !matchRef) return false;
     }
 
     return true;

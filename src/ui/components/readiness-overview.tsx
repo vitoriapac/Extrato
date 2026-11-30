@@ -176,7 +176,14 @@ export function ReadinessInvestigationView(props: ReadinessOverviewViewProps): J
                 </strong>
                 <small>{forecastText(projection)}</small>
               </div>
-              <Raw html={renderScoreProjectionEvidence(projection.calibration, candidates)} />
+              <Raw
+                html={renderScoreProjectionEvidence(
+                  projection.calibration,
+                  candidates,
+                  null,
+                  projection.accuracy ?? null
+                )}
+              />
               <Raw html={renderProjectionCalibration(projectionHistory)} />
               <p>
                 {projection.evidence.observationCount} simulados comparáveis · {projection.evidence.sampleSize}{' '}

@@ -4,9 +4,15 @@ import { h } from 'preact';
 import { render } from 'preact-render-to-string';
 import {
   appealTaskDate,
+  buildArchivedExamCycle,
+  buildHistoricalExamFromPostExam,
   buildPostExamModel,
+  comparePostExamWithProjection,
   normalizePostExam,
+  summarizeProjectionAccuracy,
 } from '../../src/domain/planning/post-exam.js';
+import { archivePostExamCycle } from '../../src/application/exams/archive-post-exam-cycle.js';
+import { createDefaultState } from '../../src/state/defaults.js';
 import { PostExamCard } from '../../src/ui/components/PostExamCard.js';
 import { normalizeExamBlueprint } from '../../src/state/strategic.js';
 
@@ -96,4 +102,100 @@ test('cartão mostra gabarito, recurso e próximo concurso', () => {
   assert.doesNotMatch(html, /do meta/);
   assert.match(html, /Pôr na Agenda/);
   assert.match(html, /Próximo concurso/);
+});
+
+test('calibração contra última projeção e acurácia histórica a partir de 2 ciclos', () => {
+  const range = { date: '2026-11-10', low: 68, central: 71, high: 74 };
+  assert.deepEqual(comparePostExamWithProjection(72, range), {
+    status: 'inside',
+    deltaPp: 0,
+    range,
+  });
+  assert.deepEqual(comparePostExamWithProjection(76.5, range), {
+    status: 'above',
+    deltaPp: 2.5,
+    range,
+  });
+  assert.deepEqual(comparePostExamWithProjection(65, range), {
+    status: 'below',
+    deltaPp: 3,
+    range,
+  });
+
+  const c1 = buildArchivedExamCycle({
+    id: 'c1',
+    examDate: '2026-06-01',
+    archivedAt: '2026-06-10',
+    estimate: 72,
+    projectedRange: range,
+  });
+  assert.equal(summarizeProjectionAccuracy([c1]), null);
+
+  const c2 = buildArchivedExamCycle({
+    id: 'c2',
+    examDate: '2026-11-15',
+    archivedAt: '2026-11-20',
+    estimate: 65,
+    projectedRange: range,
+  });
+  const accuracy = summarizeProjectionAccuracy([c1, c2]);
+  assert.equal(accuracy.inside, 1);
+  assert.equal(accuracy.total, 2);
+  assert.match(accuracy.summaryText, /1 de 2 provas/);
+});
+
+test('archivePostExamCycle preserva histórico, cria backup, registra prova histórica sem duplicar e muda para próxima prova', async () => {
+  const state = createDefaultState();
+  state.examDate = '2026-11-15';
+  state.examBlueprint.examDate = '2026-11-15';
+  state.examBlueprint.banca = 'FGV';
+  state.examBlueprint.postExam = {
+    examDate: '2026-11-15',
+    total: 100,
+    correct: 72,
+    wrong: 28,
+    appealDeadline: null,
+  };
+  state.questoes.push({ id: 'q1', date: '2026-11-01', subjectId: 's1', topicId: null, resolved: 30, correct: 24 });
+
+  let backupCalls = 0;
+  const res = await archivePostExamCycle({
+    state,
+    today: '2026-11-30',
+    transitionMode: 'nextExam',
+    nextExamDate: '2027-03-20',
+    projectedRange: { date: '2026-11-10', low: 68, central: 71, high: 74 },
+    readinessAtClose: 75,
+    registerHistoricalExam: true,
+    historicalExamMetadata: {
+      institution: 'Receita Federal',
+      examName: 'Auditor-Fiscal 2026',
+      role: 'Auditor-Fiscal',
+      board: 'FGV',
+    },
+    createSafetyBackup: () => {
+      backupCalls += 1;
+    },
+  });
+
+  assert.equal(res.ok, true);
+  assert.equal(backupCalls, 1);
+  assert.equal(state.archivedExamCycles.length, 1);
+  assert.equal(state.archivedExamCycles[0].estimate, 72);
+  assert.equal(state.exams.length, 1);
+  assert.equal(/** @type {any} */ (state.exams[0]).coverage, 'unknown');
+  assert.equal(state.examDate, '2027-03-20');
+  assert.equal(state.examBlueprint.postExam, null);
+  assert.equal(state.questoes.length, 1);
+
+  // Não duplica prova já registrada para a mesma data/nome.
+  const examObj = buildHistoricalExamFromPostExam({
+    institution: 'Receita Federal',
+    examName: 'Auditor-Fiscal 2026',
+    role: 'Auditor-Fiscal',
+    board: 'FGV',
+    examDate: '2026-11-15',
+    totalQuestions: 100,
+  });
+  assert.equal(examObj.coverage, 'unknown');
 });

@@ -42,7 +42,7 @@ A autora quer que **o app equilibre as provas sozinho**: o estudante cadastra as
 ## Restrições
 
 - TypeScript strict, componentes Preact, camadas `domain` → `application` → `ui` como estão.
-- Migração de schema v37 → v38 em `src/state/migrations.ts`, também aplicada a backups JSON e à sincronização WebDAV.
+- Migração de schema v38 → v39 em `src/state/migrations.ts`, também aplicada a backups JSON e à sincronização WebDAV.
 - CI em UTC e America/Sao_Paulo: datas civis, não instantes.
 - Regras de produto: prévia antes de salvar, histórico congelado não é recalculado, evidência insuficiente é declarada.
 - Nunca editar bundles nem o service worker à mão.
@@ -59,7 +59,7 @@ A autora quer que **o app equilibre as provas sozinho**: o estudante cadastra as
 
 ## Design
 
-### Modelo de dados (schema v38)
+### Modelo de dados (schema v39)
 
 - Novo `state.examProfiles: ExamProfile[]`. `ExamProfile` tem todos os campos atuais de `ExamBlueprint`, exceto `activeExamTags`, mais:
   - `id: string`: o mesmo valor usado em `topic.examTags` e `simulation.examTags`.
@@ -145,7 +145,7 @@ O construtor deve mapear cada um dos 54 consumidores numa das duas colunas. O cr
 - Mudanças em provas não alteram o plano semanal já confirmado. A nova prioridade vale para as sugestões e para o próximo plano, com o aviso "As prioridades mudaram com a nova prova; o plano desta semana continua como está".
 - Com uma prova só, a tela mostra só essa prova e o botão Adicionar. Nada de seletor nem selo.
 
-### Migração v37 → v38
+### Migração v38 → v39
 
 - Para cada tag em `examBlueprint.activeExamTags`, cria-se um perfil com `id = tag`, o nome vindo de `EXAM_TAG_LABELS` e uma cópia dos campos do blueprint atual (data, pesos, corte etc.). O primeiro recebe interesse `principal`, os demais `normal`.
 - Sem tags ativas: um perfil `id` novo, nome "Minha prova", interesse `principal` e `allContent: true`. Hoje uma lista vazia significa "todo o conteúdo conta", inclusive os tópicos marcados para BB e Caixa (`exam-scope.ts:9-12`), e o perfil migrado mantém esse comportamento. O estudante pode desligar `allContent` ao editar a prova.
@@ -161,7 +161,7 @@ _Decisão minha:_ o modo demonstração passa a ter duas provas (BB Escriturári
 
 - A política de equilíbrio: uma prova só = igual ao algoritmo v5; conteúdo comum soma; Treino próximo não supera Principal a 30 dias; pré-edital; prova passada sai.
 - Escolha do foco: automática, empate, override, prova realizada; Normal a 10 dias vence Principal a 30; Treino a 10 dias não vence.
-- Migração v37 → v38 com 0, 1 e 2 tags ativas, e para backup JSON.
+- Migração v38 → v39 com 0, 1 e 2 tags ativas, e para backup JSON.
 - Escrita via `examBlueprint` cai no perfil em foco e persiste uma vez só.
 - E2E: adicionar uma segunda prova, ver a explicação citando as duas, a prova passar de data e o foco mudar.
 

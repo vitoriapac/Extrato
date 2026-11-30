@@ -154,6 +154,12 @@ export interface SimulationRecord {
   guessed?: number | null;
   guessedCorrect?: number | null;
   breakdown?: SimulationBreakdownItem[];
+  /** Ordem em que os blocos ou disciplinas foram resolvidos (ids de bloco ou de disciplina). */
+  blockOrder?: string[] | null;
+  /** Bloco ou disciplina em que o tempo acabou; null quando não faltou tempo. */
+  timeShortageId?: string | null;
+  /** Itens deixados em branco por falta de tempo, distintos do branco estratégico. */
+  blankByTimeCount?: number | null;
   createdAt?: string;
 }
 
@@ -324,6 +330,39 @@ export interface PostExamRecord {
   correct: number | null;
   wrong: number | null;
   appealDeadline: string | null;
+}
+
+/** Faixa da projeção de nota (em %) emitida antes da prova. */
+export interface ProjectedScoreRange {
+  date: string;
+  low: number;
+  central: number;
+  high: number;
+}
+
+/**
+ * Retrato imutável de uma preparação encerrada depois da prova. Nunca é recalculado:
+ * mudanças posteriores em metas, pesos ou algoritmos não o alteram.
+ */
+export interface ArchivedExamCycle {
+  id: string;
+  examDate: string;
+  /** Data civil local do arquivamento (AAAA-MM-DD). */
+  archivedAt: string;
+  banca: string | null;
+  scoring: SimulationScoring | null;
+  activeExamTags: string[];
+  total: number | null;
+  correct: number | null;
+  wrong: number | null;
+  /** Nota estimada pelo gabarito preliminar, em %. */
+  estimate: number | null;
+  cutoff: number | null;
+  targetScore: number | null;
+  projectedRange: ProjectedScoreRange | null;
+  readinessAtClose: number | null;
+  /** Prova registrada na Inteligência de Provas a partir deste ciclo, se houver. */
+  historicalExamId: string | null;
 }
 
 export type SleepQuality = 'good' | 'ok' | 'poor';
@@ -697,6 +736,8 @@ export interface AppState {
   jurisprudenceNotebook?: JurisprudenceRecord[];
   sleepLog?: SleepEntry[];
   studyCycle?: Record<string, any> | null;
+  /** Ciclos de preparação encerrados depois da prova (v38). */
+  archivedExamCycles?: ArchivedExamCycle[];
   lastBackupAt: string | null;
   /** When the user last downloaded a backup file (F7); lastBackupAt is the automatic in-browser copy. */
   lastExportAt?: string | null;

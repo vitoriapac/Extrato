@@ -76,6 +76,7 @@ export function createDefaultState(): AppState {
     jurisprudenceNotebook: [],
     sleepLog: [],
     studyCycle: null,
+    archivedExamCycles: [],
     lastBackupAt: null,
     lastExportAt: null,
     updatedAt: null,

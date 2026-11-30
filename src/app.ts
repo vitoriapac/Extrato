@@ -282,6 +282,7 @@ uiControllers = wireUiControllers({
     importControllers.examImportModalController.openExamImport(presetId, source),
   openStructuredImportFromOnboarding: () => importControllers.openStructuredImportFromOnboarding(),
   scheduleSave: storageAndSync.scheduleSave,
+  createSafetyBackup: storageAndSync.createSafetyBackup,
   render: (scope?: string) => render(scope),
   persistAndRender: () => persistAndRender(),
   renderAll: () => renderAll(),

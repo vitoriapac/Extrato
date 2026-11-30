@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-415 arquivos Node e 84 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+421 arquivos Node e 84 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -211,6 +211,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/error-notebook-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/error-notebook-engine.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/error-notebook-integration.test.js | node | Aplicação | functional | — | contract, integration | none |
+| tests/unit/error-notebook-norm-filter.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/error-notebook-view.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/error-notebook-warmup.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/essay-and-pre-edital.test.js | node | Aplicação | functional | — | contract | none |
@@ -334,6 +335,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/plateau-detector-view-model.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/plateau-detector.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/post-edital-diff-and-fgv-parser.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/post-exam-cycle-with-profiles.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/post-exam.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/post-simulation-replan.test.js | node | Planejamento | critical | — | contract | none |
 | tests/unit/practice-link-generator.test.js | node | Aplicação | functional | — | contract | none |
@@ -349,6 +351,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/projection-context.test.js | node | Trajetória | functional | — | contract | none |
 | tests/unit/projection-scenarios.test.js | node | Trajetória | functional | — | contract | none |
 | tests/unit/projection-ux-simulator.test.js | node | Trajetória | functional | — | contract | none |
+| tests/unit/publish-edital-transition.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/question-analytics-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/question-blank.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/question-import-normalizer.test.js | node | Aplicação | critical | — | contract | none |
@@ -401,10 +404,12 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/rhythm-estimator.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/rhythm-goal-warning.test.js | node | Metas | functional | — | contract | none |
 | tests/unit/risk-score.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/rolling-weeks-consistency.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/routine-sustainability.test.js | node | Sustentabilidade | functional | — | contract | none |
 | tests/unit/row-action-names.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/schema-migration-v37.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/schema-migration-v38.test.js | node | Aplicação | critical | — | contract | none |
+| tests/unit/schema-migration-v39.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/schema-v36-migration.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/scroll-behavior.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/search-controller.test.js | node | Aplicação | functional | — | contract | none |
@@ -419,6 +424,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/simulated-remediation-quick-wins.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/simulated-remediation.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/simulation-pace-guess-aggregate.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/simulation-pacing-and-replan.test.js | node | Planejamento | critical | — | contract | none |
 | tests/unit/simulation-score.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/simulation-weighted-and-blocks.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/simulations-tab-controller.test.js | node | Aplicação | functional | — | contract | none |

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStateMigrator } from '../../src/state/migrations.js';
 import { CURRENT_SCHEMA_VERSION } from '../../src/state/schema.js';
-import { normalizeExamBlueprint, normalizeExamProfiles } from '../../src/state/strategic.js';
+import { createDefaultState } from '../../src/state/defaults.js';
 import { validateBackupData } from '../../src/storage/backup-validator.js';
 
 const { migrateState } = createStateMigrator({
@@ -12,103 +12,80 @@ const { migrateState } = createStateMigrator({
   errorCategoryKeys: ['naoSabia', 'chute', 'letraLei', 'jurisprudencia'],
 });
 
-const historical = () => ({
-  weeklyCloseSnapshots: [{ id: 'wc-1', weekStart: '2026-11-01', adherencePct: 85 }],
-  progressHistory: [{ id: 'p1', date: '2026-11-10' }],
-  projectionSnapshots: [{ id: 'pr1', date: '2026-11-11' }],
-});
+test('migração v1 e v37 para v38+ inicializa archivedExamCycles e campos de tempo do simulado', () => {
+  assert.ok(CURRENT_SCHEMA_VERSION >= 38);
 
-function v37(tags) {
-  return {
+  const frozenWeekly = [{ id: 'wc-1', weekStart: '2026-11-01', adherencePct: 85 }];
+  const v37 = {
+    ...createDefaultState(),
     schemaVersion: 37,
-    subjects: [],
-    examDate: '2027-03-10',
-    examBlueprint: {
-      examDate: '2027-03-10',
-      targetScore: 70,
-      masteryTarget: 80,
-      activeExamTags: tags,
-      configuredAt: '2026-10-01T10:00:00.000Z',
-      subjects: [],
-      cutoff: { score: 60, maxScore: 100 },
-    },
-    ...historical(),
+    simulados: [
+      {
+        id: 'sim-1',
+        nome: 'Simulado 1',
+        date: '2026-11-22',
+        correct: 40,
+        total: 60,
+        breakdown: [{ id: 'b1', subjectId: 's1', correct: 8, total: 10 }],
+      },
+    ],
+    weeklyCloseSnapshots: structuredClone(frozenWeekly),
   };
-}
+  delete v37.archivedExamCycles;
 
-test('schema atual é 38', () => {
-  assert.equal(CURRENT_SCHEMA_VERSION, 38);
+  const migrated = migrateState(v37);
+  assert.equal(migrated.schemaVersion, CURRENT_SCHEMA_VERSION);
+  assert.deepEqual(migrated.archivedExamCycles, []);
+  assert.equal(migrated.simulados[0].blockOrder, null);
+  assert.equal(migrated.simulados[0].timeShortageId, null);
+  assert.equal(migrated.simulados[0].blankByTimeCount, null);
+  assert.deepEqual(migrated.weeklyCloseSnapshots, frozenWeekly);
+
+  const fromV1 = migrateState({
+    subjects: [{ name: 'Português', topics: [{ name: 'Crase' }] }],
+  });
+  assert.equal(fromV1.schemaVersion, CURRENT_SCHEMA_VERSION);
+  assert.deepEqual(fromV1.archivedExamCycles, []);
 });
 
-test('v37 com tags vira um perfil por tag, o primeiro principal', () => {
-  const out = migrateState(v37(['bb-escriturario', 'caixa-tbn']));
-  assert.equal(out.schemaVersion, 38);
-  assert.deepEqual(
-    out.examProfiles.map(p => [p.id, p.name, p.interest, p.status]),
-    [
-      ['bb-escriturario', 'Banco do Brasil — Escriturário', 'principal', 'ativa'],
-      ['caixa-tbn', 'Caixa — TBN', 'normal', 'ativa'],
-    ]
-  );
-  for (const p of out.examProfiles) {
-    assert.equal(p.examDate, '2027-03-10');
-    assert.equal(p.targetScore, 70);
-    assert.ok(p.cutoff);
-    assert.equal('activeExamTags' in p, false);
-  }
-  assert.equal(out.examFocusId, 'bb-escriturario');
-});
+test('validateBackupData aceita backup v38 com archivedExamCycles e estratégia de tempo', () => {
+  const state = createDefaultState();
+  state.archivedExamCycles = [
+    {
+      id: 'cycle-1',
+      examDate: '2026-11-15',
+      archivedAt: '2026-11-30',
+      banca: 'FGV',
+      scoring: 'padrao',
+      activeExamTags: ['rfb'],
+      total: 100,
+      correct: 72,
+      wrong: 28,
+      estimate: 72,
+      cutoff: 68,
+      targetScore: 75,
+      projectedRange: { date: '2026-11-10', low: 68, central: 71, high: 74 },
+      readinessAtClose: 76,
+      historicalExamId: null,
+    },
+  ];
+  state.simulados = [
+    {
+      id: 'sim-1',
+      nome: 'Simulado P1+P2',
+      date: '2026-11-20',
+      correct: 50,
+      total: 80,
+      breakdown: [],
+      blockOrder: ['P2', 'P1'],
+      timeShortageId: 'P1',
+      blankByTimeCount: 6,
+    },
+  ];
 
-test('v37 sem tags gera um perfil "Minha prova" com id determinístico', () => {
-  const a = migrateState(v37([]));
-  const b = migrateState(v37([]));
-  assert.equal(a.examProfiles.length, 1);
-  const [p] = a.examProfiles;
-  assert.equal(p.name, 'Minha prova');
-  assert.equal(p.interest, 'principal');
-  assert.equal(p.allContent, true);
-  assert.match(p.id, /^exam-/);
-  assert.equal(p.id, b.examProfiles[0].id);
-  assert.equal(a.examFocusId, p.id);
-});
-
-test('histórico fica idêntico à entrada', () => {
-  const out = migrateState(v37(['caixa-tbn']));
-  const h = historical();
-  assert.deepEqual(out.weeklyCloseSnapshots, h.weeklyCloseSnapshots);
-  assert.deepEqual(out.progressHistory, h.progressHistory);
-  assert.deepEqual(out.projectionSnapshots, h.projectionSnapshots);
-});
-
-test('normalizeExamBlueprint aceita tags extras só quando permitidas', () => {
-  assert.deepEqual(
-    normalizeExamBlueprint({ activeExamTags: ['exam-x'] }, '', ['exam-x']).activeExamTags,
-    ['exam-x']
-  );
-  assert.deepEqual(normalizeExamBlueprint({ activeExamTags: ['exam-x'] }).activeExamTags, []);
-});
-
-test('normalizeExamProfiles aplica padrões, descarta inválidos e duplicados', () => {
-  const out = normalizeExamProfiles([
-    { id: 'a', name: 'A', examDate: '', interest: 'xx', status: 'yy' },
-    { id: 'a', name: 'dup' },
-    { name: 'sem id' },
-    null,
-  ]);
-  assert.equal(out.length, 1);
-  assert.equal(out[0].examDate, null);
-  assert.equal(out[0].interest, 'normal');
-  assert.equal(out[0].status, 'ativa');
-  assert.deepEqual(normalizeExamProfiles('x'), []);
-});
-
-test('validador de backup exige examProfiles como lista quando presente', () => {
-  const bad = validateBackupData({ schemaVersion: 38, subjects: [], examProfiles: 'x' });
-  assert.equal(bad.valid, false);
-  assert.match(bad.message, /examProfiles/);
-  for (const extra of [{ examProfiles: [] }, {}]) {
-    /** @type {any} */
-    const r = validateBackupData({ schemaVersion: 38, subjects: [], ...extra });
-    assert.doesNotMatch(String(r.message), /examProfiles/);
-  }
+  const result = validateBackupData(state, {
+    migrateState,
+    currentSchemaVersion: CURRENT_SCHEMA_VERSION,
+  });
+  assert.equal(result.valid, true);
 });

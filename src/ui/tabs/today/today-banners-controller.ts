@@ -21,6 +21,7 @@ import {
   buildPostExamModel,
   normalizePostExam,
 } from '../../../domain/planning/post-exam.js';
+import { archivePostExamCycle } from '../../../application/exams/archive-post-exam-cycle.js';
 import { recordSleep } from '../../../domain/sleep-log.js';
 import { RealWeekBanner, type RealWeekBannerProps } from '../../components/RealWeekBanner.js';
 import type { TodayTabControllerContext } from './today-tab-controller.js';
@@ -150,6 +151,31 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
     const state = getState();
     const blueprint = state.examBlueprint || {};
     const examDate: string | null = state.examDate || null;
+    const lastProjection = (state.projectionSnapshots || [])
+      .filter(
+        (s: Record<string, unknown>) =>
+          s &&
+          s.kind !== 'achievement' &&
+          typeof s.low === 'number' &&
+          typeof s.high === 'number' &&
+          (!examDate || !s.date || String(s.date) <= examDate)
+      )
+      .sort((a: Record<string, unknown>, b: Record<string, unknown>) =>
+        String(b.date || '').localeCompare(String(a.date || ''))
+      )[0];
+    const projectedRange = lastProjection
+      ? {
+          date: lastProjection.date,
+          low: lastProjection.low,
+          central: lastProjection.central,
+          high: lastProjection.high,
+        }
+      : null;
+    const latestReadiness = (state.readinessSnapshots || [])
+      .slice()
+      .sort((a: Record<string, unknown>, b: Record<string, unknown>) =>
+        String(b.date || '').localeCompare(String(a.date || ''))
+      )[0];
     const model = buildPostExamModel({
       examDate,
       today: todayISO(),
@@ -157,6 +183,7 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
       scoring: blueprint.scoringMode || null,
       cutoff: blueprint.cutoff,
       targetScore: blueprint.targetScore ?? null,
+      projectedRange,
     });
     if (!model) return false;
     const appealTitle = `Prazo de recurso da prova de ${model.examDate.split('-').reverse().join('/')}`;
@@ -174,6 +201,9 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
           (item: { kind?: string; title?: string }) =>
             item?.kind === 'task' && item.title === appealTitle
         ),
+        defaultHistoricalMeta: {
+          board: blueprint.banca || '',
+        },
         onSaveAnswers: answers => save(answers),
         onSaveAppeal: deadline => save({ appealDeadline: deadline || null }),
         onScheduleAppeal: () => {
@@ -194,6 +224,32 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
           });
           ctx.persistAndRender?.();
           renderExamProtocol();
+        },
+        onArchiveCycle: async payload => {
+          const latest = getState();
+          const result = await archivePostExamCycle({
+            state: latest,
+            today: todayISO(),
+            transitionMode: payload.transitionMode,
+            nextExamDate: payload.nextExamDate,
+            projectedRange,
+            readinessAtClose:
+              typeof latestReadiness?.score === 'number' ? latestReadiness.score : null,
+            registerHistoricalExam: payload.registerHistoricalExam,
+            historicalExamMetadata: payload.historicalExamMetadata,
+            createSafetyBackup: ctx.createSafetyBackup,
+            uid: ctx.uid,
+          });
+          if (result.ok) {
+            ctx.showToast?.(
+              result.historicalExamId
+                ? 'Ciclo arquivado e prova registrada na Inteligência de Provas.'
+                : 'Ciclo arquivado. Histórico preservado.'
+            );
+            ctx.persistAndRender?.();
+            renderExamProtocol();
+          }
+          return result;
         },
       }),
       slot
