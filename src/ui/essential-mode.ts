@@ -50,16 +50,16 @@ export function decorateTermHints(root: ParentNode = document) {
 }
 
 export type AdvancedUnlocks = ReturnType<typeof evaluateAdvancedUnlocks>;
-type DecorationContext = { essentialOn: boolean; unlocks: AdvancedUnlocks };
+// `released`: chaves já liberadas em algum momento (lista do aviso); uma vez liberado, nunca volta a bloquear.
+type DecorationContext = {
+  essentialOn: boolean;
+  unlocks: AdvancedUnlocks;
+  released?: readonly string[];
+};
 
 // Blocos que a pessoa abriu com "Ver mesmo assim"; vale até recarregar e sobrevive aos renders.
 const openedKeys = new Set<string>();
 let lastContext: DecorationContext | null = null;
-
-const lockLineOf = (block: HTMLElement) => {
-  const before = block.previousElementSibling as HTMLElement | null;
-  return before?.classList.contains('advanced-locked') ? before : null;
-};
 
 function openBlock(block: HTMLElement) {
   if (block.dataset.advancedLocked === undefined) return;
@@ -70,10 +70,18 @@ function openBlock(block: HTMLElement) {
 /** Opens a [data-advanced] block and drops its lock line; callers that jump to a block (Ctrl+K, deep links) use this so essential mode never strands them. */
 export function revealAdvanced(block: HTMLElement | null | undefined, focus = true) {
   if (!block) return;
-  if (block.dataset.advancedKey) openedKeys.add(block.dataset.advancedKey);
+  const key = block.dataset.advancedKey;
   block.classList.add('is-advanced-open');
   openBlock(block);
-  lockLineOf(block)?.remove();
+  if (key) {
+    openedKeys.add(key);
+    // Uma linha vale por chave: abre todos os blocos da chave e some com a linha.
+    const doc = block.ownerDocument;
+    doc.querySelectorAll<HTMLElement>(`[data-advanced-key="${key}"]`).forEach(openBlock);
+    doc
+      .querySelectorAll(`.advanced-locked[data-advanced-for="${key}"]`)
+      .forEach(line => line.remove());
+  }
   if (!focus) return;
   if (!block.matches('button,a,summary,input,select,textarea,[tabindex]')) block.tabIndex = -1;
   block.focus({ preventScroll: true });
@@ -92,6 +100,7 @@ export function decorateAdvancedReveals(
   if (!ctx || typeof root?.querySelectorAll !== 'function') return;
   // Blocos movidos entre containers deixam a linha para trás; recomeçar evita linhas órfãs.
   root.querySelectorAll('.advanced-locked').forEach(line => line.remove());
+  const lines = new Set<string>();
   root.querySelectorAll<HTMLElement>('[data-advanced]').forEach(block => {
     const key = block.dataset.advancedKey as AdvancedKey | undefined;
     const rule = key ? ADVANCED_UNLOCK_RULES[key] : undefined;
@@ -103,6 +112,7 @@ export function decorateAdvancedReveals(
       !unlock ||
       unlock.unlocked ||
       openedKeys.has(key) ||
+      ctx.released?.includes(key) ||
       block.classList.contains('is-advanced-open')
     ) {
       openBlock(block);
@@ -110,9 +120,13 @@ export function decorateAdvancedReveals(
     }
     block.hidden = true;
     block.dataset.advancedLocked = '';
+    // No máximo uma linha por chave neste container.
+    if (lines.has(key)) return;
     const doc = block.ownerDocument;
     const line = doc.createElement('p');
     line.className = 'advanced-locked';
+    line.dataset.advancedFor = key;
+    lines.add(key);
     line.textContent = `${rule.label} · libera com ${unlock.need} ${unlock.unitLabel} (você tem ${unlock.have})`;
     const button = doc.createElement('button');
     button.type = 'button';
@@ -135,18 +149,22 @@ export function createUnlockNotifier({
   storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
   key?: string;
 }) {
+  const read = (): string[] | null => {
+    try {
+      const parsed = JSON.parse(storage?.getItem(key) ?? 'null');
+      return Array.isArray(parsed) ? parsed : null;
+    } catch {
+      return null;
+    }
+  };
   return {
+    /** Chaves já liberadas em algum momento, para o bloco nunca voltar a bloquear. */
+    released: (): string[] => read() ?? [],
     notify(unlocks: AdvancedUnlocks, essentialOn: boolean): string | null {
       const open = (Object.keys(ADVANCED_UNLOCK_RULES) as AdvancedKey[]).filter(
         k => unlocks[k]?.unlocked
       );
-      let seen: string[] | null = null;
-      try {
-        const parsed = JSON.parse(storage?.getItem(key) ?? 'null');
-        seen = Array.isArray(parsed) ? parsed : null;
-      } catch {
-        seen = null;
-      }
+      const seen = read();
       const fresh = seen ? open.filter(k => !seen.includes(k)) : [];
       if (!seen || fresh.length) {
         try {

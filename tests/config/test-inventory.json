@@ -5972,7 +5972,7 @@
         "../../src/ui/essential-mode.js",
         "../../src/domain/analytics/advanced-unlocks.js"
       ],
-      "staticTestDeclarations": 6,
+      "staticTestDeclarations": 9,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

@@ -97,13 +97,16 @@ const syncEssentialGraduation = () =>
   });
 // Só depois da carga inicial: com o estado ainda vazio, a primeira gravação do aviso causaria uma rajada.
 let essentialUnlocksReady = false;
-const unlockNotifier = createUnlockNotifier({ storage: localStorage });
+// Demo e modo de teste não gravam a lista de liberações: ela pertence ao perfil real.
+const unlockNotifier = createUnlockNotifier({
+  storage: IS_DEMO_MODE || TEST_MODE ? null : localStorage,
+});
 const syncEssentialUnlocks = () => {
   if (!essentialUnlocksReady) return;
   const unlocks = evaluateAdvancedUnlocks(state);
   const essentialOn = essentialController.current();
-  decorateAdvancedReveals(document, { essentialOn, unlocks });
   const message = unlockNotifier.notify(unlocks, essentialOn);
+  decorateAdvancedReveals(document, { essentialOn, unlocks, released: unlockNotifier.released() });
   if (message) showToast(message);
 };
 document.getElementById('essentialToggleBtn')?.addEventListener('click', () => {

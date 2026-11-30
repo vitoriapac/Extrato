@@ -54,7 +54,7 @@ test('demonstração e testes automatizados mostram o app completo sem decidir o
   assert.equal(chosen.decide({ testMode: true }), true);
 });
 
-test('a Semana marca como avançados a execução das prioridades, o histórico de adaptações e a estratégia por fase', async () => {
+test('a Semana marca como avançados a execução das prioridades e o histórico de adaptações', async () => {
   const { readFileSync } = await import('node:fs');
   const { renderStrategicExecution } =
     await import('../../src/ui/renderers/strategic-execution-renderer.js');
@@ -71,7 +71,7 @@ test('a Semana marca como avançados a execução das prioridades, o histórico 
     /id="adaptivePlanningHistory" data-advanced="Histórico de adaptações" data-advanced-key="adaptacoes"/
   );
   const controller = readFileSync('src/ui/tabs/goals/study-plan-builder-controller.ts', 'utf8');
-  assert.match(controller, /'Revisar proposta de estratégia', 'estratégia por fase'/);
+  assert.doesNotMatch(controller, /data-advanced="Meta de tópicos/);
 });
 
 test('modo completo é sugerido a quem tem 14 dias de registros ou 300 questões (item 10)', async () => {

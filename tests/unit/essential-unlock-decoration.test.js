@@ -3,10 +3,21 @@ import assert from 'node:assert/strict';
 import { createUnlockNotifier, decorateAdvancedReveals } from '../../src/ui/essential-mode.js';
 import { ADVANCED_UNLOCK_RULES } from '../../src/domain/analytics/advanced-unlocks.js';
 
-// DOM mínimo: irmãos numa lista, o bastante para before/remove/previousElementSibling.
+// DOM mínimo: irmãos numa lista, o bastante para before/remove e as consultas usadas.
 function makeDoc() {
   const list = [];
+  const blocks = () => list.filter(el => el.dataset.advanced !== undefined);
   const doc = {
+    querySelectorAll(sel) {
+      if (sel === '[data-advanced]') return blocks();
+      if (sel === '.advanced-locked') return list.filter(el => el.className === 'advanced-locked');
+      const key = /"([^"]+)"/.exec(sel)?.[1];
+      if (sel.startsWith('[data-advanced-key'))
+        return blocks().filter(el => el.dataset.advancedKey === key);
+      return list.filter(
+        el => el.className === 'advanced-locked' && el.dataset.advancedFor === key
+      );
+    },
     createElement() {
       const el = {
         ownerDocument: doc,
@@ -26,9 +37,6 @@ function makeDoc() {
         append: c => el.children.push(c),
         before: n => list.splice(list.indexOf(el), 0, n),
         remove: () => list.splice(list.indexOf(el), 1),
-        get previousElementSibling() {
-          return list[list.indexOf(el) - 1] ?? null;
-        },
       };
       return el;
     },
@@ -36,17 +44,16 @@ function makeDoc() {
   return { doc, list };
 }
 
-function setup(key) {
+function setup(key, count = 1) {
   const { doc, list } = makeDoc();
-  const block = doc.createElement();
-  block.dataset.advanced = ADVANCED_UNLOCK_RULES[key].label;
-  block.dataset.advancedKey = key;
-  list.push(block);
-  const root = /** @type {any} */ ({
-    querySelectorAll: sel =>
-      sel === '.advanced-locked' ? list.filter(el => el.className === 'advanced-locked') : [block],
+  const blocks = Array.from({ length: count }, () => {
+    const block = doc.createElement();
+    block.dataset.advanced = ADVANCED_UNLOCK_RULES[key].label;
+    block.dataset.advancedKey = key;
+    list.push(block);
+    return block;
   });
-  return { block, list, root };
+  return { block: blocks[0], blocks, list, root: /** @type {any} */ (doc) };
 }
 
 /** @returns {any} */
@@ -64,7 +71,7 @@ test('bloco bloqueado no Essencial some atrás da linha de bloqueio e "Ver mesmo
   const ctx = { essentialOn: true, unlocks: unlocks('retencao', false) };
   decorateAdvancedReveals(root, ctx);
   assert.equal(block.hidden, true);
-  const line = list[0];
+  const line = list.find(el => el.className === 'advanced-locked');
   assert.equal(line.className, 'advanced-locked');
   assert.match(
     line.textContent,
@@ -151,4 +158,55 @@ test('aviso: armazenamento indisponível não quebra nem anuncia', () => {
     },
   };
   assert.equal(createUnlockNotifier({ storage: broken }).notify(make('retencao'), true), null);
+});
+
+test('duas ocorrências da mesma chave: uma só linha, e "Ver mesmo assim" abre as duas', () => {
+  const { blocks, list, root } = setup('metas-avancadas', 2);
+  decorateAdvancedReveals(root, {
+    essentialOn: true,
+    unlocks: unlocks('metas-avancadas', false, 1),
+  });
+  assert.equal(list.filter(el => el.className === 'advanced-locked').length, 1);
+  assert.ok(blocks.every(b => b.hidden));
+  list[0].children[0].listeners.click();
+  assert.ok(blocks.every(b => !b.hidden));
+  assert.equal(list.filter(el => el.className === 'advanced-locked').length, 0);
+});
+
+test('uma vez liberado, o bloco não volta a bloquear quando a evidência cai, nem depois de recarregar', () => {
+  const storage = fakeStorage();
+  const notifier = createUnlockNotifier({ storage });
+  notifier.notify(make(), true);
+  notifier.notify(make('retencao'), true);
+  const first = setup('retencao');
+  decorateAdvancedReveals(first.root, {
+    essentialOn: true,
+    unlocks: unlocks('retencao', false, 0),
+    released: notifier.released(),
+  });
+  assert.equal(first.block.hidden, false);
+  assert.equal(first.list.length, 1);
+  // "Recarregar": notificador novo sobre o mesmo armazenamento, bloco novo.
+  const reloaded = setup('retencao');
+  decorateAdvancedReveals(reloaded.root, {
+    essentialOn: true,
+    unlocks: unlocks('retencao', false, 0),
+    released: createUnlockNotifier({ storage }).released(),
+  });
+  assert.equal(reloaded.block.hidden, false);
+  assert.equal(reloaded.list.length, 1);
+});
+
+test('sem armazenamento (demonstração e modo de teste) nada é gravado, anunciado ou lembrado', () => {
+  const writes = [];
+  const spy = { getItem: () => null, setItem: (...a) => writes.push(a) };
+  const isolated = createUnlockNotifier({ storage: null });
+  assert.equal(isolated.notify(make('retencao'), true), null);
+  assert.equal(isolated.notify(make('retencao', 'retratos'), true), null);
+  assert.deepEqual(isolated.released(), []);
+  assert.equal(writes.length, 0);
+  // O armazenamento real continua vazio: um perfil real depois da demonstração começa do zero.
+  const real = createUnlockNotifier({ storage: spy });
+  assert.equal(real.notify(make(), true), null);
+  assert.equal(real.released().length, 0);
 });
