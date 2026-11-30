@@ -6,7 +6,7 @@ test('Agenda: a célula mostra o que foi estudado e a gaveta detalha por matéri
   await activateTab(page, 'agenda');
 
   const studied = page.locator('#monthCalendar .month-day:not(.outside) .cal-studied').first();
-  await expect(studied.locator('.cal-studied-full')).toHaveText(/\d+h(\d{2})?|\d+q/);
+  await expect(studied.locator('.cal-studied-full')).toHaveText(/\d+h(\d{2})?|\d+min|\d+q/);
 
   await studied.locator('xpath=ancestor::div[@data-calendar-date]').click();
   const drawer = page.locator('#calendarDayDrawerMount');

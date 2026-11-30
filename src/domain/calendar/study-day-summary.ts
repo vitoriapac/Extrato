@@ -98,7 +98,11 @@ export function summarizeStudyByDay(
 export function formatStudyDayShort(summary: StudyDaySummary, compact: boolean): string {
   const h = Math.floor(summary.minutes / 60);
   const m = summary.minutes % 60;
-  const time = summary.minutes ? `${h}h${m ? String(m).padStart(2, '0') : ''}` : '';
+  const time = !summary.minutes
+    ? ''
+    : h === 0
+      ? `${m}min`
+      : `${h}h${m ? String(m).padStart(2, '0') : ''}`;
   const q = !compact && summary.questions ? `${summary.questions}q` : '';
   return [time, q].filter(Boolean).join(' · ');
 }

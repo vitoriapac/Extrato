@@ -35,7 +35,13 @@ function makeDoc() {
         focus() {},
         addEventListener: (t, fn) => (el.listeners[t] = fn),
         append: c => el.children.push(c),
-        before: n => list.splice(list.indexOf(el), 0, n),
+        attrs: {},
+        setAttribute: (k, v) => (el.attrs[k] = v),
+        closest: () => el.panel ?? null,
+        before: n => {
+          n.panel = el.panel;
+          list.splice(list.indexOf(el), 0, n);
+        },
         remove: () => list.splice(list.indexOf(el), 1),
       };
       return el;
@@ -109,6 +115,46 @@ test('bloco sem chave conhecida fica sempre liberado', () => {
   decorateAdvancedReveals(root, { essentialOn: true, unlocks: unlocks('retencao', false) });
   assert.equal(block.hidden, false);
   assert.equal(list.length, 1);
+});
+
+test('mesma chave em dois painéis: uma linha por painel; parcial e completa convergem; "Ver mesmo assim" abre os dois', () => {
+  const { doc, list } = makeDoc();
+  const panels = ['desempenho', 'planejamento'].map(id => {
+    const block = doc.createElement();
+    block.dataset.advanced = ADVANCED_UNLOCK_RULES['e-se'].label;
+    block.dataset.advancedKey = 'e-se';
+    block.panel = { id };
+    list.push(block);
+    return block;
+  });
+  const ctx = { essentialOn: true, unlocks: unlocks('e-se', false, 0) };
+  const lines = () => list.filter(el => el.className === 'advanced-locked');
+  decorateAdvancedReveals(/** @type {any} */ (doc), ctx);
+  assert.deepEqual(
+    lines().map(l => l.panel.id),
+    ['desempenho', 'planejamento']
+  );
+  // Render parcial só do painel do plano: refaz a linha dele sem duplicar.
+  const partial = {
+    querySelectorAll: sel =>
+      doc.querySelectorAll(sel).filter(el => el.panel?.id === 'planejamento'),
+  };
+  decorateAdvancedReveals(/** @type {any} */ (partial), ctx);
+  assert.equal(lines().length, 2);
+  decorateAdvancedReveals(/** @type {any} */ (doc), ctx);
+  assert.equal(lines().length, 2);
+  lines()[0].children[0].listeners.click();
+  assert.equal(panels[0].hidden, false);
+  assert.equal(panels[1].hidden, false);
+  assert.equal(lines().length, 0);
+});
+
+test('"Ver mesmo assim" leva o rótulo da análise no nome acessível', () => {
+  const { block, list, root } = setup('cronobiologia');
+  decorateAdvancedReveals(root, { essentialOn: true, unlocks: unlocks('cronobiologia', false) });
+  const button = list.find(el => el.className === 'advanced-locked').children[0];
+  assert.equal(button.attrs['aria-label'], 'Ver mesmo assim: Horários do dia');
+  assert.equal(block.hidden, true);
 });
 
 const fakeStorage = () => {

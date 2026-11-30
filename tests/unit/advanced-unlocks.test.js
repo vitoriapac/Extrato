@@ -57,6 +57,13 @@ test('retencao conta só revisões concluídas e usa o rótulo da unidade', () =
   assert.equal(r.unitLabel, 'revisões concluídas');
 });
 
+test('unidade no singular quando falta 1', () => {
+  const u = evaluateAdvancedUnlocks(createDefaultState());
+  assert.equal(u['simulado-resumo'].unitLabel, 'simulado');
+  assert.equal(u['e-se'].unitLabel, 'simulados');
+  assert.equal(u['inteligencia-prova'].unitLabel, 'prova histórica registrada');
+});
+
 test('rótulos iguais ao data-advanced dos blocos da interface', () => {
   assert.equal(ADVANCED_UNLOCK_RULES.retencao.label, 'Retenção por tópico');
   assert.equal(ADVANCED_UNLOCK_RULES['topicos-erros'].label, 'Análise por tópico e erros');

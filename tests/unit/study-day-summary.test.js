@@ -31,6 +31,10 @@ test('soma minutos, questões e acertos do dia, matérias por minutos', () => {
   assert.equal(d.subjects[0].subjectId, 'B');
   assert.equal(formatStudyDayShort(d, false), '2h10 · 35q');
   assert.equal(formatStudyDayShort(d, true), '2h10');
+  const at = (minutes, questions = 0) => /** @type {any} */ ({ minutes, questions });
+  assert.equal(formatStudyDayShort(at(5), true), '5min');
+  assert.equal(formatStudyDayShort(at(45, 12), false), '45min · 12q');
+  assert.equal(formatStudyDayShort(at(60), true), '1h');
 });
 
 test('sessão sem matéria entra no total mas não em subjects', () => {

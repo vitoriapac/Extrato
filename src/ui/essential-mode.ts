@@ -120,18 +120,20 @@ export function decorateAdvancedReveals(
     }
     block.hidden = true;
     block.dataset.advancedLocked = '';
-    // No máximo uma linha por chave neste container.
-    if (lines.has(key)) return;
+    // No máximo uma linha por chave em cada painel (a mesma chave pode viver em abas diferentes).
+    const lineId = `${key}|${block.closest('[role="tabpanel"]')?.id ?? ''}`;
+    if (lines.has(lineId)) return;
     const doc = block.ownerDocument;
     const line = doc.createElement('p');
     line.className = 'advanced-locked';
     line.dataset.advancedFor = key;
-    lines.add(key);
+    lines.add(lineId);
     line.textContent = `${rule.label} · libera com ${unlock.need} ${unlock.unitLabel} (você tem ${unlock.have})`;
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = 'btn ghost small';
     button.textContent = 'Ver mesmo assim';
+    button.setAttribute('aria-label', `Ver mesmo assim: ${rule.label}`);
     button.addEventListener('click', () => revealAdvanced(block));
     line.append(button);
     block.before(line);

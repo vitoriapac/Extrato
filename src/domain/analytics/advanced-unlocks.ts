@@ -90,7 +90,7 @@ export function evaluateAdvancedUnlocks(
       unlocked: have[metric] >= need,
       have: have[metric],
       need,
-      unitLabel: UNLOCK_UNIT_LABELS[metric],
+      unitLabel: need === 1 && metric === 'simulations' ? 'simulado' : UNLOCK_UNIT_LABELS[metric],
     };
   }
   return out;
