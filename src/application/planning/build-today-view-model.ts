@@ -13,6 +13,7 @@ export function buildTodayViewModel({
   sessions,
   subjects,
   activeExamTags = [],
+  planScopeTags = activeExamTags,
   nextBestAction = null,
   activePlan = null,
 }: any = {}) {
@@ -49,6 +50,7 @@ export function buildTodayViewModel({
           sessions,
           subjects,
           activeExamTags,
+          planScopeTags,
           nextBestAction,
           activePlan,
         })
@@ -59,7 +61,10 @@ export function buildTodayViewModel({
       availableMinutes: minutes(availableMinutes),
       plannedMinutes: execution.progress!.plannedMinutes,
       executedMinutes: Math.round(execution.progress!.studiedMinutes),
-      planCompletedMinutes: Math.max(0, Math.round(execution.progress!.plannedMinutes - execution.progress!.remainingMinutes)),
+      planCompletedMinutes: Math.max(
+        0,
+        Math.round(execution.progress!.plannedMinutes - execution.progress!.remainingMinutes)
+      ),
       planRemainingMinutes: Math.max(0, Math.round(execution.progress!.remainingMinutes)),
       recoveryMinutes,
       progress: execution.progress!.progress,

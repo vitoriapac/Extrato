@@ -1,4 +1,5 @@
 import { EXAM_TAGS, institutionForExamTag } from './exam-constants.js';
+import type { ExamProfile } from '../../core/types.js';
 
 type Row = Record<string, any>;
 
@@ -11,6 +12,21 @@ export function isTopicInExamScope(topic: Row, activeExamTags: string[] = []) {
     tags = tagsOf(topic);
   return active.size === 0 || tags.length === 0 || tags.some(tag => active.has(tag));
 }
+/**
+ * Recorte de quem decide o que estudar: a união das provas ativas ([] se alguma vale todo o
+ * conteúdo). Sem prova ativa, segue o recorte de foco. Medir aprovação continua no foco.
+ */
+export function planScopeTags(profiles: ExamProfile[], fallbackTags: string[]): string[] {
+  const active = profiles.filter(profile => profile.status === 'ativa');
+  if (!active.length) return fallbackTags;
+  return active.some(profile => profile.allContent)
+    ? []
+    : normalizeExamTags(active.map(profile => profile.id));
+}
+export const statePlanScopeTags = (state: {
+  examProfiles?: ExamProfile[];
+  examBlueprint?: { activeExamTags?: string[] } | null;
+}): string[] => planScopeTags(state.examProfiles || [], state.examBlueprint?.activeExamTags || []);
 export function filterTopicsByExamScope(topics: Row[] = [], activeExamTags: string[] = []) {
   return topics.filter(topic => isTopicInExamScope(topic, activeExamTags));
 }

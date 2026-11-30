@@ -13,6 +13,7 @@ import { buildStudyPlan } from '../build-study-plan.js';
 import { recommendStudy } from '../recommend-study.js';
 import { firstActivityDate } from '../selectors/first-activity-date.js';
 import { buildSyllabusTriage } from '../../domain/planning/syllabus-triage.js';
+import { isTopicInExamScope, statePlanScopeTags } from '../../domain/exams/exam-scope.js';
 import { evaluateWeeklyReviewBudget } from '../../domain/reviews/mixed-review-batch.js';
 
 export interface StudyCandidateServiceDependencies {
@@ -32,7 +33,6 @@ export interface StudyCandidateServiceDependencies {
     subjectId: string | null | undefined,
     topicId?: string | null
   ) => boolean;
-  topicInActiveExamScope: (topic: Record<string, any>) => boolean;
   examScopedTopics: () => any[];
   examScopedRecords: (records?: any[]) => any[];
   examEvidenceContext: () => any;
@@ -92,7 +92,6 @@ export function createStudyCandidateService(deps: StudyCandidateServiceDependenc
     activeTopics,
     activeSubjects,
     isActiveStudyReference,
-    topicInActiveExamScope,
     examScopedTopics,
     examScopedRecords,
     examEvidenceContext,
@@ -129,6 +128,9 @@ export function createStudyCandidateService(deps: StudyCandidateServiceDependenc
   function collectStudyCandidates() {
     const state = getState();
     const today = todayISO();
+    // Decide o que estudar: conteúdo de todas as provas ativas, não só a de foco.
+    const planTags = statePlanScopeTags(state);
+    const inPlanScope = (topic: Record<string, any>) => isTopicInExamScope(topic, planTags);
 
     const candidateMap = new Map();
     const addCandidate = (key: string, candidate: Record<string, any>) => {
@@ -150,7 +152,7 @@ export function createStudyCandidateService(deps: StudyCandidateServiceDependenc
           review.date &&
           review.date <= today &&
           isActiveStudyReference(subjectId, topicId!) &&
-          (!topicId || topicInActiveExamScope(getTopicById(topicId)?.topic!))
+          (!topicId || inPlanScope(getTopicById(topicId)?.topic!))
         );
       })
       .forEach(review => {
@@ -173,7 +175,7 @@ export function createStudyCandidateService(deps: StudyCandidateServiceDependenc
       });
 
     activeTopics()
-      .filter(topic => topicInActiveExamScope(topic))
+      .filter(topic => inPlanScope(topic))
       .filter(topic => (topic.name || '').trim() !== '')
       .forEach(topic => {
         if (candidateMap.has(topic.id)) return;

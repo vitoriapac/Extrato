@@ -104,7 +104,6 @@ export function wireDomainAnalytics(deps: WireDomainAnalyticsDeps) {
     activeTopics,
     activeSubjects,
     isActiveStudyReference,
-    topicInActiveExamScope: studyMetricsSelectors.topicInActiveExamScope,
     examScopedTopics: studyMetricsSelectors.examScopedTopics,
     examScopedRecords: studyMetricsSelectors.examScopedRecords,
     examEvidenceContext: studyMetricsSelectors.examEvidenceContext,

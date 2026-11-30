@@ -35,6 +35,8 @@ export function reconcileDailyExecution({
   sessions = [],
   subjects = [],
   activeExamTags = [],
+  // Tarefas e sessões seguem o recorte do plano (todas as provas ativas); o carimbo do plano, o foco.
+  planScopeTags = activeExamTags,
 }: any = {}) {
   const plans = dailyPlans.filter(
     (plan: any) =>
@@ -44,7 +46,7 @@ export function reconcileDailyExecution({
   );
   const items = plans.flatMap((plan: any) =>
     (plan.items || [])
-      .filter((item: any) => dailyItemEligible(item, subjects, activeExamTags))
+      .filter((item: any) => dailyItemEligible(item, subjects, planScopeTags))
       .map((item: any) => ({
         ...structuredClone(historicalExecutionItem(item)),
         dailyPlanId: plan.id,
@@ -76,7 +78,7 @@ export function reconcileDailyExecution({
     if (
       !date ||
       date > today ||
-      !classifyEvidenceScope(session, subjects, activeExamTags, topicIndex).includedInExamMetrics
+      !classifyEvidenceScope(session, subjects, planScopeTags, topicIndex).includedInExamMetrics
     )
       continue;
     const current = date === today;

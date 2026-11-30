@@ -1,0 +1,138 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { planScopeTags, statePlanScopeTags } from '../../src/domain/exams/exam-scope.js';
+import { createStudyCandidateService } from '../../src/application/recommendations/study-candidate-service.js';
+
+/** @returns {any} */
+const profile = (id, status = 'ativa', extra = {}) => ({
+  id,
+  name: id.toUpperCase(),
+  status,
+  interest: 'alto',
+  subjects: [],
+  ...extra,
+});
+
+test('o plano usa a união das provas ativas, ordenada e sem repetição', () => {
+  assert.deepEqual(planScopeTags([profile('b'), profile('a'), profile('a')], ['a']), ['a', 'b']);
+  assert.deepEqual(planScopeTags([profile('a'), profile('b', 'realizada')], ['a']), ['a']);
+  assert.deepEqual(
+    planScopeTags([profile('a'), profile('b', 'ativa', { allContent: true })], ['a']),
+    []
+  );
+});
+
+test('sem prova ativa o plano segue o recorte da prova em foco', () => {
+  assert.deepEqual(planScopeTags([], ['a']), ['a']);
+  assert.deepEqual(planScopeTags([profile('a', 'realizada'), profile('b', 'arquivada')], ['a']), [
+    'a',
+  ]);
+});
+
+test('com uma única prova ativa a união é igual ao recorte de foco', () => {
+  const state = { examProfiles: [profile('a')], examBlueprint: { activeExamTags: ['a'] } };
+  assert.deepEqual(statePlanScopeTags(state), state.examBlueprint.activeExamTags);
+  const all = {
+    examProfiles: [profile('a', 'ativa', { allContent: true })],
+    examBlueprint: { activeExamTags: [] },
+  };
+  assert.deepEqual(statePlanScopeTags(all), all.examBlueprint.activeExamTags);
+  assert.deepEqual(statePlanScopeTags({ examBlueprint: { activeExamTags: ['a'] } }), ['a']);
+});
+
+const topics = [
+  {
+    id: 'ta',
+    name: 'Tópico A',
+    subjectId: 's',
+    subjectName: 'S',
+    examTags: ['a'],
+    status: 'Não iniciado',
+    estimatedStudyMinutes: 60,
+  },
+  {
+    id: 'tb',
+    name: 'Tópico B',
+    subjectId: 's',
+    subjectName: 'S',
+    examTags: ['b'],
+    status: 'Não iniciado',
+    estimatedStudyMinutes: 60,
+  },
+  {
+    id: 'tc',
+    name: 'Tópico C',
+    subjectId: 's',
+    subjectName: 'S',
+    examTags: ['c'],
+    status: 'Não iniciado',
+    estimatedStudyMinutes: 60,
+  },
+];
+
+function service() {
+  const state = {
+    examProfiles: [profile('a'), profile('b'), profile('c', 'arquivada')],
+    examBlueprint: { activeExamTags: ['a'], subjects: [] },
+    examDate: '2026-12-30',
+    reviewAgenda: [
+      { id: 'r1', subjectId: 's', topicId: 'tb', date: '2026-11-29', status: 'Pendente' },
+    ],
+    studySessions: [],
+    exams: [],
+    examQuestions: [],
+    metas: { horasPorDia: { seg: 2, ter: 2 }, semanal: 0 },
+  };
+  const find = id => {
+    const topic = topics.find(t => t.id === id);
+    return topic ? { subject: { id: 's' }, topic } : null;
+  };
+  return createStudyCandidateService({
+    getState: () => /** @type {any} */ (state),
+    todayISO: () => '2026-11-30',
+    addDays: iso => iso,
+    startOfWeek: iso => iso,
+    diasParaRevisao: iso =>
+      iso ? Math.round((Date.parse(iso) - Date.parse('2026-11-30')) / 864e5) : null,
+    getTopicById: find,
+    getTopicName: id => find(id)?.topic.name || id,
+    entitySubjectId: item => item.subjectId,
+    entitySubjectName: () => 'S',
+    allTopics: () => topics,
+    activeTopics: () => topics,
+    activeSubjects: () => [{ id: 's', name: 'S' }],
+    isActiveStudyReference: () => true,
+    examScopedTopics: () => [],
+    examScopedRecords: records => records,
+    examEvidenceContext: () => ({ questions: { included: [] } }),
+    diagnoseTopic: () => null,
+    getTopicDifficulty: () => 'Médio',
+    taxaErroDisciplina: () => null,
+    diasSemEstudarDisciplina: () => 0,
+    subjectAccuracyTarget: () => 80,
+    topicRetentionScore: () => null,
+    topicMasteryIndex: () => null,
+    topicReviewHealthScore: () => null,
+    getSubjectWeeklyTrend: () => [],
+    metaHoursToday: () => 2,
+    uniqueTopicsCompletedBetween: () => 0,
+    getRevisoesUnificadas: () => [],
+    isRendering: () => false,
+  });
+}
+
+test('candidatos e revisões do dia incluem tópicos da prova ativa fora de foco', () => {
+  const candidates = service().collectStudyCandidates();
+  const ids = candidates.map(item => item.topicId);
+  assert.ok(ids.includes('ta'));
+  assert.ok(ids.includes('tb'));
+  assert.ok(!ids.includes('tc'), 'prova arquivada não entra no plano');
+  assert.equal(candidates.find(item => item.topicId === 'tb').tipo, 'revisão');
+});
+
+test('a triagem do edital considera o conteúdo de todas as provas ativas', () => {
+  const triage = service().syllabusTriage();
+  const ids = [...triage.keep, ...triage.cut].map(item => item.topicId);
+  assert.ok(ids.includes('tb'));
+  assert.ok(!ids.includes('tc'));
+});

@@ -14,6 +14,7 @@ import {
 } from '../../renderers/adaptive-planning-renderer.js';
 import { createPhaseStrategyController } from '../../../application/planning/phase-strategy-controller.js';
 import { buildPhasePlanningPreview } from '../../../application/planning/build-phase-planning-preview.js';
+import { filterTopicsByExamScope, statePlanScopeTags } from '../../../domain/exams/exam-scope.js';
 import { renderPhaseStrategy } from '../../renderers/phase-strategy-renderer.js';
 import { buildRecommendationExplanation } from '../../../application/recommendations/build-recommendation-explanation.js';
 import { renderRecommendationExplanation } from '../../renderers/recommendation-explanation-renderer.js';
@@ -141,9 +142,14 @@ export function createStudyPlanBuilderController(deps: StudyPlanBuilderControlle
     const trajectory = deps.currentAchievementProjection
       ? deps.currentAchievementProjection(undefined, undefined, candidates).model
       : null;
-    const evidenceScope = deps.examEvidenceContext
-      ? deps.examEvidenceContext()
-      : { content: { eligibleTopics: [] } };
+    const content = deps.examEvidenceContext
+      ? deps.examEvidenceContext().content
+      : { catalogTopics: [], personalTopics: [] };
+    // O plano pode trazer tópicos de qualquer prova ativa; o carimbo segue o foco.
+    const planTopics = filterTopicsByExamScope(
+      [...content.catalogTopics, ...content.personalTopics],
+      statePlanScopeTags(state)
+    );
 
     return buildPhasePlanningPreview({
       plan: latestStudyPlan(),
@@ -156,7 +162,7 @@ export function createStudyPlanBuilderController(deps: StudyPlanBuilderControlle
       trajectory,
       examDate: state.examDate,
       activeExamTags: state.examBlueprint?.activeExamTags || [],
-      eligibleTopicIds: evidenceScope.content.eligibleTopics.map((topic: any) => topic.id),
+      eligibleTopicIds: planTopics.map(topic => topic.id),
       candidateProfile: state.metas?.candidateProfile || 'iniciante',
       examBanca: state.metas?.examBanca || state.examBlueprint?.banca || null,
       activityMixOverride: state.metas?.activityMixOverride || null,

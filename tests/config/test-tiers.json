@@ -2417,6 +2417,11 @@
       "rationale": "Contrato Node barato; impacto combinado de várias provas na prioridade sem browser."
     },
     {
+      "file": "tests/unit/plan-scope-tags.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato Node barato; recorte do plano pela união das provas ativas sem browser."
+    },
+    {
       "file": "tests/unit/exam-balance-policy.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."

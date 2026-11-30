@@ -12,6 +12,7 @@ import {
   canGenerateAutomaticTodayPlan,
 } from '../../../application/planning/build-today-view-model.js';
 import { buildNextBestAction } from '../../../application/diagnostics/build-next-best-action.js';
+import { statePlanScopeTags } from '../../../domain/exams/exam-scope.js';
 import { createDailyExecutionController } from '../../controllers/daily-execution-controller.js';
 import { renderDailyExecution } from '../../renderers/daily-execution-renderer.js';
 import { capturePlanPriority } from '../../../domain/planning/plan-priority-snapshot.js';
@@ -424,6 +425,7 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
         sessions: state.studySessions || [],
         subjects: state.subjects || [],
         activeExamTags: state.examBlueprint?.activeExamTags || [],
+        planScopeTags: statePlanScopeTags(state),
         activePlan: latestStudyPlan(),
         availableMinutes: Math.round(metaHoursToday() * 60),
       };
@@ -551,6 +553,7 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
       sessions: state.studySessions || [],
       subjects: state.subjects || [],
       activeExamTags: state.examBlueprint?.activeExamTags || [],
+      planScopeTags: statePlanScopeTags(state),
       activePlan: latestStudyPlan(),
       nextBestAction: buildNextBestAction({
         recommendations: getCurrentStudyRecommendations(),

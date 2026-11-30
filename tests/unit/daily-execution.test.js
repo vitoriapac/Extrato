@@ -111,6 +111,16 @@ test('arquivado e outro concurso não recebem próxima atividade', () => {
   input.subjects[0].topics[0].archived = true;
   assert.equal(buildDailyExecutionModel(input).priority.action, null);
 });
+test('tarefa de outra prova ativa segue no plano do dia e recebe crédito', () => {
+  const input = fixture();
+  input.subjects[0].topics[0].examTags = ['caixa'];
+  input.sessions = [session()];
+  assert.equal(buildDailyExecutionModel(input).items.length, 0);
+  const result = buildDailyExecutionModel({ ...input, planScopeTags: ['bb', 'caixa'] });
+  assert.equal(result.items.length, 1);
+  assert.equal(result.progress.studiedMinutes, 15);
+  assert.equal(result.priority.nextItem.id, 'i');
+});
 test('sem plano, data inválida e virada de dia não fabricam cumprimento', () => {
   const input = fixture();
   input.dailyPlans = [];

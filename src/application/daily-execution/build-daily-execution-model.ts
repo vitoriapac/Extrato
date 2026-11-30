@@ -9,6 +9,7 @@ export function buildDailyExecutionModel({
   sessions = [],
   subjects = [],
   activeExamTags = [],
+  planScopeTags = activeExamTags,
   nextBestAction = null,
   activePlan = null,
   availableMinutes = 0,
@@ -24,6 +25,7 @@ export function buildDailyExecutionModel({
     sessions,
     subjects,
     activeExamTags,
+    planScopeTags,
   });
   reconciled.items = reconciled.items.map(item => {
     const subject = subjects.find((row: any) => row.id === item.subjectId),
@@ -35,7 +37,12 @@ export function buildDailyExecutionModel({
     };
   });
   const progress = buildDailyProgress(reconciled),
-    priority = buildDailyPriority({ ...reconciled, nextBestAction, subjects, activeExamTags });
+    priority = buildDailyPriority({
+      ...reconciled,
+      nextBestAction,
+      subjects,
+      activeExamTags: planScopeTags,
+    });
   const stalePlanItemCount = activePlan?.id
     ? reconciled.items.filter(item => item.studyPlanId !== activePlan.id).length
     : 0;
