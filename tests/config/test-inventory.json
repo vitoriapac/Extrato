@@ -6810,7 +6810,7 @@
         "../../src/ui/tabs/goals/exam-matrix-controller.js",
         "../../src/application/exams/exam-profiles-sync.js"
       ],
-      "staticTestDeclarations": 20,
+      "staticTestDeclarations": 21,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

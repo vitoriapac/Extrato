@@ -237,7 +237,7 @@ export function ExamProfilesPanel({
               {several && (
                 <span class="text-sm">
                   {profile.id === focusId
-                    ? `Em foco · ${manualFocus ? 'escolhida' : 'automática'}`
+                    ? `Em foco · ${manualFocus ? 'escolhida' : 'automática'}${profile.status === 'ativa' ? '' : ` · ${STATUS_LABELS[profile.status]}`}`
                     : STATUS_LABELS[profile.status]}
                 </span>
               )}
@@ -391,9 +391,11 @@ export function ExamOthersBadge({
         ))}
       </ul>
       {onFocus && manualFocus && (
-        <Button variant="ghost" size="small" onClick={() => onFocus(null)}>
-          Voltar para automática
-        </Button>
+        <div class="p-2 pt-0">
+          <Button variant="ghost" size="small" onClick={() => onFocus(null)}>
+            Voltar para automática
+          </Button>
+        </div>
       )}
     </Popover>
   );

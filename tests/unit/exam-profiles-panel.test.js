@@ -97,6 +97,11 @@ test('ExamProfilesPanel — marca do foco e Voltar para automática', () => {
   assert.doesNotMatch(auto, /Voltar para automática/);
 });
 
+test('ExamProfilesPanel — foco realizado mantém o status na linha', () => {
+  const html = panel([profile('a', { status: 'realizada' }), profile('b')], 'a', { manualFocus: true });
+  assert.match(html, /Em foco · escolhida · Realizada/);
+});
+
 test('ExamOthersBadge — some com uma prova não arquivada e lista as outras', () => {
   const props = {
     focusId: 'a',

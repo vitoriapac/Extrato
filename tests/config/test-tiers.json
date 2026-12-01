@@ -2027,6 +2027,11 @@
       "rationale": "Regra pura do resumo estudado por dia; roda sob UTC e America/Sao_Paulo."
     },
     {
+      "file": "tests/unit/study-metrics-selectors.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Teste unitário determinístico Node para os seletores de métricas de estudo."
+    },
+    {
       "file": "tests/unit/study-material.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato para Central de Materiais por Tópico e sanitização de URLs."
