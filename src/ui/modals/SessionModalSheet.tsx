@@ -499,39 +499,45 @@ export function SessionModalSheet({
             disciplina.
           </p>
 
+          <section
+            class="session-activity-fields"
+            data-session-fields="study questions review simulation"
+            aria-labelledby="sessionEnergyTitle"
+          >
+            <h4 id="sessionEnergyTitle">Energia</h4>
+            <SelectField
+              id="sessionModalEnergy"
+              label="Nível de energia"
+              aria-label="Nível de energia na sessão"
+              fullWidth
+              options={ENERGY_OPTIONS}
+              value={energyValue}
+              onChange={e => onEnergyChange(e.currentTarget.value)}
+            />
+          </section>
+
           <details
             class="session-optional-fields"
             id="sessionOptionalFields"
             open={optionalOpen}
             onToggle={e => onOptionalToggle(e.currentTarget.open)}
           >
-            <summary>Mais detalhes (energia e foco)</summary>
+            <summary>Mais detalhes (foco)</summary>
             <section
               class="session-activity-fields"
               data-session-fields="study questions review simulation"
-              aria-labelledby="sessionEnergyTitle"
+              aria-labelledby="sessionFocusTitle"
             >
-              <h4 id="sessionEnergyTitle">Energia e foco</h4>
-              <div class="session-question-fields">
-                <SelectField
-                  id="sessionModalFocus"
-                  label="Nível de foco"
-                  aria-label="Nível de foco na sessão"
-                  fullWidth
-                  options={FOCUS_OPTIONS}
-                  value={focusValue}
-                  onChange={e => onFocusChange(e.currentTarget.value)}
-                />
-                <SelectField
-                  id="sessionModalEnergy"
-                  label="Nível de energia"
-                  aria-label="Nível de energia na sessão"
-                  fullWidth
-                  options={ENERGY_OPTIONS}
-                  value={energyValue}
-                  onChange={e => onEnergyChange(e.currentTarget.value)}
-                />
-              </div>
+              <h4 id="sessionFocusTitle">Foco</h4>
+              <SelectField
+                id="sessionModalFocus"
+                label="Nível de foco"
+                aria-label="Nível de foco na sessão"
+                fullWidth
+                options={FOCUS_OPTIONS}
+                value={focusValue}
+                onChange={e => onFocusChange(e.currentTarget.value)}
+              />
             </section>
           </details>
 

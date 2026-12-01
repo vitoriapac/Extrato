@@ -49,6 +49,7 @@ export interface FlashcardFilters {
   subjectId?: string;
   topicId?: string;
   errorCategory?: string;
+  banca?: string | 'all';
   status?: ErrorFlashcardStatus | 'all';
   normGroup?: string | 'all';
   query?: string;
@@ -307,6 +308,10 @@ export function filterFlashcards(
     if (filters.subjectId && card.subjectId !== filters.subjectId) return false;
     if (filters.topicId && card.topicId !== filters.topicId) return false;
     if (filters.errorCategory && card.errorCategory !== filters.errorCategory) return false;
+    if (filters.banca && filters.banca !== 'all') {
+      const cardBanca = String(card.banca || '').trim().toLowerCase();
+      if (cardBanca !== filters.banca.trim().toLowerCase()) return false;
+    }
     if (filters.status && filters.status !== 'all' && card.status !== filters.status) return false;
     if (filters.normGroup && filters.normGroup !== 'all') {
       if (extractNormativeGroup(card.reference) !== filters.normGroup) return false;

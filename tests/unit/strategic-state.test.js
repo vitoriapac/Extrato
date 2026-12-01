@@ -86,3 +86,27 @@ test('interesse herdado do protótipo (toString) volta ao padrão normal', () =>
   const [profile] = normalizeExamProfiles([{ id: 'a', interest: 'toString' }]);
   assert.equal(profile.interest, 'normal');
 });
+
+test('normalizeExamBlueprint preserva e sanitiza extraPhases (TAF, títulos)', () => {
+  const blueprint = normalizeExamBlueprint({
+    extraPhases: [
+      {
+        id: 'p1',
+        kind: 'taf',
+        title: 'Corrida 2.400m',
+        date: '2026-12-20',
+        targetMark: '12 min',
+        completed: true,
+      },
+      {
+        kind: 'invalido',
+        title: '   ',
+      },
+    ],
+  });
+  assert.equal(blueprint.extraPhases?.length, 1);
+  assert.equal(blueprint.extraPhases?.[0].kind, 'taf');
+  assert.equal(blueprint.extraPhases?.[0].date, '2026-12-20');
+  assert.equal(blueprint.extraPhases?.[0].targetMark, '12 min');
+  assert.equal(blueprint.extraPhases?.[0].completed, true);
+});

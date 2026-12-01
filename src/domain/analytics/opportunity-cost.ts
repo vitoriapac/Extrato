@@ -182,3 +182,24 @@ export function computeStateOpportunityCosts(
 
   return calculateOpportunityCostMatrix(inputs);
 }
+
+/**
+ * Resume em uma frase legível o retorno por hora das principais disciplinas
+ * (ex.: "1 h em Contabilidade vale +1,8 pt; em Português, +0,4 pt").
+ */
+export function formatHourlyReturnHighlights(
+  metrics: OpportunityMetric[],
+  limit = 2
+): string {
+  const top = (metrics || [])
+    .filter(m => m.pointsPerHourRatio > 0 && m.tier !== 'marginal')
+    .slice(0, Math.max(1, limit));
+  if (!top.length) return '';
+  const parts = top.map((item, idx) => {
+    const pts = formatDecimal(item.pointsPerHourRatio, 1);
+    return idx === 0
+      ? `1 h em ${item.subjectName} vale +${pts} pt`
+      : `em ${item.subjectName}, +${pts} pt`;
+  });
+  return parts.join('; ');
+}

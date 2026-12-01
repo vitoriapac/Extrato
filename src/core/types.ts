@@ -279,6 +279,17 @@ export interface ExamBlueprintSubject {
   blockId?: string | null;
 }
 
+export type ExamExtraPhaseKind = 'taf' | 'titulos' | 'oral' | 'psicotecnico' | 'outro';
+
+export interface ExamExtraPhase {
+  id: string;
+  kind: ExamExtraPhaseKind;
+  title: string;
+  date?: string | null;
+  targetMark?: string;
+  completed: boolean;
+}
+
 export interface ExamBlueprint {
   examDate: string | null;
   targetScore: number;
@@ -310,6 +321,8 @@ export interface ExamBlueprint {
   protocolChecks?: { examDate: string; keys: string[] } | null;
   /** Gabarito preliminar e prazo de recurso da prova de `examDate`. */
   postExam?: PostExamRecord | null;
+  /** Outras fases do concurso (TAF, títulos, prova oral), em checklist simples. */
+  extraPhases?: ExamExtraPhase[];
 }
 
 export type ExamProfileStatus = 'ativa' | 'realizada' | 'arquivada';

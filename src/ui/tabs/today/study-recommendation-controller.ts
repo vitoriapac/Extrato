@@ -297,13 +297,13 @@ export function createStudyRecommendationController(deps: StudyRecommendationCon
             ? 'Ajustar disponibilidade'
             : !hasContent
               ? 'Configurar disciplinas e tópicos'
-              : 'Revisar elegibilidade e pré-requisitos';
+              : 'Revisar tópicos e metas';
       const message =
         availableMinutes < 15
           ? 'Defina pelo menos 15 minutos disponíveis para hoje.'
           : !hasContent
             ? 'Cadastre ou importe disciplinas e tópicos para gerar uma recomendação.'
-            : 'Não há atividade elegível agora. Confira pré-requisitos, esforço e itens já concluídos.';
+            : 'Nenhum tópico disponível para recomendar agora. Confira dependências, ritmo e itens já concluídos.';
       container.innerHTML = `${renderActiveStudyTimerNotice(null)}${outcome}<div class="empty-state empty-state--compact recommendation-empty-state" role="status"><strong>Nenhuma recomendação disponível</strong><p>${escapeHtml(message)}</p><button class="btn ghost small" data-delegated-click="navigateKpi('${tab}')">${escapeHtml(label)}</button></div>${excludedHtml}${history}`;
       return;
     }

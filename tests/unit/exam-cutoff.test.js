@@ -54,11 +54,11 @@ test('nota projetada é lida contra o corte e a meta', () => {
   assert.equal(below.score.cutoffGap, -6);
   const html = renderExamTodaySignals(below);
   assert.match(html, /overview-signal--danger/);
-  assert.match(html, /6 p\.p\. abaixo do corte de 68% · meta 75%/);
+  assert.match(html, /Você está a 6 p\.p\. do corte \(68%\) · meta 75%/);
 
   const between = renderExamTodaySignals(signals(70, { score: 68 }));
   assert.match(between, /overview-signal--warning/);
-  assert.match(between, /2 p\.p\. acima do corte de 68%/);
+  assert.match(between, /2 p\.p\. acima do corte \(68%\)/);
 
   assert.match(renderExamTodaySignals(signals(80, { score: 68 })), /overview-signal--success/);
   const noCutoff = renderExamTodaySignals(signals(70));

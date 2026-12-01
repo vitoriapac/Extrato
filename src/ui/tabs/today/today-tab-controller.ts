@@ -649,6 +649,7 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
     const achievementMark = pickPlanAchievementMark(items, getAchievements(), {
       studiedToday: hasActivityToday(),
     });
+    let primaryStartAssigned = false;
     const listaHtml = items
       .map((item: any) => {
         const progress =
@@ -674,10 +675,12 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
             : active
               ? 'text-brand dark:text-accent'
               : 'text-content-secondary';
+        const isPrimaryStart = canStart && !blocked && !primaryStartAssigned;
+        if (isPrimaryStart) primaryStartAssigned = true;
         const actionButton = active
           ? `<button type="button" class="btn small" data-delegated-click="openStudyTimerFocus()">${renderIconSvg('focus-2', { size: 13, className: 'icon-inline' })}Retomar sessão</button>`
           : canStart && !blocked
-            ? `<button type="button" class="btn small tonal" data-delegated-click="startPlannedActivity('${escapeAttr(item.id)}')">${renderIconSvg('player-play', { size: 13, className: 'icon-inline' })}${item.executedSeconds > 0 ? 'Continuar' : 'Iniciar'}</button>`
+            ? `<button type="button" class="btn small ${isPrimaryStart ? 'tonal' : 'ghost'}" data-delegated-click="startPlannedActivity('${escapeAttr(item.id)}')">${renderIconSvg('player-play', { size: 13, className: 'icon-inline' })}${item.executedSeconds > 0 ? 'Continuar' : 'Iniciar'}</button>`
             : canStart && blocked
               ? '<button type="button" class="btn small" disabled title="Retome ou finalize a sessão em andamento antes de iniciar outra.">Finalize a sessão atual</button>'
               : '';

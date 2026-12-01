@@ -105,8 +105,10 @@ export function renderExamTodaySignals(model: ExamTodaySignals): string {
     score.cutoffGap === null
       ? null
       : score.cutoffGap === 0
-        ? `No corte de ${decimalBR(score.cutoff!)}%`
-        : `${decimalBR(Math.abs(score.cutoffGap))} p.p. ${score.cutoffGap > 0 ? 'acima' : 'abaixo'} do corte de ${decimalBR(score.cutoff!)}%`;
+        ? `No corte (${decimalBR(score.cutoff!)}%)`
+        : score.cutoffGap < 0
+          ? `Você está a ${decimalBR(Math.abs(score.cutoffGap))} p.p. do corte (${decimalBR(score.cutoff!)}%)`
+          : `${decimalBR(score.cutoffGap)} p.p. acima do corte (${decimalBR(score.cutoff!)}%)`;
   const scoreCell =
     score.available && score.low !== null && score.high !== null
       ? rangeCell(score)
@@ -153,11 +155,13 @@ export function renderExamTodaySignals(model: ExamTodaySignals): string {
           tone: minimum.names.length ? 'danger' : 'success',
           value: String(minimum.names.length),
           label:
-            minimum.names.length === 1
-              ? 'Disciplina abaixo do mínimo'
-              : 'Disciplinas abaixo do mínimo',
+            minimum.names.length === 0
+              ? 'Disciplinas abaixo do mínimo'
+              : minimum.names.length === 1
+                ? 'Risco de eliminação · 1 disciplina'
+                : `Risco de eliminação · ${minimum.names.length} disciplinas`,
           detail: minimum.names.length
-            ? `${minimum.names.slice(0, 2).join(', ')}${minimum.names.length > 2 ? ` e mais ${minimum.names.length - 2}` : ''} · simulado de ${dateBR(minimum.simulationDate)}`
+            ? `Abaixo do mínimo: ${minimum.names.slice(0, 2).join(', ')}${minimum.names.length > 2 ? ` e mais ${minimum.names.length - 2}` : ''} · simulado de ${dateBR(minimum.simulationDate)}`
             : `Todas acima no simulado de ${dateBR(minimum.simulationDate)}`,
         });
   const overdueCell = cell({

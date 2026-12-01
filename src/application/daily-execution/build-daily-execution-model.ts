@@ -61,7 +61,7 @@ export function buildDailyExecutionModel({
     guidance: !reconciled.hasPlan
       ? 'Confirme um planejamento para organizar as atividades de hoje.'
       : !reconciled.items.length
-        ? 'Não há atividade elegível no plano de hoje. Confira o concurso ativo e os conteúdos arquivados.'
+        ? 'Nenhuma atividade do plano para hoje. Confira o concurso ativo ou monte seu plano.'
         : null,
   };
 }

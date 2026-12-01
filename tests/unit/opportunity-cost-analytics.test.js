@@ -5,6 +5,7 @@ import {
   calculateOpportunityCostMatrix,
   getTopStudyOpportunities,
   computeStateOpportunityCosts,
+  formatHourlyReturnHighlights,
 } from '../../src/domain/analytics/opportunity-cost.js';
 
 test('calculateSubjectOpportunity — atribui tier marginal e ganho zero se domínio >= 85%', () => {
@@ -157,4 +158,25 @@ test('computeStateOpportunityCosts — mapeia subjects do estado para matriz de 
   assert.equal(result[0].subjectId, 'sub-1');
   assert.equal(result[0].examWeightPercent, 20); // 2 * 10
   assert.equal(result[0].currentMastery, 50);
+});
+
+test('formatHourlyReturnHighlights — resume retorno por hora em linguagem direta', () => {
+  const matrix = calculateOpportunityCostMatrix([
+    {
+      subjectId: 's1',
+      subjectName: 'Contabilidade',
+      examWeightPercent: 25,
+      currentMastery: 45,
+      estimatedEffortHours: 10,
+    },
+    {
+      subjectId: 's2',
+      subjectName: 'Português',
+      examWeightPercent: 15,
+      currentMastery: 65,
+      estimatedEffortHours: 10,
+    },
+  ]);
+  const text = formatHourlyReturnHighlights(matrix, 2);
+  assert.match(text, /^1 h em Contabilidade vale \+1 pt; em Português, \+0,3 pt$/);
 });

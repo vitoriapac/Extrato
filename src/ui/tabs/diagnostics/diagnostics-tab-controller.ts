@@ -22,6 +22,10 @@ import {
   recommendationActionLabel as defaultRecommendationActionLabel,
 } from '../../../application/recommendations/recommendation-action.js';
 import { buildAllocationBalanceViewModel } from '../../../application/analytics/build-allocation-balance-view-model.js';
+import {
+  computeStateOpportunityCosts,
+  formatHourlyReturnHighlights,
+} from '../../../domain/analytics/opportunity-cost.js';
 
 export interface DiagnosticsTabControllerOptions {
   document: any;
@@ -290,6 +294,40 @@ export function createDiagnosticsTabController(opts: DiagnosticsTabControllerOpt
       energyAlertHtml = `<p class="context-note mt-4"><strong>Rendimento por turno:</strong> ${opts.escapeHtml(energyAnalysis.fatigueAlert)}</p>`;
     }
 
+    const bpSubjectWeights = new Map<string, number>();
+    for (const row of state.examBlueprint?.subjects || []) {
+      if (row?.subjectId && Number(row.questionWeight) > 0) {
+        bpSubjectWeights.set(row.subjectId, Number(row.questionWeight));
+      }
+    }
+    let hourlyReturnHtml = '';
+    if (bpSubjectWeights.size > 0) {
+      const masterySums = new Map<string, { sum: number; count: number }>();
+      for (const c of candidates || []) {
+        if (!c?.subjectId || !Number.isFinite(Number(c.mastery))) continue;
+        const cur = masterySums.get(c.subjectId) || { sum: 0, count: 0 };
+        cur.sum += Number(c.mastery);
+        cur.count += 1;
+        masterySums.set(c.subjectId, cur);
+      }
+      const subjectMasteryMap = new Map<string, number>();
+      for (const [sId, agg] of masterySums.entries()) {
+        if (agg.count > 0) subjectMasteryMap.set(sId, agg.sum / agg.count);
+      }
+      const weightedSubjects = (opts.examScopedSubjects() || [])
+        .filter((s: { id: string; name: string }) => bpSubjectWeights.has(s.id))
+        .map((s: { id: string; name: string }) => ({
+          id: s.id,
+          name: s.name,
+          questionWeight: bpSubjectWeights.get(s.id),
+        }));
+      const oppMetrics = computeStateOpportunityCosts(weightedSubjects, subjectMasteryMap);
+      const highlight = formatHourlyReturnHighlights(oppMetrics, 2);
+      if (highlight) {
+        hourlyReturnHtml = `<p class="context-note mt-2"><strong>Retorno por hora:</strong> ${opts.escapeHtml(highlight)}.</p>`;
+      }
+    }
+
     container.innerHTML =
       opts.analysisContextBanner('hoje') +
       renderNextBestAction(nextAction, {
@@ -297,6 +335,7 @@ export function createDiagnosticsTabController(opts: DiagnosticsTabControllerOpt
         escapeAttr: opts.escapeAttr,
         dailyPriority: opts.getDailyPriority(nextAction),
       }) +
+      hourlyReturnHtml +
       energyAlertHtml +
       universeHtml +
       diagnosisHtml +

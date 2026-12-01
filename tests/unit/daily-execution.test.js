@@ -252,7 +252,7 @@ test('ação planejada escapa texto e atributos recebidos do plano', () => {
 test('renderer orienta plano sem conteúdo elegível e preserva detalhes limitados', () => {
   const input = fixture();
   input.subjects[0].topics[0].archived = true;
-  assert.match(render(buildDailyExecutionModel(input)), /Não há atividade elegível/);
+  assert.match(render(buildDailyExecutionModel(input)), /Nenhuma atividade do plano para hoje/);
   const model = buildDailyExecutionModel(fixture());
   model.priority.following = Array.from({ length: 6 }, (_, index) => ({
     ...model.items[0],

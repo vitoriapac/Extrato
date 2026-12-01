@@ -3636,7 +3636,7 @@ button.compact-brand.brand-home{gap:8px}
 #panel-desempenho .performance-window{display:inline-flex;align-items:center;min-height:24px}
 /* Alvo mínimo de toque: 24 px com mouse (WCAG 2.5.8) e 44 px em tela de toque. */
 .touch-target{min-height:24px;min-width:24px}
-@media(pointer:coarse){.touch-target{min-height:44px}}
+@media(pointer:coarse),(max-width:760px){.touch-target,#panel-desempenho .performance-window{min-height:44px;min-width:44px}}
 #panel-desempenho small,#panel-desempenho caption,#panel-desempenho .performance-method-note,#panel-desempenho .bar-pct{font-size:.8125rem}
 /* Trocar de subaba não deve encolher o contêiner e deslocar o que vem depois (CLS medido em 0,036 por troca). */
 #panel-desempenho #performanceSectionContent{min-height:60vh}
@@ -3971,7 +3971,8 @@ button.performance-window{position:relative}button.performance-window::after{con
   .global-search-row .preferences-menu.is-open .preferences-menu__items{min-width:220px}
   .statement .statement-account{display:none}
 }
-/* Celular, Questões: as quatro ações em duas colunas, para o registro aparecer sem rolar. */
+/* Celular, Questões: formulário expresso logo abaixo do título; navegação por seções vem depois. */
+@media(max-width:760px){#panel-questoes{display:flex;flex-direction:column}#panel-questoes>.section-head.module-heading--section{order:0}#panel-questoes>#questionsMainContainer{order:1}#panel-questoes>.overview-nav{order:2;margin-top:var(--space-3);margin-bottom:var(--space-2)}}
 @media(max-width:600px){#panel-questoes .section-head.module-heading--section{display:grid;grid-template-columns:1fr 1fr;gap:8px}#panel-questoes .section-head.module-heading--section>.module-heading__title{grid-column:1/-1}#panel-questoes .section-head.module-heading--section .btn{width:100%;min-width:0}}
 @media(max-width:560px){
   .statement:not(.statement--compact) .statement-top{padding-bottom:4px;margin-bottom:6px}

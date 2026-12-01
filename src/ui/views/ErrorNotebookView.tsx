@@ -38,6 +38,7 @@ export interface ErrorNotebookViewProps {
 const MAX_VISIBLE_DRAFTS = 5;
 
 const ERROR_CATEGORY_LABELS: Record<string, string> = {
+  leiSeca: 'Lei seca',
   naoSabia: 'Não sabia a teoria',
   esqueci: 'Esqueci o conceito',
   interpretacao: 'Erro de interpretação',
@@ -72,6 +73,8 @@ export function ErrorNotebookView({
   // Filtros do catálogo
   const [filterSubjectId, setFilterSubjectId] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<ErrorFlashcardStatus | 'all'>('all');
+  const [filterBanca, setFilterBanca] = useState<string>('all');
+  const [filterCategory, setFilterCategory] = useState<string>('all');
   const [filterNormGroup, setFilterNormGroup] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -228,6 +231,8 @@ export function ErrorNotebookView({
   const catalogFiltered = filterFlashcards(flashcards, {
     subjectId: filterSubjectId === 'all' ? undefined : filterSubjectId,
     status: filterStatus,
+    banca: filterBanca,
+    errorCategory: filterCategory === 'all' ? undefined : filterCategory,
     normGroup: filterNormGroup,
     query: searchQuery,
   });
@@ -693,6 +698,36 @@ export function ErrorNotebookView({
                 <option value="reviewing">Em fixação</option>
                 <option value="mastered">Dominados</option>
               </select>
+
+              <select
+                class="min-h-control text-xs px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                value={filterCategory}
+                onChange={e => setFilterCategory((e.target as HTMLSelectElement).value)}
+                aria-label="Filtrar por motivo do erro"
+              >
+                <option value="all">Todos os motivos</option>
+                {Object.entries(ERROR_CATEGORY_LABELS).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+
+              {availableCardBancas.length > 0 && (
+                <select
+                  class="min-h-control text-xs px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                  value={filterBanca}
+                  onChange={e => setFilterBanca((e.target as HTMLSelectElement).value)}
+                  aria-label="Filtrar por banca"
+                >
+                  <option value="all">Todas as bancas</option>
+                  {availableCardBancas.map(b => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
+                </select>
+              )}
 
               {normGroups.length > 0 && (
                 <select

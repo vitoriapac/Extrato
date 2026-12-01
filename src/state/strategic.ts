@@ -165,6 +165,36 @@ export function normalizeExamBlueprint(
           },
         }
       : {}),
+    ...(Array.isArray(source.extraPhases)
+      ? {
+          extraPhases: source.extraPhases
+            .filter(
+              (item: unknown): item is Record<string, unknown> =>
+                Boolean(item) &&
+                typeof item === 'object' &&
+                typeof (item as Record<string, unknown>).title === 'string' &&
+                String((item as Record<string, unknown>).title).trim().length > 0
+            )
+            .slice(0, 30)
+            .map((item, idx) => ({
+              id: typeof item.id === 'string' && item.id ? item.id : `phase-${idx + 1}`,
+              kind: (['taf', 'titulos', 'oral', 'psicotecnico', 'outro'].includes(
+                String(item.kind)
+              )
+                ? String(item.kind)
+                : 'outro') as 'taf' | 'titulos' | 'oral' | 'psicotecnico' | 'outro',
+              title: String(item.title).trim().slice(0, 80),
+              date:
+                typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date)
+                  ? item.date
+                  : null,
+              ...(typeof item.targetMark === 'string' && item.targetMark.trim()
+                ? { targetMark: item.targetMark.trim().slice(0, 80) }
+                : {}),
+              completed: Boolean(item.completed),
+            })),
+        }
+      : {}),
   };
 }
 

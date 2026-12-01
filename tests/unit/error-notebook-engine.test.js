@@ -161,3 +161,25 @@ test('getDueFlashcards e calculateFlashcardDeckStats — filtram corretamente ve
   assert.equal(searchResult.length, 1);
   assert.equal(searchResult[0].statementSummary, 'B');
 });
+
+test('filterFlashcards — filtra por banca e motivo do erro', () => {
+  const c1 = createErrorFlashcard({
+    subjectId: 's1',
+    topicId: 't1',
+    statementSummary: 'Prazo recursal',
+    correctConcept: '5 dias úteis',
+    banca: 'Cebraspe',
+    errorCategory: 'leiSeca',
+  });
+  const c2 = createErrorFlashcard({
+    subjectId: 's1',
+    topicId: 't2',
+    statementSummary: 'Regra de três',
+    correctConcept: 'Proporção inversa',
+    banca: 'FGV',
+    errorCategory: 'calculo',
+  });
+  assert.equal(filterFlashcards([c1, c2], { banca: 'cebraspe' }).length, 1);
+  assert.equal(filterFlashcards([c1, c2], { errorCategory: 'leiSeca' })[0].id, c1.id);
+  assert.equal(filterFlashcards([c1, c2], { banca: 'FGV', errorCategory: 'leiSeca' }).length, 0);
+});

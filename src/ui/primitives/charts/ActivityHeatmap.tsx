@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
 import { Icon } from '../icon.js';
 import { formatDecimal } from '../../../core/format-number.js';
 import type {
@@ -111,6 +112,14 @@ export function ActivityHeatmap({
   const tabStopDate = (days.find(d => d.selected) ?? days[days.length - 1])?.date;
 
   const insights = isCalendar ? summarizeCalendar(days) : null;
+  const gridWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const wrap = gridWrapRef.current;
+    if (wrap && isCalendar) {
+      wrap.scrollLeft = wrap.scrollWidth;
+    }
+  }, [isCalendar, days.length]);
 
   return (
     <div
@@ -228,7 +237,7 @@ export function ActivityHeatmap({
       {isCalendar && calendarVisual && (
         <div class="space-y-2">
           <div class="lg:flex lg:items-start lg:gap-8">
-            <div class="heatmap-grid-wrap min-w-0 flex-1 overflow-x-auto pb-2">
+            <div ref={gridWrapRef} class="heatmap-grid-wrap min-w-0 flex-1 overflow-x-auto pb-2">
               <div class="inline-flex flex-col min-w-[580px]">
                 {/* Linha com os rótulos de meses */}
                 <div class="relative h-4 mb-1 pl-8 text-xs text-content-secondary font-mono">

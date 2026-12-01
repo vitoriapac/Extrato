@@ -180,7 +180,7 @@ export function NextActionCard({
             <div dangerouslySetInnerHTML={{ __html: activeTimerNoticeHtml }} />
           ) : null)}
         <p className="overview-alert-empty">
-          {emptyState?.message || 'Ainda não há uma atividade elegível com os dados atuais.'}
+          {emptyState?.message || 'Ainda não há um tópico recomendado com os dados atuais.'}
         </p>
         {Boolean(emptyState?.timerHref) && (
           <a className="btn ghost small" href={emptyState!.timerHref!}>

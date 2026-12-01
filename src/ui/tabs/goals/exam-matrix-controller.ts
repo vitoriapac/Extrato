@@ -22,6 +22,7 @@ import {
   upsertExamProfile,
 } from '../../../application/exams/exam-profiles-sync.js';
 import type { ExamProfile } from '../../../core/types.js';
+import { ExamExtraPhasesCard } from '../../components/ExamExtraPhasesCard.js';
 import { ExamProfilesPanel, type ExamProfileDraft } from '../../components/ExamProfilesPanel.js';
 import { studiedTopicsOutsideScope } from '../../../domain/exams/exam-scope.js';
 import { isSameWeek, localDateISO } from '../../../application/selectors/app-selectors.js';
@@ -360,8 +361,61 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
       document: ctx.document,
     });
     renderExamProfilesPanel();
+    renderExamExtraPhasesPanel();
     renderExamIntelligenceSection();
     renderExamMasteryMatrix();
+  }
+
+  function renderExamExtraPhasesPanel() {
+    const mount = ctx.document.getElementById('examExtraPhasesMount');
+    if (!mount) return;
+    const state = ctx.getState();
+    const phases = Array.isArray(state.examBlueprint?.extraPhases)
+      ? state.examBlueprint.extraPhases
+      : [];
+    mountPreact(
+      h(ExamExtraPhasesCard, {
+        phases,
+        onAddPhase: input => {
+          const st = ctx.getState();
+          const current = Array.isArray(st.examBlueprint?.extraPhases)
+            ? st.examBlueprint.extraPhases
+            : [];
+          const next = [
+            ...current,
+            {
+              id: `phase-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              kind: input.kind,
+              title: input.title,
+              date: input.date,
+              ...(input.targetMark ? { targetMark: input.targetMark } : {}),
+              completed: false,
+            },
+          ];
+          st.examBlueprint.extraPhases = next;
+          ctx.persistAndRender();
+        },
+        onTogglePhase: phaseId => {
+          const st = ctx.getState();
+          const current = Array.isArray(st.examBlueprint?.extraPhases)
+            ? st.examBlueprint.extraPhases
+            : [];
+          st.examBlueprint.extraPhases = current.map((p: { id: string; completed: boolean }) =>
+            p.id === phaseId ? { ...p, completed: !p.completed } : p
+          );
+          ctx.persistAndRender();
+        },
+        onRemovePhase: phaseId => {
+          const st = ctx.getState();
+          const current = Array.isArray(st.examBlueprint?.extraPhases)
+            ? st.examBlueprint.extraPhases
+            : [];
+          st.examBlueprint.extraPhases = current.filter((p: { id: string }) => p.id !== phaseId);
+          ctx.persistAndRender();
+        },
+      }),
+      mount
+    );
   }
 
   function updateExamClassificationReview() {
