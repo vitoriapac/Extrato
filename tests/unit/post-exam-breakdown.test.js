@@ -181,3 +181,23 @@ test('perfil preserva detalhamento após syncExamProfiles', () => {
   assert.equal(state.examProfiles[0].postExam.appeals.length, 1);
   assert.equal(state.examBlueprint.postExam.breakdown.length, 1);
 });
+
+test('pesos todos 1 não contam como ponderado', () => {
+  const record = normalizePostExam({
+    ...base,
+    breakdown: [{ subjectId: 'pt', total: 10, correct: 5, wrong: 5 }],
+  });
+  const m = model(record, { blueprintSubjects: [subj('pt'), subj('mat')] });
+  assert.equal(m.weighted, false);
+});
+
+test('peso 2 só em disciplina fora do detalhamento não conta como ponderado', () => {
+  const record = normalizePostExam({
+    ...base,
+    breakdown: [{ subjectId: 'pt', total: 10, correct: 5, wrong: 5 }],
+  });
+  const m = model(record, {
+    blueprintSubjects: [subj('pt'), subj('mat', { questionWeight: 2 })],
+  });
+  assert.equal(m.weighted, false);
+});

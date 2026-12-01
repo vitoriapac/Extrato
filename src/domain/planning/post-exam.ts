@@ -187,7 +187,9 @@ export function buildPostExamModel({
   const weighted =
     breakdown.length > 0 &&
     breakdown.some(row =>
-      blueprintSubjects.some(item => item.subjectId === row.subjectId && item.questionWeight != null)
+      blueprintSubjects.some(
+        item => item.subjectId === row.subjectId && (item.questionWeight ?? 1) !== 1
+      )
     );
   const editalIds = new Set(blueprintSubjects.map(item => item.subjectId).filter(Boolean));
   const filled = new Set(breakdown.map(row => row.subjectId).filter(id => editalIds.has(id))).size;
