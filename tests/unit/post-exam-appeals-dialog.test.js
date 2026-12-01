@@ -58,7 +58,8 @@ test('diálogo: lista os recursos com disciplina, situação e adicionar desabil
   assert.match(html, /Recurso da questão 42/);
   assert.match(html, /Duas corretas/);
   assert.match(html, /<option selected value="enviado">Enviado/);
-  for (const label of ['Preparando', 'Deferido', 'Indeferido']) assert.match(html, new RegExp(label));
+  for (const label of ['Preparando', 'Deferido', 'Indeferido'])
+    assert.match(html, new RegExp(label));
   assert.match(html, /<option selected value="saiu">saiu<\/option>/);
   assert.match(html, /<button[^>]*disabled[^>]*>Adicionar/);
 });
@@ -79,7 +80,7 @@ test('diálogo: prazo e agendamento da véspera ficam dentro', () => {
   assert.match(scheduled, /Na Agenda/);
 });
 
-test('cartão: resumo dos recursos só aparece quando há recursos; prazo continua visível', () => {
+test('cartão: resumo dos recursos só aparece quando há recursos; prazo só no resumo', () => {
   const record = normalizePostExam({
     examDate,
     appealDeadline: '2026-11-20',
@@ -92,4 +93,39 @@ test('cartão: resumo dos recursos só aparece quando há recursos; prazo contin
   const none = card(normalizePostExam({ examDate, appealDeadline: '2026-11-18' }));
   assert.doesNotMatch(none, /recursos? ·|\d recursos?/);
   assert.match(none, /O prazo termina hoje\./);
+});
+
+const detailedCard = (extra = {}, scoring = null) =>
+  render(
+    h(PostExamCard, {
+      model: buildPostExamModel({
+        examDate,
+        today: '2026-11-18',
+        scoring,
+        record: normalizePostExam({
+          examDate,
+          breakdown: [{ subjectId: 'pt', total: 10, correct: 6, wrong: null }],
+        }),
+      }),
+      appealScheduled: false,
+      onSaveAnswers: noop,
+      onSaveAppeal: noop,
+      onScheduleAppeal: noop,
+      ...extra,
+    })
+  );
+
+test('cartão: detalhamento salvo sem disciplinas do edital volta a ter totais editáveis', () => {
+  const html = detailedCard();
+  assert.doesNotMatch(html, /readonly/i);
+  assert.match(html, /Calcular nota/);
+  const withRows = detailedCard({ breakdownRows: rows, onSaveBreakdown: noop });
+  assert.match(withRows, /readonly/i);
+  assert.match(withRows, /Editar por disciplina/);
+});
+
+test('cartão: certo/errado com linha sem erros avisa para informar os erros', () => {
+  const opts = { breakdownRows: rows, onSaveBreakdown: noop };
+  assert.match(detailedCard(opts, 'certo-errado'), /Informe os erros por disciplina/);
+  assert.doesNotMatch(detailedCard(opts), /Informe os erros por disciplina/);
 });

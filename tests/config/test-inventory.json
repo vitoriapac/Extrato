@@ -1286,7 +1286,7 @@
         "@playwright/test",
         "./helpers.js"
       ],
-      "staticTestDeclarations": 2,
+      "staticTestDeclarations": 3,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -9870,7 +9870,7 @@
         "../../src/ui/components/PostExamCard.js",
         "../../src/domain/planning/post-exam.js"
       ],
-      "staticTestDeclarations": 3,
+      "staticTestDeclarations": 5,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

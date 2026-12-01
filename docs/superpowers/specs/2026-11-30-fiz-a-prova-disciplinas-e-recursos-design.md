@@ -20,21 +20,21 @@ Nos dias depois da prova, o concurseiro confere o gabarito preliminar, quer sabe
 
 ## Anti-objetivos
 
-- Hoje não pode ficar mais pesado: o cartão continua curto, e o detalhe abre à parte.
+- A Visão geral não pode ficar mais pesada: o cartão continua curto, e o detalhe abre à parte.
 - Quem não quer detalhar não vê nada novo além de dois botões.
 - Nenhuma conta nova de nota: a nota ponderada e os mínimos usam as funções que o simulado já usa.
 
 ## Abordagens consideradas
 
-1. Tudo dentro do cartão: tabela por disciplina e lista de recursos no próprio cartão. É simples, mas o cartão domina Hoje por semanas numa prova com muitas matérias.
+1. Tudo dentro do cartão: tabela por disciplina e lista de recursos no próprio cartão. É simples, mas o cartão domina a Visão geral por semanas numa prova com muitas matérias.
 2. **O cartão resume e o detalhe abre à parte (escolhida).** O cartão mostra nota, corte, meta e uma linha de recursos; "Detalhar por disciplina" e "Recursos" abrem janelas próprias.
 3. Uma tela na aba Provas. Dá mais espaço, mas tira o registro de onde a pessoa já está e cria mais um lugar para procurar.
 
-A autora escolheu a 2: Hoje fica leve, e o detalhe está a um clique.
+A autora escolheu a 2: a Visão geral fica leve, e o detalhe está a um clique.
 
 ## Design
 
-### Cartão "Depois da prova" (Hoje)
+### Cartão "Depois da prova" (Visão geral)
 
 - Continua com o formulário de três números quando não há detalhamento.
 - Com detalhamento salvo, os três campos viram leitura (a soma das disciplinas) e a nota passa a ser a ponderada. O aviso "sem pesos por disciplina" sai e dá lugar a "pelo gabarito preliminar, com os pesos do edital".

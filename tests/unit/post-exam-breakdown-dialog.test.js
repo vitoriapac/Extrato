@@ -90,6 +90,7 @@ test('cartão: nota parcial, mínimos e rodapé conforme os pesos', () => {
       PostExamCard,
       cardProps(record, {
         model: { blueprintSubjects: [bp('pt')] },
+        props: { breakdownRows: rows, onSaveBreakdown: noop },
       })
     )
   );

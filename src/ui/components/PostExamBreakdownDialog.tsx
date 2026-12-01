@@ -63,16 +63,21 @@ export function PostExamBreakdownDialog({
     }
   }, [open]);
 
+  const draftOf = (id: string) => drafts[id] ?? { total: '', correct: '', wrong: '' };
   const edit = (id: string, field: keyof Draft) => (event: Event) => {
     const value = (event.target as HTMLInputElement).value;
-    setDrafts(current => ({ ...current, [id]: { ...current[id], [field]: value } }));
+    setDrafts(current => ({
+      ...current,
+      [id]: { ...(current[id] ?? { total: '', correct: '', wrong: '' }), [field]: value },
+    }));
   };
-  const filled = rows.filter(row => drafts[row.subjectId]?.correct !== '');
-  const missingWrong = (id: string) => net && drafts[id].correct !== '' && drafts[id].wrong === '';
+  const filled = rows.filter(row => draftOf(row.subjectId).correct !== '');
+  const missingWrong = (id: string) =>
+    net && draftOf(id).correct !== '' && draftOf(id).wrong === '';
   const breakdown: PostExamBreakdownItem[] = filled
-    .filter(row => num(drafts[row.subjectId].total) > 0)
+    .filter(row => num(draftOf(row.subjectId).total) > 0)
     .map(row => {
-      const draft = drafts[row.subjectId];
+      const draft = draftOf(row.subjectId);
       return {
         subjectId: row.subjectId,
         total: num(draft.total),
@@ -116,7 +121,7 @@ export function PostExamBreakdownDialog({
     >
       <div class="space-y-2">
         {rows.map(row => {
-          const draft = drafts[row.subjectId];
+          const draft = draftOf(row.subjectId);
           const invalid = tried && missingWrong(row.subjectId);
           return (
             <fieldset key={row.subjectId} class="post-exam__form m-0 border-0 p-0">

@@ -382,8 +382,8 @@ export interface ArchivedExamCycle {
   readinessAtClose: number | null;
   /** Prova registrada na Inteligência de Provas a partir deste ciclo, se houver. */
   historicalExamId: string | null;
-  breakdown: PostExamBreakdownItem[];
-  appeals: PostExamAppeal[];
+  breakdown?: PostExamBreakdownItem[];
+  appeals?: PostExamAppeal[];
 }
 
 export type SleepQuality = 'good' | 'ok' | 'poor';

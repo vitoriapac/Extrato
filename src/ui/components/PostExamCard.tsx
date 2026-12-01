@@ -23,7 +23,12 @@ export interface PostExamArchivePayload {
 
 export interface PostExamCardProps {
   model: PostExamModel;
-  onSaveAnswers: (answers: { total: string; correct: string; wrong: string }) => void;
+  onSaveAnswers: (answers: {
+    total: string;
+    correct: string;
+    wrong: string;
+    breakdown?: [];
+  }) => void;
   onSaveAppeal: (deadline: string) => void;
   onScheduleAppeal: () => void;
   appealScheduled: boolean;
@@ -86,8 +91,9 @@ export function PostExamCard({
     setWrong(record.wrong != null ? String(record.wrong) : '');
   }, [record.total, record.correct, record.wrong]);
   const appealsSummary = summarizeAppeals(model.appeals, model.appealDaysLeft);
-  const detailed = !!record.breakdown?.length;
   const canDetail = breakdownRows.length > 0 && !!onSaveBreakdown;
+  // Sem disciplinas do edital o detalhamento salvo não é editável: os totais voltam a valer.
+  const detailed = !!record.breakdown?.length && canDetail;
   const input = (setter: (value: string) => void) => (event: Event) =>
     setter((event.target as HTMLInputElement).value);
 
@@ -108,7 +114,7 @@ export function PostExamCard({
         class="post-exam__form"
         onSubmit={event => {
           event.preventDefault();
-          onSaveAnswers({ total, correct, wrong });
+          onSaveAnswers({ total, correct, wrong, breakdown: [] });
         }}
       >
         <label>
@@ -187,6 +193,9 @@ export function PostExamCard({
               : 'Pelo gabarito preliminar: o resultado oficial pode mudar.'}
         </p>
       )}
+      {model.net && detailed && record.breakdown?.some(row => row.wrong == null) && (
+        <p class="post-exam__result text-status-danger">Informe os erros por disciplina</p>
+      )}
       {model.belowMinimum.map(miss => (
         <p
           key={miss.kind === 'subject' ? miss.subjectId : `bloco-${miss.blockName}`}
@@ -208,7 +217,7 @@ export function PostExamCard({
 
       <h4 class="post-exam__subtitle">Recurso</h4>
       <div class="post-exam__form">
-        {record.appealDeadline && model.appealDaysLeft !== null && (
+        {!appealsSummary && record.appealDeadline && model.appealDaysLeft !== null && (
           <span class="post-exam__deadline">
             {model.appealDaysLeft === 0
               ? 'O prazo termina hoje.'

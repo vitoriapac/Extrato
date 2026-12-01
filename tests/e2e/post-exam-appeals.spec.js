@@ -33,7 +33,7 @@ test('Depois da prova: recursos com situação, resumo no cartão e remoção', 
   const dialog = page.getByRole('dialog', { name: 'Recursos' });
   await expect(dialog).toBeVisible();
 
-  const fresh = dialog.getByRole('group', { name: 'Novo recurso' });
+  const fresh = dialog.getByRole('form', { name: 'Novo recurso' });
   await expect(fresh.getByRole('button', { name: 'Adicionar' })).toBeDisabled();
   await fresh.getByLabel('Questão').fill('42');
   await fresh.getByLabel('Disciplina').selectOption({ label: 'Português' });
@@ -67,4 +67,33 @@ test('Depois da prova: prazo e agenda ficam dentro do diálogo de recursos', asy
   await expect(dialog.getByRole('button', { name: 'Na Agenda' })).toBeDisabled();
   await dialog.getByRole('button', { name: 'Fechar' }).last().click();
   await expect(card).toContainText('Faltam 2 dias.');
+});
+
+test('Depois da prova: Esc salva a edição pendente e Enter adiciona o recurso', async ({
+  page,
+}) => {
+  await openPostExam(page);
+  const card = page.locator('.post-exam');
+  await card.getByRole('button', { name: 'Recursos' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Recursos' });
+  const fresh = dialog.getByRole('form', { name: 'Novo recurso' });
+  await fresh.getByLabel('Questão').fill('42');
+  await fresh.getByLabel('Motivo').fill('Motivo antigo');
+  await fresh.getByLabel('Motivo').press('Enter');
+  const item = dialog.getByRole('group', { name: 'Recurso da questão 42' });
+  await expect(item.getByLabel('Motivo')).toHaveValue('Motivo antigo');
+
+  await item.getByLabel('Motivo').fill('Motivo novo');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await card.getByRole('button', { name: 'Recursos' }).click();
+  await expect(
+    dialog.getByRole('group', { name: 'Recurso da questão 42' }).getByLabel('Motivo')
+  ).toHaveValue('Motivo novo');
+
+  // Rascunho preenchido não se perde ao fechar.
+  await dialog.getByRole('form', { name: 'Novo recurso' }).getByLabel('Questão').fill('9');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(card).toContainText('2 recursos');
 });

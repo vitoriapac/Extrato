@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Dialog } from '../primitives/dialog.js';
 import { uid } from '../../core/utils.js';
 import type { PostExamAppeal, PostExamAppealStatus } from '../../core/types.js';
@@ -45,21 +45,27 @@ export function PostExamAppealsDialog({
   const [question, setQuestion] = useState('');
   const [subjectId, setSubjectId] = useState('');
   const [reason, setReason] = useState('');
+  // Espelho síncrono: o blur do fechamento e o rascunho salvam no mesmo tick.
+  const latest = useRef(items);
   useEffect(() => {
-    if (open) setItems(appeals);
+    if (open) {
+      latest.current = appeals;
+      setItems(appeals);
+    }
   }, [open, appeals]);
 
   const commit = (next: PostExamAppeal[]) => {
+    latest.current = next;
     setItems(next);
     onSave(next);
   };
   const patch = (id: string, change: Partial<PostExamAppeal>) =>
-    commit(items.map(item => (item.id === id ? { ...item, ...change } : item)));
+    commit(latest.current.map(item => (item.id === id ? { ...item, ...change } : item)));
   const value = (event: Event) => (event.target as HTMLInputElement).value;
   const add = () => {
     if (!question.trim()) return;
     commit([
-      ...items,
+      ...latest.current,
       {
         id: uid('appeal'),
         question: question.trim(),
@@ -71,6 +77,12 @@ export function PostExamAppealsDialog({
     setQuestion('');
     setSubjectId('');
     setReason('');
+  };
+  // O blur dispara o change pendente (Esc não garante); o rascunho preenchido vira recurso.
+  const close = () => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    add();
+    onClose();
   };
   const subjectSelect = (current: string, onPick: (id: string) => void) => (
     <select value={current} onChange={event => onPick(value(event))}>
@@ -89,12 +101,12 @@ export function PostExamAppealsDialog({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={close}
       title="Recursos"
       description="Questões que você vai contestar e em que pé está cada recurso."
       maxWidth="lg"
       footer={
-        <button type="button" class="btn small" onClick={onClose}>
+        <button type="button" class="btn small" onClick={close}>
           Fechar
         </button>
       }
@@ -164,9 +176,7 @@ export function PostExamAppealsDialog({
               Situação
               <select
                 value={item.status}
-                onChange={event =>
-                  patch(item.id, { status: value(event) as PostExamAppealStatus })
-                }
+                onChange={event => patch(item.id, { status: value(event) as PostExamAppealStatus })}
               >
                 {STATUSES.map(([status, label]) => (
                   <option key={status} value={status}>
@@ -178,14 +188,21 @@ export function PostExamAppealsDialog({
             <button
               type="button"
               class="btn ghost small"
-              onClick={() => commit(items.filter(other => other.id !== item.id))}
+              onClick={() => commit(latest.current.filter(other => other.id !== item.id))}
             >
               Remover
             </button>
           </fieldset>
         ))}
 
-        <fieldset class="post-exam__form m-0 border-0 p-0" aria-label="Novo recurso">
+        <form
+          class="post-exam__form m-0"
+          aria-label="Novo recurso"
+          onSubmit={event => {
+            event.preventDefault();
+            add();
+          }}
+        >
           <label>
             Questão
             <input
@@ -208,10 +225,10 @@ export function PostExamAppealsDialog({
               onInput={event => setReason(value(event))}
             />
           </label>
-          <button type="button" class="btn small" disabled={!question.trim()} onClick={add}>
+          <button type="submit" class="btn small" disabled={!question.trim()}>
             Adicionar
           </button>
-        </fieldset>
+        </form>
       </div>
     </Dialog>
   );
