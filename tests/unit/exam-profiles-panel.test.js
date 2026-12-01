@@ -32,7 +32,7 @@ const profile = (id, extra = {}) => ({
 });
 
 const noop = () => {};
-const panel = (profiles, focusId = profiles[0]?.id ?? null) =>
+const panel = (profiles, focusId = profiles[0]?.id ?? null, extra = {}) =>
   render(
     h(ExamProfilesPanel, {
       profiles,
@@ -43,6 +43,9 @@ const panel = (profiles, focusId = profiles[0]?.id ?? null) =>
       onEdit: noop,
       onArchive: noop,
       onDelete: noop,
+      manualFocus: false,
+      onFocus: noop,
+      ...extra,
     })
   );
 
@@ -68,27 +71,30 @@ test('ExamProfilesPanel — três provas: linhas, interesse e status em pt-BR', 
     assert.match(html, new RegExp(label));
   assert.match(html, /faltam 91 dias/);
   assert.match(html, /Em foco/);
-  assert.equal(
-    (html.match(/Pesos e corte: editáveis quando ela estiver em foco/g) || []).length,
-    2
-  );
+  assert.doesNotMatch(html, /Pesos e corte: editáveis quando ela estiver em foco/);
 });
 
-test('ExamOthersBadge — some com uma prova não arquivada e lista as outras', () => {
-  const props = { focusId: 'a', formatDate: d => d.split('-').reverse().join('/') };
-  assert.equal(
-    render(
-      h(ExamOthersBadge, {
-        ...props,
-        profiles: [profile('a'), profile('b', { status: 'arquivada' })],
-      })
-    ),
-    ''
-  );
-  const html = render(
-    h(ExamOthersBadge, { ...props, profiles: [profile('a'), profile('b'), profile('c')] })
-  );
-  assert.match(html, /\+2 provas/);
+test('ExamProfilesPanel — Pôr em foco só fora do foco e não arquivada', () => {
+  const html = panel([profile('a'), profile('b'), profile('c', { status: 'arquivada' })], 'a');
+  assert.equal((html.match(/Pôr em foco/g) || []).length, 1);
+  const row = id => html.split('data-exam-profile-row="').find(r => r.startsWith(id + '"'));
+  assert.match(row('b'), /Pôr em foco/);
+  assert.doesNotMatch(row('a'), /Pôr em foco/);
+  assert.doesNotMatch(row('c'), /Pôr em foco/);
+});
+
+test('ExamProfilesPanel — uma prova só não mostra o seletor', () => {
+  assert.doesNotMatch(panel([profile('a')]), /Pôr em foco/);
+});
+
+test('ExamProfilesPanel — marca do foco e Voltar para automática', () => {
+  const two = [profile('a'), profile('b')];
+  const manual = panel(two, 'a', { manualFocus: true });
+  assert.match(manual, /Em foco · escolhida/);
+  assert.match(manual, /Voltar para automática/);
+  const auto = panel(two, 'a');
+  assert.match(auto, /Em foco · automática/);
+  assert.doesNotMatch(auto, /Voltar para automática/);
 });
 
 function controllerFor(state, extra = {}) {
@@ -237,6 +243,23 @@ test('archiveExamProfile — arquiva e desarquiva', () => {
   assert.equal(state.examProfiles[1].status, 'arquivada');
   controller.archiveExamProfile('b');
   assert.equal(state.examProfiles[1].status, 'ativa');
+});
+
+test('setExamFocus — passa pelo commit, grava a escolha e volta para automática', () => {
+  const state = baseState([profile('a', { interest: 'principal' }), profile('b')]);
+  const steps = [];
+  const { controller, toasts, persists } = controllerFor(state, {
+    captureReadinessBeforeStrategy: () => steps.push('capture'),
+    invalidatePlanPreview: () => steps.push('invalidate'),
+  });
+  controller.setExamFocus('b');
+  assert.equal(state.examFocusOverride, 'b');
+  assert.equal(state.examFocusId, 'b');
+  assert.deepEqual(steps, ['capture', 'invalidate']);
+  assert.equal(persists(), 1);
+  controller.setExamFocus(null);
+  assert.equal(state.examFocusOverride, null);
+  assert.deepEqual(toasts, ['Prova posta em foco.', 'Foco automático.']);
 });
 
 test('ensureCatalogExamProfiles — cria perfil com o id e o rótulo do catálogo, sem duplicar', () => {

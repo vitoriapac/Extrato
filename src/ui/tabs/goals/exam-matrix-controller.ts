@@ -18,6 +18,7 @@ import { buildExamMasteryMatrix } from '../../../domain/analytics/exam-mastery-m
 import {
   draftExamProfile,
   removeExamProfile,
+  setExamFocusOverride,
   upsertExamProfile,
 } from '../../../application/exams/exam-profiles-sync.js';
 import type { ExamProfile } from '../../../core/types.js';
@@ -453,6 +454,8 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
         onEdit: editExamProfile,
         onArchive: archiveExamProfile,
         onDelete: deleteExamProfile,
+        manualFocus: Boolean(state.examFocusOverride),
+        onFocus: setExamFocus,
       }),
       mount
     );
@@ -532,6 +535,14 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
       state =>
         upsertExamProfile(state, { ...current, status: archived ? 'ativa' : 'arquivada' }, today()),
       archived ? 'Prova desarquivada.' : 'Prova arquivada.'
+    );
+  }
+
+  /** id = prova escolhida; null devolve o foco ao automático. */
+  function setExamFocus(id: string | null) {
+    commitExamProfile(
+      state => setExamFocusOverride(state, id, today()),
+      id ? 'Prova posta em foco.' : 'Foco automático.'
     );
   }
 
@@ -800,6 +811,7 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
     editExamProfile,
     archiveExamProfile,
     deleteExamProfile,
+    setExamFocus,
     includeTopicInExam,
     bindEvents,
     getFilters: () => ({ ...examMatrixFilters }),

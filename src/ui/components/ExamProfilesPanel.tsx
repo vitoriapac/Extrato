@@ -27,6 +27,9 @@ export interface ExamProfilesPanelProps {
   onEdit: (id: string, draft: ExamProfileDraft) => void;
   onArchive: (id: string) => void;
   onDelete: (id: string) => void;
+  /** Foco escolhido pela usuária (não o automático). */
+  manualFocus: boolean;
+  onFocus: (id: string | null) => void;
 }
 
 const INTEREST_LABELS: Record<ExamInterest, string> = {
@@ -209,6 +212,8 @@ export function ExamProfilesPanel({
   onEdit,
   onArchive,
   onDelete,
+  manualFocus,
+  onFocus,
 }: ExamProfilesPanelProps) {
   const [editing, setEditing] = useState<string | null>(null);
   const several = profiles.length > 1;
@@ -231,16 +236,12 @@ export function ExamProfilesPanel({
               <span class="text-sm">Interesse: {INTEREST_LABELS[profile.interest]}</span>
               {several && (
                 <span class="text-sm">
-                  {profile.id === focusId ? 'Em foco · ' : ''}
-                  {STATUS_LABELS[profile.status]}
+                  {profile.id === focusId
+                    ? `Em foco · ${manualFocus ? 'escolhida' : 'automática'}`
+                    : STATUS_LABELS[profile.status]}
                 </span>
               )}
             </div>
-            {several && profile.id !== focusId && (
-              <small class="text-secondary">
-                Pesos e corte: editáveis quando ela estiver em foco
-              </small>
-            )}
             <div class="flex flex-wrap gap-2">
               <Button
                 variant="ghost"
@@ -251,6 +252,26 @@ export function ExamProfilesPanel({
               >
                 Editar<span class="sr-only"> {profile.name}</span>
               </Button>
+              {several && profile.id !== focusId && profile.status !== 'arquivada' && (
+                <Button
+                  variant="ghost"
+                  size="small"
+                  className="min-h-touch"
+                  onClick={() => onFocus(profile.id)}
+                >
+                  Pôr em foco<span class="sr-only"> {profile.name}</span>
+                </Button>
+              )}
+              {several && profile.id === focusId && manualFocus && (
+                <Button
+                  variant="ghost"
+                  size="small"
+                  className="min-h-touch"
+                  onClick={() => onFocus(null)}
+                >
+                  Voltar para automática<span class="sr-only"> {profile.name}</span>
+                </Button>
+              )}
               {several && (
                 <Button
                   variant="ghost"

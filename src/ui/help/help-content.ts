@@ -402,7 +402,7 @@ const BASE_HELP_CATEGORIES: any[] = [
         flow: ['Interesse da prova', 'Urgência pela data', 'Plano equilibrado'],
         paragraphs: [
           'Em Planejamento, na aba Prova, Minhas provas lista cada prova com nome, data, interesse e status. Cada prova tem um interesse: Principal, Normal ou Treino. O plano equilibra as provas ativas pela urgência (quanto mais perto a data) vezes o interesse, e a revisão espaçada de todos os tópicos continua rodando.',
-          'Uma prova fica em foco e alimenta os painéis da prova, como o cabeçalho e A prova hoje. O foco é automático. Quando outras provas estão ativas, o cabeçalho mostra o selo "+N provas".',
+          'Uma prova fica em foco e alimenta os painéis da prova, como o cabeçalho e A prova hoje. O foco é automático. Quando outras provas estão ativas, o cabeçalho mostra o selo "+N provas". Para pôr outra prova em foco, use "Pôr em foco" em Minhas provas ou no selo "+N provas"; "Voltar para automática" devolve a escolha ao app.',
           'Reta final: uma prova Principal ou Normal a 15 dias ou menos assume o foco, e o plano inteiro passa para o modo de reta final com o horizonte na data dela. Treino nunca assume o foco por proximidade; só a urgência dela sobe. Mudanças nas provas não alteram o plano da semana já confirmado; valem para as sugestões e para o próximo plano. Com uma prova só, tudo funciona como antes.',
         ],
         action: { label: 'Abrir Minhas provas', target: 'exams' },
