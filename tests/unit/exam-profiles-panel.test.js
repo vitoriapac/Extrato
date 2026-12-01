@@ -97,6 +97,23 @@ test('ExamProfilesPanel — marca do foco e Voltar para automática', () => {
   assert.doesNotMatch(auto, /Voltar para automática/);
 });
 
+test('ExamOthersBadge — some com uma prova não arquivada e lista as outras', () => {
+  const props = { focusId: 'a', formatDate: d => d.split('-').reverse().join('/') };
+  assert.equal(
+    render(
+      h(ExamOthersBadge, {
+        ...props,
+        profiles: [profile('a'), profile('b', { status: 'arquivada' })],
+      })
+    ),
+    ''
+  );
+  const html = render(
+    h(ExamOthersBadge, { ...props, profiles: [profile('a'), profile('b'), profile('c')] })
+  );
+  assert.match(html, /\+2 provas/);
+});
+
 function controllerFor(state, extra = {}) {
   const toasts = [];
   const confirms = [];
