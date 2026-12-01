@@ -603,6 +603,33 @@
       "removalDecision": "retain_pending_contract_review"
     },
     {
+      "file": "tests/e2e/exam-focus-manual.spec.js",
+      "layer": "browser",
+      "area": "Inteligência da prova",
+      "areaBasis": "filename_hint",
+      "criticality": "functional",
+      "roles": [
+        "journey"
+      ],
+      "imports": [
+        "@playwright/test",
+        "./helpers.js",
+        "./helpers/app-state.js"
+      ],
+      "staticTestDeclarations": 3,
+      "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
+      "measuredCases": 0,
+      "observedCaseSeconds": null,
+      "durationBasis": "not_measured_per_file",
+      "snapshotPlatform": "none",
+      "currentGates": [
+        "test:e2e",
+        "test:full UTC"
+      ],
+      "stability": "not_assessed",
+      "removalDecision": "retain_pending_contract_review"
+    },
+    {
       "file": "tests/e2e/exam-import.spec.js",
       "layer": "browser",
       "area": "Inteligência da prova",
@@ -6783,7 +6810,7 @@
         "../../src/ui/tabs/goals/exam-matrix-controller.js",
         "../../src/application/exams/exam-profiles-sync.js"
       ],
-      "staticTestDeclarations": 15,
+      "staticTestDeclarations": 20,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -6817,7 +6844,7 @@
         "../../src/core/date-utils.js",
         "../../src/domain/planning/final-stretch-policy.js"
       ],
-      "staticTestDeclarations": 17,
+      "staticTestDeclarations": 24,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -9584,7 +9611,7 @@
         "../../src/domain/exams/exam-scope.js",
         "../../src/application/recommendations/study-candidate-service.js"
       ],
-      "staticTestDeclarations": 6,
+      "staticTestDeclarations": 9,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -13592,6 +13619,36 @@
         "../../src/state/defaults.ts"
       ],
       "staticTestDeclarations": 3,
+      "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
+      "measuredCases": 0,
+      "observedCaseSeconds": null,
+      "durationBasis": "not_measured_per_file",
+      "snapshotPlatform": "none",
+      "currentGates": [
+        "npm test",
+        "check",
+        "test:fast UTC/SP",
+        "test:regression UTC/SP",
+        "test:full UTC/SP"
+      ],
+      "stability": "not_assessed",
+      "removalDecision": "retain_pending_contract_review"
+    },
+    {
+      "file": "tests/unit/study-metrics-selectors.test.js",
+      "layer": "node",
+      "area": "Aplicação",
+      "areaBasis": "filename_hint",
+      "criticality": "functional",
+      "roles": [
+        "contract"
+      ],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "../../src/application/selectors/study-metrics-selectors.js"
+      ],
+      "staticTestDeclarations": 1,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

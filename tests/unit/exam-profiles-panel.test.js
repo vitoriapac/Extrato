@@ -98,7 +98,7 @@ test('ExamProfilesPanel — marca do foco e Voltar para automática', () => {
 });
 
 test('ExamOthersBadge — some com uma prova não arquivada e lista as outras', () => {
-  const props = { focusId: 'a', formatDate: d => d.split('-').reverse().join('/') };
+  const props = { focusId: 'a', manualFocus: false, formatDate: d => d.split('-').reverse().join('/') };
   assert.equal(
     render(
       h(ExamOthersBadge, {
@@ -368,4 +368,42 @@ test('ExamProfileForm — "Vale para todo o conteúdo" só destrava com tópicos
   const open = form(true);
   assert.doesNotMatch(open, /<input type="checkbox"[^>]* disabled/);
   assert.doesNotMatch(open, /Marque disciplinas desta prova/);
+});
+
+/** Percorre o vnode do painel do selo (o Popover fechado não o renderiza em string). */
+function badgePanel(props) {
+  const popover = ExamOthersBadge({
+    profiles: [profile('a'), profile('b'), profile('c')],
+    focusId: 'a',
+    manualFocus: false,
+    formatDate: d => d,
+    ...props,
+  });
+  const buttons = [];
+  const walk = node => {
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (!node || typeof node !== 'object') return;
+    if (typeof node.type === 'function' && node.props.onClick) buttons.push(node.props);
+    walk(node.props?.children);
+  };
+  walk(popover.props.children);
+  return { label: popover.props.triggerLabel, buttons };
+}
+
+test('ExamOthersBadge — escolhida no rótulo, Pôr em foco por prova e Voltar para automática', () => {
+  const calls = [];
+  const onFocus = id => calls.push(id);
+  const auto = badgePanel({ onFocus });
+  assert.doesNotMatch(auto.label, /escolhida/);
+  assert.equal(auto.buttons.length, 2);
+  auto.buttons[1].onClick();
+  assert.deepEqual(calls, ['c']);
+
+  const manual = badgePanel({ onFocus, manualFocus: true });
+  assert.match(manual.label, /escolhida/);
+  assert.equal(manual.buttons.length, 3);
+  manual.buttons[2].onClick();
+  assert.deepEqual(calls, ['c', null]);
+
+  assert.equal(badgePanel({ manualFocus: true }).buttons.length, 0);
 });

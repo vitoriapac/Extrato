@@ -169,6 +169,7 @@ export function wireUiControllers(deps: WireUiControllersDeps) {
   analyticsUi = wireAnalyticsAndShellUi({
     ...deps,
     examMatrixRows: () => planningUi.examMatrixController.currentRows(),
+    setExamFocus: (id: string | null) => planningUi.examMatrixController.setExamFocus(id),
     activeTabName,
     activateTab,
     renderAgenda: () => practiceUi.reviewsTabController.renderAgenda(),

@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-429 arquivos Node e 88 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+430 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -42,6 +42,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/e2e/error-notebook-and-a11y.spec.js | browser | Aplicação | functional | — | journey, demo, viewport | none |
 | tests/e2e/essential-mode.spec.js | browser | Aplicação | functional | — | journey, demo | none |
 | tests/e2e/evidence-calibration.spec.js | browser | Aplicação | functional | 7.8 | journey, viewport | none |
+| tests/e2e/exam-focus-manual.spec.js | browser | Inteligência da prova | functional | — | journey | none |
 | tests/e2e/exam-import.spec.js | browser | Inteligência da prova | critical | 45.2 | journey | none |
 | tests/e2e/exam-intelligence-hierarchy.spec.js | browser | Inteligência da prova | functional | 7.9 | journey, viewport | none |
 | tests/e2e/exam-intelligence-readonly.spec.js | browser | Inteligência da prova | functional | 3.3 | journey | none |
@@ -461,6 +462,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/study-day-count.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/study-day-summary.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/study-material.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/study-metrics-selectors.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/study-plan-builder-controller.test.js | node | Planejamento | functional | — | contract | none |
 | tests/unit/study-plan.test.js | node | Planejamento | functional | — | contract | none |
 | tests/unit/study-recommendation-controller.test.js | node | Recomendações | functional | — | contract | none |

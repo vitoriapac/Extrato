@@ -350,14 +350,23 @@ export function ExamProfilesPanel({
 export interface ExamOthersBadgeProps {
   profiles: ExamProfile[];
   focusId: string | null;
+  manualFocus: boolean;
   formatDate: (date: string) => string;
+  onFocus?: (id: string | null) => void;
 }
 
 /** Selo "+N provas" no cabeçalho: as outras provas não arquivadas, com nome e data. */
-export function ExamOthersBadge({ profiles, focusId, formatDate }: ExamOthersBadgeProps) {
+export function ExamOthersBadge({
+  profiles,
+  focusId,
+  manualFocus,
+  formatDate,
+  onFocus,
+}: ExamOthersBadgeProps) {
   const others = profiles.filter(p => p.status !== 'arquivada' && p.id !== focusId);
   if (profiles.filter(p => p.status !== 'arquivada').length <= 1 || !others.length) return null;
-  const label = `+${others.length} ${others.length === 1 ? 'prova' : 'provas'}`;
+  const count = `+${others.length} ${others.length === 1 ? 'prova' : 'provas'}`;
+  const label = manualFocus ? `${count} · escolhida` : count;
   return (
     <Popover
       triggerLabel={label}
@@ -373,9 +382,19 @@ export function ExamOthersBadge({ profiles, focusId, formatDate }: ExamOthersBad
         {others.map(p => (
           <li key={p.id}>
             <strong>{p.name}</strong> · {p.examDate ? formatDate(p.examDate) : 'Pré-edital'}
+            {onFocus && (
+              <Button variant="ghost" size="small" onClick={() => onFocus(p.id)}>
+                Pôr em foco<span class="sr-only"> {p.name}</span>
+              </Button>
+            )}
           </li>
         ))}
       </ul>
+      {onFocus && manualFocus && (
+        <Button variant="ghost" size="small" onClick={() => onFocus(null)}>
+          Voltar para automática
+        </Button>
+      )}
     </Popover>
   );
 }

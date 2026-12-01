@@ -286,6 +286,7 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
     recentPerformance: approvalReadinessService.recentPerformance,
     projectPerformance: approvalReadinessService.projectPerformance,
     examMatrixRows: () => deps.examMatrixRows?.() ?? [],
+    setExamFocus: (id: string | null) => deps.setExamFocus?.(id),
     intelligenceCandidates: studyCandidateService.intelligenceCandidates,
     revisoesAtrasadas: studyCandidateService.revisoesAtrasadas,
     getRevisoesUnificadas: studyMetricsSelectors.getRevisoesUnificadas,

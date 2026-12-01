@@ -97,6 +97,7 @@ export interface DashboardTabControllerDeps {
   getTopicName?: (id: string) => string;
   readinessResult?: (metrics?: any) => any;
   computeApprovalMetrics?: () => any;
+  setExamFocus?: (id: string | null) => void;
   recordProgressSnapshot?: (pct: number) => void;
   selectSessionHistoryDate?: (dateStr: string) => void;
   planStartDate?: () => string;
@@ -553,6 +554,8 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
         h(ExamOthersBadge, {
           profiles: state.examProfiles || [],
           focusId: state.examFocusId ?? null,
+          manualFocus: Boolean(state.examFocusOverride),
+          onFocus: deps.setExamFocus,
           formatDate: (date: string) => date.split('-').reverse().join('/'),
         }),
         othersMount
