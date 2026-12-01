@@ -237,7 +237,7 @@ export function ExamProfilesPanel({
               {several && (
                 <span class="text-sm">
                   {profile.id === focusId
-                    ? `Em foco · ${manualFocus ? 'escolhida' : 'automática'}${profile.status === 'ativa' ? '' : ` · ${STATUS_LABELS[profile.status]}`}`
+                    ? `Em foco · ${manualFocus ? 'escolhida' : 'automática'} · ${STATUS_LABELS[profile.status]}`
                     : STATUS_LABELS[profile.status]}
                 </span>
               )}

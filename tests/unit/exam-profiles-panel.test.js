@@ -93,7 +93,7 @@ test('ExamProfilesPanel — marca do foco e Voltar para automática', () => {
   assert.match(manual, /Em foco · escolhida/);
   assert.match(manual, /Voltar para automática/);
   const auto = panel(two, 'a');
-  assert.match(auto, /Em foco · automática/);
+  assert.match(auto, /Em foco · automática · Ativa/);
   assert.doesNotMatch(auto, /Voltar para automática/);
 });
 
