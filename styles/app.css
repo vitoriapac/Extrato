@@ -3974,7 +3974,7 @@ body:not(:has(#panel-dashboard.active)) .statement .mini-stats{display:none}
   .statement .statement-account{display:none}
 }
 /* Celular, Questões: formulário expresso logo abaixo do título; navegação por seções vem depois. */
-@media(max-width:760px){#panel-questoes{display:flex;flex-direction:column}#panel-questoes>.section-head.module-heading--section{order:0}#panel-questoes>#questionsMainContainer{order:1}#panel-questoes>.overview-nav{order:2;margin-top:var(--space-3);margin-bottom:var(--space-2)}}
+@media(max-width:760px){#panel-questoes.active{display:flex;flex-direction:column}#panel-questoes>.section-head.module-heading--section{order:0}#panel-questoes>#questionsMainContainer{order:1}#panel-questoes>.overview-nav{order:2;margin-top:var(--space-3);margin-bottom:var(--space-2)}}
 @media(max-width:600px){#panel-questoes .section-head.module-heading--section{display:grid;grid-template-columns:1fr 1fr;gap:8px}#panel-questoes .section-head.module-heading--section>.module-heading__title{grid-column:1/-1}#panel-questoes .section-head.module-heading--section .btn{width:100%;min-width:0}}
 @media(max-width:560px){
   .statement:not(.statement--compact) .statement-top{padding-bottom:4px;margin-bottom:6px}

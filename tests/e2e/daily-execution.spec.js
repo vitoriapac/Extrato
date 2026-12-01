@@ -152,7 +152,7 @@ test('execução diária explica estados vazios, parciais, concluídos e cronôm
   empty.dailyPlans[0].items = [];
   empty.dailyPlans[0].plannedMinutes = 0;
   await apply(empty);
-  await expect(card).toContainText('Não há atividade elegível');
+  await expect(card).toContainText('Nenhuma atividade do plano para hoje');
   await expect(card.getByRole('button', { name: 'Abrir planejamento' })).toBeVisible();
   await apply(base);
   for (const width of [320, 390, 430, 1440]) {
