@@ -1,6 +1,6 @@
 # "Fiz a prova": nota por disciplina e recursos
 
-Status: aprovado em 30/11/2026
+Status: implementado em 01/12/2026
 
 ## Por quê
 

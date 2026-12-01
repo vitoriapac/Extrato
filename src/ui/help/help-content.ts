@@ -407,6 +407,17 @@ const BASE_HELP_CATEGORIES: any[] = [
         action: { label: 'Abrir Minhas provas', target: 'exams' },
       },
       {
+        id: 'post-exam',
+        title: 'Depois da prova: nota e recursos',
+        summary: 'Confira o gabarito por disciplina e acompanhe os recursos.',
+        flow: ['Gabarito preliminar', 'Nota por disciplina', 'Recursos', 'Arquivar o ciclo'],
+        paragraphs: [
+          'Nos dias depois da prova, o cartão Depois da prova, na Visão geral, calcula a nota estimada pelo gabarito preliminar. Em Detalhar por disciplina, informe questões e acertos de cada matéria (e os erros, na prova de certo ou errado). A nota usa os pesos do edital quando algum peso é diferente de 1, e o cartão avisa se ficou abaixo do mínimo de uma disciplina ou de um bloco. Se faltar preencher alguma disciplina, a nota aparece como parcial, com N de M disciplinas. Ao salvar, a soma vai para os totais do cartão.',
+          'Em Recursos, cada item guarda a questão, a disciplina, o motivo e a situação: Preparando, Enviado, Deferido ou Indeferido. Tudo salva a cada mudança. O prazo final e a tarefa na véspera, na Agenda, ficam dentro do mesmo diálogo, e o cartão mostra o resumo, como 3 recursos, 1 enviado, prazo em 2 dias.',
+          'Ao arquivar o ciclo e seguir para a próxima prova, o detalhamento por disciplina e os recursos vão para o histórico do ciclo.',
+        ],
+      },
+      {
         id: 'exam-history',
         title: 'Provas históricas',
         summary: 'Entenda o que costuma aparecer na prova.',
