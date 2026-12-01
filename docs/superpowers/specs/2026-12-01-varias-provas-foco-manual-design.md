@@ -1,6 +1,6 @@
 # Várias provas: foco escolhido à mão e "restantes" da prova em foco
 
-Status: aprovada em 01/12/2026
+Status: implementado em 01/12/2026
 
 ## Por quê
 
