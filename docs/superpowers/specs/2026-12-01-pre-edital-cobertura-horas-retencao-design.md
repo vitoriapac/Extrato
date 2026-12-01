@@ -1,6 +1,6 @@
 # Pré-edital: cobertura, horas do mês e retenção
 
-Status: aprovado em 01/12/2026
+Status: implementado em 01/12/2026
 
 ## Por quê
 
