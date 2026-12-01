@@ -1,10 +1,21 @@
 import { addLocalDays, parseLocalDate } from '../../core/date-utils.ts';
 import { uid } from '../../core/utils.ts';
-import { scorePercent, type SimulationScoring } from '../exams/simulation-score.ts';
+import {
+  blocksBelowMinimum,
+  scorePercent,
+  subjectsBelowMinimum,
+  weightedSimulationScore,
+  type SimulationScoring,
+} from '../exams/simulation-score.ts';
 import { cutoffPercent } from '../analytics/cutoff-reference.ts';
 import { createExam } from '../exam-intelligence/exam.js';
 import type {
   ArchivedExamCycle,
+  ExamBlockConfig,
+  ExamBlueprintSubject,
+  PostExamAppeal,
+  PostExamAppealStatus,
+  PostExamBreakdownItem,
   PostExamRecord,
   ProjectedScoreRange,
 } from '../../core/types.ts';
@@ -27,9 +38,19 @@ export function normalizePostExam(raw: unknown): PostExamRecord | null {
   const source = raw as Record<string, unknown>;
   const examDate = date(source.examDate);
   if (!examDate) return null;
-  const total = count(source.total);
-  const correct = count(source.correct);
-  const wrong = count(source.wrong);
+  let total = count(source.total);
+  let correct = count(source.correct);
+  let wrong = count(source.wrong);
+  const breakdown = normalizeBreakdown(source.breakdown);
+  if (breakdown.length) {
+    total = breakdown.reduce((sum, item) => sum + item.total, 0);
+    correct = breakdown.reduce((sum, item) => sum + item.correct, 0);
+    // Erros só somam quando toda linha os informou; senão vale o campo bruto.
+    if (breakdown.every(item => item.wrong != null)) {
+      wrong = breakdown.reduce((sum, item) => sum + (item.wrong ?? 0), 0);
+    }
+  }
+  const appeals = normalizeAppeals(source.appeals);
   return {
     examDate,
     total: total || null,
@@ -39,7 +60,50 @@ export function normalizePostExam(raw: unknown): PostExamRecord | null {
         ? Math.min(wrong, total - Math.min(correct, total))
         : wrong,
     appealDeadline: date(source.appealDeadline),
+    ...(breakdown.length ? { breakdown } : {}),
+    ...(appeals.length ? { appeals } : {}),
   };
+}
+
+const APPEAL_STATUSES: PostExamAppealStatus[] = ['preparando', 'enviado', 'deferido', 'indeferido'];
+
+function normalizeBreakdown(raw: unknown): PostExamBreakdownItem[] {
+  if (!Array.isArray(raw)) return [];
+  const items: PostExamBreakdownItem[] = [];
+  for (const entry of raw) {
+    const row = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
+    const subjectId = typeof row.subjectId === 'string' ? row.subjectId.trim() : '';
+    const total = count(row.total);
+    if (!subjectId || !total) continue;
+    const correct = Math.min(count(row.correct) ?? 0, total);
+    const wrong = count(row.wrong);
+    items.push({
+      subjectId,
+      total,
+      correct,
+      wrong: wrong == null ? null : Math.min(wrong, total - correct),
+    });
+  }
+  return items;
+}
+
+function normalizeAppeals(raw: unknown): PostExamAppeal[] {
+  if (!Array.isArray(raw)) return [];
+  const items: PostExamAppeal[] = [];
+  for (const entry of raw) {
+    const row = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
+    const question = typeof row.question === 'string' ? row.question.trim().slice(0, 40) : '';
+    const status = row.status as PostExamAppealStatus;
+    if (!question || !APPEAL_STATUSES.includes(status)) continue;
+    items.push({
+      id: typeof row.id === 'string' && row.id ? row.id : uid('appeal'),
+      question,
+      subjectId: typeof row.subjectId === 'string' && row.subjectId ? row.subjectId : null,
+      reason: typeof row.reason === 'string' ? row.reason.slice(0, 280) : '',
+      status,
+    });
+  }
+  return items;
 }
 
 export interface PostExamModel {
@@ -57,7 +121,17 @@ export interface PostExamModel {
   appealDaysLeft: number | null;
   /** Comparação com a última faixa projetada antes da prova, se disponível. */
   projectionComparison: PostExamProjectionComparison | null;
+  /** Há detalhamento e algum peso do edital entrou na conta. */
+  weighted: boolean;
+  /** Disciplinas do edital preenchidas; null sem detalhamento ou com todas preenchidas. */
+  partial: { filled: number; total: number } | null;
+  belowMinimum: PostExamBelowMinimum[];
+  appeals: PostExamAppeal[];
 }
+
+export type PostExamBelowMinimum =
+  | { kind: 'subject'; subjectId: string; score: number; minimum: number }
+  | { kind: 'block'; blockName: string; score: number; minimum: number };
 
 const daysBetween = (from: string, to: string) =>
   Math.round(
@@ -77,6 +151,8 @@ export function buildPostExamModel({
   cutoff = null,
   targetScore = null,
   projectedRange = null,
+  blueprintSubjects = [],
+  blocks = [],
 }: {
   examDate: string | null;
   today: string;
@@ -85,6 +161,8 @@ export function buildPostExamModel({
   cutoff?: unknown;
   targetScore?: number | null;
   projectedRange?: ProjectedScoreRange | null;
+  blueprintSubjects?: ExamBlueprintSubject[];
+  blocks?: ExamBlockConfig[];
 }): PostExamModel | null {
   if (!date(examDate) || !date(today)) return null;
   const daysSince = daysBetween(examDate!, today);
@@ -94,8 +172,11 @@ export function buildPostExamModel({
       ? record
       : { examDate: examDate!, total: null, correct: null, wrong: null, appealDeadline: null };
   const net = scoring === 'certo-errado';
-  const estimate =
-    own.total && own.correct != null
+  const breakdown = own.breakdown ?? [];
+  const sim = { total: own.total, correct: own.correct, wrong: own.wrong, scoring, breakdown };
+  const estimate = breakdown.length
+    ? round1(weightedSimulationScore(sim, blueprintSubjects))
+    : own.total && own.correct != null
       ? round1(
           scorePercent(
             { total: own.total, correct: own.correct, wrong: own.wrong ?? undefined },
@@ -103,6 +184,29 @@ export function buildPostExamModel({
           )
         )
       : null;
+  const weighted =
+    breakdown.length > 0 &&
+    breakdown.some(row =>
+      blueprintSubjects.some(item => item.subjectId === row.subjectId && item.questionWeight != null)
+    );
+  const editalIds = new Set(blueprintSubjects.map(item => item.subjectId).filter(Boolean));
+  const filled = new Set(breakdown.map(row => row.subjectId).filter(id => editalIds.has(id))).size;
+  const partial =
+    breakdown.length && filled < editalIds.size ? { filled, total: editalIds.size } : null;
+  const belowMinimum: PostExamBelowMinimum[] = [
+    ...subjectsBelowMinimum(sim, blueprintSubjects).map(miss => ({
+      kind: 'subject' as const,
+      subjectId: miss.subjectId,
+      score: miss.score,
+      minimum: miss.minimum,
+    })),
+    ...blocksBelowMinimum(sim, blocks, blueprintSubjects).map(miss => ({
+      kind: 'block' as const,
+      blockName: miss.blockName,
+      score: miss.score,
+      minimum: miss.minimum,
+    })),
+  ];
   const cutoffValue = cutoffPercent(cutoff);
   const target =
     targetScore != null && Number.isFinite(Number(targetScore)) ? Number(targetScore) : null;
@@ -120,7 +224,30 @@ export function buildPostExamModel({
     targetGap: estimate !== null && target !== null ? round1(estimate - target) : null,
     appealDaysLeft: appealDaysLeft !== null && appealDaysLeft >= 0 ? appealDaysLeft : null,
     projectionComparison,
+    weighted,
+    partial,
+    belowMinimum,
+    appeals: own.appeals ?? [],
   };
+}
+
+/** Resumo dos recursos para o cartão: "3 recursos · 1 enviado · prazo em 2 dias". */
+export function summarizeAppeals(
+  appeals: PostExamAppeal[],
+  appealDaysLeft: number | null
+): string | null {
+  if (!appeals.length) return null;
+  const sent = appeals.filter(item => item.status === 'enviado').length;
+  const parts = [`${appeals.length} ${appeals.length === 1 ? 'recurso' : 'recursos'}`];
+  if (sent) parts.push(`${sent} ${sent === 1 ? 'enviado' : 'enviados'}`);
+  if (appealDaysLeft != null) {
+    parts.push(
+      appealDaysLeft === 0
+        ? 'prazo hoje'
+        : `prazo em ${appealDaysLeft} ${appealDaysLeft === 1 ? 'dia' : 'dias'}`
+    );
+  }
+  return parts.join(' · ');
 }
 
 /** Véspera do prazo de recurso, para a tarefa chegar antes de o prazo vencer; nunca antes de hoje. */
@@ -188,6 +315,8 @@ export function buildArchivedExamCycle(input: BuildArchivedExamCycleInput): Arch
     projectedRange: input.projectedRange ? { ...input.projectedRange } : null,
     readinessAtClose: input.readinessAtClose ?? null,
     historicalExamId: input.historicalExamId ?? null,
+    breakdown: (record?.breakdown ?? []).map(item => ({ ...item })),
+    appeals: (record?.appeals ?? []).map(item => ({ ...item })),
   };
 }
 

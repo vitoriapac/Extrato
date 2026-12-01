@@ -2497,6 +2497,11 @@
       "rationale": "Regra de negócio pura em Node pré-existente: progresso por artigo e voltas no Caderno de Leis."
     },
     {
+      "file": "tests/unit/post-exam-breakdown.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato Node do domínio pós-prova: detalhamento por disciplina, nota ponderada e recursos."
+    },
+    {
       "file": "tests/unit/post-exam.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node pré-existente: fluxo de encerramento e leitura pós-prova."

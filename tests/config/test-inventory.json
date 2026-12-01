@@ -9801,6 +9801,39 @@
       "removalDecision": "retain_pending_contract_review"
     },
     {
+      "file": "tests/unit/post-exam-breakdown.test.js",
+      "layer": "node",
+      "area": "Inteligência da prova",
+      "areaBasis": "filename_hint",
+      "criticality": "functional",
+      "roles": [
+        "contract"
+      ],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "../../src/domain/planning/post-exam.ts",
+        "../../src/domain/exams/simulation-score.ts",
+        "../../src/application/exams/exam-profiles-sync.js",
+        "../../src/state/defaults.js"
+      ],
+      "staticTestDeclarations": 10,
+      "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
+      "measuredCases": 0,
+      "observedCaseSeconds": null,
+      "durationBasis": "not_measured_per_file",
+      "snapshotPlatform": "none",
+      "currentGates": [
+        "npm test",
+        "check",
+        "test:fast UTC/SP",
+        "test:regression UTC/SP",
+        "test:full UTC/SP"
+      ],
+      "stability": "not_assessed",
+      "removalDecision": "retain_pending_contract_review"
+    },
+    {
       "file": "tests/unit/post-exam-cycle-with-profiles.test.js",
       "layer": "node",
       "area": "Inteligência da prova",

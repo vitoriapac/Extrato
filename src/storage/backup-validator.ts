@@ -685,7 +685,10 @@ export function validateNormalizedBackup(data: any): { valid: true } | BackupVal
         !isPlainObject(item) ||
         !isSafeId(item.id) ||
         !isISODate(item.examDate) ||
-        !isISODate(item.archivedAt)
+        !isISODate(item.archivedAt) ||
+        [item.breakdown, item.appeals].some(
+          list => list !== undefined && (!Array.isArray(list) || list.length > 200)
+        )
       ) {
         return fail('Um ciclo de prova arquivado possui dados inválidos.');
       }

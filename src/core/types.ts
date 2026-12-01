@@ -324,12 +324,31 @@ export interface ExamProfile extends Omit<ExamBlueprint, 'activeExamTags'> {
   allContent?: boolean;
 }
 
+export type PostExamAppealStatus = 'preparando' | 'enviado' | 'deferido' | 'indeferido';
+
+export interface PostExamBreakdownItem {
+  subjectId: string;
+  total: number;
+  correct: number;
+  wrong: number | null;
+}
+
+export interface PostExamAppeal {
+  id: string;
+  question: string;
+  subjectId: string | null;
+  reason: string;
+  status: PostExamAppealStatus;
+}
+
 export interface PostExamRecord {
   examDate: string;
   total: number | null;
   correct: number | null;
   wrong: number | null;
   appealDeadline: string | null;
+  breakdown?: PostExamBreakdownItem[];
+  appeals?: PostExamAppeal[];
 }
 
 /** Faixa da projeção de nota (em %) emitida antes da prova. */
@@ -363,6 +382,8 @@ export interface ArchivedExamCycle {
   readinessAtClose: number | null;
   /** Prova registrada na Inteligência de Provas a partir deste ciclo, se houver. */
   historicalExamId: string | null;
+  breakdown: PostExamBreakdownItem[];
+  appeals: PostExamAppeal[];
 }
 
 export type SleepQuality = 'good' | 'ok' | 'poor';

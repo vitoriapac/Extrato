@@ -67,6 +67,8 @@ test('validateBackupData aceita backup v38 com archivedExamCycles e estratégia 
       projectedRange: { date: '2026-11-10', low: 68, central: 71, high: 74 },
       readinessAtClose: 76,
       historicalExamId: null,
+      breakdown: [],
+      appeals: [],
     },
   ];
   state.simulados = [

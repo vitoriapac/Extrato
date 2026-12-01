@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-425 arquivos Node e 85 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+426 arquivos Node e 85 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -339,6 +339,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/plateau-detector-view-model.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/plateau-detector.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/post-edital-diff-and-fgv-parser.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/post-exam-breakdown.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/post-exam-cycle-with-profiles.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/post-exam.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/post-simulation-replan.test.js | node | Planejamento | critical | — | contract | none |
