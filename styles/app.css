@@ -151,6 +151,7 @@
   .exam-countdown-figure{
     font-family:var(--font-display);font-weight:600;font-size:18px;color:var(--brand-on-header);
   }
+  .exam-countdown-item{white-space:nowrap}
   .exam-countdown-figure.urgent{color:var(--warn-on-dark);}
 
 

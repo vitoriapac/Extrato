@@ -560,16 +560,25 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     if (!fig) return;
 
     if (!state.examDate) {
-      fig.textContent = state.examBlueprint?.preEdital
-        ? formatPreEditalLine(
-            buildPreEditalSummary({
-              state,
-              today: todayISO(),
-              topics: deps.activeTopics?.() ?? [],
-              retention: deps.computeApprovalMetrics?.()?.retencao,
-            })
-          )
-        : 'defina a data da prova';
+      if (state.examBlueprint?.preEdital) {
+        const line = formatPreEditalLine(
+          buildPreEditalSummary({
+            state,
+            today: todayISO(),
+            topics: deps.activeTopics?.() ?? [],
+            retention: deps.computeApprovalMetrics?.()?.retencao,
+          })
+        );
+        // Cada item é um span nowrap: em tela estreita a linha quebra entre itens, sem cortar.
+        fig.textContent = '';
+        line.split(' · ').forEach((item, i) => {
+          if (i) fig.append(' · ');
+          const span = doc.createElement('span');
+          span.className = 'exam-countdown-item';
+          span.textContent = item;
+          fig.append(span);
+        });
+      } else fig.textContent = 'defina a data da prova';
       fig.classList.remove('urgent');
       return;
     }

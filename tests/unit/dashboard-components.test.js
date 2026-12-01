@@ -198,9 +198,16 @@ function countdownFigure(state, extra = {}) {
       style: {},
       classList: { toggle: () => {}, remove: () => {} },
       setAttribute: () => {},
+      append(...nodes) {
+        this.textContent += nodes.map(n => (typeof n === 'string' ? n : n.textContent)).join('');
+      },
     });
   createDashboardTabController({
-    document: { getElementById: id => elements[id] || makeEl(id), activeElement: null },
+    document: {
+      getElementById: id => elements[id] || makeEl(id),
+      activeElement: null,
+      createElement: () => ({ className: '', textContent: '' }),
+    },
     getState: () => state,
     todayISO: () => '2026-12-01',
     planStartDate: () => '2026-01-01',
