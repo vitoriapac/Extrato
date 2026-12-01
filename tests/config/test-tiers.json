@@ -366,6 +366,11 @@
       ]
     },
     {
+      "file": "tests/e2e/post-exam-breakdown.spec.js",
+      "tier": "FULL",
+      "rationale": "Jornada E2E do Depois da prova: gabarito por disciplina, nota ponderada, mínimo eliminatório e persistência."
+    },
+    {
       "file": "tests/e2e/calendar-studied.spec.js",
       "tier": "FULL",
       "rationale": "Jornada E2E do Estudado na Agenda: linha na célula, seção na gaveta e célula a 320px sem estourar."
@@ -2495,6 +2500,11 @@
       "file": "tests/unit/law-notebook.test.js",
       "tier": "FAST_GATE",
       "rationale": "Regra de negócio pura em Node pré-existente: progresso por artigo e voltas no Caderno de Leis."
+    },
+    {
+      "file": "tests/unit/post-exam-breakdown-dialog.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Render do diálogo Por disciplina e do cartão Depois da prova: nota parcial, mínimos e rodapé."
     },
     {
       "file": "tests/unit/post-exam-breakdown.test.js",

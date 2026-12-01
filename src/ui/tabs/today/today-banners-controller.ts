@@ -184,6 +184,8 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
       cutoff: blueprint.cutoff,
       targetScore: blueprint.targetScore ?? null,
       projectedRange,
+      blueprintSubjects: blueprint.subjects || [],
+      blocks: blueprint.blocks || [],
     });
     if (!model) return false;
     const appealTitle = `Prazo de recurso da prova de ${model.examDate.split('-').reverse().join('/')}`;
@@ -204,6 +206,21 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
         defaultHistoricalMeta: {
           board: blueprint.banca || '',
         },
+        blueprintSubjects: blueprint.subjects || [],
+        blocks: blueprint.blocks || [],
+        subjectNames: Object.fromEntries(
+          (state.subjects || []).map((s: { id: string; name: string }) => [s.id, s.name])
+        ),
+        breakdownRows: (blueprint.subjects || [])
+          .filter((item: { subjectId?: string | null }) => item.subjectId)
+          .map((item: { subjectId: string; expectedQuestions?: number }) => ({
+            subjectId: item.subjectId,
+            name:
+              (state.subjects || []).find((s: { id: string }) => s.id === item.subjectId)?.name ||
+              item.subjectId,
+            expectedQuestions: item.expectedQuestions || 0,
+          })),
+        onSaveBreakdown: breakdown => save({ breakdown }),
         onSaveAnswers: answers => save(answers),
         onSaveAppeal: deadline => save({ appealDeadline: deadline || null }),
         onScheduleAppeal: () => {

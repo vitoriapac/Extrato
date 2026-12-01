@@ -5,7 +5,13 @@ import type {
   HistoricalExamMetadataInput,
   PostExamTransitionMode,
 } from '../../application/exams/archive-post-exam-cycle.js';
+import type {
+  ExamBlockConfig,
+  ExamBlueprintSubject,
+  PostExamBreakdownItem,
+} from '../../core/types.js';
 import { Icon } from '../primitives/icon.js';
+import { PostExamBreakdownDialog, type BreakdownRow } from './PostExamBreakdownDialog.js';
 
 export interface PostExamArchivePayload {
   transitionMode: PostExamTransitionMode;
@@ -20,6 +26,13 @@ export interface PostExamCardProps {
   onSaveAppeal: (deadline: string) => void;
   onScheduleAppeal: () => void;
   appealScheduled: boolean;
+  /** id → nome da disciplina, para as linhas de mínimo. */
+  subjectNames?: Record<string, string>;
+  /** Disciplinas do edital; vazio esconde "Detalhar por disciplina". */
+  breakdownRows?: BreakdownRow[];
+  blueprintSubjects?: ExamBlueprintSubject[];
+  blocks?: ExamBlockConfig[];
+  onSaveBreakdown?: (breakdown: PostExamBreakdownItem[] | []) => void;
   defaultHistoricalMeta?: Partial<HistoricalExamMetadataInput>;
   onArchiveCycle?: (
     payload: PostExamArchivePayload
@@ -27,6 +40,7 @@ export interface PostExamCardProps {
 }
 
 const dec = (value: number) => String(value).replace('.', ',');
+const round1 = (value: number) => Math.round(value * 10) / 10;
 // "do corte" e "da meta": o rótulo já vem com o artigo contraído.
 const gapText = (gap: number, label: 'do corte' | 'da meta', reference: number) =>
   gap === 0
@@ -40,6 +54,11 @@ export function PostExamCard({
   onSaveAppeal,
   onScheduleAppeal,
   appealScheduled,
+  subjectNames = {},
+  breakdownRows = [],
+  blueprintSubjects = [],
+  blocks = [],
+  onSaveBreakdown,
   defaultHistoricalMeta,
   onArchiveCycle,
 }: PostExamCardProps) {
@@ -47,6 +66,7 @@ export function PostExamCard({
   const [total, setTotal] = useState(record.total != null ? String(record.total) : '');
   const [correct, setCorrect] = useState(record.correct != null ? String(record.correct) : '');
   const [wrong, setWrong] = useState(record.wrong != null ? String(record.wrong) : '');
+  const [breakdownOpen, setBreakdownOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [transitionMode, setTransitionMode] = useState<PostExamTransitionMode>('nextExam');
   const [nextExamDate, setNextExamDate] = useState('');
@@ -57,6 +77,8 @@ export function PostExamCard({
   const [board, setBoard] = useState(defaultHistoricalMeta?.board || '');
   const [archiveError, setArchiveError] = useState<string | null>(null);
   const [archiving, setArchiving] = useState(false);
+  const detailed = !!record.breakdown?.length;
+  const canDetail = breakdownRows.length > 0 && !!onSaveBreakdown;
   const input = (setter: (value: string) => void) => (event: Event) =>
     setter((event.target as HTMLInputElement).value);
 
@@ -86,7 +108,8 @@ export function PostExamCard({
             type="number"
             min="1"
             inputMode="numeric"
-            value={total}
+            value={detailed ? String(record.total ?? '') : total}
+            readOnly={detailed}
             onInput={input(setTotal)}
           />
         </label>
@@ -96,7 +119,8 @@ export function PostExamCard({
             type="number"
             min="0"
             inputMode="numeric"
-            value={correct}
+            value={detailed ? String(record.correct ?? '') : correct}
+            readOnly={detailed}
             onInput={input(setCorrect)}
           />
         </label>
@@ -107,24 +131,65 @@ export function PostExamCard({
               type="number"
               min="0"
               inputMode="numeric"
-              value={wrong}
+              value={detailed ? String(record.wrong ?? '') : wrong}
+              readOnly={detailed}
               onInput={input(setWrong)}
             />
           </label>
         )}
-        <button type="submit" class="btn small">
-          Calcular nota
-        </button>
+        {detailed && canDetail ? (
+          <button type="button" class="btn ghost small" onClick={() => setBreakdownOpen(true)}>
+            Editar por disciplina
+          </button>
+        ) : (
+          <button type="submit" class="btn small">
+            Calcular nota
+          </button>
+        )}
+        {!detailed && canDetail && (
+          <button type="button" class="btn ghost small" onClick={() => setBreakdownOpen(true)}>
+            Detalhar por disciplina
+          </button>
+        )}
       </form>
+      {canDetail && (
+        <PostExamBreakdownDialog
+          open={breakdownOpen}
+          rows={breakdownRows}
+          net={model.net}
+          blueprintSubjects={blueprintSubjects}
+          blocks={blocks}
+          initial={record.breakdown}
+          onSave={onSaveBreakdown!}
+          onClose={() => setBreakdownOpen(false)}
+        />
+      )}
       {model.estimate !== null && (
         <p class="post-exam__result" aria-live="polite">
           {model.net ? 'Nota líquida estimada' : 'Nota estimada'}:{' '}
           <strong>{dec(model.estimate)}%</strong>
           {model.cutoffGap !== null && ` · ${gapText(model.cutoffGap, 'do corte', model.cutoff!)}`}
-          {model.targetGap !== null && ` · ${gapText(model.targetGap, 'da meta', model.target!)}`}.
-          Pelo gabarito preliminar e sem pesos por disciplina: o resultado oficial pode mudar.
+          {model.partial &&
+            ` · nota parcial · ${model.partial.filled} de ${model.partial.total} disciplinas`}
+          {model.targetGap !== null && ` · ${gapText(model.targetGap, 'da meta', model.target!)}`}.{' '}
+          {!detailed
+            ? 'Pelo gabarito preliminar e sem pesos por disciplina: o resultado oficial pode mudar.'
+            : model.weighted
+              ? 'Pelo gabarito preliminar, com os pesos do edital: o resultado oficial pode mudar.'
+              : 'Pelo gabarito preliminar: o resultado oficial pode mudar.'}
         </p>
       )}
+      {model.belowMinimum.map(miss => (
+        <p
+          key={miss.kind === 'subject' ? miss.subjectId : `bloco-${miss.blockName}`}
+          class="post-exam__result text-status-danger"
+        >
+          {miss.kind === 'subject'
+            ? `Abaixo do mínimo em ${subjectNames[miss.subjectId] || miss.subjectId}`
+            : `Abaixo do mínimo no bloco ${miss.blockName}`}{' '}
+          ({dec(round1(miss.score))}% de {dec(miss.minimum)}%)
+        </p>
+      ))}
       {model.projectionComparison && (
         <p class="post-exam__result text-xs text-content-secondary" aria-live="polite">
           {model.projectionComparison.status === 'inside'
@@ -251,7 +316,9 @@ export function PostExamCard({
                     setRegisterHistorical((event.target as HTMLInputElement).checked)
                   }
                 />
-                <span>Registrar também na Inteligência de Provas (para importar o caderno depois)</span>
+                <span>
+                  Registrar também na Inteligência de Provas (para importar o caderno depois)
+                </span>
               </label>
               {registerHistorical && (
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -302,11 +369,7 @@ export function PostExamCard({
                 <button type="submit" class="btn small" disabled={archiving}>
                   Confirmar arquivamento
                 </button>
-                <button
-                  type="button"
-                  class="btn ghost small"
-                  onClick={() => setArchiveOpen(false)}
-                >
+                <button type="button" class="btn ghost small" onClick={() => setArchiveOpen(false)}>
                   Cancelar
                 </button>
               </div>

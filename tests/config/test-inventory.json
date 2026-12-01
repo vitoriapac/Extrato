@@ -1274,6 +1274,32 @@
       "removalDecision": "retain_pending_contract_review"
     },
     {
+      "file": "tests/e2e/post-exam-breakdown.spec.js",
+      "layer": "browser",
+      "area": "Inteligência da prova",
+      "areaBasis": "filename_hint",
+      "criticality": "functional",
+      "roles": [
+        "journey"
+      ],
+      "imports": [
+        "@playwright/test",
+        "./helpers.js"
+      ],
+      "staticTestDeclarations": 2,
+      "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
+      "measuredCases": 0,
+      "observedCaseSeconds": null,
+      "durationBasis": "not_measured_per_file",
+      "snapshotPlatform": "none",
+      "currentGates": [
+        "test:e2e",
+        "test:full UTC"
+      ],
+      "stability": "not_assessed",
+      "removalDecision": "retain_pending_contract_review"
+    },
+    {
       "file": "tests/e2e/preparation-signals.spec.js",
       "layer": "browser",
       "area": "Aplicação",
@@ -9801,6 +9827,40 @@
       "removalDecision": "retain_pending_contract_review"
     },
     {
+      "file": "tests/unit/post-exam-breakdown-dialog.test.js",
+      "layer": "node",
+      "area": "Inteligência da prova",
+      "areaBasis": "filename_hint",
+      "criticality": "functional",
+      "roles": [
+        "contract"
+      ],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "preact",
+        "preact-render-to-string",
+        "../../src/ui/components/PostExamBreakdownDialog.js",
+        "../../src/ui/components/PostExamCard.js",
+        "../../src/domain/planning/post-exam.js"
+      ],
+      "staticTestDeclarations": 4,
+      "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
+      "measuredCases": 0,
+      "observedCaseSeconds": null,
+      "durationBasis": "not_measured_per_file",
+      "snapshotPlatform": "none",
+      "currentGates": [
+        "npm test",
+        "check",
+        "test:fast UTC/SP",
+        "test:regression UTC/SP",
+        "test:full UTC/SP"
+      ],
+      "stability": "not_assessed",
+      "removalDecision": "retain_pending_contract_review"
+    },
+    {
       "file": "tests/unit/post-exam-breakdown.test.js",
       "layer": "node",
       "area": "Inteligência da prova",
@@ -9817,7 +9877,7 @@
         "../../src/application/exams/exam-profiles-sync.js",
         "../../src/state/defaults.js"
       ],
-      "staticTestDeclarations": 10,
+      "staticTestDeclarations": 12,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
