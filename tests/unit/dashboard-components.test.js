@@ -9,7 +9,10 @@ import { AllocationBalanceGrid } from '../../src/ui/tabs/dashboard/AllocationBal
 import { CriticalVulnerabilitiesGrid } from '../../src/ui/tabs/dashboard/CriticalVulnerabilitiesGrid.js';
 import { VolatileMasteryGrid } from '../../src/ui/tabs/dashboard/VolatileMasteryGrid.js';
 import { SyllabusHealthCard } from '../../src/ui/tabs/dashboard/SyllabusHealthCard.js';
-import { CockpitSidebarCards, TodayGoalCard } from '../../src/ui/tabs/dashboard/CockpitSidebarCards.js';
+import {
+  CockpitSidebarCards,
+  TodayGoalCard,
+} from '../../src/ui/tabs/dashboard/CockpitSidebarCards.js';
 import { buildAllocationBalanceViewModel } from '../../src/application/analytics/build-allocation-balance-view-model.js';
 import { buildCriticalVulnerabilitiesViewModel } from '../../src/application/analytics/build-critical-vulnerabilities-view-model.js';
 import { buildVolatileMasteryViewModel } from '../../src/application/analytics/build-volatile-mastery-view-model.js';
@@ -186,6 +189,55 @@ test('createDashboardTabController — renderExamCountdown e renderExamProgress'
   assert.match(elements['examProgress'].innerHTML, /de \d+ dias do plano/);
 });
 
+function countdownFigure(state, extra = {}) {
+  const elements = {};
+  const makeEl = id =>
+    (elements[id] = {
+      innerHTML: '',
+      textContent: '',
+      style: {},
+      classList: { toggle: () => {}, remove: () => {} },
+      setAttribute: () => {},
+    });
+  createDashboardTabController({
+    document: { getElementById: id => elements[id] || makeEl(id), activeElement: null },
+    getState: () => state,
+    todayISO: () => '2026-12-01',
+    planStartDate: () => '2026-01-01',
+    parseLocalDate: s => new Date(s + 'T00:00:00'),
+    pluralize: (c, s, p) => `${c} ${c === 1 ? s : p || s + 's'}`,
+    ...extra,
+  }).renderExamCountdown();
+  return elements['examCountdownFigure'].textContent;
+}
+
+test('renderExamCountdown — pré-edital sem data mostra o resumo', () => {
+  const state = {
+    examDate: '',
+    examBlueprint: { preEdital: true },
+    metas: { horasPorDia: {} },
+    studySessions: [],
+  };
+  const text = countdownFigure(state, {
+    activeTopics: () => [{ status: 'Concluído' }, { status: 'Não iniciado' }],
+    computeApprovalMetrics: () => ({ retencao: { available: false, raw: null } }),
+  });
+  assert.equal(text, 'Base 50% (1 de 2 tópicos) · Este mês 0 min · Retenção: sem revisões ainda');
+});
+
+test('renderExamCountdown — sem pré-edital e sem data', () => {
+  const text = countdownFigure({ examDate: '', examBlueprint: { preEdital: false } });
+  assert.equal(text, 'defina a data da prova');
+});
+
+test('renderExamCountdown — pré-edital com data mostra a contagem', () => {
+  const text = countdownFigure(
+    { examDate: '2026-12-31', examBlueprint: { preEdital: true } },
+    { diasParaRevisao: () => 64 }
+  );
+  assert.match(text, /faltam 64 dias para a prova/);
+});
+
 test('createDashboardTabController — renderHeatmap e filtros', () => {
   const elements = {};
   function makeEl(id) {
@@ -233,12 +285,8 @@ test('createDashboardTabController — renderHeatmap e filtros', () => {
 
 test('AllocationBalanceGrid Preact Component — renderiza linhas de alocação e diagnóstico', () => {
   const model = buildAllocationBalanceViewModel({
-    subjects: [
-      { id: 's1', name: 'Direito Constitucional', examWeightPercent: 30 },
-    ],
-    sessions: [
-      { subjectId: 's1', durationSeconds: 3600, date: '2026-10-20' },
-    ],
+    subjects: [{ id: 's1', name: 'Direito Constitucional', examWeightPercent: 30 }],
+    sessions: [{ subjectId: 's1', durationSeconds: 3600, date: '2026-10-20' }],
     today: '2026-10-20',
   });
 
@@ -281,9 +329,7 @@ test('CriticalVulnerabilitiesGrid Preact Component — renderiza tópicos de alt
       {
         id: 's1',
         name: 'Direito Constitucional',
-        topics: [
-          { id: 't1', name: 'Controle de Constitucionalidade', incidence: 'Alta' },
-        ],
+        topics: [{ id: 't1', name: 'Controle de Constitucionalidade', incidence: 'Alta' }],
       },
     ],
     metricsByTopic: {
@@ -346,9 +392,7 @@ test('SyllabusHealthCard Preact Component — renderiza barras empilhadas e bull
         ],
       },
     ],
-    questoes: [
-      { subjectId: 's1', resolved: 10, correct: 8 },
-    ],
+    questoes: [{ subjectId: 's1', resolved: 10, correct: 8 }],
   });
 
   const html = render(h(SyllabusHealthCard, { model }));
@@ -373,8 +417,6 @@ test('CockpitSidebarCards Preact Component — renderiza Meta de Hoje, Carga e M
   assert.match(html, /25/);
 });
 
-
-
 test('TodayGoalCard inline — mostra só meta diária e questões, e some sem plano', () => {
   const data = {
     hasConfiguredPlan: true,
@@ -390,13 +432,23 @@ test('TodayGoalCard inline — mostra só meta diária e questões, e some sem p
   assert.match(html, /Meta diária/);
   assert.match(html, /3 de 5/);
   assert.doesNotMatch(html, /Meta de hoje|Estudo realizado/);
-  assert.equal(render(h(TodayGoalCard, { data: { ...data, hasConfiguredPlan: false }, variant: 'inline' })), '');
+  assert.equal(
+    render(h(TodayGoalCard, { data: { ...data, hasConfiguredPlan: false }, variant: 'inline' })),
+    ''
+  );
 });
 
 test('resumo de atenção destaca um alerta e mantém os demais na lista completa', async () => {
   const { renderIntelligentAlerts } = await import('../../src/ui/renderers/overview-renderer.js');
-  const alerts = ['Primeiro', 'Segundo', 'Terceiro'].map((reason, index) => ({ id: String(index), reason, severity: 'medium' }));
-  const result = renderIntelligentAlerts({ alerts, additional: [{ id: '3', reason: 'Quarto', severity: 'low' }] });
+  const alerts = ['Primeiro', 'Segundo', 'Terceiro'].map((reason, index) => ({
+    id: String(index),
+    reason,
+    severity: 'medium',
+  }));
+  const result = renderIntelligentAlerts({
+    alerts,
+    additional: [{ id: '3', reason: 'Quarto', severity: 'low' }],
+  });
   assert.match(result.overview, /Primeiro/);
   assert.doesNotMatch(result.overview, /Segundo|Terceiro/);
   assert.match(result.overview, /3 alertas ativos/);
@@ -406,12 +458,25 @@ test('resumo de atenção destaca um alerta e mantém os demais na lista complet
 });
 
 test('resumo de tópicos distingue todos os estados e registra status desconhecido', async () => {
-  const { buildTopicStatusSummary } = await import('../../src/application/subjects/build-topic-status-summary.js');
-  assert.deepEqual(buildTopicStatusSummary([{ status: 'Não iniciado' }, { status: 'Em andamento' }, { status: 'Revisão' }, { status: 'Concluído' }, { status: 'outro' }]), { total: 5, naoIniciado: 1, andamento: 1, revisao: 1, concluido: 1, desconhecido: 1 });
+  const { buildTopicStatusSummary } =
+    await import('../../src/application/subjects/build-topic-status-summary.js');
+  assert.deepEqual(
+    buildTopicStatusSummary([
+      { status: 'Não iniciado' },
+      { status: 'Em andamento' },
+      { status: 'Revisão' },
+      { status: 'Concluído' },
+      { status: 'outro' },
+    ]),
+    { total: 5, naoIniciado: 1, andamento: 1, revisao: 1, concluido: 1, desconhecido: 1 }
+  );
 });
 
 test('carga da semana nomeia itens mistos e não os chama todos de revisões', () => {
-  const model = buildCockpitSidebarViewModel({}, '2026-11-12', { reviews: [{ date: '2026-11-12', origem: 'Calendário', status: 'Pendente' }], overdueCount: 1 });
+  const model = buildCockpitSidebarViewModel({}, '2026-11-12', {
+    reviews: [{ date: '2026-11-12', origem: 'Calendário', status: 'Pendente' }],
+    overdueCount: 1,
+  });
   const html = render(h(CockpitSidebarCards, { model }));
   assert.match(html, /Tarefas e revisões/);
   assert.match(html, /Semana atual/);
@@ -420,15 +485,21 @@ test('carga da semana nomeia itens mistos e não os chama todos de revisões', (
 });
 
 test('tópico legado sem status segue a mesma leitura não iniciado da disciplina', async () => {
-  const { buildTopicStatusSummary } = await import('../../src/application/subjects/build-topic-status-summary.js');
+  const { buildTopicStatusSummary } =
+    await import('../../src/application/subjects/build-topic-status-summary.js');
   const summary = buildTopicStatusSummary([{}, { status: null }, { status: 'outro' }]);
   assert.equal(summary.naoIniciado, 2);
   assert.equal(summary.desconhecido, 1);
 });
 
 test('resumo de tópicos ignora tópicos e disciplinas arquivados', async () => {
-  const { buildTopicStatusSummary } = await import('../../src/application/subjects/build-topic-status-summary.js');
-  const summary = buildTopicStatusSummary([{ status: 'Concluído' }, { status: 'Concluído', subjectArchived: true }, { status: 'Revisão', topicArchived: true }]);
+  const { buildTopicStatusSummary } =
+    await import('../../src/application/subjects/build-topic-status-summary.js');
+  const summary = buildTopicStatusSummary([
+    { status: 'Concluído' },
+    { status: 'Concluído', subjectArchived: true },
+    { status: 'Revisão', topicArchived: true },
+  ]);
   assert.equal(summary.total, 1);
   assert.equal(summary.concluido, 1);
   assert.equal(summary.revisao, 0);

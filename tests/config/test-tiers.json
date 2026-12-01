@@ -190,6 +190,11 @@
       "rationale": "Preservar cobertura completa; matrizes e cenários complementares ficam no Full."
     },
     {
+      "file": "tests/e2e/pre-edital-summary.spec.js",
+      "tier": "FULL",
+      "rationale": "Preservar cobertura completa; matrizes e cenários complementares ficam no Full."
+    },
+    {
       "file": "tests/e2e/multi-exam.spec.js",
       "tier": "FULL",
       "rationale": "Preservar cobertura completa; matrizes e cenários complementares ficam no Full."
@@ -1530,6 +1535,11 @@
       "file": "tests/unit/practice-link-generator.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node puro e barato; normalização de nomes de tópicos de concurso e geração de URLs de questões."
+    },
+    {
+      "file": "tests/unit/pre-edital-summary.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato puro em Node para o resumo do pré-edital: base, horas do mês e retenção."
     },
     {
       "file": "tests/unit/practice-visual-charts.test.js",

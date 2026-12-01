@@ -50,6 +50,10 @@ import {
   resolveExamPhase,
   withPreEdital,
 } from '../../../domain/planning/adaptive-planning.js';
+import {
+  buildPreEditalSummary,
+  formatPreEditalLine,
+} from '../../../domain/planning/pre-edital-summary.js';
 import { scrollBehavior } from '../../accessibility.js';
 import { renderExamPhaseCompact } from '../../renderers/adaptive-planning-renderer.js';
 import { renderCompactHeader, renderHeroHeader } from '../../renderers/header-renderer.js';
@@ -557,7 +561,14 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
 
     if (!state.examDate) {
       fig.textContent = state.examBlueprint?.preEdital
-        ? 'aguardando o edital'
+        ? formatPreEditalLine(
+            buildPreEditalSummary({
+              state,
+              today: todayISO(),
+              topics: deps.activeTopics?.() ?? [],
+              retention: deps.computeApprovalMetrics?.()?.retencao,
+            })
+          )
         : 'defina a data da prova';
       fig.classList.remove('urgent');
       return;
