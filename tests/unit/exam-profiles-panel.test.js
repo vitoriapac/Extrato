@@ -98,7 +98,11 @@ test('ExamProfilesPanel — marca do foco e Voltar para automática', () => {
 });
 
 test('ExamOthersBadge — some com uma prova não arquivada e lista as outras', () => {
-  const props = { focusId: 'a', manualFocus: false, formatDate: d => d.split('-').reverse().join('/') };
+  const props = {
+    focusId: 'a',
+    manualFocus: false,
+    formatDate: d => d.split('-').reverse().join('/'),
+  };
   assert.equal(
     render(
       h(ExamOthersBadge, {

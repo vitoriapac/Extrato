@@ -18,7 +18,10 @@ import { buildCriticalVulnerabilitiesViewModel } from '../../src/application/ana
 import { buildVolatileMasteryViewModel } from '../../src/application/analytics/build-volatile-mastery-view-model.js';
 import { buildSyllabusHealthViewModel } from '../../src/application/analytics/build-syllabus-health-view-model.js';
 import { buildCockpitSidebarViewModel } from '../../src/application/analytics/build-cockpit-sidebar-view-model.js';
-import { createDashboardTabController } from '../../src/ui/tabs/dashboard/dashboard-tab-controller.js';
+import {
+  createDashboardTabController,
+  examOthersBadgeProps,
+} from '../../src/ui/tabs/dashboard/dashboard-tab-controller.js';
 
 test('QuickStatsGrid Preact Component — renderiza contadores de tópicos', () => {
   const html = render(
@@ -510,4 +513,15 @@ test('resumo de tópicos ignora tópicos e disciplinas arquivados', async () => 
   assert.equal(summary.total, 1);
   assert.equal(summary.concluido, 1);
   assert.equal(summary.revisao, 0);
+});
+
+test('examOthersBadgeProps — manualFocus vem do override e onFocus é o setExamFocus', () => {
+  const setExamFocus = () => {};
+  const base = { examProfiles: [{ id: 'a' }], examFocusId: 'a' };
+  const manual = examOthersBadgeProps({ ...base, examFocusOverride: 'a' }, setExamFocus);
+  assert.equal(manual.manualFocus, true);
+  assert.equal(manual.onFocus, setExamFocus);
+  assert.equal(manual.focusId, 'a');
+  assert.equal(examOthersBadgeProps({ ...base, examFocusOverride: null }).manualFocus, false);
+  assert.equal(manual.formatDate('2027-03-01'), '01/03/2027');
 });

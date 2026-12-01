@@ -58,7 +58,9 @@ test('selo do cabeçalho põe a outra prova em foco, persiste e volta ao automá
   await reopenWithStorage(page);
   await expect(date(page)).toHaveText('10/12/2026');
   await badge(page).getByRole('button', { name: '+1 prova' }).click();
-  await badge(page).getByRole('button', { name: /Pôr em foco/ }).click();
+  await badge(page)
+    .getByRole('button', { name: /Pôr em foco/ })
+    .click();
   await expect(date(page)).toHaveText('30/06/2027');
   await expect(badge(page)).toContainText('escolhida');
 
@@ -69,7 +71,9 @@ test('selo do cabeçalho põe a outra prova em foco, persiste e volta ao automá
   await expect(date(page)).toHaveText('30/06/2027');
   await expect(badge(page)).toContainText('escolhida');
 
-  await badge(page).getByRole('button', { name: /\+1 prova/ }).click();
+  await badge(page)
+    .getByRole('button', { name: /\+1 prova/ })
+    .click();
   await badge(page).getByRole('button', { name: 'Voltar para automática' }).click();
   await expect(date(page)).toHaveText('10/12/2026');
   await expect(badge(page)).not.toContainText('escolhida');
@@ -89,7 +93,9 @@ test('painel Minhas provas também põe a prova em foco', async ({ page }) => {
 
 test('prova pré-edital posta em foco mostra o resumo de base no cabeçalho', async ({ page }) => {
   await seed(page, { withPreEdital: true });
-  await badge(page).getByRole('button', { name: /\+\d provas?/ }).click();
+  await badge(page)
+    .getByRole('button', { name: /\+\d provas?/ })
+    .click();
   await badge(page)
     .locator('li', { hasText: 'Prova C' })
     .getByRole('button', { name: /Pôr em foco/ })

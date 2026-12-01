@@ -11,7 +11,7 @@ import {
   renderConsistencyStrip,
 } from '../../renderers/consistency-strip-renderer.js';
 import { QuickStatsGrid, type QuickStatsData } from './QuickStatsGrid.js';
-import { ExamOthersBadge } from '../../components/ExamProfilesPanel.js';
+import { ExamOthersBadge, type ExamOthersBadgeProps } from '../../components/ExamProfilesPanel.js';
 import { buildTopicStatusSummary } from '../../../application/subjects/build-topic-status-summary.js';
 import { SubjectProgressList, type SubjectProgressItem } from './SubjectProgressList.js';
 import { UpcomingReviewsList, type UpcomingReviewItem } from './UpcomingReviewsList.js';
@@ -60,6 +60,20 @@ import { renderCompactHeader, renderHeroHeader } from '../../renderers/header-re
 import { renderMiniComparisonChart } from '../../performance/weekly-performance-brief-renderer.js';
 import { buildExamTodaySignals } from '../../../application/analytics/build-exam-today-signals.js';
 import { renderExamTodaySignals } from '../../renderers/exam-today-renderer.js';
+
+/** Props do selo "+N provas": foco manual vem de examFocusOverride; onFocus é o commit do foco. */
+export function examOthersBadgeProps(
+  state: any,
+  setExamFocus?: (id: string | null) => void
+): ExamOthersBadgeProps {
+  return {
+    profiles: state.examProfiles || [],
+    focusId: state.examFocusId ?? null,
+    manualFocus: Boolean(state.examFocusOverride),
+    onFocus: setExamFocus,
+    formatDate: (date: string) => date.split('-').reverse().join('/'),
+  };
+}
 
 export interface DashboardTabControllerDeps {
   document?: any;
@@ -550,16 +564,7 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     renderExamProgress();
     const othersMount = doc.getElementById('examOthersBadgeMount');
     if (othersMount)
-      mountPreact(
-        h(ExamOthersBadge, {
-          profiles: state.examProfiles || [],
-          focusId: state.examFocusId ?? null,
-          manualFocus: Boolean(state.examFocusOverride),
-          onFocus: deps.setExamFocus,
-          formatDate: (date: string) => date.split('-').reverse().join('/'),
-        }),
-        othersMount
-      );
+      mountPreact(h(ExamOthersBadge, examOthersBadgeProps(state, deps.setExamFocus)), othersMount);
     if (!fig) return;
 
     if (!state.examDate) {
