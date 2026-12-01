@@ -724,6 +724,8 @@ export interface AppState {
   examBlueprint: ExamBlueprint;
   examProfiles: ExamProfile[];
   examFocusId: string | null;
+  /** Prova escolhida a mão para o foco; null = automático. */
+  examFocusOverride: string | null;
   algorithmVersions: Record<string, number>;
   progressHistory: ProgressHistoryEntry[];
   readinessSnapshots: ReadinessSnapshot[];

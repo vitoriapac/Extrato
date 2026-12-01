@@ -84,6 +84,7 @@ export function pickPersistentState(source: Record<string, any> = {}): Record<st
     'executionMode',
     'examDate',
     'examFocusId',
+    'examFocusOverride',
     'lastBackupAt',
     'lastExportAt',
     'achievementsBaselined',

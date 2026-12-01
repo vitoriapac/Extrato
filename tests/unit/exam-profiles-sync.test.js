@@ -5,6 +5,7 @@ import {
   upsertExamProfile,
   removeExamProfile,
   focusExamProfile,
+  setExamFocusOverride,
 } from '../../src/application/exams/exam-profiles-sync.js';
 import { createAppStateStore } from '../../src/state/app-state-store.js';
 import { ensureStateDefaultsWithDeps } from '../../src/state/ensure-state-defaults.js';
@@ -323,4 +324,95 @@ test('profilesWithLiveFocus — só a prova em foco troca os pesos pelos do blue
   assert.equal(a.subjects, live);
   assert.equal(b.subjects, stale);
   assert.deepEqual(profilesWithLiveFocus(undefined, 'a', live), []);
+});
+
+test('examFocusOverride: persiste a chave e normaliza valor inválido para null', async () => {
+  const { pickPersistentState } = await import('../../src/state/state-boundaries.js');
+  assert.equal(pickPersistentState({ examFocusOverride: 'b' }).examFocusOverride, 'b');
+  for (const bad of [undefined, 5, {}]) {
+    /** @type {any} */
+    let state = stateWith([profile('a')]);
+    state.examFocusOverride = bad;
+    ensureStateDefaultsWithDeps({
+      getState: () => state,
+      setState: next => {
+        state = next;
+      },
+      nowISO: () => '2026-11-30T12:00:00.000Z',
+      todayISO: () => TODAY,
+      normalizeHistoryEvent: () => {},
+      normalizeErrorBreakdown: () => {},
+      refreshAllTopicReviewStats: () => {},
+    });
+    assert.equal(state.examFocusOverride, null);
+  }
+});
+
+// A principal na reta final, B normal e distante: o automático escolhe A.
+function overrideState() {
+  const state = stateWith(
+    [
+      profile('a', { interest: 'principal', examDate: inDays(10) }),
+      profile('b', { interest: 'normal', examDate: inDays(120) }),
+    ],
+    'a'
+  );
+  syncExamProfiles(state, TODAY);
+  return state;
+}
+
+test('override vence a reta final e voltar para automática desfaz', () => {
+  const state = overrideState();
+  setExamFocusOverride(state, 'b', TODAY);
+  assert.equal(state.examFocusId, 'b');
+  assert.equal(state.examDate, inDays(120));
+  setExamFocusOverride(state, null, TODAY);
+  assert.equal(state.examFocusId, 'a');
+  assert.equal(state.examFocusOverride, null);
+});
+
+test('override para prova arquivada ou removida limpa', () => {
+  const archived = overrideState();
+  setExamFocusOverride(archived, 'b', TODAY);
+  archived.examProfiles.find(p => p.id === 'b').status = 'arquivada';
+  syncExamProfiles(archived, TODAY);
+  assert.equal(archived.examFocusOverride, null);
+  assert.equal(archived.examFocusId, 'a');
+
+  const removed = overrideState();
+  setExamFocusOverride(removed, 'b', TODAY);
+  removeExamProfile(removed, 'b', TODAY);
+  assert.equal(removed.examFocusOverride, null);
+});
+
+test('prova realizada mantém o override', () => {
+  const state = overrideState();
+  setExamFocusOverride(state, 'b', TODAY);
+  state.examDate = inDays(-3);
+  syncExamProfiles(state, TODAY);
+  const b = state.examProfiles.find(p => p.id === 'b');
+  assert.equal(b.status, 'realizada');
+  assert.equal(state.examFocusId, 'b');
+  assert.equal(state.examFocusOverride, 'b');
+});
+
+test('override igual ao automático continua gravado', () => {
+  const state = overrideState();
+  setExamFocusOverride(state, 'a', TODAY);
+  assert.equal(state.examFocusOverride, 'a');
+});
+
+test('uma prova não arquivada limpa o override', () => {
+  const state = overrideState();
+  setExamFocusOverride(state, 'a', TODAY);
+  state.examProfiles.find(p => p.id === 'b').status = 'arquivada';
+  syncExamProfiles(state, TODAY);
+  assert.equal(state.examFocusOverride, null);
+});
+
+test('pesos editados ficam no perfil que sai do foco', () => {
+  const state = overrideState();
+  state.examBlueprint.subjects = [{ subjectId: 's1', expectedQuestions: 3, questionWeight: 7 }];
+  setExamFocusOverride(state, 'b', TODAY);
+  assert.equal(state.examProfiles.find(p => p.id === 'a').subjects[0].questionWeight, 7);
 });

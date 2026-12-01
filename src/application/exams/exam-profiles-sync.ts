@@ -74,8 +74,14 @@ export function syncExamProfiles(
     else if (p.status === 'realizada' && !past) p.status = 'ativa';
   }
   // 3. Novo foco.
+  // Override some se a prova sumiu/foi arquivada ou se sobrou no máximo uma não arquivada.
+  const open = profiles.filter(p => p.status !== 'arquivada');
+  if (!open.some(p => p.id === state.examFocusOverride) || open.length < 2) {
+    state.examFocusOverride = null;
+  }
   // Sem prova ativa, a realizada mais recente segue em foco: mantém o fluxo pós-prova (gabarito, recurso).
   const focusId =
+    state.examFocusOverride ??
     selectFocusExamId(profiles, today) ??
     profiles
       .filter(p => p.status === 'realizada')
@@ -105,6 +111,12 @@ export function upsertExamProfile(state: AppState, profile: ExamProfile, today: 
   if (next.id === state.examFocusId) applyFocusBlueprint(state, next);
   syncExamProfiles(state, today);
   invalidateExamDerived(state);
+}
+
+/** Fixa o foco numa prova (id) ou volta ao automático (null). */
+export function setExamFocusOverride(state: AppState, id: string | null, today: string): void {
+  state.examFocusOverride = id;
+  syncExamProfiles(state, today);
 }
 
 /** Remove só o perfil; assuntos, sessões e simulados ficam como estão. */

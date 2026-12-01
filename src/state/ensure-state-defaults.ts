@@ -120,6 +120,7 @@ export function ensureStateDefaultsWithDeps(deps: EnsureStateDefaultsDependencie
   if (typeof state.examDate !== 'string') state.examDate = '';
   state.examProfiles = normalizeExamProfiles(state.examProfiles);
   if (typeof state.examFocusId !== 'string') state.examFocusId = null;
+  if (typeof state.examFocusOverride !== 'string') state.examFocusOverride = null;
   // Os ids dos perfis valem como tag ativa; sem eles o foco sumiria de activeExamTags a cada carga.
   state.examBlueprint = normalizeExamBlueprint(
     state.examBlueprint,

@@ -32,6 +32,7 @@ export function createDefaultState(): AppState {
     },
     examProfiles: [],
     examFocusId: null,
+    examFocusOverride: null,
     algorithmVersions: { ...DEFAULT_ALGORITHM_VERSIONS },
     progressHistory: [],
     readinessSnapshots: [],
