@@ -138,11 +138,12 @@ export function ExamExtraPhasesCard({
             <span class="block text-content-secondary">Etapa ou exercício</span>
             <input
               type="text"
-              class="select-control w-full min-h-[44px]"
+              class="w-full min-h-[44px] rounded border border-border-default bg-surface-card px-3 py-2 text-xs text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               placeholder="Ex.: Corrida 2.400m / Títulos"
               maxLength={80}
               value={title}
               aria-invalid={Boolean(formError) || undefined}
+              aria-describedby={formError ? 'examExtraPhaseError' : undefined}
               onInput={e => {
                 setTitle((e.target as HTMLInputElement).value);
                 if (formError) setFormError('');
@@ -154,7 +155,7 @@ export function ExamExtraPhasesCard({
             <span class="block text-content-secondary">Data</span>
             <input
               type="date"
-              class="select-control w-full min-h-[44px]"
+              class="w-full min-h-[44px] rounded border border-border-default bg-surface-card px-3 py-2 text-xs text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               value={date}
               onInput={e => setDate((e.target as HTMLInputElement).value)}
               aria-label="Data da etapa"
@@ -164,7 +165,7 @@ export function ExamExtraPhasesCard({
             <span class="block text-content-secondary">Marca-alvo</span>
             <input
               type="text"
-              class="select-control w-full min-h-[44px]"
+              class="w-full min-h-[44px] rounded border border-border-default bg-surface-card px-3 py-2 text-xs text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               placeholder="Ex.: 12 min / 3 pontos"
               maxLength={80}
               value={targetMark}
@@ -174,7 +175,7 @@ export function ExamExtraPhasesCard({
           </label>
           <div class="sm:col-span-12 flex items-center justify-between gap-2">
             {formError ? (
-              <p class="text-xs text-red m-0" role="alert">
+              <p id="examExtraPhaseError" class="text-xs text-red m-0" role="alert">
                 {formError}
               </p>
             ) : (

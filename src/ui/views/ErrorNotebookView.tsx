@@ -168,6 +168,10 @@ export function ErrorNotebookView({
   function handleCreateCard() {
     if (!newStatement.trim() || !newCorrectConcept.trim()) {
       setCreateAttempted(true);
+      if (typeof document !== 'undefined') {
+        const targetId = !newStatement.trim() ? 'errCardStatement' : 'errCardConcept';
+        document.getElementById(targetId)?.focus();
+      }
       return;
     }
     setCreateAttempted(false);
@@ -321,25 +325,25 @@ export function ErrorNotebookView({
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
         <div class="p-card rounded-default border border-border-default bg-surface-card">
           <span class="text-content-secondary block font-medium">Revisões hoje</span>
-          <span class="text-lg font-mono tabular-nums font-semibold text-amber font-display mt-1 block">
+          <span class="text-lg font-mono tabular-nums font-semibold text-amber mt-1 block">
             {stats.dueCount} {stats.dueCount === 1 ? 'card' : 'cards'}
           </span>
         </div>
         <div class="p-card rounded-default border border-border-default bg-surface-card">
           <span class="text-content-secondary block font-medium">Novos / pendentes</span>
-          <span class="text-lg font-mono tabular-nums font-semibold text-brand-secondary font-display mt-1 block">
+          <span class="text-lg font-mono tabular-nums font-semibold text-brand-secondary mt-1 block">
             {stats.pendingCount}
           </span>
         </div>
         <div class="p-card rounded-default border border-border-default bg-surface-card">
           <span class="text-content-secondary block font-medium">Em Fixação</span>
-          <span class="text-lg font-semibold text-content-primary font-display mt-1 block">
+          <span class="text-lg font-mono tabular-nums font-semibold text-content-primary mt-1 block">
             {stats.reviewingCount}
           </span>
         </div>
         <div class="p-card rounded-default border border-border-default bg-surface-card">
           <span class="text-content-secondary block font-medium">Dominados</span>
-          <span class="text-lg font-semibold text-green font-display mt-1 block">
+          <span class="text-lg font-mono tabular-nums font-semibold text-green mt-1 block">
             {stats.masteredCount}
           </span>
         </div>
@@ -515,59 +519,59 @@ export function ErrorNotebookView({
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <select
+              <SelectField
+                label="Filtrar aquecimento por disciplina"
+                hideLabel
+                size="compact"
                 aria-label="Filtrar aquecimento por disciplina"
-                class="min-h-control text-xs px-2.5 py-1.5 rounded border border-border-default bg-surface-card text-content-primary"
                 value={warmupSubjectId}
                 onChange={e => {
                   setWarmupSubjectId((e.target as HTMLSelectElement).value);
                   setWarmupIndex(0);
                   setWarmupRevealed(false);
                 }}
-              >
-                <option value="all">Todas as disciplinas</option>
-                {subjects.map(s => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: 'all', label: 'Todas as disciplinas' },
+                  ...subjects.map(s => ({ value: s.id, label: s.name })),
+                ]}
+              />
 
-              <select
+              <SelectField
+                label="Filtrar aquecimento por banca"
+                hideLabel
+                size="compact"
                 aria-label="Filtrar aquecimento por banca"
-                class="min-h-control text-xs px-2.5 py-1.5 rounded border border-border-default bg-surface-card text-content-primary"
                 value={warmupBanca}
                 onChange={e => {
                   setWarmupBanca((e.target as HTMLSelectElement).value);
                   setWarmupIndex(0);
                   setWarmupRevealed(false);
                 }}
-              >
-                <option value="all">Todas as bancas</option>
-                {availableCardBancas.map(b => (
-                  <option key={b} value={b}>
-                    {b}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: 'all', label: 'Todas as bancas' },
+                  ...availableCardBancas.map(b => ({ value: b, label: b })),
+                ]}
+              />
 
-              <select
+              <SelectField
+                label="Filtrar aquecimento por tipo de erro"
+                hideLabel
+                size="compact"
                 aria-label="Filtrar aquecimento por tipo de erro"
-                class="min-h-control text-xs px-2.5 py-1.5 rounded border border-border-default bg-surface-card text-content-primary"
                 value={warmupCategory}
                 onChange={e => {
                   setWarmupCategory((e.target as HTMLSelectElement).value);
                   setWarmupIndex(0);
                   setWarmupRevealed(false);
                 }}
-              >
-                <option value="all">Todos os motivos</option>
-                {Object.entries(ERROR_CATEGORY_LABELS).map(([k, label]) => (
-                  <option key={k} value={k}>
-                    {label}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: 'all', label: 'Todos os motivos' },
+                  ...Object.entries(ERROR_CATEGORY_LABELS).map(([k, label]) => ({
+                    value: k,
+                    label,
+                  })),
+                ]}
+              />
             </div>
           </div>
 
@@ -886,65 +890,41 @@ export function ErrorNotebookView({
       >
         <div class="space-y-4 text-sm">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="errCardSubject" class="block text-xs font-medium text-content-primary mb-1">
-                Disciplina:
-              </label>
-              <select
-                id="errCardSubject"
-                class="w-full min-h-control px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                value={newSubjectId}
-                onChange={e => handleSubjectChange((e.target as HTMLSelectElement).value)}
-              >
-                {subjects.map(s => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SelectField
+              id="errCardSubject"
+              label="Disciplina:"
+              fullWidth
+              value={newSubjectId}
+              onChange={e => handleSubjectChange((e.target as HTMLSelectElement).value)}
+              options={subjects.map(s => ({ value: s.id, label: s.name }))}
+            />
 
-            <div>
-              <label htmlFor="errCardTopic" class="block text-xs font-medium text-content-primary mb-1">
-                Tópico:
-              </label>
-              <select
-                id="errCardTopic"
-                class="w-full min-h-control px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                value={newTopicId}
-                onChange={e => setNewTopicId((e.target as HTMLSelectElement).value)}
-              >
-                {currentSubjectTopics.length === 0 ? (
-                  <option value="">Sem tópico específico</option>
-                ) : (
-                  currentSubjectTopics.map(t => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))
-                )}
-              </select>
-            </div>
+            <SelectField
+              id="errCardTopic"
+              label="Tópico:"
+              fullWidth
+              value={newTopicId}
+              onChange={e => setNewTopicId((e.target as HTMLSelectElement).value)}
+              options={
+                currentSubjectTopics.length === 0
+                  ? [{ value: '', label: 'Sem tópico específico' }]
+                  : currentSubjectTopics.map(t => ({ value: t.id, label: t.name }))
+              }
+            />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="errCardCategory" class="block text-xs font-medium text-content-primary mb-1">
-                Motivo do erro:
-              </label>
-              <select
-                id="errCardCategory"
-                class="w-full min-h-control px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                value={newErrorCategory}
-                onChange={e => setNewErrorCategory((e.target as HTMLSelectElement).value)}
-              >
-                {Object.entries(ERROR_CATEGORY_LABELS).map(([k, label]) => (
-                  <option key={k} value={k}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SelectField
+              id="errCardCategory"
+              label="Motivo do erro:"
+              fullWidth
+              value={newErrorCategory}
+              onChange={e => setNewErrorCategory((e.target as HTMLSelectElement).value)}
+              options={Object.entries(ERROR_CATEGORY_LABELS).map(([k, label]) => ({
+                value: k,
+                label,
+              }))}
+            />
 
             <div>
               <label htmlFor="errCardBanca" class="block text-xs font-medium text-content-primary mb-1">
@@ -988,6 +968,7 @@ export function ErrorNotebookView({
             <textarea
               id="errCardStatement"
               aria-invalid={(createAttempted && !newStatement.trim()) || undefined}
+              aria-describedby={createAttempted && !newStatement.trim() ? 'errCardRequiredHint' : undefined}
               class="w-full h-20 p-3 rounded border border-border-default bg-surface-card text-content-primary text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               placeholder="Ex.: Em contratos administrativos, a alteração unilateral quantitativa pode ultrapassar 25%?"
               value={newStatement}
@@ -1015,6 +996,7 @@ export function ErrorNotebookView({
             <textarea
               id="errCardConcept"
               aria-invalid={(createAttempted && !newCorrectConcept.trim()) || undefined}
+              aria-describedby={createAttempted && !newCorrectConcept.trim() ? 'errCardRequiredHint' : undefined}
               class="w-full h-20 p-3 rounded border border-border-default bg-surface-card text-content-primary text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               placeholder="Ex.: Não, para compras comuns o limite é estrito em 25%. Apenas reformas admitem até 50% (Lei 14.133/21)."
               value={newCorrectConcept}
@@ -1039,7 +1021,6 @@ export function ErrorNotebookView({
             <Button
               variant="primary"
               onClick={handleCreateCard}
-              disabled={!newStatement.trim() || !newCorrectConcept.trim()}
               aria-describedby={
                 !newStatement.trim() || !newCorrectConcept.trim()
                   ? 'errCardRequiredHint'

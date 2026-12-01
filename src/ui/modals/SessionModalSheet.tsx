@@ -308,12 +308,6 @@ export function SessionModalSheet({
                 placeholder="Ex.: 25/21 fgv 2b"
                 value={quickShorthandValue}
                 onInput={e => onQuickShorthandChange(e.currentTarget.value)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' && !hasQuestionCountError) {
-                    e.preventDefault();
-                    onSave();
-                  }
-                }}
               />
               <small class="block mt-1 text-content-secondary">
                 {shorthandPreview?.ok
@@ -344,6 +338,7 @@ export function SessionModalSheet({
                   id="sessionModalCorrect"
                   aria-label="Quantidade de acertos"
                   aria-invalid={hasQuestionCountError || undefined}
+                  aria-describedby={hasQuestionCountError ? 'sessionModalQuestionError' : undefined}
                   placeholder="Quantidade"
                   min={0}
                   inputMode="numeric"
@@ -353,7 +348,7 @@ export function SessionModalSheet({
               </label>
             </div>
             {hasQuestionCountError ? (
-              <small class="block text-red mt-1" role="alert">
+              <small id="sessionModalQuestionError" class="block text-red mt-1" role="alert">
                 Acertos não podem ser maiores que as questões resolvidas.
               </small>
             ) : (
