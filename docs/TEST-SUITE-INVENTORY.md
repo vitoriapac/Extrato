@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-428 arquivos Node e 87 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+429 arquivos Node e 88 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -68,6 +68,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/e2e/planning.spec.js | browser | Planejamento | critical | 63.5 | journey, demo, viewport | none |
 | tests/e2e/post-exam-appeals.spec.js | browser | Inteligência da prova | functional | — | journey | none |
 | tests/e2e/post-exam-breakdown.spec.js | browser | Inteligência da prova | functional | — | journey | none |
+| tests/e2e/pre-edital-summary.spec.js | browser | Aplicação | functional | — | journey | none |
 | tests/e2e/preparation-signals.spec.js | browser | Aplicação | functional | 3.7 | journey, viewport | none |
 | tests/e2e/product-consolidation.spec.js | browser | Aplicação | functional | 23.9 | journey, demo, viewport | none |
 | tests/e2e/progressive-list.spec.js | browser | Aplicação | functional | 5.6 | journey, viewport | none |
@@ -349,6 +350,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/post-simulation-replan.test.js | node | Planejamento | critical | — | contract | none |
 | tests/unit/practice-link-generator.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/practice-visual-charts.test.js | node | Visual | visual | — | contract | none |
+| tests/unit/pre-edital-summary.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/preact-mount.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/preparation-reading.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/preparation-signals.test.js | node | Aplicação | functional | — | contract | none |
