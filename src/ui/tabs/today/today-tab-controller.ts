@@ -499,6 +499,10 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
       doc.getElementById('todayMoreDetails')?.removeAttribute('data-focus-reveal');
     }
     panel?.toggleAttribute('data-daily-focus-active', active);
+    const focusNotice = doc.getElementById('todayFocusModeNotice');
+    if (focusNotice) {
+      focusNotice.hidden = !active;
+    }
   }
 
   function renderExecutionModeSwitch(): void {
@@ -711,12 +715,15 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
       (sum: number, item: any) => sum + (Number(item.executedSeconds) || 0),
       0
     );
-    const executionHint = `
+    const executionHint =
+      (state.studySessions || []).length === 0
+        ? `
       <div class="today-plan-hint text-xs text-content-secondary mb-3 p-3 rounded bg-surface-subtle border border-border-subtle flex items-center gap-2">
         <span class="text-brand dark:text-accent shrink-0 inline-flex">${renderIconSvg('bulb', { size: 15 })}</span>
         <span>Clique em <strong>Iniciar</strong> no bloco para estudar com o cronômetro integrado ou registre seu tempo após finalizar a sessão.</span>
       </div>
-    `;
+    `
+        : '';
 
     container.innerHTML = `
       ${listaHtml}

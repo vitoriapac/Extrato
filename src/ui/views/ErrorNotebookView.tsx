@@ -15,6 +15,7 @@ import { Dialog } from '../primitives/dialog.js';
 import { Button } from '../primitives/button.js';
 import { Badge } from '../primitives/badge.js';
 import { Icon } from '../primitives/icon.js';
+import { SelectField } from '../primitives/select-field.js';
 import { SegmentedControl } from '../primitives/tabs.js';
 
 export interface SubjectWithTopics {
@@ -89,6 +90,7 @@ export function ErrorNotebookView({
   const [newReference, setNewReference] = useState<string>('');
   const [newBanca, setNewBanca] = useState<string>('');
   const [newQuestionId, setNewQuestionId] = useState<string | null>(null);
+  const [createAttempted, setCreateAttempted] = useState<boolean>(false);
   const [ariaAnnouncement, setAriaAnnouncement] = useState<string>('');
 
   const stats = calculateFlashcardDeckStats(flashcards, todayDate, { finalStretchSweep });
@@ -164,7 +166,11 @@ export function ErrorNotebookView({
   }
 
   function handleCreateCard() {
-    if (!newStatement.trim() || !newCorrectConcept.trim()) return;
+    if (!newStatement.trim() || !newCorrectConcept.trim()) {
+      setCreateAttempted(true);
+      return;
+    }
+    setCreateAttempted(false);
 
     if (onSaveFlashcard) {
       onSaveFlashcard({
@@ -673,76 +679,81 @@ export function ErrorNotebookView({
         <div class="space-y-4">
           <div class="flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
             <div class="flex flex-wrap items-center gap-2">
-              <select
-                class="min-h-control text-xs px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              <SelectField
+                label="Filtrar por disciplina"
+                hideLabel
+                size="compact"
+                aria-label="Filtrar por disciplina"
                 value={filterSubjectId}
                 onChange={e => setFilterSubjectId((e.target as HTMLSelectElement).value)}
-                aria-label="Filtrar por disciplina"
-              >
-                <option value="all">Todas as disciplinas</option>
-                {subjects.map(s => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: 'all', label: 'Todas as disciplinas' },
+                  ...subjects.map(s => ({ value: s.id, label: s.name })),
+                ]}
+              />
 
-              <select
-                class="min-h-control text-xs px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              <SelectField
+                label="Filtrar por status"
+                hideLabel
+                size="compact"
+                aria-label="Filtrar por status"
                 value={filterStatus}
                 onChange={e => setFilterStatus((e.target as HTMLSelectElement).value as any)}
-                aria-label="Filtrar por status"
-              >
-                <option value="all">Todos os status</option>
-                <option value="pending">Pendentes</option>
-                <option value="reviewing">Em fixação</option>
-                <option value="mastered">Dominados</option>
-              </select>
+                options={[
+                  { value: 'all', label: 'Todos os status' },
+                  { value: 'pending', label: 'Pendentes' },
+                  { value: 'reviewing', label: 'Em fixação' },
+                  { value: 'mastered', label: 'Dominados' },
+                ]}
+              />
 
-              <select
-                class="min-h-control text-xs px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              <SelectField
+                label="Filtrar por motivo do erro"
+                hideLabel
+                size="compact"
+                aria-label="Filtrar por motivo do erro"
                 value={filterCategory}
                 onChange={e => setFilterCategory((e.target as HTMLSelectElement).value)}
-                aria-label="Filtrar por motivo do erro"
-              >
-                <option value="all">Todos os motivos</option>
-                {Object.entries(ERROR_CATEGORY_LABELS).map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {label}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: 'all', label: 'Todos os motivos' },
+                  ...Object.entries(ERROR_CATEGORY_LABELS).map(([key, label]) => ({
+                    value: key,
+                    label,
+                  })),
+                ]}
+              />
 
               {availableCardBancas.length > 0 && (
-                <select
-                  class="min-h-control text-xs px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                <SelectField
+                  label="Filtrar por banca"
+                  hideLabel
+                  size="compact"
+                  aria-label="Filtrar por banca"
                   value={filterBanca}
                   onChange={e => setFilterBanca((e.target as HTMLSelectElement).value)}
-                  aria-label="Filtrar por banca"
-                >
-                  <option value="all">Todas as bancas</option>
-                  {availableCardBancas.map(b => (
-                    <option key={b} value={b}>
-                      {b}
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: 'all', label: 'Todas as bancas' },
+                    ...availableCardBancas.map(b => ({ value: b, label: b })),
+                  ]}
+                />
               )}
 
               {normGroups.length > 0 && (
-                <select
-                  class="min-h-control text-xs px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                <SelectField
+                  label="Filtrar por norma ou súmula"
+                  hideLabel
+                  size="compact"
+                  aria-label="Filtrar por norma ou súmula"
                   value={filterNormGroup}
                   onChange={e => setFilterNormGroup((e.target as HTMLSelectElement).value)}
-                  aria-label="Filtrar por norma ou súmula"
-                >
-                  <option value="all">Todas as normas/súmulas</option>
-                  {normGroups.map(item => (
-                    <option key={item.group} value={item.group}>
-                      {item.group} ({item.pendingOrReviewing} pend. / {item.total})
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: 'all', label: 'Todas as normas/súmulas' },
+                    ...normGroups.map(item => ({
+                      value: item.group,
+                      label: `${item.group} (${item.pendingOrReviewing} pend. / ${item.total})`,
+                    })),
+                  ]}
+                />
               )}
             </div>
 
@@ -976,6 +987,7 @@ export function ErrorNotebookView({
             </label>
             <textarea
               id="errCardStatement"
+              aria-invalid={(createAttempted && !newStatement.trim()) || undefined}
               class="w-full h-20 p-3 rounded border border-border-default bg-surface-card text-content-primary text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               placeholder="Ex.: Em contratos administrativos, a alteração unilateral quantitativa pode ultrapassar 25%?"
               value={newStatement}
@@ -1002,6 +1014,7 @@ export function ErrorNotebookView({
             </label>
             <textarea
               id="errCardConcept"
+              aria-invalid={(createAttempted && !newCorrectConcept.trim()) || undefined}
               class="w-full h-20 p-3 rounded border border-border-default bg-surface-card text-content-primary text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               placeholder="Ex.: Não, para compras comuns o limite é estrito em 25%. Apenas reformas admitem até 50% (Lei 14.133/21)."
               value={newCorrectConcept}
@@ -1010,7 +1023,11 @@ export function ErrorNotebookView({
           </div>
 
           {(!newStatement.trim() || !newCorrectConcept.trim()) && (
-            <p id="errCardRequiredHint" class="text-xs text-content-secondary m-0">
+            <p
+              id="errCardRequiredHint"
+              class={`text-xs m-0 ${createAttempted ? 'text-red' : 'text-content-secondary'}`}
+              role={createAttempted ? 'alert' : undefined}
+            >
               Preencha enunciado e fundamento para salvar o card.
             </p>
           )}

@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
 import type { IdleTimerGuardianResult } from '../../domain/sessions/idle-timer-guardian.js';
+import { parseQuickQuestionShorthand } from '../../domain/questions/quick-question-parser.js';
 import { BottomSheet } from '../primitives/bottom-sheet.js';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
@@ -162,6 +163,17 @@ export function SessionModalSheet({
   onSave,
 }: SessionModalSheetProps): JSX.Element {
   const hasFieldGroup = (groups: string) => groups.split(/\s+/).includes(activityType || 'study');
+  const parsedResolved = Number(resolvedValue);
+  const parsedCorrect = Number(correctValue);
+  const hasQuestionCountError =
+    resolvedValue !== '' &&
+    correctValue !== '' &&
+    Number.isFinite(parsedResolved) &&
+    Number.isFinite(parsedCorrect) &&
+    parsedCorrect > parsedResolved;
+  const shorthandPreview = quickShorthandValue.trim()
+    ? parseQuickQuestionShorthand(quickShorthandValue)
+    : null;
 
   return (
     <BottomSheet
@@ -176,8 +188,12 @@ export function SessionModalSheet({
       descriptionId="sessionModalActivityHint"
       className={open ? 'show' : ''}
       onKeyDown={event => {
-        const tag = (event.target as HTMLElement | null)?.tagName;
-        if (event.key === 'Enter' && !['TEXTAREA', 'BUTTON', 'SUMMARY', 'A'].includes(tag || '')) {
+        const target = event.target as HTMLElement | null;
+        if (
+          event.key === 'Enter' &&
+          !hasQuestionCountError &&
+          ((event.ctrlKey || event.metaKey) || target?.id === 'sessionModalQuickShorthand')
+        ) {
           event.preventDefault();
           onSave();
         }
@@ -191,6 +207,7 @@ export function SessionModalSheet({
             id="sessionModalSaveBtn"
             variant="primary"
             className="modal-primary-action"
+            disabled={hasQuestionCountError}
             onClick={onSave}
           >
             Salvar sessão
@@ -292,12 +309,17 @@ export function SessionModalSheet({
                 value={quickShorthandValue}
                 onInput={e => onQuickShorthandChange(e.currentTarget.value)}
                 onKeyDown={e => {
-                  if (e.key === 'Enter') {
+                  if (e.key === 'Enter' && !hasQuestionCountError) {
                     e.preventDefault();
                     onSave();
                   }
                 }}
               />
+              <small class="block mt-1 text-content-secondary">
+                {shorthandPreview?.ok
+                  ? `${shorthandPreview.resolved} questões · ${shorthandPreview.correct} acertos${shorthandPreview.banca ? ` · ${shorthandPreview.banca}` : ''}${shorthandPreview.blank != null ? ` · ${shorthandPreview.blank} brancos` : ''}`
+                  : 'Formato: questões/acertos banca brancos (ex.: 25/21 fgv 2b)'}
+              </small>
             </label>
             <div class="session-question-fields">
               <label htmlFor="sessionModalResolved">
@@ -321,6 +343,7 @@ export function SessionModalSheet({
                   type="number"
                   id="sessionModalCorrect"
                   aria-label="Quantidade de acertos"
+                  aria-invalid={hasQuestionCountError || undefined}
                   placeholder="Quantidade"
                   min={0}
                   inputMode="numeric"
@@ -329,7 +352,13 @@ export function SessionModalSheet({
                 />
               </label>
             </div>
-            <small>Os erros são calculados pela diferença entre questões e acertos.</small>
+            {hasQuestionCountError ? (
+              <small class="block text-red mt-1" role="alert">
+                Acertos não podem ser maiores que as questões resolvidas.
+              </small>
+            ) : (
+              <small>Os erros são calculados pela diferença entre questões e acertos.</small>
+            )}
           </section>
 
           <section
@@ -499,45 +528,39 @@ export function SessionModalSheet({
             disciplina.
           </p>
 
-          <section
-            class="session-activity-fields"
-            data-session-fields="study questions review simulation"
-            aria-labelledby="sessionEnergyTitle"
-          >
-            <h4 id="sessionEnergyTitle">Energia</h4>
-            <SelectField
-              id="sessionModalEnergy"
-              label="Nível de energia"
-              aria-label="Nível de energia na sessão"
-              fullWidth
-              options={ENERGY_OPTIONS}
-              value={energyValue}
-              onChange={e => onEnergyChange(e.currentTarget.value)}
-            />
-          </section>
-
           <details
             class="session-optional-fields"
             id="sessionOptionalFields"
             open={optionalOpen}
             onToggle={e => onOptionalToggle(e.currentTarget.open)}
           >
-            <summary>Mais detalhes (foco)</summary>
+            <summary>Mais detalhes (energia e foco)</summary>
             <section
               class="session-activity-fields"
               data-session-fields="study questions review simulation"
-              aria-labelledby="sessionFocusTitle"
+              aria-labelledby="sessionEnergyTitle"
             >
-              <h4 id="sessionFocusTitle">Foco</h4>
-              <SelectField
-                id="sessionModalFocus"
-                label="Nível de foco"
-                aria-label="Nível de foco na sessão"
-                fullWidth
-                options={FOCUS_OPTIONS}
-                value={focusValue}
-                onChange={e => onFocusChange(e.currentTarget.value)}
-              />
+              <h4 id="sessionEnergyTitle">Energia e foco</h4>
+              <div class="session-question-fields">
+                <SelectField
+                  id="sessionModalFocus"
+                  label="Nível de foco"
+                  aria-label="Nível de foco na sessão"
+                  fullWidth
+                  options={FOCUS_OPTIONS}
+                  value={focusValue}
+                  onChange={e => onFocusChange(e.currentTarget.value)}
+                />
+                <SelectField
+                  id="sessionModalEnergy"
+                  label="Nível de energia"
+                  aria-label="Nível de energia na sessão"
+                  fullWidth
+                  options={ENERGY_OPTIONS}
+                  value={energyValue}
+                  onChange={e => onEnergyChange(e.currentTarget.value)}
+                />
+              </div>
             </section>
           </details>
 

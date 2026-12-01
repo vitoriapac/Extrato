@@ -35,11 +35,16 @@ export function ExamExtraPhasesCard({
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
   const [targetMark, setTargetMark] = useState('');
+  const [formError, setFormError] = useState('');
 
   const handleSubmit = (e: Event) => {
     e.preventDefault();
     const cleanTitle = title.trim();
-    if (!cleanTitle) return;
+    if (!cleanTitle) {
+      setFormError('Informe o nome da etapa ou exercício.');
+      return;
+    }
+    setFormError('');
     onAddPhase({
       kind,
       title: cleanTitle,
@@ -137,7 +142,11 @@ export function ExamExtraPhasesCard({
               placeholder="Ex.: Corrida 2.400m / Títulos"
               maxLength={80}
               value={title}
-              onInput={e => setTitle((e.target as HTMLInputElement).value)}
+              aria-invalid={Boolean(formError) || undefined}
+              onInput={e => {
+                setTitle((e.target as HTMLInputElement).value);
+                if (formError) setFormError('');
+              }}
               aria-label="Etapa ou exercício"
             />
           </label>
@@ -163,8 +172,15 @@ export function ExamExtraPhasesCard({
               aria-label="Marca-alvo da etapa"
             />
           </label>
-          <div class="sm:col-span-12 flex justify-end">
-            <Button type="submit" variant="secondary" size="small" disabled={!title.trim()}>
+          <div class="sm:col-span-12 flex items-center justify-between gap-2">
+            {formError ? (
+              <p class="text-xs text-red m-0" role="alert">
+                {formError}
+              </p>
+            ) : (
+              <span />
+            )}
+            <Button type="submit" variant="tonal" size="small">
               <Icon name="plus" size={14} class="icon-inline" />
               <span>Adicionar etapa</span>
             </Button>

@@ -3886,7 +3886,7 @@ button.performance-window{position:relative}button.performance-window::after{con
   .global-search-row{flex-wrap:nowrap!important;gap:6px;margin-top:12px}
   .global-search-row .global-search-trigger{flex:1 1 auto;min-width:0}
   .global-search-row .theme-toggle-btn{flex:0 0 auto;flex-direction:column;justify-content:center;gap:2px;min-width:48px;min-height:44px;padding:4px 6px}
-  .global-search-row .theme-toggle-btn .theme-toggle-label{display:block;font-size:11px;line-height:1.1;font-weight:var(--font-weight-medium);letter-spacing:0;text-transform:none}
+  .global-search-row .theme-toggle-btn .theme-toggle-label{display:block;font-size:var(--text-micro);line-height:1.1;font-weight:var(--font-weight-medium);letter-spacing:0;text-transform:none}
   .global-search-row .global-search-trigger__short{display:inline;font-size:var(--text-small);font-weight:var(--font-weight-medium);color:var(--ink)}
   /* Sem o rótulo decorativo e e com os espaços da faixa reduzidos, o Iniciar estudo sobe acima da barra inferior. */
   .statement-eyebrow{display:none}
@@ -3899,6 +3899,8 @@ button.performance-window{position:relative}button.performance-window::after{con
 
 /* Modo Foco em Hoje: fica o plano, o cronômetro, a sugestão, os atrasos e a agenda. */
 #panel-hoje[data-daily-focus-active] :is(#todayExecutionSummary,#todayAlertsCard,#todayMoreDetails:not([data-focus-reveal]),.today-metas-section){display:none}
+/* Abas operacionais recolhem os 6 contadores de inventário do extrato para dar espaço à tarefa. */
+body:not(:has(#panel-dashboard.active)) .statement .mini-stats{display:none}
 
 /* Disciplinas como extrato: uma lista contínua com divisórias finas, não um card por disciplina. */
 .subject-block{margin-bottom:0;border-radius:0}
