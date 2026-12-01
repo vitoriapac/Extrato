@@ -366,6 +366,11 @@
       ]
     },
     {
+      "file": "tests/e2e/post-exam-appeals.spec.js",
+      "tier": "FULL",
+      "rationale": "Jornada E2E dos recursos do Depois da prova: adicionar, mudar situação, resumo no cartão, remover e prazo no diálogo."
+    },
+    {
       "file": "tests/e2e/post-exam-breakdown.spec.js",
       "tier": "FULL",
       "rationale": "Jornada E2E do Depois da prova: gabarito por disciplina, nota ponderada, mínimo eliminatório e persistência."
@@ -2500,6 +2505,11 @@
       "file": "tests/unit/law-notebook.test.js",
       "tier": "FAST_GATE",
       "rationale": "Regra de negócio pura em Node pré-existente: progresso por artigo e voltas no Caderno de Leis."
+    },
+    {
+      "file": "tests/unit/post-exam-appeals-dialog.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Render do diálogo Recursos e do resumo dos recursos no cartão Depois da prova."
     },
     {
       "file": "tests/unit/post-exam-breakdown-dialog.test.js",

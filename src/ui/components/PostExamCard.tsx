@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { PostExamModel } from '../../domain/planning/post-exam.js';
+import { summarizeAppeals, type PostExamModel } from '../../domain/planning/post-exam.js';
 import type {
   ArchivePostExamCycleResult,
   HistoricalExamMetadataInput,
@@ -7,10 +7,12 @@ import type {
 } from '../../application/exams/archive-post-exam-cycle.js';
 import type {
   ExamBlueprintSubject,
+  PostExamAppeal,
   PostExamBreakdownItem,
 } from '../../core/types.js';
 import { Icon } from '../primitives/icon.js';
 import { PostExamBreakdownDialog, type BreakdownRow } from './PostExamBreakdownDialog.js';
+import { PostExamAppealsDialog } from './PostExamAppealsDialog.js';
 
 export interface PostExamArchivePayload {
   transitionMode: PostExamTransitionMode;
@@ -31,6 +33,7 @@ export interface PostExamCardProps {
   breakdownRows?: BreakdownRow[];
   blueprintSubjects?: ExamBlueprintSubject[];
   onSaveBreakdown?: (breakdown: PostExamBreakdownItem[] | []) => void;
+  onSaveAppeals?: (appeals: PostExamAppeal[]) => void;
   defaultHistoricalMeta?: Partial<HistoricalExamMetadataInput>;
   onArchiveCycle?: (
     payload: PostExamArchivePayload
@@ -56,6 +59,7 @@ export function PostExamCard({
   breakdownRows = [],
   blueprintSubjects = [],
   onSaveBreakdown,
+  onSaveAppeals,
   defaultHistoricalMeta,
   onArchiveCycle,
 }: PostExamCardProps) {
@@ -64,6 +68,7 @@ export function PostExamCard({
   const [correct, setCorrect] = useState(record.correct != null ? String(record.correct) : '');
   const [wrong, setWrong] = useState(record.wrong != null ? String(record.wrong) : '');
   const [breakdownOpen, setBreakdownOpen] = useState(false);
+  const [appealsOpen, setAppealsOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [transitionMode, setTransitionMode] = useState<PostExamTransitionMode>('nextExam');
   const [nextExamDate, setNextExamDate] = useState('');
@@ -80,6 +85,7 @@ export function PostExamCard({
     setCorrect(record.correct != null ? String(record.correct) : '');
     setWrong(record.wrong != null ? String(record.wrong) : '');
   }, [record.total, record.correct, record.wrong]);
+  const appealsSummary = summarizeAppeals(model.appeals, model.appealDaysLeft);
   const detailed = !!record.breakdown?.length;
   const canDetail = breakdownRows.length > 0 && !!onSaveBreakdown;
   const input = (setter: (value: string) => void) => (event: Event) =>
@@ -202,32 +208,30 @@ export function PostExamCard({
 
       <h4 class="post-exam__subtitle">Recurso</h4>
       <div class="post-exam__form">
-        <label>
-          Prazo final
-          <input
-            type="date"
-            value={record.appealDeadline || ''}
-            onChange={event => onSaveAppeal((event.target as HTMLInputElement).value)}
-          />
-        </label>
         {record.appealDeadline && model.appealDaysLeft !== null && (
-          <>
-            <span class="post-exam__deadline">
-              {model.appealDaysLeft === 0
-                ? 'O prazo termina hoje.'
-                : `Faltam ${model.appealDaysLeft} ${model.appealDaysLeft === 1 ? 'dia' : 'dias'}.`}
-            </span>
-            <button
-              type="button"
-              class="btn ghost small"
-              disabled={appealScheduled}
-              onClick={onScheduleAppeal}
-            >
-              {appealScheduled ? 'Na Agenda' : 'Pôr na Agenda'}
-            </button>
-          </>
+          <span class="post-exam__deadline">
+            {model.appealDaysLeft === 0
+              ? 'O prazo termina hoje.'
+              : `Faltam ${model.appealDaysLeft} ${model.appealDaysLeft === 1 ? 'dia' : 'dias'}.`}
+          </span>
         )}
+        {appealsSummary && <span class="post-exam__deadline">{appealsSummary}</span>}
+        <button type="button" class="btn ghost small" onClick={() => setAppealsOpen(true)}>
+          Recursos
+        </button>
       </div>
+      <PostExamAppealsDialog
+        open={appealsOpen}
+        appeals={model.appeals}
+        subjectOptions={breakdownRows}
+        appealDeadline={record.appealDeadline}
+        appealDaysLeft={model.appealDaysLeft}
+        appealScheduled={appealScheduled}
+        onSave={appeals => onSaveAppeals?.(appeals)}
+        onSaveAppeal={onSaveAppeal}
+        onScheduleAppeal={onScheduleAppeal}
+        onClose={() => setAppealsOpen(false)}
+      />
 
       <h4 class="post-exam__subtitle">Próximo concurso</h4>
       <p class="exam-protocol__note">

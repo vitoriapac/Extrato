@@ -220,6 +220,7 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
             expectedQuestions: item.expectedQuestions || 0,
           })),
         onSaveBreakdown: breakdown => save({ breakdown }),
+        onSaveAppeals: appeals => save({ appeals }),
         onSaveAnswers: answers => save(answers),
         onSaveAppeal: deadline => save({ appealDeadline: deadline || null }),
         onScheduleAppeal: () => {

@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-427 arquivos Node e 86 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+428 arquivos Node e 87 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -66,6 +66,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/e2e/planning-subtabs.spec.js | browser | Planejamento | critical | — | journey, demo, viewport | none |
 | tests/e2e/planning-sustainability.spec.js | browser | Sustentabilidade | critical | 168.8 | journey, visual-comparison, demo, viewport | windows-only |
 | tests/e2e/planning.spec.js | browser | Planejamento | critical | 63.5 | journey, demo, viewport | none |
+| tests/e2e/post-exam-appeals.spec.js | browser | Inteligência da prova | functional | — | journey | none |
 | tests/e2e/post-exam-breakdown.spec.js | browser | Inteligência da prova | functional | — | journey | none |
 | tests/e2e/preparation-signals.spec.js | browser | Aplicação | functional | 3.7 | journey, viewport | none |
 | tests/e2e/product-consolidation.spec.js | browser | Aplicação | functional | 23.9 | journey, demo, viewport | none |
@@ -340,6 +341,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/plateau-detector-view-model.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/plateau-detector.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/post-edital-diff-and-fgv-parser.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/post-exam-appeals-dialog.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/post-exam-breakdown-dialog.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/post-exam-breakdown.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/post-exam-cycle-with-profiles.test.js | node | Inteligência da prova | functional | — | contract | none |
