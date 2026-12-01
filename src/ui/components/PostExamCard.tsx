@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { PostExamModel } from '../../domain/planning/post-exam.js';
 import type {
   ArchivePostExamCycleResult,
@@ -6,7 +6,6 @@ import type {
   PostExamTransitionMode,
 } from '../../application/exams/archive-post-exam-cycle.js';
 import type {
-  ExamBlockConfig,
   ExamBlueprintSubject,
   PostExamBreakdownItem,
 } from '../../core/types.js';
@@ -31,7 +30,6 @@ export interface PostExamCardProps {
   /** Disciplinas do edital; vazio esconde "Detalhar por disciplina". */
   breakdownRows?: BreakdownRow[];
   blueprintSubjects?: ExamBlueprintSubject[];
-  blocks?: ExamBlockConfig[];
   onSaveBreakdown?: (breakdown: PostExamBreakdownItem[] | []) => void;
   defaultHistoricalMeta?: Partial<HistoricalExamMetadataInput>;
   onArchiveCycle?: (
@@ -57,7 +55,6 @@ export function PostExamCard({
   subjectNames = {},
   breakdownRows = [],
   blueprintSubjects = [],
-  blocks = [],
   onSaveBreakdown,
   defaultHistoricalMeta,
   onArchiveCycle,
@@ -77,6 +74,12 @@ export function PostExamCard({
   const [board, setBoard] = useState(defaultHistoricalMeta?.board || '');
   const [archiveError, setArchiveError] = useState<string | null>(null);
   const [archiving, setArchiving] = useState(false);
+  // mountPreact reaproveita a instância: o registro salvo manda sobre o que foi digitado.
+  useEffect(() => {
+    setTotal(record.total != null ? String(record.total) : '');
+    setCorrect(record.correct != null ? String(record.correct) : '');
+    setWrong(record.wrong != null ? String(record.wrong) : '');
+  }, [record.total, record.correct, record.wrong]);
   const detailed = !!record.breakdown?.length;
   const canDetail = breakdownRows.length > 0 && !!onSaveBreakdown;
   const input = (setter: (value: string) => void) => (event: Event) =>
@@ -158,7 +161,6 @@ export function PostExamCard({
           rows={breakdownRows}
           net={model.net}
           blueprintSubjects={blueprintSubjects}
-          blocks={blocks}
           initial={record.breakdown}
           onSave={onSaveBreakdown!}
           onClose={() => setBreakdownOpen(false)}
@@ -316,9 +318,7 @@ export function PostExamCard({
                     setRegisterHistorical((event.target as HTMLInputElement).checked)
                   }
                 />
-                <span>
-                  Registrar também na Inteligência de Provas (para importar o caderno depois)
-                </span>
+                <span>Registrar também na Inteligência de Provas (para importar o caderno depois)</span>
               </label>
               {registerHistorical && (
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -369,7 +369,11 @@ export function PostExamCard({
                 <button type="submit" class="btn small" disabled={archiving}>
                   Confirmar arquivamento
                 </button>
-                <button type="button" class="btn ghost small" onClick={() => setArchiveOpen(false)}>
+                <button
+                  type="button"
+                  class="btn ghost small"
+                  onClick={() => setArchiveOpen(false)}
+                >
                   Cancelar
                 </button>
               </div>

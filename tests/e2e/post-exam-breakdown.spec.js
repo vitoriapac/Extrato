@@ -83,3 +83,26 @@ test('Depois da prova líquida: acertos sem erros bloqueiam o salvar', async ({ 
   await expect(dialog).toBeHidden();
   await expect(card).toContainText('nota parcial · 1 de 2 disciplinas');
 });
+
+test('Depois da prova: apagar o detalhamento mantém a soma nos campos do cartão', async ({
+  page,
+}) => {
+  await openPostExam(page);
+  const card = page.locator('.post-exam');
+  await card.getByRole('button', { name: 'Detalhar por disciplina' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Gabarito por disciplina' });
+  await dialog.getByLabel('Acertos').nth(0).fill('4');
+  await dialog.getByLabel('Acertos').nth(1).fill('20');
+  await dialog.getByRole('button', { name: 'Salvar' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(card.locator('form').first().getByLabel('Acertos')).toHaveValue('24');
+
+  await card.getByRole('button', { name: 'Editar por disciplina' }).click();
+  await dialog.getByLabel('Acertos').nth(0).fill('');
+  await dialog.getByLabel('Acertos').nth(1).fill('');
+  await dialog.getByRole('button', { name: 'Salvar' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(card.getByRole('button', { name: 'Calcular nota' })).toBeVisible();
+  await expect(card.locator('form').first().getByLabel('Questões')).toHaveValue('30');
+  await expect(card.locator('form').first().getByLabel('Acertos')).toHaveValue('24');
+});

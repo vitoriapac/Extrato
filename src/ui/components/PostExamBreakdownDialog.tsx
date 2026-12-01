@@ -1,11 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Dialog } from '../primitives/dialog.js';
 import { weightedSimulationScore } from '../../domain/exams/simulation-score.js';
-import type {
-  ExamBlockConfig,
-  ExamBlueprintSubject,
-  PostExamBreakdownItem,
-} from '../../core/types.js';
+import type { ExamBlueprintSubject, PostExamBreakdownItem } from '../../core/types.js';
 
 export interface BreakdownRow {
   subjectId: string;
@@ -18,7 +14,6 @@ export interface PostExamBreakdownDialogProps {
   rows: BreakdownRow[];
   net: boolean;
   blueprintSubjects: ExamBlueprintSubject[];
-  blocks?: ExamBlockConfig[];
   /** Detalhamento salvo, para reabrir já preenchido. */
   initial?: PostExamBreakdownItem[];
   onSave: (breakdown: PostExamBreakdownItem[] | []) => void;
@@ -81,7 +76,7 @@ export function PostExamBreakdownDialog({
       return {
         subjectId: row.subjectId,
         total: num(draft.total),
-        correct: num(draft.correct),
+        correct: Math.min(num(draft.correct), num(draft.total)),
         wrong: draft.wrong === '' ? null : num(draft.wrong),
       };
     });

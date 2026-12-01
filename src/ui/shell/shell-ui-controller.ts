@@ -113,6 +113,7 @@ export function createShellUiController(options: ShellUiControllerOptions) {
         'firstAccessModalMount',
         'recoveryMissionModalMount',
         'globalCommandPaletteMount',
+        'examProtocolSlot',
       ].forEach(
         mountId => {
           const mount = document.getElementById(mountId);

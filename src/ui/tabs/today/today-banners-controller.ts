@@ -207,7 +207,6 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
           board: blueprint.banca || '',
         },
         blueprintSubjects: blueprint.subjects || [],
-        blocks: blueprint.blocks || [],
         subjectNames: Object.fromEntries(
           (state.subjects || []).map((s: { id: string; name: string }) => [s.id, s.name])
         ),
