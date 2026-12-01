@@ -70,7 +70,7 @@ const topics = [
   },
 ];
 
-function service() {
+function service(overrides = {}) {
   const state = {
     examProfiles: [profile('a'), profile('b'), profile('c', 'arquivada')],
     examBlueprint: { activeExamTags: ['a'], subjects: [] },
@@ -118,6 +118,7 @@ function service() {
     uniqueTopicsCompletedBetween: () => 0,
     getRevisoesUnificadas: () => state.reviewAgenda,
     isRendering: () => false,
+    ...overrides,
   });
 }
 
@@ -142,4 +143,42 @@ test('o alerta de revisões atrasadas conta as revisões de todas as provas ativ
     .computeAlertasInteligentes()
     .find(item => item.id === 'reviews-overdue');
   assert.ok(alert, 'revisão atrasada da prova B gera alerta');
+});
+
+const ritmoTopics = done =>
+  ['x1', 'x2', 'x3', 'x4'].map((id, i) => ({
+    id,
+    subjectId: 's',
+    examTags: [],
+    status: i < done ? 'Concluído' : 'Não iniciado',
+  }));
+
+test('ritmo conta só os tópicos da prova em foco', () => {
+  const all = ritmoTopics(2);
+  const ritmo = service({
+    activeTopics: () => all,
+    examScopedTopics: () => [all[0], all[3]],
+  }).computeRitmo();
+  assert.equal(ritmo.totalTopics, 2);
+  assert.equal(ritmo.completedTopics, 1);
+});
+
+test('uniqueTopicsCompletedBetween recebe o conjunto do escopo', () => {
+  const all = ritmoTopics(2);
+  const sets = [];
+  service({
+    activeTopics: () => all,
+    examScopedTopics: () => [all[0], all[3]],
+    uniqueTopicsCompletedBetween: (_a, _b, ids) => {
+      sets.push(ids);
+      return 0;
+    },
+  }).computeRitmo();
+  assert.ok(sets.length >= 2);
+  sets.forEach(ids => assert.deepEqual([...ids].sort(), ['x1', 'x4']));
+});
+
+test('prova em foco sem tópicos no escopo não lança e devolve total 0', () => {
+  const ritmo = service({ examScopedTopics: () => [] }).computeRitmo();
+  assert.equal(ritmo.totalTopics, 0);
 });

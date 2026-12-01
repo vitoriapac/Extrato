@@ -52,7 +52,11 @@ export interface StudyCandidateServiceDependencies {
   ) => any;
   getSubjectWeeklyTrend: (subjectId: string, weeks?: number, records?: any[]) => any[];
   metaHoursToday: () => number;
-  uniqueTopicsCompletedBetween: (startDate: string, endDate: string) => number;
+  uniqueTopicsCompletedBetween: (
+    startDate: string,
+    endDate: string,
+    topicIds?: ReadonlySet<string>
+  ) => number;
   getRevisoesUnificadas: () => any[];
   getStudyPlanCandidates?: () => any[];
   isRendering: () => boolean;
@@ -315,11 +319,12 @@ export function createStudyCandidateService(deps: StudyCandidateServiceDependenc
 
   function computeRitmo() {
     const state = getState();
-    const allT = activeTopics();
+    const allT = examScopedTopics();
+    const scopeIds = new Set(allT.map(t => t.id));
     const total = allT.length;
     const done = allT.filter(t => t.status === 'Concluído').length;
     const cutoff = addDays(todayISO(), -13);
-    const recentDone = uniqueTopicsCompletedBetween(cutoff, todayISO());
+    const recentDone = uniqueTopicsCompletedBetween(cutoff, todayISO(), scopeIds);
     let daysToExam = null;
     if (state.examDate) {
       daysToExam = diasParaRevisao(state.examDate);
@@ -331,7 +336,10 @@ export function createStudyCandidateService(deps: StudyCandidateServiceDependenc
       return {
         daysAgo,
         completed: daysAgo
-          ? Math.max(0, done - uniqueTopicsCompletedBetween(addDays(today, -daysAgo + 1), today))
+          ? Math.max(
+              0,
+              done - uniqueTopicsCompletedBetween(addDays(today, -daysAgo + 1), today, scopeIds)
+            )
           : done,
       };
     });

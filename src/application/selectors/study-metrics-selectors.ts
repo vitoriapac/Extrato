@@ -19,10 +19,7 @@ import { buildUnifiedReviews } from '../calendar/build-unified-reviews.js';
 import { formatPlanMinutes } from '../../core/format-duration.js';
 import type { AppState } from '../../core/types.js';
 import { firstActivityDate } from './first-activity-date.js';
-import {
-  simulationTotals,
-  weightedSimulationScore,
-} from '../../domain/exams/simulation-score.js';
+import { simulationTotals, weightedSimulationScore } from '../../domain/exams/simulation-score.js';
 
 export interface StudyMetricsSelectorsDependencies {
   getState: () => AppState;
@@ -185,11 +182,17 @@ export function createStudyMetricsSelectors(deps: StudyMetricsSelectorsDependenc
     return historyEvents('topic_completed');
   }
 
-  function uniqueTopicsCompletedBetween(startDate: string, endDate: string) {
+  function uniqueTopicsCompletedBetween(
+    startDate: string,
+    endDate: string,
+    topicIds?: ReadonlySet<string>
+  ) {
     const ids = new Set();
     topicCompletionEvents().forEach(event => {
       const date = eventLocalDate(event);
-      if (date && date >= startDate && date <= endDate && event.topicId) ids.add(event.topicId);
+      if (date && date >= startDate && date <= endDate && event.topicId) {
+        if (!topicIds || topicIds.has(event.topicId)) ids.add(event.topicId);
+      }
     });
     return ids.size;
   }
