@@ -6,32 +6,25 @@ Este documento complementa o [PLANO-TRANSFORMACAO-SAAS.md](file:///c:/Users/vito
 
 ## 1. Situação Atual vs. O que Falta para Publicar
 
-- **Já pronto no repositório:**
-  - Autenticação SaaS + Avatar (Clerk), Entitlements (`free` / `pro` / `mentor`), Cloud Sync *Local-First* (`state-sync`), Checkout PIX + Cartão (`abacatepay-checkout` / `abacatepay-webhook`), Catálogo de Editais na nuvem, Termos/Privacidade (LGPD/CDC), Landing Page ([landing.html](file:///c:/Users/vitor/Documents/Extrato/landing.html)), empacotamento fechado (`npm run build:prod` -> `dist/`) com configs para Cloudflare ([wrangler.jsonc](file:///c:/Users/vitor/Documents/Extrato/wrangler.jsonc)) e Vercel ([vercel.json](file:///c:/Users/vitor/Documents/Extrato/vercel.json)), e o Portal Privado [`/analytics.html`](file:///c:/Users/vitor/Documents/Extrato/analytics.html) (Etapas 1, 2 e 4).
-- **Falta concluir antes/durante a publicação:**
-  1. **Etapa 3 da Telemetria:** cliente PostHog opt-in (LGPD) + coleta própria no Supabase + endpoint `GET /analytics-summary` na `admin-api`.
-  2. **Fase 10 (E-mails Transacionais):** integração com Resend (PIX Copia e Cola, recibo Pro, alertas `D-7`/`D-1` e `past_due`).
-  3. **Arquivos de SEO na raiz:** `robots.txt`, `sitemap.xml`, imagem `og-preview.png` (`1200x630`) e inclusão no `scripts/build-prod.mjs`.
-  4. **Provisionamento de Produção:** Supabase, Clerk, AbacatePay, Resend, DNS/SSL e variáveis de ambiente.
+- **Já pronto e publicado:**
+  - **Hospedagem e Publicação na Cloudflare:** projeto já publicado e hospedado na **Cloudflare** a partir de `dist/` ([wrangler.jsonc](file:///c:/Users/vitor/Documents/Extrato/wrangler.jsonc), `npm run build:prod`).
+  - **Código e SEO Base:** Autenticação SaaS + Avatar (Clerk), Entitlements (`free` / `pro` / `mentor`), Cloud Sync *Local-First* (`state-sync`), Checkout PIX + Cartão (`abacatepay-checkout` / `abacatepay-webhook`), Catálogo de Editais na nuvem, Termos/Privacidade (LGPD/CDC), Landing Page ([landing.html](file:///c:/Users/vitor/Documents/Extrato/landing.html)) com Open Graph e JSON-LD, [robots.txt](file:///c:/Users/vitor/Documents/Extrato/robots.txt), [sitemap.xml](file:///c:/Users/vitor/Documents/Extrato/sitemap.xml), Portal Privado [`/analytics.html`](file:///c:/Users/vitor/Documents/Extrato/analytics.html), cliente PostHog opt-in ([posthog-client.ts](file:///c:/Users/vitor/Documents/Extrato/src/application/telemetry/posthog-client.ts)) e Motor de E-mails Transacionais ([email-templates.ts](file:///c:/Users/vitor/Documents/Extrato/src/domain/notifications/email-templates.ts), [resend-mailer.ts](file:///c:/Users/vitor/Documents/Extrato/supabase/functions/_shared/resend-mailer.ts), `resend-webhook` e `subscription-lifecycle-cron`).
+- **Falta concluir na camada de serviços/nuvem:**
+  1. **Provisionamento de Produção:** Supabase (migrações + Edge Functions), Clerk (`pk_live_...` / `sk_live_...` + `role: "admin"`), AbacatePay, Resend (SPF/DKIM/DMARC), PostHog (chave `phc_...`) e variáveis de ambiente.
+  2. **Indexação e Monitoramento:** envio do `sitemap.xml` no Google Search Console e configuração de Uptime Monitor.
 
 ---
 
 ## 2. Roteiro de Publicação em Produção (4 Fases)
 
-### Fase 1 — Fechamento Técnico e SEO Base (Pré-Deploy)
-1. **Concluir Etapa 3 (PostHog + Telemetria Própria):**
-   - Instrumentar eventos-chave na [landing.html](file:///c:/Users/vitor/Documents/Extrato/landing.html) e no app (`landing_cta_click`, `app_opened`, `first_session_completed`, `paywall_opened`, `pro_checkout_started`) apenas após consentimento LGPD.
-   - Conectar o endpoint `GET /analytics-summary` ao [app-analytics-portal-service.ts](file:///c:/Users/vitor/Documents/Extrato/src/application/analytics/app-analytics-portal-service.ts).
-2. **Concluir Fase 10 (Resend):**
-   - Configurar SMTP do Resend no Clerk (OTP/redefinição de senha) e disparos transacionais nas Edge Functions.
-3. **Criar ativos de SEO e incluí-los no `dist/`:**
-   - Criar `robots.txt` liberando `/`, `/landing.html`, `/?legal=terms`, `/?legal=privacy` e **bloqueando** explicitamente `/analytics.html` e `/analytics` (`Disallow: /analytics`).
-   - Criar `sitemap.xml` com as URLs públicas e atualizar `ROOT_FILES` em [build-prod.mjs](file:///c:/Users/vitor/Documents/Extrato/scripts/build-prod.mjs) para copiar `robots.txt` e `sitemap.xml` para `dist/`.
-   - Gerar imagem `assets/og-preview.png` (`1200x630`) e validar todas as meta tags Open Graph, Twitter Cards e `<link rel="canonical">` em [landing.html](file:///c:/Users/vitor/Documents/Extrato/landing.html) e [index.html](file:///c:/Users/vitor/Documents/Extrato/index.html).
+### Fase 1 — Fechamento Técnico e SEO Base [Concluída em Código]
+1. **Telemetria Dual (Etapa 3):** cliente PostHog opt-in ([posthog-client.ts](file:///c:/Users/vitor/Documents/Extrato/src/application/telemetry/posthog-client.ts)), migração SQL ([20261202000000_telemetry_and_email_logs.sql](file:///c:/Users/vitor/Documents/Extrato/supabase/migrations/20261202000000_telemetry_and_email_logs.sql)) e rota `GET /analytics-summary` na `admin-api` implementados.
+2. **Motor de E-mails (Fase 10):** 8 templates aprovados em [email-templates.ts](file:///c:/Users/vitor/Documents/Extrato/src/domain/notifications/email-templates.ts), `resend-mailer.ts`, `resend-webhook` e `subscription-lifecycle-cron` implementados.
+3. **Ativos de SEO no `dist/`:** [robots.txt](file:///c:/Users/vitor/Documents/Extrato/robots.txt), [sitemap.xml](file:///c:/Users/vitor/Documents/Extrato/sitemap.xml), meta tags Open Graph/Twitter, canonicals e JSON-LD (`SoftwareApplication` + `FAQPage`) já incluídos no [build-prod.mjs](file:///c:/Users/vitor/Documents/Extrato/scripts/build-prod.mjs).
 
 ### Fase 2 — Infraestrutura, Domínio e Deploy
-1. **Domínio e Hospedagem Estática (`dist/`):**
-   - Publicar `dist/` na **Cloudflare Pages** (via `wrangler.jsonc`) ou **Vercel** (via `vercel.json`), garantindo HTTPS forçado e cabeçalhos de segurança (`_headers`).
+1. **Domínio e Hospedagem Estática (`dist/`) [Concluído na Cloudflare]:**
+   - Projeto já publicado e hospedado na **Cloudflare** via [wrangler.jsonc](file:///c:/Users/vitor/Documents/Extrato/wrangler.jsonc), servindo `dist/` com HTTPS e cabeçalhos de segurança.
 2. **Backend e Identidade:**
    - Aplicar migrações SQL no **Supabase** de produção e publicar as Edge Functions (`state-sync`, `abacatepay-checkout`, `abacatepay-webhook`, `admin-api`).
    - Configurar **Clerk** com domínio customizado (`auth.seudominio.com.br`), webhook Svix apontando para o Supabase e `publicMetadata.role = "admin"` para sua conta administradora.

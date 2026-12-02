@@ -2,7 +2,7 @@
 
 CREATE TABLE IF NOT EXISTS public.email_logs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id TEXT REFERENCES public.profiles(id) ON DELETE SET NULL,
+  user_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
   recipient_email TEXT NOT NULL,
   template_id TEXT NOT NULL,
   idempotency_key TEXT NOT NULL UNIQUE,
@@ -18,7 +18,7 @@ REVOKE ALL ON TABLE public.email_logs FROM anon, authenticated;
 
 CREATE TABLE IF NOT EXISTS public.app_usage_events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id TEXT REFERENCES public.profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
   event_name TEXT NOT NULL,
   feature_key TEXT,
   properties JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -36,7 +36,7 @@ CREATE POLICY "users_insert_own_usage_events"
   ON public.app_usage_events
   FOR INSERT
   TO authenticated
-  WITH CHECK (user_id = (auth.jwt()->>'sub'));
+  WITH CHECK (user_id = auth.uid());
 
 CREATE TABLE IF NOT EXISTS public.daily_product_metrics (
   metric_date DATE PRIMARY KEY,

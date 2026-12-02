@@ -138,6 +138,36 @@ export async function authenticateAnalyticsCredentials({
       };
     }
 
+    // Se o JWT não trouxer role=admin em app_metadata, consulta o perfil em public.profiles
+    if (profile.role !== 'admin' && supabaseUrl && accessToken) {
+      try {
+        const profileHeaders: Record<string, string> = {
+          Authorization: `Bearer ${accessToken}`,
+        };
+        if (config.supabaseAnonKey) {
+          profileHeaders.apikey = config.supabaseAnonKey;
+        }
+        const profileRes = await fetchImpl(
+          `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(profile.userId)}&select=role,display_name`,
+          { method: 'GET', headers: profileHeaders }
+        );
+        if (profileRes.ok) {
+          const rows = (await profileRes.json().catch(() => [])) as Array<{
+            role?: string;
+            display_name?: string;
+          }>;
+          if (rows[0]?.role === 'admin') {
+            profile.role = 'admin';
+          }
+          if (rows[0]?.display_name) {
+            profile.displayName = rows[0].display_name;
+          }
+        }
+      } catch {
+        // Mantém o role obtido do token caso a consulta de perfil falhe
+      }
+    }
+
     authService?.setCachedProfile(profile);
     if (accessToken && authService) {
       authService.setSession({
