@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { InputField } from '../../primitives/input-field.js';
 
 export interface WeeklyAvailabilitySummary {
   totalMinutes: number;
@@ -81,14 +82,16 @@ export function WeeklyAvailabilityGrid({
               {d.isToday ? ' · hoje' : ''}
             </span>
             <div>
-              <input
+              <InputField
+                label={`Disponibilidade em horas de ${d.label}`}
+                hideLabel
+                size="compact"
                 type="number"
                 min="0"
                 max="24"
                 step="0.25"
                 value={d.hours}
                 data-delegated-blur={`updateMetaHoursDay(${d.dayIndex},this.value)`}
-                aria-label={`Disponibilidade em horas de ${d.label}`}
               />
               <small>h</small>
             </div>

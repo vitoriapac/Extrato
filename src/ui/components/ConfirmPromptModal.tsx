@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { Button } from '../primitives/button.js';
 import { Dialog } from '../primitives/dialog.js';
+import { InputField } from '../primitives/input-field.js';
 
 export interface ConfirmPromptModalProps {
   open: boolean;
@@ -54,15 +55,9 @@ export function ConfirmPromptModal({
         </p>
 
         <div id="modalPromptGroup" hidden={!hasPrompt} class="flex flex-col gap-2 mt-4">
-          <label
-            htmlFor="modalPromptInput"
-            id="modalPromptLabel"
-            class="text-xs font-semibold text-text-primary"
-          >
-            {promptLabel}
-          </label>
-          <input
+          <InputField
             id="modalPromptInput"
+            label={promptLabel}
             type="text"
             maxLength={80}
             autoComplete="off"
@@ -70,7 +65,6 @@ export function ConfirmPromptModal({
             placeholder={promptPlaceholder}
             aria-describedby="modalPromptError"
             aria-invalid={promptError ? 'true' : undefined}
-            class="w-full box-border px-3 py-2 border border-border-control rounded bg-paper text-text-primary text-sm font-body focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
             onInput={event => onPromptChange?.((event.currentTarget as HTMLInputElement).value)}
             onKeyDown={event => {
               if (event.key === 'Enter') {

@@ -398,6 +398,7 @@ Três níveis, um primário por card: o primário é a próxima ação; o tonal 
 - **Danger:** transparente com borda e texto vermelho; hover preenche de vermelho.
 - **Small:** padding 8px 12px (altura mínima 36px em `.ui-btn.btn-small`).
 - **Icon-btn:** ações só com ícone; sempre com nome acessível.
+- **Primitiva (`src/ui/primitives/button.tsx`):** `<Button variant="primary" | "tonal" | "ghost" | "danger" | "tertiary">`. Pela *Regra do Laranja* e hierarquia de card, `variant="primary"` é reservado ao CTA principal único do bloco/tela; ações repetidas em listas e controles secundários usam `tonal` ou `ghost`.
 
 ### Chips (status-badge)
 - **Style:** 12px peso 500, padding 4px 8px, fundo tonal e texto saturado da mesma família (sucesso, aviso, perigo, info, insuficiente).
@@ -415,6 +416,7 @@ Três níveis, um primário por card: o primário é a próxima ação; o tonal 
 - **Focus:** borda sálvia e contorno sálvia de 3px com offset 1px.
 - **Hover:** borda escurece para tinta-suave.
 - **Disabled:** opacidade 50%, cursor not-allowed.
+- **Primitivas (`src/ui/primitives/input-field.tsx`, `select-field.tsx`, `collapsible.tsx`):** todo campo de texto, número, data, busca ou textarea em `.tsx` deve usar `<InputField>` ou `<TextareaField>`, e todo seletor `<select>` deve usar `<SelectField>` (ou `<SelectOptionsList>` via `mountPreact`). Todas já embutem `id` automático, `aria-invalid`, `aria-describedby` apontando para `#id-error` (`role="alert"`) ou `#id-hint`, e alvo mínimo de `44px` no toque mobile. Blocos recolhíveis declarativos devem usar `<Collapsible>`.
 
 ### Navigation
 - **Abas:** Sans 500 13px sem caixa-alta, fundo ardósia, texto tinta-suave; ativa em musgo com texto Sálvia Claro; hover em `tab-hover-bg`.

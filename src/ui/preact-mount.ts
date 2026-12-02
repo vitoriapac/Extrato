@@ -1,6 +1,8 @@
 import { render as preactRender, type ComponentChild } from 'preact';
 import { render as renderToString } from 'preact-render-to-string';
 
+const mountedContainers = new WeakSet<object>();
+
 /**
  * Mounts or reconciles a Preact virtual DOM tree into a container element.
  * Falls back to SSR string rendering for Node test mock containers when `document` is absent.
@@ -11,6 +13,10 @@ import { render as renderToString } from 'preact-render-to-string';
 export function mountPreact(vnode: ComponentChild, container: Element): void {
   if (!container) return;
   if (typeof document !== 'undefined') {
+    if (!mountedContainers.has(container) && container.childNodes?.length > 0) {
+      container.replaceChildren();
+    }
+    mountedContainers.add(container);
     preactRender(vnode, container);
     return;
   }
@@ -28,5 +34,6 @@ export function mountPreact(vnode: ComponentChild, container: Element): void {
  */
 export function unmountPreact(container: Element): void {
   if (typeof document === 'undefined' || !container) return;
+  mountedContainers.delete(container);
   preactRender(null, container);
 }
