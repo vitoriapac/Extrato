@@ -3,6 +3,7 @@ import type { SaaSAuthService } from '../../auth/saas-auth-service.js';
 import {
   authenticateAnalyticsCredentials,
   enterLocalAnalyticsSandbox,
+  loadAnalyticsSessionToken,
   signOutAnalyticsPortal,
   type AnalyticsAuthBackendConfig,
 } from '../../application/analytics/analytics-auth-controller.js';
@@ -44,7 +45,7 @@ const WINDOW_OPTIONS: AnalyticsWindowDays[] = [7, 14, 30];
 export function AnalyticsPortalShell({ authService, backendConfig }: AnalyticsPortalShellProps) {
   const [resolution, setResolution] = useState<AnalyticsAccessResolution>(() =>
     resolveAnalyticsAccess(authService.getCachedProfile(), {
-      authToken: authService.getSession()?.accessToken,
+      authToken: authService.getSession()?.accessToken || loadAnalyticsSessionToken(),
     })
   );
   const [activeTab, setActiveTab] = useState<PortalTab>('usage');
@@ -59,7 +60,7 @@ export function AnalyticsPortalShell({ authService, backendConfig }: AnalyticsPo
     const unsubscribe = authService.onAuthStateChanged(profile => {
       setResolution(
         resolveAnalyticsAccess(profile, {
-          authToken: authService.getSession()?.accessToken,
+          authToken: authService.getSession()?.accessToken || loadAnalyticsSessionToken(),
         })
       );
     });

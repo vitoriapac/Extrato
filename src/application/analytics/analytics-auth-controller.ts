@@ -5,6 +5,31 @@ import {
   type AnalyticsAccessResolution,
 } from '../../domain/analytics/analytics-auth-gate.js';
 
+export const ANALYTICS_SESSION_TOKEN_KEY = 'extrato_analytics_session_token_v1';
+
+export function saveAnalyticsSessionToken(token?: string, storage?: Storage): void {
+  try {
+    const s = storage ?? (typeof globalThis !== 'undefined' ? globalThis.sessionStorage : undefined);
+    if (!s) return;
+    if (token) {
+      s.setItem(ANALYTICS_SESSION_TOKEN_KEY, token);
+    } else {
+      s.removeItem(ANALYTICS_SESSION_TOKEN_KEY);
+    }
+  } catch {
+    // Ignora falhas de sessionStorage
+  }
+}
+
+export function loadAnalyticsSessionToken(storage?: Storage): string | undefined {
+  try {
+    const s = storage ?? (typeof globalThis !== 'undefined' ? globalThis.sessionStorage : undefined);
+    return s?.getItem(ANALYTICS_SESSION_TOKEN_KEY) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export interface AnalyticsAuthBackendConfig {
   supabaseUrl?: string;
   supabaseAnonKey?: string;
@@ -204,6 +229,9 @@ export async function authenticateAnalyticsCredentials({
     }
 
     const resolution = resolveAnalyticsAccess(profile, { authToken: accessToken });
+    if (resolution.status === 'authorized' && accessToken) {
+      saveAnalyticsSessionToken(accessToken);
+    }
     return {
       ok: resolution.status === 'authorized',
       resolution,
@@ -239,6 +267,7 @@ export function enterLocalAnalyticsSandbox(authService?: SaaSAuthService): Analy
  * Encerra a sessão do portal de analytics limpando o cache/Clerk.
  */
 export async function signOutAnalyticsPortal(authService?: SaaSAuthService): Promise<void> {
+  saveAnalyticsSessionToken(undefined);
   if (!authService) return;
   authService.setSession(null);
   authService.setCachedProfile(null);
