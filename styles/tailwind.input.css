@@ -2504,6 +2504,11 @@
     text-align: center;
   }
 
+  html[data-density="compact"] .ui-table__cell,
+  html[data-density="compact"] .ui-table__head-cell {
+    padding: var(--space-2) var(--space-3);
+  }
+
   .ui-table-toolbar {
     display: flex;
     flex-wrap: wrap;

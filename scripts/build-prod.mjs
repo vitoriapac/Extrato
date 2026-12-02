@@ -14,6 +14,7 @@ const SRC_RUNTIME_FILES = [
   'src/pwa.js',
   'src/app.bundle.js',
   'src/landing.bundle.js',
+  'src/analytics.bundle.js',
   'src/exam-catalog.bundle.js',
   'src/report.bundle.js',
   'src/help.bundle.js',
@@ -93,6 +94,7 @@ export async function buildProductionDist({
 
   await cp(resolve(rootDir, 'index.html'), resolve(outDir, 'app.html'));
   await cp(resolve(rootDir, 'landing.html'), resolve(outDir, 'index.html'));
+  await cp(resolve(rootDir, 'analytics.html'), resolve(outDir, 'analytics.html'));
 
   for (const dirName of STATIC_DIRECTORIES) {
     const srcDir = resolve(rootDir, dirName);

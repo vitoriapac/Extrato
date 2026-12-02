@@ -13,6 +13,7 @@
     "src/app.bundle.js",
     "src/chunks/**",
     "src/landing.bundle.js",
+    "src/analytics.bundle.js",
     "src/exam-catalog.bundle.js",
     "src/report.bundle.js",
     "src/help.bundle.js",

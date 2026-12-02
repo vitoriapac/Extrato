@@ -27,6 +27,10 @@ createServer(async (request, response) => {
       response.setHeader('Content-Type', types['.html']);
       return createReadStream(resolve(root, production ? 'app.html' : 'index.html')).pipe(response);
     }
+    if (pathname === '/analytics') {
+      response.setHeader('Content-Type', types['.html']);
+      return createReadStream(resolve(root, 'analytics.html')).pipe(response);
+    }
     let file = resolve(root, '.' + pathname);
     if (file !== root && !file.startsWith(root + sep)) throw new Error('Caminho invalido');
     if ((await stat(file)).isDirectory()) file = resolve(file, 'index.html');

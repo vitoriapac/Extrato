@@ -2873,8 +2873,21 @@ summary.overview-section-heading:focus-visible{outline:2px solid var(--accent);o
 .btn,.tab-btn,.more-tab-btn,.theme-toggle-btn,summary,.select-control,.chart-card,.subject-block{transition:background-color var(--motion-duration) ease,border-color var(--motion-duration) ease,color var(--motion-duration) ease,box-shadow var(--motion-duration) ease}
 /* Movimento reduzido: somem as transições de superfícies interativas e os laços de animação; os fades curtos que carregam mudança de estado (fade-in do painel, crédito da sessão) permanecem. */
 @media(prefers-reduced-motion:reduce){.btn,.tab-btn,.more-tab-btn,.theme-toggle-btn,summary,.select-control,.chart-card,.subject-block{transition-duration:0s!important;transition-delay:0s!important}*,*::before,*::after{animation-iteration-count:1!important;scroll-behavior:auto!important}}
-html[data-density="compact"] .chart-card{padding:var(--space-4)}
-html[data-density="compact"] .overview-section-heading{margin-top:var(--space-6)}
+html[data-density="compact"] .statement:not(.statement--compact){padding:var(--space-5) var(--space-6)}
+html[data-density="compact"] .statement:not(.statement--compact) .statement-top{padding-bottom:var(--space-3);margin-bottom:var(--space-3)}
+html[data-density="compact"] .statement:not(.statement--compact) .statement-body{gap:var(--space-6)}
+html[data-density="compact"] .chart-card{padding:var(--space-3) var(--space-4);margin-bottom:var(--space-3)}
+html[data-density="compact"] .meta-hoje-card{padding:var(--space-3)}
+html[data-density="compact"] .overview-section-heading{margin-top:var(--space-5)}
+html[data-density="compact"] .module-heading{margin-bottom:var(--space-3);padding-bottom:var(--space-2)}
+html[data-density="compact"] .overview-now,
+html[data-density="compact"] .overview-duo-grid{gap:var(--space-3)}
+html[data-density="compact"] .agenda-item,
+html[data-density="compact"] .subject-topic-row{padding-block:var(--space-2)}
+@media (pointer:coarse),(max-width:760px){
+  html[data-density="compact"] .agenda-item,
+  html[data-density="compact"] .subject-topic-row{min-height:var(--touch-target)}
+}
 .compact-streak__unit{margin-left:0}
 @media(max-width:600px){.compact-streak__unit{display:none}}
 

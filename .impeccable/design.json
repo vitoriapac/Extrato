@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-27T21:25:00.000Z",
+  "generatedAt": "2026-12-02T18:18:30.000Z",
   "title": "Design System: Extrato de Estudos — Cada estudo soma",
   "extensions": {
     "colorMeta": {
@@ -575,7 +575,22 @@
         "section": "48px",
         "page-x": "16px / 24px / 32px"
       },
-      "compactMode": "Múltiplos estritos de 4px e 8px (8, 12, 16, 24, 32, 40, 48px), sem 18px ou 36px."
+      "compactMode": "Escala compacta (html[data-density=\"compact\"]): --space-1..16 (3px..44px), --space-card: 8px, --space-panel: 12px, --space-block: 16px, --space-section: 24px, --line-height-body: 1.45, --control-height: 32px (preservando --touch-target: 44px em toque/mobile).",
+      "compactScale": {
+        "space-1": "0.1875rem (3px)",
+        "space-2": "0.375rem (6px)",
+        "space-3": "0.5rem (8px)",
+        "space-4": "0.75rem (12px)",
+        "space-5": "1rem (16px)",
+        "space-6": "1rem (16px)",
+        "space-8": "1.25rem (20px)",
+        "space-10": "1.75rem (28px)",
+        "space-12": "2rem (32px)",
+        "space-14": "2.25rem (36px)",
+        "space-16": "2.75rem (44px)",
+        "line-height-body": "1.45",
+        "control-height": "32px"
+      }
     }
   },
   "components": [

@@ -632,6 +632,16 @@
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
     },
     {
+      "file": "tests/unit/analytics-auth-gate.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Teste unitário determinístico do gate de autenticação e autorização do portal /analytics.html."
+    },
+    {
+      "file": "tests/unit/app-analytics-portal.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Testes unitários determinísticos de métricas de uso do app, estudo agregado e renderização do portal."
+    },
+    {
       "file": "tests/unit/alert-lifecycle.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."

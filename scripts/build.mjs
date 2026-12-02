@@ -9,6 +9,7 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const bundles = [
   { entry: 'src/app.ts', output: 'src/app.bundle.js' },
   { entry: 'src/landing.tsx', output: 'src/landing.bundle.js' },
+  { entry: 'src/analytics.tsx', output: 'src/analytics.bundle.js' },
   { entry: 'src/domain/exams/exam-catalog-runtime.ts', output: 'src/exam-catalog.bundle.js' },
   { entry: 'src/reports/report-runtime.ts', output: 'src/report.bundle.js' },
   { entry: 'src/ui/help/help-runtime.ts', output: 'src/help.bundle.js' },
@@ -17,7 +18,7 @@ const bundles = [
 const checkOnly = process.argv.includes('--check');
 const versionPlaceholder = '__BUILD_VERSION__';
 const assetVersionPattern =
-  /((?:styles\/app\.css|styles\/tailwind\.css|src\/(?:app|landing)\.bundle\.js)\?v=)[^"'\s]+/g;
+  /((?:styles\/app\.css|styles\/tailwind\.css|src\/(?:app|landing|analytics)\.bundle\.js)\?v=)[^"'\s]+/g;
 
 async function filesUnder(directory) {
   const absoluteDirectory = resolve(projectRoot, directory),
@@ -52,6 +53,8 @@ const normalizedLanding = landingSource
     '  <meta name="color-scheme"',
     '  <link rel="icon" type="image/svg+xml" href="/icons/app-icon.svg">\n  <meta name="color-scheme"'
   );
+const analyticsSource = await readFile(resolve(projectRoot, 'analytics.html'), 'utf8');
+const normalizedAnalytics = analyticsSource.replace(assetVersionPattern, `$1${versionPlaceholder}`);
 // O app é ESM com divisão de código: os pedaços compartilhados e os carregados sob demanda
 // saem com hash no nome em src/chunks/ (gerados, fora da versão e do lint).
 const chunkDir = 'src/chunks';
@@ -69,6 +72,7 @@ const sourceFiles = [
   ...(await filesUnder('fonts')),
   'index.html',
   'landing.html',
+  'analytics.html',
   'manifest.webmanifest',
   'package.json',
   'package-lock.json',
@@ -79,11 +83,13 @@ const versionHash = createHash('sha256');
 for (const path of sourceFiles) {
   const isTextFile = /\.(?:css|html|js|ts|tsx|json|mjs|svg|webmanifest)$/i.test(path);
   const contents =
-    path === 'index.html' || path === 'landing.html'
-      ? path === 'index.html'
-        ? normalizedIndex
-        : normalizedLanding
-      : await readFile(resolve(projectRoot, path), isTextFile ? 'utf8' : undefined);
+    path === 'index.html'
+      ? normalizedIndex
+      : path === 'landing.html'
+        ? normalizedLanding
+        : path === 'analytics.html'
+          ? normalizedAnalytics
+          : await readFile(resolve(projectRoot, path), isTextFile ? 'utf8' : undefined);
   const stableContents = typeof contents === 'string' ? contents.replace(/\r\n/g, '\n') : contents;
   versionHash.update(path).update('\0').update(stableContents).update('\0');
 }
@@ -227,5 +233,6 @@ await writeOrCheck(
   )
 );
 await writeOrCheck('landing.html', normalizedLanding.replaceAll(versionPlaceholder, buildVersion));
+await writeOrCheck('analytics.html', normalizedAnalytics.replaceAll(versionPlaceholder, buildVersion));
 await writeOrCheck('service-worker.js', generatedServiceWorker);
 if (stale) process.exitCode = 1;
