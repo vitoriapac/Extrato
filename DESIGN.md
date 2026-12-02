@@ -408,7 +408,7 @@ Três níveis, um primário por card: o primário é a próxima ação; o tonal 
 - **Corner Style:** 8px; blocos internos sem moldura própria, separados por linha.
 - **Background:** papel branco; variantes ardósia (`--muted`), hover-bg (`--interactive`), destaque (`--attention`) e musgo (`--primary`, texto papel).
 - **Shadow Strategy:** nenhuma (ver Elevation).
-- **Border:** 1px `paper-line`; faixa de 3px sálvia (ação, insight) ou âmbar (atenção).
+- **Border:** 1px `paper-line` (ou `border-subtle` com fundo semântico suave em alertas e destaques, sem faixa lateral de 3px).
 - **Internal Padding:** `16px` (`--space-card`) em cards padrão e `24px` (`--space-panel`) em painéis destacados; título do card em Label, cinza tinta-suave.
 
 ### Inputs / Fields

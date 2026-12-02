@@ -15,6 +15,7 @@ const RAW_TEXTAREA_BASELINE = 0;
 const RAW_INPUT_BASELINE = 3;
 const RAW_DETAILS_BASELINE = 13;
 const INNER_HTML_BASELINE = 1;
+const SIDE_TAB_CSS_BASELINE = 0;
 
 function listUiFiles(dir) {
   return readdirSync(dir).flatMap(name => {
@@ -89,5 +90,15 @@ test('catraca visual: <select>, <details> crus e innerHTML não aumentam em src/
   assert.ok(
     innerHTML <= INNER_HTML_BASELINE,
     `innerHTML subiu para ${innerHTML} (limite ${INNER_HTML_BASELINE}). Use Preact .tsx.`
+  );
+
+  const sideTabCount = [
+    join(root, 'styles', 'app.css'),
+    join(root, 'styles', 'tailwind.input.css'),
+  ].reduce((sum, file) => sum + (readFileSync(file, 'utf8').match(/border-left:\s*3px\b/g) || []).length, 0);
+
+  assert.ok(
+    sideTabCount <= SIDE_TAB_CSS_BASELINE,
+    `border-left: 3px (side-tab) subiu para ${sideTabCount} (limite ${SIDE_TAB_CSS_BASELINE}). Use borda sutil 1px ou fundo semântico.`
   );
 });
