@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { formatDecimal } from '../../../core/format-number.js';
 import { Icon } from '../../primitives/icon.js';
+import { Collapsible } from '../../primitives/collapsible.js';
 import { InputField } from '../../primitives/input-field.js';
 import { SelectField } from '../../primitives/select-field.js';
 import { buildSimulationBreakdownVisual } from '../../../domain/practice/practice-visual-models.js';
@@ -214,10 +215,12 @@ export function SimulationLogTable({
                     />{' '}
                     Certo ou errado (um erro anula um acerto)
                   </label>
-                  <details class="w-full rounded-default border border-border-subtle bg-surface-elevated p-2 text-xs">
-                    <summary class="cursor-pointer font-medium text-content-secondary">
-                      Estratégia e tempo (opcional)
-                    </summary>
+                  <Collapsible
+                    title="Estratégia e tempo (opcional)"
+                    density="compact"
+                    className="w-full"
+                    keepMounted
+                  >
                     <div class="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <SelectField
                         label="Faltou tempo em"
@@ -256,7 +259,7 @@ export function SimulationLogTable({
                         data-delegated-input="updateSimulationDraft('blockOrder',this.value)"
                       />
                     </div>
-                  </details>
+                  </Collapsible>
                   <div class="inline-edit-actions">
                     <button
                       type="button"

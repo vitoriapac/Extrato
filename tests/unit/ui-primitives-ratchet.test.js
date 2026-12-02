@@ -13,7 +13,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const RAW_SELECT_BASELINE = 0;
 const RAW_TEXTAREA_BASELINE = 0;
 const RAW_INPUT_BASELINE = 4;
-const RAW_DETAILS_BASELINE = 14;
+const RAW_DETAILS_BASELINE = 13;
 const INNER_HTML_BASELINE = 1;
 
 function listUiFiles(dir) {
