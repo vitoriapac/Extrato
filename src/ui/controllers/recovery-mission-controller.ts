@@ -1,8 +1,5 @@
 import { h } from 'preact';
 import { mountPreact, unmountPreact } from '../preact-mount.js';
-import {
-  RecoveryMissionModal,
-} from '../components/RecoveryMissionModal.js';
 import type { OverdueReviewItem } from '../../domain/recovery/recovery-mission-engine.js';
 
 export interface RecoveryMissionControllerContext {
@@ -15,6 +12,8 @@ export interface RecoveryMissionControllerContext {
 
 export function createRecoveryMissionController(context: RecoveryMissionControllerContext) {
   let isOpen = false;
+  let loadedModal: typeof import('../components/RecoveryMissionModal.js').RecoveryMissionModal | null = null;
+  let loadingModal: Promise<void> | null = null;
 
   function renderModal() {
     const container = context.getContainer();
@@ -25,8 +24,20 @@ export function createRecoveryMissionController(context: RecoveryMissionControll
       return;
     }
 
+    if (!loadedModal) {
+      loadingModal ||= import('../components/RecoveryMissionModal.js')
+        .then(mod => {
+          loadedModal = mod.RecoveryMissionModal;
+          if (isOpen) renderModal();
+        })
+        .finally(() => {
+          loadingModal = null;
+        });
+      return;
+    }
+
     mountPreact(
-      h(RecoveryMissionModal, {
+      h(loadedModal, {
         open: isOpen,
         onClose: close,
         overdueItems: context.getOverdueReviews(),

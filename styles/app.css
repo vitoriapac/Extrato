@@ -2850,7 +2850,7 @@ summary.overview-section-heading:focus-visible{outline:2px solid var(--accent);o
 .subject-color-field select{min-height:36px;padding:4px 8px;border:1px solid var(--border-control);border-radius:var(--radius-control);background:var(--surface-card);color:var(--text-primary);font:inherit}
 @media (pointer:coarse),(max-width:760px){.subject-color-field select{min-height:var(--touch-target)}}
 /* C6: motivation. Streak in the fixed header, 4-week consistency strip, discreet goal cue. */
-.compact-streak{display:inline-flex;align-items:center;gap:4px;line-height:1;color:var(--brand-on-header)}.compact-streak[hidden]{display:none}.compact-streak .icon-inline{display:block;vertical-align:0;margin-inline-end:0}.compact-streak b,.compact-streak__unit{line-height:1}
+.compact-streak{display:inline-flex;align-items:center;gap:4px;line-height:1;color:var(--brand-on-header)}.compact-streak[hidden]{display:none}.compact-streak .icon-inline{display:block;flex:0 0 auto;vertical-align:0;margin-inline-end:0;transform:translateY(-0.5px)}.compact-streak b,.compact-streak__unit{display:inline-flex;align-items:center;line-height:1}
 .consistency-strip{margin:0 0 var(--space-4)}
 .consistency-strip p{margin:0 0 var(--space-2);font-size:var(--text-small);color:var(--text-secondary)}.consistency-strip strong{color:var(--text-primary);font-family:var(--font-data)}
 .consistency-strip__grid{display:grid;grid-template-columns:repeat(28,minmax(0,1fr));gap:4px;max-width:560px}
@@ -2875,7 +2875,7 @@ summary.overview-section-heading:focus-visible{outline:2px solid var(--accent);o
 @media(prefers-reduced-motion:reduce){.btn,.tab-btn,.more-tab-btn,.theme-toggle-btn,summary,.select-control,.chart-card,.subject-block{transition-duration:0s!important;transition-delay:0s!important}*,*::before,*::after{animation-iteration-count:1!important;scroll-behavior:auto!important}}
 html[data-density="compact"] .chart-card{padding:var(--space-4)}
 html[data-density="compact"] .overview-section-heading{margin-top:var(--space-6)}
-.compact-streak__unit{margin-left:4px}
+.compact-streak__unit{margin-left:0}
 @media(max-width:600px){.compact-streak__unit{display:none}}
 
 /* ===== PLANEJAMENTO EM SUB-ABAS (F1) ===== */
@@ -3582,9 +3582,7 @@ body:not([data-active-tab]:not([data-active-tab="dashboard"])) .sticky-shell.is-
 .exam-subject-bulk input[type=checkbox],.exam-subject-check input[type=checkbox],.active-exams input[type=checkbox],.subject-target-bulk input[type=checkbox],.subject-target-table-wrap input[type=checkbox]{width:16px;height:16px;flex:none}
 
 button.statement-title.brand-home,
-button.compact-brand.brand-home{display:inline-flex;align-items:center;gap:12px}
-button.compact-brand.brand-home{gap:8px}
-.brand-home img{display:block;flex-shrink:0;margin-right:0;width:1.35em;height:1.35em;object-fit:contain}
+button.compact-brand.brand-home{display:inline-flex;align-items:center}
 .theme-toggle-label{display:inline;white-space:nowrap}
 .global-search-row .theme-toggle-btn{width:auto;padding:0 12px;gap:8px;font-size:var(--text-small);font-weight:var(--font-weight-medium)}
 .preferences-menu{position:relative;display:flex;align-items:center}
@@ -3907,11 +3905,10 @@ body:not(:has(#panel-dashboard.active)) .statement .mini-stats{display:none}
 .subject-block+.subject-block{margin-top:-1px}
 :not(.subject-block)+.subject-block,.subject-block:first-child{border-top-left-radius:var(--radius-card);border-top-right-radius:var(--radius-card)}
 .subject-block:not(:has(+.subject-block)){border-bottom-left-radius:var(--radius-card);border-bottom-right-radius:var(--radius-card);margin-bottom:16px}
-/* Até 400px o cabeçalho compacto fica só com o ícone da marca (o botão já tem aria-label), para a Prontidão e a sequência não cortarem. */
-@media (max-width:400px){.compact-header .compact-brand{font-size:0;max-width:none;gap:0}}
+/* Até 400px o nome no cabeçalho compacto encurta com reticências para a Prontidão e a sequência não cortarem. */
+@media (max-width:400px){.compact-header .compact-brand{font-size:12px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 /* Aviso de atraso: no celular, o título ocupa a linha toda e a orientação vem embaixo. */
 @media (max-width:520px){.replan-group{flex-direction:column;gap:4px}.replan-group span{text-align:left}}
-.compact-header .compact-brand img{width:28px;height:28px;flex:none}
 
 /* Primeiro acesso: título com peso de capa e as quatro etapas do assistente como linhas de extrato. */
 .welcome-hero-card__title{font:600 clamp(1.375rem,1.1rem + 1vw,1.75rem)/1.2 var(--font-display);color:var(--heading);text-wrap:balance}

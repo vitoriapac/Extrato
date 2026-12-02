@@ -295,6 +295,8 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     if (contentEl) {
       const previousManual = contentEl.querySelector?.('[data-manual-subjects-mount]');
       if (previousManual) unmountPreact(previousManual);
+      const previousPaste = contentEl.querySelector?.('.guided-paste-syllabus-box');
+      if (previousPaste) unmountPreact(previousPaste);
       contentEl.innerHTML = renderOnboardingContent(model, {
         escapeHtml,
         escapeAttr,
@@ -317,17 +319,48 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       if (model.current.id === 'content' && pasteSyllabusOpen) {
         const mount = document.createElement('div');
         mount.className = 'guided-paste-syllabus-box grid gap-3 border-t border-border-default pt-3 mt-3';
-        mount.innerHTML = `
-          <label for="guidedPasteSyllabusText" class="font-medium text-sm text-content-primary">
-            Cole o texto do edital copiado do PDF:
-          </label>
-          <textarea id="guidedPasteSyllabusText" rows="6" class="w-full text-xs p-3 rounded-default border border-border-default bg-surface-card text-content-primary font-mono focus:border-brand focus:ring-1 focus:ring-brand" placeholder="Exemplo:&#10;LÍNGUA PORTUGUESA:&#10;1. Compreensão de texto.&#10;2. Ortografia.&#10;DIREITO CONSTITUCIONAL:&#10;1. Direitos Fundamentais..."></textarea>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" class="btn small" data-guided-action="parse-syllabus-submit">Interpretar e Carregar</button>
-            <button type="button" class="btn ghost small" data-guided-action="parse-syllabus-cancel">Cancelar</button>
-          </div>
-        `;
         contentEl.appendChild(mount);
+        mountPreact(
+          h('div', { class: 'grid gap-3' }, [
+            h(
+              'label',
+              {
+                for: 'guidedPasteSyllabusText',
+                class: 'font-medium text-sm text-content-primary',
+              },
+              'Cole o texto do edital copiado do PDF:'
+            ),
+            h('textarea', {
+              id: 'guidedPasteSyllabusText',
+              rows: 6,
+              class:
+                'w-full text-xs p-3 rounded-default border border-border-default bg-surface-card text-content-primary font-mono focus:border-brand focus:ring-1 focus:ring-brand',
+              placeholder:
+                'Exemplo:\nLÍNGUA PORTUGUESA:\n1. Compreensão de texto.\n2. Ortografia.\nDIREITO CONSTITUCIONAL:\n1. Direitos Fundamentais...',
+            }),
+            h('div', { class: 'flex flex-wrap items-center gap-2' }, [
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'btn small',
+                  'data-guided-action': 'parse-syllabus-submit',
+                },
+                'Interpretar e Carregar'
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'btn ghost small',
+                  'data-guided-action': 'parse-syllabus-cancel',
+                },
+                'Cancelar'
+              ),
+            ]),
+          ]),
+          mount
+        );
       }
     }
     const helpEl = document.getElementById('guidedOnboardingHelp');

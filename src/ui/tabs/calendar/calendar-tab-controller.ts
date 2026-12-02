@@ -1,6 +1,6 @@
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
-import { mountPreact } from '../../preact-mount.js';
+import { mountPreact, unmountPreact } from '../../preact-mount.js';
 import { HtmlSlot } from '../../components/HtmlSlot.js';
 import { SelectOptionsList } from '../../primitives/select-field.js';
 import { CalendarTable, type CalendarItem } from './CalendarTable.js';
@@ -21,9 +21,9 @@ import { buildCalendarIcs } from '../../../domain/calendar/calendar-ics.js';
 import { addLocalDays, formatLocalDate } from '../../../core/date-utils.js';
 import { summarizeStudyByDay } from '../../../domain/calendar/study-day-summary.js';
 import type { AppState } from '../../../core/types.js';
-import { CalendarDayDrawer } from './CalendarDayDrawer.js';
-import { CalendarWeekView } from './CalendarWeekView.js';
-import { EssayEvolutionCard } from './EssayEvolutionCard.js';
+let loadedDayDrawer: typeof import('./CalendarDayDrawer.js').CalendarDayDrawer | null = null;
+let loadedWeekView: typeof import('./CalendarWeekView.js').CalendarWeekView | null = null;
+let loadedEssayCard: typeof import('./EssayEvolutionCard.js').EssayEvolutionCard | null = null;
 import {
   renderCalendarRead,
   renderCalendarEdit,
@@ -445,8 +445,15 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
       getUnifiedCalendarItems({ includeRecurring: false }),
       ctx.state.examBlueprint?.essayMinPercent ?? null
     );
+    if (!loadedEssayCard) {
+      void import('./EssayEvolutionCard.js').then(mod => {
+        loadedEssayCard = mod.EssayEvolutionCard;
+        renderEssayEvolution();
+      });
+      return;
+    }
     mountPreact(
-      h(EssayEvolutionCard, {
+      h(loadedEssayCard, {
         summary,
         formatDatePt,
         onEditEssay: (id: string) => openActivityModalForEdit(id),
@@ -539,11 +546,18 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
     const doc = getDoc();
     const mount = doc?.getElementById('calendarWeekMount');
     if (!canMountPreact(mount)) return;
+    if (!loadedWeekView) {
+      void import('./CalendarWeekView.js').then(mod => {
+        loadedWeekView = mod.CalendarWeekView;
+        renderWeekCalendar();
+      });
+      return;
+    }
     const today = todayISO();
     const anchor = (calendarUiState as any).weekAnchorDate || today;
     const weekDates = getWeekDates(anchor);
     mountPreact(
-      h(CalendarWeekView, {
+      h(loadedWeekView, {
         anchorDate: anchor,
         today,
         selectedDate: (calendarUiState as any).selectedDate || null,
@@ -580,6 +594,17 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
     const mount = doc?.getElementById('calendarDayDrawerMount');
     if (!canMountPreact(mount)) return;
     const selectedDate = (calendarUiState as any).selectedDate || null;
+    if (!selectedDate && !loadedDayDrawer) {
+      unmountPreact(mount);
+      return;
+    }
+    if (!loadedDayDrawer) {
+      void import('./CalendarDayDrawer.js').then(mod => {
+        loadedDayDrawer = mod.CalendarDayDrawer;
+        renderDayDrawer();
+      });
+      return;
+    }
     const allItems = getFilteredUnifiedItems();
     const dayItems = selectedDate
       ? sortCalendarItemsForDay(allItems.filter(item => item.date === selectedDate))
@@ -591,7 +616,7 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
       ? getAvailableMinutesForDate(ctx.state.metas, selectedDate)
       : 0;
     mountPreact(
-      h(CalendarDayDrawer, {
+      h(loadedDayDrawer, {
         date: selectedDate,
         formattedDate: selectedDate ? formatDatePt(selectedDate) : '',
         items: dayItems,

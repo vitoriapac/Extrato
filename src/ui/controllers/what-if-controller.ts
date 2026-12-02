@@ -1,9 +1,6 @@
 import { h } from 'preact';
 import { mountPreact, unmountPreact } from '../preact-mount.js';
-import {
-  WhatIfSimulatorModal,
-  type WhatIfSimulatorModalProps,
-} from '../forecasts/WhatIfSimulatorModal.js';
+import type { WhatIfSimulatorModalProps } from '../forecasts/WhatIfSimulatorModal.js';
 
 export interface WhatIfControllerContext {
   getContainer: () => HTMLElement | null;
@@ -13,6 +10,8 @@ export interface WhatIfControllerContext {
 
 export function createWhatIfController(context: WhatIfControllerContext) {
   let isOpen = false;
+  let loadedModal: typeof import('../forecasts/WhatIfSimulatorModal.js').WhatIfSimulatorModal | null = null;
+  let loadingModal: Promise<void> | null = null;
 
   function renderModal() {
     const container = context.getContainer();
@@ -23,8 +22,20 @@ export function createWhatIfController(context: WhatIfControllerContext) {
       return;
     }
 
+    if (!loadedModal) {
+      loadingModal ||= import('../forecasts/WhatIfSimulatorModal.js')
+        .then(mod => {
+          loadedModal = mod.WhatIfSimulatorModal;
+          if (isOpen) renderModal();
+        })
+        .finally(() => {
+          loadingModal = null;
+        });
+      return;
+    }
+
     mountPreact(
-      h(WhatIfSimulatorModal, {
+      h(loadedModal, {
         open: isOpen,
         onClose: close,
         rawState: context.getState(),

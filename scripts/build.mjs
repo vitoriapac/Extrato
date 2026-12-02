@@ -43,10 +43,6 @@ const normalizedIndex = indexSource
   .replace(
     /<link rel="icon"[^>]*>/,
     '<link rel="icon" type="image/svg+xml" href="icons/app-icon.svg">'
-  )
-  .replace(
-    /(<button class="(?:statement-title|compact-brand) brand-home"[^>]*>)(?:<img[^>]*>)?Extrato de Estudos/g,
-    '$1<img src="icons/app-icon.svg" alt="" width="28" height="28">Extrato de Estudos'
   );
 const landingSource = await readFile(resolve(projectRoot, 'landing.html'), 'utf8');
 const normalizedLanding = landingSource

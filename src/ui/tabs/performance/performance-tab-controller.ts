@@ -20,13 +20,11 @@ import { renderPerformanceSection } from '../../performance/render-performance-s
 import { createPerformanceController } from '../../controllers/performance-controller.js';
 import { createPerformanceAnalyticsController } from '../../controllers/performance-analytics-controller.js';
 import { renderProgressChart as renderProgressChartView } from '../../renderers/study-charts-renderer.js';
-import { ShiftEnergyCard } from './ShiftEnergyCard.js';
 import { compareStudyBySleep } from '../../../domain/sleep-log.js';
 import { NARROW_CHART_BREAKPOINT } from '../../primitives/charts/chart-size.js';
 import { fitCharts, watchCharts } from '../../performance/chart-fit.js';
 import { buildShiftEnergyViewModel } from '../../../application/analytics/build-shift-energy-view-model.js';
 import { decorateTermHints } from '../../essential-mode.js';
-import { CareerBenchmarkCard } from '../../components/CareerBenchmarkCard.js';
 import { buildCutoffReference } from '../../../domain/analytics/cutoff-reference.js';
 import { routeOfSection, sectionFromRoute } from '../../performance/performance-route.js';
 import { assessBeginner } from '../../../domain/analytics/beginner-gate.js';
@@ -677,18 +675,21 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
               ),
             }
           : null;
-      mountPreact(
-        h(ShiftEnergyCard, {
-          model: shiftModel,
-          periodFocus,
-          sleep: compareStudyBySleep({
-            sleepLog: state.sleepLog || [],
-            studySessions: state.studySessions || [],
-            questoes: state.questoes || [],
+      const sleepData = compareStudyBySleep({
+        sleepLog: state.sleepLog || [],
+        studySessions: state.studySessions || [],
+        questoes: state.questoes || [],
+      });
+      void import('./ShiftEnergyCard.js').then(({ ShiftEnergyCard }) => {
+        mountPreact(
+          h(ShiftEnergyCard, {
+            model: shiftModel,
+            periodFocus,
+            sleep: sleepData,
           }),
-        }),
-        shiftEnergyMount
-      );
+          shiftEnergyMount
+        );
+      });
     }
 
     const careerBenchmarkMount =
@@ -713,23 +714,26 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
         planCapacityHours > 0 ? planCapacityHours : null,
         scoringMode
       );
+      const cutoffReference = buildCutoffReference({
+        activeExamTags: state.examBlueprint?.activeExamTags || [],
+        goalPercent: Number(state.metas?.metaAprovacao) || 80,
+        informed: state.examBlueprint?.cutoff,
+      });
 
-      mountPreact(
-        h(CareerBenchmarkCard, {
-          comparison,
-          selectedCareerId: activeCareerId,
-          cutoffReference: buildCutoffReference({
-            activeExamTags: state.examBlueprint?.activeExamTags || [],
-            goalPercent: Number(state.metas?.metaAprovacao) || 80,
-            informed: state.examBlueprint?.cutoff,
+      void import('../../components/CareerBenchmarkCard.js').then(({ CareerBenchmarkCard }) => {
+        mountPreact(
+          h(CareerBenchmarkCard, {
+            comparison,
+            selectedCareerId: activeCareerId,
+            cutoffReference,
+            onSelectCareer: (newId: CareerClusterId) => {
+              selectedCareerClusterId = newId;
+              renderPerformance();
+            },
           }),
-          onSelectCareer: (newId: CareerClusterId) => {
-            selectedCareerClusterId = newId;
-            renderPerformance();
-          },
-        }),
-        careerBenchmarkMount
-      );
+          careerBenchmarkMount
+        );
+      });
     }
   }
 

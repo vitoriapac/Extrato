@@ -6,6 +6,13 @@ export default [
   {
     ignores: [
       '**/node_modules/**',
+      '.agents/**',
+      '.claude/**',
+      '.codex/**',
+      '.impeccable/**',
+      '.superpowers/**',
+      '.taste-skill/**',
+      '.visant/**',
       'src/*.bundle.js',
       'src/chunks/**',
       'service-worker.js',
@@ -93,6 +100,21 @@ export default [
     files: ['scripts/**/*.{js,mjs}'],
     rules: {
       'no-console': 'off',
+    },
+  },
+  // Proíbe innerHTML com template literal interpolado em src/
+  {
+    files: ['src/**/*.{js,mjs,ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "AssignmentExpression[left.property.name='innerHTML'][right.type='TemplateLiteral'][right.expressions.length>0]",
+          message:
+            'Proibido atribuir innerHTML com template literal em src/; use componentes Preact (.tsx).',
+        },
+      ],
     },
   },
   prettierConfig,
