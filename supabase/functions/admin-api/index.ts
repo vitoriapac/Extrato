@@ -45,17 +45,36 @@ Deno.serve(async (req: Request) => {
     return Response.json({ error: 'Token inválido ou expirado.' }, { status: 401, headers: CORS_HEADERS });
   }
 
-  // Verifica permissão de admin no banco
-  const adminClient = createClient(supabaseUrl, serviceRoleKey);
-  const { data: profile } = await adminClient
+  // Verifica permissão de admin no banco (tenta via service_role e faz fallback para o client autenticado)
+  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  let { data: profile, error: profileError } = await adminClient
     .from('profiles')
     .select('role')
     .eq('id', user.id)
-    .single();
+    .maybeSingle();
+
+  if (profileError || !profile) {
+    console.error('admin-api adminClient profile lookup failed:', {
+      userId: user.id,
+      error: profileError?.message,
+    });
+    const fallbackRes = await client
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+    profile = fallbackRes.data;
+    profileError = fallbackRes.error;
+  }
 
   if (!profile || profile.role !== 'admin') {
     return Response.json(
-      { error: 'Acesso negado: privilégios de administrador requeridos.' },
+      {
+        error: 'Acesso negado: privilégios de administrador requeridos.',
+        detail: profileError?.message || undefined,
+      },
       { status: 403, headers: CORS_HEADERS }
     );
   }
