@@ -3,6 +3,8 @@ import { Dialog } from '../primitives/dialog.js';
 import { Button } from '../primitives/button.js';
 import { Badge } from '../primitives/badge.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
+import { SelectField } from '../primitives/select-field.js';
 import { Tabs } from '../primitives/tabs.js';
 import {
   type AdminUserProfile,
@@ -344,39 +346,49 @@ export function AdminDashboardView({
                       <span class="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none">
                         <Icon name="search" size={14} />
                       </span>
-                      <input
+                      <InputField
+                        label="Buscar usuário"
+                        hideLabel
+                        size="compact"
+                        fullWidth
+                        inputClassName="pl-10"
                         type="text"
                         aria-label="Buscar usuário"
                         placeholder="Buscar por nome, e-mail, ID Clerk ou final do cartão..."
                         value={userQuery}
                         onInput={e => setUserQuery((e.target as HTMLInputElement).value)}
-                        class="w-full min-h-control pl-10 pr-3 py-2 text-xs rounded border border-border-control bg-surface-subtle text-text focus:outline-none focus:border-brand"
                       />
                     </div>
 
-                    <select
+                    <SelectField
+                      label="Filtrar por plano"
+                      hideLabel
+                      size="compact"
                       aria-label="Filtrar por plano"
                       value={planFilter}
                       onChange={e => setPlanFilter((e.target as HTMLSelectElement).value)}
-                      class="min-h-control px-3 py-2 text-xs rounded border border-border-control bg-surface-subtle text-text cursor-pointer"
-                    >
-                      <option value="all">Todos os Planos</option>
-                      <option value="pro">Pro</option>
-                      <option value="mentor">Mentor</option>
-                      <option value="free">Free</option>
-                    </select>
+                      options={[
+                        { value: 'all', label: 'Todos os Planos' },
+                        { value: 'pro', label: 'Pro' },
+                        { value: 'mentor', label: 'Mentor' },
+                        { value: 'free', label: 'Free' },
+                      ]}
+                    />
 
-                    <select
+                    <SelectField
+                      label="Filtrar por papel"
+                      hideLabel
+                      size="compact"
                       aria-label="Filtrar por papel"
                       value={roleFilter}
                       onChange={e => setRoleFilter((e.target as HTMLSelectElement).value)}
-                      class="min-h-control px-3 py-2 text-xs rounded border border-border-control bg-surface-subtle text-text cursor-pointer"
-                    >
-                      <option value="all">Todos os Papéis</option>
-                      <option value="student">Aluno</option>
-                      <option value="mentor">Mentor</option>
-                      <option value="admin">Admin</option>
-                    </select>
+                      options={[
+                        { value: 'all', label: 'Todos os Papéis' },
+                        { value: 'student', label: 'Aluno' },
+                        { value: 'mentor', label: 'Mentor' },
+                        { value: 'admin', label: 'Admin' },
+                      ]}
+                    />
                   </div>
 
                   {/* Tabela de Usuários */}

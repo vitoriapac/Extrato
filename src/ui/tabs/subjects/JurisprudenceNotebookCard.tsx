@@ -11,7 +11,10 @@ import {
 } from '../../../domain/jurisprudence-notebook.js';
 import { Badge, type BadgeVariant } from '../../primitives/badge.js';
 import { Button } from '../../primitives/button.js';
+import { Collapsible } from '../../primitives/collapsible.js';
 import { Icon } from '../../primitives/icon.js';
+import { InputField } from '../../primitives/input-field.js';
+import { SelectField } from '../../primitives/select-field.js';
 
 export interface JurisprudenceNotebookCardProps {
   records: JurisprudenceRecord[];
@@ -106,81 +109,76 @@ export function JurisprudenceNotebookCard({
         {dueCount > 0 && ` ${dueCount} ${dueCount === 1 ? 'julgado pede' : 'julgados pedem'} revisão.`}
       </p>
 
-      <details class="decision-fold" open={records.length === 0}>
-        <summary class="text-xs font-medium inline-flex items-center gap-1">
-          <Icon name="plus" size={13} class="icon-inline" />
-          Adicionar julgado
-        </summary>
+      <Collapsible
+        className="decision-fold"
+        density="compact"
+        keepMounted
+        defaultOpen={records.length === 0}
+        icon="plus"
+        title="Adicionar julgado"
+      >
         <form class="law-notebook__add mt-2" id="jurisAddForm" onSubmit={handleSubmit}>
-        <label htmlFor="jurisKindSelect">
-          Tipo
-          <select
-            id="jurisKindSelect"
-            value={kind}
-            onChange={e => setKind((e.currentTarget as HTMLSelectElement).value as JurisprudenceKind)}
-          >
-            {JURISPRUDENCE_KINDS.map(k => (
-              <option key={k} value={k}>
-                {JURISPRUDENCE_KIND_LABELS[k]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label htmlFor="jurisCodeInput">
-          Número / Referência
-          <input
-            id="jurisCodeInput"
-            type="text"
-            maxLength={60}
-            placeholder="Ex.: Info 1152 STF / SV 13"
-            required
-            value={code}
-            onInput={e => setCode((e.currentTarget as HTMLInputElement).value)}
-          />
-        </label>
-        <label htmlFor="jurisTitleInput">
-          Tema
-          <input
-            id="jurisTitleInput"
-            type="text"
-            maxLength={120}
-            placeholder="Ex.: Responsabilidade do Estado"
-            required
-            value={title}
-            onInput={e => setTitle((e.currentTarget as HTMLInputElement).value)}
-          />
-        </label>
-        <label htmlFor="jurisSubjectSelect">
-          Disciplina
-          <select
-            id="jurisSubjectSelect"
-            value={subjectId}
-            onChange={e => setSubjectId((e.currentTarget as HTMLSelectElement).value)}
-          >
-            <option value="">Sem disciplina</option>
-            {subjects.map(s => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label htmlFor="jurisThesisInput" class="flex-1 min-w-[200px]">
-          Tese resumida (opcional)
-          <input
-            id="jurisThesisInput"
-            type="text"
-            maxLength={320}
-            placeholder="Síntese objetiva cobrada em prova"
-            value={thesisSummary}
-            onInput={e => setThesisSummary((e.currentTarget as HTMLInputElement).value)}
-          />
-        </label>
+        <SelectField
+          id="jurisKindSelect"
+          label="Tipo"
+          size="compact"
+          value={kind}
+          onChange={e => setKind((e.currentTarget as HTMLSelectElement).value as JurisprudenceKind)}
+          options={JURISPRUDENCE_KINDS.map(k => ({
+            value: k,
+            label: JURISPRUDENCE_KIND_LABELS[k],
+          }))}
+        />
+        <InputField
+          id="jurisCodeInput"
+          label="Número / Referência"
+          size="compact"
+          type="text"
+          maxLength={60}
+          placeholder="Ex.: Info 1152 STF / SV 13"
+          required
+          value={code}
+          onInput={e => setCode((e.currentTarget as HTMLInputElement).value)}
+        />
+        <InputField
+          id="jurisTitleInput"
+          label="Tema"
+          size="compact"
+          type="text"
+          maxLength={120}
+          placeholder="Ex.: Responsabilidade do Estado"
+          required
+          value={title}
+          onInput={e => setTitle((e.currentTarget as HTMLInputElement).value)}
+        />
+        <SelectField
+          id="jurisSubjectSelect"
+          label="Disciplina"
+          size="compact"
+          value={subjectId}
+          onChange={e => setSubjectId((e.currentTarget as HTMLSelectElement).value)}
+          options={[
+            { value: '', label: 'Sem disciplina' },
+            ...subjects.map(s => ({ value: s.id, label: s.name })),
+          ]}
+        />
+        <InputField
+          id="jurisThesisInput"
+          label="Tese resumida (opcional)"
+          size="compact"
+          className="flex-1 min-w-[200px]"
+          fullWidth
+          type="text"
+          maxLength={320}
+          placeholder="Síntese objetiva cobrada em prova"
+          value={thesisSummary}
+          onInput={e => setThesisSummary((e.currentTarget as HTMLInputElement).value)}
+        />
         <button type="submit" id="jurisAddBtn" class="btn small">
           Adicionar julgado
         </button>
       </form>
-      </details>
+      </Collapsible>
 
       {formError && (
         <p class="text-xs text-status-danger m-0" role="alert">
@@ -190,40 +188,45 @@ export function JurisprudenceNotebookCard({
 
       {records.length > 0 && (
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <input
+          <InputField
+            label="Buscar no caderno de jurisprudência"
+            hideLabel
+            size="compact"
+            className="flex-1 min-w-[180px]"
+            fullWidth
             type="search"
-            class="min-h-control flex-1 min-w-[180px] px-3 py-1 text-xs rounded border border-border-default bg-surface-card text-content-primary"
             value={searchQuery}
             placeholder="Buscar código, título ou tese..."
             aria-label="Buscar no caderno de jurisprudência"
             onInput={e => setSearchQuery((e.currentTarget as HTMLInputElement).value)}
           />
-          <select
+          <SelectField
+            label="Filtrar jurisprudência por tipo"
+            hideLabel
+            size="compact"
             aria-label="Filtrar jurisprudência por tipo"
-            class="select-control text-xs py-1 px-2 rounded border border-border-default bg-surface-card text-content-primary"
             value={filterKind}
             onChange={e => setFilterKind((e.currentTarget as HTMLSelectElement).value)}
-          >
-            <option value="">Todos os tipos</option>
-            {JURISPRUDENCE_KINDS.map(k => (
-              <option key={k} value={k}>
-                {JURISPRUDENCE_KIND_LABELS[k]}
-              </option>
-            ))}
-          </select>
-          <select
+            options={[
+              { value: '', label: 'Todos os tipos' },
+              ...JURISPRUDENCE_KINDS.map(k => ({
+                value: k,
+                label: JURISPRUDENCE_KIND_LABELS[k],
+              })),
+            ]}
+          />
+          <SelectField
+            label="Filtrar jurisprudência por disciplina"
+            hideLabel
+            size="compact"
             aria-label="Filtrar jurisprudência por disciplina"
-            class="select-control text-xs py-1 px-2 rounded border border-border-default bg-surface-card text-content-primary"
             value={filterSubject}
             onChange={e => setFilterSubject((e.currentTarget as HTMLSelectElement).value)}
-          >
-            <option value="">Todas as disciplinas</option>
-            {subjects.map(s => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: 'Todas as disciplinas' },
+              ...subjects.map(s => ({ value: s.id, label: s.name })),
+            ]}
+          />
         </div>
       )}
 

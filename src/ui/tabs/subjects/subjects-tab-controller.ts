@@ -664,11 +664,7 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
       today: todayISO(),
     });
 
-    if (typeof document !== 'undefined') {
-      mountPreact(controller.buildVNode(), container);
-    } else {
-      container.innerHTML = controller.renderHtml();
-    }
+    mountPreact(controller.buildVNode(), container);
   }
 
   function updateTopicTags(subjectId: string, topicId: string, value: any): void {

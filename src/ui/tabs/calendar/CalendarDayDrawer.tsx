@@ -5,7 +5,9 @@ import { formatPlanMinutes } from '../../../core/format-duration.js';
 import { CALENDAR_ACTIVITY_LABELS } from '../../../state/schema.js';
 import type { StudyDaySummary } from '../../../domain/calendar/study-day-summary.js';
 import { Button } from '../../primitives/button.js';
+import { DropdownMenu, type DropdownMenuItem } from '../../primitives/dropdown-menu.js';
 import { Icon } from '../../primitives/icon.js';
+import { InputField } from '../../primitives/input-field.js';
 
 export interface CalendarDayDrawerProps {
   date: string | null;
@@ -238,80 +240,62 @@ export function CalendarDayDrawer({
                     </Button>
                   )}
                   {reschedulingId !== item.id &&
-                    ((!isCompleted && !item.isEvent && item.kind !== 'mock_exam' && onStartTimer) ||
-                      (item.kind === 'mock_exam' &&
+                    (() => {
+                      const moreItems: DropdownMenuItem[] = [];
+                      if (!isCompleted && !item.isEvent && item.kind !== 'mock_exam' && onStartTimer) {
+                        moreItems.push({
+                          id: 'timer',
+                          label: 'Iniciar cronômetro',
+                          icon: 'clock',
+                          onSelect: () => onStartTimer(item),
+                        });
+                      }
+                      if (
+                        item.kind === 'mock_exam' &&
                         item.origem === 'Calendário' &&
                         !item.linkedSimulationId &&
-                        onRegisterSimulationResult) ||
-                      (canEdit && !item.isRecurringInstance)) && (
-                      <details class="relative">
-                        <summary
-                          class="btn ghost small list-none cursor-pointer inline-flex items-center gap-1"
-                          aria-label={`Mais ações para ${item.title}`}
-                        >
-                          <Icon name="more-horizontal" size={14} />
-                          <span>Mais</span>
-                        </summary>
-                        <div class="absolute right-0 mt-1 z-20 flex flex-col gap-1 rounded-lg border border-border bg-surface p-1.5 shadow-[0_10px_24px_var(--shadow-color)] min-w-[180px]">
-                          {!isCompleted &&
-                            !item.isEvent &&
-                            item.kind !== 'mock_exam' &&
-                            onStartTimer && (
-                              <Button
-                                type="button"
-                                size="small"
-                                variant="ghost"
-                                className="justify-start inline-flex items-center gap-1.5"
-                                onClick={() => onStartTimer(item)}
-                              >
-                                <Icon name="clock" size={13} />
-                                <span>Iniciar cronômetro</span>
-                              </Button>
-                            )}
-                          {item.kind === 'mock_exam' &&
-                            item.origem === 'Calendário' &&
-                            !item.linkedSimulationId &&
-                            onRegisterSimulationResult && (
-                              <Button
-                                type="button"
-                                size="small"
-                                variant="ghost"
-                                className="justify-start"
-                                onClick={() => onRegisterSimulationResult(item)}
-                              >
-                                Registrar resultado
-                              </Button>
-                            )}
-                          {canEdit && !item.isRecurringInstance && (
-                            <Button
-                              type="button"
-                              size="small"
-                              variant="ghost"
-                              className="justify-start"
-                              onClick={() => {
-                                setReschedulingId(item.id);
-                                setRescheduleDate(item.date);
-                              }}
-                            >
-                              Reagendar data
-                            </Button>
-                          )}
-                        </div>
-                      </details>
-                    )}
+                        onRegisterSimulationResult
+                      ) {
+                        moreItems.push({
+                          id: 'register-simulation',
+                          label: 'Registrar resultado',
+                          onSelect: () => onRegisterSimulationResult(item),
+                        });
+                      }
+                      if (canEdit && !item.isRecurringInstance) {
+                        moreItems.push({
+                          id: 'reschedule',
+                          label: 'Reagendar data',
+                          onSelect: () => {
+                            setReschedulingId(item.id);
+                            setRescheduleDate(item.date);
+                          },
+                        });
+                      }
+                      if (moreItems.length === 0) return null;
+                      return (
+                        <DropdownMenu
+                          items={moreItems}
+                          triggerLabel="Mais"
+                          triggerIcon="more-horizontal"
+                          triggerAriaLabel={`Mais ações para ${item.title}`}
+                          menuAriaLabel={`Ações adicionais para ${item.title}`}
+                        />
+                      );
+                    })()}
                   {canEdit && !item.isRecurringInstance && reschedulingId === item.id && (
                     <div class="inline-flex flex-wrap items-center gap-1.5">
-                      <label class="sr-only" for={`reschedule-${item.id}`}>
-                        Nova data de {item.title}
-                      </label>
-                      <input
+                      <InputField
                         id={`reschedule-${item.id}`}
+                        label={`Nova data de ${item.title}`}
+                        hideLabel
+                        size="compact"
+                        inputClassName="font-mono tabular-nums"
                         type="date"
                         value={rescheduleDate}
                         onChange={e =>
                           setRescheduleDate((e.currentTarget as HTMLInputElement).value)
                         }
-                        class="rounded-md border border-border-strong bg-surface px-2 py-1 text-xs font-mono tabular-nums text-content-primary"
                       />
                       <Button
                         type="button"

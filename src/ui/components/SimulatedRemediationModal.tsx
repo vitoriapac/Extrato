@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Dialog } from '../primitives/dialog.js';
 import { Button } from '../primitives/button.js';
 import { Badge } from '../primitives/badge.js';
+import { Collapsible } from '../primitives/collapsible.js';
 import { Icon } from '../primitives/icon.js';
 import { formatDecimal } from '../../core/format-number.js';
 import type {
@@ -226,10 +227,12 @@ export function SimulatedRemediationModal({
 
         {/* Passo 2: Pontos Recuperáveis de Curto Prazo (Quick Wins) */}
         {(diagnostic.quickWinItems?.length ?? 0) > 0 && (
-          <details class="limits-disclosure">
-            <summary class="text-xs font-semibold uppercase tracking-wider text-content-secondary">
-              Passo 2 · Pontos recuperáveis no curto prazo (Quick Wins)
-            </summary>
+          <Collapsible
+            className="limits-disclosure"
+            density="compact"
+            keepMounted
+            title="Passo 2 · Pontos recuperáveis no curto prazo (Quick Wins)"
+          >
             <ul class="divide-y divide-border-subtle border-t border-border-subtle m-0 p-0 list-none pt-2">
               {diagnostic.quickWinItems.map(item => (
                 <li
@@ -245,15 +248,17 @@ export function SimulatedRemediationModal({
                 </li>
               ))}
             </ul>
-          </details>
+          </Collapsible>
         )}
 
         {/* Passo 3: Plano de Ação e Ação Imediata */}
-        <details class="limits-disclosure">
-          <summary class="text-xs font-semibold uppercase tracking-wider text-content-secondary">
-            Passo 3 · Plano de remediação — 7 dias e ação imediata
-          </summary>
-          <div class="pt-3">
+        <Collapsible
+          className="limits-disclosure"
+          density="compact"
+          keepMounted
+          title="Passo 3 · Plano de remediação — 7 dias e ação imediata"
+        >
+          <div class="pt-1">
           <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
             <div>
               <p class="text-xs text-content-muted m-0">
@@ -297,7 +302,7 @@ export function SimulatedRemediationModal({
             ))}
           </ul>
           </div>
-        </details>
+        </Collapsible>
 
         {/* Ritual pós-simulado: corrigir os erros em até 48 horas, antes que o raciocínio se perca. */}
         {onScheduleErrorCorrection && diagnostic.correctQuestions < diagnostic.totalQuestions && (

@@ -1,5 +1,8 @@
+import type { JSX } from 'preact';
+import { mountPreact } from '../preact-mount.js';
 import { READINESS_ON_TRACK_MIN } from '../../domain/analytics/approval-metrics.js';
-import { renderRingGauge, renderSparkline } from '../primitives/charts/charts.js';
+import { RingGauge, Sparkline } from '../primitives/charts/charts.js';
+
 // Each missing readiness factor links to the action that produces its evidence (F8).
 export const READINESS_FACTOR_ACTIONS: Readonly<Record<string, string>> = Object.freeze({
   coverage: 'Cobertura: marcar tópicos estudados',
@@ -9,7 +12,7 @@ export const READINESS_FACTOR_ACTIONS: Readonly<Record<string, string>> = Object
   simulations: 'Simulados: registrar um simulado',
 });
 
-function renderReadinessSub(readiness: Record<string, any>) {
+function ReadinessSubContent({ readiness }: { readiness: Record<string, any> }): JSX.Element {
   const missing: string[] = readiness.missingFactors || [];
   const lead =
     readiness.value == null
@@ -19,61 +22,121 @@ function renderReadinessSub(readiness: Record<string, any>) {
       : `Evidência do índice: ${String(readiness.confidence).toLowerCase()}`;
   const [, mm, dd] = String(readiness.closeDate || '').split('-');
   const close =
-    readiness.preview != null && dd
-      ? `<strong class="readiness-today">Hoje ${readiness.preview}/100 (prévia)</strong><span class="readiness-close-note">O número grande é o último fechamento (${dd}/${mm}).</span> `
-      : '';
-  if (!missing.length)
-    return `${close}${lead} · ${readiness.availableFactors} de ${readiness.totalFactors} fatores disponíveis`;
-  const actions = missing
-    .filter(key => READINESS_FACTOR_ACTIONS[key])
-    .map(
-      key =>
-        `<li><button type="button" class="readiness-factor-action" data-delegated-click="unlockReadinessFactor('${key}')">${READINESS_FACTOR_ACTIONS[key]}</button></li>`
-    )
-    .join('');
+    readiness.preview != null && dd ? (
+      <>
+        <strong class="readiness-today">Hoje {readiness.preview}/100 (prévia)</strong>
+        <span class="readiness-close-note">
+          O número grande é o último fechamento ({dd}/{mm}).
+        </span>{' '}
+      </>
+    ) : null;
+
+  if (!missing.length) {
+    return (
+      <>
+        {close}
+        {lead} · {readiness.availableFactors} de {readiness.totalFactors} fatores disponíveis
+      </>
+    );
+  }
+
+  const actions = missing.filter(key => READINESS_FACTOR_ACTIONS[key]);
   // Without a number the figure already says how many are missing.
   const count =
     readiness.value == null
       ? ''
       : ` · faltam ${missing.length} de ${readiness.totalFactors} fatores`;
+
   // Folded so the first screen keeps the next action in view; each factor stays one click away.
-  return `${close}<span>${lead}${count}</span><details class="readiness-factors"><summary>Como liberar os fatores</summary><ul class="readiness-factor-actions">${actions}</ul></details>`;
+  return (
+    <>
+      {close}
+      <span>
+        {lead}
+        {count}
+      </span>
+      <details class="readiness-factors">
+        <summary>Como liberar os fatores</summary>
+        <ul class="readiness-factor-actions">
+          {actions.map(key => (
+            <li key={key}>
+              <button
+                type="button"
+                class="readiness-factor-action"
+                data-delegated-click={`unlockReadinessFactor('${key}')`}
+              >
+                {READINESS_FACTOR_ACTIONS[key]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </>
+  );
 }
 
 export function renderHeroHeader(model: Record<string, any>, { document }: any) {
-  const readiness = model.readiness,
-    stats = model.stats;
+  const readiness = model.readiness;
+  const stats = model.stats;
   const figure = document.getElementById('balanceFigure');
   // Without a number, the figure says what is missing instead of a blank "—/100" (F8).
   const missing = (readiness.missingFactors || []).length;
-  figure.innerHTML =
-    readiness.value == null && missing
-      ? `<span class="balance-missing">faltam ${missing} de ${readiness.totalFactors} fatores</span>`
-      : `${readiness.value ?? '—'}<span>/100</span>`;
+  mountPreact(
+    readiness.value == null && missing ? (
+      <span class="balance-missing">
+        faltam {missing} de {readiness.totalFactors} fatores
+      </span>
+    ) : (
+      <>
+        {readiness.value ?? '—'}
+        <span>/100</span>
+      </>
+    ),
+    figure
+  );
   // Amber is reserved for attention: only below the on-track band.
   figure.classList?.toggle(
     'is-on-track',
     readiness.value != null && readiness.value >= READINESS_ON_TRACK_MIN
   );
   figure.classList?.toggle('is-empty', readiness.value == null);
+
   const ring = document.getElementById('balanceRing');
-  if (ring)
-    ring.innerHTML = renderRingGauge({
-      value: readiness.value,
-      target: READINESS_ON_TRACK_MIN,
-      label: 'Índice de prontidão',
-      size: 56,
-      showValue: false,
-    });
+  if (ring) {
+    mountPreact(
+      <RingGauge
+        value={readiness.value}
+        target={READINESS_ON_TRACK_MIN}
+        label="Índice de prontidão"
+        size={56}
+        showValue={false}
+      />,
+      ring
+    );
+  }
+
   const trend = document.getElementById('balanceTrend');
-  if (trend)
-    trend.innerHTML = `${renderSparkline({ values: model.readinessTrend || [], label: 'Prontidão nas últimas 8 semanas', unit: 'pontos' })}<small>8 semanas</small>`;
-  document.getElementById('balanceSub').innerHTML = renderReadinessSub(readiness);
+  if (trend) {
+    mountPreact(
+      <>
+        <Sparkline
+          values={model.readinessTrend || []}
+          label="Prontidão nas últimas 8 semanas"
+          unit="pontos"
+        />
+        <small>8 semanas</small>
+      </>,
+      trend
+    );
+  }
+
+  mountPreact(<ReadinessSubContent readiness={readiness} />, document.getElementById('balanceSub'));
   document.getElementById('statSubjects').textContent = stats.subjects;
   document.getElementById('statContent').textContent = stats.contentPercent + '%';
   document.getElementById('statAndamento').textContent = stats.inProgress;
   document.getElementById('statConcluido').textContent = stats.completed;
   document.getElementById('statRevisoes').textContent = stats.upcomingReviews;
+
   const statStreakEl = document.getElementById('statStreak');
   if (statStreakEl) {
     statStreakEl.textContent = `${model.streak.days} ${model.streak.days === 1 ? 'dia' : 'dias'}`;
@@ -93,6 +156,7 @@ export function renderHeroHeader(model: Record<string, any>, { document }: any) 
     if (countdown) countdown.hidden = isFirstRun;
   }
 }
+
 export function renderCompactHeader(model: Record<string, any>, { document, formatDate }: any) {
   document.getElementById('compactReadiness').textContent =
     model.readiness.value == null ? '—' : model.readiness.value + '/100';

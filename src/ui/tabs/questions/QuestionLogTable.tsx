@@ -1,6 +1,8 @@
 import { formatDecimal, formatPercent } from '../../../core/format-number.js';
 import type { JSX } from 'preact';
 import { Icon } from '../../primitives/icon.js';
+import { InputField } from '../../primitives/input-field.js';
+import { SelectField } from '../../primitives/select-field.js';
 import { KNOWN_BANCAS } from '../../../domain/questions/bancas.js';
 
 export interface QuestionItem {
@@ -106,60 +108,55 @@ export function QuestionLogTable({
             <tr key={q.id} class="row-editing" data-id={q.id}>
               <td colSpan={8}>
                 <div class="inline-edit-form">
-                  <label>
-                    Data
-                    <input
-                      type="date"
-                      value={draft.date || ''}
-                      data-delegated-change="updateQuestionDraft('date',this.value)"
+                  <InputField
+                    label="Data"
+                    size="compact"
+                    type="date"
+                    value={draft.date || ''}
+                    data-delegated-change="updateQuestionDraft('date',this.value)"
+                  />
+                  {subjects ? (
+                    <SelectField
+                      label="Disciplina"
+                      size="compact"
+                      value={draft.subjectId || ''}
+                      data-delegated-change="updateQuestionDraft('subjectId',this.value||null)"
+                      options={[
+                        { value: '', label: 'Sem disciplina' },
+                        ...subjects.map(s => ({ value: s.id, label: s.name })),
+                      ]}
                     />
-                  </label>
-                  <label>
-                    Disciplina
-                    {subjects ? (
-                      <select
-                        value={draft.subjectId || ''}
-                        data-delegated-change="updateQuestionDraft('subjectId',this.value||null)"
-                      >
-                        <option value="">Sem disciplina</option>
-                        {subjects.map(s => (
-                          <option key={s.id} value={s.id}>
-                            {s.name}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <select
-                        data-delegated-change="updateQuestionDraft('subjectId',this.value||null)"
-                        dangerouslySetInnerHTML={{
-                          __html: `<option value="">Sem disciplina</option>${subjectOptionsHtml}`,
-                        }}
-                      />
-                    )}
-                  </label>
-                  <label>
-                    Tópico
-                    {topics ? (
-                      <select
-                        value={draft.topicId || ''}
-                        data-delegated-change="updateQuestionDraft('topicId',this.value||null)"
-                      >
-                        <option value="">Sem tópico</option>
-                        {topics.map(t => (
-                          <option key={t.id} value={t.id}>
-                            {t.name}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <select
-                        data-delegated-change="updateQuestionDraft('topicId',this.value||null)"
-                        dangerouslySetInnerHTML={{
-                          __html: `<option value="">Sem tópico</option>${topicOptionsHtml}`,
-                        }}
-                      />
-                    )}
-                  </label>
+                  ) : (
+                    <SelectField
+                      label="Disciplina"
+                      size="compact"
+                      data-delegated-change="updateQuestionDraft('subjectId',this.value||null)"
+                      dangerouslySetInnerHTML={{
+                        __html: `<option value="">Sem disciplina</option>${subjectOptionsHtml}`,
+                      }}
+                    />
+                  )}
+                  {topics ? (
+                    <SelectField
+                      label="Tópico"
+                      size="compact"
+                      value={draft.topicId || ''}
+                      data-delegated-change="updateQuestionDraft('topicId',this.value||null)"
+                      options={[
+                        { value: '', label: 'Sem tópico' },
+                        ...topics.map(t => ({ value: t.id, label: t.name })),
+                      ]}
+                    />
+                  ) : (
+                    <SelectField
+                      label="Tópico"
+                      size="compact"
+                      data-delegated-change="updateQuestionDraft('topicId',this.value||null)"
+                      dangerouslySetInnerHTML={{
+                        __html: `<option value="">Sem tópico</option>${topicOptionsHtml}`,
+                      }}
+                    />
+                  )}
                   <div class="stepper-field">
                     <label htmlFor="questionDraft-resolved">Resolvidas</label>
                     <div class="number-stepper">
@@ -220,25 +217,26 @@ export function QuestionLogTable({
                     </div>
                   </div>
                   {(showBlank || Number(draft.blank) > 0) && (
-                    <label title="Na prova certo/errado, deixar em branco não desconta. Em branco não conta como erro.">
-                      Em branco
-                      <input
-                        id="questionDraft-blank"
-                        type="number"
-                        inputMode="numeric"
-                        min="0"
-                        max={Math.max(
-                          0,
-                          (Number(draft.resolved) || 0) - (Number(draft.correct) || 0)
-                        )}
-                        value={Number(draft.blank) || 0}
-                        data-delegated-input="updateQuestionDraft('blank',this.value)"
-                      />
-                    </label>
+                    <InputField
+                      id="questionDraft-blank"
+                      label="Em branco"
+                      size="compact"
+                      title="Na prova certo/errado, deixar em branco não desconta. Em branco não conta como erro."
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      max={Math.max(
+                        0,
+                        (Number(draft.resolved) || 0) - (Number(draft.correct) || 0)
+                      )}
+                      value={Number(draft.blank) || 0}
+                      data-delegated-input="updateQuestionDraft('blank',this.value)"
+                    />
                   )}
-                  <label>
-                    Banca
-                    <input
+                  <div>
+                    <InputField
+                      label="Banca"
+                      size="compact"
                       type="text"
                       list="questionBancaOptions"
                       value={draft.banca || ''}
@@ -251,18 +249,17 @@ export function QuestionLogTable({
                         <option key={name} value={name} />
                       ))}
                     </datalist>
-                  </label>
-                  <label>
-                    Tempo (min)
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      min="1"
-                      value={draft.minutes ?? ''}
-                      placeholder="Opcional"
-                      data-delegated-input="updateQuestionDraft('minutes',this.value)"
-                    />
-                  </label>
+                  </div>
+                  <InputField
+                    label="Tempo (min)"
+                    size="compact"
+                    type="number"
+                    inputMode="numeric"
+                    min="1"
+                    value={draft.minutes ?? ''}
+                    placeholder="Opcional"
+                    data-delegated-input="updateQuestionDraft('minutes',this.value)"
+                  />
                   <label title="Questões que você já tinha resolvido antes: o acerto delas não mede domínio novo.">
                     <input
                       type="checkbox"

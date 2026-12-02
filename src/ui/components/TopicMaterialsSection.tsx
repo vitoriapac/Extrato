@@ -8,6 +8,8 @@ import {
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
+import { SelectField } from '../primitives/select-field.js';
 
 export interface TopicMaterialsSectionProps {
   materials: StudyMaterial[];
@@ -117,53 +119,45 @@ export function TopicMaterialsSection({
       )}
 
       <form onSubmit={handleSubmit} class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-        <div class="sm:col-span-5">
-          <label class="block text-xs text-muted mb-1" for="material-title-input">
-            Título
-          </label>
-          <input
-            id="material-title-input"
-            type="text"
-            value={title}
-            onInput={e => setTitle((e.target as HTMLInputElement).value)}
-            placeholder="Ex.: PDF Aula 03"
-            class="w-full rounded-md border border-border-subtle bg-surface-elevated px-2.5 py-1.5 text-sm text-heading"
+        <InputField
+          id="material-title-input"
+          label="Título"
+          size="compact"
+          fullWidth
+          className="sm:col-span-5"
+          type="text"
+          value={title}
+          onInput={e => setTitle((e.target as HTMLInputElement).value)}
+          placeholder="Ex.: PDF Aula 03"
+        />
+        <SelectField
+          id="material-kind-select"
+          label="Tipo"
+          size="compact"
+          fullWidth
+          className="sm:col-span-3"
+          value={kind}
+          onChange={e => setKind((e.target as HTMLSelectElement).value as StudyMaterialKind)}
+          options={STUDY_MATERIAL_KINDS.map(k => ({
+            value: k,
+            label: STUDY_MATERIAL_KIND_LABELS[k],
+          }))}
+        />
+        <div class="sm:col-span-4 flex items-end gap-1.5">
+          <InputField
+            id="material-url-input"
+            label="Link (https://)"
+            size="compact"
+            fullWidth
+            className="flex-1"
+            type="url"
+            value={url}
+            onInput={e => setUrl((e.target as HTMLInputElement).value)}
+            placeholder="https://..."
           />
-        </div>
-        <div class="sm:col-span-3">
-          <label class="block text-xs text-muted mb-1" for="material-kind-select">
-            Tipo
-          </label>
-          <select
-            id="material-kind-select"
-            value={kind}
-            onChange={e => setKind((e.target as HTMLSelectElement).value as StudyMaterialKind)}
-            class="w-full rounded-md border border-border-subtle bg-surface-elevated px-2.5 py-1.5 text-sm text-heading"
-          >
-            {STUDY_MATERIAL_KINDS.map(k => (
-              <option key={k} value={k}>
-                {STUDY_MATERIAL_KIND_LABELS[k]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div class="sm:col-span-4">
-          <label class="block text-xs text-muted mb-1" for="material-url-input">
-            Link (https://)
-          </label>
-          <div class="flex gap-1.5">
-            <input
-              id="material-url-input"
-              type="url"
-              value={url}
-              onInput={e => setUrl((e.target as HTMLInputElement).value)}
-              placeholder="https://..."
-              class="w-full rounded-md border border-border-subtle bg-surface-elevated px-2.5 py-1.5 text-sm text-heading"
-            />
-            <Button type="submit" variant="secondary" size="small">
-              Adicionar
-            </Button>
-          </div>
+          <Button type="submit" variant="secondary" size="small">
+            Adicionar
+          </Button>
         </div>
       </form>
       {errorMsg && <p class="text-xs text-red">{errorMsg}</p>}

@@ -13,9 +13,11 @@ import {
 } from '../../domain/exams/post-edital-diff.js';
 import type { TopicEquivalenceRecord } from '../../core/types.js';
 import { Badge } from '../primitives/badge.js';
+import { Collapsible } from '../primitives/collapsible.js';
 import { Button } from '../primitives/button.js';
 import { Dialog } from '../primitives/dialog.js';
 import { Icon } from '../primitives/icon.js';
+import { TextareaField } from '../primitives/input-field.js';
 
 export interface PostEditalDiffModalProps {
   open: boolean;
@@ -88,21 +90,16 @@ export function PostEditalDiffModal({
       maxWidth="2xl"
     >
       <div class="space-y-4 text-sm">
-        <div>
-          <label
-            htmlFor="postEditalDiffTextarea"
-            class="block text-xs font-medium text-primary mb-1"
-          >
-            Cole o texto do novo edital (aceita FGV separado por ponto e vírgula ou Cebraspe/FCC numerado)
-          </label>
-          <textarea
-            id="postEditalDiffTextarea"
-            class="w-full h-36 p-3 rounded-default border border-border-default bg-surface-card text-primary font-mono text-xs"
-            placeholder={'DIREITO ADMINISTRATIVO:\nAtos administrativos; Lei nº 8.112/1990; Processo administrativo (Lei nº 9.784/1999).'}
-            value={rawText}
-            onInput={e => setRawText((e.currentTarget as HTMLTextAreaElement).value)}
-          />
-        </div>
+        <TextareaField
+          id="postEditalDiffTextarea"
+          label="Cole o texto do novo edital (aceita FGV separado por ponto e vírgula ou Cebraspe/FCC numerado)"
+          size="compact"
+          fullWidth
+          textareaClassName="h-36 font-mono text-xs"
+          placeholder={'DIREITO ADMINISTRATIVO:\nAtos administrativos; Lei nº 8.112/1990; Processo administrativo (Lei nº 9.784/1999).'}
+          value={rawText}
+          onInput={e => setRawText((e.currentTarget as HTMLTextAreaElement).value)}
+        />
 
         <div class="flex flex-wrap items-center justify-between gap-2">
           <Button
@@ -152,10 +149,11 @@ export function PostEditalDiffModal({
             </div>
 
             {diff.equivalentCandidates.length > 0 && (
-              <details class="rounded-default border border-border-subtle bg-surface-card p-3 text-xs">
-                <summary class="font-semibold cursor-pointer">
-                  Candidatos de equivalência ({diff.equivalentCandidates.length})
-                </summary>
+              <Collapsible
+                className="rounded-default border border-border-subtle bg-surface-card p-3 text-xs"
+                density="compact"
+                title={`Candidatos de equivalência (${diff.equivalentCandidates.length})`}
+              >
                 <ul class="mt-2 space-y-1 pl-4 list-disc">
                   {diff.equivalentCandidates.slice(0, 12).map((item, idx) => (
                     <li key={idx}>
@@ -165,14 +163,16 @@ export function PostEditalDiffModal({
                     </li>
                   ))}
                 </ul>
-              </details>
+              </Collapsible>
             )}
 
             {diff.deltaNew.length > 0 && (
-              <details class="rounded-default border border-border-subtle bg-surface-card p-3 text-xs" open>
-                <summary class="font-semibold cursor-pointer">
-                  Tópicos 100% novos no pós-edital ({diff.deltaNew.length})
-                </summary>
+              <Collapsible
+                className="rounded-default border border-border-subtle bg-surface-card p-3 text-xs"
+                density="compact"
+                defaultOpen
+                title={`Tópicos 100% novos no pós-edital (${diff.deltaNew.length})`}
+              >
                 <ul class="mt-2 space-y-1 pl-4 list-disc max-h-40 overflow-y-auto">
                   {diff.deltaNew.map((item, idx) => (
                     <li key={idx}>
@@ -180,7 +180,7 @@ export function PostEditalDiffModal({
                     </li>
                   ))}
                 </ul>
-              </details>
+              </Collapsible>
             )}
           </div>
         )}

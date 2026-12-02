@@ -1,4 +1,6 @@
-import { unmountPreact } from '../../preact-mount.js';
+import { h } from 'preact';
+import { mountPreact, unmountPreact } from '../../preact-mount.js';
+import { HtmlSlot } from '../../components/HtmlSlot.js';
 import {
   buildStudyAction,
   recommendationActionLabel,
@@ -76,18 +78,22 @@ export function createOverviewNextActionRenderer(deps: OverviewNextActionDeps) {
         : null;
       const ownTimer =
         hasStartedStudyTimer() && state.activeTimer?.planItemId === priority.nextItem.id;
-      unmountPreact(container);
-      container.innerHTML = `${ownTimer ? '' : renderActiveStudyTimerNotice(null)}${outcome}${renderPlannedAction(
-        priority,
-        {
-          suggestion,
-          escapeHtml,
-          escapeAttr,
-          formatMinutes: formatPlanMinutes,
-          timer: { active: hasStartedStudyTimer(), planItemId: state.activeTimer?.planItemId },
-          resumeLabel: topicResumeLabel(priority.nextItem.topicId),
-        }
-      )}`;
+      mountPreact(
+        h(HtmlSlot, {
+          html: `${ownTimer ? '' : renderActiveStudyTimerNotice(null)}${outcome}${renderPlannedAction(
+            priority,
+            {
+              suggestion,
+              escapeHtml,
+              escapeAttr,
+              formatMinutes: formatPlanMinutes,
+              timer: { active: hasStartedStudyTimer(), planItemId: state.activeTimer?.planItemId },
+              resumeLabel: topicResumeLabel(priority.nextItem.topicId),
+            }
+          )}`,
+        }),
+        container
+      );
       return;
     }
     unmountPreact(container);

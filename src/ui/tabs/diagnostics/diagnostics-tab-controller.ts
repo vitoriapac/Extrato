@@ -1,3 +1,6 @@
+import { h } from 'preact';
+import { mountPreact } from '../../preact-mount.js';
+import { HtmlSlot } from '../../components/HtmlSlot.js';
 import { renderNextBestAction as defaultRenderNextBestAction } from '../../renderers/next-best-action-renderer.js';
 import { orderByDiagnosisQueue } from '../../../application/diagnostics/build-next-best-action.js';
 import { dropSuggestedTopic } from '../../../application/diagnostics/drop-suggested-topic.js';
@@ -137,19 +140,24 @@ export function createDiagnosticsTabController(opts: DiagnosticsTabControllerOpt
 
     // Pendências atrasadas têm o resumo próprio de Hoje (hojeAtrasadas): a lista de alertas de Hoje não as repete (D-G).
     if (container)
-      container.innerHTML = render(
-        alertas.filter(
-          (alert: { id?: string; topicId?: string | null; subjectId?: string | null }) =>
-            alert.id !== 'reviews-overdue' &&
-            // O alerta do próprio tópico da sugestão repetiria o "Por quê?" do cartão de estudo (T15).
-            !(
-              alert.topicId &&
-              alert.topicId === recommendations[0]?.topicId &&
-              alert.subjectId === recommendations[0]?.subjectId
+      mountPreact(
+        h(HtmlSlot, {
+          html: render(
+            alertas.filter(
+              (alert: { id?: string; topicId?: string | null; subjectId?: string | null }) =>
+                alert.id !== 'reviews-overdue' &&
+                // O alerta do próprio tópico da sugestão repetiria o "Por quê?" do cartão de estudo (T15).
+                !(
+                  alert.topicId &&
+                  alert.topicId === recommendations[0]?.topicId &&
+                  alert.subjectId === recommendations[0]?.subjectId
+                )
             )
-        )
-      ).list;
-    if (overview) overview.innerHTML = render(alertas).overview;
+          ).list,
+        }),
+        container
+      );
+    if (overview) mountPreact(h(HtmlSlot, { html: render(alertas).overview }), overview);
   }
 
   function dismissIntelligentAlert(id: string): void {
@@ -328,20 +336,38 @@ export function createDiagnosticsTabController(opts: DiagnosticsTabControllerOpt
       }
     }
 
-    container.innerHTML =
-      opts.analysisContextBanner('hoje') +
-      renderNextBestAction(nextAction, {
-        escapeHtml: opts.escapeHtml,
-        escapeAttr: opts.escapeAttr,
-        dailyPriority: opts.getDailyPriority(nextAction),
-      }) +
-      hourlyReturnHtml +
-      energyAlertHtml +
-      universeHtml +
-      diagnosisHtml +
-      `<details class="diagnosis-secondary"><summary>Recuperação e revisões · ${opts.pluralize(debt.count, 'revisão atrasada', 'revisões atrasadas')} na Agenda</summary>${secondaryHtml}</details>`;
+    const search = opts.locationSearch ? opts.locationSearch() : '';
+    const debugHtml = search.includes('debug=decisions')
+      ? renderDecisionCoherenceDebug(
+          buildDecisionCoherenceReport({
+            trajectory: projection,
+            nextBestAction: nextAction,
+            examIntelligence: candidates,
+            adaptivePlan: opts.latestStudyPlan(),
+          }),
+          { escapeHtml: opts.escapeHtml }
+        )
+      : '';
 
-    container.innerHTML += `<details class="diagnosis-method-details"><summary>Como ler esta aba</summary>${renderPreparationSignals(preparationSignals)}<p class="analytics-note">A contagem não altera automaticamente o plano. A relevância vem da prioridade e do impacto já calculados.</p></details>`;
+    mountPreact(
+      h(HtmlSlot, {
+        html:
+          opts.analysisContextBanner('hoje') +
+          renderNextBestAction(nextAction, {
+            escapeHtml: opts.escapeHtml,
+            escapeAttr: opts.escapeAttr,
+            dailyPriority: opts.getDailyPriority(nextAction),
+          }) +
+          hourlyReturnHtml +
+          energyAlertHtml +
+          universeHtml +
+          diagnosisHtml +
+          `<details class="diagnosis-secondary"><summary>Recuperação e revisões · ${opts.pluralize(debt.count, 'revisão atrasada', 'revisões atrasadas')} na Agenda</summary>${secondaryHtml}</details>` +
+          `<details class="diagnosis-method-details"><summary>Como ler esta aba</summary>${renderPreparationSignals(preparationSignals)}<p class="analytics-note">A contagem não altera automaticamente o plano. A relevância vem da prioridade e do impacto já calculados.</p></details>` +
+          debugHtml,
+      }),
+      container
+    );
 
     if (restoreSearchFocus) {
       restoreSearchFocus = false;
@@ -350,19 +376,6 @@ export function createDiagnosticsTabController(opts: DiagnosticsTabControllerOpt
         input.focus();
         input.setSelectionRange?.(input.value.length, input.value.length);
       }
-    }
-
-    const search = opts.locationSearch ? opts.locationSearch() : '';
-    if (search.includes('debug=decisions')) {
-      container.innerHTML += renderDecisionCoherenceDebug(
-        buildDecisionCoherenceReport({
-          trajectory: projection,
-          nextBestAction: nextAction,
-          examIntelligence: candidates,
-          adaptivePlan: opts.latestStudyPlan(),
-        }),
-        { escapeHtml: opts.escapeHtml }
-      );
     }
   }
 

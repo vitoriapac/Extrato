@@ -1,4 +1,7 @@
+import { h } from 'preact';
 import { routeOfSection } from '../performance/performance-route.js';
+import { mountPreact } from '../preact-mount.js';
+import { HtmlSlot } from '../components/HtmlSlot.js';
 import { updatePerformanceViewState } from '../../application/performance/performance-view-state.js';
 import { scrollBehavior } from '../accessibility.js';
 import { formatLocalDate } from '../../core/date-utils.js';
@@ -378,7 +381,7 @@ export function createPerformanceController({
           examDate,
           targetScore,
         });
-        if (destination) destination.innerHTML = renderScenarioResult(result);
+        if (destination) mountPreact(h(HtmlSlot, { html: renderScenarioResult(result) }), destination);
       });
       document.getElementById('performancePage')?.addEventListener('change', (event: any) => {
         const field = event.target;

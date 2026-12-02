@@ -1,5 +1,7 @@
+import { h } from 'preact';
 import { buildReminderDigest } from '../../domain/reviews/review-reminder.js';
-import { renderIconSvg } from '../primitives/icon.js';
+import { mountPreact } from '../preact-mount.js';
+import { ReviewReminderToggleContent } from './PreferenceToggleContent.js';
 import type { AppState } from '../../core/types.js';
 
 const KEY = 'studytrack.reviewReminder';
@@ -54,7 +56,7 @@ export function createReviewReminderController({
     if (!button) return;
     const on = isOn();
     const state = !supported() ? 'Indisponível' : on ? 'Ligado' : 'Desligado';
-    button.innerHTML = `${renderIconSvg('clock', { size: 16 })}<span class="theme-toggle-label">Lembrete</span><span class="pref-state">${state}</span>`;
+    mountPreact(h(ReviewReminderToggleContent, { state }), button);
     button.setAttribute('aria-pressed', String(on));
     button.setAttribute(
       'title',

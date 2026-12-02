@@ -261,7 +261,7 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
           .join(''),
     });
 
-    body.innerHTML = controller.renderQuestionsHtml();
+    mountPreact(controller.buildQuestionsVNode(), body);
 
     const quickEntryMount = ctx.document.getElementById('quickQuestionEntryMount');
     if (quickEntryMount) {

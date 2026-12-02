@@ -8,7 +8,10 @@ import type { LearningJournalEntry } from '../../core/types.js';
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Card } from '../primitives/card.js';
+import { Collapsible } from '../primitives/collapsible.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField, TextareaField } from '../primitives/input-field.js';
+import { SelectField } from '../primitives/select-field.js';
 import type { JournalFormState } from './TodayStudyAssistantBar.js';
 
 export interface TodayJournalSidebarCardProps {
@@ -80,35 +83,35 @@ export function TodayJournalSidebarCard(props: TodayJournalSidebarCardProps): JS
           )}
 
           <div class="grid grid-cols-1 gap-2">
-            <select
-              class="select-control"
+            <SelectField
+              label="Disciplina da anotação"
+              hideLabel
+              size="compact"
+              fullWidth
               aria-label="Disciplina da anotação lateral do diário"
               value={form.subjectId}
               onChange={e => props.onChangeForm({ subjectId: e.currentTarget.value, topicId: '' })}
-            >
-              <option value="">Sem disciplina vinculada</option>
-              {activeSubjects.map(sub => (
-                <option key={sub.id} value={sub.id}>
-                  {sub.name}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: '', label: 'Sem disciplina vinculada' },
+                ...activeSubjects.map(sub => ({ value: sub.id, label: sub.name })),
+              ]}
+            />
 
-            <select
-              class="select-control"
+            <SelectField
+              label="Tópico da anotação"
+              hideLabel
+              size="compact"
+              fullWidth
               aria-label="Tópico da anotação lateral do diário"
               value={form.topicId}
               onChange={e => props.onChangeForm({ topicId: e.currentTarget.value })}
-            >
-              <option value="">Sem tópico específico</option>
-              {(selectedFormSubject?.topics || [])
-                .filter((t: any) => !t.archived)
-                .map((t: any) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-            </select>
+              options={[
+                { value: '', label: 'Sem tópico específico' },
+                ...(selectedFormSubject?.topics || [])
+                  .filter((t: any) => !t.archived)
+                  .map((t: any) => ({ value: t.id, label: t.name })),
+              ]}
+            />
           </div>
 
           <div class="flex flex-wrap gap-1.5" role="group" aria-label="Etiquetas do diário">
@@ -132,8 +135,10 @@ export function TodayJournalSidebarCard(props: TodayJournalSidebarCardProps): JS
             })}
           </div>
 
-          <textarea
-            class="select-control w-full"
+          <TextareaField
+            label="O que aprendeu, dúvida ou pegadinha"
+            hideLabel
+            fullWidth
             rows={2}
             maxLength={1000}
             aria-label="O que aprendeu, dúvida ou pegadinha"
@@ -142,44 +147,56 @@ export function TodayJournalSidebarCard(props: TodayJournalSidebarCardProps): JS
             onInput={e => props.onChangeForm({ note: e.currentTarget.value })}
           />
 
-          <details class="text-xs">
-            <summary class="cursor-pointer text-content-secondary font-medium py-1">
-              Detalhes opcionais (dificuldade, energia, próximo passo)
-            </summary>
-            <div class="space-y-2 pt-2">
+          <Collapsible
+            className="text-xs"
+            density="compact"
+            title="Detalhes opcionais (dificuldade, energia, próximo passo)"
+          >
+            <div class="space-y-2 pt-1">
               <div class="grid grid-cols-2 gap-2">
-                <select
-                  class="select-control"
+                <SelectField
+                  label="Dificuldade percebida"
+                  hideLabel
+                  size="compact"
+                  fullWidth
                   aria-label="Dificuldade percebida no registro"
                   value={form.difficultyRating}
                   onChange={e =>
                     props.onChangeForm({ difficultyRating: e.currentTarget.value as any })
                   }
-                >
-                  <option value="">Dificuldade</option>
-                  <option value="easy">Fácil</option>
-                  <option value="medium">Média</option>
-                  <option value="hard">Difícil</option>
-                </select>
+                  options={[
+                    { value: '', label: 'Dificuldade' },
+                    { value: 'easy', label: 'Fácil' },
+                    { value: 'medium', label: 'Média' },
+                    { value: 'hard', label: 'Difícil' },
+                  ]}
+                />
 
-                <select
-                  class="select-control"
+                <SelectField
+                  label="Energia percebida"
+                  hideLabel
+                  size="compact"
+                  fullWidth
                   aria-label="Energia percebida no registro"
                   value={form.energyRating}
                   onChange={e =>
                     props.onChangeForm({ energyRating: e.currentTarget.value as any })
                   }
-                >
-                  <option value="">Energia</option>
-                  <option value="high">Alta</option>
-                  <option value="normal">Normal</option>
-                  <option value="low">Baixa</option>
-                </select>
+                  options={[
+                    { value: '', label: 'Energia' },
+                    { value: 'high', label: 'Alta' },
+                    { value: 'normal', label: 'Normal' },
+                    { value: 'low', label: 'Baixa' },
+                  ]}
+                />
               </div>
 
-              <input
+              <InputField
+                label="Próximo passo da anotação"
+                hideLabel
+                size="compact"
+                fullWidth
                 type="text"
-                class="select-control w-full"
                 maxLength={500}
                 aria-label="Próximo passo da anotação"
                 placeholder="Próximo passo (ex.: revisar Súmula 331)"
@@ -187,7 +204,7 @@ export function TodayJournalSidebarCard(props: TodayJournalSidebarCardProps): JS
                 onInput={e => props.onChangeForm({ nextStep: e.currentTarget.value })}
               />
             </div>
-          </details>
+          </Collapsible>
 
           <div class="flex flex-wrap items-center gap-2">
             <Button variant="primary" size="small" onClick={props.onSaveEntry}>
@@ -203,37 +220,43 @@ export function TodayJournalSidebarCard(props: TodayJournalSidebarCardProps): JS
 
       {showFilters && (
         <div class="pt-3 border-t border-border-subtle grid grid-cols-1 gap-2 text-xs">
-          <select
-            class="select-control w-full"
+          <SelectField
+            label="Filtrar diário lateral por disciplina"
+            hideLabel
+            size="compact"
+            fullWidth
             aria-label="Filtrar diário lateral por disciplina"
             value={filters.subjectId}
             onChange={e => props.onChangeFilter({ subjectId: e.currentTarget.value })}
-          >
-            <option value="">Todas as disciplinas</option>
-            {activeSubjects.map(sub => (
-              <option key={sub.id} value={sub.id}>
-                {sub.name}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: 'Todas as disciplinas' },
+              ...activeSubjects.map(sub => ({ value: sub.id, label: sub.name })),
+            ]}
+          />
 
-          <select
-            class="select-control w-full"
+          <SelectField
+            label="Filtrar diário lateral por etiqueta"
+            hideLabel
+            size="compact"
+            fullWidth
             aria-label="Filtrar diário lateral por etiqueta"
             value={filters.tag}
             onChange={e => props.onChangeFilter({ tag: e.currentTarget.value })}
-          >
-            <option value="">Todas as etiquetas</option>
-            {LEARNING_JOURNAL_TAGS.map(tag => (
-              <option key={tag} value={tag}>
-                {LEARNING_JOURNAL_TAG_LABELS[tag]}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: 'Todas as etiquetas' },
+              ...LEARNING_JOURNAL_TAGS.map(tag => ({
+                value: tag,
+                label: LEARNING_JOURNAL_TAG_LABELS[tag],
+              })),
+            ]}
+          />
 
-          <input
+          <InputField
+            label="Buscar nas anotações do diário lateral"
+            hideLabel
+            size="compact"
+            fullWidth
             type="search"
-            class="select-control w-full"
             aria-label="Buscar nas anotações do diário lateral"
             placeholder="Buscar por disciplina, assunto ou etiqueta..."
             value={filters.query}

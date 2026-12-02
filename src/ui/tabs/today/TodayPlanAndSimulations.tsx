@@ -1,0 +1,89 @@
+import type { JSX } from 'preact';
+import { Button } from '../../primitives/button.js';
+
+export interface TodayPlanEmptyStateProps {
+  kind: 'no-content' | 'no-today-items' | 'no-plan';
+  hasSubjects?: boolean;
+}
+
+export function TodayPlanEmptyState({
+  kind,
+  hasSubjects = false,
+}: TodayPlanEmptyStateProps): JSX.Element {
+  if (kind === 'no-content') {
+    return (
+      <>
+        <div class="upcoming-empty">
+          Ainda não há o que distribuir hoje. Cadastre disciplinas e tópicos ou ajuste suas horas
+          disponíveis.
+        </div>
+        {hasSubjects ? (
+          <a class="btn ghost small" href="#planejamento">
+            Ajustar horas em Planejamento
+          </a>
+        ) : (
+          <a class="btn ghost small" href="#disciplinas">
+            Cadastrar disciplinas
+          </a>
+        )}
+      </>
+    );
+  }
+
+  if (kind === 'no-today-items') {
+    return (
+      <div class="upcoming-empty">
+        Nenhuma atividade do plano semanal foi distribuída para hoje. Confira a distribuição em
+        Planejamento.
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div class="upcoming-empty">Confirme um plano para organizar as atividades de hoje.</div>
+      <a class="btn ghost small" href="#planejamento">
+        Montar meu plano
+      </a>
+    </>
+  );
+}
+
+export interface PlannedSimulationRow {
+  id: string;
+  dateFormatted: string;
+  startTime?: string | null;
+  title: string;
+  isToday: boolean;
+}
+
+export function TodayPlannedSimulationsList({
+  items,
+}: {
+  items: PlannedSimulationRow[];
+}): JSX.Element {
+  if (items.length === 0) {
+    return (
+      <li class="upcoming-empty">
+        Nenhum simulado planejado. Agende na Agenda ou registre um simulado futuro em Questões
+        &amp; Simulados.
+      </li>
+    );
+  }
+
+  return (
+    <>
+      {items.map(s => (
+        <li key={s.id} class="flex flex-wrap items-center gap-1.5">
+          <span class="upcoming-date">{s.dateFormatted}</span>
+          {s.startTime && <span class="dias-pill mr-1">{s.startTime}</span>}
+          <span class="min-w-0 flex-1">{s.title || 'Simulado sem nome'}</span>
+          <span class="subject-progress-pill">{s.isToday ? 'hoje' : 'planejado'}</span>
+          <Button variant="tonal" size="small" data-today-sim-register={s.id}>
+            Registrar resultado
+          </Button>
+        </li>
+      ))}
+    </>
+  );
+}

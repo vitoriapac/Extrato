@@ -1,11 +1,14 @@
+import { h } from 'preact';
 import { openPerformanceSection } from '../performance/open-performance-section.js';
+import { mountPreact } from '../preact-mount.js';
+import { HtmlSlot } from '../components/HtmlSlot.js';
+import { HelpFeedbackThanks } from './HelpFeedbackThanks.js';
 import {
   normalizeHelpText as normalize,
   matchesHelpSearch,
   rankHelpSearch,
 } from './help-search.js';
 import { openSectionFor } from '../remembered-sections.js';
-import { renderIconSvg } from '../primitives/icon.js';
 
 declare const __STUDYTRACK_BUILD_VERSION__: string;
 
@@ -155,7 +158,7 @@ export function createHelpController({
 
     const renderer = renderHelpCenter || (globalThis as any).StudyTrackHelp?.renderHelpCenter;
     if (renderer) {
-      root.innerHTML = renderer();
+      mountPreact(h(HtmlSlot, { html: renderer() }), root);
       initFromDOM();
       return true;
     }
@@ -165,7 +168,7 @@ export function createHelpController({
       const lazyRenderer =
         runtime?.renderHelpCenter || (globalThis as any).StudyTrackHelp?.renderHelpCenter;
       if (lazyRenderer) {
-        root.innerHTML = lazyRenderer();
+        mountPreact(h(HtmlSlot, { html: lazyRenderer() }), root);
         initFromDOM();
         return true;
       }
@@ -341,7 +344,7 @@ export function createHelpController({
   const mount = () => {
     const renderer = renderHelpCenter || (globalThis as any).StudyTrackHelp?.renderHelpCenter;
     if (renderer) {
-      root.innerHTML = renderer();
+      mountPreact(h(HtmlSlot, { html: renderer() }), root);
       initFromDOM();
     } else {
       document.addEventListener('click', (event: any) => {
@@ -407,7 +410,7 @@ export function createHelpController({
           if (helpRuntime?.saveTopicFeedback && window.localStorage) {
             helpRuntime.saveTopicFeedback(window.localStorage, topicId, isHelpful);
           }
-          mountEl.innerHTML = `<span class="help-feedback-thanks inline-flex items-center gap-1">${renderIconSvg('check', { size: 14 })} Obrigado! ${isHelpful ? 'Ficamos felizes que ajudou.' : 'Vamos aprimorar esta explicação.'}</span>`;
+          mountPreact(h(HelpFeedbackThanks, { isHelpful }), mountEl);
         }
         return;
       }

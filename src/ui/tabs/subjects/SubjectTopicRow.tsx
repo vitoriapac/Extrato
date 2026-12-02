@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BookmarkBadge } from '../../components/BookmarkBadge.js';
 import { Icon } from '../../primitives/icon.js';
+import { InputField, TextareaField } from '../../primitives/input-field.js';
+import { SelectField } from '../../primitives/select-field.js';
 import { TopicAnalyticsStateCard, type TopicAnalyticsStateModel } from './TopicAnalyticsStateCard.js';
 import { TopicStrategyEditorCard } from './TopicStrategyEditorCard.js';
 
@@ -81,7 +83,11 @@ export function SubjectTopicRow({
     <>
       <tr data-status={topic.status} id={`topic-row-${topic.id}`}>
         <td>
-          <input
+          <InputField
+            label="Nome do tópico"
+            hideLabel
+            size="compact"
+            fullWidth
             type="text"
             value={topic.name}
             placeholder="Nome do tópico"
@@ -113,30 +119,28 @@ export function SubjectTopicRow({
           )}
         </td>
         <td>
-          <select
-            class={`status-select ${statusClass}`}
+          <SelectField
+            label={`Status de ${topic.name || 'tópico sem nome'}`}
+            hideLabel
+            size="compact"
+            selectClassName={`status-select ${statusClass}`}
             aria-label={`Status de ${topic.name || 'tópico sem nome'}`}
             data-delegated-change={`updateTopicStatus('${subjectId}','${topic.id}', this)`}
-          >
-            {statusOptions.map(opt => (
-              <option key={opt} value={opt} selected={opt === topic.status}>
-                {opt}
-              </option>
-            ))}
-          </select>
+            value={topic.status}
+            options={statusOptions.map(opt => ({ value: opt, label: opt }))}
+          />
         </td>
         <td>
-          <select
-            class={`status-select ${difficultyClass}`}
+          <SelectField
+            label={`Dificuldade de ${topic.name || 'tópico sem nome'}`}
+            hideLabel
+            size="compact"
+            selectClassName={`status-select ${difficultyClass}`}
             aria-label={`Dificuldade de ${topic.name || 'tópico sem nome'}`}
             data-delegated-change={`updateTopic('${subjectId}','${topic.id}','difficulty', this.value)`}
-          >
-            {difficultyOptions.map(opt => (
-              <option key={opt} value={opt} selected={opt === topic.difficulty}>
-                {opt}
-              </option>
-            ))}
-          </select>
+            value={topic.difficulty}
+            options={difficultyOptions.map(opt => ({ value: opt, label: opt }))}
+          />
         </td>
         <td>
           <button
@@ -197,54 +201,53 @@ export function SubjectTopicRow({
                   </span>
                 )}
               </div>
-              <label>Link / material
-                <input
-                  type="url"
-                  value={topic.link || ''}
-                  placeholder="https://..."
-                  aria-label={`Link ou material de ${topic.name || 'tópico sem nome'}`}
-                  data-delegated-blur={`updateTopic('${subjectId}','${topic.id}','link', this.value)`}
-                  onBlur={e => {
-                    const val = (e.target as HTMLInputElement).value;
-                    if (!isValidHttpUrl(val)) {
-                      setLinkError('Informe uma URL válida iniciando com http:// ou https://.');
-                    } else {
-                      setLinkError('');
-                      markSaved();
-                    }
-                  }}
-                />
-                {linkError && (
-                  <span class="block text-xs text-status-danger mt-1" role="alert">
-                    {linkError}
-                  </span>
-                )}
-              </label>
-              <label>Tags
-                <input
-                  type="text"
-                  class="topic-tags-input"
-                  aria-label={`Tags de ${topic.name || 'tópico sem nome'}`}
-                  placeholder="Tags separadas por vírgula (ex: cai muito, revisar antes da prova)"
-                  value={(topic.tags || []).join(', ')}
-                  data-delegated-blur={`updateTopicTags('${subjectId}','${topic.id}', this.value)`}
-                  onBlur={() => {
+              <InputField
+                label="Link / material"
+                size="compact"
+                fullWidth
+                type="url"
+                value={topic.link || ''}
+                placeholder="https://..."
+                aria-label={`Link ou material de ${topic.name || 'tópico sem nome'}`}
+                error={linkError || undefined}
+                data-delegated-blur={`updateTopic('${subjectId}','${topic.id}','link', this.value)`}
+                onBlur={e => {
+                  const val = (e.target as HTMLInputElement).value;
+                  if (!isValidHttpUrl(val)) {
+                    setLinkError('Informe uma URL válida iniciando com http:// ou https://.');
+                  } else {
+                    setLinkError('');
                     markSaved();
-                  }}
-                />
-              </label>
-              <label>Notas
-                <textarea
-                  class="topic-notes-textarea"
-                  aria-label={`Notas de ${topic.name || 'tópico sem nome'}`}
-                  placeholder="Resumo, pegadinha da prova, dúvida para revisar depois..."
-                  value={topic.notes || ''}
-                  data-delegated-blur={`updateTopic('${subjectId}','${topic.id}','notes', this.value)`}
-                  onBlur={() => {
-                    markSaved();
-                  }}
-                />
-              </label>
+                  }
+                }}
+              />
+              <InputField
+                label="Tags"
+                size="compact"
+                fullWidth
+                inputClassName="topic-tags-input"
+                type="text"
+                aria-label={`Tags de ${topic.name || 'tópico sem nome'}`}
+                placeholder="Tags separadas por vírgula (ex: cai muito, revisar antes da prova)"
+                value={(topic.tags || []).join(', ')}
+                data-delegated-blur={`updateTopicTags('${subjectId}','${topic.id}', this.value)`}
+                onBlur={() => {
+                  markSaved();
+                }}
+              />
+              <TextareaField
+                label="Notas"
+                size="compact"
+                fullWidth
+                textareaClassName="topic-notes-textarea"
+                aria-label={`Notas de ${topic.name || 'tópico sem nome'}`}
+                placeholder="Resumo, pegadinha da prova, dúvida para revisar depois..."
+                value={topic.notes || ''}
+                data-delegated-blur={`updateTopic('${subjectId}','${topic.id}','notes', this.value)`}
+                onBlur={() => {
+                  markSaved();
+                }}
+              />
               {(analyticsStateModel || strategyEditorModel) && (
                 <div class="pt-3 border-t border-border-subtle space-y-2">
                   <div class="text-xs font-medium text-content-secondary">

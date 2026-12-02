@@ -6,11 +6,17 @@ import {
   parseLocalDate as parseCoreLocalDate,
 } from '../../../core/date-utils.js';
 import { mountPreact } from '../../preact-mount.js';
+import { HtmlSlot } from '../../components/HtmlSlot.js';
 import {
   buildConsistencyStrip,
   renderConsistencyStrip,
 } from '../../renderers/consistency-strip-renderer.js';
 import { QuickStatsGrid, type QuickStatsData } from './QuickStatsGrid.js';
+import {
+  ExamProgressBar,
+  OverviewKpiGrid,
+  UpcomingFooterLink,
+} from './DashboardOverviewWidgets.js';
 import { ExamOthersBadge, type ExamOthersBadgeProps } from '../../components/ExamProfilesPanel.js';
 import { buildTopicStatusSummary } from '../../../application/subjects/build-topic-status-summary.js';
 import { SubjectProgressList, type SubjectProgressItem } from './SubjectProgressList.js';
@@ -255,16 +261,21 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     } catch {
       calibration = null;
     }
-    grid.innerHTML = renderExamTodaySignals(
-      buildExamTodaySignals({
-        calibration,
-        simulations: state.simulados || [],
-        blueprint: state.examBlueprint || {},
-        subjects: state.subjects || [],
-        overdue: deps.revisoesAtrasadas?.() ?? 0,
-        questions: state.questoes || [],
-        today: todayISO(),
-      })
+    mountPreact(
+      h(HtmlSlot, {
+        html: renderExamTodaySignals(
+          buildExamTodaySignals({
+            calibration,
+            simulations: state.simulados || [],
+            blueprint: state.examBlueprint || {},
+            subjects: state.subjects || [],
+            overdue: deps.revisoesAtrasadas?.() ?? 0,
+            questions: state.questoes || [],
+            today: todayISO(),
+          })
+        ),
+      }),
+      grid
     );
     if (!grid.dataset.wired) {
       grid.dataset.wired = 'true';
@@ -386,16 +397,20 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
         weeklyBrief.previous.studiedMinutes > 0 ||
         weeklyBrief.previous.resolved > 0;
       compareMount.hidden = !hasConfigured || !hasWeek;
-      compareMount.innerHTML =
+      mountPreact(
         hasConfigured && hasWeek
-          ? renderMiniComparisonChart(
-              [
-                ...weeklyBrief.chartMetrics,
-                ...(weeklyBrief.adherenceMetric ? [weeklyBrief.adherenceMetric] : []),
-              ],
-              escapeHtml
-            )
-          : '';
+          ? h(HtmlSlot, {
+              html: renderMiniComparisonChart(
+                [
+                  ...weeklyBrief.chartMetrics,
+                  ...(weeklyBrief.adherenceMetric ? [weeklyBrief.adherenceMetric] : []),
+                ],
+                escapeHtml
+              ),
+            })
+          : null,
+        compareMount
+      );
     }
 
     const periodEl = doc.getElementById('overviewWeeklyPeriod');
@@ -414,13 +429,18 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     renderHeatmap();
     const consistencyMount = doc.getElementById('overviewConsistency');
     if (consistencyMount)
-      consistencyMount.innerHTML = renderConsistencyStrip(
-        buildConsistencyStrip({
-          sessions: state.studySessions || [],
-          questions: state.questoes || [],
-          today,
+      mountPreact(
+        h(HtmlSlot, {
+          html: renderConsistencyStrip(
+            buildConsistencyStrip({
+              sessions: state.studySessions || [],
+              questions: state.questoes || [],
+              today,
+            }),
+            { formatDate: formatDatePt }
+          ),
         }),
-        { formatDate: formatDatePt }
+        consistencyMount
       );
 
     // 1. Balanço de Alocação de Tempo vs. Peso no Edital
@@ -514,12 +534,17 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     const hasResults = accuracy != null;
     const shown = (value: any) => (value == null ? '—' : `${formatDecimal(value)}%`);
 
-    grid.innerHTML = `
-    <button type="button" class="kpi-cell kpi-link" data-delegated-click="navigateKpi('questoes')"><div class="n">${formatDecimal(resolved)}</div><div class="l">Questões resolvidas · histórico</div></button>
-    <button type="button" class="kpi-cell kpi-link ${hasResults ? (accuracy >= target ? 'ok' : 'warn') : ''}" data-delegated-click="navigateKpi('desempenho')"><div class="n">${shown(accuracy)}</div><div class="l">Precisão · 30 dias</div></button>
-    <button type="button" class="kpi-cell kpi-link" data-delegated-click="navigateKpi('questoes','simulations')"><div class="n">${shown(simulations)}</div><div class="l">Simulados comparáveis · estimativa · abrir</div></button>
-    <button type="button" class="kpi-cell kpi-link ${late > 0 ? 'warn' : ''}" data-delegated-click="navigateKpi('agenda','overdue')"><div class="n">${late}</div><div class="l">Pendências atrasadas · hoje</div></button>
-    <button type="button" class="kpi-cell kpi-link" data-delegated-click="navigateKpi('metas')"><div class="n">${target}%</div><div class="l">Meta de acerto · atual</div></button>`;
+    mountPreact(
+      h(OverviewKpiGrid, {
+        resolvedLabel: formatDecimal(resolved),
+        accuracyLabel: shown(accuracy),
+        accuracyToneClass: hasResults ? (accuracy >= target ? 'ok' : 'warn') : '',
+        simulationsLabel: shown(simulations),
+        lateCount: late,
+        targetPercent: target,
+      }),
+      grid
+    );
   }
 
   function renderExamProgress(): void {
@@ -543,7 +568,14 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     const elapsed = Math.min(total, diff(start, today));
     const pct = Math.max(0, Math.min(100, Math.round((elapsed / total) * 100)));
 
-    el.innerHTML = `<span class="exam-progress-label">Hoje</span><div class="exam-progress-track" role="progressbar" aria-label="Progresso até a prova" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="exam-progress-fill" style="width:${pct}%"></div></div><strong>Tempo até a prova: ${pct}%</strong><span class="exam-progress-days">${elapsed} de ${total} dias do plano</span>`;
+    mountPreact(
+      h(ExamProgressBar, {
+        percent: pct,
+        elapsedDays: elapsed,
+        totalDays: total,
+      }),
+      el
+    );
   }
 
   function renderExamCountdown(): void {
@@ -748,9 +780,14 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     const phaseContainer = doc.getElementById('overviewExamPhase');
     if (phaseContainer) {
       const phase = withPreEdital(resolveExamPhase(phaseDays), state.examBlueprint?.preEdital);
-      phaseContainer.innerHTML = renderExamPhaseCompact(phase, {
-        escapeHtml,
-      });
+      mountPreact(
+        h(HtmlSlot, {
+          html: renderExamPhaseCompact(phase, {
+            escapeHtml,
+          }),
+        }),
+        phaseContainer
+      );
     }
     const topics = deps.activeTopics ? deps.activeTopics() : [];
     const qs = doc.getElementById('quickStats');
@@ -794,10 +831,7 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
       mountUpcomingList(ul, allUpcoming);
     }
     if (footer) {
-      footer.innerHTML =
-        allUpcoming.length === 0
-          ? ''
-          : `<button class="btn ghost small upcoming-calendar-link" data-delegated-click="navigateKpi('calendario')">Ver todas no calendário</button>`;
+      mountPreact(h(UpcomingFooterLink, { visible: allUpcoming.length > 0 }), footer);
     }
 
     renderCockpitDecisionGrids();

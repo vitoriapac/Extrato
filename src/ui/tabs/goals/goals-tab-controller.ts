@@ -1,4 +1,5 @@
 import { h } from 'preact';
+import { HtmlSlot } from '../../components/HtmlSlot.js';
 import { decorateAdvancedReveals, revealAdvanced } from '../../essential-mode.js';
 import { buildStudyCycleCopilotHint } from '../../../application/copilot/study-copilot-service.js';
 import { isCapacityInformed } from '../../../application/goals/capacity-informed.js';
@@ -16,6 +17,8 @@ import {
 } from '../../../domain/planning/study-cycle-engine.js';
 import { render } from 'preact-render-to-string';
 import { mountPreact } from '../../preact-mount.js';
+import { SelectOptionsList } from '../../primitives/select-field.js';
+import { GoalsPaceEstimateCard, SubjectGoalsList } from './GoalsTabWidgets.js';
 import { WeeklyAvailabilityGrid } from './WeeklyAvailabilityGrid.js';
 import { PlanExecutionCard } from './PlanExecutionCard.js';
 import { buildWeeklyAvailability as defaultBuildWeeklyAvailability } from '../../../application/goals/weekly-availability.js';
@@ -33,7 +36,6 @@ import { initialGoalSuggestions as defaultInitialGoalSuggestions } from '../../.
 import { buildPeriodComparisonViewModel as defaultBuildPeriodComparisonViewModel } from '../../../application/analytics/build-period-comparison-view-model.js';
 import { renderPeriodComparisonDetail as defaultRenderPeriodComparisonDetail } from '../../renderers/period-comparison-detail-renderer.js';
 import { countStudyDaysThisWeek } from '../../../application/performance/study-day-count.js';
-import { renderIconSvg } from '../../primitives/icon.js';
 import { renderRhythmBurnup } from '../../renderers/rhythm-burnup-renderer.js';
 import { buildRhythmGoalWarning } from '../../../application/goals/rhythm-goal-warning.js';
 import { statePlanScopeTags } from '../../../domain/exams/exam-scope.js';
@@ -244,7 +246,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
       // Blocos avançados da Semana nascem depois da carga: o modo Essencial precisa do "Mostrar …".
       if (typeof container.querySelectorAll === 'function') decorateAdvancedReveals(container);
     } else {
-      container.innerHTML = '';
+      mountPreact(null, container);
     }
   }
 
@@ -281,68 +283,61 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
 
     const weeklyCapacityMinutes = ctx.weeklyStrategyCapacity ? ctx.weeklyStrategyCapacity() : 0;
 
-    container.innerHTML = renderGoals(resultGoals, {
-      adherenceTarget: m?.aderenciaSemanal,
-      escapeHtml: ctx.escapeHtml,
-      initialSuggestions,
-      weeklyCapacityMinutes,
-    });
+    mountPreact(
+      h(HtmlSlot, {
+        html: renderGoals(resultGoals, {
+          adherenceTarget: m?.aderenciaSemanal,
+          escapeHtml: ctx.escapeHtml,
+          initialSuggestions,
+          weeklyCapacityMinutes,
+        }),
+      }),
+      container
+    );
   }
 
   function renderMetasPorDisciplina(container: any, selectEl?: any): void {
     const state = resolveState();
-    const escapeHtml = ctx.escapeHtml || (s => s);
-    const escapeAttr = ctx.escapeAttr || (s => s);
 
     if (selectEl && ctx.activeSubjects) {
       const current = selectEl.value;
-      selectEl.innerHTML =
-        ctx
-          .activeSubjects()
-          .map(s => `<option value="${escapeAttr(s.id)}">${escapeHtml(s.name)}</option>`)
-          .join('') || `<option value="">Nenhuma disciplina cadastrada</option>`;
+      const active = ctx.activeSubjects();
+      mountPreact(
+        h(SelectOptionsList, {
+          placeholder: active.length ? 'Selecione...' : 'Nenhuma disciplina cadastrada',
+          options: active.map(s => ({
+            value: String(s.id || ''),
+            label: String(s.name || ''),
+          })),
+        }),
+        selectEl
+      );
       if (current) selectEl.value = current;
     }
 
     const metas = state.metasPorDisciplina || [];
-    if (metas.length === 0) {
-      container.innerHTML = `<div class="upcoming-empty">Nenhuma meta por disciplina ainda. Escolha uma disciplina acima e adicione.</div>`;
-      return;
-    }
-
-    container.innerHTML = metas
-      .map((md: any) => {
-        const subjectId = ctx.entitySubjectId ? ctx.entitySubjectId(md) : md.subjectId;
-        const atingido = ctx.somarQuestoesDisciplinaNaSemana
-          ? ctx.somarQuestoesDisciplinaNaSemana(subjectId)
-          : 0;
-        const pct = md.meta > 0 ? Math.round((atingido / md.meta) * 100) : 0;
-        const pctDisplay = Math.min(pct, 100);
-        const name =
-          subjectId && ctx.getSubjectName ? ctx.getSubjectName(subjectId) : '(sem disciplina)';
-        return `
-    <div class="meta-card">
-      <div class="meta-info">
-        <div class="meta-name">${escapeHtml(name)}</div>
-        <div class="meta-formula">Questões resolvidas nesta semana</div>
-      </div>
-      <div class="meta-progress-block">
-        <div class="meta-progress-track">
-          <div class="meta-progress-fill ${pct >= 100 ? 'over' : ''}" style="width:${pctDisplay}%"></div>
-        </div>
-        <div class="meta-progress-label">
-          <span>${atingido} / ${md.meta}</span>
-          <span>${pct}% da meta</span>
-        </div>
-      </div>
-      <div class="meta-inputs">
-        Meta:
-        <input type="number" min="1" value="${md.meta}" data-delegated-blur="updateMetaDisciplina('${md.id}', this.value)">
-        <button class="icon-btn" data-delegated-click="deleteMetaDisciplina('${md.id}')" title="Remover meta" aria-label="Remover meta de questões">${renderIconSvg('x', { size: 14 })}</button>
-      </div>
-    </div>`;
-      })
-      .join('');
+    mountPreact(
+      h(SubjectGoalsList, {
+        items: metas.map((md: { id: string; subjectId?: string; meta: number }) => {
+          const subjectId = ctx.entitySubjectId ? ctx.entitySubjectId(md) : md.subjectId;
+          const achieved = ctx.somarQuestoesDisciplinaNaSemana
+            ? ctx.somarQuestoesDisciplinaNaSemana(subjectId ?? null)
+            : 0;
+          const percent = md.meta > 0 ? Math.round((achieved / md.meta) * 100) : 0;
+          const name =
+            subjectId && ctx.getSubjectName ? ctx.getSubjectName(subjectId) : '(sem disciplina)';
+          return {
+            id: md.id,
+            name,
+            achieved,
+            target: md.meta,
+            percent,
+            percentDisplay: Math.min(percent, 100),
+          };
+        }),
+      }),
+      container
+    );
   }
 
   function renderSelectedPeriodComparison(
@@ -378,8 +373,12 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     const end = resolvedEndInput?.value || null;
 
     if (custom && (!start || !end || start > end)) {
-      resolvedContainer.innerHTML =
-        '<p class="diagnosis-empty">Escolha um intervalo válido para comparar os períodos.</p>';
+      mountPreact(
+        h(HtmlSlot, {
+          html: '<p class="diagnosis-empty">Escolha um intervalo válido para comparar os períodos.</p>',
+        }),
+        resolvedContainer
+      );
       return;
     }
 
@@ -401,9 +400,14 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
       end,
     });
 
-    resolvedContainer.innerHTML = renderPeriodComparisonDetail(model, {
-      escapeHtml: ctx.escapeHtml,
-    });
+    mountPreact(
+      h(HtmlSlot, {
+        html: renderPeriodComparisonDetail(model, {
+          escapeHtml: ctx.escapeHtml,
+        }),
+      }),
+      resolvedContainer
+    );
   }
 
   function renderMetasSection(): void {
@@ -699,20 +703,19 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     const formatDecimal = ctx.formatDecimal || ((v: number) => String(v));
     const formatDatePt = ctx.formatDatePt || ((d: string) => d);
 
-    if (r.status === 'sem-topicos') {
-      container.innerHTML = `<div class="upcoming-empty">Adicione disciplinas e tópicos para ver a estimativa de ritmo aqui.</div>`;
-      return;
-    }
-    if (r.status === 'completo') {
-      container.innerHTML = `<div class="pace-block"><div class="pace-status ok">Todos os tópicos cadastrados foram concluídos.</div></div>`;
+    if (r.status === 'sem-topicos' || r.status === 'completo') {
+      mountPreact(h(GoalsPaceEstimateCard, { status: r.status }), container);
       return;
     }
     if (r.status === 'sem-dados') {
-      container.innerHTML = `<div class="pace-block">
-      <div class="pace-line">${r.remaining === 1 ? 'Falta' : 'Faltam'} <strong>${r.remaining}</strong> tópico${r.remaining === 1 ? '' : 's'} para concluir o plano.</div>
-      <div class="pace-status neutral">Ainda sem tópicos concluídos nos últimos 14 dias — sem dados suficientes para estimar o ritmo.</div>
-      ${renderRhythmBurnup({ ...r, ratePerDay: 0 })}
-    </div>`;
+      mountPreact(
+        h(GoalsPaceEstimateCard, {
+          status: 'sem-dados',
+          remaining: r.remaining,
+          burnupHtml: renderRhythmBurnup({ ...r, ratePerDay: 0 }),
+        }),
+        container
+      );
       return;
     }
 
@@ -721,16 +724,18 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
         ? `${formatDecimal(r.ratePerDay!)} tópicos por dia`
         : `${formatDecimal(r.ratePerDay! * 7)} tópicos por semana`;
 
-    let statusHtml = '';
-    if (r.comparativo === 'no-prazo') {
-      const folga = r.daysToExam! - r.daysNeeded!;
-      statusHtml = `<div class="pace-status ok">${renderIconSvg('circle-check', { size: 14, className: 'inline-block align-middle mr-1' })}No ritmo atual, você termina com ${folga} dia${folga === 1 ? '' : 's'} de folga antes da prova.</div>`;
-    } else if (r.comparativo === 'atrasado') {
-      const atraso = r.daysNeeded! - r.daysToExam!;
-      statusHtml = `<div class="pace-status warn">${renderIconSvg('alert-triangle', { size: 14, className: 'inline-block align-middle mr-1' })}No ritmo atual, você terminaria ${atraso} dia${atraso === 1 ? '' : 's'} depois da prova. Considere acelerar ou rever o plano.</div>`;
-    } else {
-      statusHtml = `<div class="pace-status neutral">Defina a data da prova na Visão geral para comparar com o prazo.</div>`;
-    }
+    const comparative: 'no-prazo' | 'atrasado' | 'sem-data' =
+      r.comparativo === 'no-prazo'
+        ? 'no-prazo'
+        : r.comparativo === 'atrasado'
+          ? 'atrasado'
+          : 'sem-data';
+    const slackOrDelayDays =
+      comparative === 'no-prazo'
+        ? r.daysToExam! - r.daysNeeded!
+        : comparative === 'atrasado'
+          ? r.daysNeeded! - r.daysToExam!
+          : 0;
 
     const warning = buildRhythmGoalWarning({
       goal: resolveState().metas?.semanal,
@@ -738,23 +743,23 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
       daysToExam: r.daysToExam,
       comparativo: r.comparativo,
     });
-    const nextStep = warning
-      ? `<div class="pace-next" role="note"><p>${
-          warning.kind === 'goal-below'
-            ? `Sua meta é de <strong>${formatDecimal(warning.goal!)}</strong> tópicos por semana; para chegar à prova são necessários <strong>${formatDecimal(warning.needed!)}</strong>.`
-            : 'No ritmo atual você termina depois da prova. Aumente a meta de tópicos ou veja o efeito de estudar mais.'
-        }</p><div class="pace-next__actions"><button class="btn tertiary" type="button" data-delegated-click="openGoalsAdjust()">Ajustar meta</button><button class="btn tertiary" type="button" data-delegated-click="openWhatIfSimulator()">Simular &quot;E se?&quot;</button></div></div>`
-      : '';
 
-    container.innerHTML = `
-    <div class="pace-block">
-      <div class="pace-line">Nos últimos 14 dias você concluiu em média <strong>${ritmoTxt}</strong>.</div>
-      <div class="pace-line">Faltam <strong>${r.remaining}</strong> tópico${r.remaining === 1 ? '' : 's'} — no ritmo atual, você termina em <strong>${r.daysNeeded} dia${r.daysNeeded === 1 ? '' : 's'}</strong> (${formatDatePt(r.finishDate!)}).</div>
-      ${statusHtml}
-      ${nextStep}
-      ${renderRhythmBurnup(r)}
-    </div>
-  `;
+    mountPreact(
+      h(GoalsPaceEstimateCard, {
+        status: 'ativo',
+        remaining: r.remaining,
+        rateLabel: ritmoTxt,
+        daysNeeded: r.daysNeeded,
+        finishDateLabel: formatDatePt(r.finishDate!),
+        comparative,
+        slackOrDelayDays,
+        warning,
+        goalFormatted: warning?.goal != null ? formatDecimal(warning.goal) : '',
+        neededFormatted: warning?.needed != null ? formatDecimal(warning.needed) : '',
+        burnupHtml: renderRhythmBurnup(r),
+      }),
+      container
+    );
   }
 
   return {

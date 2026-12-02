@@ -8,6 +8,8 @@ import { suggestReviewRating } from '../../domain/reviews.js';
 import { BottomSheet } from '../primitives/bottom-sheet.js';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
+import { SelectField } from '../primitives/select-field.js';
 import type { ReviewRatingKey } from './ReviewRatingSheet.js';
 
 export interface MixedReviewBudgetPanelProps {
@@ -55,24 +57,24 @@ export function MixedReviewBudgetPanel({
             </span>
           )}
         </div>
-        <label htmlFor="weeklyReviewBudgetSelect" class="flex items-center gap-1.5">
-          <span class="text-content-secondary">Limite:</span>
-          <select
-            id="weeklyReviewBudgetSelect"
-            aria-label="Limite semanal de revisão em porcentagem"
-            class="select-control min-h-control text-xs py-1 px-2 rounded border border-border-default bg-surface-card text-content-primary"
-            value={orcamentoRevisaoPct != null ? String(orcamentoRevisaoPct) : ''}
-            onChange={e => onChangeBudgetPct(e.currentTarget.value)}
-          >
-            <option value="">Padrão (25%)</option>
-            <option value="15">15%</option>
-            <option value="20">20%</option>
-            <option value="25">25%</option>
-            <option value="30">30%</option>
-            <option value="35">35%</option>
-            <option value="40">40%</option>
-          </select>
-        </label>
+        <SelectField
+          id="weeklyReviewBudgetSelect"
+          label="Limite:"
+          inline
+          size="compact"
+          aria-label="Limite semanal de revisão em porcentagem"
+          value={orcamentoRevisaoPct != null ? String(orcamentoRevisaoPct) : ''}
+          onChange={e => onChangeBudgetPct(e.currentTarget.value)}
+          options={[
+            { value: '', label: 'Padrão (25%)' },
+            { value: '15', label: '15%' },
+            { value: '20', label: '20%' },
+            { value: '25', label: '25%' },
+            { value: '30', label: '30%' },
+            { value: '35', label: '35%' },
+            { value: '40', label: '40%' },
+          ]}
+        />
       </div>
 
       {batches.length > 0 && (
@@ -197,34 +199,30 @@ export function MixedReviewBatchSheet({
       {batch && (
         <div class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label htmlFor="mixedBatchResolved" class="flex flex-col gap-1 text-xs">
-              <span>Questões na bateria mista (opcional)</span>
-              <input
-                id="mixedBatchResolved"
-                type="number"
-                min={0}
-                inputMode="numeric"
-                class="min-h-control px-2.5 py-1.5 rounded border border-border-default bg-surface-card text-content-primary text-sm"
-                placeholder={`Ex.: ${batch.recommendedQuestions}`}
-                value={resolved}
-                onInput={e => setResolved(e.currentTarget.value)}
-              />
-            </label>
-            <label htmlFor="mixedBatchCorrect" class="flex flex-col gap-1 text-xs">
-              <span>Acertos</span>
-              <input
-                id="mixedBatchCorrect"
-                type="number"
-                min={0}
-                max={resolvedCount || undefined}
-                inputMode="numeric"
-                class="min-h-control px-2.5 py-1.5 rounded border border-border-default bg-surface-card text-content-primary text-sm"
-                placeholder="Quantidade"
-                disabled={!resolvedCount}
-                value={correct}
-                onInput={e => setCorrect(e.currentTarget.value)}
-              />
-            </label>
+            <InputField
+              id="mixedBatchResolved"
+              label="Questões na bateria mista (opcional)"
+              type="number"
+              min={0}
+              inputMode="numeric"
+              fullWidth
+              placeholder={`Ex.: ${batch.recommendedQuestions}`}
+              value={resolved}
+              onInput={e => setResolved(e.currentTarget.value)}
+            />
+            <InputField
+              id="mixedBatchCorrect"
+              label="Acertos"
+              type="number"
+              min={0}
+              max={resolvedCount || undefined}
+              inputMode="numeric"
+              fullWidth
+              placeholder="Quantidade"
+              disabled={!resolvedCount}
+              value={correct}
+              onInput={e => setCorrect(e.currentTarget.value)}
+            />
           </div>
 
           <div class="p-3 rounded-default border border-border-subtle bg-surface-subtle text-xs flex flex-wrap items-center justify-between gap-2">
@@ -234,21 +232,18 @@ export function MixedReviewBatchSheet({
                 <strong>{RATING_LABELS[suggestion.rating]}</strong>
               </span>
             ) : (
-              <label htmlFor="mixedBatchDefaultRating" class="flex items-center gap-2">
-                <span>Avaliação padrão para o lote:</span>
-                <select
-                  id="mixedBatchDefaultRating"
-                  class="select-control min-h-control text-xs py-1 px-2 rounded border border-border-default bg-surface-card text-content-primary"
-                  value={batchRating}
-                  onChange={e => setBatchRating(e.currentTarget.value as ReviewRatingKey)}
-                >
-                  {Object.entries(RATING_LABELS).map(([key, label]) => (
-                    <option key={key} value={key}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <SelectField
+                id="mixedBatchDefaultRating"
+                label="Avaliação padrão para o lote:"
+                inline
+                size="compact"
+                value={batchRating}
+                onChange={e => setBatchRating(e.currentTarget.value as ReviewRatingKey)}
+                options={Object.entries(RATING_LABELS).map(([key, label]) => ({
+                  value: key,
+                  label,
+                }))}
+              />
             )}
           </div>
 
@@ -269,10 +264,12 @@ export function MixedReviewBatchSheet({
                       <span class="font-mono tabular-nums">{item.date.split('-').reverse().join('/')}</span>)
                     </span>
                   </div>
-                  <select
+                  <SelectField
+                    label={`Avaliação para ${item.topicName}`}
+                    hideLabel
+                    size="compact"
                     aria-label={`Avaliação para ${item.topicName}`}
                     data-batch-topic-rating={item.id}
-                    class="select-control min-h-control text-xs py-1 px-2 rounded border border-border-default bg-surface-card text-content-primary"
                     value={overrides[item.id] || ''}
                     onChange={e =>
                       setOverrides({
@@ -280,14 +277,14 @@ export function MixedReviewBatchSheet({
                         [item.id]: e.currentTarget.value as ReviewRatingKey | '',
                       })
                     }
-                  >
-                    <option value="">Padrão ({RATING_LABELS[effectiveDefaultRating]})</option>
-                    {Object.entries(RATING_LABELS).map(([key, label]) => (
-                      <option key={key} value={key}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
+                    options={[
+                      { value: '', label: `Padrão (${RATING_LABELS[effectiveDefaultRating]})` },
+                      ...Object.entries(RATING_LABELS).map(([key, label]) => ({
+                        value: key,
+                        label,
+                      })),
+                    ]}
+                  />
                 </li>
               ))}
             </ul>

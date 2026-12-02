@@ -6,6 +6,8 @@ import {
 } from '../../domain/questions/quick-question-parser.js';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField, TextareaField } from '../primitives/input-field.js';
+import { SelectField } from '../primitives/select-field.js';
 import { lazyView } from '../lazy-view.js';
 import type { BatchQuestionBuildResult } from '../../domain/questions/batch-question-entry.js';
 import type { FreshVsRetryStats } from '../../domain/analytics/study-metrics.js';
@@ -125,59 +127,41 @@ export function QuickQuestionEntryBar({
       data-testid="quick-question-entry-bar"
     >
       <form class="flex flex-wrap items-end gap-2" onSubmit={handleSubmitShorthand} novalidate>
-        <div class="flex flex-col gap-1 min-w-[160px] flex-1">
-          <label htmlFor="quickQuestionSubject" class="text-xs font-medium text-content-secondary">
-            Disciplina
-          </label>
-          <select
-            id="quickQuestionSubject"
-            class="select-control min-h-control text-xs py-1.5 px-2.5 rounded border border-border-default bg-surface-card text-content-primary"
-            aria-label="Disciplina do registro expresso"
-            value={subjectId}
-            onChange={e => {
-              setSubjectId(e.currentTarget.value);
-              setTopicId('');
-            }}
-          >
-            {subjects.map(s => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          id="quickQuestionSubject"
+          label="Disciplina"
+          size="compact"
+          className="min-w-[160px] flex-1"
+          aria-label="Disciplina do registro expresso"
+          value={subjectId}
+          onChange={e => {
+            setSubjectId(e.currentTarget.value);
+            setTopicId('');
+          }}
+          options={subjects.map(s => ({ value: s.id, label: s.name }))}
+        />
 
-        <div class="flex flex-col gap-1 min-w-[160px] flex-1">
-          <label htmlFor="quickQuestionTopic" class="text-xs font-medium text-content-secondary">
-            Tópico (opcional)
-          </label>
-          <select
-            id="quickQuestionTopic"
-            class="select-control min-h-control text-xs py-1.5 px-2.5 rounded border border-border-default bg-surface-card text-content-primary"
-            aria-label="Tópico do registro expresso"
-            value={topicId}
-            onChange={e => setTopicId(e.currentTarget.value)}
-          >
-            <option value="">Sem tópico específico</option>
-            {topics.map(t => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          id="quickQuestionTopic"
+          label="Tópico (opcional)"
+          size="compact"
+          className="min-w-[160px] flex-1"
+          aria-label="Tópico do registro expresso"
+          value={topicId}
+          onChange={e => setTopicId(e.currentTarget.value)}
+          options={[
+            { value: '', label: 'Sem tópico específico' },
+            ...topics.map(t => ({ value: t.id, label: t.name })),
+          ]}
+        />
 
         <div class="flex flex-col gap-1 min-w-[220px] flex-[2]">
-          <label
-            htmlFor="quickQuestionShorthandInput"
-            class="text-xs font-medium text-content-secondary"
-          >
-            Lançamento expresso (Enter para salvar)
-          </label>
-          <input
+          <InputField
             id="quickQuestionShorthandInput"
+            label="Lançamento expresso (Enter para salvar)"
+            size="compact"
             type="text"
-            class="min-h-control text-xs py-1.5 px-2.5 rounded border border-border-default bg-surface-card text-content-primary"
+            fullWidth
             placeholder="Ex.: 30q 25c 2b fgv 35m ref ou 25/21 cebraspe"
             aria-describedby={
               submitError
@@ -269,15 +253,12 @@ export function QuickQuestionEntryBar({
           class="pt-2 border-t border-border-subtle space-y-2"
           data-testid="quick-question-paste-box"
         >
-          <label
-            htmlFor="quickQuestionPasteTextarea"
-            class="block text-xs font-medium text-content-secondary"
-          >
-            Cole o resumo copiado da tela de caderno/estatísticas do TEC Concursos ou QConcursos
-          </label>
-          <textarea
+          <TextareaField
             id="quickQuestionPasteTextarea"
-            class="w-full h-20 p-2 rounded border border-border-default bg-surface-subtle text-content-primary text-xs"
+            label="Cole o resumo copiado da tela de caderno/estatísticas do TEC Concursos ou QConcursos"
+            size="compact"
+            fullWidth
+            textareaClassName="h-20"
             placeholder={
               'Ex.:\nQuestões resolvidas: 40\nCertas: 32\nErradas: 6\nEm branco: 2\nBanca: Cebraspe\nTempo: 48 min'
             }

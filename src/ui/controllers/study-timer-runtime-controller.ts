@@ -1,4 +1,7 @@
+import { h } from 'preact';
 import { sameStudyActionTarget } from '../../application/recommendations/recommendation-action.js';
+import { mountPreact } from '../preact-mount.js';
+import { HtmlSlot } from '../components/HtmlSlot.js';
 import { orderByDiagnosisQueue } from '../../application/diagnostics/build-next-best-action.js';
 import { buildSessionResultViewModel } from '../../application/sessions/build-session-result-view-model.js';
 import {
@@ -611,20 +614,25 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
   ) {
     const result = document.getElementById('sessionResult');
     if (!result) return;
-    result.innerHTML = renderSessionResult(
-      {
-        ...buildSessionResultViewModel(session, nextPriority, priorityChanged, {
-          subjectName: getSubjectName,
-          topicName: getTopicName,
-          formatMinutes: formatPlanMinutes,
-          day,
-          planNext,
-          outcome,
-          formatDate: formatDateBR,
-        }),
-        achievement: getAchievementNote(),
-      },
-      { escapeHtml, escapeAttr }
+    mountPreact(
+      h(HtmlSlot, {
+        html: renderSessionResult(
+          {
+            ...buildSessionResultViewModel(session, nextPriority, priorityChanged, {
+              subjectName: getSubjectName,
+              topicName: getTopicName,
+              formatMinutes: formatPlanMinutes,
+              day,
+              planNext,
+              outcome,
+              formatDate: formatDateBR,
+            }),
+            achievement: getAchievementNote(),
+          },
+          { escapeHtml, escapeAttr }
+        ),
+      }),
+      result
     );
     if (document.body.classList.contains('timer-focus-active')) {
       timerUiController.clearTimerFocusReturnTab();

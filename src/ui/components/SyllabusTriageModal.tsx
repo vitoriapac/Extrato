@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { Dialog } from '../primitives/dialog.js';
 import { Button } from '../primitives/button.js';
+import { Collapsible } from '../primitives/collapsible.js';
 import type { SyllabusTriageItem } from '../../domain/planning/syllabus-triage.js';
 
 export interface SyllabusTriageModalProps {
@@ -105,8 +106,11 @@ export function SyllabusTriageModal({
           <p className="m-0">Todo o conteúdo pendente cabe no tempo até a prova.</p>
         )}
         {outOfStrategy.length > 0 && (
-          <details className="editorial-disclosure">
-            <summary>Fora da estratégia agora ({outOfStrategy.length})</summary>
+          <Collapsible
+            className="editorial-disclosure"
+            density="compact"
+            title={`Fora da estratégia agora (${outOfStrategy.length})`}
+          >
             <ul className="m-0 pl-4">
               {outOfStrategy.map(item => (
                 <li key={item.topicId}>
@@ -121,7 +125,7 @@ export function SyllabusTriageModal({
             >
               Trazer todos de volta
             </Button>
-          </details>
+          </Collapsible>
         )}
       </div>
     </Dialog>

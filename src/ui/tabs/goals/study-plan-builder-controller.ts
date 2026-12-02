@@ -1,7 +1,17 @@
-import { h } from 'preact';
+import { h, type ComponentChildren } from 'preact';
 import { buildPlanExecution } from '../../../application/goals/build-plan-execution.js';
 import { PLAN_RESERVE_RATIO } from '../../../application/planning/plan-reserve.js';
-import { render } from 'preact-render-to-string';
+import { render as renderToString } from 'preact-render-to-string';
+import { mountPreact } from '../../preact-mount.js';
+import {
+  AdaptivePlanningHistory,
+  ConfirmedPlanActionsView,
+  DailyPlanPreviewView,
+  HtmlFragment,
+  StudyPlanInsufficientView,
+  StudyPlanPreviewView,
+  StudyPlanRoadmapView,
+} from './StudyPlanBuilderWidgets.js';
 
 import {
   applyAdaptivePlanningAdvice,
@@ -20,14 +30,10 @@ import { buildRecommendationExplanation } from '../../../application/recommendat
 import { renderRecommendationExplanation } from '../../renderers/recommendation-explanation-renderer.js';
 import { buildWeeklyAllocationBarVisual } from '../../../domain/planning/planning-visual-models.js';
 import { renderAllocationBar } from '../../primitives/charts/charts.js';
-import { PlanRoadmap } from './PlanRoadmap.js';
 import { selectPlanningSubtab } from '../../planning-subtabs.js';
 import { isCapacityInformed } from '../../../application/goals/capacity-informed.js';
 import { decorateAdvancedReveals } from '../../essential-mode.js';
 import { scrollBehavior } from '../../accessibility.js';
-
-const previewHeading = (title: string) =>
-  render(h('h4', { tabIndex: -1, 'data-plan-preview-title': '' }, title));
 
 export interface StudyPlanBuilderControllerDeps {
   /** Grava a data da prova (a mesma função do campo do cabeçalho). */
@@ -78,7 +84,6 @@ export interface StudyPlanBuilderControllerDeps {
 export function createStudyPlanBuilderController(deps: StudyPlanBuilderControllerDeps) {
   const doc = deps.document || (typeof document !== 'undefined' ? document : null);
   const escapeHtml = deps.escapeHtml;
-  const escapeAttr = deps.escapeAttr;
   const formatPlanMinutes = deps.formatPlanMinutes;
   const formatDatePt = deps.formatDatePt;
   const pluralize = deps.pluralize;
@@ -527,7 +532,6 @@ export function createStudyPlanBuilderController(deps: StudyPlanBuilderControlle
     if (!doc) return;
     const rawContainer = doc.getElementById('adaptivePlanningHistory');
     if (!rawContainer) return;
-    const container = memoContainer(rawContainer);
     const state = deps.getState();
     const entries = [...(state.adaptivePlanningHistory || [])].sort((a, b) =>
       String(b.createdAt).localeCompare(String(a.createdAt))
@@ -538,28 +542,31 @@ export function createStudyPlanBuilderController(deps: StudyPlanBuilderControlle
       rejected: 'Recusado',
       reverted: 'Revertido',
     };
-    container.innerHTML = `<details class="adaptive-history"><summary>Histórico de adaptações (${entries.length})</summary>${entries.length ? `<ol>${entries.map((item: any) => `<li><div><strong>${escapeHtml(labels[item.status] || item.status)}</strong><small>${escapeHtml(new Date(item.createdAt!).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }))}</small></div><p>${escapeHtml(item.sourceName || (deps.getSubjectName ? deps.getSubjectName(item.sourceSubjectId!) : item.sourceSubjectId))} ${formatPlanMinutes(item.sourceBefore!)} → ${formatPlanMinutes(item.sourceAfter!)} · ${escapeHtml(item.targetName || (deps.getSubjectName ? deps.getSubjectName(item.targetSubjectId!) : item.targetSubjectId))} ${formatPlanMinutes(item.targetBefore!)} → ${formatPlanMinutes(item.targetAfter!)}</p><small>${escapeHtml(item.reasons?.join(' ') || 'Redistribuição proposta pelos indicadores disponíveis.')}</small>${renderRecommendationExplanation(item.explanationSnapshot!, { headingLevel: 4 })}${item.status === 'applied' && latestStudyPlan()?.id === item.planId ? `<button class="btn ghost small" type="button" data-delegated-click="revertAdaptivePlanningDecision('${escapeAttr(item.id)}')">Reverter ajuste</button>` : ''}</li>`).join('')}</ol>` : '<p>Nenhuma decisão de adaptação registrada.</p>'}</details>`;
+    mountMemo(
+      h(AdaptivePlanningHistory, {
+        entries,
+        labels,
+        latestPlanId: latestStudyPlan()?.id,
+        formatMinutes: formatPlanMinutes,
+        getSubjectName: deps.getSubjectName,
+        renderExplanationHtml: snapshot =>
+          renderRecommendationExplanation(snapshot as never, { headingLevel: 4 }),
+      }),
+      rawContainer
+    );
   }
 
   /**
-   * Só repinta quando o HTML mudou. O `blur` de um campo redesenha o card no `mousedown` do botão
+   * Só repinta quando o conteúdo mudou. O `blur` de um campo redesenha o card no `mousedown` do botão
    * seguinte; trocar o botão por um nó novo ali perde o `click` (a pessoa precisaria clicar duas vezes).
    */
-  function memoContainer(el: any) {
-    return {
-      set innerHTML(html: string) {
-        if (lastPaint.get(el) === html && el.childNodes?.length) return;
-        lastPaint.set(el, html);
-        el.innerHTML = html;
-      },
-      querySelectorAll: (selector: string) => el.querySelectorAll(selector),
-      insertAdjacentHTML: (position: string, html: string) => {
-        lastPaint.delete(el); // o DOM mudou por fora: a próxima pintura precisa acontecer
-        el.insertAdjacentHTML(position, html);
-      },
-    };
-  }
   const lastPaint = new WeakMap<object, string>();
+  function mountMemo(vnode: ComponentChildren, el: any) {
+    const html = renderToString(vnode as never);
+    if (lastPaint.get(el) === html && el.childNodes?.length) return;
+    lastPaint.set(el, html);
+    mountPreact(vnode, el);
+  }
 
   /** Modo Essencial: coloca "Mostrar …" antes dos blocos avançados recém-renderizados. */
   function decorateReveals(container: any) {
@@ -590,49 +597,29 @@ export function createStudyPlanBuilderController(deps: StudyPlanBuilderControlle
     if (!doc) return;
     const rawContainer = doc.getElementById('examStudyPlan');
     if (!rawContainer) return;
-    const container = memoContainer(rawContainer);
     const contextContainer = doc.getElementById('analysisPlanningContext');
     if (contextContainer && deps.analysisContextBanner) {
-      contextContainer.innerHTML = deps.analysisContextBanner('metas');
+      mountPreact(h(HtmlFragment, { html: deps.analysisContextBanner('metas') }), contextContainer);
     }
     renderAdaptivePlanningHistory();
     const latest = latestStudyPlan();
 
     if (!studyPlanPreview) {
       if (dailyPlanPreview) {
-        const proposal = dailyPlanPreview;
-        const rows = (proposal.days || [])
-          .map(
-            (day: any) =>
-              `<div><strong>${formatDatePt(day.date)}</strong><span>${formatPlanMinutes(day.plannedMinutes)} planejados · ${formatPlanMinutes(day.flexMinutes)} livres · ${day.items.length} atividades</span></div>`
-          )
-          .join('');
-        const win = proposal.window;
-        const needMinutes = proposal.plannedMinutes + proposal.unallocatedMinutes;
-        const replaced =
-          proposal.replacedReviewMinutes > 0
-            ? `<p class="helper-text">As revisões que vencem na agenda substituem ${formatPlanMinutes(proposal.replacedReviewMinutes)} das revisões do plano; o total de revisões não passa do maior dos dois.</p>`
-            : '';
-        const shortfall =
-          proposal.unallocatedMinutes > 0 && win
-            ? `<p class="helper-text">Cabem ${formatPlanMinutes(proposal.plannedMinutes)} dos ${formatPlanMinutes(needMinutes)}. A disponibilidade dos 7 dias soma ${formatPlanMinutes(win.availableMinutes)}; ${win.existingMinutes > 0 ? `${formatPlanMinutes(win.existingMinutes)} já estão agendados e ` : ''}${formatPlanMinutes(win.reserveMinutes)} ficam de reserva. <button class="btn tertiary" type="button" data-delegated-click="openAvailabilityAdjust()">Ajustar disponibilidade</button></p>`
-            : '';
-        container.innerHTML =
-          previewHeading('Prévia dos próximos 7 dias') +
-          `<div class="study-plan-summary"><div><strong>${formatPlanMinutes(proposal.plannedMinutes + proposal.unallocatedMinutes)}</strong><span>Tempo a distribuir (plano e revisões)</span></div><div><strong>${formatPlanMinutes(proposal.plannedMinutes)}</strong><span>Distribuição proposta</span></div><div><strong>${formatPlanMinutes(proposal.unallocatedMinutes)}</strong><span>Sem espaço nos 7 dias</span></div><div><strong>${Math.round(PLAN_RESERVE_RATIO * 100)}%</strong><span>Reserva mínima</span></div></div>${replaced}${shortfall}${proposal.state === 'proposal' ? `<div class="replan-allocations">${rows}</div><div class="study-plan-actions"><button class="btn" type="button" data-delegated-click="confirmDailyPlanPreview()">Confirmar planos diários</button><button class="btn ghost" type="button" data-delegated-click="clearDailyPlanPreview()">Cancelar</button></div>` : `<div class="upcoming-empty">${escapeHtml(proposal.reason)}</div><button class="btn ghost small" type="button" data-delegated-click="clearDailyPlanPreview()">Fechar</button>`}`;
+        mountMemo(
+          h(DailyPlanPreviewView, {
+            proposal: dailyPlanPreview,
+            reserveRatio: PLAN_RESERVE_RATIO,
+            formatDatePt,
+            formatPlanMinutes,
+          }),
+          rawContainer
+        );
         return;
       }
       const activeOperation = [...(latest?.dailyPlanOperations || [])]
         .reverse()
         .find((item: any) => !item.undoneAt);
-      // Um só botão cheio (o passo de agora) e, com plano confirmado, no máximo dois secundários.
-      const primaryAction = latest
-        ? '<button class="btn" type="button" data-delegated-click="calculateDailyPlanPreview()">Agendar nos próximos 7 dias</button>'
-        : deps.getState().examDate
-          ? '<button class="btn" type="button" data-delegated-click="calculateStudyPlanPreview()">Calcular proposta semanal</button>'
-          : '<a class="btn" href="#planejamento/prova">Definir data da prova</a>';
-      const whatIf =
-        '<button class="btn tertiary" type="button" data-advanced="Simulador de Cenários — E se?" data-advanced-key="e-se" data-delegated-click="openWhatIfSimulator()">Simular &quot;E se?&quot;</button>';
       const phaseView = phaseStrategyController.view();
       const phaseProposal = latest && !phaseView ? currentPhaseStrategy() : null;
       if (latest) {
@@ -650,66 +637,70 @@ export function createStudyPlanBuilderController(deps: StudyPlanBuilderControlle
           dateStyle: 'short',
           timeStyle: 'short',
         });
-        const inline = (action: string, label: string) =>
-          `<button class="btn tertiary" type="button" data-delegated-click="${action}">${label}</button>`;
-        const stateLine = `<div class="confirmed-plan-note"><strong>Plano ${formatPlanMinutes(latest.weeklyPlannedMinutes)}/semana</strong><span title="Confirmado em ${confirmedAt}">com tarefa marcada ${formatPlanMinutes(marked)} · ${missing > 0 ? `falta marcar ${formatPlanMinutes(missing)}` : 'tudo marcado'} · prova em ${latest.examDate ? formatDatePt(latest.examDate) : 'data não definida'}</span>${activeOperation ? inline('undoLatestDailyPlanGeneration()', 'Desfazer última distribuição') : ''}${phaseProposal?.state === 'proposal' ? inline('previewPhaseStrategy()', 'Revisar proposta de estratégia') : ''}${latest.phaseStrategy?.status === 'applied' ? inline('revertPhaseStrategy()', 'Reverter última estratégia por fase') : ''}</div>`;
-        container.innerHTML = `${stateLine}<div class="study-plan-actions">${primaryAction}<button class="btn tertiary" type="button" data-delegated-click="calculateStudyPlanPreview()">Recalcular plano</button>${whatIf}</div>${phaseProposal?.state === 'cooldown' ? `<p class="helper-text">${escapeHtml((phaseProposal as { reason?: string }).reason)}</p>` : ''}${phaseView ? renderPhaseStrategy(phaseView, { preview: phaseView.state === 'proposal', canRevert: false }) : ''}`;
+        mountMemo(
+          h(ConfirmedPlanActionsView, {
+            weeklyPlannedMinutes: latest.weeklyPlannedMinutes,
+            markedMinutes: marked,
+            missingMinutes: missing,
+            confirmedAt,
+            examDateLabel: latest.examDate ? formatDatePt(latest.examDate) : 'data não definida',
+            hasActiveOperation: Boolean(activeOperation),
+            showPhaseProposal: phaseProposal?.state === 'proposal',
+            showRevertPhaseStrategy: latest.phaseStrategy?.status === 'applied',
+            phaseCooldownReason:
+              phaseProposal?.state === 'cooldown'
+                ? (phaseProposal as { reason?: string }).reason
+                : undefined,
+            phaseViewHtml: phaseView
+              ? renderPhaseStrategy(phaseView, {
+                  preview: phaseView.state === 'proposal',
+                  canRevert: false,
+                })
+              : undefined,
+            formatPlanMinutes,
+          }),
+          rawContainer
+        );
         decorateReveals(rawContainer);
         return;
       }
       // Perfil sem plano: o roteiro de 4 passos tem a única ação cheia e vem antes do Resumo vazio.
       placePlanCard(true);
-      container.innerHTML =
-        render(
-          h(PlanRoadmap, {
-            hasExamDate: Boolean(deps.getState().examDate),
-            hasHours: isCapacityInformed(deps.getState()),
-            hasContent: (deps.getState().subjects || []).some(
-              (subject: { archived?: boolean; topics?: unknown[] }) =>
-                !subject.archived && (subject.topics || []).length > 0
-            ),
-            hasPlan: false,
-          })
-        ) + `<p class="study-plan-more">${whatIf}</p>`;
+      mountMemo(
+        h(StudyPlanRoadmapView, {
+          hasExamDate: Boolean(deps.getState().examDate),
+          hasHours: isCapacityInformed(deps.getState()),
+          hasContent: (deps.getState().subjects || []).some(
+            (subject: { archived?: boolean; topics?: unknown[] }) =>
+              !subject.archived && (subject.topics || []).length > 0
+          ),
+          hasPlan: false,
+        }),
+        rawContainer
+      );
       return;
     }
 
     const plan = studyPlanPreview;
-    const blockedNote = plan.blockedTopics?.length
-      ? `<details class="blocked-topics-note"><summary>${plan.blockedTopics.length} tópico${plan.blockedTopics.length === 1 ? ' aguarda' : 's aguardam'} pré-requisitos</summary><p>${plan.blockedTopics
-          .slice(0, 5)
-          .map(
-            (item: any) =>
-              escapeHtml(item.topicName || item.id) +
-              ' — requer ' +
-              (item.prerequisites || [])
-                .map((id: any) => escapeHtml(deps.getTopicName ? deps.getTopicName(id) || id : id))
-                .join(', ')
-          )
-          .join(
-            '; '
-          )}${plan.blockedTopics.length > 5 ? ` · e mais ${plan.blockedTopics.length - 5}` : ''}.</p><small>Conclua a base ou reforce o domínio e recalcule a proposta.</small></details>`
-      : '';
+    const totalBlockedCount = plan.blockedTopics?.length || 0;
+    const blockedItems = (plan.blockedTopics || []).slice(0, 5).map((item: any) => ({
+      id: String(item.id || item.topicName || ''),
+      label: String(item.topicName || item.id),
+      prerequisitesText: (item.prerequisites || [])
+        .map((id: any) => (deps.getTopicName ? deps.getTopicName(id) || id : id))
+        .join(', '),
+    }));
 
     if (plan.state === 'insufficient') {
-      container.innerHTML =
-        previewHeading('Plano semanal indisponível') +
-        `<div class="upcoming-empty">Não foi possível montar o plano. Confira a data da prova, disponibilidade e carga restante dos tópicos elegíveis.</div>${blockedNote}<button class="btn ghost small" type="button" data-delegated-click="clearStudyPlanPreview()">Fechar</button>`;
+      mountMemo(
+        h(StudyPlanInsufficientView, {
+          blockedItems,
+          totalBlockedCount,
+        }),
+        rawContainer
+      );
       return;
     }
-
-    const subjectRows = (plan.subjects || [])
-      .map(
-        (item: any) =>
-          `<div><strong>${escapeHtml(item.subjectName)}</strong><span>${formatPlanMinutes(item.minutes)} por semana</span></div>`
-      )
-      .join('');
-    const topicRows = (plan.items || [])
-      .map(
-        (item: any) =>
-          `<div class="study-plan-topic" tabindex="-1" data-plan-topic-id="${escapeAttr(item.topicId)}"><span><strong>${escapeHtml(item.subjectName)}</strong> — ${escapeHtml(item.topicName)}<small>${escapeHtml(item.reasonSummary || 'Prioridade calculada pelos fatores disponíveis')}</small>${item.examIntelligence?.usedHistory ? `<small>Histórico validado: ${item.examIntelligence.presentExamCount} de ${item.examIntelligence.analyzedExamCount} provas · base histórica ${escapeHtml(item.examIntelligence.confidenceLabel.toLowerCase())}. Impacto estimado ${Math.round(item.examImpact)}/100.</small>` : ''}</span><span>${formatPlanMinutes(item.minutes)} · prioridade ${item.score}/100${item.covered ? ' · manutenção' : ''} · teoria ${formatPlanMinutes(item.activityMix.theory)} · questões ${formatPlanMinutes(item.activityMix.questions)} · revisões ${formatPlanMinutes(item.activityMix.reviews)}</span><button type="button" class="btn ghost small" data-analysis-nav="hoje" data-subject-id="${escapeAttr(item.subjectId)}" data-topic-id="${escapeAttr(item.topicId)}">Por que é prioridade?</button></div>`
-      )
-      .join('');
 
     const planAllocationVisual = buildWeeklyAllocationBarVisual({
       planItems: plan.items || [],
@@ -726,10 +717,6 @@ export function createStudyPlanBuilderController(deps: StudyPlanBuilderControlle
     const allocatedSubjectIds = new Set((plan.subjects || []).map((s: any) => s.subjectId));
     const omittedSubjectsCount = Math.max(0, allExamSubjects.length - allocatedSubjectIds.size);
 
-    container.innerHTML =
-      previewHeading('Prévia do plano semanal') +
-      `<div class="study-plan-summary"><div><strong>${formatPlanMinutes(plan.weeklyAvailableMinutes)}</strong><span>Capacidade semanal</span></div><div><strong>${formatPlanMinutes(plan.weeklyNeedMinutes)}</strong><span>Necessidade semanal</span></div><div><strong>${plan.weeklyBalanceMinutes < 0 ? '-' : '+'}${formatPlanMinutes(Math.abs(plan.weeklyBalanceMinutes))}</strong><span>Saldo · ${plan.paceState === 'deficit' ? 'ritmo insuficiente' : plan.paceState === 'surplus' ? 'capacidade disponível' : 'ritmo equilibrado'}</span></div><div><strong>${formatPlanMinutes(plan.weeklyPlannedMinutes)}</strong><span>Proposta semanal</span></div></div>${plan.paceState === 'deficit' ? `<p class="context-note context-note--attention">A necessidade estimada até a prova passa a sua capacidade em ${formatPlanMinutes(Math.abs(plan.weeklyBalanceMinutes))} por semana. A proposta distribui só o que cabe na disponibilidade atual${omittedSubjectsCount > 0 ? ` (${omittedSubjectsCount} disciplina${omittedSubjectsCount === 1 ? ' ficou' : 's ficaram'} com 0 min nesta rodada)` : ''}. <a class="btn ghost small" href="#metasCapacity">Revisar disponibilidade</a> <button type="button" class="btn ghost small" data-delegated-click="openWhatIfSimulator()">Simular &quot;E se?&quot;</button></p>` : ''}<div class="study-plan-confidence">Dados disponíveis: ${Math.round(plan.confidence * 100)}% (preenchimento do edital) · força da evidência: ${plan.evidence?.evidenceLabel?.toLowerCase() || 'não avaliada'}${plan.missingEffort?.length ? ` · ${plan.missingEffort.length} tópico${plan.missingEffort.length === 1 ? '' : 's'} sem esforço estimado` : ''}</div>${blockedNote}<div class="study-plan-actions"><button class="btn" type="button" data-delegated-click="confirmStudyPlan()">Confirmar e salvar plano</button><button class="btn ghost" type="button" data-delegated-click="clearStudyPlanPreview()">Descartar proposta</button></div>${planAllocationBarHtml}<p class="confidence-note">Manutenção prevista: ${formatPlanMinutes(plan.maintenanceMinutes || 0)} nesta semana. Tópicos cobertos recebem questões e revisões. A prioridade usa os mesmos fatores da recomendação de estudo.</p><div class="study-plan-subjects">${subjectRows}</div><details class="study-plan-details"><summary>Ver divisão por tópico e atividade</summary>${topicRows}</details>`;
-
     const phase = plan.examPhase;
     const advice = plan.adaptiveAdvice;
     const adaptiveHtml = renderAdaptiveAllocationAdvice(advice, {
@@ -738,9 +725,19 @@ export function createStudyPlanBuilderController(deps: StudyPlanBuilderControlle
       formatMinutes: formatPlanMinutes,
       escapeHtml,
     });
-    container.insertAdjacentHTML(
-      'afterbegin',
-      `${renderExamPhase(phase, { escapeHtml })}${adaptiveHtml}`
+    const phaseAndAdviceHtml = `${renderExamPhase(phase, { escapeHtml })}${adaptiveHtml}`;
+
+    mountMemo(
+      h(StudyPlanPreviewView, {
+        plan,
+        blockedItems,
+        totalBlockedCount,
+        omittedSubjectsCount,
+        allocationBarHtml: planAllocationBarHtml,
+        phaseAndAdviceHtml,
+        formatPlanMinutes,
+      }),
+      rawContainer
     );
   }
 

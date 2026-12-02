@@ -2,6 +2,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import type { TopicBookmark } from '../../../core/types.js';
 import { BookmarkBadge } from '../../components/BookmarkBadge.js';
 import { Button } from '../../primitives/button.js';
+import { Collapsible } from '../../primitives/collapsible.js';
 import { Icon } from '../../primitives/icon.js';
 
 // Same names as the wizard steps (build-onboarding-view-model.ts), in the same order.
@@ -337,13 +338,15 @@ export function NextActionCard({
             )}
           </div>
           {(practiceLinks || model.practiceLinks) && (
-            <details className="practice-links-fold text-xs text-muted pt-0.5">
-              <summary className="cursor-pointer select-none inline-flex items-center gap-1.5 text-content-secondary hover:text-content-primary font-medium py-1">
-                <Icon name="external-link" size={12} class="shrink-0" />
-                <span>Praticar fora (TEC / QConcursos)</span>
-              </summary>
+            <Collapsible
+              className="practice-links-fold text-xs text-muted pt-0.5"
+              density="compact"
+              keepMounted
+              icon="external-link"
+              title="Praticar fora (TEC / QConcursos)"
+            >
               <div
-                className="practice-action-links flex flex-wrap items-center gap-3 pt-1.5"
+                className="practice-action-links flex flex-wrap items-center gap-3 pt-1"
                 role="group"
                 aria-label="Atalhos para resolução de questões"
               >
@@ -383,7 +386,7 @@ export function NextActionCard({
                   </a>
                 )}
               </div>
-            </details>
+            </Collapsible>
           )}
         </div>
 
@@ -392,14 +395,18 @@ export function NextActionCard({
 
         {/* 2. Motivos adicionais: só quando não há a explicação detalhada, que já os traz (um disclose por decisão). */}
         {Boolean(why.additionalReasons?.length) && !explanationNode && !explanationHtml && (
-          <details className="daily-execution-reasons mt-2">
-            <summary>Por que estudar isso agora?</summary>
+          <Collapsible
+            className="daily-execution-reasons mt-2"
+            density="compact"
+            keepMounted
+            title="Por que estudar isso agora?"
+          >
             <ul>
               {(why.additionalReasons || []).map((reason, idx) => (
                 <li key={idx}>{reason}</li>
               ))}
             </ul>
-          </details>
+          </Collapsible>
         )}
 
         {/* Explicação detalhada da recomendação (Provas, Você, Metodologia) */}

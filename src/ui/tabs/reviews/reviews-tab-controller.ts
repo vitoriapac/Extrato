@@ -6,15 +6,16 @@ import {
   revertReviewMoves,
   type ReviewMove,
 } from '../../../application/reviews/redistribute-overdue-reviews.js';
-import { renderIconSvg } from '../../primitives/icon.js';
 import { mountPreact } from '../../preact-mount.js';
+import { HtmlSlot } from '../../components/HtmlSlot.js';
+import { ReviewRedistributionPanel } from './ReviewRedistributionPanel.js';
+import { SelectOptionsList, type ComboboxOption } from '../../primitives/select-field.js';
 import {
   ReviewRatingSheet,
   type ReviewPractice,
   type ReviewRatingKey,
 } from '../../modals/ReviewRatingSheet.js';
 import { SubjectCombobox } from '../../components/SubjectCombobox.js';
-import type { ComboboxOption } from '../../primitives/select-field.js';
 import { render } from 'preact-render-to-string';
 import { ReviewsTable, type ReviewItem } from './ReviewsTable.js';
 import { createReviewViewModel } from '../../view-models/review-view-model.js';
@@ -517,7 +518,7 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
     });
   }
 
-  function renderHtml(): string {
+  function buildTableVNode() {
     const rows = getFilteredAndSortedReviews();
     const groups = getGroupedReviews(rows);
     // Grava a página já limitada: concluir ou apagar o último item da última página cai na anterior.
@@ -528,22 +529,24 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
     listViewState.agendaUpcomingPage = clamp(groups.upcoming, listViewState.agendaUpcomingPage);
     listViewState.agendaCompletedPage = clamp(groups.completed, listViewState.agendaCompletedPage);
 
-    return render(
-      h(ReviewsTable, {
-        groups,
-        totalCount: rows.length,
-        editingId: agendaUiState.editingId,
-        completedExpanded: agendaUiState.completedExpanded,
-        todayPage: listViewState.agendaTodayPage,
-        overduePage: listViewState.agendaOverduePage,
-        upcomingPage: listViewState.agendaUpcomingPage,
-        completedPage: listViewState.agendaCompletedPage,
-        renderReadRow: renderAgendaReadRow,
-        renderEditRow: renderAgendaEditRow,
-        renderGroupHeader: ctx.renderGroupHeader || renderGroupHeader,
-        renderFooter: ctx.renderCollectionFooter || renderCollectionFooter,
-      })
-    );
+    return h(ReviewsTable, {
+      groups,
+      totalCount: rows.length,
+      editingId: agendaUiState.editingId,
+      completedExpanded: agendaUiState.completedExpanded,
+      todayPage: listViewState.agendaTodayPage,
+      overduePage: listViewState.agendaOverduePage,
+      upcomingPage: listViewState.agendaUpcomingPage,
+      completedPage: listViewState.agendaCompletedPage,
+      renderReadRow: renderAgendaReadRow,
+      renderEditRow: renderAgendaEditRow,
+      renderGroupHeader: ctx.renderGroupHeader || renderGroupHeader,
+      renderFooter: ctx.renderCollectionFooter || renderCollectionFooter,
+    });
+  }
+
+  function renderHtml(): string {
+    return render(buildTableVNode());
   }
 
   function renderAgenda() {
@@ -551,16 +554,18 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
     if (!doc) return;
     const body = doc.getElementById('agendaBody');
     if (!body) return;
-    body.innerHTML = renderHtml();
+    mountPreact(buildTableVNode(), body);
     syncAgendaFilterToggle();
     const load = doc.getElementById('reviewLoad');
     if (load)
-      load.innerHTML = renderReviewLoad(
-        buildReviewLoad(getFilteredAndSortedReviews(), todayISO()),
-        {
-          formatDate: formatDatePt,
-          overduePending: ctx.getOverduePendingCount?.() ?? null,
-        }
+      mountPreact(
+        h(HtmlSlot, {
+          html: renderReviewLoad(buildReviewLoad(getFilteredAndSortedReviews(), todayISO()), {
+            formatDate: formatDatePt,
+            overduePending: ctx.getOverduePendingCount?.() ?? null,
+          }),
+        }),
+        load
       );
     renderMixedReviewBatchPanel();
     renderMixedReviewBatchSheet();
@@ -580,23 +585,16 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
     const overdue = (ctx.state.reviewAgenda || []).filter(
       (item: any) => item.status !== 'Concluído' && item.date && item.date < today
     ).length;
-    const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-    const undo = lastRedistribution.length
-      ? `<p class="review-redistribution__done" role="status">${plural(lastRedistribution.length, 'revisão redistribuída', 'revisões redistribuídas')}. <button type="button" class="btn ghost small" data-review-redistribute-undo>${renderIconSvg('arrow-back-up', { size: 14, className: 'icon-inline' })}Desfazer</button></p>`
-      : '';
-    if (!redistributionPreview) {
-      container.innerHTML =
-        undo +
-        (overdue
-          ? `<button type="button" class="btn tonal small" data-review-redistribute title="Só as revisões atrasadas são redistribuídas; as tarefas atrasadas ficam como estão.">${renderIconSvg('arrows-shuffle', { size: 14, className: 'icon-inline' })}Redistribuir ${plural(overdue, 'revisão atrasada', 'revisões atrasadas')}</button>`
-          : '');
-      return;
-    }
-    const plan = redistributionPreview;
-    const body = !plan.hasCapacity
-      ? '<p>Não há disponibilidade nos próximos 14 dias. Defina as horas por dia em Planejamento para redistribuir.</p>'
-      : `<p>${plural(plan.moves.length, 'revisão vai', 'revisões vão')} para ${plural(plan.days.length, 'dia', 'dias')}, sem passar da capacidade de cada um (${MINUTES_PER_REVIEW} min por revisão).${plan.unplaced.length ? ` ${plural(plan.unplaced.length, 'revisão continua atrasada', 'revisões continuam atrasadas')}: não há vaga nos próximos 14 dias.` : ''}</p><ul class="review-redistribution__days">${plan.days.map(day => `<li><strong>${escapeHtml(formatDatePt(day.date))}</strong> +${day.after - day.before} · ${day.after} de ${day.capacity} revisões</li>`).join('')}</ul>`;
-    container.innerHTML = `<section class="review-redistribution" aria-labelledby="reviewRedistributionTitle"><h3 id="reviewRedistributionTitle" tabindex="-1">Prévia da redistribuição</h3>${body}<p class="analytics-note">Nada foi alterado ainda. Dias sem estudo ficam de fora.</p><div class="action-group">${plan.moves.length ? '<button type="button" class="btn small" data-review-redistribute-confirm>Confirmar redistribuição</button>' : ''}<button type="button" class="btn ghost small" data-review-redistribute-cancel>Cancelar</button></div></section>`;
+    mountPreact(
+      h(ReviewRedistributionPanel, {
+        lastRedistributionCount: lastRedistribution.length,
+        overdueCount: overdue,
+        minutesPerReview: MINUTES_PER_REVIEW,
+        preview: redistributionPreview,
+        formatDatePt,
+      }),
+      container
+    );
   }
 
   function previewRedistribution() {
@@ -657,25 +655,38 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
       renderAgendaSubjectFilter();
     } else if (sel) {
       const current = sel.value;
-      sel.innerHTML =
-        `<option value="">Todas as disciplinas</option>` +
-        (ctx.state.subjects || [])
-          .map((s: any) => `<option value="${escapeAttr(s.id)}">${escapeHtml(s.name)}</option>`)
-          .join('');
+      mountPreact(
+        h(SelectOptionsList, {
+          placeholder: 'Todas as disciplinas',
+          options: (ctx.state.subjects || []).map((s: any) => ({
+            value: String(s.id || ''),
+            label: String(s.name || ''),
+          })),
+        }),
+        sel
+      );
       sel.value = current;
     }
 
     const currentMes = selMes.value;
     const meses = collectMonthKeys(ctx.state.reviewAgenda || []);
-    selMes.innerHTML =
-      `<option value="">Todos os meses</option>` +
-      meses.map(k => `<option value="${k}">${monthLabel(k)}</option>`).join('');
+    mountPreact(
+      h(SelectOptionsList, {
+        placeholder: 'Todos os meses',
+        options: meses.map(k => ({ value: k, label: monthLabel(k) })),
+      }),
+      selMes
+    );
     selMes.value = currentMes;
 
     const currentTipo = selTipo.value;
-    selTipo.innerHTML =
-      `<option value="">Todos os tipos</option>` +
-      TIPO_AGENDA_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join('');
+    mountPreact(
+      h(SelectOptionsList, {
+        placeholder: 'Todos os tipos',
+        options: TIPO_AGENDA_OPTIONS.map(o => ({ value: o, label: o })),
+      }),
+      selTipo
+    );
     selTipo.value = currentTipo;
 
     syncAgendaFilterToggle();

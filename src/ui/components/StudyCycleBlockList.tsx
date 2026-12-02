@@ -4,6 +4,7 @@ import { formatPlanMinutes } from '../../core/format-duration.js';
 import type { StudyCycleBlock } from '../../domain/planning/study-cycle-engine.js';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
+import { SelectField } from '../primitives/select-field.js';
 
 export interface StudyCycleBlockListProps {
   blocks: StudyCycleBlock[];
@@ -97,26 +98,24 @@ export function StudyCycleBlockList({
               </span>
 
               {isManualMode && (
-                <label class="inline-flex items-center gap-2 shrink-0">
-                  <span class="sr-only">{`Posição de ${block.subjectName}`}</span>
-                  <select
-                    class="select-control font-data text-xs py-1 px-2"
-                    aria-label={`Posição de ${block.subjectName} (${index + 1} de ${blocks.length})`}
-                    value={index}
-                    onChange={e => {
-                      const targetIndex = Number(e.currentTarget.value);
-                      if (Number.isInteger(targetIndex) && targetIndex !== index) {
-                        onMoveBlock(index, targetIndex);
-                      }
-                    }}
-                  >
-                    {blocks.map((_, pos) => (
-                      <option key={pos} value={pos}>
-                        {`${pos + 1}º`}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <SelectField
+                  label={`Posição de ${block.subjectName}`}
+                  hideLabel
+                  size="compact"
+                  selectClassName="font-data"
+                  aria-label={`Posição de ${block.subjectName} (${index + 1} de ${blocks.length})`}
+                  value={String(index)}
+                  onChange={e => {
+                    const targetIndex = Number(e.currentTarget.value);
+                    if (Number.isInteger(targetIndex) && targetIndex !== index) {
+                      onMoveBlock(index, targetIndex);
+                    }
+                  }}
+                  options={blocks.map((_, pos) => ({
+                    value: String(pos),
+                    label: `${pos + 1}º`,
+                  }))}
+                />
               )}
             </li>
           );

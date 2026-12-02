@@ -3,7 +3,9 @@ import type { ExamProfile } from '../../core/types.js';
 import type { ExamInterest } from '../../domain/exams/exam-balance-policy.js';
 import { daysBetweenCalendarDates } from '../../core/date-utils.js';
 import { Button } from '../primitives/button.js';
+import { InputField } from '../primitives/input-field.js';
 import { Popover } from '../primitives/popover.js';
+import { SelectField } from '../primitives/select-field.js';
 
 export interface ExamProfileDraft {
   name: string;
@@ -73,8 +75,6 @@ export function ExamProfileForm({
   // O formulário abre no lugar da linha: o foco vai junto para o teclado não se perder.
   useEffect(() => nameRef.current?.focus({ preventScroll: true }), []);
   const set = (patch: Partial<ExamProfileDraft>) => setDraft({ ...draft, ...patch });
-  const field = 'flex flex-col gap-1 text-sm';
-  const control = 'min-h-touch';
   return (
     <form
       class="exam-profile-form flex flex-col gap-3 rounded border border-border-default p-3"
@@ -86,49 +86,41 @@ export function ExamProfileForm({
       }}
     >
       <div class="grid gap-3 sm:grid-cols-2">
-        <label class={field}>
-          Nome da prova
-          <input
-            type="text"
-            required
-            class={control}
-            value={draft.name}
-            ref={nameRef}
-            onInput={e => set({ name: (e.target as HTMLInputElement).value })}
-          />
-        </label>
-        <label class={field}>
-          Data da prova
-          <input
-            type="date"
-            class={control}
-            value={draft.examDate ?? ''}
-            onInput={e => set({ examDate: (e.target as HTMLInputElement).value || null })}
-          />
-        </label>
-        <label class={field}>
-          Banca
-          <input
-            type="text"
-            class={control}
-            list="examBancaOptions"
-            autocomplete="off"
-            value={draft.banca}
-            onInput={e => set({ banca: (e.target as HTMLInputElement).value })}
-          />
-        </label>
-        <label class={field}>
-          Interesse
-          <select
-            class={control}
-            value={draft.interest}
-            onChange={e => set({ interest: (e.target as HTMLSelectElement).value as ExamInterest })}
-          >
-            {(Object.keys(INTEREST_LABELS) as ExamInterest[]).map(key => (
-              <option value={key}>{INTEREST_LABELS[key]}</option>
-            ))}
-          </select>
-        </label>
+        <InputField
+          label="Nome da prova"
+          fullWidth
+          type="text"
+          required
+          value={draft.name}
+          inputRef={nameRef}
+          onInput={e => set({ name: (e.target as HTMLInputElement).value })}
+        />
+        <InputField
+          label="Data da prova"
+          fullWidth
+          type="date"
+          value={draft.examDate ?? ''}
+          onInput={e => set({ examDate: (e.target as HTMLInputElement).value || null })}
+        />
+        <InputField
+          label="Banca"
+          fullWidth
+          type="text"
+          list="examBancaOptions"
+          autocomplete="off"
+          value={draft.banca}
+          onInput={e => set({ banca: (e.target as HTMLInputElement).value })}
+        />
+        <SelectField
+          label="Interesse"
+          fullWidth
+          value={draft.interest}
+          onChange={e => set({ interest: (e.target as HTMLSelectElement).value as ExamInterest })}
+          options={(Object.keys(INTEREST_LABELS) as ExamInterest[]).map(key => ({
+            value: key,
+            label: INTEREST_LABELS[key],
+          }))}
+        />
       </div>
       <label class="flex min-h-touch items-center gap-2 text-sm">
         <input

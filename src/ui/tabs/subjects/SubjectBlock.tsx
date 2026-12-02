@@ -3,6 +3,7 @@ import { formatDateBR } from '../../../core/format-date.js';
 import { SubjectTopicRow } from './SubjectTopicRow.js';
 import { CollectionFooter } from '../../components/CollectionFooter.js';
 import { Icon } from '../../primitives/icon.js';
+import { SelectField } from '../../primitives/select-field.js';
 import { Sparkline, StackedBar } from '../../primitives/charts/charts.js';
 import { SUBJECT_COLOR_NAMES } from '../../../domain/subjects/subject-color.js';
 
@@ -166,19 +167,20 @@ export function SubjectBlock({
               >
                 Duplicar disciplina
               </button>
-              <label class="subject-color-field" data-delegated-click="event.stopPropagation()">
-                <span>Cor</span>
-                <select
+              <div class="subject-color-field" data-delegated-click="event.stopPropagation()">
+                <SelectField
+                  label="Cor"
+                  inline
+                  size="compact"
                   aria-label={`Cor de ${subject.name}`}
                   data-delegated-change={`setSubjectColor('${subject.id}', this.value)`}
-                >
-                  {SUBJECT_COLOR_NAMES.map((name, index) => (
-                    <option value={index + 1} selected={colorSlot === index + 1}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  value={String(colorSlot)}
+                  options={SUBJECT_COLOR_NAMES.map((name, index) => ({
+                    value: String(index + 1),
+                    label: name,
+                  }))}
+                />
+              </div>
               <button
                 type="button"
                 data-delegated-click={`event.stopPropagation();archiveSubject('${subject.id}')`}
@@ -241,30 +243,30 @@ export function SubjectBlock({
 
         {!isEmptySubject && (
         <div class="subject-topic-filters">
-          <select
-            class="select-control"
+          <SelectField
+            label={`Filtrar tópicos de ${subject.name} por status`}
+            hideLabel
+            size="compact"
             aria-label={`Filtrar tópicos de ${subject.name} por status`}
             data-delegated-change={`setSubjectTopicFilter('${subject.id}','status',this.value)`}
-          >
-            <option value="">Todos os status</option>
-            {statusOptions.map(opt => (
-              <option key={opt} value={opt} selected={topicFilter.status === opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
-          <select
-            class="select-control"
+            value={topicFilter.status}
+            options={[
+              { value: '', label: 'Todos os status' },
+              ...statusOptions.map(opt => ({ value: opt, label: opt })),
+            ]}
+          />
+          <SelectField
+            label={`Filtrar tópicos de ${subject.name} por dificuldade`}
+            hideLabel
+            size="compact"
             aria-label={`Filtrar tópicos de ${subject.name} por dificuldade`}
             data-delegated-change={`setSubjectTopicFilter('${subject.id}','difficulty',this.value)`}
-          >
-            <option value="">Todas as dificuldades</option>
-            {difficultyOptions.map(opt => (
-              <option key={opt} value={opt} selected={topicFilter.difficulty === opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
+            value={topicFilter.difficulty}
+            options={[
+              { value: '', label: 'Todas as dificuldades' },
+              ...difficultyOptions.map(opt => ({ value: opt, label: opt })),
+            ]}
+          />
         </div>
         )}
 

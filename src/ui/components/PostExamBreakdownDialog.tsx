@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Dialog } from '../primitives/dialog.js';
+import { InputField } from '../primitives/input-field.js';
 import { weightedSimulationScore } from '../../domain/exams/simulation-score.js';
 import type { ExamBlueprintSubject, PostExamBreakdownItem } from '../../core/types.js';
 
@@ -126,43 +127,35 @@ export function PostExamBreakdownDialog({
           return (
             <fieldset key={row.subjectId} class="post-exam__form m-0 border-0 p-0">
               <legend class="text-sm font-medium">{row.name}</legend>
-              <label>
-                Questões
-                <input
-                  type="number"
-                  min="1"
-                  inputMode="numeric"
-                  value={draft.total}
-                  onInput={edit(row.subjectId, 'total')}
-                />
-              </label>
-              <label>
-                Acertos
-                <input
+              <InputField
+                label="Questões"
+                size="compact"
+                type="number"
+                min="1"
+                inputMode="numeric"
+                value={draft.total}
+                onInput={edit(row.subjectId, 'total')}
+              />
+              <InputField
+                label="Acertos"
+                size="compact"
+                type="number"
+                min="0"
+                inputMode="numeric"
+                value={draft.correct}
+                onInput={edit(row.subjectId, 'correct')}
+              />
+              {net && (
+                <InputField
+                  label="Erros"
+                  size="compact"
                   type="number"
                   min="0"
                   inputMode="numeric"
-                  value={draft.correct}
-                  onInput={edit(row.subjectId, 'correct')}
+                  value={draft.wrong}
+                  error={invalid ? 'Informe os erros' : undefined}
+                  onInput={edit(row.subjectId, 'wrong')}
                 />
-              </label>
-              {net && (
-                <label>
-                  Erros
-                  <input
-                    type="number"
-                    min="0"
-                    inputMode="numeric"
-                    value={draft.wrong}
-                    aria-invalid={invalid ? 'true' : undefined}
-                    onInput={edit(row.subjectId, 'wrong')}
-                  />
-                  {invalid && (
-                    <span class="text-xs text-status-danger" role="alert">
-                      Informe os erros
-                    </span>
-                  )}
-                </label>
               )}
             </fieldset>
           );

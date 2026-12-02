@@ -1,6 +1,8 @@
 import type { JSX } from 'preact';
 import { formatDecimal } from '../../../core/format-number.js';
 import { Icon } from '../../primitives/icon.js';
+import { InputField } from '../../primitives/input-field.js';
+import { SelectField } from '../../primitives/select-field.js';
 import { buildSimulationBreakdownVisual } from '../../../domain/practice/practice-visual-models.js';
 import { SimulationBreakdownBarChart } from '../../primitives/charts/SimulationBreakdownBarChart.js';
 import { subjectColorOf } from '../../../domain/subjects/subject-color.js';
@@ -132,85 +134,78 @@ export function SimulationLogTable({
             <tr key={sim.id} class="row-editing" data-id={sim.id}>
               <td colSpan={7}>
                 <div class="inline-edit-form">
-                  <label>
-                    Data
-                    <input
-                      type="date"
-                      value={draft.date || ''}
-                      data-delegated-change="updateSimulationDraft('date',this.value)"
-                    />
-                  </label>
-                  <label>
-                    Nome
-                    <input
-                      type="text"
-                      value={draft.nome || ''}
-                      data-delegated-input="updateSimulationDraft('nome',this.value)"
-                    />
-                  </label>
-                  <label>
-                    Acertos
-                    <input
-                      type="number"
-                      min="0"
-                      value={Number(draft.correct) || 0}
-                      disabled={hasBreakdown}
-                      data-delegated-input="updateSimulationDraft('correct',this.value)"
-                    />
-                  </label>
+                  <InputField
+                    label="Data"
+                    size="compact"
+                    type="date"
+                    value={draft.date || ''}
+                    data-delegated-change="updateSimulationDraft('date',this.value)"
+                  />
+                  <InputField
+                    label="Nome"
+                    size="compact"
+                    type="text"
+                    value={draft.nome || ''}
+                    data-delegated-input="updateSimulationDraft('nome',this.value)"
+                  />
+                  <InputField
+                    label="Acertos"
+                    size="compact"
+                    type="number"
+                    min="0"
+                    value={Number(draft.correct) || 0}
+                    disabled={hasBreakdown}
+                    data-delegated-input="updateSimulationDraft('correct',this.value)"
+                  />
                   {certoErrado && (
-                    <label>
-                      Erradas
-                      <input
-                        type="number"
-                        min="0"
-                        value={draft.wrong ?? ''}
-                        placeholder="Nenhuma em branco"
-                        disabled={hasBreakdown}
-                        data-delegated-input="updateSimulationDraft('wrong',this.value)"
-                      />
-                    </label>
-                  )}
-                  <label>
-                    Total
-                    <input
+                    <InputField
+                      label="Erradas"
+                      size="compact"
                       type="number"
                       min="0"
-                      value={Number(draft.total) || 0}
+                      value={draft.wrong ?? ''}
+                      placeholder="Nenhuma em branco"
                       disabled={hasBreakdown}
-                      data-delegated-input="updateSimulationDraft('total',this.value)"
+                      data-delegated-input="updateSimulationDraft('wrong',this.value)"
                     />
-                  </label>
-                  <label>
-                    Tempo (min)
-                    <input
-                      type="number"
-                      min="0"
-                      value={draft.durationMinutes ?? ''}
-                      placeholder="Opcional"
-                      data-delegated-input="updateSimulationDraft('durationMinutes',this.value)"
-                    />
-                  </label>
-                  <label title="Questões que você marcou sem saber, para medir se o chute compensa.">
-                    Chutes
-                    <input
-                      type="number"
-                      min="0"
-                      value={draft.guessed ?? ''}
-                      placeholder="Opcional"
-                      data-delegated-input="updateSimulationDraft('guessed',this.value)"
-                    />
-                  </label>
-                  <label>
-                    Chutes certos
-                    <input
-                      type="number"
-                      min="0"
-                      value={draft.guessedCorrect ?? ''}
-                      placeholder="Opcional"
-                      data-delegated-input="updateSimulationDraft('guessedCorrect',this.value)"
-                    />
-                  </label>
+                  )}
+                  <InputField
+                    label="Total"
+                    size="compact"
+                    type="number"
+                    min="0"
+                    value={Number(draft.total) || 0}
+                    disabled={hasBreakdown}
+                    data-delegated-input="updateSimulationDraft('total',this.value)"
+                  />
+                  <InputField
+                    label="Tempo (min)"
+                    size="compact"
+                    type="number"
+                    min="0"
+                    value={draft.durationMinutes ?? ''}
+                    placeholder="Opcional"
+                    data-delegated-input="updateSimulationDraft('durationMinutes',this.value)"
+                  />
+                  <InputField
+                    label="Chutes"
+                    size="compact"
+                    title="Questões que você marcou sem saber, para medir se o chute compensa."
+                    type="number"
+                    min="0"
+                    value={draft.guessed ?? ''}
+                    placeholder="Opcional"
+                    data-delegated-input="updateSimulationDraft('guessed',this.value)"
+                  />
+                  <InputField
+                    label="Chutes certos"
+                    size="compact"
+                    type="number"
+                    min="0"
+                    value={draft.guessedCorrect ?? ''}
+                    placeholder="Opcional"
+                    data-delegated-input="updateSimulationDraft('guessedCorrect',this.value)"
+                  />
                   <label title={CERTO_ERRADO_HINT}>
                     <input
                       type="checkbox"
@@ -224,53 +219,42 @@ export function SimulationLogTable({
                       Estratégia e tempo (opcional)
                     </summary>
                     <div class="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <label>
-                        Faltou tempo em
-                        <select
-                          class="select-control"
-                          value={draft.timeShortageId || ''}
-                          data-delegated-change="updateSimulationDraft('timeShortageId',this.value)"
-                        >
-                          <option value="">Não faltou</option>
-                          {(subjects || [])
+                      <SelectField
+                        label="Faltou tempo em"
+                        size="compact"
+                        value={draft.timeShortageId || ''}
+                        data-delegated-change="updateSimulationDraft('timeShortageId',this.value)"
+                        options={[
+                          { value: '', label: 'Não faltou' },
+                          ...(subjects || [])
                             .filter(
                               (s): s is { id: string; name: string; archived?: boolean } =>
                                 Boolean(s && typeof s === 'object' && !s.archived && s.id)
                             )
-                            .map(s => (
-                              <option
-                                key={s.id}
-                                value={s.id}
-                                selected={draft.timeShortageId === s.id}
-                              >
-                                {s.name}
-                              </option>
-                            ))}
-                        </select>
-                      </label>
-                      <label>
-                        Em branco por falta de tempo
-                        <input
-                          type="number"
-                          min="0"
-                          value={draft.blankByTimeCount ?? ''}
-                          placeholder="0"
-                          data-delegated-input="updateSimulationDraft('blankByTimeCount',this.value)"
-                        />
-                      </label>
-                      <label>
-                        Ordem dos blocos
-                        <input
-                          type="text"
-                          value={
-                            Array.isArray(draft.blockOrder)
-                              ? draft.blockOrder.join(', ')
-                              : draft.blockOrder || ''
-                          }
-                          placeholder="Ex.: P2, P1"
-                          data-delegated-input="updateSimulationDraft('blockOrder',this.value)"
-                        />
-                      </label>
+                            .map(s => ({ value: s.id, label: s.name })),
+                        ]}
+                      />
+                      <InputField
+                        label="Em branco por falta de tempo"
+                        size="compact"
+                        type="number"
+                        min="0"
+                        value={draft.blankByTimeCount ?? ''}
+                        placeholder="0"
+                        data-delegated-input="updateSimulationDraft('blankByTimeCount',this.value)"
+                      />
+                      <InputField
+                        label="Ordem dos blocos"
+                        size="compact"
+                        type="text"
+                        value={
+                          Array.isArray(draft.blockOrder)
+                            ? draft.blockOrder.join(', ')
+                            : draft.blockOrder || ''
+                        }
+                        placeholder="Ex.: P2, P1"
+                        data-delegated-input="updateSimulationDraft('blockOrder',this.value)"
+                      />
                     </div>
                   </details>
                   <div class="inline-edit-actions">
@@ -426,8 +410,8 @@ export function SimulationLogTable({
                               key={row.id}
                               class={`breakdown-line${sim.scoring === 'certo-errado' ? ' breakdown-line--net' : ''}`}
                             >
-                              <label class="breakdown-subject">
-                                <span class="flex items-center gap-2">
+                              <div class="breakdown-subject flex flex-col gap-1">
+                                <span class="flex items-center gap-2 text-xs text-content-secondary">
                                   <span
                                     class={`w-2 h-2 rounded-full inline-block flex-shrink-0 subject-bg-${colorSlot}`}
                                     aria-hidden="true"
@@ -435,62 +419,63 @@ export function SimulationLogTable({
                                   Disciplina
                                 </span>
                                 {subjects && subjects.length > 0 ? (
-                                  <select
-                                    class="select-control"
+                                  <SelectField
+                                    label="Disciplina"
+                                    hideLabel
+                                    size="compact"
                                     value={row.subjectId || ''}
                                     data-delegated-change={`updateBreakdownRow('${sim.id}','${row.id}','subjectId',this.value)`}
-                                  >
-                                    <option value="">Selecione</option>
-                                    {subjects.map((sub: any) => (
-                                      <option key={sub.id} value={sub.id}>
-                                        {sub.name}
-                                      </option>
-                                    ))}
-                                  </select>
+                                    options={[
+                                      { value: '', label: 'Selecione' },
+                                      ...subjects.map((sub: any) => ({
+                                        value: sub.id,
+                                        label: sub.name,
+                                      })),
+                                    ]}
+                                  />
                                 ) : (
-                                  <select
-                                    class="select-control"
+                                  <SelectField
+                                    label="Disciplina"
+                                    hideLabel
+                                    size="compact"
                                     data-delegated-change={`updateBreakdownRow('${sim.id}','${row.id}','subjectId',this.value)`}
                                     dangerouslySetInnerHTML={{
                                       __html: `<option value="">Selecione</option>${getSubjectOptionsHtml(row.subjectId)}`,
                                     }}
                                   />
                                 )}
-                              </label>
-                              <label>
-                                <span>Acertos</span>
-                                <input
-                                  type="number"
-                                  min="0"
-                                  max={total || 999}
-                                  value={correct}
-                                  placeholder="0"
-                                  data-delegated-blur={`updateBreakdownRow('${sim.id}','${row.id}','correct',this.value)`}
-                                />
-                              </label>
+                              </div>
+                              <InputField
+                                label="Acertos"
+                                size="compact"
+                                type="number"
+                                min="0"
+                                max={total || 999}
+                                value={correct}
+                                placeholder="0"
+                                data-delegated-blur={`updateBreakdownRow('${sim.id}','${row.id}','correct',this.value)`}
+                              />
                               {sim.scoring === 'certo-errado' && (
-                                <label>
-                                  <span>Erradas</span>
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    value={row.wrong ?? ''}
-                                    placeholder={String(Math.max(0, total - correct))}
-                                    aria-label="Erradas (vazio: nenhuma em branco)"
-                                    data-delegated-blur={`updateBreakdownRow('${sim.id}','${row.id}','wrong',this.value)`}
-                                  />
-                                </label>
-                              )}
-                              <label>
-                                <span>Questões</span>
-                                <input
+                                <InputField
+                                  label="Erradas"
+                                  size="compact"
                                   type="number"
                                   min="0"
-                                  value={total}
-                                  placeholder="0"
-                                  data-delegated-blur={`updateBreakdownRow('${sim.id}','${row.id}','total',this.value)`}
+                                  value={row.wrong ?? ''}
+                                  placeholder={String(Math.max(0, total - correct))}
+                                  aria-label="Erradas (vazio: nenhuma em branco)"
+                                  data-delegated-blur={`updateBreakdownRow('${sim.id}','${row.id}','wrong',this.value)`}
                                 />
-                              </label>
+                              )}
+                              <InputField
+                                label="Questões"
+                                size="compact"
+                                type="number"
+                                min="0"
+                                value={total}
+                                placeholder="0"
+                                data-delegated-blur={`updateBreakdownRow('${sim.id}','${row.id}','total',this.value)`}
+                              />
                               <div class="breakdown-result">
                                 <span>
                                   {sim.scoring === 'certo-errado'

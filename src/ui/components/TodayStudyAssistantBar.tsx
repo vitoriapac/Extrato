@@ -18,6 +18,7 @@ import {
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
 
 export type AssistantPanelKind = 'none' | 'quick' | 'copilot' | 'weekly_closing';
 
@@ -291,10 +292,12 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
                 <span>{cycle?.status === 'paused' ? 'Retomar ciclo' : 'Pausar ciclo'}</span>
               </Button>
               <div class="flex items-center gap-1 flex-wrap">
-                <input
+                <InputField
+                  label="Motivo opcional para pular bloco"
+                  hideLabel
+                  size="compact"
+                  inputClassName="max-w-44"
                   type="text"
-                  class="select-control text-xs py-1 px-2"
-                  style="max-width: 11rem;"
                   aria-label="Motivo opcional para pular bloco"
                   placeholder="Motivo opcional"
                   value={cycleSkipReason}
@@ -423,24 +426,23 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
                 );
               })}
             </div>
-            <label class="inline-flex items-center gap-2 text-content-secondary">
-              <span>Tempo personalizado (10–180 min):</span>
-              <input
-                type="number"
-                class="select-control font-data text-xs py-1 px-2"
-                style="width: 5.5rem;"
-                min={10}
-                max={180}
-                aria-label="Tempo personalizado em minutos"
-                value={quickMinutes}
-                onInput={e =>
-                  props.onChangeQuickConfig(
-                    Math.max(10, Math.min(180, Number(e.currentTarget.value) || 30)),
-                    quickFocus
-                  )
-                }
-              />
-            </label>
+            <InputField
+              label="Tempo personalizado (10–180 min):"
+              inline
+              size="compact"
+              inputClassName="font-data w-[5.5rem]"
+              type="number"
+              min={10}
+              max={180}
+              aria-label="Tempo personalizado em minutos"
+              value={quickMinutes}
+              onInput={e =>
+                props.onChangeQuickConfig(
+                  Math.max(10, Math.min(180, Number(e.currentTarget.value) || 30)),
+                  quickFocus
+                )
+              }
+            />
           </div>
 
           <div class="flex flex-wrap gap-2" role="group" aria-label="Foco da sessão rápida">

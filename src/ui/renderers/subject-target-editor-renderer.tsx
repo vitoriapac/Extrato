@@ -2,6 +2,8 @@ import { formatDecimal } from '../../core/format-number.js';
 import { diagnosticLabel } from '../../domain/diagnostics/diagnostic-vocabulary.js';
 import { subjectColorOf } from '../../domain/subjects/subject-color.js';
 import { BulletBar } from '../primitives/charts/charts.js';
+import { InputField } from '../primitives/input-field.js';
+import { SelectField } from '../primitives/select-field.js';
 import { render } from 'preact-render-to-string';
 
 const signed = (value: number | null | undefined) =>
@@ -106,40 +108,45 @@ export function renderSubjectTargetEditor({
           <label>
             <input type="checkbox" data-row-select-all /> Selecionar disciplinas
           </label>
-          <label>
-            Prioridade
-            <select data-bulk-field="priority">
-              <option value="">Manter</option>
-              <option value="normal">Normal</option>
-              <option value="high">Alta</option>
-              <option value="low">Baixa</option>
-            </select>
-          </label>
-          <label>
-            Peso
-            <input
-              type="number"
-              min="0.1"
-              step="0.1"
-              data-bulk-field="weight"
-              placeholder="Manter"
-            />
-          </label>
-          <label>
-            Meta de acerto (%)
-            <input
-              type="number"
-              min="0"
-              max="100"
-              step="1"
-              data-bulk-field="accuracy"
-              placeholder="Manter"
-            />
-          </label>
-          <label>
-            Questões por semana
-            <input type="number" min="0" step="1" data-bulk-field="weekly" placeholder="Manter" />
-          </label>
+          <SelectField
+            label="Prioridade"
+            size="compact"
+            data-bulk-field="priority"
+            options={[
+              { value: '', label: 'Manter' },
+              { value: 'normal', label: 'Normal' },
+              { value: 'high', label: 'Alta' },
+              { value: 'low', label: 'Baixa' },
+            ]}
+          />
+          <InputField
+            label="Peso"
+            size="compact"
+            type="number"
+            min="0.1"
+            step="0.1"
+            data-bulk-field="weight"
+            placeholder="Manter"
+          />
+          <InputField
+            label="Meta de acerto (%)"
+            size="compact"
+            type="number"
+            min="0"
+            max="100"
+            step="1"
+            data-bulk-field="accuracy"
+            placeholder="Manter"
+          />
+          <InputField
+            label="Questões por semana"
+            size="compact"
+            type="number"
+            min="0"
+            step="1"
+            data-bulk-field="weekly"
+            placeholder="Manter"
+          />
           <button type="button" class="btn small" data-bulk-apply>
             Aplicar às selecionadas
           </button>
@@ -252,27 +259,25 @@ export function renderSubjectTargetEditor({
                     </button>
                   </th>
                   <td data-label="Prioridade">
-                    <select
+                    <SelectField
+                      label={`Prioridade de ${row.name}`}
+                      hideLabel
+                      size="compact"
                       data-field="priority"
                       data-subject={id}
-                      aria-label={`Prioridade de ${row.name}`}
-                    >
-                      {[
-                        ['normal', 'Normal'],
-                        ['high', 'Alta'],
-                        ['low', 'Baixa'],
-                      ].map(([key, label]) => (
-                        <option
-                          value={key}
-                          selected={value('priority', config.priority || 'normal') === key}
-                        >
-                          {label}
-                        </option>
-                      ))}
-                    </select>
+                      value={value('priority', config.priority || 'normal')}
+                      options={[
+                        { value: 'normal', label: 'Normal' },
+                        { value: 'high', label: 'Alta' },
+                        { value: 'low', label: 'Baixa' },
+                      ]}
+                    />
                   </td>
                   <td data-label="Peso">
-                    <input
+                    <InputField
+                      label={`Peso por questão de ${row.name}`}
+                      hideLabel
+                      size="compact"
                       type="number"
                       min="0.1"
                       step="0.1"
@@ -284,7 +289,10 @@ export function renderSubjectTargetEditor({
                     />
                   </td>
                   <td data-label="Questões na prova">
-                    <input
+                    <InputField
+                      label={`Questões esperadas na prova de ${row.name}`}
+                      hideLabel
+                      size="compact"
                       type="number"
                       min="0"
                       step="1"
@@ -299,7 +307,10 @@ export function renderSubjectTargetEditor({
                     />
                   </td>
                   <td data-label="Meta de acerto">
-                    <input
+                    <InputField
+                      label={`Meta de acerto de ${row.name}`}
+                      hideLabel
+                      size="compact"
                       type="number"
                       min="0"
                       max="100"
@@ -328,7 +339,10 @@ export function renderSubjectTargetEditor({
                     )}
                   </td>
                   <td data-label="Questões por semana">
-                    <input
+                    <InputField
+                      label={`Meta semanal de questões de ${row.name}`}
+                      hideLabel
+                      size="compact"
                       type="number"
                       min="0"
                       step="1"
@@ -344,7 +358,10 @@ export function renderSubjectTargetEditor({
                     )}
                   </td>
                   <td data-label="Meta de domínio" class="col-advanced">
-                    <input
+                    <InputField
+                      label={`Meta de domínio de ${row.name}`}
+                      hideLabel
+                      size="compact"
                       type="number"
                       min="0"
                       max="100"
@@ -357,7 +374,10 @@ export function renderSubjectTargetEditor({
                     />
                   </td>
                   <td data-label="Mínimo eliminatório">
-                    <input
+                    <InputField
+                      label={`Nota mínima eliminatória de ${row.name}, em %`}
+                      hideLabel
+                      size="compact"
                       type="number"
                       min="0"
                       max="100"
@@ -371,24 +391,18 @@ export function renderSubjectTargetEditor({
                   </td>
                   {hasBlocks && (
                     <td data-label="Bloco">
-                      <select
+                      <SelectField
+                        label={`Bloco eliminatório de ${row.name}`}
+                        hideLabel
+                        size="compact"
                         data-field="block"
                         data-subject={id}
-                        aria-label={`Bloco eliminatório de ${row.name}`}
-                      >
-                        <option value="" selected={!value('block', config.blockId || '')}>
-                          Sem bloco
-                        </option>
-                        {blocks.map(block => (
-                          <option
-                            key={block.id}
-                            value={block.id}
-                            selected={value('block', config.blockId || '') === block.id}
-                          >
-                            {block.name}
-                          </option>
-                        ))}
-                      </select>
+                        value={value('block', config.blockId || '')}
+                        options={[
+                          { value: '', label: 'Sem bloco' },
+                          ...blocks.map(block => ({ value: block.id, label: block.name || block.id })),
+                        ]}
+                      />
                     </td>
                   )}
                 </tr>

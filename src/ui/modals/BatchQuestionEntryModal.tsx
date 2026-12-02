@@ -4,6 +4,8 @@ import { Dialog } from '../primitives/dialog.js';
 import { Button } from '../primitives/button.js';
 import { Badge } from '../primitives/badge.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
+import { SelectField } from '../primitives/select-field.js';
 import { ERROR_CATEGORIES } from '../../domain/diagnostics/error-categories.js';
 import { KNOWN_BANCAS } from '../../domain/questions/bancas.js';
 import {
@@ -198,50 +200,39 @@ export function BatchQuestionEntryModal({
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <div class="flex flex-col gap-1 sm:col-span-2">
-            <label htmlFor="batchQuestionSubject" class="text-xs font-medium text-content-secondary">
-              Disciplina
-            </label>
-            <select
-              id="batchQuestionSubject"
-              class="select-control min-h-control text-xs py-1.5 px-2.5 rounded border border-border-default bg-surface-card text-content-primary"
-              value={subjectId}
-              onChange={e => {
-                setSubjectId(e.currentTarget.value);
-                setErrorMsg(null);
-              }}
-            >
-              {subjects.map(s => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <SelectField
+            id="batchQuestionSubject"
+            label="Disciplina"
+            size="compact"
+            fullWidth
+            className="sm:col-span-2"
+            value={subjectId}
+            onChange={e => {
+              setSubjectId(e.currentTarget.value);
+              setErrorMsg(null);
+            }}
+            options={subjects.map(s => ({ value: s.id, label: s.name }))}
+          />
+
+          <InputField
+            id="batchQuestionDate"
+            label="Data"
+            size="compact"
+            fullWidth
+            type="date"
+            value={date}
+            onInput={e => setDate(e.currentTarget.value)}
+          />
 
           <div class="flex flex-col gap-1">
-            <label htmlFor="batchQuestionDate" class="text-xs font-medium text-content-secondary">
-              Data
-            </label>
-            <input
-              id="batchQuestionDate"
-              type="date"
-              class="min-h-control text-xs py-1.5 px-2.5 rounded border border-border-default bg-surface-card text-content-primary"
-              value={date}
-              onInput={e => setDate(e.currentTarget.value)}
-            />
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <label htmlFor="batchQuestionBanca" class="text-xs font-medium text-content-secondary">
-              Banca (opcional)
-            </label>
-            <input
+            <InputField
               id="batchQuestionBanca"
+              label="Banca (opcional)"
+              size="compact"
+              fullWidth
               type="text"
               list="batchQuestionBancasList"
               placeholder="Ex.: FGV, Cebraspe"
-              class="min-h-control text-xs py-1.5 px-2.5 rounded border border-border-default bg-surface-card text-content-primary"
               value={banca}
               onInput={e => setBanca(e.currentTarget.value)}
             />
@@ -270,63 +261,63 @@ export function BatchQuestionEntryModal({
                 <li key={item.key} class="p-2.5 space-y-2">
                   <div class="text-xs font-medium text-content-primary">{item.label}</div>
                   <div class="grid grid-cols-2 gap-2">
-                    <label class="flex flex-col gap-0.5 text-xs text-content-secondary">
-                      <span>Total</span>
-                      <input
-                        type="number"
-                        min={0}
-                        inputMode="numeric"
-                        aria-label={`Total de questões em ${item.label}`}
-                        placeholder="0"
-                        class="w-full min-h-control font-mono tabular-nums text-xs py-1 px-2 rounded border border-border-default bg-surface-card text-content-primary"
-                        value={draft.resolved}
-                        onInput={e => updateRow(item.key, 'resolved', e.currentTarget.value)}
-                      />
-                    </label>
-                    <label class="flex flex-col gap-0.5 text-xs text-content-secondary">
-                      <span>Acertos</span>
-                      <input
-                        type="number"
-                        min={0}
-                        inputMode="numeric"
-                        aria-label={`Acertos em ${item.label}`}
-                        placeholder="0"
-                        class="w-full min-h-control font-mono tabular-nums text-xs py-1 px-2 rounded border border-border-default bg-surface-card text-content-primary"
-                        value={draft.correct}
-                        onInput={e => updateRow(item.key, 'correct', e.currentTarget.value)}
-                      />
-                    </label>
+                    <InputField
+                      label="Total"
+                      size="compact"
+                      fullWidth
+                      inputClassName="font-mono tabular-nums"
+                      type="number"
+                      min={0}
+                      inputMode="numeric"
+                      aria-label={`Total de questões em ${item.label}`}
+                      placeholder="0"
+                      value={draft.resolved}
+                      onInput={e => updateRow(item.key, 'resolved', e.currentTarget.value)}
+                    />
+                    <InputField
+                      label="Acertos"
+                      size="compact"
+                      fullWidth
+                      inputClassName="font-mono tabular-nums"
+                      type="number"
+                      min={0}
+                      inputMode="numeric"
+                      aria-label={`Acertos em ${item.label}`}
+                      placeholder="0"
+                      value={draft.correct}
+                      onInput={e => updateRow(item.key, 'correct', e.currentTarget.value)}
+                    />
                     {scoringMode === 'certo-errado' && (
-                      <label class="flex flex-col gap-0.5 text-xs text-content-secondary">
-                        <span>Brancas</span>
-                        <input
-                          type="number"
-                          min={0}
-                          inputMode="numeric"
-                          aria-label={`Questões em branco em ${item.label}`}
-                          placeholder="0"
-                          class="w-full min-h-control font-mono tabular-nums text-xs py-1 px-2 rounded border border-border-default bg-surface-card text-content-primary"
-                          value={draft.blank}
-                          onInput={e => updateRow(item.key, 'blank', e.currentTarget.value)}
-                        />
-                      </label>
+                      <InputField
+                        label="Brancas"
+                        size="compact"
+                        fullWidth
+                        inputClassName="font-mono tabular-nums"
+                        type="number"
+                        min={0}
+                        inputMode="numeric"
+                        aria-label={`Questões em branco em ${item.label}`}
+                        placeholder="0"
+                        value={draft.blank}
+                        onInput={e => updateRow(item.key, 'blank', e.currentTarget.value)}
+                      />
                     )}
-                    <label class="flex flex-col gap-0.5 text-xs text-content-secondary col-span-2">
-                      <span>Erro predominante</span>
-                      <select
-                        aria-label={`Erro predominante em ${item.label}`}
-                        class="w-full min-h-control text-xs py-1 px-1.5 rounded border border-border-default bg-surface-card text-content-primary"
-                        value={draft.errorCategory}
-                        onChange={e => updateRow(item.key, 'errorCategory', e.currentTarget.value)}
-                      >
-                        <option value="">Opcional</option>
-                        {Object.entries(ERROR_CATEGORIES).map(([key, meta]) => (
-                          <option key={key} value={key}>
-                            {meta.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <SelectField
+                      label="Erro predominante"
+                      size="compact"
+                      fullWidth
+                      className="col-span-2"
+                      aria-label={`Erro predominante em ${item.label}`}
+                      value={draft.errorCategory}
+                      onChange={e => updateRow(item.key, 'errorCategory', e.currentTarget.value)}
+                      options={[
+                        { value: '', label: 'Opcional' },
+                        ...Object.entries(ERROR_CATEGORIES).map(([key, meta]) => ({
+                          value: key,
+                          label: meta.label,
+                        })),
+                      ]}
+                    />
                   </div>
                 </li>
               );
@@ -351,57 +342,72 @@ export function BatchQuestionEntryModal({
                   <tr key={item.key} class="hover:bg-surface-subtle/50">
                     <td class="py-1.5 px-2.5 text-content-primary font-medium">{item.label}</td>
                     <td class="py-1.5 px-2">
-                      <input
+                      <InputField
+                        label={`Total de questões em ${item.label}`}
+                        hideLabel
+                        size="compact"
+                        fullWidth
+                        inputClassName="font-mono tabular-nums"
                         type="number"
                         min={0}
                         inputMode="numeric"
                         aria-label={`Total de questões em ${item.label}`}
                         placeholder="0"
-                        class="w-full min-h-control font-mono tabular-nums text-xs py-1 px-2 rounded border border-border-default bg-surface-card text-content-primary"
                         value={draft.resolved}
                         onInput={e => updateRow(item.key, 'resolved', e.currentTarget.value)}
                       />
                     </td>
                     <td class="py-1.5 px-2">
-                      <input
+                      <InputField
+                        label={`Acertos em ${item.label}`}
+                        hideLabel
+                        size="compact"
+                        fullWidth
+                        inputClassName="font-mono tabular-nums"
                         type="number"
                         min={0}
                         inputMode="numeric"
                         aria-label={`Acertos em ${item.label}`}
                         placeholder="0"
-                        class="w-full min-h-control font-mono tabular-nums text-xs py-1 px-2 rounded border border-border-default bg-surface-card text-content-primary"
                         value={draft.correct}
                         onInput={e => updateRow(item.key, 'correct', e.currentTarget.value)}
                       />
                     </td>
                     {scoringMode === 'certo-errado' && (
                       <td class="py-1.5 px-2">
-                        <input
+                        <InputField
+                          label={`Questões em branco em ${item.label}`}
+                          hideLabel
+                          size="compact"
+                          fullWidth
+                          inputClassName="font-mono tabular-nums"
                           type="number"
                           min={0}
                           inputMode="numeric"
                           aria-label={`Questões em branco em ${item.label}`}
                           placeholder="0"
-                          class="w-full min-h-control font-mono tabular-nums text-xs py-1 px-2 rounded border border-border-default bg-surface-card text-content-primary"
                           value={draft.blank}
                           onInput={e => updateRow(item.key, 'blank', e.currentTarget.value)}
                         />
                       </td>
                     )}
                     <td class="py-1.5 px-2">
-                      <select
+                      <SelectField
+                        label={`Erro predominante em ${item.label}`}
+                        hideLabel
+                        size="compact"
+                        fullWidth
                         aria-label={`Erro predominante em ${item.label}`}
-                        class="w-full min-h-control text-xs py-1 px-1.5 rounded border border-border-default bg-surface-card text-content-primary"
                         value={draft.errorCategory}
                         onChange={e => updateRow(item.key, 'errorCategory', e.currentTarget.value)}
-                      >
-                        <option value="">Opcional</option>
-                        {Object.entries(ERROR_CATEGORIES).map(([key, meta]) => (
-                          <option key={key} value={key}>
-                            {meta.label}
-                          </option>
-                        ))}
-                      </select>
+                        options={[
+                          { value: '', label: 'Opcional' },
+                          ...Object.entries(ERROR_CATEGORIES).map(([key, meta]) => ({
+                            value: key,
+                            label: meta.label,
+                          })),
+                        ]}
+                      />
                     </td>
                   </tr>
                 );

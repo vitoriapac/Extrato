@@ -1,6 +1,7 @@
 import { SubjectBlock } from './SubjectBlock.js';
 import { SegmentedControl } from '../../primitives/tabs.js';
 import { Icon } from '../../primitives/icon.js';
+import { InputField } from '../../primitives/input-field.js';
 import { createProgressiveList } from '../../progressive-list.js';
 import { formatDateBR } from '../../../core/format-date.js';
 
@@ -117,10 +118,11 @@ export function SubjectsTab({
   return (
     <>
       <div class="subject-search">
-        <label for="subjectContentSearch">Buscar disciplina ou tópico</label>
-        <input
-          type="search"
+        <InputField
           id="subjectContentSearch"
+          label="Buscar disciplina ou tópico"
+          size="compact"
+          type="search"
           value={searchQuery}
           placeholder="Nome da disciplina ou tópico"
         />

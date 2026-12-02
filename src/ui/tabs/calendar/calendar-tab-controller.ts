@@ -1,6 +1,8 @@
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
 import { mountPreact } from '../../preact-mount.js';
+import { HtmlSlot } from '../../components/HtmlSlot.js';
+import { SelectOptionsList } from '../../primitives/select-field.js';
 import { CalendarTable, type CalendarItem } from './CalendarTable.js';
 import { CalendarViewSwitch, type CalendarMobileView } from './CalendarViewSwitch.js';
 import {
@@ -27,7 +29,6 @@ import {
   renderCalendarEdit,
   renderCalendarIndicators,
   renderCalendarMonth as renderCalendarMonthView,
-  renderCalendarFilterOptions,
 } from '../../renderers/calendar-renderer.js';
 import { buildCalendarItemViewModel } from '../../view-models/calendar-view-model.js';
 import { createCalendarState } from '../../calendar/calendar-state.js';
@@ -392,52 +393,47 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
     if (!doc) return;
     const body = doc.getElementById('calBody');
     if (!body) return;
-    if (canMountPreact(body)) {
-      const rows = getFilteredAndSortedRows();
-      const draft = calendarUiState.editingId ? calendarUiState.draft : null;
-      const editModel = draft
-        ? {
-            draft: {
-              ...draft,
-              subjectId: entitySubjectId(draft),
-            },
-            subjects: subjectsForSelection(entitySubjectId(draft)).map(s => ({
-              id: s.id,
-              name: s.name,
-            })),
-            statusOptions: [...STATUS_OPTIONS],
-            reviewOptions: [...REVIEW_OPTIONS],
-          }
-        : null;
-      mountPreact(
-        h(CalendarTable, {
-          rows,
-          page: clampCalendarPage(rows),
-          editingId: calendarUiState.editingId ?? null,
-          mobile: isMobileHistoryLayout(),
-          getRowModel: getCalendarRowModel,
-          editModel,
-          onCompleteItem: completeCalendarItem,
-          onEditItem: editCalendarItem,
-          onAddItem: () =>
-            openActivityModalForDate((calendarUiState as any).selectedDate || todayISO()),
-          onUpdateDraft: updateCalendarDraft,
-          onSaveEdit: saveCalendarEdit,
-          onCancelEdit: cancelCalendarEdit,
-          onDeleteRow: deleteCalRow,
-          onGoToPage: (targetPage: number) => {
-            calendarUiState.calendarPage = targetPage;
-            renderCalendar();
+    const rows = getFilteredAndSortedRows();
+    const draft = calendarUiState.editingId ? calendarUiState.draft : null;
+    const editModel = draft
+      ? {
+          draft: {
+            ...draft,
+            subjectId: entitySubjectId(draft),
           },
-          renderReadRow: renderCalendarReadRow,
-          renderEditRow: renderCalendarEditRow,
-        }),
-        body
-      );
-      renderEssayEvolution();
-      return;
-    }
-    body.innerHTML = renderHtml();
+          subjects: subjectsForSelection(entitySubjectId(draft)).map(s => ({
+            id: s.id,
+            name: s.name,
+          })),
+          statusOptions: [...STATUS_OPTIONS],
+          reviewOptions: [...REVIEW_OPTIONS],
+        }
+      : null;
+    mountPreact(
+      h(CalendarTable, {
+        rows,
+        page: clampCalendarPage(rows),
+        editingId: calendarUiState.editingId ?? null,
+        mobile: isMobileHistoryLayout(),
+        getRowModel: getCalendarRowModel,
+        editModel,
+        onCompleteItem: completeCalendarItem,
+        onEditItem: editCalendarItem,
+        onAddItem: () =>
+          openActivityModalForDate((calendarUiState as any).selectedDate || todayISO()),
+        onUpdateDraft: updateCalendarDraft,
+        onSaveEdit: saveCalendarEdit,
+        onCancelEdit: cancelCalendarEdit,
+        onDeleteRow: deleteCalRow,
+        onGoToPage: (targetPage: number) => {
+          calendarUiState.calendarPage = targetPage;
+          renderCalendar();
+        },
+        renderReadRow: renderCalendarReadRow,
+        renderEditRow: renderCalendarEditRow,
+      }),
+      body
+    );
     renderEssayEvolution();
   }
 
@@ -464,10 +460,15 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
     if (!doc) return;
     const el = doc.getElementById('calIndicadores');
     if (!el) return;
-    el.innerHTML = renderCalendarIndicators({
-      items: getRevisoesUnificadas(),
-      today: todayISO(),
-    });
+    mountPreact(
+      h(HtmlSlot, {
+        html: renderCalendarIndicators({
+          items: getRevisoesUnificadas(),
+          today: todayISO(),
+        }),
+      }),
+      el
+    );
   }
 
   function canMountPreact(el: Element | null | undefined): el is Element {
@@ -529,7 +530,7 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
     });
     const titleEl = doc.getElementById('calendarMonthTitle');
     if (titleEl) titleEl.textContent = result.title;
-    container.innerHTML = result.html;
+    mountPreact(h(HtmlSlot, { html: result.html }), container);
     renderWeekCalendar();
     renderDayDrawer();
   }
@@ -631,23 +632,35 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
     const currentMes = selMes.value;
     const currentTipo = selTipo.value;
 
-    const options = renderCalendarFilterOptions({
-      subjects: ctx.state.subjects || [],
-      monthKeys: collectMonthKeys(ctx.state.calendar || []),
-      reviewTypes: REVIEW_OPTIONS,
-      selectedSubject: current,
-      selectedMonth: currentMes,
-      selectedType: currentTipo,
-      escapeHtml,
-      escapeAttr,
-      monthLabel,
-    });
-
-    sel.innerHTML = options.subjects;
+    const monthKeys = collectMonthKeys(ctx.state.calendar || []);
+    mountPreact(
+      h(SelectOptionsList, {
+        placeholder: 'Todas as disciplinas',
+        options: (ctx.state.subjects || []).map((s: { id?: string; name?: string }) => ({
+          value: String(s.id || ''),
+          label: String(s.name || ''),
+        })),
+      }),
+      sel
+    );
     sel.value = current;
-    selMes.innerHTML = options.months;
+
+    mountPreact(
+      h(SelectOptionsList, {
+        placeholder: 'Todos os meses',
+        options: monthKeys.map(k => ({ value: k, label: monthLabel(k) })),
+      }),
+      selMes
+    );
     selMes.value = currentMes;
-    selTipo.innerHTML = options.types;
+
+    mountPreact(
+      h(SelectOptionsList, {
+        placeholder: 'Todos os tipos',
+        options: REVIEW_OPTIONS.map((o: string) => ({ value: o, label: o })),
+      }),
+      selTipo
+    );
     selTipo.value = currentTipo;
   }
 

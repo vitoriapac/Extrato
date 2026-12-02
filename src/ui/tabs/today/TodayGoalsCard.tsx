@@ -1,7 +1,9 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BulletBar } from '../../primitives/charts/charts.js';
+import { Collapsible } from '../../primitives/collapsible.js';
 import { Icon } from '../../primitives/icon.js';
+import { InputField } from '../../primitives/input-field.js';
 
 export interface TodayGoalsCardProps {
   /** Metas ainda nos valores iniciais e sem registros: não mostra denominadores que a pessoa não definiu. */
@@ -129,30 +131,35 @@ export function TodayGoalsCard({
               </div>
             )}
           </div>
-          <details class="inline-goal-edit">
-            <summary class="btn tertiary small cursor-pointer select-none">Ajustar meta</summary>
-            <label class="meta-hoje-time-goal mt-2">
-              <span>Meta (h)</span>
-              <input
-                type="number"
-                min="0"
-                step="0.25"
-                value={metaHorasHoje}
-                data-delegated-blur={`updateMetaHoursDay(${todayDayOfWeek},this.value)`}
-                onBlur={showSavedFeedback}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') (event.currentTarget as HTMLInputElement).blur();
-                }}
-                title="Ajuste rápido da meta de hoje"
-                aria-label="Meta de horas de hoje"
-              />
-            </label>
+          <Collapsible
+            className="inline-goal-edit"
+            density="compact"
+            keepMounted
+            title="Ajustar meta"
+          >
+            <InputField
+              label="Meta (h)"
+              inline
+              size="compact"
+              className="meta-hoje-time-goal mt-2"
+              type="number"
+              min="0"
+              step="0.25"
+              value={metaHorasHoje}
+              data-delegated-blur={`updateMetaHoursDay(${todayDayOfWeek},this.value)`}
+              onBlur={showSavedFeedback}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') (event.currentTarget as HTMLInputElement).blur();
+              }}
+              title="Ajuste rápido da meta de hoje"
+              aria-label="Meta de horas de hoje"
+            />
             {savedGoalFeedback && (
               <span class="text-xs text-status-success font-medium ml-2" role="status" aria-live="polite">
                 Salvo
               </span>
             )}
-          </details>
+          </Collapsible>
         </div>
         <div class="meta-hoje-chart mt-2">
           <BulletBar

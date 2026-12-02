@@ -261,7 +261,7 @@ test('perfil sem plano mostra o roteiro de 4 passos; o passo 1 é o campo de dat
   assert.match(html, /Monte seu plano em 4 passos/);
   assert.match(html, /aria-current="step"/);
   // O campo do cabeçalho fica oculto fora da Visão geral: a data se define dentro do roteiro.
-  assert.match(html, /<input type="date"[^>]*data-delegated-change="setRoadmapExamDate\(this\.value\)"/);
+  assert.match(html, /<input\b[^>]*type="date"[^>]*data-delegated-change="setRoadmapExamDate\(this\.value\)"/);
   assert.equal((html.match(/class="btn"/g) || []).length, 0);
 });
 

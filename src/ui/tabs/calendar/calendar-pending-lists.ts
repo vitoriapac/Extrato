@@ -1,3 +1,4 @@
+import { h } from 'preact';
 import { unifiedReviewLabel as defaultUnifiedItemLabel } from '../../../application/calendar/build-unified-reviews.js';
 import {
   isCalendarItemOverdue,
@@ -6,7 +7,12 @@ import {
   type UnifiedCalendarItem,
 } from '../../../domain/calendar/calendar-projection.js';
 import { CALENDAR_ACTIVITY_LABELS } from '../../../state/schema.js';
-import { renderIconSvg } from '../../primitives/icon.js';
+import { mountPreact } from '../../preact-mount.js';
+import {
+  OverdueGroupedList,
+  OverdueSummaryList,
+  TodayPendingList,
+} from './CalendarPendingListsView.js';
 import type { CalendarTabControllerContext } from './calendar-tab-controller.js';
 
 export interface CalendarPendingListsDeps {
@@ -29,8 +35,6 @@ export function createCalendarPendingLists(deps: CalendarPendingListsDeps) {
   const {
     ctx,
     getDoc,
-    escapeHtml,
-    escapeAttr,
     pluralize,
     todayISO,
     formatDatePt,
@@ -53,23 +57,6 @@ export function createCalendarPendingLists(deps: CalendarPendingListsDeps) {
     renderCalAtrasadas(elId);
   }
 
-  function quickReviewButton(item: Record<string, any>, elId: string) {
-    if (!String(elId || '').startsWith('hoje') || item.status === 'Concluído') {
-      return '';
-    }
-    if (item.isEvent) {
-      return `<button type="button" class="btn small ghost inline-flex items-center gap-1" data-calendar-view-event="${escapeAttr(item.id)}">Ver detalhes</button>`;
-    }
-    if (item.origem === 'Simulado') {
-      return '';
-    }
-    const startBtn =
-      item.kind === 'essay' && ctx.onStartTimer
-        ? `<button type="button" class="btn small ghost inline-flex items-center gap-1" data-calendar-start-timer="${escapeAttr(item.id)}">Iniciar</button>`
-        : '';
-    return `${startBtn}<button type="button" class="btn small tonal quick-review-btn inline-flex items-center gap-1" data-delegated-click="completeUnifiedReview('${escapeAttr(item.id)}','${escapeAttr(item.origem)}')">${renderIconSvg('check', { size: 13, className: 'icon-inline' })}${item.origem === 'Calendário' ? 'Concluir tarefa' : 'Revisar'}</button>`;
-  }
-
   function renderCalTarefasHoje(elId = 'calTarefasHoje') {
     const doc = getDoc();
     if (!doc) return;
@@ -90,25 +77,29 @@ export function createCalendarPendingLists(deps: CalendarPendingListsDeps) {
             )
           );
 
-    if (!items.length) {
-      const emptyLabel =
-        elId === 'hojeTarefasHoje'
-          ? 'Nenhum compromisso ou tarefa na Agenda para hoje (siga o Plano de hoje acima).'
-          : 'Nenhuma tarefa, compromisso ou revisão para hoje.';
-      ul.innerHTML = `<li class="upcoming-empty">${emptyLabel}</li>`;
-      return;
-    }
-    ul.innerHTML = items
-      .map(x => {
-        const kindLabel =
-          x.kind === 'review' ? 'Revisão' : CALENDAR_ACTIVITY_LABELS[x.kind] || 'Tarefa';
-        const timeBadge = x.startTime
-          ? `<span class="dias-pill mr-1">${escapeHtml(x.startTime)}</span>`
-          : '';
-        const subjectPart = x.subject && x.subject !== x.title ? ` · ${escapeHtml(x.subject)}` : '';
-        return `<li class="flex flex-wrap items-center gap-1.5"><span class="min-w-0 basis-full"><strong>${escapeHtml(x.title || defaultUnifiedItemLabel(x))}</strong>${subjectPart}</span><span class="dias-pill dias-hoje">${escapeHtml(kindLabel)}</span>${timeBadge}<span class="subject-progress-pill">${escapeHtml(x.status)}</span><span class="inline-flex flex-wrap items-center gap-1.5">${quickReviewButton(x, elId)}</span></li>`;
-      })
-      .join('');
+    const emptyLabel =
+      elId === 'hojeTarefasHoje'
+        ? 'Nenhum compromisso ou tarefa na Agenda para hoje (siga o Plano de hoje acima).'
+        : 'Nenhuma tarefa, compromisso ou revisão para hoje.';
+    mountPreact(
+      h(TodayPendingList, {
+        items: items.map(x => ({
+          id: x.id,
+          title: x.title || defaultUnifiedItemLabel(x),
+          subject: x.subject,
+          kindLabel: x.kind === 'review' ? 'Revisão' : CALENDAR_ACTIVITY_LABELS[x.kind] || 'Tarefa',
+          startTime: x.startTime || undefined,
+          status: x.status,
+          isEvent: Boolean((x as Record<string, any>).isEvent),
+          origem: x.origem,
+          kind: x.kind,
+          canStartTimer: Boolean(ctx.onStartTimer),
+        })),
+        emptyLabel,
+        elId,
+      }),
+      ul
+    );
   }
 
   // O total soma Agenda e Calendário; a Agenda só mostra a parte dela, então a origem fica à vista.
@@ -136,15 +127,32 @@ export function createCalendarPendingLists(deps: CalendarPendingListsDeps) {
 
     // A lista completa mora na Agenda; Hoje e Calendário mostram só a contagem com o caminho até ela.
     if (elId !== 'calAtrasadas') {
-      ul.innerHTML = items.length
-        ? `<li class="overdue-summary"><strong>${pluralize(items.length, 'pendência atrasada', 'pendências atrasadas')}</strong><span>${overdueOrigin(items)}</span><div class="flex items-center gap-2 mt-2">${elId === 'hojeAtrasadas' ? '' : '<button type="button" class="btn small" data-action="open-recovery-mission" title="Missão guiada de até 30 minutos">Resgatar atrasos</button>'}<button class="btn ghost small" type="button" data-delegated-click="navigateKpi('agenda','overdue')">Ver na Agenda</button></div></li>`
-        : '<li class="upcoming-empty">Nenhuma pendência atrasada.</li>';
+      mountPreact(
+        h(OverdueSummaryList, {
+          countLabel: items.length
+            ? pluralize(items.length, 'pendência atrasada', 'pendências atrasadas')
+            : null,
+          originLabel: items.length ? overdueOrigin(items) : '',
+          showRecoveryButton: elId !== 'hojeAtrasadas',
+        }),
+        ul
+      );
       return;
     }
     renderCalAtrasadas('calAtrasadasResumo');
 
     if (!items.length) {
-      ul.innerHTML = '<li class="upcoming-empty">Nenhuma pendência atrasada.</li>';
+      mountPreact(
+        h(OverdueGroupedList, {
+          countLabel: null,
+          originLabel: '',
+          datesCountLabel: '',
+          oldestDateLabel: '',
+          groups: [],
+          elId,
+        }),
+        ul
+      );
       return;
     }
     const groups = new Map<string, any[]>();
@@ -159,15 +167,32 @@ export function createCalendarPendingLists(deps: CalendarPendingListsDeps) {
       overdueExpansionInitialized.add(elId);
     }
 
-    ul.innerHTML =
-      `<li class="overdue-summary"><strong>${pluralize(items.length, 'pendência atrasada', 'pendências atrasadas')}</strong><span>${overdueOrigin(items)}${pluralize(entries.length, 'data', 'datas')} · mais antiga em ${formatDatePt(entries[0][0])}</span><button type="button" class="btn small mt-2 w-full" data-action="open-recovery-mission">Resgatar atrasos</button></li>` +
-      // Todas as datas: "Mostrar mais" é do montador de listas (#calAtrasadas).
-      entries
-        .map(([date, dateItems]) => {
-          const expanded = overdueExpandedDates[elId]?.has(date);
-          return `<li class="overdue-group"><button type="button" class="overdue-group-title" aria-expanded="${Boolean(expanded)}" data-delegated-click="toggleOverdueDate('${elId}','${date}')"><span><strong>${formatDatePt(date)}</strong><small>${pluralize(dateItems.length, 'pendência', 'pendências')} · ${pluralize(Math.abs(diasParaRevisao(date) || 0), 'dia', 'dias')} de atraso</small></span>${renderIconSvg('chevron-right', { size: 14, className: 'overdue-chevron' })}</button><ul ${expanded ? '' : 'hidden'}>${dateItems.map((x: any) => `<li><span style="flex:1">${escapeHtml(x.title || x.subject || '—')} — ${escapeHtml(defaultUnifiedItemLabel(x))}<span class="item-origin">${x.origem}</span></span>${x.origem === 'Calendário' ? `<button type="button" class="btn ghost small" data-calendar-move-today="${escapeAttr(x.id)}">Mover para hoje</button>` : ''}${quickReviewButton(x, elId)}</li>`).join('')}</ul></li>`;
-        })
-        .join('');
+    mountPreact(
+      h(OverdueGroupedList, {
+        countLabel: pluralize(items.length, 'pendência atrasada', 'pendências atrasadas'),
+        originLabel: overdueOrigin(items),
+        datesCountLabel: pluralize(entries.length, 'data', 'datas'),
+        oldestDateLabel: formatDatePt(entries[0][0]),
+        elId,
+        groups: entries.map(([date, dateItems]) => ({
+          date,
+          dateLabel: formatDatePt(date),
+          countLabel: pluralize(dateItems.length, 'pendência', 'pendências'),
+          delayLabel: pluralize(Math.abs(diasParaRevisao(date) || 0), 'dia', 'dias'),
+          expanded: Boolean(overdueExpandedDates[elId]?.has(date)),
+          items: dateItems.map((x: any) => ({
+            id: x.id,
+            label: `${x.title || x.subject || '—'} — ${defaultUnifiedItemLabel(x)}`,
+            origem: x.origem,
+            status: x.status,
+            isEvent: Boolean(x.isEvent),
+            kind: x.kind,
+            canStartTimer: Boolean(ctx.onStartTimer),
+          })),
+        })),
+      }),
+      ul
+    );
   }
 
   function completeUnifiedReview(id: string, origin: string) {

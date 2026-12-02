@@ -572,12 +572,35 @@
     font-size: var(--text-micro);
   }
 
+  .ui-input-field__control,
+  .ui-textarea-field__control {
+    min-height: var(--control-height);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-control);
+    background-color: var(--surface-card);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: max(1em, var(--text-small));
+    transition: border-color var(--motion-duration) ease;
+  }
+
+  .ui-textarea-field__control {
+    min-height: 5rem;
+    padding: var(--space-2) var(--space-3);
+    resize: vertical;
+  }
+
   .ui-select-field__control[aria-invalid='true'],
+  .ui-input-field__control[aria-invalid='true'],
+  .ui-textarea-field__control[aria-invalid='true'],
   .ui-combobox__input[aria-invalid='true'] {
     border-color: var(--red);
   }
 
   .ui-select-field__control:focus-visible,
+  .ui-input-field__control:focus-visible,
+  .ui-textarea-field__control:focus-visible,
   .ui-combobox__input:focus-visible {
     border-color: var(--accent);
     outline: 2px solid var(--accent);

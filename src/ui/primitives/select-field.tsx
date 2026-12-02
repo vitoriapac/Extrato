@@ -68,26 +68,36 @@ export function SelectField({
       <label for={selectId} class={hideLabel ? 'sr-only' : 'ui-select-field__label'}>
         {label}
       </label>
-      <select
-        id={selectId}
-        class={controlClass}
-        aria-invalid={error ? 'true' : undefined}
-        aria-describedby={describedBy}
-        {...rest}
-      >
-        {placeholder !== undefined && (
-          <option value="" disabled>
-            {placeholder}
-          </option>
-        )}
-        {options
-          ? options.map(opt => (
-              <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-                {opt.label}
-              </option>
-            ))
-          : children}
-      </select>
+      {rest.dangerouslySetInnerHTML ? (
+        <select
+          id={selectId}
+          class={controlClass}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={describedBy}
+          {...rest}
+        />
+      ) : (
+        <select
+          id={selectId}
+          class={controlClass}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={describedBy}
+          {...rest}
+        >
+          {placeholder !== undefined && (
+            <option value="" disabled>
+              {placeholder}
+            </option>
+          )}
+          {options
+            ? options.map(opt => (
+                <option key={opt.value} value={opt.value} disabled={opt.disabled}>
+                  {opt.label}
+                </option>
+              ))
+            : children}
+        </select>
+      )}
       {hint && (
         <p id={hintId} class="ui-field__hint">
           {hint}
@@ -413,5 +423,35 @@ export function Combobox({
         </p>
       )}
     </div>
+  );
+}
+
+
+/**
+ * Lista declarativa de `<option>` para popular `<select>` via `mountPreact`.
+ */
+export function SelectOptionsList({
+  placeholder,
+  options,
+  selectedValue,
+}: {
+  placeholder?: string;
+  options: SelectOption[];
+  selectedValue?: string;
+}) {
+  return (
+    <>
+      {placeholder !== undefined && <option value="">{placeholder}</option>}
+      {options.map(opt => (
+        <option
+          key={opt.value}
+          value={opt.value}
+          disabled={opt.disabled}
+          selected={selectedValue !== undefined ? opt.value === selectedValue : undefined}
+        >
+          {opt.label}
+        </option>
+      ))}
+    </>
   );
 }

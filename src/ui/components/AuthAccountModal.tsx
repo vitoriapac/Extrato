@@ -5,6 +5,7 @@ import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Dialog } from '../primitives/dialog.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
 
 export interface AuthAccountModalProps {
   open: boolean;
@@ -300,20 +301,16 @@ export function AuthAccountModal({
             <div class="flex-grow border-t border-border-default" />
           </div>
 
-          <div class="flex flex-col gap-2">
-            <label for="saasAuthEmailInput" class="text-xs font-medium text-text">
-              Seu e-mail de estudante
-            </label>
-            <input
-              id="saasAuthEmailInput"
-              type="email"
-              required
-              value={emailInput}
-              onInput={e => setEmailInput((e.target as HTMLInputElement).value)}
-              placeholder="voce@exemplo.com.br"
-              class="min-h-touch sm:min-h-control px-3 py-2 text-sm rounded border border-border-default bg-surface-card text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-            />
-          </div>
+          <InputField
+            id="saasAuthEmailInput"
+            label="Seu e-mail de estudante"
+            fullWidth
+            type="email"
+            required
+            value={emailInput}
+            onInput={e => setEmailInput((e.target as HTMLInputElement).value)}
+            placeholder="voce@exemplo.com.br"
+          />
 
           {statusMessage && (
             <div

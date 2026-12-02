@@ -1,6 +1,8 @@
 import { h } from 'preact';
 import { revealAdvanced } from '../../essential-mode.js';
 import { mountPreact } from '../../preact-mount.js';
+import { HtmlSlot } from '../../components/HtmlSlot.js';
+import { PerformancePageShell } from './PerformancePageShell.js';
 import {
   PROOF_SECTIONS,
   createPerformanceViewState,
@@ -159,17 +161,25 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
     const container = doc.getElementById('progressChart');
     if (!container) return;
     const state = deps.getState();
-    container.innerHTML = renderProgressChartView({
-      data: state.progressHistory || [],
-      formatDate: formatDatePt,
-    });
+    mountPreact(
+      h(HtmlSlot, {
+        html: renderProgressChartView({
+          data: state.progressHistory || [],
+          formatDate: formatDatePt,
+        }),
+      }),
+      container
+    );
   }
 
   function renderRadarDisciplinas() {
     if (!doc) return;
     const container = doc.getElementById('radarChart');
     if (!container) return;
-    container.innerHTML = performanceAnalyticsController.renderRadarHtml();
+    mountPreact(
+      h(HtmlSlot, { html: performanceAnalyticsController.renderRadarHtml() }),
+      container
+    );
   }
 
   const performanceAnalyticsController = createPerformanceAnalyticsController({
@@ -448,7 +458,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
     if (isRealDomTarget) {
       let navMount = target.querySelector('#performanceNavMount') as Element | null;
       if (!navMount) {
-        target.innerHTML = `<div class="performance-page"><header class="page-header"><div class="page-header__text"><h2>Desempenho</h2></div></header><div id="performanceNavMount"></div><div id="performanceChromeArea" class="contents"></div><div id="performanceSectionContent" role="tabpanel"></div></div>`;
+        mountPreact(h(PerformancePageShell, null), target);
         navMount = target.querySelector('#performanceNavMount') as Element | null;
       }
 
@@ -473,17 +483,22 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
         const filtersExpanded =
           chromeArea.querySelector('#performanceToolbar')?.getAttribute('data-collapsed') ===
           'false';
-        chromeArea.innerHTML = renderPerformanceChromeHtml({
-          viewState: performanceViewState,
-          range,
-          activeExamCount: (state.examBlueprint?.activeExamTags || []).length,
-          filtersExpanded,
-          escapeHtml,
-        });
+        mountPreact(
+          h(HtmlSlot, {
+            html: renderPerformanceChromeHtml({
+              viewState: performanceViewState,
+              range,
+              activeExamCount: (state.examBlueprint?.activeExamTags || []).length,
+              filtersExpanded,
+              escapeHtml,
+            }),
+          }),
+          chromeArea
+        );
       }
 
       // Progresso e radar moram dentro do conteúdo de Disciplinas só enquanto ele existe: antes de trocar o
-      // conteúdo, voltam para a seção de origem, senão o innerHTML os destruiria.
+      // conteúdo, voltam para a seção de origem, senão a remontagem os destruiria.
       for (const id of ['performanceProgressMode', 'performanceRadarMode']) {
         const mode = doc.getElementById(id);
         if (mode && progressSection && mode.parentElement !== progressSection)
@@ -495,13 +510,18 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
           'aria-labelledby',
           `performanceTab-${examSection ? 'questions' : performanceViewState.section}`
         );
-        sectionContent.innerHTML =
-          fullSectionHtml ||
-          renderPerformanceDefaultBody({
-            viewState: performanceViewState,
-            escapeHtml,
-            escapeAttr,
-          });
+        mountPreact(
+          h(HtmlSlot, {
+            html:
+              fullSectionHtml ||
+              renderPerformanceDefaultBody({
+                viewState: performanceViewState,
+                escapeHtml,
+                escapeAttr,
+              }),
+          }),
+          sectionContent
+        );
         // Termos com "?" (Prontidão etc.) ganham a definição curta junto do primeiro uso.
         decorateTermHints(sectionContent as unknown as ParentNode);
         // Radar e progresso moram em painéis do mesmo painel de Desempenho, fora do conteúdo da subaba.
@@ -510,14 +530,19 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
         watchCharts(panel as Element);
       }
     } else {
-      target.innerHTML = renderPerformancePage({
-        viewState: performanceViewState,
-        range,
-        sectionHtml: fullSectionHtml,
-        activeExamCount: (state.examBlueprint?.activeExamTags || []).length,
-        escapeHtml,
-        escapeAttr,
-      });
+      mountPreact(
+        h(HtmlSlot, {
+          html: renderPerformancePage({
+            viewState: performanceViewState,
+            range,
+            sectionHtml: fullSectionHtml,
+            activeExamCount: (state.examBlueprint?.activeExamTags || []).length,
+            escapeHtml,
+            escapeAttr,
+          }),
+        }),
+        target
+      );
     }
 
     if (examSection) {

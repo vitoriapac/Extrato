@@ -24,6 +24,7 @@ import {
 import type { ExamProfile } from '../../../core/types.js';
 import { ExamExtraPhasesCard } from '../../components/ExamExtraPhasesCard.js';
 import { ExamProfilesPanel, type ExamProfileDraft } from '../../components/ExamProfilesPanel.js';
+import { ExamIntelligenceOverview, HtmlFragment } from './ExamMatrixWidgets.js';
 import { studiedTopicsOutsideScope } from '../../../domain/exams/exam-scope.js';
 import { isSameWeek, localDateISO } from '../../../application/selectors/app-selectors.js';
 
@@ -197,7 +198,12 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
     const filtersWereOpen = Boolean(
       container.querySelector?.('details.exam-matrix-filters-fold[open]')
     );
-    container.innerHTML = renderExamMatrix(model, { selectedTopicId: selectedExamMatrixTopicId });
+    mountPreact(
+      h(HtmlFragment, {
+        html: renderExamMatrix(model, { selectedTopicId: selectedExamMatrixTopicId }),
+      }),
+      container
+    );
     if (filtersWereOpen)
       (
         container.querySelector?.('details.exam-matrix-filters-fold') as HTMLDetailsElement | null
@@ -208,7 +214,7 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
     if (quadrantsFold) quadrantsFold.open = quadrantsWasOpen ?? false;
     const opportunity = ctx.document.getElementById('examOpportunity');
     // Uma prioridade só: a "Maior oportunidade na banca" não tem mais bloco próprio; a lista dos quadrantes já a mostra.
-    if (opportunity) opportunity.innerHTML = '';
+    if (opportunity) mountPreact(null, opportunity);
 
     const advanced = container.querySelector<HTMLDetailsElement>('.exam-matrix-more-filters');
     if (advanced)
@@ -233,38 +239,59 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
       topics: ctx.examScopedTopics(),
       blueprint: state.examBlueprint,
     });
-    if (quality) quality.innerHTML = renderExamDataQuality(qualityModel);
+    if (quality) mountPreact(h(HtmlFragment, { html: renderExamDataQuality(qualityModel) }), quality);
 
     const scopedTopics = ctx.examScopedTopics();
     const overview = ctx.document.getElementById('examIntelligenceOverview');
     if (overview) {
       overview.hidden = !qualityModel.examCount;
-      overview.innerHTML = qualityModel.examCount
-        ? `<strong>${qualityModel.mappedTopics}${qualityModel.eligibleTopics ? ` de ${qualityModel.eligibleTopics}` : ''} tópicos do edital mapeados ao histórico da banca</strong>${renderTopicUniverse({ inScope: scopedTopics.length, remaining: countRemainingTopics(scopedTopics), mapped: qualityModel.mappedTopics })}`
-        : '';
+      mountPreact(
+        qualityModel.examCount
+          ? h(ExamIntelligenceOverview, {
+              mappedTopics: qualityModel.mappedTopics,
+              eligibleTopics: qualityModel.eligibleTopics,
+              topicUniverseHtml: renderTopicUniverse({
+                inScope: scopedTopics.length,
+                remaining: countRemainingTopics(scopedTopics),
+                mapped: qualityModel.mappedTopics,
+              }),
+            })
+          : null,
+        overview
+      );
     }
 
     const audit = ctx.document.getElementById('examConfigurationAudit');
     if (audit)
-      audit.innerHTML = renderExamConfigurationAudit(
-        buildExamConfigurationAudit({
-          topics: ctx.examScopedTopics(),
-          blueprint: state.examBlueprint,
-          exams: state.exams,
-          examQuestions: state.examQuestions,
-        })
+      mountPreact(
+        h(HtmlFragment, {
+          html: renderExamConfigurationAudit(
+            buildExamConfigurationAudit({
+              topics: ctx.examScopedTopics(),
+              blueprint: state.examBlueprint,
+              exams: state.exams,
+              examQuestions: state.examQuestions,
+            })
+          ),
+        }),
+        audit
       );
 
     const evidence = ctx.document.getElementById('examIntelligenceSummary');
     if (evidence)
-      evidence.innerHTML = renderExamIntelligence(
-        buildExamIntelligenceViewModel({
-          topics: ctx.examScopedTopics(),
-          blueprint: state.examBlueprint,
-          exams: state.exams,
-          examQuestions: state.examQuestions,
+      mountPreact(
+        h(HtmlFragment, {
+          html: renderExamIntelligence(
+            buildExamIntelligenceViewModel({
+              topics: ctx.examScopedTopics(),
+              blueprint: state.examBlueprint,
+              exams: state.exams,
+              examQuestions: state.examQuestions,
+            }),
+            { projection: ctx.currentAchievementProjection().model }
+          ),
         }),
-        { projection: ctx.currentAchievementProjection().model }
+        evidence
       );
 
     renderHistoricalExamMatrix();
@@ -304,7 +331,7 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
     });
     const pct = (value: unknown) => (value == null ? 'sem dados' : `${value}%`);
     // Todas as disciplinas, da maior lacuna à menor; "Mostrar mais" é do montador de listas.
-    el.innerHTML = rows.length
+    const matrixHtml = rows.length
       ? `<div class="mastery-matrix"><div class="mastery-matrix-head"><span>Disciplina</span><span>Cobertura</span><span>Domínio</span><span>Retenção</span><span>Lacuna</span></div>${rows
           .sort((a: any, b: any) => (b.gap ?? -999) - (a.gap ?? -999))
           .map(
@@ -334,6 +361,7 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
           )
           .join('')}</div>`
       : '<div class="upcoming-empty">Cadastre disciplinas e tópicos para montar a matriz.</div>';
+    mountPreact(h(HtmlFragment, { html: matrixHtml }), el);
   }
 
   function renderExamBlueprintConfig() {
@@ -422,14 +450,19 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
     const content = ctx.document.getElementById('examClassificationContent');
     if (!content) return;
     const state = ctx.getState();
-    content.innerHTML = renderExamClassificationReview({
-      exams: state.exams,
-      examQuestions: state.examQuestions,
-      subjects: state.subjects,
-      activeExamTags: state.examBlueprint?.activeExamTags || [],
-      filter: examClassificationFilter,
-      page: examClassificationPage,
-    });
+    mountPreact(
+      h(HtmlFragment, {
+        html: renderExamClassificationReview({
+          exams: state.exams,
+          examQuestions: state.examQuestions,
+          subjects: state.subjects,
+          activeExamTags: state.examBlueprint?.activeExamTags || [],
+          filter: examClassificationFilter,
+          page: examClassificationPage,
+        }),
+      }),
+      content
+    );
   }
 
   function closeExamClassificationReview() {

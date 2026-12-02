@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
 import { pluralize } from '../../../core/utils.js';
+import { InputField } from '../../primitives/input-field.js';
 
 export interface TopicStrategyEditorCardProps {
   model: any;
@@ -66,31 +67,29 @@ export function TopicStrategyEditorCard({ model }: TopicStrategyEditorCardProps)
       )}
 
       <div class="topic-strategy-fields">
-        <label>
-          Importância na prova (%)
-          <input
-            type="number"
-            min="0"
-            max="100"
-            step="1"
-            placeholder="Herdar automaticamente"
-            value={model?.examImportance ?? ''}
-            data-delegated-blur={`updateTopicStrategy('${model?.subjectId}','${model?.topicId}','examImportance',this.value)`}
-          />
-          <small>Deixe vazio para usar catálogo ou peso da disciplina.</small>
-        </label>
-        <label>
-          Esforço total estimado (min)
-          <input
-            type="number"
-            min="1"
-            step="5"
-            placeholder="Não definido"
-            value={model?.estimatedStudyMinutes ?? ''}
-            data-delegated-blur={`updateTopicStrategy('${model?.subjectId}','${model?.topicId}','estimatedStudyMinutes',this.value)`}
-          />
-          <small>Define a carga restante, sem limitar cada sessão.</small>
-        </label>
+        <InputField
+          label="Importância na prova (%)"
+          size="compact"
+          hint="Deixe vazio para usar catálogo ou peso da disciplina."
+          type="number"
+          min="0"
+          max="100"
+          step="1"
+          placeholder="Herdar automaticamente"
+          value={model?.examImportance ?? ''}
+          data-delegated-blur={`updateTopicStrategy('${model?.subjectId}','${model?.topicId}','examImportance',this.value)`}
+        />
+        <InputField
+          label="Esforço total estimado (min)"
+          size="compact"
+          hint="Define a carga restante, sem limitar cada sessão."
+          type="number"
+          min="1"
+          step="5"
+          placeholder="Não definido"
+          value={model?.estimatedStudyMinutes ?? ''}
+          data-delegated-blur={`updateTopicStrategy('${model?.subjectId}','${model?.topicId}','estimatedStudyMinutes',this.value)`}
+        />
       </div>
 
       <details class="topic-prerequisites">

@@ -9,6 +9,7 @@ import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Dialog } from '../primitives/dialog.js';
 import { Icon } from '../primitives/icon.js';
+import { SelectField } from '../primitives/select-field.js';
 
 export interface PaywallModalProps {
   open: boolean;
@@ -204,21 +205,18 @@ export function PaywallModal({
           {/* Opções de Parcelamento no Cartão (Plano Anual) */}
           {isCard && isAnnual && (
             <div class="pt-2 border-t border-border-default flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-              <label for="cardInstallmentsSelect" class="text-xs font-medium text-text">
-                Número de parcelas no cartão:
-              </label>
-              <select
+              <SelectField
                 id="cardInstallmentsSelect"
-                value={selectedInstallments}
+                label="Número de parcelas no cartão:"
+                inline
+                size="compact"
+                value={String(selectedInstallments)}
                 onChange={e => setSelectedInstallments(Number((e.target as HTMLSelectElement).value))}
-                class="min-h-control px-3 py-1 text-xs rounded border border-border-default bg-surface-page text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-              >
-                {selectedPlan.installments.map(opt => (
-                  <option key={opt.installments} value={opt.installments}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                options={selectedPlan.installments.map(opt => ({
+                  value: String(opt.installments),
+                  label: opt.label,
+                }))}
+              />
             </div>
           )}
         </div>

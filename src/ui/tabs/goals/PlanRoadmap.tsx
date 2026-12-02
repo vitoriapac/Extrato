@@ -1,3 +1,5 @@
+import { InputField } from '../../primitives/input-field.js';
+
 export interface PlanRoadmapProps {
   hasExamDate: boolean;
   hasHours: boolean;
@@ -13,14 +15,14 @@ export function PlanRoadmap({ hasExamDate, hasHours, hasContent = false, hasPlan
       label: 'Data da prova',
       // O campo do cabeçalho fica oculto fora da Visão geral: a data se define aqui mesmo.
       action: (
-        <label class="plan-roadmap__date">
-          <span>Data da prova</span>
-          <input
-            type="date"
-            aria-label="Data da prova"
-            data-delegated-change="setRoadmapExamDate(this.value)"
-          />
-        </label>
+        <InputField
+          label="Data da prova"
+          size="compact"
+          className="plan-roadmap__date"
+          type="date"
+          aria-label="Data da prova"
+          data-delegated-change="setRoadmapExamDate(this.value)"
+        />
       ),
     },
     {

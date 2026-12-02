@@ -6,6 +6,7 @@ import { buildSimulatedRemediationDiagnostic } from '../../../domain/diagnostics
 import { addDays } from '../../../application/selectors/app-selectors.js';
 import { lazyView } from '../../lazy-view.js';
 import { mountPreact, unmountPreact } from '../../preact-mount.js';
+import { HtmlSlot } from '../../components/HtmlSlot.js';
 import { createErrorFlashcard } from '../../../domain/notebook/error-notebook-engine.js';
 import { runUndoable } from '../../undoable.js';
 import { DEFAULT_PAGE_SIZE } from '../../progressive-list.js';
@@ -322,13 +323,18 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
         : '';
 
       if (trendVisual.simulations.length >= 2 || guessBannerHtml) {
-        evolutionSlot.innerHTML =
-          (trendVisual.simulations.length >= 2
-            ? renderSimulationTrendChart({ visual: trendVisual })
-            : '') + guessBannerHtml;
+        mountPreact(
+          h(HtmlSlot, {
+            html:
+              (trendVisual.simulations.length >= 2
+                ? renderSimulationTrendChart({ visual: trendVisual })
+                : '') + guessBannerHtml,
+          }),
+          evolutionSlot
+        );
         evolutionSlot.hidden = false;
       } else {
-        evolutionSlot.innerHTML = '';
+        mountPreact(null, evolutionSlot);
         evolutionSlot.hidden = true;
       }
     }
@@ -363,7 +369,7 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
           .join(''),
     });
 
-    body.innerHTML = controller.renderSimulationsHtml();
+    mountPreact(controller.buildSimulationsVNode(), body);
     body.querySelectorAll?.('.breakdown-row').forEach(row => {
       const id = row.previousElementSibling?.getAttribute('data-id');
       if (id && editingBreakdowns.has(id)) row.querySelector('details')?.setAttribute('open', '');

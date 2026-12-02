@@ -6,6 +6,7 @@ import {
 } from '../../../domain/calendar/calendar-projection.js';
 import { Button } from '../../primitives/button.js';
 import { Badge } from '../../primitives/badge.js';
+import { Collapsible } from '../../primitives/collapsible.js';
 import { Icon } from '../../primitives/icon.js';
 
 export interface EssayEvolutionCardProps {
@@ -69,9 +70,14 @@ export function EssayEvolutionCard({
         </p>
       )}
 
-      <details class="limits-disclosure" open={summary.latestBelowMinimum}>
-        <summary>Ver lista e critérios das redações</summary>
-        <div class="pt-2 space-y-3">
+      <Collapsible
+        className="limits-disclosure"
+        density="compact"
+        keepMounted
+        defaultOpen={summary.latestBelowMinimum}
+        title="Ver lista e critérios das redações"
+      >
+        <div class="pt-1 space-y-3">
           {ESSAY_CRITERIA.some(({ key }) => summary.criteriaAverages[key] !== null) && (
             <div class="text-xs text-content-secondary">
               <span>Média por critério: </span>
@@ -146,7 +152,7 @@ export function EssayEvolutionCard({
             </Button>
           )}
         </div>
-      </details>
+      </Collapsible>
     </section>
   );
 }

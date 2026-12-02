@@ -1,3 +1,4 @@
+import { h } from 'preact';
 import {
   accuracyFromCounts,
   calculateWeightedTrend as defaultCalculateWeightedTrend,
@@ -12,6 +13,9 @@ import { buildErrorAnalysisViewModel as defaultBuildErrorAnalysisViewModel } fro
 import { renderErrorAnalysis as defaultRenderErrorAnalysis } from '../../renderers/error-analysis-renderer.js';
 import { selectWeakTopics, renderWeakTopics } from './question-weak-topics.js';
 import { subjectColorOf } from '../../../domain/subjects/subject-color.js';
+import { mountPreact } from '../../preact-mount.js';
+import { SelectOptionsList } from '../../primitives/select-field.js';
+import { EmptyAnalyticsState, HtmlFragment } from './QuestionAnalyticsWidgets.js';
 
 export interface QuestionAnalyticsControllerOptions {
   document: any;
@@ -93,27 +97,36 @@ export function createQuestionAnalyticsController(opts: QuestionAnalyticsControl
       setPerformanceSubjectIdInternal(currentSubjectId);
     }
 
-    select.innerHTML = subjects
-      .map(
-        subject =>
-          `<option value="${opts.escapeAttr(subject.id)}" ${subject.id === currentSubjectId ? 'selected' : ''}>${opts.escapeHtml(subject.name)}</option>`
-      )
-      .join('');
+    mountPreact(
+      h(SelectOptionsList, {
+        options: subjects.map(subject => ({
+          value: subject.id,
+          label: subject.name,
+        })),
+        selectedValue: currentSubjectId ?? '',
+      }),
+      select
+    );
 
     const weakMount = opts.document.getElementById('weakTopicsMount');
     if (weakMount) {
-      weakMount.innerHTML = renderWeakTopics({
-        topics: selectWeakTopics({
-          topics: subjects.flatMap(subject =>
-            opts
-              .getSubjectTopicPerformance(subject.id)
-              .map(topic => ({ ...topic, subjectName: subject.name }))
-          ),
-          records: opts.validQuestionRecords(),
+      mountPreact(
+        h(HtmlFragment, {
+          html: renderWeakTopics({
+            topics: selectWeakTopics({
+              topics: subjects.flatMap(subject =>
+                opts
+                  .getSubjectTopicPerformance(subject.id)
+                  .map(topic => ({ ...topic, subjectName: subject.name }))
+              ),
+              records: opts.validQuestionRecords(),
+            }),
+            formatDate: opts.formatDatePt,
+            escapeHtml: opts.escapeHtml,
+          }),
         }),
-        formatDate: opts.formatDatePt,
-        escapeHtml: opts.escapeHtml,
-      });
+        weakMount
+      );
     }
 
     const summary = opts.document.getElementById('questionAnalyticsSummary');
@@ -123,12 +136,10 @@ export function createQuestionAnalyticsController(opts: QuestionAnalyticsControl
     const coverageEl = opts.document.getElementById('questionDataCoverage');
 
     if (!currentSubjectId) {
-      if (summary) summary.innerHTML = '';
-      const emptyHtml =
-        '<div class="empty-state"><p>Cadastre uma disciplina para iniciar a análise.</p></div>';
-      if (bars) bars.innerHTML = emptyHtml;
-      if (weeklyEl) weeklyEl.innerHTML = emptyHtml;
-      if (profileEl) profileEl.innerHTML = emptyHtml;
+      if (summary) mountPreact(null, summary);
+      if (bars) mountPreact(h(EmptyAnalyticsState, null), bars);
+      if (weeklyEl) mountPreact(h(EmptyAnalyticsState, null), weeklyEl);
+      if (profileEl) mountPreact(h(EmptyAnalyticsState, null), profileEl);
       if (coverageEl) coverageEl.textContent = '0% identificadas';
       return;
     }
@@ -148,7 +159,12 @@ export function createQuestionAnalyticsController(opts: QuestionAnalyticsControl
 
     if (coverageEl) coverageEl.textContent = `${coverage}% identificadas`;
     if (summary) {
-      summary.innerHTML = renderQuestionAnalyticsSummary({ resolved, accuracy, coverage, trend });
+      mountPreact(
+        h(HtmlFragment, {
+          html: renderQuestionAnalyticsSummary({ resolved, accuracy, coverage, trend }),
+        }),
+        summary
+      );
     }
 
     const topicPerformance = opts.getSubjectTopicPerformance(currentSubjectId);
@@ -178,22 +194,32 @@ export function createQuestionAnalyticsController(opts: QuestionAnalyticsControl
     const currentSubjectColorSlot = activeSubject ? subjectColorOf(activeSubject, subjects) : 1;
 
     if (bars) {
-      bars.innerHTML = renderTopicQuestionPerformance({
-        mode: viewMode,
-        topics: filteredPerformance,
-        masteryForTopic: (id: string) => opts.topicMasteryIndex(currentSubjectId!, id),
-        colorSlot: currentSubjectColorSlot,
-        escapeHtml: opts.escapeHtml,
-      });
+      mountPreact(
+        h(HtmlFragment, {
+          html: renderTopicQuestionPerformance({
+            mode: viewMode,
+            topics: filteredPerformance,
+            masteryForTopic: (id: string) => opts.topicMasteryIndex(currentSubjectId!, id),
+            colorSlot: currentSubjectColorSlot,
+            escapeHtml: opts.escapeHtml,
+          }),
+        }),
+        bars
+      );
     }
 
     if (weeklyEl) {
-      weeklyEl.innerHTML = renderWeeklyQuestionTrend({
-        weeks: weekly,
-        trend,
-        colorSlot: currentSubjectColorSlot,
-        formatDate: opts.formatDatePt,
-      });
+      mountPreact(
+        h(HtmlFragment, {
+          html: renderWeeklyQuestionTrend({
+            weeks: weekly,
+            trend,
+            colorSlot: currentSubjectColorSlot,
+            formatDate: opts.formatDatePt,
+          }),
+        }),
+        weeklyEl
+      );
     }
 
     const subjectTopics = opts.activeTopics().filter(topic => topic.subjectId === currentSubjectId);
@@ -243,10 +269,15 @@ export function createQuestionAnalyticsController(opts: QuestionAnalyticsControl
     });
 
     if (profileEl) {
-      profileEl.innerHTML = renderErrorAnalysis(errorModel, {
-        toolbar: errorToolbar,
-        escapeHtml: opts.escapeHtml,
-      });
+      mountPreact(
+        h(HtmlFragment, {
+          html: renderErrorAnalysis(errorModel, {
+            toolbar: errorToolbar,
+            escapeHtml: opts.escapeHtml,
+          }),
+        }),
+        profileEl
+      );
     }
   }
 

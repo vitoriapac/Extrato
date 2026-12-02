@@ -3,6 +3,7 @@ import { suggestReviewRating } from '../../domain/reviews.js';
 import { BottomSheet } from '../primitives/bottom-sheet.js';
 import { Button } from '../primitives/button.js';
 import { Icon, type IconName } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
 
 export type ReviewRatingKey = 'again' | 'hard' | 'good' | 'easy';
 
@@ -89,29 +90,27 @@ export function ReviewRatingSheet({
     >
       <fieldset class="review-practice">
         <legend>Revisou resolvendo questões? (opcional)</legend>
-        <label>
-          Resolvidas
-          <input
-            id="reviewPracticeResolved"
-            type="number"
-            min="0"
-            inputMode="numeric"
-            value={resolved}
-            onInput={event => setResolved((event.target as HTMLInputElement).value)}
-          />
-        </label>
-        <label>
-          Acertos
-          <input
-            id="reviewPracticeCorrect"
-            type="number"
-            min="0"
-            max={resolvedCount || undefined}
-            inputMode="numeric"
-            value={correct}
-            onInput={event => setCorrect((event.target as HTMLInputElement).value)}
-          />
-        </label>
+        <InputField
+          id="reviewPracticeResolved"
+          label="Resolvidas"
+          size="compact"
+          type="number"
+          min="0"
+          inputMode="numeric"
+          value={resolved}
+          onInput={event => setResolved((event.target as HTMLInputElement).value)}
+        />
+        <InputField
+          id="reviewPracticeCorrect"
+          label="Acertos"
+          size="compact"
+          type="number"
+          min="0"
+          max={resolvedCount || undefined}
+          inputMode="numeric"
+          value={correct}
+          onInput={event => setCorrect((event.target as HTMLInputElement).value)}
+        />
         <label class="review-practice__check">
           <input
             type="checkbox"

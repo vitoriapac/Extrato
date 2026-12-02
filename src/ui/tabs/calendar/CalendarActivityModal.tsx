@@ -19,7 +19,10 @@ import {
 import { calculateCebraspeEssayScore } from '../../../domain/exams/essay-scoring.js';
 import { Dialog } from '../../primitives/dialog.js';
 import { Button } from '../../primitives/button.js';
+import { Collapsible } from '../../primitives/collapsible.js';
 import { Icon } from '../../primitives/icon.js';
+import { InputField, TextareaField } from '../../primitives/input-field.js';
+import { SelectField } from '../../primitives/select-field.js';
 import { formatPlanMinutes } from '../../../core/format-duration.js';
 import type { DraftOverloadPreview } from '../../../domain/calendar/calendar-projection.js';
 
@@ -94,8 +97,6 @@ const EMPTY_DRAFT: CalendarActivityDraft = {
 
 const LABEL_CLASS =
   'block text-xs font-medium text-content-secondary mb-1';
-const CONTROL_CLASS =
-  'w-full rounded-md border border-border-control bg-surface-paper px-3 py-2 text-sm text-content-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent';
 
 export function CalendarActivityModal({
   open,
@@ -219,60 +220,46 @@ export function CalendarActivityModal({
         )}
 
         <div class="space-y-3">
-          <div>
-            <label for="calActivityTitle" class={LABEL_CLASS}>
-              Título
-            </label>
-            <input
-              id="calActivityTitle"
-              type="text"
-              required
-              aria-invalid={errorField === 'title'}
-              placeholder={titlePlaceholder[draft.kind] || titlePlaceholder.task}
-              value={draft.title}
-              onInput={e => updateField('title', (e.currentTarget as HTMLInputElement).value)}
-              class={CONTROL_CLASS}
-            />
-          </div>
+          <InputField
+            id="calActivityTitle"
+            label="Título"
+            fullWidth
+            type="text"
+            required
+            aria-invalid={errorField === 'title'}
+            placeholder={titlePlaceholder[draft.kind] || titlePlaceholder.task}
+            value={draft.title}
+            onInput={e => updateField('title', (e.currentTarget as HTMLInputElement).value)}
+          />
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="calActivityKind" class={LABEL_CLASS}>
-                Tipo
-              </label>
-              <select
-                id="calActivityKind"
-                value={draft.kind}
-                onChange={e =>
-                  updateField(
-                    'kind',
-                    (e.currentTarget as HTMLSelectElement).value as CalendarActivityKind
-                  )
-                }
-                class={CONTROL_CLASS}
-              >
-                {CALENDAR_ACTIVITY_KINDS.map(kind => (
-                  <option key={kind} value={kind}>
-                    {CALENDAR_ACTIVITY_LABELS[kind]}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SelectField
+              id="calActivityKind"
+              label="Tipo"
+              value={draft.kind}
+              onChange={e =>
+                updateField(
+                  'kind',
+                  (e.currentTarget as HTMLSelectElement).value as CalendarActivityKind
+                )
+              }
+              options={CALENDAR_ACTIVITY_KINDS.map(kind => ({
+                value: kind,
+                label: CALENDAR_ACTIVITY_LABELS[kind],
+              }))}
+            />
 
-            <div>
-              <label for="calActivityDate" class={LABEL_CLASS}>
-                Data
-              </label>
-              <input
-                id="calActivityDate"
-                type="date"
-                required
-                aria-invalid={errorField === 'date'}
-                value={draft.date}
-                onChange={e => updateField('date', (e.currentTarget as HTMLInputElement).value)}
-                class={`${CONTROL_CLASS} font-mono tabular-nums`}
-              />
-            </div>
+            <InputField
+              id="calActivityDate"
+              label="Data"
+              fullWidth
+              inputClassName="font-mono tabular-nums"
+              type="date"
+              required
+              aria-invalid={errorField === 'date'}
+              value={draft.date}
+              onChange={e => updateField('date', (e.currentTarget as HTMLInputElement).value)}
+            />
           </div>
         </div>
 
@@ -281,240 +268,180 @@ export function CalendarActivityModal({
             <div class="text-xs font-semibold uppercase tracking-[0.08em] text-content-secondary">
               Dados da redação / discursiva
             </div>
-            <div>
-              <label for="calEssayKind" class={LABEL_CLASS}>
-                Modalidade
-              </label>
-              <select
-                id="calEssayKind"
-                value={draft.essayKind || 'redacao'}
-                onChange={e =>
-                  updateField('essayKind', (e.currentTarget as HTMLSelectElement).value as EssayKind)
-                }
-                class={CONTROL_CLASS}
-              >
-                {ESSAY_KIND_OPTIONS.map(opt => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SelectField
+              id="calEssayKind"
+              label="Modalidade"
+              value={draft.essayKind || 'redacao'}
+              onChange={e =>
+                updateField('essayKind', (e.currentTarget as HTMLSelectElement).value as EssayKind)
+              }
+              options={ESSAY_KIND_OPTIONS}
+            />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="calEssaySubject" class={LABEL_CLASS}>
-                  Disciplina (opcional)
-                </label>
-                <select
-                  id="calEssaySubject"
-                  value={draft.subjectId}
-                  onChange={e => {
-                    const nextSub = (e.currentTarget as HTMLSelectElement).value;
-                    setDraft(prev => ({ ...prev, subjectId: nextSub, topicId: '' }));
-                  }}
-                  class={CONTROL_CLASS}
-                >
-                  <option value="">Sem disciplina específica</option>
-                  {subjects.map(sub => (
-                    <option key={sub.id} value={sub.id}>
-                      {sub.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label for="calEssayTopic" class={LABEL_CLASS}>
-                  Tópico (opcional)
-                </label>
-                <select
-                  id="calEssayTopic"
-                  value={draft.topicId || ''}
-                  onChange={e =>
-                    updateField('topicId', (e.currentTarget as HTMLSelectElement).value)
-                  }
-                  class={CONTROL_CLASS}
-                >
-                  <option value="">Sem tópico específico</option>
-                  {(subjects.find(s => s.id === draft.subjectId)?.topics || []).map(top => (
-                    <option key={top.id} value={top.id}>
-                      {top.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div>
-              <label for="calEssayTheme" class={LABEL_CLASS}>
-                Tema / Questão
-              </label>
-              <input
-                id="calEssayTheme"
-                type="text"
-                placeholder="Ex: Desafios da segurança pública digital no Brasil"
-                value={draft.essayTheme || ''}
-                onInput={e =>
-                  updateField('essayTheme', (e.currentTarget as HTMLInputElement).value)
+              <SelectField
+                id="calEssaySubject"
+                label="Disciplina (opcional)"
+                value={draft.subjectId}
+                onChange={e => {
+                  const nextSub = (e.currentTarget as HTMLSelectElement).value;
+                  setDraft(prev => ({ ...prev, subjectId: nextSub, topicId: '' }));
+                }}
+                options={[
+                  { value: '', label: 'Sem disciplina específica' },
+                  ...subjects.map(sub => ({ value: sub.id, label: sub.name })),
+                ]}
+              />
+              <SelectField
+                id="calEssayTopic"
+                label="Tópico (opcional)"
+                value={draft.topicId || ''}
+                onChange={e =>
+                  updateField('topicId', (e.currentTarget as HTMLSelectElement).value)
                 }
-                class={CONTROL_CLASS}
+                options={[
+                  { value: '', label: 'Sem tópico específico' },
+                  ...(subjects.find(s => s.id === draft.subjectId)?.topics || []).map(top => ({
+                    value: top.id,
+                    label: top.name,
+                  })),
+                ]}
               />
             </div>
+            <InputField
+              id="calEssayTheme"
+              label="Tema / Questão"
+              fullWidth
+              type="text"
+              placeholder="Ex: Desafios da segurança pública digital no Brasil"
+              value={draft.essayTheme || ''}
+              onInput={e =>
+                updateField('essayTheme', (e.currentTarget as HTMLInputElement).value)
+              }
+            />
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label for="calEssayStatus" class={LABEL_CLASS}>
-                  Etapa
-                </label>
-                <select
-                  id="calEssayStatus"
-                  value={draft.essayStatus || 'draft'}
-                  onChange={e =>
-                    updateField(
-                      'essayStatus',
-                      (e.currentTarget as HTMLSelectElement).value as 'draft' | 'written' | 'graded'
-                    )
-                  }
-                  class={CONTROL_CLASS}
-                >
-                  {ESSAY_STATUS_OPTIONS.map(opt => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label for="calEssayScore" class={LABEL_CLASS}>
-                  {draft.essayScoringMode === 'cebraspe_linhas'
+              <SelectField
+                id="calEssayStatus"
+                label="Etapa"
+                value={draft.essayStatus || 'draft'}
+                onChange={e =>
+                  updateField(
+                    'essayStatus',
+                    (e.currentTarget as HTMLSelectElement).value as 'draft' | 'written' | 'graded'
+                  )
+                }
+                options={ESSAY_STATUS_OPTIONS}
+              />
+              <InputField
+                id="calEssayScore"
+                label={
+                  draft.essayScoringMode === 'cebraspe_linhas'
                     ? 'Nota de conteúdo (NC)'
-                    : 'Nota obtida'}
-                </label>
-                <input
-                  id="calEssayScore"
-                  type="number"
-                  min={0}
-                  step="0.1"
-                  placeholder="Ex: 18"
-                  value={draft.essayScore || ''}
-                  onInput={e =>
-                    updateField('essayScore', (e.currentTarget as HTMLInputElement).value)
-                  }
-                  class={`${CONTROL_CLASS} font-mono tabular-nums`}
-                />
-              </div>
-              <div>
-                <label for="calEssayMaxScore" class={LABEL_CLASS}>
-                  Nota máxima
-                </label>
-                <input
-                  id="calEssayMaxScore"
-                  type="number"
-                  min={1}
-                  step="1"
-                  placeholder="Ex: 20"
-                  value={draft.essayMaxScore || ''}
-                  onInput={e =>
-                    updateField('essayMaxScore', (e.currentTarget as HTMLInputElement).value)
-                  }
-                  class={`${CONTROL_CLASS} font-mono tabular-nums`}
-                />
-              </div>
+                    : 'Nota obtida'
+                }
+                fullWidth
+                inputClassName="font-mono tabular-nums"
+                type="number"
+                min={0}
+                step="0.1"
+                placeholder="Ex: 18"
+                value={draft.essayScore || ''}
+                onInput={e =>
+                  updateField('essayScore', (e.currentTarget as HTMLInputElement).value)
+                }
+              />
+              <InputField
+                id="calEssayMaxScore"
+                label="Nota máxima"
+                fullWidth
+                inputClassName="font-mono tabular-nums"
+                type="number"
+                min={1}
+                step="1"
+                placeholder="Ex: 20"
+                value={draft.essayMaxScore || ''}
+                onInput={e =>
+                  updateField('essayMaxScore', (e.currentTarget as HTMLInputElement).value)
+                }
+              />
             </div>
-            <details
-              class="rounded border border-border bg-surface p-2.5 space-y-3"
-              open={
+            <Collapsible
+              className="rounded border border-border bg-surface p-2.5"
+              density="compact"
+              keepMounted
+              defaultOpen={
                 draft.essayScoringMode === 'cebraspe_linhas' ||
                 Boolean(draft.essayContent || draft.essayStructure || draft.essayLanguage)
               }
+              title="Correção detalhada e critérios (opcional)"
             >
-              <summary class="text-xs font-medium text-content-primary cursor-pointer">
-                Correção detalhada e critérios (opcional)
-              </summary>
-              <div class="pt-2 space-y-3">
-                <div>
-                  <label for="calEssayScoringMode" class={LABEL_CLASS}>
-                    Critério gramatical
-                  </label>
-                  <select
-                    id="calEssayScoringMode"
-                    value={draft.essayScoringMode || 'padrao'}
-                    onChange={e =>
-                      updateField(
-                        'essayScoringMode',
-                        (e.currentTarget as HTMLSelectElement).value as EssayScoringMode
-                      )
-                    }
-                    class={CONTROL_CLASS}
-                  >
-                    {ESSAY_SCORING_MODE_OPTIONS.map(opt => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              <div class="pt-1 space-y-3">
+                <SelectField
+                  id="calEssayScoringMode"
+                  label="Critério gramatical"
+                  value={draft.essayScoringMode || 'padrao'}
+                  onChange={e =>
+                    updateField(
+                      'essayScoringMode',
+                      (e.currentTarget as HTMLSelectElement).value as EssayScoringMode
+                    )
+                  }
+                  options={ESSAY_SCORING_MODE_OPTIONS}
+                />
                 {draft.essayScoringMode === 'cebraspe_linhas' && (
                   <div class="rounded border border-border-subtle bg-surface-subtle p-2.5 space-y-2">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <label for="calEssayLinesWritten" class={LABEL_CLASS}>
-                          Linhas escritas (TL)
-                        </label>
-                        <input
-                          id="calEssayLinesWritten"
-                          type="number"
-                          min={1}
-                          max={120}
-                          step="1"
-                          placeholder="Ex: 30"
-                          value={draft.essayLinesWritten || ''}
-                          onInput={e =>
-                            updateField(
-                              'essayLinesWritten',
-                              (e.currentTarget as HTMLInputElement).value
-                            )
-                          }
-                          class={`${CONTROL_CLASS} font-mono tabular-nums`}
-                        />
-                      </div>
-                      <div>
-                        <label for="calEssayGrammarErrors" class={LABEL_CLASS}>
-                          Erros gramaticais (NE)
-                        </label>
-                        <input
-                          id="calEssayGrammarErrors"
-                          type="number"
-                          min={0}
-                          step="1"
-                          placeholder="Ex: 6"
-                          value={draft.essayGrammarErrors || ''}
-                          onInput={e =>
-                            updateField(
-                              'essayGrammarErrors',
-                              (e.currentTarget as HTMLInputElement).value
-                            )
-                          }
-                          class={`${CONTROL_CLASS} font-mono tabular-nums`}
-                        />
-                      </div>
-                      <div>
-                        <label for="calEssayErrorWeight" class={LABEL_CLASS}>
-                          Peso do erro (w)
-                        </label>
-                        <input
-                          id="calEssayErrorWeight"
-                          type="number"
-                          min={0.5}
-                          step="0.5"
-                          placeholder="2"
-                          value={draft.essayErrorWeight || ''}
-                          onInput={e =>
-                            updateField(
-                              'essayErrorWeight',
-                              (e.currentTarget as HTMLInputElement).value
-                            )
-                          }
-                          class={`${CONTROL_CLASS} font-mono tabular-nums`}
-                        />
-                      </div>
+                      <InputField
+                        id="calEssayLinesWritten"
+                        label="Linhas escritas (TL)"
+                        fullWidth
+                        inputClassName="font-mono tabular-nums"
+                        type="number"
+                        min={1}
+                        max={120}
+                        step="1"
+                        placeholder="Ex: 30"
+                        value={draft.essayLinesWritten || ''}
+                        onInput={e =>
+                          updateField(
+                            'essayLinesWritten',
+                            (e.currentTarget as HTMLInputElement).value
+                          )
+                        }
+                      />
+                      <InputField
+                        id="calEssayGrammarErrors"
+                        label="Erros gramaticais (NE)"
+                        fullWidth
+                        inputClassName="font-mono tabular-nums"
+                        type="number"
+                        min={0}
+                        step="1"
+                        placeholder="Ex: 6"
+                        value={draft.essayGrammarErrors || ''}
+                        onInput={e =>
+                          updateField(
+                            'essayGrammarErrors',
+                            (e.currentTarget as HTMLInputElement).value
+                          )
+                        }
+                      />
+                      <InputField
+                        id="calEssayErrorWeight"
+                        label="Peso do erro (w)"
+                        fullWidth
+                        inputClassName="font-mono tabular-nums"
+                        type="number"
+                        min={0.5}
+                        step="0.5"
+                        placeholder="2"
+                        value={draft.essayErrorWeight || ''}
+                        onInput={e =>
+                          updateField(
+                            'essayErrorWeight',
+                            (e.currentTarget as HTMLInputElement).value
+                          )
+                        }
+                      />
                     </div>
                     {Number(draft.essayLinesWritten) > 0 && draft.essayScore !== '' && (
                       <p
@@ -549,26 +476,24 @@ export function CalendarActivityModal({
                       } as const
                     )[key];
                     return (
-                      <div key={key}>
-                        <label for={`calEssay-${key}`} class={LABEL_CLASS}>
-                          {label}
-                        </label>
-                        <input
-                          id={`calEssay-${key}`}
-                          type="number"
-                          min={0}
-                          max={100}
-                          step="1"
-                          value={draft[field] || ''}
-                          onInput={e => updateField(field, (e.currentTarget as HTMLInputElement).value)}
-                          class={`${CONTROL_CLASS} font-mono tabular-nums`}
-                        />
-                      </div>
+                      <InputField
+                        key={key}
+                        id={`calEssay-${key}`}
+                        label={label}
+                        fullWidth
+                        inputClassName="font-mono tabular-nums"
+                        type="number"
+                        min={0}
+                        max={100}
+                        step="1"
+                        value={draft[field] || ''}
+                        onInput={e => updateField(field, (e.currentTarget as HTMLInputElement).value)}
+                      />
                     );
                   })}
                 </fieldset>
               </div>
-            </details>
+            </Collapsible>
           </div>
         )}
 
@@ -590,171 +515,124 @@ export function CalendarActivityModal({
           {showAdvanced && (
             <div class="mt-3 space-y-3">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label for="calActivityStart" class={LABEL_CLASS}>
-                    Início
-                  </label>
-                  <input
-                    id="calActivityStart"
-                    type="time"
-                    value={draft.startTime}
-                    onChange={e =>
-                      updateField('startTime', (e.currentTarget as HTMLInputElement).value)
-                    }
-                    class={`${CONTROL_CLASS} font-mono tabular-nums`}
-                  />
-                </div>
-                <div>
-                  <label for="calActivityEnd" class={LABEL_CLASS}>
-                    Término
-                  </label>
-                  <input
-                    id="calActivityEnd"
-                    type="time"
-                    aria-invalid={errorField === 'endTime'}
-                    value={draft.endTime}
-                    onChange={e =>
-                      updateField('endTime', (e.currentTarget as HTMLInputElement).value)
-                    }
-                    class={`${CONTROL_CLASS} font-mono tabular-nums`}
-                  />
-                </div>
-                <div>
-                  <label for="calActivityMinutes" class={LABEL_CLASS}>
-                    Duração (min)
-                  </label>
-                  <input
-                    id="calActivityMinutes"
-                    type="number"
-                    min="0"
-                    step="5"
-                    placeholder="Ex: 60"
-                    value={draft.estimatedMinutes}
-                    onInput={e =>
-                      updateField('estimatedMinutes', (e.currentTarget as HTMLInputElement).value)
-                    }
-                    class={`${CONTROL_CLASS} font-mono tabular-nums`}
-                  />
-                </div>
+                <InputField
+                  id="calActivityStart"
+                  label="Início"
+                  fullWidth
+                  inputClassName="font-mono tabular-nums"
+                  type="time"
+                  value={draft.startTime}
+                  onChange={e =>
+                    updateField('startTime', (e.currentTarget as HTMLInputElement).value)
+                  }
+                />
+                <InputField
+                  id="calActivityEnd"
+                  label="Término"
+                  fullWidth
+                  inputClassName="font-mono tabular-nums"
+                  type="time"
+                  aria-invalid={errorField === 'endTime'}
+                  value={draft.endTime}
+                  onChange={e =>
+                    updateField('endTime', (e.currentTarget as HTMLInputElement).value)
+                  }
+                />
+                <InputField
+                  id="calActivityMinutes"
+                  label="Duração (min)"
+                  fullWidth
+                  inputClassName="font-mono tabular-nums"
+                  type="number"
+                  min="0"
+                  step="5"
+                  placeholder="Ex: 60"
+                  value={draft.estimatedMinutes}
+                  onInput={e =>
+                    updateField('estimatedMinutes', (e.currentTarget as HTMLInputElement).value)
+                  }
+                />
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {draft.kind !== 'essay' && (
-                  <div>
-                    <label for="calActivitySubject" class={LABEL_CLASS}>
-                      Disciplina
-                    </label>
-                    <select
-                      id="calActivitySubject"
-                      value={draft.subjectId}
-                      onChange={e =>
-                        updateField('subjectId', (e.currentTarget as HTMLSelectElement).value)
-                      }
-                      class={CONTROL_CLASS}
-                    >
-                      <option value="">Sem disciplina específica</option>
-                      {subjects.map(sub => (
-                        <option key={sub.id} value={sub.id}>
-                          {sub.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <SelectField
+                    id="calActivitySubject"
+                    label="Disciplina"
+                    value={draft.subjectId}
+                    onChange={e =>
+                      updateField('subjectId', (e.currentTarget as HTMLSelectElement).value)
+                    }
+                    options={[
+                      { value: '', label: 'Sem disciplina específica' },
+                      ...subjects.map(sub => ({ value: sub.id, label: sub.name })),
+                    ]}
+                  />
                 )}
 
-                <div>
-                  <label for="calActivityStatus" class={LABEL_CLASS}>
-                    Status
-                  </label>
-                  <select
-                    id="calActivityStatus"
-                    value={draft.status}
-                    onChange={e =>
-                      updateField('status', (e.currentTarget as HTMLSelectElement).value)
-                    }
-                    class={CONTROL_CLASS}
-                  >
-                    {STATUS_OPTIONS.map(st => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                    <option value="Cancelado">Cancelado</option>
-                  </select>
-                </div>
+                <SelectField
+                  id="calActivityStatus"
+                  label="Status"
+                  value={draft.status}
+                  onChange={e =>
+                    updateField('status', (e.currentTarget as HTMLSelectElement).value)
+                  }
+                  options={[
+                    ...STATUS_OPTIONS.map(st => ({ value: st, label: st })),
+                    { value: 'Cancelado', label: 'Cancelado' },
+                  ]}
+                />
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="calActivityLocation" class={LABEL_CLASS}>
-                    Local
-                  </label>
-                  <input
-                    id="calActivityLocation"
-                    type="text"
-                    placeholder="Ex: Escola Municipal, Sala 12"
-                    value={draft.location}
-                    onInput={e =>
-                      updateField('location', (e.currentTarget as HTMLInputElement).value)
-                    }
-                    class={CONTROL_CLASS}
-                  />
-                </div>
-                <div>
-                  <label for="calActivityUrl" class={LABEL_CLASS}>
-                    {draft.kind === 'essay' ? 'Link da proposta / material' : 'Link de referência'}
-                  </label>
-                  <input
-                    id="calActivityUrl"
-                    type="url"
-                    placeholder="https://..."
-                    value={draft.externalUrl}
-                    onInput={e =>
-                      updateField('externalUrl', (e.currentTarget as HTMLInputElement).value)
-                    }
-                    class={CONTROL_CLASS}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label for="calActivityRecurrence" class={LABEL_CLASS}>
-                  Recorrência
-                </label>
-                <select
-                  id="calActivityRecurrence"
-                  value={draft.recurrence || 'none'}
-                  onChange={e =>
-                    updateField(
-                      'recurrence',
-                      (e.currentTarget as HTMLSelectElement).value as CalendarRecurrenceRule
-                    )
-                  }
-                  class={CONTROL_CLASS}
-                >
-                  {CALENDAR_RECURRENCE_OPTIONS.map(opt => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label for="calActivityDesc" class={LABEL_CLASS}>
-                  Observações
-                </label>
-                <textarea
-                  id="calActivityDesc"
-                  rows={2}
-                  placeholder="Tema, banca, documentos necessários ou detalhes..."
-                  value={draft.description}
+                <InputField
+                  id="calActivityLocation"
+                  label="Local"
+                  fullWidth
+                  type="text"
+                  placeholder="Ex: Escola Municipal, Sala 12"
+                  value={draft.location}
                   onInput={e =>
-                    updateField('description', (e.currentTarget as HTMLTextAreaElement).value)
+                    updateField('location', (e.currentTarget as HTMLInputElement).value)
                   }
-                  class={CONTROL_CLASS}
+                />
+                <InputField
+                  id="calActivityUrl"
+                  label={draft.kind === 'essay' ? 'Link da proposta / material' : 'Link de referência'}
+                  fullWidth
+                  type="url"
+                  placeholder="https://..."
+                  value={draft.externalUrl}
+                  onInput={e =>
+                    updateField('externalUrl', (e.currentTarget as HTMLInputElement).value)
+                  }
                 />
               </div>
+
+              <SelectField
+                id="calActivityRecurrence"
+                label="Recorrência"
+                value={draft.recurrence || 'none'}
+                onChange={e =>
+                  updateField(
+                    'recurrence',
+                    (e.currentTarget as HTMLSelectElement).value as CalendarRecurrenceRule
+                  )
+                }
+                options={CALENDAR_RECURRENCE_OPTIONS}
+              />
+
+              <TextareaField
+                id="calActivityDesc"
+                label="Observações"
+                fullWidth
+                rows={2}
+                placeholder="Tema, banca, documentos necessários ou detalhes..."
+                value={draft.description}
+                onInput={e =>
+                  updateField('description', (e.currentTarget as HTMLTextAreaElement).value)
+                }
+              />
             </div>
           )}
         </div>

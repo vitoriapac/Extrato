@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
 import { Badge, type BadgeVariant } from '../../primitives/badge.js';
+import { Collapsible } from '../../primitives/collapsible.js';
 import { formatDecimal, formatPercent, formatPoints } from '../../../core/format-number.js';
 import {
   EXAM_FIT_MIN_QUESTIONS,
@@ -214,15 +215,19 @@ export function ExamFitCard({ model }: { model: ExamFitAnalysis }): JSX.Element 
       <p class="text-xs text-content-secondary m-0">
         Últimos {model.windowDays} dias. Ritmo e comparações são só leitura.
       </p>
-      <details class="text-xs text-content-secondary">
-        <summary>Como banca e refeitas entram no Domínio</summary>
+      <Collapsible
+        className="text-xs text-content-secondary"
+        density="compact"
+        keepMounted
+        title="Como banca e refeitas entram no Domínio"
+      >
         <p class="m-0 mt-1">
           No acerto que forma o Domínio de cada tópico, questões refeitas contam meio peso. Com ao
           menos {MIN_TARGET_BANCA_TOPIC_QUESTIONS} questões da banca da prova no tópico, elas contam
           em dobro. O Domínio alimenta prioridades e prontidão; retratos já salvos não são
           recalculados.
         </p>
-      </details>
+      </Collapsible>
       {model.totalResolved === 0 ? (
         <p class="m-0">Nenhuma questão registrada no período.</p>
       ) : (

@@ -4,6 +4,7 @@ import { parseQuickQuestionShorthand } from '../../domain/questions/quick-questi
 import { BottomSheet } from '../primitives/bottom-sheet.js';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField, TextareaField } from '../primitives/input-field.js';
 import { SelectField, type SelectOption } from '../primitives/select-field.js';
 
 export interface SessionBookmarkViewState {
@@ -220,21 +221,21 @@ export function SessionModalSheet({
           <p class="session-modal-duration">
             Tempo registrado: <strong id="sessionModalDuration">{durationFormatted}</strong>
           </p>
-          <label class="session-modal-duration-adjust" htmlFor="sessionModalDurationMinutes">
-            <span>Ajustar (min)</span>
-            <input
-              class="session-detail-control"
-              type="number"
-              id="sessionModalDurationMinutes"
-              aria-label="Duração em minutos"
-              min={1}
-              max={720}
-              step={1}
-              placeholder={durationMinutesPlaceholder}
-              value={durationMinutesValue}
-              onInput={e => onDurationMinutesChange(e.currentTarget.value)}
-            />
-          </label>
+          <InputField
+            id="sessionModalDurationMinutes"
+            label="Ajustar (min)"
+            className="session-modal-duration-adjust"
+            inputClassName="session-detail-control"
+            size="compact"
+            type="number"
+            aria-label="Duração em minutos"
+            min={1}
+            max={720}
+            step={1}
+            placeholder={durationMinutesPlaceholder}
+            value={durationMinutesValue}
+            onInput={e => onDurationMinutesChange(e.currentTarget.value)}
+          />
         </div>
 
         {guardianAlert?.anomalous && (
@@ -298,12 +299,14 @@ export function SessionModalSheet({
             aria-labelledby="sessionQuestionsTitle"
           >
             <h4 id="sessionQuestionsTitle">Resultado das questões</h4>
-            <label htmlFor="sessionModalQuickShorthand" class="block mb-2 text-xs">
-              <span>Atalho expresso (opcional)</span>
-              <input
-                class="session-detail-control"
-                type="text"
+            <div class="mb-2 text-xs">
+              <InputField
                 id="sessionModalQuickShorthand"
+                label="Atalho expresso (opcional)"
+                size="compact"
+                fullWidth
+                inputClassName="session-detail-control"
+                type="text"
                 aria-label="Preenchimento rápido de questões"
                 placeholder="Ex.: 25/21 fgv 2b"
                 value={quickShorthandValue}
@@ -314,38 +317,38 @@ export function SessionModalSheet({
                   ? `${shorthandPreview.resolved} questões · ${shorthandPreview.correct} acertos${shorthandPreview.banca ? ` · ${shorthandPreview.banca}` : ''}${shorthandPreview.blank != null ? ` · ${shorthandPreview.blank} brancos` : ''}`
                   : 'Formato: questões/acertos banca brancos (ex.: 25/21 fgv 2b)'}
               </small>
-            </label>
+            </div>
             <div class="session-question-fields">
-              <label htmlFor="sessionModalResolved">
-                Questões resolvidas
-                <input
-                  class="session-detail-control"
-                  type="number"
-                  id="sessionModalResolved"
-                  aria-label="Questões resolvidas"
-                  placeholder="Quantidade"
-                  min={0}
-                  inputMode="numeric"
-                  value={resolvedValue}
-                  onInput={e => onResolvedChange(e.currentTarget.value)}
-                />
-              </label>
-              <label htmlFor="sessionModalCorrect">
-                Acertos
-                <input
-                  class="session-detail-control"
-                  type="number"
-                  id="sessionModalCorrect"
-                  aria-label="Quantidade de acertos"
-                  aria-invalid={hasQuestionCountError || undefined}
-                  aria-describedby={hasQuestionCountError ? 'sessionModalQuestionError' : undefined}
-                  placeholder="Quantidade"
-                  min={0}
-                  inputMode="numeric"
-                  value={correctValue}
-                  onInput={e => onCorrectChange(e.currentTarget.value)}
-                />
-              </label>
+              <InputField
+                id="sessionModalResolved"
+                label="Questões resolvidas"
+                size="compact"
+                fullWidth
+                inputClassName="session-detail-control"
+                type="number"
+                aria-label="Questões resolvidas"
+                placeholder="Quantidade"
+                min={0}
+                inputMode="numeric"
+                value={resolvedValue}
+                onInput={e => onResolvedChange(e.currentTarget.value)}
+              />
+              <InputField
+                id="sessionModalCorrect"
+                label="Acertos"
+                size="compact"
+                fullWidth
+                inputClassName="session-detail-control"
+                type="number"
+                aria-label="Quantidade de acertos"
+                aria-invalid={hasQuestionCountError || undefined}
+                aria-describedby={hasQuestionCountError ? 'sessionModalQuestionError' : undefined}
+                placeholder="Quantidade"
+                min={0}
+                inputMode="numeric"
+                value={correctValue}
+                onInput={e => onCorrectChange(e.currentTarget.value)}
+              />
             </div>
             {hasQuestionCountError ? (
               <small id="sessionModalQuestionError" class="block text-red mt-1" role="alert">
@@ -364,34 +367,34 @@ export function SessionModalSheet({
           >
             <h4 id="sessionTheoryProgressTitle">Avanço teórico (opcional)</h4>
             <div class="session-question-fields">
-              <label htmlFor="sessionModalPagesRead">
-                Páginas lidas
-                <input
-                  class="session-detail-control"
-                  type="number"
-                  id="sessionModalPagesRead"
-                  aria-label="Páginas lidas nesta sessão"
-                  placeholder="Quantidade"
-                  min={0}
-                  inputMode="numeric"
-                  value={pagesReadValue}
-                  onInput={e => onPagesReadChange(e.currentTarget.value)}
-                />
-              </label>
-              <label htmlFor="sessionModalVideoBlocks">
-                Blocos de aula
-                <input
-                  class="session-detail-control"
-                  type="number"
-                  id="sessionModalVideoBlocks"
-                  aria-label="Blocos de videoaula assistidos"
-                  placeholder="Quantidade"
-                  min={0}
-                  inputMode="numeric"
-                  value={videoBlocksValue}
-                  onInput={e => onVideoBlocksChange(e.currentTarget.value)}
-                />
-              </label>
+              <InputField
+                id="sessionModalPagesRead"
+                label="Páginas lidas"
+                size="compact"
+                fullWidth
+                inputClassName="session-detail-control"
+                type="number"
+                aria-label="Páginas lidas nesta sessão"
+                placeholder="Quantidade"
+                min={0}
+                inputMode="numeric"
+                value={pagesReadValue}
+                onInput={e => onPagesReadChange(e.currentTarget.value)}
+              />
+              <InputField
+                id="sessionModalVideoBlocks"
+                label="Blocos de aula"
+                size="compact"
+                fullWidth
+                inputClassName="session-detail-control"
+                type="number"
+                aria-label="Blocos de videoaula assistidos"
+                placeholder="Quantidade"
+                min={0}
+                inputMode="numeric"
+                value={videoBlocksValue}
+                onInput={e => onVideoBlocksChange(e.currentTarget.value)}
+              />
             </div>
             <small>Acompanhe seu avanço em leitura de PDFs e blocos de videoaula.</small>
           </section>
@@ -450,58 +453,58 @@ export function SessionModalSheet({
               value={bookmark.resourceType}
               onChange={e => onBookmarkFieldChange('resourceType', e.currentTarget.value)}
             />
-            <label htmlFor="sessionBookmarkLabel">
-              Nome do material
-              <input
-                class="session-detail-control"
-                type="text"
-                id="sessionBookmarkLabel"
-                maxLength={120}
-                placeholder="Ex.: Aula 03 - SFN.pdf"
-                value={bookmark.label}
-                onInput={e => onBookmarkFieldChange('label', e.currentTarget.value)}
-              />
-            </label>
+            <InputField
+              id="sessionBookmarkLabel"
+              label="Nome do material"
+              size="compact"
+              fullWidth
+              inputClassName="session-detail-control"
+              type="text"
+              maxLength={120}
+              placeholder="Ex.: Aula 03 - SFN.pdf"
+              value={bookmark.label}
+              onInput={e => onBookmarkFieldChange('label', e.currentTarget.value)}
+            />
             <div class="session-question-fields">
-              <label htmlFor="sessionBookmarkCurrent">
-                Página ou aula
-                <input
-                  class="session-detail-control"
-                  type="number"
-                  id="sessionBookmarkCurrent"
-                  min={0}
-                  inputMode="numeric"
-                  placeholder="Ex.: 42"
-                  value={bookmark.currentUnit}
-                  onInput={e => onBookmarkFieldChange('currentUnit', e.currentTarget.value)}
-                />
-              </label>
-              <label htmlFor="sessionBookmarkTotal">
-                Total
-                <input
-                  class="session-detail-control"
-                  type="number"
-                  id="sessionBookmarkTotal"
-                  min={0}
-                  inputMode="numeric"
-                  placeholder="Ex.: 110"
-                  value={bookmark.totalUnits}
-                  onInput={e => onBookmarkFieldChange('totalUnits', e.currentTarget.value)}
-                />
-              </label>
-            </div>
-            <label htmlFor="sessionBookmarkPosition">
-              Posição
-              <input
-                class="session-detail-control"
-                type="text"
-                id="sessionBookmarkPosition"
-                maxLength={60}
-                placeholder="Ex.: 18m30s ou Art. 37, § 6º"
-                value={bookmark.positionText}
-                onInput={e => onBookmarkFieldChange('positionText', e.currentTarget.value)}
+              <InputField
+                id="sessionBookmarkCurrent"
+                label="Página ou aula"
+                size="compact"
+                fullWidth
+                inputClassName="session-detail-control"
+                type="number"
+                min={0}
+                inputMode="numeric"
+                placeholder="Ex.: 42"
+                value={bookmark.currentUnit}
+                onInput={e => onBookmarkFieldChange('currentUnit', e.currentTarget.value)}
               />
-            </label>
+              <InputField
+                id="sessionBookmarkTotal"
+                label="Total"
+                size="compact"
+                fullWidth
+                inputClassName="session-detail-control"
+                type="number"
+                min={0}
+                inputMode="numeric"
+                placeholder="Ex.: 110"
+                value={bookmark.totalUnits}
+                onInput={e => onBookmarkFieldChange('totalUnits', e.currentTarget.value)}
+              />
+            </div>
+            <InputField
+              id="sessionBookmarkPosition"
+              label="Posição"
+              size="compact"
+              fullWidth
+              inputClassName="session-detail-control"
+              type="text"
+              maxLength={60}
+              placeholder="Ex.: 18m30s ou Art. 37, § 6º"
+              value={bookmark.positionText}
+              onInput={e => onBookmarkFieldChange('positionText', e.currentTarget.value)}
+            />
             <Button
               id="sessionBookmarkClearBtn"
               variant="ghost"
@@ -559,17 +562,17 @@ export function SessionModalSheet({
             </section>
           </details>
 
-          <label class="session-notes-label" htmlFor="sessionModalNotes">
-            Observação opcional
-            <textarea
-              class="session-detail-control session-notes"
-              id="sessionModalNotes"
-              aria-label="Observação da sessão"
-              placeholder="Ex.: conceitos revistos, dúvidas ou próximos passos"
-              value={notesValue}
-              onInput={e => onNotesChange(e.currentTarget.value)}
-            />
-          </label>
+          <TextareaField
+            id="sessionModalNotes"
+            label="Observação opcional"
+            className="session-notes-label"
+            textareaClassName="session-detail-control session-notes"
+            fullWidth
+            aria-label="Observação da sessão"
+            placeholder="Ex.: conceitos revistos, dúvidas ou próximos passos"
+            value={notesValue}
+            onInput={e => onNotesChange(e.currentTarget.value)}
+          />
         </div>
       </div>
     </BottomSheet>

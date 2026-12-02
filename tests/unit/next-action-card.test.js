@@ -115,7 +115,7 @@ test('NextActionCard — renderiza card estruturado respondendo às 6 perguntas 
   assert.ok(html.includes('Por que estudar isso agora?'));
   assert.ok(html.includes('Desempenho recente em 58% (Meta: 80%)'));
   assert.ok(html.indexOf('Desempenho recente em 58% (Meta: 80%)') < html.indexOf('data-daily-start='));
-  assert.ok(html.indexOf('Desempenho recente em 58% (Meta: 80%)') < html.indexOf('<details'));
+  assert.ok(html.indexOf('Desempenho recente em 58% (Meta: 80%)') < html.indexOf('daily-execution-reasons'));
   assert.ok(html.includes('Alta relevância no edital'));
 
   // 3. Quanto tempo?

@@ -6,6 +6,7 @@ import {
 } from '../../domain/billing/entitlements.js';
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
+import { Collapsible, CollapsibleGroup } from '../primitives/collapsible.js';
 import { RingGauge, Sparkline } from '../primitives/charts/charts.js';
 import { Icon } from '../primitives/icon.js';
 
@@ -871,21 +872,23 @@ export function SalesLandingPage({
               Perguntas frequentes
             </h2>
 
-            <div class="rounded-default border border-border-default bg-surface-card divide-y divide-border-default">
-              {FAQ_ITEMS.map(faq => (
-                <details key={faq.question} class="p-4 sm:p-6 group">
-                  <summary class="font-medium text-sm sm:text-base text-text cursor-pointer list-none flex items-center justify-between gap-3 rounded p-1 -m-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
-                    <span>{faq.question}</span>
-                    <Icon
-                      name="chevron-down"
-                      size={16}
-                      class="text-secondary shrink-0 transition-transform group-open:rotate-180"
-                    />
-                  </summary>
-                  <p class="text-sm text-secondary leading-relaxed mt-3 mb-0">{faq.answer}</p>
-                </details>
+            <CollapsibleGroup
+              type="single"
+              density="spacious"
+              hasDividers
+              className="rounded-default border border-border-default bg-surface-card"
+            >
+              {FAQ_ITEMS.map((faq, idx) => (
+                <Collapsible
+                  key={faq.question}
+                  id={`faq-${idx}`}
+                  keepMounted
+                  title={faq.question}
+                >
+                  <p class="text-sm text-secondary leading-relaxed m-0">{faq.answer}</p>
+                </Collapsible>
               ))}
-            </div>
+            </CollapsibleGroup>
           </div>
         </section>
       </main>

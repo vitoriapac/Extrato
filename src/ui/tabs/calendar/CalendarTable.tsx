@@ -1,6 +1,8 @@
 import type { JSX } from 'preact';
 import type { CalendarItem as CoreCalendarItem } from '../../../core/types.js';
 import { Button } from '../../primitives/button.js';
+import { InputField } from '../../primitives/input-field.js';
+import { SelectField } from '../../primitives/select-field.js';
 import { createProgressiveList } from '../../progressive-list.js';
 import { pageWindow } from '../../list-components.js';
 import { Icon } from '../../primitives/icon.js';
@@ -194,64 +196,46 @@ export function CalendarTable({
                 <tr key={item.id} class="row-editing" data-id={item.id}>
                   <td colSpan={7}>
                     <div class="inline-edit-form">
-                      <label>
-                        Data
-                        <input
-                          type="date"
-                          value={draft.date || ''}
-                          onChange={e => onUpdateDraft?.('date', e.currentTarget.value)}
-                        />
-                      </label>
-                      <label>
-                        Semana
-                        <input
-                          type="text"
-                          value={draft.week || ''}
-                          onInput={e => onUpdateDraft?.('week', e.currentTarget.value)}
-                        />
-                      </label>
-                      <label>
-                        Disciplina
-                        <select
-                          value={draft.subjectId || ''}
-                          onChange={e =>
-                            onUpdateDraft?.('subjectId', e.currentTarget.value || null)
-                          }
-                        >
-                          <option value="">Sem disciplina</option>
-                          {subjects.map(sub => (
-                            <option key={sub.id} value={sub.id}>
-                              {sub.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Status
-                        <select
-                          value={draft.status || ''}
-                          onChange={e => onUpdateDraft?.('status', e.currentTarget.value)}
-                        >
-                          {statusOptions.map(opt => (
-                            <option key={opt} value={opt}>
-                              {opt}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Tipo de revisão
-                        <select
-                          value={draft.reviewType || ''}
-                          onChange={e => onUpdateDraft?.('reviewType', e.currentTarget.value)}
-                        >
-                          {reviewOptions.map(opt => (
-                            <option key={opt} value={opt}>
-                              {opt}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
+                      <InputField
+                        label="Data"
+                        size="compact"
+                        type="date"
+                        value={draft.date || ''}
+                        onChange={e => onUpdateDraft?.('date', e.currentTarget.value)}
+                      />
+                      <InputField
+                        label="Semana"
+                        size="compact"
+                        type="text"
+                        value={draft.week || ''}
+                        onInput={e => onUpdateDraft?.('week', e.currentTarget.value)}
+                      />
+                      <SelectField
+                        label="Disciplina"
+                        size="compact"
+                        value={draft.subjectId || ''}
+                        onChange={e =>
+                          onUpdateDraft?.('subjectId', e.currentTarget.value || null)
+                        }
+                        options={[
+                          { value: '', label: 'Sem disciplina' },
+                          ...subjects.map(sub => ({ value: sub.id, label: sub.name })),
+                        ]}
+                      />
+                      <SelectField
+                        label="Status"
+                        size="compact"
+                        value={draft.status || ''}
+                        onChange={e => onUpdateDraft?.('status', e.currentTarget.value)}
+                        options={statusOptions.map(opt => ({ value: opt, label: opt }))}
+                      />
+                      <SelectField
+                        label="Tipo de revisão"
+                        size="compact"
+                        value={draft.reviewType || ''}
+                        onChange={e => onUpdateDraft?.('reviewType', e.currentTarget.value)}
+                        options={reviewOptions.map(opt => ({ value: opt, label: opt }))}
+                      />
                       <div class="inline-edit-actions">
                         <Button
                           type="button"

@@ -7,19 +7,21 @@
  * Camada: UI Controller / Tab Controller.
  */
 
+import { h } from 'preact';
 import { openPerformanceSection } from '../../performance/open-performance-section.js';
-import { filterStudySessions, groupStudySessionsByDate } from '../../session-history.js';
+import { mountPreact } from '../../preact-mount.js';
+import { SelectOptionsList } from '../../primitives/select-field.js';
+import { SessionHistoryFilterToggleContent } from './SessionHistoryFilterToggleContent.js';
 import {
-  buildSessionHistoryPresentation,
-  renderStudySessionRead,
-  renderStudySessionEdit,
-  renderStudySessionDayHeader,
-} from '../../renderers/study-sessions-renderer.js';
+  StudySessionsTableRows,
+  type StudySessionDayGroup,
+} from './StudySessionsTableRows.js';
+import { filterStudySessions, groupStudySessionsByDate } from '../../session-history.js';
+import { buildSessionHistoryPresentation } from '../../renderers/study-sessions-renderer.js';
 import { renderCollectionFooter } from '../../list-components.js';
 import { countActiveFilters, filterPanelLabel } from '../../filter-panel.js';
 import { formatDuration } from '../../../core/format-duration.js';
 import { parseLocalDate } from '../../../core/date-utils.js';
-import { renderIconSvg } from '../../primitives/icon.js';
 import { runUndoable } from '../../undoable.js';
 import { createProgressiveList } from '../../progressive-list.js';
 
@@ -62,16 +64,6 @@ export interface SessionHistoryControllerOptions {
   document?: any;
 }
 
-const defaultEscapeHtml = (str?: string | null) =>
-  String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-
-const defaultEscapeAttr = defaultEscapeHtml;
-
 const defaultPluralize = (count: number, singular: string, plural: string) =>
   count === 1 ? `1 ${singular}` : `${count} ${plural}`;
 
@@ -95,8 +87,6 @@ const cloneRecord = <T>(v: T): T => (v ? JSON.parse(JSON.stringify(v)) : v);
 
 export function createSessionHistoryController(opts: SessionHistoryControllerOptions) {
   const getDoc = () => opts.document || (typeof document !== 'undefined' ? document : null);
-  const escapeHtml = opts.escapeHtml || defaultEscapeHtml;
-  const escapeAttr = opts.escapeAttr || defaultEscapeAttr;
   const pluralize = opts.pluralize || defaultPluralize;
   const todayISO = opts.todayISO || (opts.clock?.today ? opts.clock.today : defaultTodayISO);
   const formatDatePt = opts.formatDatePt || ((iso?: string | null) => iso || '—');
@@ -272,11 +262,16 @@ export function createSessionHistoryController(opts: SessionHistoryControllerOpt
     if (!period || !subject || !type) return;
 
     period.value = sessionHistoryFilters.period;
-    subject.innerHTML =
-      `<option value="">Todas as disciplinas</option>` +
-      (opts.state.subjects || [])
-        .map((s: any) => `<option value="${escapeAttr(s.id)}">${escapeHtml(s.name)}</option>`)
-        .join('');
+    mountPreact(
+      h(SelectOptionsList, {
+        placeholder: 'Todas as disciplinas',
+        options: (opts.state.subjects || []).map((s: any) => ({
+          value: String(s.id),
+          label: s.name,
+        })),
+      }),
+      subject
+    );
     subject.value = sessionHistoryFilters.subjectId;
     type.value = sessionHistoryFilters.type;
 
@@ -289,52 +284,14 @@ export function createSessionHistoryController(opts: SessionHistoryControllerOpt
     const toggle = doc.getElementById('studySessionsFilterToggle');
     if (toggle) {
       const open = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.innerHTML = `${renderIconSvg('filter', { size: 14, className: 'icon-inline' })}${filterPanelLabel(active)}${renderIconSvg(open ? 'chevron-up' : 'chevron-down', { size: 14, className: 'icon-inline icon-inline--end' })}`;
+      mountPreact(
+        h(SessionHistoryFilterToggleContent, {
+          label: filterPanelLabel(active),
+          open,
+        }),
+        toggle
+      );
     }
-  }
-
-  function renderStudySessionReadRow(session: Record<string, any>) {
-    const vm = sessionViewModel(session);
-    const detailsId = `session-details-${session.id}`;
-    const expanded = expandedSessionDetails.has(session.id);
-    return renderStudySessionRead({
-      session,
-      view: vm,
-      detailsId,
-      expanded,
-      mobile: isMobileHistoryLayout(),
-      escapeHtml,
-      escapeAttr,
-      pluralize,
-    });
-  }
-
-  function renderStudySessionEditRow(session: Record<string, any>) {
-    const draft = historyEditDraft.session;
-    if (!draft) return '';
-    const subjectId = entitySubjectId(draft);
-    const subject = getSubjectById(subjectId || '');
-    const topics = subject ? subject.topics || [] : [];
-    const subjectOptions = subjectsForSelection(subjectId)
-      .map(
-        (item: any) =>
-          `<option value="${escapeAttr(item.id)}" ${item.id === subjectId ? 'selected' : ''}>${escapeHtml(item.name)}</option>`
-      )
-      .join('');
-    const topicOptions = topics
-      .map(
-        (topic: any) =>
-          `<option value="${escapeAttr(topic.id)}" ${topic.id === draft.topicId ? 'selected' : ''}>${escapeHtml(topic.name)}</option>`
-      )
-      .join('');
-    return renderStudySessionEdit({
-      session,
-      draft,
-      typeOptions: sessionTypeOptions(draft.type || 'study'),
-      subjectOptions,
-      topicOptions,
-      escapeHtml,
-    });
   }
 
   function renderStudySessionsHistory() {
@@ -360,7 +317,7 @@ export function createSessionHistoryController(opts: SessionHistoryControllerOpt
       summary.hidden = !presentation.summary;
     }
     if (rows.length === 0) {
-      body.innerHTML = '';
+      mountPreact(null, body);
       if (tableWrap) tableWrap.hidden = true;
       if (emptyState) {
         emptyState.hidden = false;
@@ -388,41 +345,91 @@ export function createSessionHistoryController(opts: SessionHistoryControllerOpt
       sessionHistoryExpansionInitialized = true;
     }
 
-    const html: string[] = [];
-    visibleGroups.forEach(([date, sessions]) => {
+    const mobile = isMobileHistoryLayout();
+    const tableGroups: StudySessionDayGroup[] = visibleGroups.map(([date, sessions]) => {
       const expanded = expandedSessionDays.has(date);
-      html.push(
-        renderStudySessionDayHeader({
-          date,
-          sessions,
-          expanded,
-          formatDate: formatDatePt,
-          formatDuration: fmtDuration,
-          pluralize,
-          escapeAttr,
-        })
+      const seconds = sessions.reduce(
+        (sum: number, session: any) => sum + (Number(session.durationSeconds) || 0),
+        0
       );
-      if (!expanded) return;
-      sessions.forEach((session: any) =>
-        html.push(
-          historyEditState.sessionId === session.id
-            ? renderStudySessionEditRow(session)
-            : renderStudySessionReadRow(session)
-        )
+      const questions = sessions.reduce(
+        (sum: number, session: any) => sum + (Number(session.questionsResolved) || 0),
+        0
       );
+      const correct = sessions.reduce(
+        (sum: number, session: any) => sum + (Number(session.correctAnswers) || 0),
+        0
+      );
+      return {
+        date,
+        dateLabel: date === 'Sem data' ? date : formatDatePt(date),
+        sessionsCountLabel: pluralize(sessions.length, 'sessão', 'sessões'),
+        durationLabel: fmtDuration(seconds),
+        questionsCountLabel: pluralize(questions, 'questão', 'questões'),
+        accuracyLabel: questions > 0 ? ` · ${Math.round((correct / questions) * 100)}% de acerto` : '',
+        expanded,
+        rows: expanded
+          ? sessions.map((session: any) => {
+              if (historyEditState.sessionId === session.id && historyEditDraft.session) {
+                const draft = historyEditDraft.session;
+                const subjectId = entitySubjectId(draft);
+                const subject = getSubjectById(subjectId || '');
+                const topics = subject ? subject.topics || [] : [];
+                return {
+                  kind: 'edit' as const,
+                  data: {
+                    id: session.id,
+                    draft,
+                    subjectId,
+                    typeOptions: Object.entries(SESSION_TYPES).map(([value, label]) => ({
+                      value,
+                      label,
+                    })),
+                    subjectOptions: subjectsForSelection(subjectId).map((item: any) => ({
+                      value: String(item.id),
+                      label: item.name,
+                    })),
+                    topicOptions: topics.map((topic: any) => ({
+                      value: String(topic.id),
+                      label: topic.name,
+                    })),
+                  },
+                };
+              }
+              return {
+                kind: 'read' as const,
+                data: {
+                  id: session.id,
+                  type: session.type,
+                  planItemId: session.planItemId,
+                  view: sessionViewModel(session),
+                  detailsId: `session-details-${session.id}`,
+                  expanded: expandedSessionDetails.has(session.id),
+                },
+              };
+            })
+          : [],
+      };
     });
 
-    html.push(
-      renderCollectionFooter({
-        total: list.totalItems,
-        page: list.page,
-        pageSize: list.pageSize,
-        pageAction: (n: number) => `goToListPage('sessionDays',${n})`,
-        colspan: 10,
-        label: 'dias',
-      })
+    const footerHtml = renderCollectionFooter({
+      total: list.totalItems,
+      page: list.page,
+      pageSize: list.pageSize,
+      pageAction: (n: number) => `goToListPage('sessionDays',${n})`,
+      colspan: 10,
+      label: 'dias',
+    });
+
+    mountPreact(
+      h(StudySessionsTableRows, {
+        groups: tableGroups,
+        mobile,
+        pluralize,
+        footerHtml,
+      }),
+      body
     );
-    body.innerHTML = html.join('');
   }
 
   function editStudySession(id: string) {
@@ -511,8 +518,6 @@ export function createSessionHistoryController(opts: SessionHistoryControllerOpt
     toggleSessionDay,
     toggleSessionDetails,
     renderSessionHistoryFilterControls,
-    renderStudySessionReadRow,
-    renderStudySessionEditRow,
     renderStudySessionsHistory,
     editStudySession,
     cancelStudySessionEdit,

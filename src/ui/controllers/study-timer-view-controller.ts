@@ -13,8 +13,9 @@ import { formatDuration, formatPlanMinutes } from '../../core/format-duration.js
 import { formatTimerTitle } from './pip-timer-controller.js';
 import { renderGuidedStrategyHtml } from './timer-controller.js';
 import { mountPreact } from '../preact-mount.js';
+import { HtmlSlot } from '../components/HtmlSlot.js';
 import { SubjectCombobox } from '../components/SubjectCombobox.js';
-import type { ComboboxOption } from '../primitives/select-field.js';
+import { SelectOptionsList, type ComboboxOption } from '../primitives/select-field.js';
 import type { ActiveTimerState } from '../../core/types.js';
 
 export interface TimerViewDocumentLike {
@@ -47,7 +48,6 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
     document,
     formatTimer,
     escapeHtml,
-    escapeAttr,
     getSubjectName,
     getTopicName,
     getSubjectById,
@@ -149,10 +149,13 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
     const strategy = active.strategy;
     el.hidden = !strategy;
     if (!strategy) {
-      el.innerHTML = '';
+      mountPreact(null, el);
       return;
     }
-    el.innerHTML = renderGuidedStrategyHtml(strategy, active.strategyStep || 0, escapeHtml);
+    mountPreact(
+      h(HtmlSlot, { html: renderGuidedStrategyHtml(strategy, active.strategyStep || 0, escapeHtml) }),
+      el
+    );
   }
 
   function updateTimerDisplay(timerSeconds: number, isRunning: boolean) {
@@ -253,16 +256,18 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
     const select = document.getElementById('timerTopicSelect') as HTMLSelectElement | null;
     if (!select) return;
     const subject = getSubjectById(subjectId);
-    select.innerHTML =
-      `<option value="">Sem tópico específico</option>` +
-      (subject
-        ? topicsForSelection(subject, selectedTopicId)
-            .map(
-              (topic: any) =>
-                `<option value="${escapeAttr(topic.id)}">${escapeHtml(topic.name || '(tópico sem nome)')}</option>`
-            )
-            .join('')
-        : '');
+    mountPreact(
+      h(SelectOptionsList, {
+        placeholder: 'Sem tópico específico',
+        options: subject
+          ? topicsForSelection(subject, selectedTopicId).map((topic: any) => ({
+              value: String(topic.id),
+              label: topic.name || '(tópico sem nome)',
+            }))
+          : [],
+      }),
+      select
+    );
     select.value = selectedTopicId || '';
   }
 
@@ -292,14 +297,16 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
       }
       renderSubjectCombobox();
     } else if (subjectSelect) {
-      subjectSelect.innerHTML =
-        `<option value="">Sem disciplina específica</option>` +
-        subjectsForSelection(active.subjectId)
-          .map(
-            subject =>
-              `<option value="${escapeAttr(subject.id)}">${escapeHtml(subject.name)}${subject.archived ? ' (arquivada)' : ''}</option>`
-          )
-          .join('');
+      mountPreact(
+        h(SelectOptionsList, {
+          placeholder: 'Sem disciplina específica',
+          options: subjectsForSelection(active.subjectId).map(subject => ({
+            value: String(subject.id),
+            label: `${subject.name}${subject.archived ? ' (arquivada)' : ''}`,
+          })),
+        }),
+        subjectSelect
+      );
       subjectSelect.value = active.subjectId || '';
       if (subjectSelect.value !== (active.subjectId || '')) {
         active.subjectId = null;

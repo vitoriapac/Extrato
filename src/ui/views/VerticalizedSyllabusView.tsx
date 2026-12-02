@@ -12,10 +12,13 @@ import type {
   PostEditalSessionLike,
 } from '../../domain/exams/post-edital-diff.js';
 import { PostEditalDiffModal } from '../modals/PostEditalDiffModal.js';
+import { Collapsible } from '../primitives/collapsible.js';
 import { Dialog } from '../primitives/dialog.js';
+import { InputField, TextareaField } from '../primitives/input-field.js';
 import { Button } from '../primitives/button.js';
 import { Badge } from '../primitives/badge.js';
 import { Icon } from '../primitives/icon.js';
+import { SelectField } from '../primitives/select-field.js';
 import { buildPracticeLinks } from '../../domain/questions/practice-link-generator.js';
 import { evaluateLawRecency } from '../../domain/analytics/law-recency.js';
 
@@ -139,28 +142,35 @@ export function VerticalizedSyllabusView({
         </div>
 
         <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <input
+          <InputField
+            label="Buscar tópico no edital verticalizado"
+            hideLabel
+            size="compact"
+            fullWidth
+            className="min-w-[180px] flex-1 sm:flex-initial"
             type="search"
-            class="min-h-control min-w-[180px] flex-1 sm:flex-initial text-xs py-2 px-3 rounded border border-border-control bg-surface-card text-content-primary"
             value={searchQuery}
             placeholder="Buscar tópico ou disciplina..."
             aria-label="Buscar tópico no edital verticalizado"
             onInput={e => setSearchQuery((e.target as HTMLInputElement).value)}
           />
           {/* Seletor de Disciplina */}
-          <select
-            class="select-control min-h-control min-w-0 flex-1 sm:flex-initial text-xs py-2 px-3 rounded border border-border-control bg-surface-card text-content-primary"
+          <SelectField
+            label="Filtrar por disciplina no edital verticalizado"
+            hideLabel
+            size="compact"
+            className="min-w-0 flex-1 sm:flex-initial"
             value={selectedSubjectId}
             onChange={e => setSelectedSubjectId((e.target as HTMLSelectElement).value)}
             aria-label="Filtrar por disciplina no edital verticalizado"
-          >
-            <option value="all">Todas as disciplinas ({totalTopics} tópicos)</option>
-            {subjects.map(s => (
-              <option key={s.id} value={s.id}>
-                {s.name} ({s.topics.length})
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: 'all', label: `Todas as disciplinas (${totalTopics} tópicos)` },
+              ...subjects.map(s => ({
+                value: s.id,
+                label: `${s.name} (${s.topics.length})`,
+              })),
+            ]}
+          />
 
           {/* Botão de Importar do PDF */}
           <Button
@@ -299,17 +309,17 @@ export function VerticalizedSyllabusView({
 
                     {/* Checklists das 4 Etapas: inline no desktop, recolhido em mobile */}
                     <div class="flex flex-wrap items-center gap-3 sm:gap-4 shrink-0 text-xs">
-                      <details class="md:hidden w-full">
-                        <summary class="cursor-pointer select-none font-medium text-secondary py-1.5">
-                          Etapas (
-                          {[
-                            checklist.theoryDone,
-                            checklist.summaryDone,
-                            checklist.lawOrNotesDone,
-                            checklist.questionsDone,
-                          ].filter(Boolean).length}
-                          /4)
-                        </summary>
+                      <Collapsible
+                        className="md:hidden w-full"
+                        density="compact"
+                        keepMounted
+                        title={`Etapas (${[
+                          checklist.theoryDone,
+                          checklist.summaryDone,
+                          checklist.lawOrNotesDone,
+                          checklist.questionsDone,
+                        ].filter(Boolean).length}/4)`}
+                      >
                         <div class="flex flex-wrap gap-3 pt-2 pb-1">
                           {(
                             [
@@ -339,7 +349,7 @@ export function VerticalizedSyllabusView({
                             </label>
                           ))}
                         </div>
-                      </details>
+                      </Collapsible>
 
                       <div class="hidden md:flex items-center gap-4">
                         {(
@@ -470,18 +480,16 @@ export function VerticalizedSyllabusView({
             Extrato de Estudos identificará automaticamente as disciplinas e dividirá os tópicos numerados.
           </p>
 
-          <div>
-            <label for="rawSyllabusTextarea" class="block font-medium text-content-primary text-xs mb-1">
-              Texto bruto do edital:
-            </label>
-            <textarea
+            <TextareaField
               id="rawSyllabusTextarea"
-              class="w-full h-44 p-3 rounded-default border border-border-default bg-surface-card text-content-primary font-mono text-xs focus:ring-primary focus:border-primary"
+              label="Texto bruto do edital:"
+              size="compact"
+              fullWidth
+              textareaClassName="h-44 font-mono text-xs"
               placeholder={`DIREITO CONSTITUCIONAL: 1. Princípios fundamentais. 2. Direitos e deveres individuais. 2.1 Direitos sociais. 3. Organização do Estado.\n\nDIREITO ADMINISTRATIVO: 1. Introdução. 1.1 Regime jurídico. 2. Atos administrativos.`}
               value={rawText}
-              onInput={e => setRawText((e.target as HTMLTextAreaElement).value)}
+              onInput={e => setRawText((e.currentTarget as HTMLTextAreaElement).value)}
             />
-          </div>
 
           <div class="flex justify-between items-center">
             <Button

@@ -8,8 +8,11 @@
  * Camada: UI Controller.
  */
 
+import { h } from 'preact';
 import { classifyApprovalScore as defaultClassifyApprovalScore } from '../../../domain/analytics/approval-metrics.js';
 import { decorateTermHints } from '../../essential-mode.js';
+import { mountPreact } from '../../preact-mount.js';
+import { HtmlSlot } from '../../components/HtmlSlot.js';
 import {
   renderReadinessOverview as defaultRenderReadinessOverview,
   renderReadinessInvestigation,
@@ -199,42 +202,57 @@ export function createApprovalTabController(opts: ApprovalTabControllerOptions) 
         : approvalState === 'insufficient'
           ? 'Estimativa inicial'
           : 'Estimativa calculada';
-    el.innerHTML = renderReadinessOverview(
-      {
-        m,
-        score,
-        level,
-        confidence,
-        projection,
-        projectionHistory,
-        factors,
-        approvalState,
-        approvalLabel,
-        diagnostics: gerarDiagnosticoAprovacao(m),
-        candidates: intelligenceCandidates(),
-      },
-      { escapeHtml, escapeAttr, getMetricDataState, metricStateLabel }
+    mountPreact(
+      h(HtmlSlot, {
+        html: renderReadinessOverview(
+          {
+            m,
+            score,
+            level,
+            confidence,
+            projection,
+            projectionHistory,
+            factors,
+            approvalState,
+            approvalLabel,
+            diagnostics: gerarDiagnosticoAprovacao(m),
+            candidates: intelligenceCandidates(),
+          },
+          { escapeHtml, escapeAttr, getMetricDataState, metricStateLabel }
+        ),
+      }),
+      el
     );
     decorateTermHints(el);
     // Calibração da faixa: renderizada à parte, para a dobra de Simulados (o card de Prontidão não a mostra).
     const investigationSource = document.getElementById('readinessInvestigationSource');
     if (investigationSource)
-      investigationSource.innerHTML = renderReadinessInvestigation({
-        projection,
-        projectionHistory,
-        diagnostics: gerarDiagnosticoAprovacao(m),
-        candidates: intelligenceCandidates(),
-      });
+      mountPreact(
+        h(HtmlSlot, {
+          html: renderReadinessInvestigation({
+            projection,
+            projectionHistory,
+            diagnostics: gerarDiagnosticoAprovacao(m),
+            candidates: intelligenceCandidates(),
+          }),
+        }),
+        investigationSource
+      );
     renderTopicRetentionDashboard();
     const readinessHistory = document.getElementById('readinessHistoryDashboard');
     if (readinessHistory) {
-      readinessHistory.innerHTML = renderReadinessHistory(state.readinessSnapshots, {
-        formatDate: formatDatePt,
-        escapeHtml,
-        current: readiness,
-        today: todayISO(),
-        activeExamTags: state.examBlueprint?.activeExamTags || [],
-      });
+      mountPreact(
+        h(HtmlSlot, {
+          html: renderReadinessHistory(state.readinessSnapshots, {
+            formatDate: formatDatePt,
+            escapeHtml,
+            current: readiness,
+            today: todayISO(),
+            activeExamTags: state.examBlueprint?.activeExamTags || [],
+          }),
+        }),
+        readinessHistory
+      );
     }
     renderRecommendationCalibration();
     onRenderStudyTrack32Insights?.();
@@ -270,13 +288,18 @@ export function createApprovalTabController(opts: ApprovalTabControllerOptions) 
           a.name.localeCompare(b.name)
         );
       });
-    el.innerHTML = renderTopicRetentionDashboardView({
-      rows,
-      subjects: activeSubjects(),
-      filters: retentionView,
-      escapeHtml,
-      escapeAttr,
-    });
+    mountPreact(
+      h(HtmlSlot, {
+        html: renderTopicRetentionDashboardView({
+          rows,
+          subjects: activeSubjects(),
+          filters: retentionView,
+          escapeHtml,
+          escapeAttr,
+        }),
+      }),
+      el
+    );
   }
 
   function renderRecommendationCalibration(): void {
@@ -296,23 +319,31 @@ export function createApprovalTabController(opts: ApprovalTabControllerOptions) 
       subjectNames,
       topicNames,
     });
-    el.innerHTML = renderRecommendationCalibrationModel(model, { escapeHtml });
+    mountPreact(
+      h(HtmlSlot, { html: renderRecommendationCalibrationModel(model, { escapeHtml }) }),
+      el
+    );
     const audit = document.getElementById('recommendationOutcomeAudit');
     if (audit) {
-      audit.innerHTML =
-        renderRecommendationOutcomeAudit(
-          buildRecommendationOutcomeAudit(state.recommendationFeedback),
-          { escapeHtml }
-        ) +
-        renderRecommendationFollowup(
-          buildRecommendationFollowup({
-            feedback: state.recommendationFeedback,
-            sessions: state.studySessions,
-            topics: allTopics(),
-            activeExamTags: state.examBlueprint?.activeExamTags || [],
-            today: todayISO(),
-          })
-        );
+      mountPreact(
+        h(HtmlSlot, {
+          html:
+            renderRecommendationOutcomeAudit(
+              buildRecommendationOutcomeAudit(state.recommendationFeedback),
+              { escapeHtml }
+            ) +
+            renderRecommendationFollowup(
+              buildRecommendationFollowup({
+                feedback: state.recommendationFeedback,
+                sessions: state.studySessions,
+                topics: allTopics(),
+                activeExamTags: state.examBlueprint?.activeExamTags || [],
+                today: todayISO(),
+              })
+            ),
+        }),
+        audit
+      );
     }
     renderRecommendationHistorySummary();
   }
@@ -321,8 +352,13 @@ export function createApprovalTabController(opts: ApprovalTabControllerOptions) 
     const history = document.getElementById('recommendationHistorySummary');
     if (history) {
       const state = getState();
-      history.innerHTML = renderRecommendationHistory(
-        summarizeRecommendationHistory(state.recommendationHistory, { today: todayISO() })
+      mountPreact(
+        h(HtmlSlot, {
+          html: renderRecommendationHistory(
+            summarizeRecommendationHistory(state.recommendationHistory, { today: todayISO() })
+          ),
+        }),
+        history
       );
     }
   }

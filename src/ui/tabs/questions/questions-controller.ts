@@ -81,7 +81,7 @@ export function createQuestionsController(opts: QuestionsControllerOptions) {
     return { visibleItems: list.visibleItems as T[], footerHtml };
   }
 
-  function renderQuestionsHtml(): string {
+  function buildQuestionsVNode() {
     const { visibleItems: questions, footerHtml } = pageOf(
       getSortedQuestions(),
       'questions',
@@ -110,29 +110,31 @@ export function createQuestionsController(opts: QuestionsControllerOptions) {
     );
     const topics = (activeSubject?.topics || []).map((t: any) => ({ id: t.id, name: t.name }));
 
-    return render(
-      h(QuestionLogTable, {
-        questions,
-        editingId,
-        draft,
-        openErrorIds,
-        isMobile,
-        errorCategories: opts.errorCategories,
-        getViewModel: opts.questionViewModel,
-        getCategorizedErrors: opts.questionCategorizedErrors,
-        getSubjectColorSlot: (subId?: string | null) =>
-          subjectColorOf({ id: subId || '' }, opts.state.subjects || []),
-        subjects,
-        topics,
-        subjectOptionsHtml,
-        topicOptionsHtml,
-        footerHtml,
-        showBlank: opts.state.examBlueprint?.scoringMode === 'certo-errado',
-      })
-    );
+    return h(QuestionLogTable, {
+      questions,
+      editingId,
+      draft,
+      openErrorIds,
+      isMobile,
+      errorCategories: opts.errorCategories,
+      getViewModel: opts.questionViewModel,
+      getCategorizedErrors: opts.questionCategorizedErrors,
+      getSubjectColorSlot: (subId?: string | null) =>
+        subjectColorOf({ id: subId || '' }, opts.state.subjects || []),
+      subjects,
+      topics,
+      subjectOptionsHtml,
+      topicOptionsHtml,
+      footerHtml,
+      showBlank: opts.state.examBlueprint?.scoringMode === 'certo-errado',
+    });
   }
 
-  function renderSimulationsHtml(): string {
+  function renderQuestionsHtml(): string {
+    return render(buildQuestionsVNode());
+  }
+
+  function buildSimulationsVNode() {
     const { visibleItems: simulations, footerHtml } = pageOf(
       getSortedSimulations(),
       'simulations',
@@ -158,24 +160,28 @@ export function createQuestionsController(opts: QuestionsControllerOptions) {
 
     const getViewModel = opts.simulationViewModel || defaultSimViewModel;
 
-    return render(
-      h(SimulationLogTable, {
-        simulations,
-        editingId,
-        draft,
-        openBreakdownIds,
-        isMobile,
-        getViewModel,
-        getSubjectOptionsHtml: opts.getSubjectOptionsHtml || (() => ''),
-        subjects: opts.state.subjects || [],
-        footerHtml,
-      })
-    );
+    return h(SimulationLogTable, {
+      simulations,
+      editingId,
+      draft,
+      openBreakdownIds,
+      isMobile,
+      getViewModel,
+      getSubjectOptionsHtml: opts.getSubjectOptionsHtml || (() => ''),
+      subjects: opts.state.subjects || [],
+      footerHtml,
+    });
+  }
+
+  function renderSimulationsHtml(): string {
+    return render(buildSimulationsVNode());
   }
 
   return {
     getSortedQuestions,
     getSortedSimulations,
+    buildQuestionsVNode,
+    buildSimulationsVNode,
     renderQuestionsHtml,
     renderSimulationsHtml,
     openErrorIds,

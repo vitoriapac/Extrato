@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { Button } from '../primitives/button.js';
 import { Dialog } from '../primitives/dialog.js';
+import { InputField } from '../primitives/input-field.js';
 
 export type RemoteSyncField = 'serverUrl' | 'username' | 'password' | 'passphrase';
 
@@ -52,8 +53,6 @@ export function RemoteSyncModal({
     wasOpenRef.current = open;
   }, [open]);
 
-  const inputClass =
-    'w-full box-border px-3 py-2 text-sm font-body rounded border border-border-control bg-paper text-text-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent';
   const statusClass = statusError
     ? 'rounded border border-red bg-red-bg text-red px-3 py-3 text-sm leading-relaxed'
     : 'rounded border border-border-emphasis bg-info-bg text-text-primary px-3 py-3 text-sm leading-relaxed';
@@ -77,55 +76,43 @@ export function RemoteSyncModal({
           antes do envio. O servidor nunca tem acesso ao conteúdo dos seus estudos.
         </p>
 
-        <div class="flex flex-col gap-2">
-          <label htmlFor="remoteSyncUrl" class="text-xs font-semibold text-text-primary">
-            URL da pasta WebDAV
-          </label>
-          <input
-            type="url"
-            id="remoteSyncUrl"
-            value={serverUrl}
-            onInput={event =>
-              onFieldChange('serverUrl', (event.currentTarget as HTMLInputElement).value)
-            }
-            placeholder="https://meu-nextcloud.com/remote.php/dav/files/usuario/estudos/"
-            class={inputClass}
-          />
-        </div>
+        <InputField
+          type="url"
+          id="remoteSyncUrl"
+          label="URL da pasta WebDAV"
+          fullWidth
+          value={serverUrl}
+          onInput={event =>
+            onFieldChange('serverUrl', (event.currentTarget as HTMLInputElement).value)
+          }
+          placeholder="https://meu-nextcloud.com/remote.php/dav/files/usuario/estudos/"
+        />
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="flex flex-col gap-2">
-            <label htmlFor="remoteSyncUsername" class="text-xs font-semibold text-text-primary">
-              Usuário WebDAV
-            </label>
-            <input
-              type="text"
-              id="remoteSyncUsername"
-              value={username}
-              onInput={event =>
-                onFieldChange('username', (event.currentTarget as HTMLInputElement).value)
-              }
-              placeholder="usuario"
-              class={inputClass}
-            />
-          </div>
+          <InputField
+            type="text"
+            id="remoteSyncUsername"
+            label="Usuário WebDAV"
+            fullWidth
+            value={username}
+            onInput={event =>
+              onFieldChange('username', (event.currentTarget as HTMLInputElement).value)
+            }
+            placeholder="usuario"
+          />
 
-          <div class="flex flex-col gap-2">
-            <label htmlFor="remoteSyncPassword" class="text-xs font-semibold text-text-primary">
-              Senha / App Password
-            </label>
-            <input
-              type="password"
-              id="remoteSyncPassword"
-              value={password}
-              onInput={event =>
-                onFieldChange('password', (event.currentTarget as HTMLInputElement).value)
-              }
-              placeholder="••••••••"
-              autocomplete="off"
-              class={inputClass}
-            />
-          </div>
+          <InputField
+            type="password"
+            id="remoteSyncPassword"
+            label="Senha / App Password"
+            fullWidth
+            value={password}
+            onInput={event =>
+              onFieldChange('password', (event.currentTarget as HTMLInputElement).value)
+            }
+            placeholder="••••••••"
+            autocomplete="off"
+          />
         </div>
 
         <p class="text-xs text-text-secondary leading-relaxed m-0">
@@ -136,20 +123,18 @@ export function RemoteSyncModal({
         </p>
 
         <div class="flex flex-col gap-2">
-          <label htmlFor="remoteSyncPassphrase" class="text-xs font-semibold text-text-primary">
-            Chave de Criptografia Mestre (E2EE)
-          </label>
-          <input
-            ref={passphraseRef}
+          <InputField
+            inputRef={passphraseRef}
             type="password"
             id="remoteSyncPassphrase"
+            label="Chave de Criptografia Mestre (E2EE)"
+            fullWidth
             value={passphrase}
             onInput={event =>
               onFieldChange('passphrase', (event.currentTarget as HTMLInputElement).value)
             }
             placeholder="Frase secreta para cifrar/decifrar os dados"
             aria-describedby="remoteSyncPassphraseHelp remoteSyncPassphraseHint"
-            class={inputClass}
           />
           <small id="remoteSyncPassphraseHelp" class="block text-xs text-text-secondary">
             Guarde esta chave. Sem ela, os dados na nuvem não poderão ser decifrados.

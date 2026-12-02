@@ -11,6 +11,7 @@ import type {
   PostExamBreakdownItem,
 } from '../../core/types.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
 import { PostExamBreakdownDialog, type BreakdownRow } from './PostExamBreakdownDialog.js';
 import { PostExamAppealsDialog } from './PostExamAppealsDialog.js';
 
@@ -117,40 +118,37 @@ export function PostExamCard({
           onSaveAnswers({ total, correct, wrong, breakdown: [] });
         }}
       >
-        <label>
-          Questões
-          <input
-            type="number"
-            min="1"
-            inputMode="numeric"
-            value={detailed ? String(record.total ?? '') : total}
-            readOnly={detailed}
-            onInput={input(setTotal)}
-          />
-        </label>
-        <label>
-          Acertos
-          <input
+        <InputField
+          label="Questões"
+          size="compact"
+          type="number"
+          min="1"
+          inputMode="numeric"
+          value={detailed ? String(record.total ?? '') : total}
+          readOnly={detailed}
+          onInput={input(setTotal)}
+        />
+        <InputField
+          label="Acertos"
+          size="compact"
+          type="number"
+          min="0"
+          inputMode="numeric"
+          value={detailed ? String(record.correct ?? '') : correct}
+          readOnly={detailed}
+          onInput={input(setCorrect)}
+        />
+        {model.net && (
+          <InputField
+            label="Erros"
+            size="compact"
             type="number"
             min="0"
             inputMode="numeric"
-            value={detailed ? String(record.correct ?? '') : correct}
+            value={detailed ? String(record.wrong ?? '') : wrong}
             readOnly={detailed}
-            onInput={input(setCorrect)}
+            onInput={input(setWrong)}
           />
-        </label>
-        {model.net && (
-          <label>
-            Erros
-            <input
-              type="number"
-              min="0"
-              inputMode="numeric"
-              value={detailed ? String(record.wrong ?? '') : wrong}
-              readOnly={detailed}
-              onInput={input(setWrong)}
-            />
-          </label>
         )}
         {detailed && canDetail ? (
           <button type="button" class="btn ghost small" onClick={() => setBreakdownOpen(true)}>
@@ -313,15 +311,13 @@ export function PostExamCard({
                 </label>
               </div>
               {transitionMode === 'nextExam' && (
-                <label class="block">
-                  <span>Data da próxima prova</span>
-                  <input
-                    type="date"
-                    class="mt-1 block"
-                    value={nextExamDate}
-                    onInput={input(setNextExamDate)}
-                  />
-                </label>
+                <InputField
+                  label="Data da próxima prova"
+                  size="compact"
+                  type="date"
+                  value={nextExamDate}
+                  onInput={input(setNextExamDate)}
+                />
               )}
               <label class="inline-flex items-center gap-1.5 cursor-pointer">
                 <input
@@ -335,42 +331,42 @@ export function PostExamCard({
               </label>
               {registerHistorical && (
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <label>
-                    <span>Órgão / Instituição</span>
-                    <input
-                      type="text"
-                      value={institution}
-                      placeholder="Ex.: Receita Federal"
-                      onInput={input(setInstitution)}
-                    />
-                  </label>
-                  <label>
-                    <span>Nome da prova</span>
-                    <input
-                      type="text"
-                      value={examName}
-                      placeholder="Ex.: Auditor-Fiscal 2026"
-                      onInput={input(setExamName)}
-                    />
-                  </label>
-                  <label>
-                    <span>Cargo</span>
-                    <input
-                      type="text"
-                      value={role}
-                      placeholder="Ex.: Auditor-Fiscal"
-                      onInput={input(setRole)}
-                    />
-                  </label>
-                  <label>
-                    <span>Banca</span>
-                    <input
-                      type="text"
-                      value={board}
-                      placeholder="Ex.: FGV"
-                      onInput={input(setBoard)}
-                    />
-                  </label>
+                  <InputField
+                    label="Órgão / Instituição"
+                    size="compact"
+                    fullWidth
+                    type="text"
+                    value={institution}
+                    placeholder="Ex.: Receita Federal"
+                    onInput={input(setInstitution)}
+                  />
+                  <InputField
+                    label="Nome da prova"
+                    size="compact"
+                    fullWidth
+                    type="text"
+                    value={examName}
+                    placeholder="Ex.: Auditor-Fiscal 2026"
+                    onInput={input(setExamName)}
+                  />
+                  <InputField
+                    label="Cargo"
+                    size="compact"
+                    fullWidth
+                    type="text"
+                    value={role}
+                    placeholder="Ex.: Auditor-Fiscal"
+                    onInput={input(setRole)}
+                  />
+                  <InputField
+                    label="Banca"
+                    size="compact"
+                    fullWidth
+                    type="text"
+                    value={board}
+                    placeholder="Ex.: FGV"
+                    onInput={input(setBoard)}
+                  />
                 </div>
               )}
               {archiveError && (

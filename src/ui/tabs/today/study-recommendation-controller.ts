@@ -1,4 +1,13 @@
+import { h } from 'preact';
 import { orderByDiagnosisQueue } from '../../../application/diagnostics/build-next-best-action.js';
+import { mountPreact } from '../../preact-mount.js';
+import { HtmlSlot } from '../../components/HtmlSlot.js';
+import {
+  StudyRecommendationEmptyView,
+  WeeklyReplanBalancedView,
+  WeeklyReplanDefaultView,
+  WeeklyReplanProposalView,
+} from './StudyRecommendationWidgets.js';
 import { createRecommendationOutcomeRecorder } from './recommendation-outcome-recorder.js';
 import { createOverviewNextActionRenderer } from './overview-next-action-renderer.js';
 import { recommendStudy } from '../../../application/recommend-study.js';
@@ -304,7 +313,18 @@ export function createStudyRecommendationController(deps: StudyRecommendationCon
           : !hasContent
             ? 'Cadastre ou importe disciplinas e tópicos para gerar uma recomendação.'
             : 'Nenhum tópico disponível para recomendar agora. Confira dependências, ritmo e itens já concluídos.';
-      container.innerHTML = `${renderActiveStudyTimerNotice(null)}${outcome}<div class="empty-state empty-state--compact recommendation-empty-state" role="status"><strong>Nenhuma recomendação disponível</strong><p>${escapeHtml(message)}</p><button class="btn ghost small" data-delegated-click="navigateKpi('${tab}')">${escapeHtml(label)}</button></div>${excludedHtml}${history}`;
+      mountPreact(
+        h(StudyRecommendationEmptyView, {
+          timerNoticeHtml: renderActiveStudyTimerNotice(null),
+          outcomeHtml: outcome,
+          message,
+          tab,
+          label,
+          excludedHtml,
+          historyHtml: history,
+        }),
+        container
+      );
       return;
     }
     const dailyPriority = dailyExecutionController.build().priority;
@@ -383,7 +403,12 @@ export function createStudyRecommendationController(deps: StudyRecommendationCon
     const suggestionBlock = firstOutsidePlan
       ? `<details class="recommendation-outside-fold editorial-disclosure"><summary>Outra leitura do diagnóstico: ${escapeHtml(visible[0].subjectName)}</summary>${suggestion}</details>`
       : suggestion;
-    container.innerHTML = `${renderActiveStudyTimerNotice(visible[0])}${suggestionBlock}${renderPendingRecommendationOutcome()}<details class="recommendation-context editorial-disclosure"><summary>Resultado anterior, capacidade e histórico</summary>${impact}<div class="recommendation-capacity"><strong>${formatPlanMinutes(availableMinutes)}</strong><span> disponíveis hoje · ${visible.length} ${visible.length === 1 ? 'prioridade elegível' : 'prioridades elegíveis'}</span></div>${excludedHtml}${history}</details>`;
+    mountPreact(
+      h(HtmlSlot, {
+        html: `${renderActiveStudyTimerNotice(visible[0])}${suggestionBlock}${renderPendingRecommendationOutcome()}<details class="recommendation-context editorial-disclosure"><summary>Resultado anterior, capacidade e histórico</summary>${impact}<div class="recommendation-capacity"><strong>${formatPlanMinutes(availableMinutes)}</strong><span> disponíveis hoje · ${visible.length} ${visible.length === 1 ? 'prioridade elegível' : 'prioridades elegíveis'}</span></div>${excludedHtml}${history}</details>`,
+      }),
+      container
+    );
   }
 
   function dismissStudyRecommendation(id: string) {
@@ -749,15 +774,26 @@ export function createStudyRecommendationController(deps: StudyRecommendationCon
     )[0];
     const preview = replanController.view();
     if (!preview) {
-      container.innerHTML = `${latest ? `<div class="confirmed-plan-note"><strong>Último ajuste ${latest.undoneAt ? 'desfeito' : 'aplicado'}</strong><span>${formatPlanMinutes(latest.redistributedMinutes!)} redistribuídos · ${formatPlanMinutes(latest.discardedMinutes!)} sem capacidade</span></div>` : ''}<div class="study-plan-actions"><button class="btn ghost" data-delegated-click="calculateReplanPreview()">${renderIconSvg('refresh', { size: 14, className: 'icon-inline' })} Redistribuir saldo pendente</button>${latest && !latest.undoneAt && latest.status !== 'undone' && latest.changes?.length ? `<button class="btn ghost" data-delegated-click="undoPlanAdjustment('${latest.id}')">Desfazer redistribuição</button>` : ''}</div>`;
+      mountPreact(h(WeeklyReplanDefaultView, { latest, formatPlanMinutes }), container);
       return;
     }
     if (preview.state === 'balanced') {
-      container.innerHTML =
-        '<div class="upcoming-empty">Sua semana está em equilíbrio. Não há déficit de execução nos planos registrados nesta semana.</div><button class="btn ghost small" data-delegated-click="clearReplanPreview()">Fechar</button>';
+      mountPreact(h(WeeklyReplanBalancedView, null), container);
       return;
     }
-    container.innerHTML = `${renderReplanProposal(preview, { escapeHtml, formatDate: formatDatePt, formatMinutes: formatPlanMinutes, subjectName: getSubjectName, topicName: getTopicName })}<div class="study-plan-actions">${preview.allocations.length ? `<button class="btn" data-delegated-click="confirmReplan()">${renderIconSvg('check', { size: 14, className: 'icon-inline' })}Confirmar redistribuição da semana real</button>` : ''}<button class="btn ghost" data-delegated-click="clearReplanPreview()">${preview.allocations.length ? 'Cancelar' : 'Fechar'}</button></div>`;
+    mountPreact(
+      h(WeeklyReplanProposalView, {
+        proposalHtml: renderReplanProposal(preview, {
+          escapeHtml,
+          formatDate: formatDatePt,
+          formatMinutes: formatPlanMinutes,
+          subjectName: getSubjectName,
+          topicName: getTopicName,
+        }),
+        hasAllocations: preview.allocations.length > 0,
+      }),
+      container
+    );
   }
 
   return {

@@ -2,6 +2,8 @@ import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../primitives/button.js';
 import { Dialog } from '../primitives/dialog.js';
+import { InputField } from '../primitives/input-field.js';
+import { SelectField } from '../primitives/select-field.js';
 import {
   formatPersistentStorageSummary,
   getPersistentStorageStatus,
@@ -62,31 +64,37 @@ export function DataManagementModal({ open, onClose }: DataManagementModalProps)
         </div>
 
         <div class="backup-actions">
-          <label class="backup-period">
-            <span>Período do relatório</span>
-            <select
-              class="select-control select-control--compact"
-              id="reportPeriodSelect"
-              aria-label="Período do relatório"
-              defaultValue="30"
-            >
-              <option value="7">Últimos 7 dias</option>
-              <option value="30">Últimos 30 dias</option>
-              <option value="60">Últimos 60 dias</option>
-              <option value="90">Últimos 90 dias</option>
-              <option value="custom">Período personalizado</option>
-            </select>
-          </label>
-          <input
-            ref={periodStartRef}
+          <SelectField
+            id="reportPeriodSelect"
+            label="Período do relatório"
+            size="compact"
+            className="backup-period"
+            aria-label="Período do relatório"
+            defaultValue="30"
+            options={[
+              { value: '7', label: 'Últimos 7 dias' },
+              { value: '30', label: 'Últimos 30 dias' },
+              { value: '60', label: 'Últimos 60 dias' },
+              { value: '90', label: 'Últimos 90 dias' },
+              { value: 'custom', label: 'Período personalizado' },
+            ]}
+          />
+          <InputField
+            inputRef={periodStartRef}
             type="date"
             id="reportPeriodStart"
+            label="Início do período do relatório"
+            hideLabel
+            size="compact"
             aria-label="Início do período do relatório"
           />
-          <input
-            ref={periodEndRef}
+          <InputField
+            inputRef={periodEndRef}
             type="date"
             id="reportPeriodEnd"
+            label="Fim do período do relatório"
+            hideLabel
+            size="compact"
             aria-label="Fim do período do relatório"
           />
           <Button variant="ghost" size="small" id="exportReportBtn" iconLeft="file-type-pdf">

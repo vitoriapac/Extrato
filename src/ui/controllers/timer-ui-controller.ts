@@ -5,6 +5,7 @@
  * Camada: UI Controller.
  */
 
+import { h } from 'preact';
 import {
   topicResumeLabel as topicResumeLabelCoordinator,
   resolveSessionBookmark,
@@ -12,7 +13,8 @@ import {
 } from '../../application/sessions/timer-coordinator.js';
 import { createKeyboardShortcutsController } from '../events/keyboard-shortcuts.js';
 import { scrollBehavior } from '../accessibility.js';
-import { renderIconSvg } from '../primitives/icon.js';
+import { mountPreact } from '../preact-mount.js';
+import { TimerFocusToggleContent } from './PreferenceToggleContent.js';
 
 /** The study timer lives in the Hoje tab; focus mode overlays it from any tab. */
 export const TIMER_TAB = 'hoje';
@@ -89,7 +91,7 @@ export function createTimerUiController(options: TimerUiControllerOptions) {
     const toggle = document.getElementById('timerFocusToggle');
     if (toggle) {
       toggle.setAttribute('aria-pressed', String(active));
-      toggle.innerHTML = `${renderIconSvg(active ? 'x' : 'focus-2', { size: 14, className: 'icon-inline' })}${active ? 'Sair do modo foco' : 'Modo foco'}`;
+      mountPreact(h(TimerFocusToggleContent, { active }), toggle);
     }
 
     if (active) {

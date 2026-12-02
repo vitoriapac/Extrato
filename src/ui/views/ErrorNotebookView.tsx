@@ -15,6 +15,7 @@ import { Dialog } from '../primitives/dialog.js';
 import { Button } from '../primitives/button.js';
 import { Badge } from '../primitives/badge.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField, TextareaField } from '../primitives/input-field.js';
 import { SelectField } from '../primitives/select-field.js';
 import { SegmentedControl } from '../primitives/tabs.js';
 
@@ -761,9 +762,12 @@ export function ErrorNotebookView({
               )}
             </div>
 
-            <input
+            <InputField
+              label="Buscar flashcard"
+              hideLabel
+              size="compact"
               type="text"
-              class="min-h-control text-xs px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary w-full sm:w-64 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+              className="w-full sm:w-64"
               placeholder="Buscar em enunciados e conceitos..."
               value={searchQuery}
               onInput={e => setSearchQuery((e.target as HTMLInputElement).value)}
@@ -927,15 +931,13 @@ export function ErrorNotebookView({
             />
 
             <div>
-              <label htmlFor="errCardBanca" class="block text-xs font-medium text-content-primary mb-1">
-                Banca (opcional):
-              </label>
-              <input
+              <InputField
                 id="errCardBanca"
+                label="Banca (opcional):"
                 type="text"
                 list="errCardBancasList"
                 placeholder="Ex.: FGV, Cebraspe, FCC"
-                class="w-full min-h-control px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                fullWidth
                 value={newBanca}
                 onInput={e => setNewBanca((e.target as HTMLInputElement).value)}
               />
@@ -947,62 +949,49 @@ export function ErrorNotebookView({
             </div>
           </div>
 
-          <div>
-            <label htmlFor="errCardReference" class="block text-xs font-medium text-content-primary mb-1">
-              Referência normativa / ID da questão (opcional):
-            </label>
-            <input
-              id="errCardReference"
-              type="text"
-              placeholder="Ex.: CF art. 37 §6º, Súmula 473 STF ou TEC #123456"
-              class="w-full min-h-control px-3 py-2 rounded border border-border-default bg-surface-card text-content-primary text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-              value={newReference}
-              onInput={e => setNewReference((e.target as HTMLInputElement).value)}
-            />
-          </div>
+          <InputField
+            id="errCardReference"
+            label="Referência normativa / ID da questão (opcional):"
+            type="text"
+            placeholder="Ex.: CF art. 37 §6º, Súmula 473 STF ou TEC #123456"
+            fullWidth
+            value={newReference}
+            onInput={e => setNewReference((e.target as HTMLInputElement).value)}
+          />
 
-          <div>
-            <label htmlFor="errCardStatement" class="block text-xs font-medium text-content-primary mb-1">
-              Enunciado / contexto da questão:*
-            </label>
-            <textarea
-              id="errCardStatement"
-              aria-invalid={(createAttempted && !newStatement.trim()) || undefined}
-              aria-describedby={createAttempted && !newStatement.trim() ? 'errCardRequiredHint' : undefined}
-              class="w-full h-20 p-3 rounded border border-border-default bg-surface-card text-content-primary text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-              placeholder="Ex.: Em contratos administrativos, a alteração unilateral quantitativa pode ultrapassar 25%?"
-              value={newStatement}
-              onInput={e => setNewStatement((e.target as HTMLTextAreaElement).value)}
-            />
-          </div>
+          <TextareaField
+            id="errCardStatement"
+            label="Enunciado / contexto da questão:*"
+            fullWidth
+            textareaClassName="h-20"
+            aria-describedby={createAttempted && !newStatement.trim() ? 'errCardRequiredHint' : undefined}
+            error={createAttempted && !newStatement.trim() ? 'Informe o enunciado resumido.' : undefined}
+            placeholder="Ex.: Em contratos administrativos, a alteração unilateral quantitativa pode ultrapassar 25%?"
+            value={newStatement}
+            onInput={e => setNewStatement((e.target as HTMLTextAreaElement).value)}
+          />
 
-          <div>
-            <label htmlFor="errCardTrap" class="block text-xs font-medium text-amber mb-1">
-              Pegadinha da banca / distrator (opcional):
-            </label>
-            <textarea
-              id="errCardTrap"
-              class="w-full h-16 p-3 rounded border border-border-default bg-surface-card text-content-primary text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-              placeholder="Ex.: Confundir reforma de edifício (até 50%) com compras comuns de bens e serviços (limite de 25%)."
-              value={newBancaTrap}
-              onInput={e => setNewBancaTrap((e.target as HTMLTextAreaElement).value)}
-            />
-          </div>
+          <TextareaField
+            id="errCardTrap"
+            label="Pegadinha da banca / distrator (opcional):"
+            fullWidth
+            textareaClassName="h-16"
+            placeholder="Ex.: Confundir reforma de edifício (até 50%) com compras comuns de bens e serviços (limite de 25%)."
+            value={newBancaTrap}
+            onInput={e => setNewBancaTrap((e.target as HTMLTextAreaElement).value)}
+          />
 
-          <div>
-            <label htmlFor="errCardConcept" class="block text-xs font-medium text-green mb-1">
-              Conceito correto / fundamento:*
-            </label>
-            <textarea
-              id="errCardConcept"
-              aria-invalid={(createAttempted && !newCorrectConcept.trim()) || undefined}
-              aria-describedby={createAttempted && !newCorrectConcept.trim() ? 'errCardRequiredHint' : undefined}
-              class="w-full h-20 p-3 rounded border border-border-default bg-surface-card text-content-primary text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-              placeholder="Ex.: Não, para compras comuns o limite é estrito em 25%. Apenas reformas admitem até 50% (Lei 14.133/21)."
-              value={newCorrectConcept}
-              onInput={e => setNewCorrectConcept((e.target as HTMLTextAreaElement).value)}
-            />
-          </div>
+          <TextareaField
+            id="errCardConcept"
+            label="Conceito correto / fundamento:*"
+            fullWidth
+            textareaClassName="h-20"
+            aria-describedby={createAttempted && !newCorrectConcept.trim() ? 'errCardRequiredHint' : undefined}
+            error={createAttempted && !newCorrectConcept.trim() ? 'Informe o fundamento correto.' : undefined}
+            placeholder="Ex.: Não, para compras comuns o limite é estrito em 25%. Apenas reformas admitem até 50% (Lei 14.133/21)."
+            value={newCorrectConcept}
+            onInput={e => setNewCorrectConcept((e.target as HTMLTextAreaElement).value)}
+          />
 
           {(!newStatement.trim() || !newCorrectConcept.trim()) && (
             <p

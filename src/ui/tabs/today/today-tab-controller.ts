@@ -1,11 +1,16 @@
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
 import { mountPreact } from '../../preact-mount.js';
+import { HtmlSlot } from '../../components/HtmlSlot.js';
 import { TodayExecutionSummary } from './TodayExecutionSummary.js';
 import { TodayExecutionModeSwitch, type ExecutionMode } from './TodayExecutionModeSwitch.js';
 import { TodayAgendaSections, type TodayAgendaSectionsProps } from './TodayAgendaSections.js';
 import { TodayGoalsCard, type TodayGoalsCardProps } from './TodayGoalsCard.js';
 import { TodayWeeklyRhythmCard, type WeeklyRhythmDay } from './TodayWeeklyRhythmCard.js';
+import {
+  TodayPlanEmptyState,
+  TodayPlannedSimulationsList,
+} from './TodayPlanAndSimulations.js';
 import { subjectColorOf } from '../../../domain/subjects/subject-color.js';
 import {
   buildTodayViewModel,
@@ -459,16 +464,21 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
       (Array.isArray(state.studySessions) && state.studySessions.length > 0)
     );
     if (!hasConfigured) {
-      container.innerHTML = '';
+      mountPreact(null, container);
       container.hidden = true;
       return;
     }
     container.hidden = false;
     refreshStudyRecommendationItems({ recordHistory: false });
-    container.innerHTML = renderDailyExecution(dailyExecutionController.build(), {
-      escapeHtml,
-      formatMinutes: formatPlanMinutes,
-    });
+    mountPreact(
+      h(HtmlSlot, {
+        html: renderDailyExecution(dailyExecutionController.build(), {
+          escapeHtml,
+          formatMinutes: formatPlanMinutes,
+        }),
+      }),
+      container
+    );
   }
 
   function setExecutionMode(mode: ExecutionMode): void {
@@ -576,17 +586,22 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
     journal.render();
 
     if (!plan && priorities.length === 0) {
-      container.innerHTML =
-        '<div class="upcoming-empty">Ainda não há o que distribuir hoje. Cadastre disciplinas e tópicos ou ajuste suas horas disponíveis.</div>' +
-        ((state.subjects || []).length
-          ? '<a class="btn ghost small" href="#planejamento">Ajustar horas em Planejamento</a>'
-          : '<a class="btn ghost small" href="#disciplinas">Cadastrar disciplinas</a>');
+      mountPreact(
+        h(TodayPlanEmptyState, {
+          kind: 'no-content',
+          hasSubjects: (state.subjects || []).length > 0,
+        }),
+        container
+      );
       return;
     }
     if (!plan) {
-      container.innerHTML = latestStudyPlan()
-        ? '<div class="upcoming-empty">Nenhuma atividade do plano semanal foi distribuída para hoje. Confira a distribuição em Planejamento.</div>'
-        : '<div class="upcoming-empty">Confirme um plano para organizar as atividades de hoje.</div><a class="btn ghost small" href="#planejamento">Montar meu plano</a>';
+      mountPreact(
+        h(TodayPlanEmptyState, {
+          kind: latestStudyPlan() ? 'no-today-items' : 'no-plan',
+        }),
+        container
+      );
       return;
     }
 
@@ -725,7 +740,9 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
     `
         : '';
 
-    container.innerHTML = `
+    mountPreact(
+      h(HtmlSlot, {
+        html: `
       ${listaHtml}
       ${subjectsDistributionHtml}
       ${executionHint}
@@ -733,7 +750,10 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
         <div class="plano-depois-label">Planejamento:</div>
         <div class="plano-depois-item">${formatPlanMinutes(plan.plannedMinutes)} planejados · ${formatDuration(executedSeconds)} executado</div>
       </div>
-    `;
+    `,
+      }),
+      container
+    );
   }
 
   // Sem nenhum registro e com as metas ainda nos valores iniciais, não há meta do usuário para mostrar.
@@ -803,26 +823,18 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
     });
     const planejados = selectPlannedSimulationsForTodayView(unified, today);
 
-    if (planejados.length === 0) {
-      ul.innerHTML = `<li class="upcoming-empty">Nenhum simulado planejado. Agende na Agenda ou registre um simulado futuro em Questões &amp; Simulados.</li>`;
-    } else {
-      ul.innerHTML = planejados
-        .map(s => {
-          const timeBadge = s.startTime
-            ? `<span class="dias-pill mr-1">${escapeHtml(s.startTime)}</span>`
-            : '';
-          return `
-      <li class="flex flex-wrap items-center gap-1.5">
-        <span class="upcoming-date">${formatDatePt(s.date)}</span>
-        ${timeBadge}
-        <span class="min-w-0 flex-1">${escapeHtml(s.title || 'Simulado sem nome')}</span>
-        <span class="subject-progress-pill">${s.date === today ? 'hoje' : 'planejado'}</span>
-        <button type="button" class="btn small tonal" data-today-sim-register="${escapeAttr(s.id)}">Registrar resultado</button>
-      </li>
-    `;
-        })
-        .join('');
-    }
+    mountPreact(
+      h(TodayPlannedSimulationsList, {
+        items: planejados.map(s => ({
+          id: s.id,
+          dateFormatted: formatDatePt(s.date),
+          startTime: s.startTime,
+          title: s.title || 'Simulado sem nome',
+          isToday: s.date === today,
+        })),
+      }),
+      ul
+    );
   }
 
   function bindEvents() {

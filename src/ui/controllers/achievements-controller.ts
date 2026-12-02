@@ -1,4 +1,7 @@
+import { h } from 'preact';
 import { buildStrategicAchievements } from '../../application/achievements/build-strategic-achievements.js';
+import { mountPreact } from '../preact-mount.js';
+import { HtmlSlot } from '../components/HtmlSlot.js';
 import { buildAchievementViewModel } from '../../application/achievements/build-achievement-view-model.js';
 import { buildSessionAchievementNote } from '../../application/achievements/achievement-progress-note.js';
 import { syncAchievementUnlocks } from '../../application/achievements/achievement-unlocks.js';
@@ -442,9 +445,14 @@ export function createAchievementsController(options: AchievementsControllerOpti
       ...item,
       unlock: registry[item.id] || null,
     }));
-    grid.innerHTML = renderAchievementGroups(buildAchievementViewModel(achievements), {
-      escapeHtml,
-    });
+    mountPreact(
+      h(HtmlSlot, {
+        html: renderAchievementGroups(buildAchievementViewModel(achievements), {
+          escapeHtml,
+        }),
+      }),
+      grid
+    );
   }
 
   // Conquistas que mudam quando o edital muda de forma (arquivar disciplina ou tópico), sem estudo novo.

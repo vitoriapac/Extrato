@@ -1,4 +1,7 @@
+import { h } from 'preact';
 import { buildPerformanceSubjectComparison } from '../../../application/performance/build-performance-subject-comparison.js';
+import { mountPreact } from '../../preact-mount.js';
+import { HtmlSlot } from '../../components/HtmlSlot.js';
 import { resolvePerformanceRange } from '../../../application/performance/performance-view-state.js';
 import { updateSubjectAccuracyTargets } from '../../../application/goals/update-subject-accuracy-targets.js';
 import { splitQuestionGoal } from '../../../application/goals/split-question-goal.js';
@@ -109,19 +112,24 @@ export function createSubjectTargetEditorController(ctx: SubjectTargetEditorCont
               (Number(sortValue(a)) - Number(sortValue(b))) * (sort.dir === 'desc' ? -1 : 1)
           );
 
-    container.innerHTML = renderSubjectTargetEditorView({
-      rows,
-      globalTarget: state.metas?.metaAprovacao,
-      globalWeeklyQuestions: state.metas?.questoesSemanal,
-      blueprint: state.examBlueprint,
-      weeklyGoalsBySubject,
-      drafts,
-      masteryGlobal: state.examBlueprint?.masteryTarget,
-      sort,
-      splitPreview,
-      openRows,
-      showAllRows,
-    });
+    mountPreact(
+      h(HtmlSlot, {
+        html: renderSubjectTargetEditorView({
+          rows,
+          globalTarget: state.metas?.metaAprovacao,
+          globalWeeklyQuestions: state.metas?.questoesSemanal,
+          blueprint: state.examBlueprint,
+          weeklyGoalsBySubject,
+          drafts,
+          masteryGlobal: state.examBlueprint?.masteryTarget,
+          sort,
+          splitPreview,
+          openRows,
+          showAllRows,
+        }),
+      }),
+      container
+    );
   }
 
   function previewQuestionGoalSplit() {

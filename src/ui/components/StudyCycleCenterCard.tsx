@@ -6,6 +6,8 @@ import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Card } from '../primitives/card.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
+import { SelectField } from '../primitives/select-field.js';
 import { StudyCycleBlockList } from './StudyCycleBlockList.js';
 import { StudyCycleDonut } from './StudyCycleDonut.js';
 import type { CycleDraftState } from './TodayStudyAssistantBar.js';
@@ -139,45 +141,41 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
       )}
 
       <div class="pt-4 border-t border-border-subtle flex flex-wrap items-end gap-4 text-xs">
-        <label class="flex flex-col gap-1">
-          <span class="text-content-secondary">Distribuição do ciclo</span>
-          <select
-            class="select-control"
-            aria-label="Modo de distribuição na central do ciclo"
-            value={cycleDraft.mode}
-            onChange={e =>
-              props.onChangeCycleDraftConfig(
-                e.currentTarget.value as StudyCycleMode,
-                cycleDraft.blockDurationMinutes
-              )
-            }
-          >
-            <option value="adaptive">Adaptativo (pesos e prioridades)</option>
-            <option value="balanced">Equilibrado (igual por disciplina)</option>
-            <option value="manual">Manual (ordem personalizada)</option>
-          </select>
-        </label>
+        <SelectField
+          label="Distribuição do ciclo"
+          size="compact"
+          aria-label="Modo de distribuição na central do ciclo"
+          value={cycleDraft.mode}
+          onChange={e =>
+            props.onChangeCycleDraftConfig(
+              e.currentTarget.value as StudyCycleMode,
+              cycleDraft.blockDurationMinutes
+            )
+          }
+          options={[
+            { value: 'adaptive', label: 'Adaptativo (pesos e prioridades)' },
+            { value: 'balanced', label: 'Equilibrado (igual por disciplina)' },
+            { value: 'manual', label: 'Manual (ordem personalizada)' },
+          ]}
+        />
 
-        <label class="flex flex-col gap-1">
-          <span class="text-content-secondary">
-            Duração do bloco (<span class="font-data">{formatPlanMinutes(cycleDraft.blockDurationMinutes)}</span>)
-          </span>
-          <input
-            type="number"
-            class="select-control font-data"
-            min={15}
-            max={120}
-            step={5}
-            aria-label="Duração padrão do bloco na central do ciclo em minutos"
-            value={cycleDraft.blockDurationMinutes}
-            onInput={e =>
-              props.onChangeCycleDraftConfig(
-                cycleDraft.mode,
-                Math.max(15, Math.min(120, Number(e.currentTarget.value) || 60))
-              )
-            }
-          />
-        </label>
+        <InputField
+          label={`Duração do bloco (${formatPlanMinutes(cycleDraft.blockDurationMinutes)})`}
+          size="compact"
+          inputClassName="font-data"
+          type="number"
+          min={15}
+          max={120}
+          step={5}
+          aria-label="Duração padrão do bloco na central do ciclo em minutos"
+          value={cycleDraft.blockDurationMinutes}
+          onInput={e =>
+            props.onChangeCycleDraftConfig(
+              cycleDraft.mode,
+              Math.max(15, Math.min(120, Number(e.currentTarget.value) || 60))
+            )
+          }
+        />
       </div>
 
       {cycleDraft.preview && (

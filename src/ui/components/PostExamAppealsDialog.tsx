@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Dialog } from '../primitives/dialog.js';
+import { InputField } from '../primitives/input-field.js';
+import { SelectField } from '../primitives/select-field.js';
 import { uid } from '../../core/utils.js';
 import type { PostExamAppeal, PostExamAppealStatus } from '../../core/types.js';
 
@@ -85,17 +87,20 @@ export function PostExamAppealsDialog({
     onClose();
   };
   const subjectSelect = (current: string, onPick: (id: string) => void) => (
-    <select value={current} onChange={event => onPick(value(event))}>
-      <option value="">—</option>
-      {subjectOptions.map(option => (
-        <option key={option.subjectId} value={option.subjectId}>
-          {option.name}
-        </option>
-      ))}
-      {current && !subjectOptions.some(option => option.subjectId === current) && (
-        <option value={current}>{current}</option>
-      )}
-    </select>
+    <SelectField
+      label="Disciplina"
+      hideLabel
+      size="compact"
+      value={current}
+      onChange={event => onPick(value(event))}
+      options={[
+        { value: '', label: '—' },
+        ...subjectOptions.map(option => ({ value: option.subjectId, label: option.name })),
+        ...(current && !subjectOptions.some(option => option.subjectId === current)
+          ? [{ value: current, label: current }]
+          : []),
+      ]}
+    />
   );
 
   return (
@@ -113,14 +118,13 @@ export function PostExamAppealsDialog({
     >
       <div class="space-y-3">
         <div class="post-exam__form">
-          <label>
-            Prazo final
-            <input
-              type="date"
-              value={appealDeadline || ''}
-              onChange={event => onSaveAppeal(value(event))}
-            />
-          </label>
+          <InputField
+            label="Prazo final"
+            size="compact"
+            type="date"
+            value={appealDeadline || ''}
+            onChange={event => onSaveAppeal(value(event))}
+          />
           {appealDeadline && appealDaysLeft !== null && (
             <>
               <span class="post-exam__deadline">
@@ -146,45 +150,37 @@ export function PostExamAppealsDialog({
             class="post-exam__form m-0 border-0 p-0"
             aria-label={`Recurso da questão ${item.question}`}
           >
-            <label>
-              Questão
-              <input
-                type="text"
-                maxLength={40}
-                defaultValue={item.question}
-                onChange={event => {
-                  const next = value(event).trim();
-                  if (next) patch(item.id, { question: next });
-                  else (event.target as HTMLInputElement).value = item.question;
-                }}
-              />
-            </label>
+            <InputField
+              label="Questão"
+              size="compact"
+              type="text"
+              maxLength={40}
+              defaultValue={item.question}
+              onChange={event => {
+                const next = value(event).trim();
+                if (next) patch(item.id, { question: next });
+                else (event.target as HTMLInputElement).value = item.question;
+              }}
+            />
             <label>
               Disciplina
               {subjectSelect(item.subjectId || '', id => patch(item.id, { subjectId: id || null }))}
             </label>
-            <label>
-              Motivo
-              <input
-                type="text"
-                maxLength={280}
-                defaultValue={item.reason}
-                onChange={event => patch(item.id, { reason: value(event).trim() })}
-              />
-            </label>
-            <label>
-              Situação
-              <select
-                value={item.status}
-                onChange={event => patch(item.id, { status: value(event) as PostExamAppealStatus })}
-              >
-                {STATUSES.map(([status, label]) => (
-                  <option key={status} value={status}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <InputField
+              label="Motivo"
+              size="compact"
+              type="text"
+              maxLength={280}
+              defaultValue={item.reason}
+              onChange={event => patch(item.id, { reason: value(event).trim() })}
+            />
+            <SelectField
+              label="Situação"
+              size="compact"
+              value={item.status}
+              onChange={event => patch(item.id, { status: value(event) as PostExamAppealStatus })}
+              options={STATUSES.map(([status, label]) => ({ value: status, label }))}
+            />
             <button
               type="button"
               class="btn ghost small"
@@ -203,28 +199,26 @@ export function PostExamAppealsDialog({
             add();
           }}
         >
-          <label>
-            Questão
-            <input
-              type="text"
-              maxLength={40}
-              value={question}
-              onInput={event => setQuestion(value(event))}
-            />
-          </label>
+          <InputField
+            label="Questão"
+            size="compact"
+            type="text"
+            maxLength={40}
+            value={question}
+            onInput={event => setQuestion(value(event))}
+          />
           <label>
             Disciplina
             {subjectSelect(subjectId, setSubjectId)}
           </label>
-          <label>
-            Motivo
-            <input
-              type="text"
-              maxLength={280}
-              value={reason}
-              onInput={event => setReason(value(event))}
-            />
-          </label>
+          <InputField
+            label="Motivo"
+            size="compact"
+            type="text"
+            maxLength={280}
+            value={reason}
+            onInput={event => setReason(value(event))}
+          />
           <button type="submit" class="btn small" disabled={!question.trim()}>
             Adicionar
           </button>

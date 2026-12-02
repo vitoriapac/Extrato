@@ -1,7 +1,10 @@
 import { useState } from 'preact/hooks';
 import type { ExamExtraPhase, ExamExtraPhaseKind } from '../../core/types.js';
 import { Button } from '../primitives/button.js';
+import { Collapsible } from '../primitives/collapsible.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
+import { SelectField } from '../primitives/select-field.js';
 
 export interface ExamExtraPhasesCardProps {
   phases: ExamExtraPhase[];
@@ -57,12 +60,14 @@ export function ExamExtraPhasesCard({
   };
 
   return (
-    <details class="decision-fold mt-4" id="examExtraPhasesFold" open={phases.length > 0}>
-      <summary class="cursor-pointer text-sm font-medium text-content-primary">
-        Outras fases da prova (TAF, títulos, oral)
-        {phases.length > 0 ? ` · ${phases.filter(p => p.completed).length}/${phases.length}` : ''}
-      </summary>
-      <div class="pt-3 space-y-3">
+    <div id="examExtraPhasesFold" class="mt-4">
+      <Collapsible
+        className="decision-fold"
+        density="compact"
+        defaultOpen={phases.length > 0}
+        title={`Outras fases da prova (TAF, títulos, oral)${phases.length > 0 ? ` · ${phases.filter(p => p.completed).length}/${phases.length}` : ''}`}
+      >
+        <div class="space-y-3">
         <p class="text-xs text-content-secondary m-0">
           Checklist simples de datas e marcas-alvo para etapas eliminatórias ou classificatórias fora
           da prova objetiva.
@@ -118,76 +123,63 @@ export function ExamExtraPhasesCard({
           </ul>
         )}
 
-        <form onSubmit={handleSubmit} class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-          <label class="sm:col-span-3 text-xs space-y-1">
-            <span class="block text-content-secondary">Tipo</span>
-            <select
-              class="select-control ui-select-field__control w-full min-h-[44px]"
-              value={kind}
-              onChange={e => setKind((e.target as HTMLSelectElement).value as ExamExtraPhaseKind)}
-              aria-label="Tipo de fase"
-            >
-              {Object.entries(PHASE_KIND_LABELS).map(([k, label]) => (
-                <option key={k} value={k}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label class="sm:col-span-4 text-xs space-y-1">
-            <span class="block text-content-secondary">Etapa ou exercício</span>
-            <input
-              type="text"
-              class="w-full min-h-[44px] rounded border border-border-default bg-surface-card px-3 py-2 text-xs text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-              placeholder="Ex.: Corrida 2.400m / Títulos"
-              maxLength={80}
-              value={title}
-              aria-invalid={Boolean(formError) || undefined}
-              aria-describedby={formError ? 'examExtraPhaseError' : undefined}
-              onInput={e => {
-                setTitle((e.target as HTMLInputElement).value);
-                if (formError) setFormError('');
-              }}
-              aria-label="Etapa ou exercício"
-            />
-          </label>
-          <label class="sm:col-span-2 text-xs space-y-1">
-            <span class="block text-content-secondary">Data</span>
-            <input
-              type="date"
-              class="w-full min-h-[44px] rounded border border-border-default bg-surface-card px-3 py-2 text-xs text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-              value={date}
-              onInput={e => setDate((e.target as HTMLInputElement).value)}
-              aria-label="Data da etapa"
-            />
-          </label>
-          <label class="sm:col-span-3 text-xs space-y-1">
-            <span class="block text-content-secondary">Marca-alvo</span>
-            <input
-              type="text"
-              class="w-full min-h-[44px] rounded border border-border-default bg-surface-card px-3 py-2 text-xs text-content-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-              placeholder="Ex.: 12 min / 3 pontos"
-              maxLength={80}
-              value={targetMark}
-              onInput={e => setTargetMark((e.target as HTMLInputElement).value)}
-              aria-label="Marca-alvo da etapa"
-            />
-          </label>
-          <div class="sm:col-span-12 flex items-center justify-between gap-2">
-            {formError ? (
-              <p id="examExtraPhaseError" class="text-xs text-red m-0" role="alert">
-                {formError}
-              </p>
-            ) : (
-              <span />
-            )}
+        <form onSubmit={handleSubmit} class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
+          <SelectField
+            label="Tipo"
+            className="sm:col-span-3"
+            fullWidth
+            value={kind}
+            onChange={e => setKind((e.target as HTMLSelectElement).value as ExamExtraPhaseKind)}
+            aria-label="Tipo de fase"
+            options={Object.entries(PHASE_KIND_LABELS).map(([k, label]) => ({
+              value: k,
+              label,
+            }))}
+          />
+          <InputField
+            label="Etapa ou exercício"
+            className="sm:col-span-4"
+            fullWidth
+            type="text"
+            placeholder="Ex.: Corrida 2.400m / Títulos"
+            maxLength={80}
+            value={title}
+            error={formError || undefined}
+            onInput={e => {
+              setTitle((e.target as HTMLInputElement).value);
+              if (formError) setFormError('');
+            }}
+            aria-label="Etapa ou exercício"
+          />
+          <InputField
+            label="Data"
+            className="sm:col-span-2"
+            fullWidth
+            type="date"
+            value={date}
+            onInput={e => setDate((e.target as HTMLInputElement).value)}
+            aria-label="Data da etapa"
+          />
+          <InputField
+            label="Marca-alvo"
+            className="sm:col-span-3"
+            fullWidth
+            type="text"
+            placeholder="Ex.: 12 min / 3 pontos"
+            maxLength={80}
+            value={targetMark}
+            onInput={e => setTargetMark((e.target as HTMLInputElement).value)}
+            aria-label="Marca-alvo da etapa"
+          />
+          <div class="sm:col-span-12 flex justify-end">
             <Button type="submit" variant="tonal" size="small">
               <Icon name="plus" size={14} class="icon-inline" />
               <span>Adicionar etapa</span>
             </Button>
           </div>
         </form>
-      </div>
-    </details>
+        </div>
+      </Collapsible>
+    </div>
   );
 }

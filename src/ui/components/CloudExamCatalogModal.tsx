@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'preact/hooks';
 import { Dialog } from '../primitives/dialog.js';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
 import {
   type CloudExamCatalogItem,
   type ExamCatalogBlueprint,
@@ -145,13 +146,16 @@ export function CloudExamCatalogModal({
             <span class="absolute left-3 text-secondary pointer-events-none">
               <Icon name="search" size={16} />
             </span>
-            <input
+            <InputField
+              label="Buscar edital ou banca organizadora"
+              hideLabel
+              fullWidth
+              inputClassName="pl-10 pr-10"
               type="text"
               aria-label="Buscar edital ou banca organizadora"
               placeholder="Buscar por concurso, banca organizadora (Cesgranrio, FGV, Cebraspe...)"
               value={searchQuery}
               onInput={e => setSearchQuery((e.target as HTMLInputElement).value)}
-              class="w-full min-h-touch sm:min-h-control pl-10 pr-10 py-2 rounded-default border border-border-control bg-surface-subtle text-text text-sm focus:outline-none focus:border-brand transition-colors"
             />
             {searchQuery && (
               <button

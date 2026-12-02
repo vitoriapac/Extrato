@@ -1,4 +1,7 @@
-import { renderIconSvg } from '../primitives/icon.js';
+import { h } from 'preact';
+import { Icon } from '../primitives/icon.js';
+import { mountPreact } from '../preact-mount.js';
+import { DensityToggleContent, EssentialToggleContent } from './PreferenceToggleContent.js';
 export function createPreferencesController({
   document,
   storage,
@@ -12,7 +15,7 @@ export function createPreferencesController({
       icon = document.getElementById('themeToggleIcon'),
       button = document.getElementById('themeToggleBtn');
     // O ícone mostra o tema para o qual o botão leva.
-    if (icon) icon.innerHTML = renderIconSvg(dark ? 'sun' : 'moon', { size: 16 });
+    if (icon) mountPreact(h(Icon, { name: dark ? 'sun' : 'moon', size: 16 }), icon);
     if (button)
       button.setAttribute('aria-label', dark ? 'Mudar para modo claro' : 'Mudar para modo escuro');
     const state = document.getElementById('themeToggleState');
@@ -49,7 +52,7 @@ export function createDensityController({
     const compact = current() === 'compact',
       button = document.getElementById('densityToggleBtn');
     if (button) {
-      button.innerHTML = `${renderIconSvg(compact ? 'baseline-density-small' : 'baseline-density-medium', { size: 16 })}<span class="theme-toggle-label">Densidade</span><span class="pref-state">${compact ? 'Compacta' : 'Confortável'}</span>`;
+      mountPreact(h(DensityToggleContent, { compact }), button);
       button.setAttribute('aria-pressed', String(compact));
       button.setAttribute('aria-label', 'Densidade compacta');
       button.setAttribute(
@@ -109,7 +112,7 @@ export function createEssentialController({
     else document.documentElement.removeAttribute('data-essential');
     const button = document.getElementById('essentialToggleBtn');
     if (button) {
-      button.innerHTML = `${renderIconSvg('sparkles', { size: 16 })}<span class="theme-toggle-label">Só o essencial</span><span class="pref-state">${on ? 'Ligado' : 'Desligado'}</span>`;
+      mountPreact(h(EssentialToggleContent, { on }), button);
       button.setAttribute('aria-pressed', String(on));
       button.setAttribute('aria-label', 'Só o essencial');
       button.setAttribute(

@@ -1,3 +1,6 @@
+import { h } from 'preact';
+import { mountPreact } from './preact-mount.js';
+import { HtmlSlot } from './components/HtmlSlot.js';
 import { renderCollectionFooter } from './list-components.js';
 import { DEFAULT_PAGE_SIZE, DOM_LISTS } from './list-modes.js';
 
@@ -142,7 +145,7 @@ export function mountProgressiveLists({ document, window }: { document: any; win
             // Compara com o último HTML gerado, não com innerHTML (o navegador normaliza atributos
             // como data-hide-sm e a diferença reescreveria o rodapé a cada mutação, em laço).
             if (renderedFooters.get(footer) !== html) {
-              footer.innerHTML = html;
+              mountPreact(h(HtmlSlot, { html }), footer);
               renderedFooters.set(footer, html);
             }
             return;

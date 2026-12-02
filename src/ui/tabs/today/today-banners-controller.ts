@@ -57,7 +57,7 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
 
   function mountFirstStepsMission(container: Element, model: FirstStepsMissionModel): void {
     if (!model.visible && !model.canRestore) {
-      container.innerHTML = '';
+      mountPreact(null, container);
       return;
     }
     mountPreact(
@@ -488,11 +488,7 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
       onDismiss: dismissRealWeekBanner,
     };
 
-    if (typeof document !== 'undefined') {
-      mountRealWeekBanner(slot, bannerProps);
-    } else {
-      slot.innerHTML = renderRealWeekBannerHtml(bannerProps);
-    }
+    mountRealWeekBanner(slot, bannerProps);
   }
 
   return {

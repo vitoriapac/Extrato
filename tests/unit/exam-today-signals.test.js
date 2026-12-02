@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildExamTodaySignals } from '../../src/application/analytics/build-exam-today-signals.ts';
-import { renderExamTodaySignals } from '../../src/ui/renderers/exam-today-renderer.ts';
+import { renderExamTodaySignals } from '../../src/ui/renderers/exam-today-renderer.js';
 
 const blueprint = {
   targetScore: 80,

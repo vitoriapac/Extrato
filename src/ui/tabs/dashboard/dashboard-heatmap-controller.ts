@@ -1,4 +1,7 @@
+import { h } from 'preact';
 import { formatDecimal } from '../../../core/format-number.js';
+import { mountPreact } from '../../preact-mount.js';
+import { HtmlSlot } from '../../components/HtmlSlot.js';
 import { buildHeatmapViewModel } from '../../../application/analytics/build-analytics-view-model.js';
 import { renderHeatmap as renderHeatmapView } from '../../renderers/heatmap-renderer.js';
 import {
@@ -115,13 +118,15 @@ export function createDashboardHeatmapController(
     const state = deps.getState ? deps.getState() : {};
     const sessions = state.studySessions || state.sessions || [];
 
-    // O innerHTML recria os botões: guarda o dia focado para devolver o foco ao teclado.
+    // A remontagem recria os botões: guarda o dia focado para devolver o foco ao teclado.
     const focusedDate = (doc.activeElement as HTMLElement | null)
       ?.closest?.('[data-heatmap-date]')
       ?.getAttribute('data-heatmap-date');
     bindHeatmapKeys(container);
 
-    container.innerHTML = renderHeatmapView({
+    mountPreact(
+      h(HtmlSlot, {
+        html: renderHeatmapView({
       cells: heatmapModel.cells,
       hasActivity: heatmapModel.hasActivity,
       metric: streakView.metric,
@@ -139,7 +144,10 @@ export function createDashboardHeatmapController(
       pluralize,
       mode: streakView.mode,
       sessions,
-    });
+    }),
+      }),
+      container
+    );
 
     if (focusedDate) {
       (

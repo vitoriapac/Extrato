@@ -2257,6 +2257,11 @@
       "rationale": "Contrato de renderização, acessibilidade, roving tabindex e invariantes CSS/tokens dos primitivos compostos do UI Kit."
     },
     {
+      "file": "tests/unit/ui-primitives-ratchet.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato de InputField/TextareaField e catraca de primitivas visuais em src/ui/."
+    },
+    {
       "file": "tests/unit/ui-primitives.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato de renderização, classes Tailwind e acessibilidade dos componentes base do UI Kit."

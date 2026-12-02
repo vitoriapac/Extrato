@@ -1,31 +1,41 @@
+import type { JSX } from 'preact';
+import { render } from 'preact-render-to-string';
 import type { ExamTodaySignals } from '../../application/analytics/build-exam-today-signals.js';
 
-const escapeText = (value: string) =>
-  String(value).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] || c
-  );
 const dateBR = (iso: string) => iso.split('-').reverse().join('/');
 const decimalBR = (value: number) => String(Math.round(value * 10) / 10).replace('.', ',');
 
-function cell(opts: {
+interface SignalCellProps {
   id?: string;
   tab: string;
   tone: string;
   value: string;
   label: string;
   detail: string;
-}) {
-  return `<button type="button" class="overview-signal overview-signal--${opts.tone}"${opts.id ? ` id="${opts.id}"` : ''} data-signal-tab="${opts.tab}"><strong class="overview-signal__value">${escapeText(opts.value)}</strong><span class="overview-signal__label">${escapeText(opts.label)}</span><small class="overview-signal__detail">${escapeText(opts.detail)}</small></button>`;
+}
+
+function SignalCell({ id, tab, tone, value, label, detail }: SignalCellProps): JSX.Element {
+  return (
+    <button
+      type="button"
+      class={`overview-signal overview-signal--${tone}`}
+      id={id}
+      data-signal-tab={tab}
+    >
+      <strong class="overview-signal__value">{value}</strong>
+      <span class="overview-signal__label">{label}</span>
+      <small class="overview-signal__detail">{detail}</small>
+    </button>
+  );
 }
 
 /**
  * Nota projetada como faixa: um número central acima da meta passa segurança que a amostra
  * não sustenta. O corte, quando informado, é a referência; senão, a meta.
  */
-function rangeCell(score: ExamTodaySignals['score']) {
-  const low = score.low!,
-    high = score.high!;
+function buildRangeCellProps(score: ExamTodaySignals['score']): SignalCellProps {
+  const low = score.low!;
+  const high = score.high!;
   const ref =
     score.cutoff !== null
       ? {
@@ -75,7 +85,8 @@ function rangeCell(score: ExamTodaySignals['score']) {
   ]
     .filter(Boolean)
     .join(', ');
-  return cell({
+
+  return {
     tab: 'questoes',
     tone,
     value: `${low}–${high}%`,
@@ -88,7 +99,7 @@ function rangeCell(score: ExamTodaySignals['score']) {
     ]
       .filter(Boolean)
       .join(' · '),
-  });
+  };
 }
 
 /** Os três sinais de "A prova hoje": cada um leva à aba onde se age sobre ele. */
@@ -109,11 +120,12 @@ export function renderExamTodaySignals(model: ExamTodaySignals): string {
         : score.cutoffGap < 0
           ? `Você está a ${decimalBR(Math.abs(score.cutoffGap))} p.p. do corte (${decimalBR(score.cutoff!)}%)`
           : `${decimalBR(score.cutoffGap)} p.p. acima do corte (${decimalBR(score.cutoff!)}%)`;
-  const scoreCell =
+
+  const scoreProps: SignalCellProps =
     score.available && score.low !== null && score.high !== null
-      ? rangeCell(score)
+      ? buildRangeCellProps(score)
       : score.available
-        ? cell({
+        ? {
             tab: 'questoes',
             tone:
               score.cutoffGap !== null && score.cutoffGap < 0
@@ -126,31 +138,32 @@ export function renderExamTodaySignals(model: ExamTodaySignals): string {
             detail: cutoffDetail
               ? `${cutoffDetail} · meta ${score.target === null ? 'não definida' : `${score.target}%`}`
               : targetDetail,
-          })
-        : cell({
+          }
+        : {
             tab: 'questoes',
             tone: 'neutral',
             value: '—',
             label: 'Nota projetada',
             detail: 'Registre simulados comparáveis para projetar',
-          });
-  const minimumCell = !minimum.configured
-    ? cell({
+          };
+
+  const minimumProps: SignalCellProps = !minimum.configured
+    ? {
         tab: 'metas',
         tone: 'neutral',
         value: '—',
         label: 'Mínimo por disciplina',
         detail: 'Defina os mínimos eliminatórios nas Metas',
-      })
+      }
     : !minimum.simulationDate
-      ? cell({
+      ? {
           tab: 'questoes',
           tone: 'neutral',
           value: '—',
           label: 'Abaixo do mínimo',
           detail: 'Registre um simulado com as disciplinas',
-        })
-      : cell({
+        }
+      : {
           tab: 'questoes',
           tone: minimum.names.length ? 'danger' : 'success',
           value: String(minimum.names.length),
@@ -163,14 +176,22 @@ export function renderExamTodaySignals(model: ExamTodaySignals): string {
           detail: minimum.names.length
             ? `Abaixo do mínimo: ${minimum.names.slice(0, 2).join(', ')}${minimum.names.length > 2 ? ` e mais ${minimum.names.length - 2}` : ''} · simulado de ${dateBR(minimum.simulationDate)}`
             : `Todas acima no simulado de ${dateBR(minimum.simulationDate)}`,
-        });
-  const overdueCell = cell({
+        };
+
+  const overdueProps: SignalCellProps = {
     id: 'overviewAttentionViewAll',
     tab: 'hoje',
     tone: overdue ? 'warning' : 'success',
     value: String(overdue),
     label: overdue === 1 ? 'Pendência atrasada' : 'Pendências atrasadas',
     detail: overdue ? 'Revisões e tarefas · ver na aba Hoje' : 'Revisões e tarefas em dia',
-  });
-  return `${scoreCell}${minimumCell}${overdueCell}`;
+  };
+
+  return render(
+    <>
+      <SignalCell {...scoreProps} />
+      <SignalCell {...minimumProps} />
+      <SignalCell {...overdueProps} />
+    </>
+  );
 }

@@ -96,7 +96,7 @@ test('SessionModalSheet — usa BottomSheet + SelectField e alterna campos por a
   assert.ok(studyHtml.includes('ui-bottom-sheet--lg show'));
   assert.ok(studyHtml.includes('ui-bottom-sheet__handle'));
   assert.ok(studyHtml.includes('ui-bottom-sheet__footer'));
-  assert.equal((studyHtml.match(/class="ui-select-field(?:\s|")/g) || []).length, 8);
+  assert.equal((studyHtml.match(/<select\b[^>]*class="[^"]*ui-select-field__control/g) || []).length, 8);
   assert.ok(studyHtml.includes('id="sessionModalSubject"'));
   assert.ok(studyHtml.includes('id="sessionModalTopic"'));
   assert.ok(studyHtml.includes('id="sessionModalType"'));

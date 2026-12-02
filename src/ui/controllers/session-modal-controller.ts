@@ -15,7 +15,7 @@ import {
   type IdleTimerGuardianResult,
 } from '../../domain/sessions/idle-timer-guardian.js';
 import { mountPreact } from '../preact-mount.js';
-import type { SelectOption } from '../primitives/select-field.js';
+import { SelectOptionsList, type SelectOption } from '../primitives/select-field.js';
 import { SessionModalSheet, type SessionBookmarkViewState } from '../modals/SessionModalSheet.js';
 
 export interface ModalDocumentLike {
@@ -84,8 +84,6 @@ export function createSessionModalController(opts: SessionModalControllerOptions
   const {
     document,
     formatTimer,
-    escapeHtml,
-    escapeAttr,
     getSubjectById,
     getTopicById,
     subjectsForSelection,
@@ -375,16 +373,18 @@ export function createSessionModalController(opts: SessionModalControllerOptions
     const select = document.getElementById('sessionModalTopic') as HTMLSelectElement | null;
     if (!select) return;
     const subject = getSubjectById(subjectId);
-    select.innerHTML =
-      `<option value="">Sem tópico específico</option>` +
-      (subject
-        ? topicsForSelection(subject, selectedTopicId)
-            .map(
-              (topic: any) =>
-                `<option value="${escapeAttr(topic.id)}">${escapeHtml(topic.name || '(tópico sem nome)')}</option>`
-            )
-            .join('')
-        : '');
+    mountPreact(
+      h(SelectOptionsList, {
+        placeholder: 'Sem tópico específico',
+        options: subject
+          ? topicsForSelection(subject, selectedTopicId).map((topic: any) => ({
+              value: String(topic.id),
+              label: topic.name || '(tópico sem nome)',
+            }))
+          : [],
+      }),
+      select
+    );
   }
 
   function fillSessionBookmarkFields(topicId: string) {
@@ -512,14 +512,16 @@ export function createSessionModalController(opts: SessionModalControllerOptions
 
     const sel = document.getElementById('sessionModalSubject') as HTMLSelectElement | null;
     if (sel) {
-      sel.innerHTML =
-        `<option value="">Sem disciplina específica</option>` +
-        subjectsForSelection(activeTimer.subjectId)
-          .map(
-            s =>
-              `<option value="${escapeAttr(s.id)}">${escapeHtml(s.name)}${s.archived ? ' (arquivada)' : ''}</option>`
-          )
-          .join('');
+      mountPreact(
+        h(SelectOptionsList, {
+          placeholder: 'Sem disciplina específica',
+          options: subjectsForSelection(activeTimer.subjectId).map(s => ({
+            value: String(s.id),
+            label: `${s.name}${s.archived ? ' (arquivada)' : ''}`,
+          })),
+        }),
+        sel
+      );
       sel.value = activeTimer.subjectId || '';
     }
 
