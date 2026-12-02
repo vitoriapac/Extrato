@@ -168,6 +168,24 @@ export async function authenticateAnalyticsCredentials({
       }
     }
 
+    // Fallback: valida diretamente contra a Edge Function admin-api caso REST profiles não retorne
+    const adminApiUrl = normalizeBaseUrl(config.adminApiUrl);
+    if (profile.role !== 'admin' && adminApiUrl && accessToken) {
+      try {
+        const adminRes = await fetchImpl(`${adminApiUrl}/analytics-summary`, {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+        if (adminRes.ok) {
+          profile.role = 'admin';
+        }
+      } catch {
+        // Ignora falha de rede no fallback
+      }
+    }
+
     authService?.setCachedProfile(profile);
     if (accessToken && authService) {
       authService.setSession({
