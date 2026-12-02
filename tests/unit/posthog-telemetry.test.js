@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createAppTelemetryCoordinator } from '../../src/application/telemetry/app-telemetry-coordinator.js';
 import {
   createPostHogClient,
   TELEMETRY_CONSENT_KEY,
@@ -70,4 +71,37 @@ test('createPostHogClient nunca lanca excecao em modo offline', async () => {
 
   const result = await client.capture('study_session_completed', { minutes: 45 });
   assert.equal(result, false);
+});
+
+test('createAppTelemetryCoordinator envia para PostHog e Supabase app_usage_events quando autenticado', async () => {
+  const requests = [];
+  const coordinator = createAppTelemetryCoordinator({
+    config: {
+      supabaseUrl: 'https://exemplo.supabase.co',
+      supabaseAnonKey: 'anon_key',
+      posthogKey: 'phc_key',
+      posthogHost: 'https://us.i.posthog.com',
+    },
+    initialConsent: true,
+    storage: createMemoryStorage(),
+    getAuthContext: () => ({ userId: 'usr_1', accessToken: 'jwt_1' }),
+    fetchImpl: async (url, init) => {
+      requests.push({ url: String(url), body: JSON.parse(String(init?.body || '{}')) });
+      return new Response('', { status: 201 });
+    },
+  });
+
+  const outcome = await coordinator.track('tab_viewed', { tabId: 'hoje', featureKey: 'today_plan' });
+  assert.equal(outcome.posthogSent, true);
+  assert.equal(outcome.supabaseSent, true);
+  assert.equal(requests.length, 2);
+  assert.ok(requests.some(r => r.url.includes('/capture/') && r.body.event === 'tab_viewed'));
+  assert.ok(
+    requests.some(
+      r =>
+        r.url.includes('/rest/v1/app_usage_events') &&
+        r.body.user_id === 'usr_1' &&
+        r.body.feature_key === 'today_plan'
+    )
+  );
 });

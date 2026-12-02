@@ -1,5 +1,7 @@
 import { render } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { SAAS_PUBLIC_CONFIG } from './config/saas-public-config.js';
+import { createAppTelemetryCoordinator } from './application/telemetry/app-telemetry-coordinator.js';
 import {
   FREE_TIER_LIMITS,
   PRICING_PLANS,
@@ -773,5 +775,15 @@ if (
   if (root) {
     root.textContent = '';
     render(<LandingPage />, root);
+    const telemetry = createAppTelemetryCoordinator({ config: SAAS_PUBLIC_CONFIG });
+    root.addEventListener('click', event => {
+      const link = (event.target as Element | null)?.closest?.('a[href^="/app"]');
+      if (link) {
+        void telemetry.track('landing_cta_click', {
+          href: link.getAttribute('href') || '/app',
+          featureKey: 'landing_visit',
+        });
+      }
+    });
   }
 }

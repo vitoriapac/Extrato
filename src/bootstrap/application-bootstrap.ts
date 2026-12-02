@@ -14,6 +14,11 @@ import { bootstrapApplication } from './bootstrap-application.js';
 import { registerApplicationLifecycle } from './register-lifecycle.js';
 import { registerMobileInputVisibility } from '../ui/mobile-input-visibility.js';
 import { mountProgressiveLists } from '../ui/progressive-list.js';
+import { SAAS_PUBLIC_CONFIG } from '../config/saas-public-config.js';
+import { createAppTelemetryCoordinator } from '../application/telemetry/app-telemetry-coordinator.js';
+import { loadAnalyticsSessionToken } from '../application/analytics/analytics-auth-controller.js';
+import { loadCachedProfile } from '../auth/saas-auth-service.js';
+import type { TelemetryEventName } from '../application/telemetry/posthog-client.js';
 
 export interface ApplicationLifecycleConfig {
   window: Window | any;
@@ -39,6 +44,32 @@ export function setupApplicationLifecycle(config: ApplicationLifecycleConfig): v
     window: config.window,
     document: config.document,
   });
+
+  if (!config.isTestMode && config.document && typeof config.document.addEventListener === 'function') {
+    const telemetry = createAppTelemetryCoordinator({
+      config: SAAS_PUBLIC_CONFIG,
+      getAuthContext: () => ({
+        userId: loadCachedProfile()?.userId,
+        accessToken: loadAnalyticsSessionToken(),
+      }),
+    });
+    void telemetry.track('app_opened', { featureKey: 'app_shell' });
+
+    config.document.addEventListener('click', (event: Event) => {
+      const target = (event.target as Element | null)?.closest?.('[data-tab]');
+      const tabId = target?.getAttribute?.('data-tab');
+      if (tabId) {
+        void telemetry.track('tab_viewed', { tabId, featureKey: tabId });
+      }
+    });
+
+    config.document.addEventListener('extrato:telemetry', (event: Event) => {
+      const detail = (event as CustomEvent<{ event?: TelemetryEventName; properties?: Record<string, unknown> }>).detail;
+      if (detail?.event) {
+        void telemetry.track(detail.event, detail.properties || {});
+      }
+    });
+  }
 }
 
 export interface TestBridgeConfig {
