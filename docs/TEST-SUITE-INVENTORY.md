@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-433 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+436 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -212,6 +212,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/diagnostics-tab-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/edge-request-validation.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/editable-collection-controller.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/email-templates.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/ensure-state-defaults-collapsed.test.js | node | Estado | critical | — | contract | none |
 | tests/unit/entitlements.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/error-analysis.test.js | node | Aplicação | functional | — | contract | none |
@@ -351,6 +352,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/post-exam-cycle-with-profiles.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/post-exam.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/post-simulation-replan.test.js | node | Planejamento | critical | — | contract | none |
+| tests/unit/posthog-telemetry.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/practice-link-generator.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/practice-visual-charts.test.js | node | Visual | visual | — | contract | none |
 | tests/unit/pre-edital-summary.test.js | node | Aplicação | functional | — | contract | none |
@@ -401,6 +403,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/replan-renderer.test.js | node | Planejamento | critical | — | contract | none |
 | tests/unit/replan-study.test.js | node | Planejamento | critical | — | contract | none |
 | tests/unit/report-controller.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/resend-mailer.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/result-goals-and-period-comparison.test.js | node | Metas | functional | — | contract | none |
 | tests/unit/review-health.test.js | node | Revisões | functional | — | contract | none |
 | tests/unit/review-load.test.js | node | Revisões | functional | — | contract | none |

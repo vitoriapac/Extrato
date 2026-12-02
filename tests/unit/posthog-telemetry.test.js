@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  createPostHogClient,
+  TELEMETRY_CONSENT_KEY,
+} from '../../src/application/telemetry/posthog-client.js';
+
+function createMemoryStorage() {
+  const store = new Map();
+  return {
+    get length() {
+      return store.size;
+    },
+    key: index => Array.from(store.keys())[index] ?? null,
+    getItem: key => (store.has(key) ? store.get(key) : null),
+    setItem: (key, value) => {
+      store.set(key, String(value));
+    },
+    removeItem: key => {
+      store.delete(key);
+    },
+    clear: () => store.clear(),
+  };
+}
+
+test('createPostHogClient bloqueia envios sem consentimento LGPD e envia apos opt-in', async () => {
+  const calls = [];
+  const storage = createMemoryStorage();
+  const client = createPostHogClient({
+    apiKey: 'phc_test_key',
+    host: 'https://us.i.posthog.com',
+    storage,
+    fetchImpl: async (url, init) => {
+      calls.push({ url, body: JSON.parse(String(init?.body || '{}')) });
+      return new Response(JSON.stringify({ status: 1 }), { status: 200 });
+    },
+  });
+
+  assert.equal(client.hasConsent(), false);
+  const blocked = await client.capture('app_opened', { source: 'test' });
+  assert.equal(blocked, false);
+  assert.equal(calls.length, 0);
+
+  client.setConsent(true);
+  assert.equal(client.hasConsent(), true);
+  assert.equal(storage.getItem(TELEMETRY_CONSENT_KEY), 'granted');
+
+  const sent = await client.capture('app_opened', { source: 'test' });
+  assert.equal(sent, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].body.event, 'app_opened');
+  assert.equal(calls[0].body.api_key, 'phc_test_key');
+
+  const identified = await client.identify('usr_123', { plan: 'pro' });
+  assert.equal(identified, true);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].body.event, '$identify');
+  assert.equal(calls[1].body.distinct_id, 'usr_123');
+});
+
+test('createPostHogClient nunca lanca excecao em modo offline', async () => {
+  const client = createPostHogClient({
+    apiKey: 'phc_test_key',
+    initialConsent: true,
+    storage: createMemoryStorage(),
+    fetchImpl: async () => {
+      throw new Error('Network offline');
+    },
+  });
+
+  const result = await client.capture('study_session_completed', { minutes: 45 });
+  assert.equal(result, false);
+});

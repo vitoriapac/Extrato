@@ -220,11 +220,11 @@ A implementação é dividida em **10 Fases Incrementais**, garantindo que os te
 | **Fase 3** | Sincronização Automática Local-Nuvem | **CONCLUÍDA** | `src/storage/cloud-saas-provider.ts`, `CloudSyncBadge.tsx`, fila offline | `cloud-saas-provider.test.js` |
 | **Fase 4** | Pagamentos Híbridos (PIX + Cartão) e Webhooks | **CONCLUÍDA** | `abacatepay-checkout`, `abacatepay-webhook`, `AuthAccountModal.tsx` | `abacatepay-webhook-logic.test.js` |
 | **Fase 5** | Catálogo Dinâmico de Editais na Nuvem | **CONCLUÍDA** | `cloud-catalog-service.ts`, `CloudExamCatalogModal.tsx`, migração SQL | `cloud-catalog-service.test.js` |
-| **Fase 6** | Módulo B2B para Mentorias (`Painel do Mentor`) | *Planejada* | `mentor-service.ts`, `MentorStudentsView.tsx`, link de vínculo | A implementar |
+| **Fase 6** | Módulo B2B para Mentorias (`Painel do Mentor`) | *Atualização Posterior (v1.1)* | `mentor-service.ts`, `MentorStudentsView.tsx`, link de vínculo | Pós-lançamento B2C |
 | **Fase 7** | GTM, Lojas e Estratégia de Distribuição | *Planejada* | Pacote TWA/Capacitor, SEO / Landing | A implementar |
 | **Fase 8** | Painel de Administração e Backoffice SaaS | **CONCLUÍDA** | `admin-metrics.ts`, `admin-service.ts`, `AdminDashboardView.tsx`, audit logs | `admin-backoffice.test.js` |
 | **Fase 9** | Termos de Uso, Privacidade & Conformidade Legal | **CONCLUÍDA** | `legal-documents.ts`, `LegalComplianceView.tsx`, Art. 49 CDC e Art. 18 LGPD | `legal-compliance.test.js` |
-| **Fase 10** | E-mails Transacionais e Retenção (`Resend`) | *Planejada* | `email-templates.ts`, `resend-mailer.ts`, `email_logs` | A implementar |
+| **Fase 10** | E-mails Transacionais e Retenção (`Resend`) | **CONCLUÍDA (Código)** | `email-templates.ts`, `resend-mailer.ts`, `resend-webhook`, `subscription-lifecycle-cron` | `email-templates.test.js`, `resend-mailer.test.js` |
 
 ---
 
@@ -462,10 +462,10 @@ Para eliminar a barreira de entrada no plano anual e automatizar a renovação m
 
 ### 4.2. Próximas Entregas Restantes (Fases 6, 7, 10 e Telemetria Etapa 3)
 
-- [ ] **Telemetria Dual de Produto (Etapa 3 do Portal de Analytics — PostHog + Telemetria Própria):** Cliente PostHog opt-in (`src/application/telemetry/posthog-client.ts`) condicionado ao consentimento LGPD da Fase 9 + coleta própria no Supabase (`app_usage_events` / `daily_product_metrics`) e endpoint `GET /analytics-summary` na Edge Function `admin-api` para alimentar `/analytics.html` com dados reais de produção (ver Seção 8.2).
-- [ ] **Módulo B2B para Mentorias (`Painel do Mentor` — Fase 6):** Convite por link de vínculo, painel consolidado da turma com ordenação por risco de abandono e publicação de edital customizado para os alunos.
+- [x] **Telemetria Dual de Produto (Etapa 3 do Portal de Analytics — PostHog + Telemetria Própria):** Cliente PostHog opt-in ([`posthog-client.ts`](file:///c:/Users/vitor/Documents/Extrato/src/application/telemetry/posthog-client.ts)) condicionado ao consentimento LGPD + tabelas `app_usage_events` / `daily_product_metrics` ([`20261202000000_telemetry_and_email_logs.sql`](file:///c:/Users/vitor/Documents/Extrato/supabase/migrations/20261202000000_telemetry_and_email_logs.sql)) + endpoint `GET /analytics-summary` na Edge Function [`admin-api`](file:///c:/Users/vitor/Documents/Extrato/supabase/functions/admin-api/index.ts).
+- [x] **Motor de E-mails Transacionais & Retenção com Resend (Fase 10 — Código):** Templates puros em [`email-templates.ts`](file:///c:/Users/vitor/Documents/Extrato/src/domain/notifications/email-templates.ts), cliente [`resend-mailer.ts`](file:///c:/Users/vitor/Documents/Extrato/supabase/functions/_shared/resend-mailer.ts) com `Idempotency-Key`, [`resend-webhook`](file:///c:/Users/vitor/Documents/Extrato/supabase/functions/resend-webhook/index.ts) e [`subscription-lifecycle-cron`](file:///c:/Users/vitor/Documents/Extrato/supabase/functions/subscription-lifecycle-cron/index.ts).
+- [ ] **Módulo B2B para Mentorias (`Painel do Mentor` — Fase 6, Atualização Posterior v1.1):** Convite por link de vínculo, painel consolidado da turma com ordenação por risco de abandono e publicação de edital customizado para os alunos (adiado para atualização pós-lançamento).
 - [ ] **Go-To-Market, Lojas e Distribuição Mobile (Fase 7):** Empacotar o bundle gerado por `scripts/build-app-bundle.mjs` via Capacitor ou Bubblewrap (TWA) para publicação na Google Play e App Store.
-- [ ] **Motor de E-mails Transacionais & Retenção com Resend (Fase 10):** Templates puros em `src/domain/notifications/email-templates.ts`, cliente `resend-mailer.ts` com `Idempotency-Key`, tabela `email_logs` e régua de recuperação PIX (`D-7`/`D-1`) e falha de cartão (`past_due`).
 
 ### 4.3. Cronograma Executivo de Lançamento na Nuvem (Infraestrutura & Operação)
 

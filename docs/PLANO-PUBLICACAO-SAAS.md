@@ -63,8 +63,8 @@ Este documento complementa o [PLANO-TRANSFORMACAO-SAAS.md](file:///c:/Users/vito
    - Em vez de apenas bloquear recursos, mostrar uma prévia parcial do resultado (ex.: no Simulador *What-If* ou ao passar de 8 disciplinas) explicando o ganho concreto do plano Pro, com troca rápida entre **PIX** e **Cartão 12x**.
 3. **Régua de Retenção e Recuperação de Receita:**
    - Automatizar o ciclo de vida: e-mail semanal de progresso (*opt-in*), lembretes `D-7` e `D-1` para assinantes PIX (que não têm renovação automática) e link direto de recuperação quando o cartão entrar em `past_due`.
-4. **Módulo B2B para Mentorias (Fase 6):**
-   - Priorizar logo após a estabilização do B2C: cada mentor pagante (ticket R$ 149–399/mês) traz dezenas de alunos para dentro da plataforma, criando crescimento B2B2C previsível.
+4. **Módulo B2B para Mentorias (Fase 6 — Atualização Posterior v1.1):**
+   - Mantido no roadmap para uma atualização logo após a estabilização do lançamento B2C: cada mentor pagante (ticket R$ 149–399/mês) traz dezenas de alunos para dentro da plataforma, criando crescimento B2B2C previsível.
 
 ---
 

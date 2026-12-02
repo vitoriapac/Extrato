@@ -122,5 +122,79 @@ Deno.serve(async (req: Request) => {
     return Response.json({ ok: true }, { headers: CORS_HEADERS });
   }
 
+  // 4. Resumo de Analytics de Uso e Estudo Agregado (/analytics.html)
+  if (url.pathname.endsWith('/analytics-summary') && req.method === 'GET') {
+    const [{ data: dailyRows }, { data: eventsRows }] = await Promise.all([
+      adminClient
+        .from('daily_product_metrics')
+        .select('*')
+        .order('metric_date', { ascending: true })
+        .limit(30),
+      adminClient
+        .from('app_usage_events')
+        .select('feature_key, user_id')
+        .not('feature_key', 'is', null)
+        .limit(5000),
+    ]);
+
+    const rows = dailyRows || [];
+    const referenceDate =
+      rows.length > 0
+        ? String(rows[rows.length - 1].metric_date)
+        : new Date().toISOString().slice(0, 10);
+
+    const dailyUsage = rows.map(r => ({
+      date: String(r.metric_date),
+      dau: Number(r.dau || 0),
+      sessionsCount: Number(r.sessions_count || 0),
+      newSignups: Number(r.new_signups || 0),
+      freeToProConversions: Number(r.free_to_pro_conversions || 0),
+    }));
+
+    const dailyStudy = rows.map(r => ({
+      date: String(r.metric_date),
+      totalMinutes: Number(r.total_study_minutes || 0),
+      questionsSolved: Number(r.questions_solved || 0),
+      correctAnswers: Number(r.correct_answers || 0),
+      reviewsCompleted: Number(r.reviews_completed || 0),
+      activeStudents: Number(r.active_students || 0),
+    }));
+
+    const featureMap = new Map<string, { users: Set<string>; events: number }>();
+    for (const ev of eventsRows || []) {
+      const key = String(ev.feature_key || '');
+      if (!key) continue;
+      const entry = featureMap.get(key) || { users: new Set<string>(), events: 0 };
+      if (ev.user_id) entry.users.add(String(ev.user_id));
+      entry.events += 1;
+      featureMap.set(key, entry);
+    }
+
+    const featureUsage = Array.from(featureMap.entries()).map(([featureKey, stats]) => ({
+      featureKey,
+      label: featureKey,
+      usersCount: stats.users.size,
+      eventsCount: stats.events,
+    }));
+
+    const latestDau = dailyUsage.length > 0 ? dailyUsage[dailyUsage.length - 1].dau : 0;
+
+    return Response.json(
+      {
+        referenceDate,
+        wau: latestDau,
+        mau: latestDau,
+        retention: { d1Pct: 0, d7Pct: 0, d30Pct: 0 },
+        dailyUsage,
+        dailyStudy,
+        featureUsage,
+        funnelSteps: [],
+        topSubjects: [],
+        avgStreakDays: 0,
+      },
+      { headers: CORS_HEADERS }
+    );
+  }
+
   return Response.json({ error: 'Endpoint não encontrado.' }, { status: 404, headers: CORS_HEADERS });
 });

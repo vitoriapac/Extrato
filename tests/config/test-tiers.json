@@ -642,6 +642,21 @@
       "rationale": "Testes unitários determinísticos de métricas de uso do app, estudo agregado e renderização do portal."
     },
     {
+      "file": "tests/unit/posthog-telemetry.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Testes unitários do cliente PostHog opt-in respeitando consentimento LGPD e modo offline."
+    },
+    {
+      "file": "tests/unit/email-templates.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Testes unitários determinísticos dos templates de e-mail transacionais e de retenção."
+    },
+    {
+      "file": "tests/unit/resend-mailer.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Testes unitários do cliente Resend com Idempotency-Key e registro em email_logs."
+    },
+    {
       "file": "tests/unit/alert-lifecycle.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
