@@ -103,7 +103,7 @@ function buildRangeCellProps(score: ExamTodaySignals['score']): SignalCellProps 
 }
 
 /** Os três sinais de "A prova hoje": cada um leva à aba onde se age sobre ele. */
-export function renderExamTodaySignals(model: ExamTodaySignals): string {
+export function ExamTodaySignalsView(model: ExamTodaySignals): JSX.Element {
   const { score, minimum, overdue } = model;
   const targetDetail =
     score.target === null
@@ -187,11 +187,15 @@ export function renderExamTodaySignals(model: ExamTodaySignals): string {
     detail: overdue ? 'Revisões e tarefas · ver na aba Hoje' : 'Revisões e tarefas em dia',
   };
 
-  return render(
+  return (
     <>
       <SignalCell {...scoreProps} />
       <SignalCell {...minimumProps} />
       <SignalCell {...overdueProps} />
     </>
   );
+}
+
+export function renderExamTodaySignals(signals: ExamTodaySignals): string {
+  return render(<ExamTodaySignalsView {...signals} />);
 }

@@ -224,7 +224,7 @@ test('Recovery exige confirmação, revalida e registra plano e decisão sem ree
   });
   expect(executed.sessions.at(-1).durationSeconds).toBeGreaterThanOrEqual(3600);
   await activateTab(page, 'metas');
-  await page.locator('#adaptivePlanningHistory > details > summary').click();
+  await page.locator('#adaptivePlanningHistory').getByRole('button', { name: /Histórico de adaptações/ }).click();
   await page
     .locator('#adaptivePlanningHistory')
     .getByRole('button', { name: 'Reverter ajuste' })

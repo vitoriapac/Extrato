@@ -65,7 +65,7 @@ import { renderExamPhaseCompact } from '../../renderers/adaptive-planning-render
 import { renderCompactHeader, renderHeroHeader } from '../../renderers/header-renderer.js';
 import { renderMiniComparisonChart } from '../../performance/weekly-performance-brief-renderer.js';
 import { buildExamTodaySignals } from '../../../application/analytics/build-exam-today-signals.js';
-import { renderExamTodaySignals } from '../../renderers/exam-today-renderer.js';
+import { ExamTodaySignalsView } from '../../renderers/exam-today-renderer.js';
 
 /** Props do selo "+N provas": foco manual vem de examFocusOverride; onFocus é o commit do foco. */
 export function examOthersBadgeProps(
@@ -262,19 +262,18 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
       calibration = null;
     }
     mountPreact(
-      h(HtmlSlot, {
-        html: renderExamTodaySignals(
-          buildExamTodaySignals({
-            calibration,
-            simulations: state.simulados || [],
-            blueprint: state.examBlueprint || {},
-            subjects: state.subjects || [],
-            overdue: deps.revisoesAtrasadas?.() ?? 0,
-            questions: state.questoes || [],
-            today: todayISO(),
-          })
-        ),
-      }),
+      h(
+        ExamTodaySignalsView,
+        buildExamTodaySignals({
+          calibration,
+          simulations: state.simulados || [],
+          blueprint: state.examBlueprint || {},
+          subjects: state.subjects || [],
+          overdue: deps.revisoesAtrasadas?.() ?? 0,
+          questions: state.questoes || [],
+          today: todayISO(),
+        })
+      ),
       grid
     );
     if (!grid.dataset.wired) {

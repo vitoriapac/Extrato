@@ -765,15 +765,18 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
 
   // A calibração da faixa mora dentro de "Como a faixa foi calculada", em Simulados. A origem fica estacionada e é
   // renderizada pelo controlador de Prontidão; a cópia acompanha quando ele redesenha.
-  const syncCalibration = () => {
+  function syncCalibration() {
     const mount = doc?.getElementById('simulationsCalibrationMount');
-    const source = doc?.querySelector('#readinessInvestigationSource > .readiness-calibration');
+    const source = doc?.querySelector('#readinessInvestigationSource .readiness-calibration');
     if (!mount || !source) return;
     mount.replaceChildren(source.cloneNode(true));
-  };
+  }
   const calibrationSource = doc?.getElementById('readinessInvestigationSource');
   if (calibrationSource && typeof MutationObserver !== 'undefined')
-    new MutationObserver(syncCalibration).observe(calibrationSource, { childList: true });
+    new MutationObserver(syncCalibration).observe(calibrationSource, {
+      childList: true,
+      subtree: true,
+    });
 
   return {
     recordProgressSnapshot,

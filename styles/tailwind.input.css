@@ -530,6 +530,7 @@
   /* SelectField & Combobox */
   .ui-select-field,
   .ui-combobox {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
@@ -557,6 +558,8 @@
 
   .ui-select-field__control {
     min-height: var(--control-height);
+    max-width: 100%;
+    min-width: 0;
     padding: var(--space-1) var(--space-8) var(--space-1) var(--space-3);
     border: 1px solid var(--border-control);
     border-radius: var(--radius-control);
@@ -575,6 +578,8 @@
   .ui-input-field__control,
   .ui-textarea-field__control {
     min-height: var(--control-height);
+    max-width: 100%;
+    min-width: 0;
     padding: var(--space-1) var(--space-3);
     border: 1px solid var(--border-control);
     border-radius: var(--radius-control);

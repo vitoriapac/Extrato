@@ -232,7 +232,7 @@ export function LawNotebookCard({
         keepMounted
         defaultOpen={laws.length === 0}
         icon="plus"
-        title="Adicionar lei"
+        title="Nova lei"
       >
         <form class="law-notebook__add mt-2" onSubmit={add}>
         <InputField

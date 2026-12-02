@@ -1,6 +1,6 @@
 import type { JSX, Ref } from 'preact';
-import { useId } from 'preact/hooks';
 import { Icon } from './icon.js';
+import { useUniqueId } from './use-unique-id.js';
 
 type BaseFieldProps = {
   label: string;
@@ -61,7 +61,7 @@ export function InputField({
   'aria-describedby': extraDescribedBy,
   ...rest
 }: InputFieldProps) {
-  const generatedId = useId();
+  const generatedId = useUniqueId('field');
   const inputId = id || generatedId;
   const hintId = `${inputId}-hint`;
   const errorId = `${inputId}-error`;
@@ -136,7 +136,7 @@ export function TextareaField({
   'aria-describedby': extraDescribedBy,
   ...rest
 }: TextareaFieldProps) {
-  const generatedId = useId();
+  const generatedId = useUniqueId('field');
   const textareaId = id || generatedId;
   const hintId = `${textareaId}-hint`;
   const errorId = `${textareaId}-error`;

@@ -1,6 +1,7 @@
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Icon } from './icon.js';
+import { useUniqueId } from './use-unique-id.js';
 
 export interface SelectOption {
   value: string;
@@ -39,7 +40,7 @@ export function SelectField({
   children,
   ...rest
 }: SelectFieldProps) {
-  const generatedId = useId();
+  const generatedId = useUniqueId('select');
   const selectId = id || generatedId;
   const hintId = `${selectId}-hint`;
   const errorId = `${selectId}-error`;
@@ -178,7 +179,7 @@ export function Combobox({
   defaultOpen = false,
   className = '',
 }: ComboboxProps) {
-  const generatedId = useId();
+  const generatedId = useUniqueId('select');
   const inputId = id || generatedId;
   const listboxId = `${inputId}-listbox`;
   const hintId = `${inputId}-hint`;
