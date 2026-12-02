@@ -12,7 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 // Catracas de padronização visual em src/ui/ (fora de primitives/). Ao migrar, reduza os limites.
 const RAW_SELECT_BASELINE = 0;
 const RAW_TEXTAREA_BASELINE = 0;
-const RAW_INPUT_BASELINE = 4;
+const RAW_INPUT_BASELINE = 3;
 const RAW_DETAILS_BASELINE = 13;
 const INNER_HTML_BASELINE = 1;
 

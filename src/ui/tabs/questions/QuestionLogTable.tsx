@@ -408,7 +408,10 @@ export function QuestionLogTable({
                           <span>
                             <Icon name={meta.icon as any} size={14} /> {meta.label}
                           </span>
-                          <input
+                          <InputField
+                            label={meta.label}
+                            hideLabel
+                            size="compact"
                             type="number"
                             min="0"
                             max={vm.errors}
