@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /app
+Disallow: /analytics
+Disallow: /analytics.html
+
+Sitemap: https://extratoestudos.com.br/sitemap.xml
