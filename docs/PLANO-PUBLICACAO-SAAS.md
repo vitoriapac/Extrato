@@ -79,3 +79,23 @@ Este documento complementa o [PLANO-TRANSFORMACAO-SAAS.md](file:///c:/Users/vito
    - Vídeos curtos (Reels/TikTok/Shorts) mostrando dores reais: *"por que sua planilha de estudos não te mostra se você vai passar"* vs. o **Índice de Prontidão** e o **Caderno de Erros SM-2**.
 5. **Publicação nas Lojas (Google Play / App Store via TWA/Capacitor):**
    - Estar presente nas buscas das lojas por *"cronograma de estudos concursos"* e *"caderno de erros"* amplia muito a descoberta orgânica mobile.
+
+---
+
+## 5. Backlog Aprovado de Evolução SaaS (Próximas Entregas)
+
+### Prioridade 1 — Ativação, Conversão e Pagamentos
+- [ ] **Consentimento LGPD discreto (PostHog):** banner/toggle leve na [landing.html](file:///c:/Users/vitor/Documents/Extrato/landing.html) e no app gravando `extrato_telemetry_consent_v1` para habilitar a captura completa de funil no [posthog-client.ts](file:///c:/Users/vitor/Documents/Extrato/src/application/telemetry/posthog-client.ts).
+- [ ] **CTAs da Landing para Upgrade Direto:** apontar botões de planos na landing para `/app?upgrade=pro` abrindo o [PaywallModal](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/PaywallModal.tsx) automaticamente.
+- [ ] **Gatilhos de Paywall nos Limites do Plano Free:** disparar `extrato:open-paywall` nos limites definidos em [entitlements.ts](file:///c:/Users/vitor/Documents/Extrato/src/domain/billing/entitlements.ts) (9ª disciplina, 2º concurso, 31º flashcard, Simulador *What-If* e Exportação PDF).
+- [ ] **PIX Copia e Cola Inline + Pré-reserva:** exibir QR Code/Copia e Cola direto no [PaywallModal](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/PaywallModal.tsx) após ativação da AbacatePay, e captura de interesse enquanto a aprovação cadastral finaliza.
+
+### Prioridade 2 — Retenção e Hábito
+- [ ] **Cloud Sync + Badge no Cabeçalho:** ligar [cloud-saas-provider.ts](file:///c:/Users/vitor/Documents/Extrato/src/storage/cloud-saas-provider.ts) e [CloudSyncBadge.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/CloudSyncBadge.tsx) à sessão autenticada do [SaaSAccountIsland.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/SaaSAccountIsland.tsx).
+- [ ] **Opt-in do Resumo Semanal (`weekly_study_digest`):** opção nas preferências do aluno para receber o extrato semanal às segundas via Resend.
+- [ ] **Cartão Compartilhável ("Extrato da Semana"):** geração de imagem PNG limpa com horas estudadas, *streak* e taxa de acerto para compartilhamento social.
+
+### Prioridade 3 — Escala Orgânica e B2B (v1.1+)
+- [ ] **SEO Programático de Editais:** páginas públicas indexáveis (`/editais/<concurso>`) geradas a partir do catálogo oficial com CTA de importação em 1 clique.
+- [ ] **Módulo B2B para Mentorias (Fase 6):** *Painel do Mentor* para turmas e acompanhamento por risco de abandono.
+- [ ] **Publicação Mobile (Fase 7):** empacotamento TWA/Capacitor para Google Play e App Store.
