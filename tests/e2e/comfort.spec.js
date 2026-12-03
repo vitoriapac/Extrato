@@ -87,14 +87,67 @@ test('transições curtas somem com prefers-reduced-motion e os fades de estado 
 });
 
 test('no desktop a busca e as Preferências ficam na linha das abas e o menu mostra o modo ativo', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   const nav = page.locator('.primary-nav-shell');
   await expect(nav.locator('#globalSearchOpenBtn')).toBeVisible();
   await expect(nav.locator('#preferencesMenuBtn')).toBeVisible();
+  await expect(nav.locator('#openHelpMenuLink')).toBeVisible();
+  await expect(nav.locator('#preferencesMenuBtn .theme-toggle-label')).toBeHidden();
+  await expect(nav.locator('#openHelpMenuLink .theme-toggle-label')).toBeHidden();
+
+  const styleCheck = await page.evaluate(() => {
+    const prefs = document.getElementById('preferencesMenuBtn');
+    const help = document.getElementById('openHelpMenuLink');
+    const inactiveTab = document.querySelector('.primary-nav-shell .tab-btn:not(.active)');
+    const prefsStyle = getComputedStyle(prefs);
+    const helpStyle = getComputedStyle(help);
+    const tabStyle = getComputedStyle(inactiveTab);
+    return {
+      helpTextDecorationLine: helpStyle.textDecorationLine,
+      prefsBorderTopWidth: prefsStyle.borderTopWidth,
+      helpBorderTopWidth: helpStyle.borderTopWidth,
+      prefsBackgroundColor: prefsStyle.backgroundColor,
+      helpBackgroundColor: helpStyle.backgroundColor,
+      tabBackgroundColor: tabStyle.backgroundColor,
+    };
+  });
+  expect(styleCheck.helpTextDecorationLine).toBe('none');
+  expect(styleCheck.prefsBorderTopWidth).toBe('0px');
+  expect(styleCheck.helpBorderTopWidth).toBe('0px');
+  expect(styleCheck.prefsBackgroundColor).toBe(styleCheck.tabBackgroundColor);
+  expect(styleCheck.helpBackgroundColor).toBe(styleCheck.tabBackgroundColor);
+
+  // Simula a largura do botão Entrar no mount SaaS para validar ausência de overflow em 1280x800 e 1024x800.
+  await page.evaluate(() => {
+    const mount = document.getElementById('saasAccountMount');
+    if (mount && !mount.firstElementChild) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'saas-signin-trigger';
+      btn.textContent = 'Entrar';
+      mount.appendChild(btn);
+    }
+  });
+  const overflow1280 = await page.evaluate(() => {
+    const tabs = document.querySelector('.primary-nav-shell .tabs');
+    return tabs.scrollWidth - tabs.clientWidth;
+  });
+  expect(overflow1280).toBeLessThanOrEqual(0);
+
+  await page.setViewportSize({ width: 1024, height: 800 });
+  const overflow1024 = await page.evaluate(() => {
+    const tabs = document.querySelector('.primary-nav-shell .tabs');
+    return tabs.scrollWidth - tabs.clientWidth;
+  });
+  expect(overflow1024).toBeLessThanOrEqual(0);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.locator('#densityToggleBtn')).toBeHidden();
   await page.locator('#preferencesMenuBtn').click();
   for (const id of ['openDataManagementHeaderBtn', 'essentialToggleBtn', 'densityToggleBtn', 'themeToggleBtn']) {
     await expect(page.locator(`#${id}`)).toBeVisible();
+    await expect(page.locator(`#${id} .theme-toggle-label`)).toBeVisible();
   }
   await expect(page.locator('#densityToggleBtn .pref-state')).toHaveText('Confortável');
   await page.locator('#densityToggleBtn').click();

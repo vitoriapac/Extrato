@@ -90,11 +90,12 @@ export function ClerkUserAvatarButton({
         onClick={() => {
           if (onOpenSignIn) onOpenSignIn();
         }}
+        title="Entrar ou criar conta"
         aria-label="Entrar ou criar conta no Extrato de Estudos"
-        class={`inline-flex items-center gap-2 px-3 py-2 min-h-control rounded text-xs font-medium cursor-pointer transition-colors bg-surface-subtle hover:bg-surface-elevated text-text border border-border-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${className}`.trim()}
+        class={`saas-signin-trigger inline-flex items-center gap-2 px-3 py-2 min-h-control rounded text-xs font-medium cursor-pointer transition-colors bg-surface-subtle hover:bg-surface-elevated text-text border border-border-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${className}`.trim()}
       >
         <Icon name="user-circle" size={16} class="text-secondary" />
-        <span>Entrar</span>
+        <span class="saas-signin-trigger__label">Entrar</span>
       </button>
     );
   }
@@ -108,7 +109,7 @@ export function ClerkUserAvatarButton({
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label={`Menu de conta de ${profile?.displayName || profile?.email || 'estudante'}`}
-        class="inline-flex items-center gap-2 p-1 rounded cursor-pointer transition-colors hover:bg-surface-subtle border border-transparent hover:border-border-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+        class="saas-avatar-trigger inline-flex items-center gap-2 p-1 rounded cursor-pointer transition-colors hover:bg-surface-subtle border border-transparent hover:border-border-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
       >
         <div class="relative w-8 h-8 rounded-full overflow-hidden bg-surface-subtle border border-border-default flex items-center justify-center shrink-0">
           {profile?.avatarUrl && !imgError ? (

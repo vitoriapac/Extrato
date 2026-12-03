@@ -4012,3 +4012,57 @@ body:not(:has(#panel-dashboard.active)) .statement .mini-stats{display:none}
 .help-topic{position:relative}.help-topic-top--bare{position:absolute;top:var(--space-3);right:var(--space-3)}.help-topic-top--bare+h4{padding-right:var(--space-10)}
 /* Aviso "Salvo" encostado no canto onde a coluna ocupa a largura toda. */
 @media(min-width:761px) and (max-width:1279px){.save-indicator{left:4px;bottom:4px;padding:4px 8px}}
+
+/* Desktop: utilitários da barra de menu com o mesmo peso visual das abas, sem scroll horizontal nem linha dupla. */
+@media(min-width:761px){
+  .primary-nav-shell .tabs{border-bottom:0}
+  .primary-nav-shell .tab-btn:not(.more-tab-btn){gap:6px;padding-inline:10px}
+  .primary-nav-shell>.global-search-row--in-nav{align-self:stretch;display:flex;align-items:stretch;flex:0 0 auto;flex-wrap:nowrap;margin:0 0 0 auto;padding:4px 0 0 var(--space-2);gap:2px}
+  .global-search-row--in-nav>.preferences-menu,
+  .global-search-row--in-nav>#saasAccountMount,
+  .global-search-row--in-nav>#saasAccountMount>div{display:flex;align-items:stretch}
+  .global-search-row--in-nav>.preferences-menu>.preferences-menu__trigger>.theme-toggle-label,
+  .global-search-row--in-nav>#openHelpMenuLink>.theme-toggle-label{display:none}
+  .global-search-row--in-nav>.global-search-trigger,
+  .global-search-row--in-nav>.preferences-menu>.preferences-menu__trigger,
+  .global-search-row--in-nav>#openHelpMenuLink,
+  .global-search-row--in-nav .saas-signin-trigger{
+    height:auto;
+    min-height:36px;
+    padding:0 10px;
+    gap:6px;
+    background:var(--slate-bg);
+    border:0;
+    border-radius:var(--radius-control) var(--radius-control) 0 0;
+    color:var(--ink-soft);
+    font-family:var(--font-body);
+    font-size:var(--text-small);
+    font-weight:var(--font-weight-medium);
+    text-decoration:none;
+  }
+  .global-search-row--in-nav>.preferences-menu>.preferences-menu__trigger,
+  .global-search-row--in-nav>#openHelpMenuLink{width:38px;min-width:38px;padding:0;justify-content:center}
+  .global-search-row--in-nav .global-search-trigger__short{color:inherit}
+  .global-search-row--in-nav .saas-signin-trigger svg{color:currentColor}
+  .global-search-row--in-nav>.global-search-trigger:hover,
+  .global-search-row--in-nav>.preferences-menu>.preferences-menu__trigger:hover,
+  .global-search-row--in-nav>.preferences-menu.is-open>.preferences-menu__trigger,
+  .global-search-row--in-nav>#openHelpMenuLink:hover,
+  .global-search-row--in-nav .saas-signin-trigger:hover{
+    background:var(--tab-hover-bg);
+    color:var(--ink);
+  }
+  body:has(#panel-instrucoes.active) .global-search-row--in-nav>#openHelpMenuLink{
+    background:var(--brand);
+    color:var(--brand-on-header);
+    box-shadow:inset 0 -3px 0 var(--secondary);
+  }
+  .global-search-row--in-nav .saas-avatar-trigger{align-self:center}
+}
+@media(min-width:761px) and (max-width:980px){
+  .primary-nav-shell .tab-btn:not(.more-tab-btn){padding-inline:7px}
+  .primary-nav-shell .tab-label-long{display:none}
+  .primary-nav-shell .tab-label-short{display:inline}
+  .global-search-row--in-nav .saas-signin-trigger__label{display:none}
+  .global-search-row--in-nav .saas-signin-trigger{width:38px;min-width:38px;padding:0;justify-content:center}
+}
