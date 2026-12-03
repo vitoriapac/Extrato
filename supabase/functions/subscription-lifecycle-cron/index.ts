@@ -6,6 +6,7 @@
 
 import { createClient } from '../_shared/supabase.ts';
 import { sendTransactionalEmail } from '../_shared/resend-mailer.ts';
+import { escapeHtml } from '../_shared/resend-webhook-logic.ts';
 
 function formatDatePtBr(iso: string): string {
   const date = new Date(iso);
@@ -49,7 +50,7 @@ Deno.serve(async (req: Request) => {
         to: profile.email,
         subject,
         text,
-        html: `<p>${text}</p>`,
+        html: `<p>${escapeHtml(text)}</p>`,
         idempotencyKey: `past-due-${profile.id}-${todayIso}`,
         templateId: 'card_payment_failed_past_due',
         userId: profile.id,
@@ -75,7 +76,7 @@ Deno.serve(async (req: Request) => {
           to: profile.email,
           subject,
           text,
-          html: `<p>${text}</p>`,
+          html: `<p>${escapeHtml(text)}</p>`,
           idempotencyKey: `pix-expiring-${profile.id}-${diffDays}d-${todayIso}`,
           templateId: 'pix_expiring_reminder',
           userId: profile.id,

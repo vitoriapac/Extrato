@@ -657,6 +657,11 @@
       "rationale": "Testes unitários do cliente Resend com Idempotency-Key e registro em email_logs."
     },
     {
+      "file": "tests/unit/resend-webhook-logic.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Assinatura Svix do webhook do Resend, avanço de status de e-mail e escape de HTML."
+    },
+    {
       "file": "tests/unit/paywall-triggers.test.js",
       "tier": "FAST_GATE",
       "rationale": "Testes unitários dos gatilhos de paywall, PIX inline, pré-reserva e banner de telemetria."

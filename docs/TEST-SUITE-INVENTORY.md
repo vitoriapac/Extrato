@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-440 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+441 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -407,6 +407,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/replan-study.test.js | node | Planejamento | critical | — | contract | none |
 | tests/unit/report-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/resend-mailer.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/resend-webhook-logic.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/result-goals-and-period-comparison.test.js | node | Metas | functional | — | contract | none |
 | tests/unit/review-health.test.js | node | Revisões | functional | — | contract | none |
 | tests/unit/review-load.test.js | node | Revisões | functional | — | contract | none |
