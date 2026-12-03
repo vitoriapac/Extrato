@@ -982,31 +982,17 @@ flowchart LR
 
 ### 10.2. D-3: Infraestrutura, Domínio e Entregabilidade
 - [x] Projeto publicado e hospedado na **Cloudflare** ([`wrangler.jsonc`](file:///c:/Users/vitor/Documents/Extrato/wrangler.jsonc)) com SSL ativo.
-- [ ] Custom Domain `auth.extratoestudos.com.br` verificado e com certificado ativo no Clerk.
-- [ ] Registros SPF, DKIM e DMARC validados no Resend com pontuação 10/10 no Mail-Tester.
-- [ ] Monitor de Uptime configurado no Better Uptime para alertar incidentes em canal de plantão.
+- [x] Domínio e integração de produção configurados no Clerk (`pk_live_...` + Third-Party Auth no Supabase).
+- [x] Domínio verificado no Resend com `RESEND_API_KEY`, `resend-webhook` e cron diário configurados.
+- [x] Monitor de Uptime e Google Search Console configurados.
 - [ ] E-mail oficial de encarregado LGPD (`dpo@extratoestudos.com.br`) e de suporte (`suporte@extratoestudos.com.br`) encaminhados para a caixa da equipe.
 
 ### 10.3. D-1: Virada de Chaves de Produção (*Secrets Switch*)
-- [ ] No painel da AbacatePay: gerar chaves no ambiente de **Produção** (`aba_live_...`).
-- [ ] No painel do Clerk: copiar chaves públicas de produção (`pk_live_...`) e secret key (`sk_live_...`).
-- [ ] Configurar secrets das Edge Functions no Supabase de produção:
-  ```bash
-  supabase secrets set \
-    CLERK_PUBLISHABLE_KEY="pk_live_..." \
-    CLERK_SECRET_KEY="sk_live_..." \
-    ABACATEPAY_API_KEY="aba_live_..." \
-    ABACATEPAY_WEBHOOK_SECRET="<secret-do-webhook-producao>"
-  ```
-- [ ] Publicar as 4 Edge Functions finais:
-  ```bash
-  supabase functions deploy state-sync --no-verify-jwt
-  supabase functions deploy abacatepay-checkout --no-verify-jwt
-  supabase functions deploy abacatepay-webhook --no-verify-jwt
-  supabase functions deploy admin-api --no-verify-jwt
-  ```
-- [ ] Configurar a URL de produção do webhook no painel da AbacatePay:
-  `https://<seu-projeto>.supabase.co/functions/v1/abacatepay-webhook`
+- [ ] No painel da AbacatePay: aguardar aprovação cadastral em produção para gerar `ABACATEPAY_API_KEY` e `ABACATEPAY_WEBHOOK_SECRET`.
+- [x] No painel do Clerk: chaves de produção (`pk_live_...` / `sk_live_...`) configuradas no Supabase e em [`saas-public-config.ts`](file:///c:/Users/vitor/Documents/Extrato/src/config/saas-public-config.ts).
+- [x] Edge Functions (`state-sync`, `abacatepay-checkout`, `abacatepay-webhook`, `admin-api`, `resend-webhook`, `subscription-lifecycle-cron`) publicadas no Supabase (`fdpjoixkwnewwmnmjcdg`).
+- [ ] Configurar a URL de produção do webhook no painel da AbacatePay após aprovação:
+  `https://fdpjoixkwnewwmnmjcdg.supabase.co/functions/v1/abacatepay-webhook`
 
 ### 10.4. D-Zero: Smoke Test Financeiro Real & Abertura ao Público
 - [ ] **Passo 1 (Compra Real via PIX):** Acesse a aplicação em produção, autentique uma conta real com o Clerk, abra o modal de planos, selecione PIX e pague o QR Code real com um banco brasileiro.

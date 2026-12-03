@@ -6,12 +6,13 @@ Este documento complementa o [PLANO-TRANSFORMACAO-SAAS.md](file:///c:/Users/vito
 
 ## 1. Situação Atual vs. O que Falta para Publicar
 
-- **Já pronto e publicado:**
-  - **Hospedagem e Publicação na Cloudflare:** projeto já publicado e hospedado na **Cloudflare** a partir de `dist/` ([wrangler.jsonc](file:///c:/Users/vitor/Documents/Extrato/wrangler.jsonc), `npm run build:prod`).
-  - **Código e SEO Base:** Autenticação SaaS + Avatar (Clerk), Entitlements (`free` / `pro` / `mentor`), Cloud Sync *Local-First* (`state-sync`), Checkout PIX + Cartão (`abacatepay-checkout` / `abacatepay-webhook`), Catálogo de Editais na nuvem, Termos/Privacidade (LGPD/CDC), Landing Page ([landing.html](file:///c:/Users/vitor/Documents/Extrato/landing.html)) com Open Graph e JSON-LD, [robots.txt](file:///c:/Users/vitor/Documents/Extrato/robots.txt), [sitemap.xml](file:///c:/Users/vitor/Documents/Extrato/sitemap.xml), Portal Privado [`/analytics.html`](file:///c:/Users/vitor/Documents/Extrato/analytics.html), cliente PostHog opt-in ([posthog-client.ts](file:///c:/Users/vitor/Documents/Extrato/src/application/telemetry/posthog-client.ts)) e Motor de E-mails Transacionais ([email-templates.ts](file:///c:/Users/vitor/Documents/Extrato/src/domain/notifications/email-templates.ts), [resend-mailer.ts](file:///c:/Users/vitor/Documents/Extrato/supabase/functions/_shared/resend-mailer.ts), `resend-webhook` e `subscription-lifecycle-cron`).
-- **Falta concluir na camada de serviços/nuvem:**
-  1. **Provisionamento de Produção:** Supabase (migrações + Edge Functions), Clerk (`pk_live_...` / `sk_live_...` + `role: "admin"`), AbacatePay, Resend (SPF/DKIM/DMARC), PostHog (chave `phc_...`) e variáveis de ambiente.
-  2. **Indexação e Monitoramento:** envio do `sitemap.xml` no Google Search Console e configuração de Uptime Monitor.
+- **Já pronto, configurado e publicado em produção:**
+  - **Hospedagem e Publicação na Cloudflare:** projeto publicado e hospedado na **Cloudflare** a partir de `dist/` ([wrangler.jsonc](file:///c:/Users/vitor/Documents/Extrato/wrangler.jsonc), `npm run build:prod`), com CNPJ `69.987.492/0001-57` exibido no rodapé da landing e nos documentos legais.
+  - **Supabase (`fdpjoixkwnewwmnmjcdg`):** 10 migrações SQL aplicadas, 6 Edge Functions publicadas, `pg_cron` + `pg_net` agendados e Portal [`/analytics.html`](file:///c:/Users/vitor/Documents/Extrato/analytics.html) validado com **Dados em produção**.
+  - **Clerk, PostHog e Resend:** Clerk em produção (`pk_live_...` configurada, Third-Party Auth no Supabase e `role: "admin"`), PostHog US Cloud (projeto `785929`, `phc_...` configurada) e Resend (domínio verificado, `RESEND_API_KEY`, webhook e cron diário configurados).
+  - **SEO, Google Search Console & Monitoramento:** [robots.txt](file:///c:/Users/vitor/Documents/Extrato/robots.txt), [sitemap.xml](file:///c:/Users/vitor/Documents/Extrato/sitemap.xml), Open Graph/JSON-LD em [landing.html](file:///c:/Users/vitor/Documents/Extrato/landing.html), Search Console e monitor de uptime configurados.
+- **Pendente apenas para liberar cobranças:**
+  1. **AbacatePay (Produção — aguardando aprovação cadastral):** após aprovação, gerar `ABACATEPAY_API_KEY` + `ABACATEPAY_WEBHOOK_SECRET`, salvar nos secrets do Supabase, cadastrar o webhook `abacatepay-webhook` e executar o Smoke Test D-Zero (compra PIX + estorno).
 
 ---
 
@@ -25,26 +26,27 @@ Este documento complementa o [PLANO-TRANSFORMACAO-SAAS.md](file:///c:/Users/vito
 ### Fase 2 — Infraestrutura, Domínio e Deploy
 1. **Domínio e Hospedagem Estática (`dist/`) [Concluído na Cloudflare]:**
    - Projeto já publicado e hospedado na **Cloudflare** via [wrangler.jsonc](file:///c:/Users/vitor/Documents/Extrato/wrangler.jsonc), servindo `dist/` com HTTPS e cabeçalhos de segurança.
-2. **Backend e Identidade:**
-   - Aplicar migrações SQL no **Supabase** de produção e publicar as Edge Functions (`state-sync`, `abacatepay-checkout`, `abacatepay-webhook`, `admin-api`).
-   - Configurar **Clerk** com domínio customizado (`auth.seudominio.com.br`), webhook Svix apontando para o Supabase e `publicMetadata.role = "admin"` para sua conta administradora.
-   - Configurar **AbacatePay** (chaves de produção + webhook) e **Resend** (registros DNS SPF, DKIM e DMARC).
-3. **Observabilidade:**
-   - Configurar Uptime Monitor (Better Uptime / UptimeRobot) na landing, no app e nos webhooks, mais Sentry opcional via `SENTRY_DSN`.
+2. **Backend, Identidade, E-mails e Telemetria [Concluído — falta apenas AbacatePay]:**
+   - [x] **Supabase (`fdpjoixkwnewwmnmjcdg`):** migrações SQL aplicadas e Edge Functions publicadas.
+   - [x] **Clerk:** instância de produção com domínio customizado, Third-Party Auth no Supabase e `role: "admin"` configurado.
+   - [x] **Resend:** domínio verificado, `RESEND_API_KEY`, `resend-webhook` e `subscription-lifecycle-cron` configurados via `pg_cron`.
+   - [x] **PostHog:** projeto `785929` (US Cloud) configurado em [saas-public-config.ts](file:///c:/Users/vitor/Documents/Extrato/src/config/saas-public-config.ts).
+   - [ ] **AbacatePay:** aguardando aprovação da conta em produção para salvar `ABACATEPAY_API_KEY` + `ABACATEPAY_WEBHOOK_SECRET` e cadastrar o webhook.
+3. **Observabilidade [Concluído]:**
+   - [x] Monitor de Uptime configurado na landing e no app.
 
-### Fase 3 — SEO Técnico Avançado e Indexação
+### Fase 3 — SEO Técnico Avançado e Indexação [Concluída]
 1. **Dados Estruturados (Schema.org JSON-LD):**
-   - Adicionar JSON-LD na [landing.html](file:///c:/Users/vitor/Documents/Extrato/landing.html) com `@type: "SoftwareApplication"` (categoria `EducationalApplication`, preço Free / Pro) e `@type: "FAQPage"` para ganhar *rich snippets* no Google.
+   - [x] JSON-LD (`SoftwareApplication` + `FAQPage`) publicado em [landing.html](file:///c:/Users/vitor/Documents/Extrato/landing.html).
 2. **Google Search Console & Core Web Vitals:**
-   - Verificar o domínio no Google Search Console e enviar `https://seudominio.com.br/sitemap.xml`.
-   - Conferir LCP, INP e CLS da `landing.html` (garantindo fontes locais pré-carregadas e imagens otimizadas em WebP/PNG).
+   - [x] Domínio verificado no Google Search Console e `sitemap.xml` enviado.
 3. **Higiene de Rotas Privadas:**
-   - Garantir `noindex, nofollow` (já aplicado em [analytics.html](file:///c:/Users/vitor/Documents/Extrato/analytics.html)) + bloqueio no `robots.txt` + autenticação obrigatória no servidor (`admin-api`).
+   - [x] `noindex, nofollow` em [analytics.html](file:///c:/Users/vitor/Documents/Extrato/analytics.html), bloqueio em [robots.txt](file:///c:/Users/vitor/Documents/Extrato/robots.txt) e autenticação obrigatória em `admin-api`.
 
 ### Fase 4 — Validação Pós-Deploy (Smoke Test)
-1. Executar compra real via PIX de teste/produção e validar webhook + ativação Pro + recebimento do e-mail.
-2. Acessar `/analytics.html`, autenticar como admin e confirmar dados reais no **Uso do App**, **Analytics de Estudo** e **Backoffice SaaS**.
-3. Testar estorno (Art. 49 CDC) e sincronização entre dois dispositivos (desktop + celular).
+1. [ ] Executar compra real via PIX após aprovação da AbacatePay e validar webhook + ativação Pro + recebimento do e-mail.
+2. [x] Acessar `/analytics.html`, autenticar como admin e confirmar **Dados em produção**.
+3. [ ] Testar estorno (Art. 49 CDC) e sincronização entre dois dispositivos (desktop + celular).
 
 ---
 
