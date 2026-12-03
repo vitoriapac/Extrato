@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { SAAS_PUBLIC_CONFIG } from './config/saas-public-config.js';
 import { createAppTelemetryCoordinator } from './application/telemetry/app-telemetry-coordinator.js';
+import { TelemetryConsentBanner } from './ui/components/TelemetryConsentBanner.js';
 import {
   FREE_TIER_LIMITS,
   PRICING_PLANS,
@@ -262,6 +263,9 @@ function LandingPricing() {
                 cenários e relatório estratégico
               </li>
             </ul>
+            <a href="/app?upgrade=pro" class={`${ctaLink} mt-6 w-full justify-center`}>
+              Assinar plano Pro <Icon name="arrow-right" size={18} />
+            </a>
           </article>
         </div>
       </div>
@@ -752,6 +756,7 @@ function LandingPage() {
           <FooterWordmark />
         </div>
       </footer>
+      <TelemetryConsentBanner />
     </div>
   );
 }

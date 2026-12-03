@@ -84,11 +84,11 @@ Este documento complementa o [PLANO-TRANSFORMACAO-SAAS.md](file:///c:/Users/vito
 
 ## 5. Backlog Aprovado de Evolução SaaS (Próximas Entregas)
 
-### Prioridade 1 — Ativação, Conversão e Pagamentos
-- [ ] **Consentimento LGPD discreto (PostHog):** banner/toggle leve na [landing.html](file:///c:/Users/vitor/Documents/Extrato/landing.html) e no app gravando `extrato_telemetry_consent_v1` para habilitar a captura completa de funil no [posthog-client.ts](file:///c:/Users/vitor/Documents/Extrato/src/application/telemetry/posthog-client.ts).
-- [ ] **CTAs da Landing para Upgrade Direto:** apontar botões de planos na landing para `/app?upgrade=pro` abrindo o [PaywallModal](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/PaywallModal.tsx) automaticamente.
-- [ ] **Gatilhos de Paywall nos Limites do Plano Free:** disparar `extrato:open-paywall` nos limites definidos em [entitlements.ts](file:///c:/Users/vitor/Documents/Extrato/src/domain/billing/entitlements.ts) (9ª disciplina, 2º concurso, 31º flashcard, Simulador *What-If* e Exportação PDF).
-- [ ] **PIX Copia e Cola Inline + Pré-reserva:** exibir QR Code/Copia e Cola direto no [PaywallModal](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/PaywallModal.tsx) após ativação da AbacatePay, e captura de interesse enquanto a aprovação cadastral finaliza.
+### Prioridade 1 — Ativação, Conversão e Pagamentos [Concluída em Código]
+- [x] **Consentimento LGPD discreto (PostHog):** banner leve ([TelemetryConsentBanner.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/TelemetryConsentBanner.tsx)) na [landing.html](file:///c:/Users/vitor/Documents/Extrato/landing.html) e no app gravando `extrato_telemetry_consent_v1` para habilitar a captura completa de funil no [posthog-client.ts](file:///c:/Users/vitor/Documents/Extrato/src/application/telemetry/posthog-client.ts).
+- [x] **CTAs da Landing para Upgrade Direto:** botão do plano Pro na landing ([landing.tsx](file:///c:/Users/vitor/Documents/Extrato/src/landing.tsx)) apontando para `/app?upgrade=pro` abrindo o [PaywallModal](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/PaywallModal.tsx) automaticamente.
+- [x] **Gatilhos de Paywall nos Limites do Plano Free:** helper [paywall-triggers.ts](file:///c:/Users/vitor/Documents/Extrato/src/application/billing/paywall-triggers.ts) disparando `extrato:open-paywall` nos limites definidos em [entitlements.ts](file:///c:/Users/vitor/Documents/Extrato/src/domain/billing/entitlements.ts) (9ª disciplina, 2º concurso, 31º flashcard, Simulador *What-If* e Exportação PDF).
+- [x] **PIX Copia e Cola Inline + Pré-reserva:** exibição de QR Code/Copia e Cola direto no [PaywallModal](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/PaywallModal.tsx) após ativação da AbacatePay, e captura de interesse (pré-reserva) enquanto a aprovação cadastral finaliza.
 
 ### Prioridade 2 — Retenção e Hábito
 - [ ] **Cloud Sync + Badge no Cabeçalho:** ligar [cloud-saas-provider.ts](file:///c:/Users/vitor/Documents/Extrato/src/storage/cloud-saas-provider.ts) e [CloudSyncBadge.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/CloudSyncBadge.tsx) à sessão autenticada do [SaaSAccountIsland.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/SaaSAccountIsland.tsx).

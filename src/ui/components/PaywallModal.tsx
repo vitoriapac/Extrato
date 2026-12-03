@@ -9,7 +9,14 @@ import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Dialog } from '../primitives/dialog.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
 import { SelectField } from '../primitives/select-field.js';
+
+export interface PixCheckoutData {
+  pixCopyPaste?: string;
+  pixQrCodeBase64?: string;
+  checkoutUrl?: string;
+}
 
 export interface PaywallModalProps {
   open: boolean;
@@ -22,6 +29,9 @@ export interface PaywallModalProps {
   onExploreDemo?: () => void;
   isSubmitting?: boolean;
   errorMessage?: string | null;
+  pixCheckoutData?: PixCheckoutData | null;
+  defaultEmail?: string;
+  onJoinWaitlist?: (email: string) => Promise<{ ok: boolean; error?: string }>;
 }
 
 const PRO_HIGHLIGHTS: ReadonlyArray<{ label: string; detail: string }> = [
@@ -58,10 +68,17 @@ export function PaywallModal({
   onExploreDemo,
   isSubmitting = false,
   errorMessage = null,
+  pixCheckoutData = null,
+  defaultEmail = '',
+  onJoinWaitlist,
 }: PaywallModalProps) {
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>(defaultCycle);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(defaultPaymentMethod);
   const [selectedInstallments, setSelectedInstallments] = useState<number>(12);
+  const [pixCopied, setPixCopied] = useState(false);
+  const [waitlistEmail, setWaitlistEmail] = useState(defaultEmail);
+  const [waitlistJoined, setWaitlistJoined] = useState(false);
+  const [waitlistError, setWaitlistError] = useState('');
 
   const selectedPlan = PRICING_PLANS[selectedCycle];
   const isAnnual = selectedCycle === 'annual';
@@ -247,20 +264,116 @@ export function PaywallModal({
           </ul>
         </div>
 
+        {pixCheckoutData && (pixCheckoutData.pixCopyPaste || pixCheckoutData.pixQrCodeBase64) && (
+          <div class="rounded-default border border-border-default bg-surface-subtle p-card flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="text-sm text-heading">Pagamento PIX gerado</strong>
+              <Badge variant="info">Aguardando pagamento</Badge>
+            </div>
+            {pixCheckoutData.pixQrCodeBase64 && (
+              <img
+                src={
+                  pixCheckoutData.pixQrCodeBase64.startsWith('data:')
+                    ? pixCheckoutData.pixQrCodeBase64
+                    : `data:image/png;base64,${pixCheckoutData.pixQrCodeBase64}`
+                }
+                alt="QR Code PIX para assinatura Pro"
+                class="w-40 h-40 mx-auto rounded border border-border-default bg-surface-card p-1"
+              />
+            )}
+            {pixCheckoutData.pixCopyPaste && (
+              <div class="flex flex-col gap-2">
+                <pre class="m-0 p-2 rounded border border-border-default bg-surface-card text-xs font-data break-all whitespace-pre-wrap">
+                  {pixCheckoutData.pixCopyPaste}
+                </pre>
+                <div class="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    iconLeft={pixCopied ? 'check' : 'copy'}
+                    onClick={() => {
+                      if (typeof navigator !== 'undefined' && navigator.clipboard && pixCheckoutData.pixCopyPaste) {
+                        void navigator.clipboard.writeText(pixCheckoutData.pixCopyPaste);
+                        setPixCopied(true);
+                        setTimeout(() => setPixCopied(false), 2500);
+                      }
+                    }}
+                  >
+                    {pixCopied ? 'Código PIX copiado' : 'Copiar código PIX'}
+                  </Button>
+                  {pixCheckoutData.checkoutUrl && (
+                    <a
+                      href={pixCheckoutData.checkoutUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-xs underline text-heading"
+                    >
+                      Abrir página de pagamento
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {errorMessage && (
           <div
             role="alert"
-            class="p-3 rounded bg-red-bg text-red text-xs flex items-start gap-2"
+            class="p-3 rounded bg-red-bg text-red text-xs flex flex-col gap-2"
           >
-            <span class="inline-flex h-4 items-center shrink-0">
-              <Icon name="alert-circle" size={16} />
-            </span>
-            <div class="flex flex-col gap-1">
-              <span>{errorMessage}</span>
-              <span class="text-secondary">
-                Verifique sua conexão e tente novamente. Seus dados locais permanecem intactos.
+            <div class="flex items-start gap-2">
+              <span class="inline-flex h-4 items-center shrink-0">
+                <Icon name="alert-circle" size={16} />
               </span>
+              <div class="flex flex-col gap-1">
+                <span>{errorMessage}</span>
+                <span class="text-secondary">
+                  Verifique sua conexão ou garanta sua vaga na pré-reserva abaixo. Seus dados
+                  locais permanecem intactos.
+                </span>
+              </div>
             </div>
+            {onJoinWaitlist && (
+              <div class="pt-2 border-t border-border-default flex flex-col gap-2 text-primary">
+                {waitlistJoined ? (
+                  <span class="text-xs font-medium text-accent">
+                    Pré-reserva registrada! Avisaremos por e-mail assim que o checkout liberar.
+                  </span>
+                ) : (
+                  <div class="flex flex-wrap items-center gap-2">
+                    <InputField
+                      label="E-mail para pré-reserva do plano Pro"
+                      hideLabel
+                      type="email"
+                      size="compact"
+                      placeholder="seu@email.com"
+                      value={waitlistEmail}
+                      className="flex-1 min-w-[180px]"
+                      onInput={(e: Event) => {
+                        setWaitlistEmail((e.currentTarget as HTMLInputElement).value);
+                      }}
+                    />
+                    <Button
+                      variant="secondary"
+                      size="small"
+                      onClick={async () => {
+                        setWaitlistError('');
+                        const res = await onJoinWaitlist(waitlistEmail.trim());
+                        if (res.ok) {
+                          setWaitlistJoined(true);
+                        } else if (res.error) {
+                          setWaitlistError(res.error);
+                        }
+                      }}
+                    >
+                      Entrar na pré-reserva
+                    </Button>
+                  </div>
+                )}
+                {waitlistError && <span class="text-xs text-red">{waitlistError}</span>}
+              </div>
+            )}
           </div>
         )}
 

@@ -7,7 +7,10 @@ import { SAAS_PUBLIC_CONFIG } from '../../config/saas-public-config.js';
 import type { BillingCycle, PaymentMethod } from '../../domain/billing/entitlements.js';
 import { AuthAccountModal } from './AuthAccountModal.js';
 import { ClerkUserAvatarButton } from './ClerkUserAvatarButton.js';
-import { PaywallModal } from './PaywallModal.js';
+import { PaywallModal, type PixCheckoutData } from './PaywallModal.js';
+import { TelemetryConsentBanner } from './TelemetryConsentBanner.js';
+
+const PRO_WAITLIST_KEY = 'extrato_pro_waitlist_email_v1';
 
 /**
  * Ilha reativa do cabeçalho para autenticação SaaS, perfil e cadastro/upgrade para o plano Pro.
@@ -33,8 +36,13 @@ export function SaaSAccountIsland() {
   );
   const [accountOpen, setAccountOpen] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
+  const [paywallFeatureTitle, setPaywallFeatureTitle] = useState<string | undefined>(undefined);
+  const [paywallFeatureDescription, setPaywallFeatureDescription] = useState<string | undefined>(
+    undefined
+  );
   const [checkoutSubmitting, setCheckoutSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [pixCheckoutData, setPixCheckoutData] = useState<PixCheckoutData | null>(null);
 
   useEffect(() => {
     const unsubscribe = authService.onAuthStateChanged(next => {
@@ -44,8 +52,14 @@ export function SaaSAccountIsland() {
       void authService.initializeClerk();
     }
 
-    const onOpenPaywall = () => {
+    const onOpenPaywall = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ featureTitle?: string; featureDescription?: string }>
+      ).detail;
+      setPaywallFeatureTitle(detail?.featureTitle);
+      setPaywallFeatureDescription(detail?.featureDescription);
       setCheckoutError(null);
+      setPixCheckoutData(null);
       setPaywallOpen(true);
     };
     const onOpenAccount = () => {
@@ -75,6 +89,7 @@ export function SaaSAccountIsland() {
     installments = 1
   ) {
     setCheckoutError(null);
+    setPixCheckoutData(null);
 
     if (!profile?.email) {
       setPaywallOpen(false);
@@ -101,6 +116,15 @@ export function SaaSAccountIsland() {
         customerName: profile.displayName,
       });
 
+      if (result.success && (result.pixCopyPaste || result.pixQrCodeBase64)) {
+        setPixCheckoutData({
+          pixCopyPaste: result.pixCopyPaste,
+          pixQrCodeBase64: result.pixQrCodeBase64,
+          checkoutUrl: result.checkoutUrl,
+        });
+        return;
+      }
+
       if (result.success && result.checkoutUrl) {
         window.location.assign(result.checkoutUrl);
         return;
@@ -113,6 +137,26 @@ export function SaaSAccountIsland() {
     } finally {
       setCheckoutSubmitting(false);
     }
+  }
+
+  async function handleJoinWaitlist(email: string): Promise<{ ok: boolean; error?: string }> {
+    if (!email || !email.includes('@')) {
+      return { ok: false, error: 'Informe um e-mail válido.' };
+    }
+    try {
+      window.localStorage?.setItem(PRO_WAITLIST_KEY, email);
+    } catch {
+      // Ignora falhas de storage
+    }
+    document.dispatchEvent(
+      new CustomEvent('extrato:telemetry', {
+        detail: {
+          event: 'pro_checkout_started',
+          properties: { waitlist: true, featureKey: 'pro_waitlist' },
+        },
+      })
+    );
+    return { ok: true };
   }
 
   async function handleLogout() {
@@ -137,7 +181,10 @@ export function SaaSAccountIsland() {
           }
         }}
         onOpenSubscription={() => {
+          setPaywallFeatureTitle(undefined);
+          setPaywallFeatureDescription(undefined);
           setCheckoutError(null);
+          setPixCheckoutData(null);
           setPaywallOpen(true);
         }}
         onOpenAdminPanel={
@@ -181,6 +228,7 @@ export function SaaSAccountIsland() {
         onOpenUpgrade={() => {
           setAccountOpen(false);
           setCheckoutError(null);
+          setPixCheckoutData(null);
           setPaywallOpen(true);
         }}
         onLogout={() => void handleLogout()}
@@ -189,12 +237,19 @@ export function SaaSAccountIsland() {
       <PaywallModal
         open={paywallOpen}
         onClose={() => setPaywallOpen(false)}
+        featureTitle={paywallFeatureTitle}
+        featureDescription={paywallFeatureDescription}
         onSelectCheckout={(cycle, method, installments) =>
           void handleSelectCheckout(cycle, method, installments)
         }
         isSubmitting={checkoutSubmitting}
         errorMessage={checkoutError}
+        pixCheckoutData={pixCheckoutData}
+        defaultEmail={profile?.email || ''}
+        onJoinWaitlist={handleJoinWaitlist}
       />
+
+      <TelemetryConsentBanner />
     </>
   );
 }
