@@ -310,7 +310,7 @@ test('AccountMergeConflictModal e AuthAccountModal — renderizam sem emojis e a
     })
   );
 
-  assert.ok(authModalHtml.includes('Entrar com Clerk'));
+  assert.ok(authModalHtml.includes('Entrar ou criar conta (Google, e-mail e senha)'));
   assert.ok(authModalHtml.includes('Receber link de acesso'));
   assert.ok(!/\p{Extended_Pictographic}/u.test(authModalHtml));
 });

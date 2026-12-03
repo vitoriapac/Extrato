@@ -14,6 +14,7 @@ import type {
   SubscriptionStatus,
   UserSubscriptionProfile,
 } from '../domain/billing/entitlements.js';
+import { loadClerkScript } from './clerk-script-loader.js';
 
 export type UserRole = 'user' | 'admin';
 
@@ -163,11 +164,13 @@ export function createSaaSAuthService({
   fetchImpl = globalThis.fetch,
   storage,
   clerkClient,
+  loadClerk = (key: string) => loadClerkScript({ publishableKey: key }),
 }: {
   config: SaaSAuthConfig;
   fetchImpl?: any;
   storage?: Storage;
   clerkClient?: ClerkClient;
+  loadClerk?: (key: string) => Promise<ClerkClient | null>;
 }): SaaSAuthService {
   const baseUrl = String(config.supabaseUrl || '').replace(/\/+$/, '');
   const activeStorage =
@@ -176,6 +179,8 @@ export function createSaaSAuthService({
   let currentSession: SaaSUserSession | null = null;
   let cachedProfile: CachedUserProfile | null = loadCachedProfile(activeStorage);
   let activeClerk: ClerkClient | null = clerkClient ?? null;
+  let listenerAttached = false;
+  let initPromise: Promise<boolean> | null = null;
   const listeners: Set<(profile: CachedUserProfile | null) => void> = new Set();
 
   function notifyListeners() {
@@ -248,45 +253,77 @@ export function createSaaSAuthService({
     return newProfile;
   }
 
+  function attachClerkListener(): void {
+    if (!listenerAttached && activeClerk && typeof activeClerk.addListener === 'function') {
+      listenerAttached = true;
+      activeClerk.addListener(emission => {
+        syncClerkUserToCache(emission?.user);
+      });
+    }
+  }
+
   // Se já tivermos o cliente Clerk injetado, registramos o listener de estado
-  if (activeClerk && typeof activeClerk.addListener === 'function') {
-    activeClerk.addListener(emission => {
-      syncClerkUserToCache(emission?.user);
-    });
+  if (activeClerk) {
+    attachClerkListener();
     if (activeClerk.user) {
       syncClerkUserToCache(activeClerk.user);
     }
   }
 
   async function initializeClerk(opts?: { publishableKey?: string }): Promise<boolean> {
+    if (activeClerk?.loaded) {
+      attachClerkListener();
+      return true;
+    }
+    if (initPromise) {
+      return initPromise;
+    }
+
     const key = opts?.publishableKey || config.clerkPublishableKey;
     if (!key && !activeClerk) {
       return false;
     }
 
-    // Se window.Clerk existir no navegador
-    if (!activeClerk && typeof window !== 'undefined' && (window as any).Clerk) {
-      activeClerk = (window as any).Clerk as ClerkClient;
-    }
-
-    if (activeClerk && typeof activeClerk.load === 'function' && !activeClerk.loaded) {
+    initPromise = (async (): Promise<boolean> => {
       try {
-        await activeClerk.load({ publishableKey: key });
-        if (typeof activeClerk.addListener === 'function') {
-          activeClerk.addListener(emission => {
-            syncClerkUserToCache(emission?.user);
-          });
+        // Se window.Clerk já estiver disponível no navegador como instância ou construtor
+        if (!activeClerk && typeof window !== 'undefined' && (window as any).Clerk) {
+          const globalClerk = (window as any).Clerk;
+          if (typeof globalClerk === 'function' && key) {
+            activeClerk = new globalClerk(key) as ClerkClient;
+          } else if (typeof globalClerk === 'object') {
+            activeClerk = globalClerk as ClerkClient;
+          }
         }
+
+        if (!activeClerk && key) {
+          activeClerk = await loadClerk(key);
+        }
+
+        if (!activeClerk) {
+          return false;
+        }
+
+        if (typeof activeClerk.load === 'function' && !activeClerk.loaded) {
+          await activeClerk.load({ publishableKey: key });
+        }
+
+        attachClerkListener();
         if (activeClerk.user) {
           syncClerkUserToCache(activeClerk.user);
         }
-        return true;
+        return Boolean(activeClerk.loaded || activeClerk.user);
       } catch {
         return false;
       }
-    }
+    })().then(ok => {
+      if (!ok) {
+        initPromise = null;
+      }
+      return ok;
+    });
 
-    return Boolean(activeClerk?.loaded || activeClerk?.user);
+    return initPromise;
   }
 
   function isClerkLoaded(): boolean {

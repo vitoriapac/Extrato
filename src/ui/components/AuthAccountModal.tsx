@@ -22,9 +22,12 @@ export interface AuthAccountModalProps {
   autoRenew?: boolean;
   isInGracePeriod?: boolean;
   lastSyncedAt?: string | null;
-  onRequestMagicLink: (email: string) => Promise<{ success: boolean; error?: string }>;
+  onRequestMagicLink?: (email: string) => Promise<{ success: boolean; error?: string }>;
   onGoogleLogin?: () => void;
   onClerkSignIn?: () => void;
+  clerkStatus?: 'idle' | 'loading' | 'ready' | 'failed';
+  onRetryClerk?: () => void;
+  showMagicLink?: boolean;
   onOpenUserProfile?: () => void;
   onOpenAdminPanel?: () => void;
   onSyncNow?: () => void;
@@ -66,6 +69,9 @@ export function AuthAccountModal({
   onRequestMagicLink,
   onGoogleLogin,
   onClerkSignIn,
+  clerkStatus = 'idle',
+  onRetryClerk,
+  showMagicLink = true,
   onOpenUserProfile,
   onOpenAdminPanel,
   onSyncNow,
@@ -90,6 +96,7 @@ export function AuthAccountModal({
 
   async function handleSubmit(e: Event) {
     e.preventDefault();
+    if (!onRequestMagicLink) return;
     setStatusMessage(null);
     setErrorMessage(null);
     setIsSending(true);
@@ -322,7 +329,7 @@ export function AuthAccountModal({
             à nuvem, fazer backup automático e sincronizar entre computador e celular.
           </p>
 
-          {onClerkSignIn && (
+          {onClerkSignIn ? (
             <div class="p-3 rounded-default border border-border-default bg-surface-subtle flex flex-col gap-2">
               <span class="text-xs font-semibold text-text">Acesso Rápido e Seguro</span>
               <Button
@@ -331,57 +338,86 @@ export function AuthAccountModal({
                 iconLeft="login"
                 className="w-full"
               >
-                Entrar com Clerk (Google, Apple, Senha ou Passkey)
+                Entrar ou criar conta (Google, e-mail e senha)
               </Button>
             </div>
-          )}
-
-          <div class="relative flex py-1 items-center">
-            <div class="flex-grow border-t border-border-default" />
-            <span class="flex-shrink mx-3 text-xs text-secondary uppercase font-medium">
-              Ou receba um link de acesso por e-mail
-            </span>
-            <div class="flex-grow border-t border-border-default" />
-          </div>
-
-          <InputField
-            id="saasAuthEmailInput"
-            label="Seu e-mail de estudante"
-            fullWidth
-            type="email"
-            required
-            value={emailInput}
-            onInput={e => setEmailInput((e.target as HTMLInputElement).value)}
-            placeholder="voce@exemplo.com.br"
-          />
-
-          {statusMessage && (
-            <div
-              role="status"
-              class="p-3 rounded bg-green-bg text-green text-xs flex items-start gap-2"
-            >
-              <span class="inline-flex h-4 items-center shrink-0">
-                <Icon name="circle-check" size={16} class="shrink-0" />
-              </span>
-              <span>{statusMessage}</span>
-            </div>
-          )}
-
-          {errorMessage && (
+          ) : clerkStatus === 'loading' ? (
+            <p role="status" class="text-xs text-secondary m-0">
+              Carregando login seguro…
+            </p>
+          ) : clerkStatus === 'failed' ? (
             <div
               role="alert"
-              class="p-3 rounded bg-red-bg text-red text-xs flex items-start gap-2"
+              class="p-3 rounded-default border border-red-border bg-red-bg text-red text-xs flex flex-col gap-3"
             >
-              <span class="inline-flex h-4 items-center shrink-0">
-                <Icon name="alert-circle" size={16} class="shrink-0" />
-              </span>
-              <div class="flex flex-col gap-1">
-                <span>{errorMessage}</span>
-                <span class="text-secondary">
-                  Confira o formato do e-mail digitado ou tente entrar com Clerk acima.
+              <div class="flex items-start gap-2">
+                <span class="inline-flex h-4 items-center shrink-0">
+                  <Icon name="alert-circle" size={16} class="shrink-0" />
+                </span>
+                <span>
+                  Não foi possível carregar o serviço de login. Verifique sua conexão ou desative bloqueadores de conteúdo para este site.
                 </span>
               </div>
+              {onRetryClerk && (
+                <div>
+                  <Button variant="secondary" size="small" iconLeft="refresh" onClick={onRetryClerk}>
+                    Tentar novamente
+                  </Button>
+                </div>
+              )}
             </div>
+          ) : null}
+
+          {showMagicLink && (
+            <>
+              <div class="relative flex py-1 items-center">
+                <div class="flex-grow border-t border-border-default" />
+                <span class="flex-shrink mx-3 text-xs text-secondary uppercase font-medium">
+                  Ou receba um link de acesso por e-mail
+                </span>
+                <div class="flex-grow border-t border-border-default" />
+              </div>
+
+              <InputField
+                id="saasAuthEmailInput"
+                label="Seu e-mail de estudante"
+                fullWidth
+                type="email"
+                required
+                value={emailInput}
+                onInput={e => setEmailInput((e.target as HTMLInputElement).value)}
+                placeholder="voce@exemplo.com.br"
+              />
+
+              {statusMessage && (
+                <div
+                  role="status"
+                  class="p-3 rounded bg-green-bg text-green text-xs flex items-start gap-2"
+                >
+                  <span class="inline-flex h-4 items-center shrink-0">
+                    <Icon name="circle-check" size={16} class="shrink-0" />
+                  </span>
+                  <span>{statusMessage}</span>
+                </div>
+              )}
+
+              {errorMessage && (
+                <div
+                  role="alert"
+                  class="p-3 rounded bg-red-bg text-red text-xs flex items-start gap-2"
+                >
+                  <span class="inline-flex h-4 items-center shrink-0">
+                    <Icon name="alert-circle" size={16} class="shrink-0" />
+                  </span>
+                  <div class="flex flex-col gap-1">
+                    <span>{errorMessage}</span>
+                    <span class="text-secondary">
+                      Confira o formato do e-mail digitado ou tente entrar com Clerk acima.
+                    </span>
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           {/* Aviso de Termos de Uso e LGPD */}
@@ -397,21 +433,23 @@ export function AuthAccountModal({
             .
           </p>
 
-          <div class="flex flex-col sm:flex-row items-center justify-end gap-2 pt-2 border-t border-border-default">
-            {onGoogleLogin && (
-              <Button variant="secondary" onClick={onGoogleLogin} className="w-full sm:w-auto">
-                Continuar com Google
+          {showMagicLink && (
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-2 pt-2 border-t border-border-default">
+              {onGoogleLogin && (
+                <Button variant="secondary" onClick={onGoogleLogin} className="w-full sm:w-auto">
+                  Continuar com Google
+                </Button>
+              )}
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={isSending}
+                className="w-full sm:w-auto"
+              >
+                {isSending ? 'Enviando link...' : 'Receber link de acesso'}
               </Button>
-            )}
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={isSending}
-              className="w-full sm:w-auto"
-            >
-              {isSending ? 'Enviando link...' : 'Receber link de acesso'}
-            </Button>
-          </div>
+            </div>
+          )}
         </form>
       )}
     </Dialog>

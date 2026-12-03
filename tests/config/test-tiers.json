@@ -2725,6 +2725,11 @@
       "file": "tests/unit/priority2-retention.test.js",
       "tier": "FAST_GATE",
       "rationale": "Regra pura do cartão semanal compartilhável, opt-in do resumo semanal e SSR sem emojis."
+    },
+    {
+      "file": "tests/unit/clerk-login.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Loader de script do Clerk, inicialização única de sessão e SSR do modal sem emojis."
     }
   ]
 }

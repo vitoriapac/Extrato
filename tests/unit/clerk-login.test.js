@@ -1,0 +1,237 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
+import {
+  buildClerkScriptUrl,
+  clerkFrontendApiFromPublishableKey,
+  loadClerkScript,
+} from '../../src/auth/clerk-script-loader.ts';
+import { createSaaSAuthService } from '../../src/auth/saas-auth-service.ts';
+import { AuthAccountModal } from '../../src/ui/components/AuthAccountModal.tsx';
+
+function createMemoryStorage() {
+  const map = new Map();
+  return {
+    get length() {
+      return map.size;
+    },
+    key: index => Array.from(map.keys())[index] ?? null,
+    getItem: key => (map.has(key) ? map.get(key) : null),
+    setItem: (key, value) => map.set(key, String(value)),
+    removeItem: key => map.delete(key),
+    clear: () => map.clear(),
+  };
+}
+
+function createFakeDom() {
+  const appendedScripts = [];
+  const listenersByScript = new WeakMap();
+
+  const documentRef = {
+    head: {
+      appendChild(node) {
+        appendedScripts.push(node);
+        return node;
+      },
+    },
+    createElement(tag) {
+      assert.equal(tag, 'script');
+      const listeners = new Map();
+      const attrs = new Map();
+      const scriptEl = {
+        src: '',
+        async: false,
+        crossOrigin: null,
+        attributes: attrs,
+        setAttribute(name, value) {
+          attrs.set(name, String(value));
+        },
+        addEventListener(event, handler) {
+          if (!listeners.has(event)) listeners.set(event, []);
+          listeners.get(event).push(handler);
+        },
+        removeEventListener(event, handler) {
+          const list = listeners.get(event);
+          if (!list) return;
+          const idx = list.indexOf(handler);
+          if (idx >= 0) list.splice(idx, 1);
+        },
+        remove() {
+          const idx = appendedScripts.indexOf(scriptEl);
+          if (idx >= 0) appendedScripts.splice(idx, 1);
+        },
+      };
+      listenersByScript.set(scriptEl, listeners);
+      return scriptEl;
+    },
+    querySelector(selector) {
+      if (selector === 'script[data-extrato-clerk]') {
+        return appendedScripts.find(s => s.attributes.has('data-extrato-clerk')) ?? null;
+      }
+      return null;
+    },
+  };
+
+  function emit(scriptEl, eventName) {
+    const listeners = listenersByScript.get(scriptEl)?.get(eventName) || [];
+    for (const fn of [...listeners]) fn();
+  }
+
+  return { documentRef, appendedScripts, emit };
+}
+
+test('clerkFrontendApiFromPublishableKey decodifica chave válida e rejeita inválidas', () => {
+  assert.equal(
+    clerkFrontendApiFromPublishableKey('pk_live_Y2xlcmsuZXh0cmF0b2VzdHVkb3MuY29tLmJyJA'),
+    'clerk.extratoestudos.com.br'
+  );
+  assert.equal(clerkFrontendApiFromPublishableKey(''), null);
+  assert.equal(clerkFrontendApiFromPublishableKey('invalid_key'), null);
+  assert.equal(clerkFrontendApiFromPublishableKey('pk_live_!!!'), null);
+});
+
+test('buildClerkScriptUrl monta URL oficial @5', () => {
+  assert.equal(
+    buildClerkScriptUrl('clerk.extratoestudos.com.br'),
+    'https://clerk.extratoestudos.com.br/npm/@clerk/clerk-js@5/dist/clerk.browser.js'
+  );
+});
+
+test('loadClerkScript reutiliza script em chamadas concorrentes e resolve instância no load', async () => {
+  const { documentRef, appendedScripts, emit } = createFakeDom();
+  const windowRef = { Clerk: undefined };
+  const publishableKey = 'pk_live_Y2xlcmsuZXh0cmF0b2VzdHVkb3MuY29tLmJyJA';
+
+  const p1 = loadClerkScript({ publishableKey, documentRef, windowRef, timeoutMs: 2000 });
+  const p2 = loadClerkScript({ publishableKey, documentRef, windowRef, timeoutMs: 2000 });
+
+  assert.equal(appendedScripts.length, 1);
+  const scriptEl = appendedScripts[0];
+  assert.equal(
+    scriptEl.src,
+    'https://clerk.extratoestudos.com.br/npm/@clerk/clerk-js@5/dist/clerk.browser.js'
+  );
+  assert.equal(scriptEl.async, true);
+  assert.equal(scriptEl.crossOrigin, 'anonymous');
+  assert.equal(scriptEl.attributes.get('data-clerk-publishable-key'), publishableKey);
+  assert.equal(scriptEl.attributes.get('data-extrato-clerk'), '');
+
+  windowRef.Clerk = class FakeClerkConstructor {
+    constructor(key) {
+      this.key = key;
+      this.loaded = false;
+    }
+  };
+  emit(scriptEl, 'load');
+
+  const [c1, c2] = await Promise.all([p1, p2]);
+  assert.ok(c1);
+  assert.equal(c1, c2);
+  assert.equal(Reflect.get(c1, 'key'), publishableKey);
+});
+
+test('loadClerkScript resolve null em error e em timeout', async () => {
+  const { documentRef: docErr, appendedScripts: scriptsErr, emit: emitErr } = createFakeDom();
+  const key = 'pk_live_Y2xlcmsuZXh0cmF0b2VzdHVkb3MuY29tLmJyJA';
+  const errPromise = loadClerkScript({
+    publishableKey: key,
+    documentRef: docErr,
+    windowRef: {},
+    timeoutMs: 2000,
+  });
+  assert.equal(scriptsErr.length, 1);
+  emitErr(scriptsErr[0], 'error');
+  assert.equal(await errPromise, null);
+
+  const { documentRef: docTimeout } = createFakeDom();
+  const timeoutResult = await loadClerkScript({
+    publishableKey: key,
+    documentRef: docTimeout,
+    windowRef: {},
+    timeoutMs: 15,
+  });
+  assert.equal(timeoutResult, null);
+});
+
+test('createSaaSAuthService inicializa Clerk uma única vez e sincroniza perfil em cache', async () => {
+  let loadCalls = 0;
+  let addListenerCalls = 0;
+
+  const fakeClerk = {
+    loaded: false,
+    user: null,
+    async load() {
+      loadCalls += 1;
+      fakeClerk.loaded = true;
+      fakeClerk.user = {
+        id: 'usr_123',
+        primaryEmailAddress: { emailAddress: 'estudante@extrato.com.br' },
+        fullName: 'Maria Estudante',
+      };
+    },
+    addListener() {
+      addListenerCalls += 1;
+      return () => {};
+    },
+  };
+
+  const service = createSaaSAuthService({
+    config: {
+      supabaseUrl: '',
+      supabaseAnonKey: '',
+      clerkPublishableKey: 'pk_live_Y2xlcmsuZXh0cmF0b2VzdHVkb3MuY29tLmJyJA',
+    },
+    storage: createMemoryStorage(),
+    loadClerk: async () => fakeClerk,
+  });
+
+  const [ok1, ok2] = await Promise.all([service.initializeClerk(), service.initializeClerk()]);
+  assert.equal(ok1, true);
+  assert.equal(ok2, true);
+  assert.equal(service.isClerkLoaded(), true);
+  assert.equal(service.getCachedProfile()?.email, 'estudante@extrato.com.br');
+  assert.equal(loadCalls, 1);
+  assert.equal(addListenerCalls, 1);
+
+  const failingService = createSaaSAuthService({
+    config: {
+      supabaseUrl: '',
+      supabaseAnonKey: '',
+      clerkPublishableKey: 'pk_live_Y2xlcmsuZXh0cmF0b2VzdHVkb3MuY29tLmJyJA',
+    },
+    storage: createMemoryStorage(),
+    loadClerk: async () => null,
+  });
+  assert.equal(await failingService.initializeClerk(), false);
+  assert.equal(failingService.isClerkLoaded(), false);
+});
+
+test('AuthAccountModal SSR com showMagicLink=false e estados do Clerk sem emojis', () => {
+  const readyHtml = renderToString(
+    h(AuthAccountModal, {
+      open: true,
+      onClose: () => {},
+      showMagicLink: false,
+      clerkStatus: 'ready',
+      onClerkSignIn: () => {},
+    })
+  );
+  assert.match(readyHtml, /Entrar ou criar conta/);
+  assert.doesNotMatch(readyHtml, /Receber link de acesso/);
+  assert.doesNotMatch(readyHtml, /saasAuthEmailInput/);
+  assert.equal(/\p{Extended_Pictographic}/u.test(readyHtml), false);
+
+  const failedHtml = renderToString(
+    h(AuthAccountModal, {
+      open: true,
+      onClose: () => {},
+      showMagicLink: false,
+      clerkStatus: 'failed',
+      onRetryClerk: () => {},
+    })
+  );
+  assert.match(failedHtml, /role="alert"/);
+  assert.match(failedHtml, /Tentar novamente/);
+  assert.equal(/\p{Extended_Pictographic}/u.test(failedHtml), false);
+});

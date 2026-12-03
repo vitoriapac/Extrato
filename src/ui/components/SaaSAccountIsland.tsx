@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { getWeeklyShareCardData } from '../../application/analytics/get-weekly-share-card.js';
 import {
   getWeeklyDigestOptIn,
@@ -62,15 +62,18 @@ export function SaaSAccountIsland() {
   const [shareCardData, setShareCardData] = useState<WeeklyShareCardData>(() =>
     getWeeklyShareCardData({ displayName: authService.getCachedProfile()?.displayName })
   );
+  const [clerkStatus, setClerkStatus] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
+  const displayNameRef = useRef<string | undefined>(profile?.displayName);
+  displayNameRef.current = profile?.displayName;
 
   const cloudProvider = useMemo(() => {
     const baseUrl = SAAS_PUBLIC_CONFIG.supabaseUrl?.replace(/\/+$/, '');
-    if (!baseUrl || !profile?.userId) return null;
     const session = authService.getSession();
+    if (!baseUrl || !profile?.userId || !session?.accessToken) return null;
     return createCloudSaaSProvider({
       config: {
         apiUrl: `${baseUrl}/functions/v1/state-sync`,
-        authToken: session?.accessToken || '',
+        authToken: session.accessToken,
       },
     });
   }, [authService, profile?.userId]);
@@ -96,7 +99,10 @@ export function SaaSAccountIsland() {
       setProfile(next);
     });
     if (SAAS_PUBLIC_CONFIG.clerkPublishableKey) {
-      void authService.initializeClerk();
+      setClerkStatus('loading');
+      void authService.initializeClerk().then(ok => {
+        setClerkStatus(ok ? 'ready' : 'failed');
+      });
     }
 
     const onOpenPaywall = (event: Event) => {
@@ -110,24 +116,15 @@ export function SaaSAccountIsland() {
       setPaywallOpen(true);
     };
     const onOpenAccount = () => {
-      setAccountOpen(true);
-    };
-    const onOpenShareCard = (event: Event) => {
-      const detail = (
-        event as CustomEvent<{ sessions?: ReadonlyArray<WeeklyShareSessionInput> }>
-      ).detail;
-      setShareCardData(
-        getWeeklyShareCardData({
-          displayName: profile?.displayName,
-          sessionsOverride: detail?.sessions,
-        })
-      );
-      setShareCardOpen(true);
+      if (!authService.getCachedProfile()?.userId && authService.isClerkLoaded()) {
+        void authService.openClerkSignIn();
+      } else {
+        setAccountOpen(true);
+      }
     };
 
     document.addEventListener('extrato:open-paywall', onOpenPaywall);
     document.addEventListener('extrato:open-account', onOpenAccount);
-    document.addEventListener('extrato:open-share-card', onOpenShareCard);
 
     if (
       typeof window !== 'undefined' &&
@@ -140,9 +137,27 @@ export function SaaSAccountIsland() {
       unsubscribe();
       document.removeEventListener('extrato:open-paywall', onOpenPaywall);
       document.removeEventListener('extrato:open-account', onOpenAccount);
+    };
+  }, [authService]);
+
+  useEffect(() => {
+    const onOpenShareCard = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ sessions?: ReadonlyArray<WeeklyShareSessionInput> }>
+      ).detail;
+      setShareCardData(
+        getWeeklyShareCardData({
+          displayName: displayNameRef.current,
+          sessionsOverride: detail?.sessions,
+        })
+      );
+      setShareCardOpen(true);
+    };
+    document.addEventListener('extrato:open-share-card', onOpenShareCard);
+    return () => {
       document.removeEventListener('extrato:open-share-card', onOpenShareCard);
     };
-  }, [authService, profile?.displayName]);
+  }, []);
 
   async function handleSelectCheckout(
     cycle: BillingCycle,
@@ -256,10 +271,25 @@ export function SaaSAccountIsland() {
     );
   }
 
+  function openSignIn() {
+    if (clerkStatus === 'ready') {
+      void authService.openClerkSignIn();
+    } else {
+      setAccountOpen(true);
+    }
+  }
+
+  function retryClerk() {
+    setClerkStatus('loading');
+    void authService.initializeClerk().then(ok => {
+      setClerkStatus(ok ? 'ready' : 'failed');
+    });
+  }
+
   return (
     <>
       <div class="flex items-center gap-2">
-        {profile?.userId && (
+        {cloudProvider && (
           <CloudSyncBadge
             isCompact
             status={syncStatus}
@@ -270,9 +300,9 @@ export function SaaSAccountIsland() {
         )}
         <ClerkUserAvatarButton
           profile={profile}
-          onOpenSignIn={() => setAccountOpen(true)}
+          onOpenSignIn={openSignIn}
           onOpenUserProfile={() => {
-            if (authService.isClerkLoaded()) {
+            if (clerkStatus === 'ready') {
               void authService.openClerkUserProfile();
             } else {
               setAccountOpen(true);
@@ -311,16 +341,20 @@ export function SaaSAccountIsland() {
         onToggleWeeklyDigest={handleToggleWeeklyDigest}
         onOpenShareCard={handleOpenShareCard}
         onSyncNow={handleSyncNow}
+        showMagicLink={false}
+        clerkStatus={clerkStatus}
+        onRetryClerk={retryClerk}
         onRequestMagicLink={email => authService.requestMagicLink(email)}
-        onGoogleLogin={() => {
-          const url = authService.getGoogleOAuthUrl();
-          if (url) window.location.assign(url);
-        }}
         onClerkSignIn={
-          authService.isClerkLoaded() ? () => void authService.openClerkSignIn() : undefined
+          clerkStatus === 'ready'
+            ? () => {
+                setAccountOpen(false);
+                void authService.openClerkSignIn();
+              }
+            : undefined
         }
         onOpenUserProfile={
-          authService.isClerkLoaded() ? () => void authService.openClerkUserProfile() : undefined
+          clerkStatus === 'ready' ? () => void authService.openClerkUserProfile() : undefined
         }
         onOpenAdminPanel={
           profile?.role === 'admin'

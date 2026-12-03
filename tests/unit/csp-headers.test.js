@@ -9,6 +9,13 @@ const stripFrameAncestors = csp => csp.replace(/;\s*frame-ancestors[^;]*/, '').t
 test('CSP do cabeçalho (vercel.json e _headers do build) igual à meta do index.html', async () => {
   const meta = (await read('index.html')).match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
   assert.ok(meta, 'CSP não encontrada no index.html');
+  const scriptSrc = meta
+    .split(';')
+    .map(part => part.trim())
+    .find(part => part.startsWith('script-src '));
+  assert.ok(scriptSrc, 'Diretiva script-src ausente na meta CSP');
+  assert.match(scriptSrc, /https:\/\/clerk\.extratoestudos\.com\.br/);
+  assert.doesNotMatch(scriptSrc, /'unsafe-inline'|'unsafe-eval'/);
 
   const vercel = JSON.parse(await read('vercel.json')).headers[0].headers;
   const vercelCsp = vercel.find(h => h.key === 'Content-Security-Policy')?.value;
