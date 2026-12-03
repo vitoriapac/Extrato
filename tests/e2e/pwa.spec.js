@@ -85,7 +85,10 @@ test('landing separada abre /app sem alterar dados armazenados', async ({ page }
   await expect(free).toContainText('Exporte um backup');
   await expect(pro).toContainText('Em preparação');
   await expect(pro).toContainText('Ainda não disponível para contratação');
-  await expect(pro.getByRole('link')).toHaveCount(0);
+  await expect(pro.getByRole('link', { name: /Assinar plano Pro/ })).toHaveAttribute(
+    'href',
+    '/app?upgrade=pro'
+  );
   await expect(pro.getByRole('group', { name: 'Ciclo do plano Pro' })).toBeVisible();
   await expect(pricing).toContainText('R$ 178,80 por ano à vista no Pix');
   const monthly = pricing.getByRole('button', { name: 'Mensal' });
