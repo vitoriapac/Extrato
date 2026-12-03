@@ -125,4 +125,37 @@ BEGIN
   ASSERT pg_temp.try_as(free_id, 'SELECT public.push_user_state(1, ''{}'', ''x'', ''d'', now())') = 'denied', 'free não grava por RPC';
 END $$;
 
+-- Identidade Clerk: sub não-UUID ganha perfil free via ensure_profile, com id determinístico.
+DO $$
+DECLARE
+  clerk_id uuid := public.profile_id_for_sub('user_2clerkTeste');
+  r jsonb;
+BEGIN
+  ASSERT public.profile_id_for_sub('00000000-0000-0000-0000-0000000000a1') = '00000000-0000-0000-0000-0000000000a1',
+    'sub UUID (login nativo) mantém o próprio id';
+  ASSERT clerk_id = public.profile_id_for_sub('user_2clerkTeste'), 'id derivado é determinístico';
+
+  PERFORM set_config('request.jwt.claims',
+    json_build_object('sub', 'user_2clerkTeste', 'role', 'authenticated', 'email', 'clerk@t.test')::text, true);
+  SET LOCAL ROLE authenticated;
+  r := public.ensure_profile('ignorado@t.test', 'Aluna Clerk');
+  ASSERT (r->>'id')::uuid = clerk_id, 'ensure_profile usa o id derivado do sub';
+  ASSERT r->>'email' = 'clerk@t.test', 'e-mail do token tem prioridade';
+  ASSERT r->>'planTier' = 'free', 'perfil novo nasce free';
+  ASSERT (SELECT count(*) FROM public.profiles) = 1, 'titular Clerk lê só o próprio perfil';
+  r := public.ensure_profile();
+  ASSERT (r->>'id')::uuid = clerk_id, 'segunda chamada é idempotente';
+  RESET ROLE;
+
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', 'user_2clerkTeste', 'role', 'authenticated')::text, true);
+  BEGIN
+    SET LOCAL ROLE authenticated;
+    PERFORM public.push_user_state(1, '{}', 'x', 'd', now());
+    RESET ROLE;
+    ASSERT FALSE, 'titular Clerk free não deveria gravar estado';
+  EXCEPTION WHEN insufficient_privilege THEN
+    RESET ROLE;
+  END;
+END $$;
+
 ROLLBACK;

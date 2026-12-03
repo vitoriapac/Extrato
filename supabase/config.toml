@@ -1,0 +1,22 @@
+project_id = "fdpjoixkwnewwmnmjcdg"
+
+# O gateway só aceita JWTs assinados pelo próprio Supabase; os tokens do Clerk seriam
+# recusados antes de chegar ao código. Cada função autentica por conta própria:
+# _shared/auth.ts (Clerk/Supabase via PostgREST), segredo de webhook ou CRON_SECRET.
+[functions.state-sync]
+verify_jwt = false
+
+[functions.abacatepay-checkout]
+verify_jwt = false
+
+[functions.admin-api]
+verify_jwt = false
+
+[functions.abacatepay-webhook]
+verify_jwt = false
+
+[functions.resend-webhook]
+verify_jwt = false
+
+[functions.subscription-lifecycle-cron]
+verify_jwt = false

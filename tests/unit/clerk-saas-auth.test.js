@@ -117,18 +117,19 @@ test('createSaaSAuthService com Clerk — login, token, sincronização de perfi
     },
   };
 
-  const fakeFetch = async (url) => {
-    if (url.includes('/rest/v1/profiles')) {
+  const ensureCalls = [];
+  const fakeFetch = async (url, init) => {
+    if (url.endsWith('/rest/v1/rpc/ensure_profile')) {
+      ensureCalls.push({ auth: init.headers.Authorization, body: JSON.parse(init.body) });
       return {
         ok: true,
-        json: async () => [
-          {
-            plan_tier: 'pro',
-            subscription_status: 'active',
-            subscription_period_end: '2027-11-01T00:00:00Z',
-            role: 'admin',
-          },
-        ],
+        json: async () => ({
+          id: '3f1c0000-0000-0000-0000-000000000000',
+          planTier: 'pro',
+          subscriptionStatus: 'active',
+          subscriptionPeriodEnd: '2027-11-01T00:00:00Z',
+          role: 'admin',
+        }),
       };
     }
     return { ok: false, status: 404, json: async () => ({}) };
@@ -160,13 +161,22 @@ test('createSaaSAuthService com Clerk — login, token, sincronização de perfi
   assert.equal(token, 'clerk_jwt_token_sample');
   assert.equal(tokenRequestedTemplate, 'supabase');
 
-  // Consulta e atualização de assinatura
-  const subProfile = await authService.fetchSubscriptionProfile(token, 'user_clerk_456');
-  assert.equal(subProfile.planTier, 'pro');
-  assert.equal(subProfile.subscriptionStatus, 'active');
+  // Sem template configurado, usa o token de sessão padrão (Third-Party Auth)
+  await authService.getClerkToken();
+  assert.equal(tokenRequestedTemplate, 'default');
+
+  // Sessão: token do Clerk + perfil do servidor via ensure_profile
+  const session = await authService.refreshSession();
+  assert.equal(session.accessToken, 'clerk_jwt_token_sample');
+  assert.equal(session.profile.planTier, 'pro');
+  assert.equal(authService.getSession().accessToken, 'clerk_jwt_token_sample');
+  assert.equal(ensureCalls.length, 1);
+  assert.equal(ensureCalls[0].auth, 'Bearer clerk_jwt_token_sample');
+  assert.equal(ensureCalls[0].body.p_email, 'concurseiro@estudos.com');
 
   const updatedCached = authService.getCachedProfile();
   assert.equal(updatedCached.planTier, 'pro');
+  assert.equal(updatedCached.subscriptionPeriodEnd, '2027-11-01T00:00:00Z');
 
   // Abertura de modais nativos do Clerk
   await authService.openClerkSignIn();

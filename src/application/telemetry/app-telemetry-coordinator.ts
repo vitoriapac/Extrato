@@ -66,8 +66,8 @@ export function createAppTelemetryCoordinator({
           Authorization: `Bearer ${auth.accessToken}`,
           Prefer: 'return=minimal',
         },
+        // user_id fica com o default do banco (current_profile_id): o id do Clerk não é o do perfil.
         body: JSON.stringify({
-          user_id: auth.userId,
           event_name: event,
           feature_key: featureKey || null,
           properties,

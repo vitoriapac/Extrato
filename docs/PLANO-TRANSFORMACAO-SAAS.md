@@ -605,22 +605,14 @@ supabase functions deploy admin-api --no-verify-jwt
    - **Google** e **Apple**.
 5. Em **API Keys**, copie a `Publishable Key` (`pk_live_...`) e a `Secret Key` (`sk_live_...`).
 
-#### Passo 2: Criar JWT Template para o Supabase
-Para que o Supabase e as Edge Functions validem o titular autenticado pelo Clerk:
-1. No menu lateral do Clerk, acesse **Configure > JWT Templates**.
-2. Clique em **New Template** e escolha **Supabase**.
-3. Defina o nome do template como `supabase` (minúsculo).
-4. No campo **Signing Key**, cole a chave secreta JWT do Supabase (**Project Settings > API > JWT Secret**) ou configure validação por JWKS.
-5. Em **Claims**, configure o payload canônico:
-   ```json
-   {
-     "sub": "{{user.id}}",
-     "email": "{{user.primary_email_address}}",
-     "role": "{{user.public_metadata.role || 'student'}}",
-     "plan_tier": "{{user.public_metadata.plan_tier || 'free'}}"
-   }
-   ```
-6. Salve o template. O cliente agora solicita tokens com `await window.Clerk.session.getToken({ template: 'supabase' })`.
+#### Passo 2: Third-Party Auth (sem JWT Template)
+O app usa o **token de sessão padrão** do Clerk (`Clerk.session.getToken()`, sem template). Não use o JWT Template antigo:
+1. No Clerk, ative a integração **Supabase** (Configure > Integrations), que acrescenta `role: "authenticated"` ao token de sessão.
+2. No Supabase, em **Authentication > Sign In / Providers > Third-Party Auth**, adicione o Clerk com o domínio da instância.
+3. **Nunca** defina a claim `role` com papéis do produto (`student`, `admin`): o PostgREST usa `role` para trocar de papel no banco, e qualquer valor que não seja `authenticated` derruba o request. O papel do produto vive em `public.profiles.role`.
+4. (Opcional) Em **Sessions > Customize session token**, acrescente `"email": "{{user.primary_email_address}}"` para o banco usar o e-mail verificado do token.
+5. O `sub` do Clerk (`user_…`) não é UUID: o banco o converte em `current_profile_id()` e cria o perfil free no primeiro acesso via `ensure_profile()` (migration `20261203000000_clerk_identity_bridge.sql`).
+6. As Edge Functions rodam com `verify_jwt = false` ([supabase/config.toml](file:///c:/Users/vitor/Documents/Extrato/supabase/config.toml)) e validam o token pelo PostgREST em `_shared/auth.ts`.
 
 ---
 

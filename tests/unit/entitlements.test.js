@@ -186,14 +186,24 @@ test('createSaaSAuthService — valida Magic Link, gera URL Google OAuth e dispa
   const googleUrl = authService.getGoogleOAuthUrl();
   assert.ok(googleUrl.includes('provider=google'));
 
+  // Sem sessão não envia a chave pública como se fosse o usuário (o servidor responderia 401).
+  const anonymous = await authService.createAbacatePayCheckout({
+    cycle: 'annual',
+    customerEmail: 'estudante@exemplo.com',
+  });
+  assert.equal(anonymous.success, false);
+  assert.equal(calls.length, 1);
+
   const checkout = await authService.createAbacatePayCheckout({
     cycle: 'annual',
     customerEmail: 'estudante@exemplo.com',
+    accessToken: 'clerk_token',
   });
   assert.equal(checkout.success, true);
   assert.equal(checkout.billingId, 'bill_123');
   assert.equal(checkout.checkoutUrl, 'https://abacatepay.com/pay/bill_123');
   assert.equal(calls.length, 2);
+  assert.equal(calls[1].init.headers.Authorization, 'Bearer clerk_token');
 });
 
 test('PaywallModal e AuthAccountModal — renderizam sem emojis e com preços/limites corretos', () => {

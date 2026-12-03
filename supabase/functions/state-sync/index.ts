@@ -10,7 +10,7 @@
 
 import { corsFor } from '../_shared/cors.ts';
 import { MAX_REQUEST_BYTES, MAX_STATE_BYTES, parsePushBody } from '../_shared/request-validation.ts';
-import { createClient } from '../_shared/supabase.ts';
+import { authenticateRequest } from '../_shared/auth.ts';
 
 async function computeSha256Hex(payload: string): Promise<string> {
   const bytes = new TextEncoder().encode(payload);
@@ -35,38 +35,18 @@ Deno.serve(async (req: Request) => {
     return Response.json({ ok: true }, { headers: CORS_HEADERS });
   }
 
-  const authHeader = req.headers.get('Authorization');
-  if (!authHeader) {
-    return Response.json({ error: 'Não autenticado.' }, { status: 401, headers: CORS_HEADERS });
-  }
-
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-    { global: { headers: { Authorization: authHeader } } }
-  );
-
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await authenticateRequest(req);
+  if (!auth) {
     return Response.json({ error: 'Token inválido.' }, { status: 401, headers: CORS_HEADERS });
   }
+  const { client: supabase, profile } = auth;
+  const user = { id: profile.id };
 
   // Verifica se o usuário possui assinatura Pro/Mentor ativa
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('plan_tier, subscription_status, subscription_period_end')
-    .eq('id', user.id)
-    .single();
-
   const isPaidActive =
-    profile &&
-    (profile.plan_tier === 'pro' || profile.plan_tier === 'mentor') &&
-    (profile.subscription_status === 'active' || profile.subscription_status === 'trialing') &&
-    (!profile.subscription_period_end || Date.parse(profile.subscription_period_end) > Date.now());
+    (profile.planTier === 'pro' || profile.planTier === 'mentor') &&
+    (profile.subscriptionStatus === 'active' || profile.subscriptionStatus === 'trialing') &&
+    (!profile.subscriptionPeriodEnd || Date.parse(profile.subscriptionPeriodEnd) > Date.now());
 
   if (!isPaidActive) {
     return Response.json(

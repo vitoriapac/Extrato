@@ -144,7 +144,8 @@ export interface SaaSAuthService {
   // Métodos de autenticação Supabase & Fallback
   requestMagicLink: (email: string) => Promise<MagicLinkResult>;
   getGoogleOAuthUrl: () => string;
-  fetchSubscriptionProfile: (accessToken: string, userId: string) => Promise<UserSubscriptionProfile>;
+  fetchSubscriptionProfile: (accessToken: string) => Promise<UserSubscriptionProfile | null>;
+  refreshSession: () => Promise<SaaSUserSession | null>;
   createAbacatePayCheckout: (params: {
     cycle: BillingCycle;
     customerEmail: string;
@@ -330,10 +331,12 @@ export function createSaaSAuthService({
     return Boolean(activeClerk && (activeClerk.loaded || activeClerk.user));
   }
 
-  async function getClerkToken(template = config.clerkJwtTemplate || 'supabase'): Promise<string | null> {
+  // Sem template: o Third-Party Auth do Supabase usa o token de sessão padrão do Clerk
+  // (com role=authenticated). Tokens do Clerk vivem ~60 s: peça um novo a cada uso.
+  async function getClerkToken(template = config.clerkJwtTemplate): Promise<string | null> {
     if (!activeClerk?.session) return null;
     try {
-      return await activeClerk.session.getToken({ template });
+      return await activeClerk.session.getToken(template ? { template } : undefined);
     } catch {
       return null;
     }
@@ -417,68 +420,73 @@ export function createSaaSAuthService({
     return `${baseUrl}/auth/v1/authorize?${params.toString()}`;
   }
 
-  async function fetchSubscriptionProfile(
-    accessToken: string,
-    userId: string
-  ): Promise<UserSubscriptionProfile> {
-    const fallback: UserSubscriptionProfile = {
-      planTier: cachedProfile?.planTier || 'free',
-      subscriptionStatus: cachedProfile?.subscriptionStatus || 'inactive',
-      subscriptionPeriodEnd: cachedProfile?.subscriptionPeriodEnd || null,
-    };
-
-    if (!baseUrl || !accessToken || !userId) {
-      return fallback;
-    }
+  /**
+   * Cria (no 1º acesso) e lê o perfil do titular no servidor via RPC ensure_profile.
+   * O id do perfil é derivado do `sub` do token no banco; o cliente não precisa conhecê-lo.
+   * Devolve null se o servidor não respondeu (o cache local continua valendo).
+   */
+  async function fetchSubscriptionProfile(accessToken: string): Promise<UserSubscriptionProfile | null> {
+    if (!baseUrl || !accessToken) return null;
 
     try {
-      const query = new URLSearchParams({
-        select: 'plan_tier,subscription_status,subscription_period_end,payment_method,role',
-        id: `eq.${userId}`,
-      });
-      const response = await fetchImpl(`${baseUrl}/rest/v1/profiles?${query.toString()}`, {
-        method: 'GET',
+      const response = await fetchImpl(`${baseUrl}/rest/v1/rpc/ensure_profile`, {
+        method: 'POST',
         headers: buildSupabaseHeaders(accessToken),
+        body: JSON.stringify({
+          p_email: cachedProfile?.email || null,
+          p_display_name: cachedProfile?.displayName || null,
+        }),
       });
+      if (!response.ok) return null;
 
-      if (!response.ok) return fallback;
+      const row = (await response.json()) as {
+        planTier?: PlanTier;
+        subscriptionStatus?: SubscriptionStatus;
+        subscriptionPeriodEnd?: string | null;
+        paymentMethod?: 'pix' | 'card' | null;
+        role?: string;
+      } | null;
+      if (!row || typeof row !== 'object') return null;
 
-      const rows = (await response.json()) as Array<{
-        plan_tier?: 'free' | 'pro' | 'mentor';
-        subscription_status?: 'inactive' | 'trialing' | 'active' | 'past_due' | 'canceled';
-        subscription_period_end?: string | null;
-        payment_method?: 'pix' | 'card' | null;
-        role?: 'user' | 'admin';
-      }>;
-      const row = Array.isArray(rows) ? rows[0] : null;
-      if (!row) return fallback;
+      const server: UserSubscriptionProfile = {
+        planTier: row.planTier || 'free',
+        subscriptionStatus: row.subscriptionStatus || 'inactive',
+        subscriptionPeriodEnd: row.subscriptionPeriodEnd || null,
+      };
 
-      const updatedTier = row.plan_tier || 'free';
-      const updatedStatus = row.subscription_status || 'inactive';
-      const updatedEnd = row.subscription_period_end || null;
-
-      if (cachedProfile && cachedProfile.userId === userId) {
+      if (cachedProfile) {
         cachedProfile = {
           ...cachedProfile,
-          planTier: updatedTier,
-          subscriptionStatus: updatedStatus,
-          subscriptionPeriodEnd: updatedEnd,
-          paymentMethod: row.payment_method || null,
-          role: row.role || cachedProfile.role || 'user',
+          ...server,
+          paymentMethod: row.paymentMethod || null,
+          role: row.role === 'admin' ? 'admin' : cachedProfile.role,
           cachedAt: new Date().toISOString(),
         };
         saveCachedProfile(cachedProfile, activeStorage);
         notifyListeners();
       }
-
-      return {
-        planTier: updatedTier,
-        subscriptionStatus: updatedStatus,
-        subscriptionPeriodEnd: updatedEnd,
-      };
+      return server;
     } catch {
-      return fallback;
+      return null;
     }
+  }
+
+  /** Token fresco do Clerk + perfil do servidor numa sessão. Null se não houver usuário no Clerk. */
+  async function refreshSession(): Promise<SaaSUserSession | null> {
+    const token = await getClerkToken();
+    if (!token || !cachedProfile) return null;
+    const profile = await fetchSubscriptionProfile(token);
+    if (!profile) return null;
+    currentSession = {
+      userId: cachedProfile.userId,
+      email: cachedProfile.email,
+      displayName: cachedProfile.displayName,
+      avatarUrl: cachedProfile.avatarUrl,
+      role: cachedProfile.role,
+      accessToken: token,
+      profile,
+    };
+    return { ...currentSession };
   }
 
   async function createAbacatePayCheckout(params: {
@@ -502,8 +510,12 @@ export function createSaaSAuthService({
       };
     }
 
+    const token = params.accessToken || (await getClerkToken()) || currentSession?.accessToken;
+    if (!token) {
+      return { success: false, error: 'Entre na sua conta para assinar o plano Pro.' };
+    }
+
     try {
-      const token = params.accessToken || currentSession?.accessToken;
       const response = await fetchImpl(endpoint, {
         method: 'POST',
         headers: buildSupabaseHeaders(token),
@@ -574,6 +586,7 @@ export function createSaaSAuthService({
     requestMagicLink,
     getGoogleOAuthUrl,
     fetchSubscriptionProfile,
+    refreshSession,
     createAbacatePayCheckout,
     getSession: () => (currentSession ? { ...currentSession } : null),
     setSession: (session: SaaSUserSession | null) => {

@@ -26,6 +26,8 @@ export interface SyncStatusEvent {
 export interface CloudSaaSConfig {
   apiUrl: string;
   authToken?: string;
+  /** Token fresco a cada request (tokens do Clerk expiram em ~60 s); tem prioridade sobre authToken. */
+  getAuthToken?: () => Promise<string | null>;
   deviceId?: string;
   timeoutMs?: number;
   debounceMs?: number;
@@ -177,12 +179,13 @@ export function createCloudSaaSProvider({
     return `${rawUrl}/v1/state/${path}`;
   }
 
-  function buildHeaders(): Record<string, string> {
+  async function buildHeaders(): Promise<Record<string, string>> {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
-    if (config.authToken) {
-      headers['Authorization'] = `Bearer ${config.authToken}`;
+    const token = (config.getAuthToken ? await config.getAuthToken() : null) || config.authToken;
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
     }
     if (config.deviceId) {
       headers['X-Device-Id'] = config.deviceId;
@@ -224,7 +227,7 @@ export function createCloudSaaSProvider({
 
       const response = await fetch(buildEndpoint('push'), {
         method: 'POST',
-        headers: buildHeaders(),
+        headers: await buildHeaders(),
         body: JSON.stringify({
           schemaVersion: state.schemaVersion,
           stateJson: payloadJson,
@@ -282,7 +285,7 @@ export function createCloudSaaSProvider({
 
       const response = await fetch(buildEndpoint('pull'), {
         method: 'GET',
-        headers: buildHeaders(),
+        headers: await buildHeaders(),
         signal: controller.signal,
       });
 
@@ -340,7 +343,7 @@ export function createCloudSaaSProvider({
 
       const response = await fetch(buildEndpoint('version'), {
         method: 'GET',
-        headers: buildHeaders(),
+        headers: await buildHeaders(),
         signal: controller.signal,
       });
 
@@ -371,7 +374,7 @@ export function createCloudSaaSProvider({
       const timer = setTimeout(() => controller.abort(), Math.min(3000, timeoutMs));
       const response = await fetch(buildEndpoint('health'), {
         method: 'GET',
-        headers: buildHeaders(),
+        headers: await buildHeaders(),
         signal: controller.signal,
       });
       clearTimeout(timer);

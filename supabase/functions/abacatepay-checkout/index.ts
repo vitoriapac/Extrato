@@ -7,6 +7,7 @@
 
 import { corsFor } from '../_shared/cors.ts';
 import { MAX_CHECKOUT_BODY_BYTES, parseCustomer } from '../_shared/request-validation.ts';
+import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from '../_shared/supabase.ts';
 
 const PLAN_CATALOG = {
@@ -40,20 +41,10 @@ Deno.serve(async (req: Request) => {
     return fail('Serviço indisponível.', 500);
   }
 
-  const authHeader = req.headers.get('Authorization');
-  if (!authHeader) return fail('Autenticação necessária.', 401);
-
-  const supabaseUserClient = createClient(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-    { global: { headers: { Authorization: authHeader } } }
-  );
-
-  const {
-    data: { user },
-  } = await supabaseUserClient.auth.getUser();
-
-  if (!user) return fail('Sessão inválida.', 401);
+  // Também garante o perfil, que billing_orders.user_id referencia.
+  const auth = await authenticateRequest(req);
+  if (!auth) return fail('Sessão inválida.', 401);
+  const user = { id: auth.profile.id, email: auth.profile.email || undefined };
 
   let body: Record<string, unknown> | null;
   try {

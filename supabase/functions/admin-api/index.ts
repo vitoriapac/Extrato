@@ -11,6 +11,7 @@
  */
 
 import { corsFor } from '../_shared/cors.ts';
+import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from '../_shared/supabase.ts';
 
 Deno.serve(async (req: Request) => {
@@ -23,61 +24,25 @@ Deno.serve(async (req: Request) => {
     return new Response('ok', { headers: CORS_HEADERS });
   }
 
-  const authHeader = req.headers.get('Authorization');
-  if (!authHeader) {
-    return Response.json({ error: 'Não autenticado.' }, { status: 401, headers: CORS_HEADERS });
-  }
-
-  const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-  const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-
-  const client = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: authHeader } },
-  });
-
-  const {
-    data: { user },
-    error: authError,
-  } = await client.auth.getUser();
-
-  if (authError || !user) {
+  const auth = await authenticateRequest(req);
+  if (!auth) {
     return Response.json({ error: 'Token inválido ou expirado.' }, { status: 401, headers: CORS_HEADERS });
   }
+  const user = { id: auth.profile.id };
 
-  // Verifica permissão de admin no banco (tenta via service_role e faz fallback para o client autenticado)
-  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  let { data: profile, error: profileError } = await adminClient
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  if (profileError || !profile) {
-    console.error('admin-api adminClient profile lookup failed:', {
-      userId: user.id,
-      error: profileError?.message,
-    });
-    const fallbackRes = await client
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .maybeSingle();
-    profile = fallbackRes.data;
-    profileError = fallbackRes.error;
-  }
-
-  if (!profile || profile.role !== 'admin') {
+  // O papel vem do perfil no banco, nunca de claims do token.
+  if (auth.profile.role !== 'admin') {
     return Response.json(
-      {
-        error: 'Acesso negado: privilégios de administrador requeridos.',
-        detail: profileError?.message || undefined,
-      },
+      { error: 'Acesso negado: privilégios de administrador requeridos.' },
       { status: 403, headers: CORS_HEADERS }
     );
   }
+
+  const adminClient = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+    { auth: { persistSession: false, autoRefreshToken: false } }
+  );
 
   const url = new URL(req.url);
 

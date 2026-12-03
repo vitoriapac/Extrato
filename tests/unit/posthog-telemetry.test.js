@@ -100,7 +100,7 @@ test('createAppTelemetryCoordinator envia para PostHog e Supabase app_usage_even
     requests.some(
       r =>
         r.url.includes('/rest/v1/app_usage_events') &&
-        r.body.user_id === 'usr_1' &&
+        !('user_id' in r.body) &&
         r.body.feature_key === 'today_plan'
     )
   );

@@ -66,17 +66,47 @@ export function SaaSAccountIsland() {
   const displayNameRef = useRef<string | undefined>(profile?.displayName);
   displayNameRef.current = profile?.displayName;
 
+  const [sessionReady, setSessionReady] = useState(false);
+  const hasPaidPlan =
+    (profile?.planTier === 'pro' || profile?.planTier === 'mentor') &&
+    (profile?.subscriptionStatus === 'active' || profile?.subscriptionStatus === 'trialing');
+
+  // Com o Clerk pronto e um usuário logado: token + perfil do servidor (cria o perfil no 1º acesso).
+  // Na volta do checkout o webhook pode chegar depois do redirect: tenta de novo até o Pro aparecer.
+  useEffect(() => {
+    if (clerkStatus !== 'ready' || !profile?.userId) {
+      setSessionReady(false);
+      return;
+    }
+    let cancelled = false;
+    const backFromCheckout =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('checkout') === 'success';
+    void (async () => {
+      for (let attempt = 0; attempt < (backFromCheckout ? 6 : 1); attempt++) {
+        if (attempt > 0) await new Promise(resolve => setTimeout(resolve, 5000));
+        if (cancelled) return;
+        const session = await authService.refreshSession();
+        if (cancelled) return;
+        setSessionReady(Boolean(session));
+        if (!backFromCheckout || session?.profile.planTier === 'pro') return;
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authService, clerkStatus, profile?.userId]);
+
   const cloudProvider = useMemo(() => {
     const baseUrl = SAAS_PUBLIC_CONFIG.supabaseUrl?.replace(/\/+$/, '');
-    const session = authService.getSession();
-    if (!baseUrl || !profile?.userId || !session?.accessToken) return null;
+    if (!baseUrl || !profile?.userId || !sessionReady || !hasPaidPlan) return null;
     return createCloudSaaSProvider({
       config: {
         apiUrl: `${baseUrl}/functions/v1/state-sync`,
-        authToken: session.accessToken,
+        getAuthToken: () => authService.getClerkToken(),
       },
     });
-  }, [authService, profile?.userId]);
+  }, [authService, profile?.userId, sessionReady, hasPaidPlan]);
 
   useEffect(() => {
     if (!cloudProvider) {
