@@ -13,6 +13,7 @@ export interface LegalMetadata {
   dpoEmail: string;
   supportEmail: string;
   companyName: string;
+  cnpj: string;
   jurisdiction: string;
 }
 
@@ -23,6 +24,7 @@ export const LEGAL_METADATA: LegalMetadata = {
   dpoEmail: 'privacidade@extratodeestudos.com.br',
   supportEmail: 'suporte@extratodeestudos.com.br',
   companyName: 'Extrato de Estudos Tecnologia Ltda.',
+  cnpj: '69.987.492/0001-57',
   jurisdiction: 'Foro do domicílio do consumidor (Art. 101, I do Código de Defesa do Consumidor)',
 };
 
@@ -57,7 +59,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
       title: '1. Objeto e Natureza do Serviço (Obrigação de Meio)',
       simpleSummary: 'O Extrato de Estudos é uma ferramenta de organização e planejamento algorítmico; não garantimos aprovação em exames.',
       content: [
-        'O Extrato de Estudos é uma plataforma tecnológica de organização pessoal de estudos, análise de métricas de aprendizado, caderno de erros e planejamento baseado em evidências.',
+        'O Extrato de Estudos, operado por Extrato de Estudos Tecnologia Ltda. (CNPJ 69.987.492/0001-57), é uma plataforma tecnológica de organização pessoal de estudos, análise de métricas de aprendizado, caderno de erros e planejamento baseado em evidências.',
         'A plataforma constitui estrita obrigação de meio. Não oferecemos garantia, promessa implícita ou explícita de aprovação em concursos públicos, exames da OAB, ENEM ou vestibulares.',
         'O desempenho em avaliações reais depende exclusivamente do empenho, disciplina individual do estudante e de fatores externos alheios ao controle da plataforma.',
       ],
@@ -131,7 +133,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       title: '1. Arquitetura Privacy-by-Design e Modo Local-First',
       simpleSummary: 'No modo Free, tudo fica no seu navegador. No modo Pro, seus dados são isolados por RLS e criptografia.',
       content: [
-        'O Extrato de Estudos adota o princípio de Privacidade desde a Concepção (Privacy-by-Design).',
+        'O Extrato de Estudos (Extrato de Estudos Tecnologia Ltda., CNPJ 69.987.492/0001-57) atua como controlador dos dados pessoais tratados e adota o princípio de Privacidade desde a Concepção (Privacy-by-Design).',
         'No Modo Local (Free), 100% dos seus dados (matérias, tópicos, sessões, notas pessoais e erros) são gravados exclusivamente no banco de dados do seu navegador (IndexedDB e localStorage). Nenhum byte do seu conteúdo de estudo é enviado aos nossos servidores.',
         'No Modo Sincronizado (Pro/Mentor), os dados são transmitidos por conexões criptografadas (TLS 1.3) e armazenados em tabelas isoladas por Row Level Security (RLS) no PostgreSQL, com opção de criptografia adicional ponta a ponta (Zero-Knowledge).',
       ],

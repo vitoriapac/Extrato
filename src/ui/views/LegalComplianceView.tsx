@@ -208,7 +208,8 @@ export function LegalComplianceView({
       {/* Rodapé Institucional */}
       <footer class="pt-3 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span>
-          Vigência: {currentDoc.lastUpdated} · {LEGAL_METADATA.jurisdiction}
+          {LEGAL_METADATA.companyName} · CNPJ {LEGAL_METADATA.cnpj} · Vigência:{' '}
+          {currentDoc.lastUpdated} · {LEGAL_METADATA.jurisdiction}
         </span>
         {onClose && (
           <Button variant="ghost" size="small" onClick={onClose}>

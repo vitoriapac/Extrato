@@ -716,6 +716,7 @@ function LandingPage() {
                 Extrato de Estudos
               </a>
               <p class="mt-2 mb-0 text-content-secondary">Cada estudo soma.</p>
+              <p class="mt-1 mb-0 text-xs text-content-secondary">CNPJ 69.987.492/0001-57</p>
             </div>
             <nav
               aria-label="Navegação do rodapé"
