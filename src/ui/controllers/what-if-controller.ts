@@ -1,4 +1,5 @@
 import { h } from 'preact';
+import { guardEntitlementLimit } from '../../application/billing/paywall-triggers.js';
 import { mountPreact, unmountPreact } from '../preact-mount.js';
 import type { WhatIfSimulatorModalProps } from '../forecasts/WhatIfSimulatorModal.js';
 
@@ -46,6 +47,7 @@ export function createWhatIfController(context: WhatIfControllerContext) {
   }
 
   function open() {
+    if (!guardEntitlementLimit({ kind: 'what_if' }).allowed) return;
     isOpen = true;
     renderModal();
   }

@@ -16,6 +16,11 @@ export type WebhookLifecycleEvent =
       cardLast4?: string;
     }
   | {
+      type: 'renewed';
+      billingId: string;
+      paymentId: string;
+    }
+  | {
       type: 'past_due';
       billingId: string;
       failureReason?: string;
@@ -58,12 +63,67 @@ export function parseBillingPaid(payload: unknown): { billingId: string; paidCen
   return { billingId: b.id, paidCents: Number.isInteger(paid) ? (paid as number) : null };
 }
 
+type Obj = Record<string, unknown>;
+const obj = (v: unknown): Obj | undefined => (v && typeof v === 'object' ? (v as Obj) : undefined);
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+
 /**
- * Interpreta todos os eventos do ciclo de vida da assinatura (PIX & Cartão de Crédito).
+ * Eventos da API v2 (https://docs.abacatepay.com/pages/webhooks): o pedido é `data.checkout.id`, igual
+ * em todas as renovações. 1º pagamento: checkout.completed. Renovações: subscription.renewed, com
+ * `data.payment.id` novo a cada ciclo (chave de idempotência). undefined = não é evento v2.
+ */
+function parseV2Event(event: string, data: Obj | undefined): WebhookLifecycleEvent | null | undefined {
+  const checkout = obj(data?.checkout) ?? obj(data?.transparent);
+  if (!checkout) return undefined;
+  const billingId = str(checkout.id);
+  if (!billingId) return null;
+
+  switch (event) {
+    case 'checkout.completed':
+    case 'transparent.completed': {
+      const payer = obj(data?.payerInformation);
+      const method = str(payer?.method).toUpperCase();
+      const card = obj(payer?.CARD);
+      const paid = checkout.paidAmount ?? checkout.amount;
+      return {
+        type: 'paid',
+        billingId,
+        paidCents: Number.isInteger(paid) ? (paid as number) : null,
+        feeCents: Number.isInteger(checkout.platformFee) ? (checkout.platformFee as number) : 0,
+        paymentMethod: method === 'CARD' ? 'card' : 'pix',
+        cardBrand: str(card?.brand).toLowerCase() || undefined,
+        cardLast4: /^\d{4}$/.test(str(card?.number)) ? str(card?.number) : undefined,
+      };
+    }
+    case 'subscription.renewed': {
+      const paymentId = str(obj(data?.payment)?.id);
+      return paymentId ? { type: 'renewed', billingId, paymentId } : null;
+    }
+    case 'subscription.payment_failed':
+      return { type: 'past_due', billingId, failureReason: 'Falha na cobrança da renovação' };
+    case 'subscription.cancelled':
+      return { type: 'canceled', billingId };
+    case 'checkout.refunded':
+    case 'transparent.refunded':
+      return { type: 'refunded', billingId };
+    case 'checkout.disputed':
+    case 'transparent.disputed':
+      return { type: 'disputed', billingId };
+    default:
+      // subscription.completed duplica o checkout.completed do 1º pagamento: ignorado de propósito.
+      return null;
+  }
+}
+
+/**
+ * Interpreta todos os eventos do ciclo de vida da assinatura (PIX & Cartão de Crédito), v1 e v2.
  */
 export function parseBillingWebhookEvent(payload: unknown): WebhookLifecycleEvent | null {
   const p = payload as { event?: unknown; data?: Record<string, unknown> } | null;
   if (!p || typeof p !== 'object' || typeof p.event !== 'string') return null;
+
+  const v2 = parseV2Event(p.event, p.data);
+  if (v2 !== undefined) return v2;
 
   const b = (p.data?.billing ?? p.data) as Record<string, unknown> | undefined;
   const billingId = typeof b?.id === 'string' ? b.id : '';

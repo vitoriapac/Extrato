@@ -69,3 +69,21 @@ export async function seedBbAndCaixaProfiles(page, { bbDate, caixaDate }) {
     { bbDate, caixaDate }
   );
 }
+
+/** Simula assinante Pro (perfil em cache que o app recebe do servidor): libera os recursos pagos. */
+export async function seedProPlan(page) {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'extrato_saas_clerk_profile_v1',
+      JSON.stringify({
+        userId: 'user_e2e',
+        email: 'e2e@extrato.test',
+        role: 'user',
+        planTier: 'pro',
+        subscriptionStatus: 'active',
+        subscriptionPeriodEnd: null,
+        cachedAt: '2026-01-01T00:00:00Z',
+      })
+    );
+  });
+}

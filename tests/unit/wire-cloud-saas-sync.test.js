@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  CLOUD_PROVIDER_EVENT,
+  CLOUD_SYNC_NOW_EVENT,
+  wireCloudSaaSSync,
+} from '../../src/bootstrap/wire-cloud-saas-sync.ts';
+
+function setup({ remote = null, valid = true, disabled = false } = {}) {
+  const document = new EventTarget();
+  const calls = { pushes: [], flushes: [], applied: [], backups: 0, notes: [], unbinds: 0 };
+  let localState = { schemaVersion: 24, updatedAt: '2026-12-01T10:00:00Z', v: 'local' };
+
+  const provider = {
+    cancelScheduledPush() {},
+    schedulePush: state => calls.pushes.push(state),
+    flushPendingSync: async state => calls.flushes.push(state),
+    bindWindowEvents: () => () => calls.unbinds++,
+    async reconcileWithRemote({ onRemoteStateApplied, onBackupBeforeApply, localState: local }) {
+      if (!remote) return false;
+      await onBackupBeforeApply(local);
+      await onRemoteStateApplied(remote);
+      return true;
+    },
+  };
+
+  const sync = wireCloudSaaSSync({
+    document,
+    isDisabled: () => disabled,
+    getPersistentState: () => localState,
+    validate: state => (valid ? { valid: true, normalized: state } : { valid: false, message: 'x' }),
+    applyRemoteState: normalized => {
+      calls.applied.push(normalized);
+      localState = normalized;
+      sync.onLocalSave(); // aplicar salva localmente, como persistAndRender
+      return true;
+    },
+    createSafetyBackup: () => calls.backups++,
+    notify: message => calls.notes.push(message),
+  });
+
+  const publish = p => document.dispatchEvent(new CustomEvent(CLOUD_PROVIDER_EVENT, { detail: { provider: p } }));
+  const tick = () => new Promise(resolve => setImmediate(resolve));
+  return { document, provider, sync, calls, publish, tick };
+}
+
+test('wireCloudSaaSSync — sem provedor não envia nada', () => {
+  const { sync, calls } = setup();
+  sync.onLocalSave();
+  assert.equal(calls.pushes.length, 0);
+});
+
+test('wireCloudSaaSSync — login com nuvem mais antiga envia o estado local e agenda a cada salvamento', async () => {
+  const { sync, calls, publish, provider, tick } = setup();
+  publish(provider);
+  await tick();
+  assert.equal(calls.flushes.length, 1, 'envia o local quando não há nada mais novo na nuvem');
+  sync.onLocalSave();
+  assert.equal(calls.pushes.length, 1);
+
+  publish(null);
+  assert.equal(calls.unbinds, 1, 'logout desliga os eventos de janela');
+  sync.onLocalSave();
+  assert.equal(calls.pushes.length, 1, 'depois do logout não envia');
+});
+
+test('wireCloudSaaSSync — nuvem mais nova: backup local, aplica e não reenvia o que acabou de baixar', async () => {
+  const remote = { schemaVersion: 24, v: 'remote' };
+  const { calls, publish, provider, tick } = setup({ remote });
+  publish(provider);
+  await tick();
+  assert.equal(calls.backups, 1);
+  assert.deepEqual(calls.applied, [remote]);
+  assert.equal(calls.pushes.length, 0, 'salvamento do estado aplicado não volta para a nuvem');
+  assert.equal(calls.flushes.length, 0);
+});
+
+test('wireCloudSaaSSync — estado remoto inválido não é aplicado nem sobrescrito', async () => {
+  const { calls, publish, provider, tick } = setup({ remote: { bad: true }, valid: false });
+  publish(provider);
+  await tick();
+  assert.equal(calls.applied.length, 0);
+  assert.equal(calls.flushes.length, 0, 'não envia o local por cima de uma nuvem que não conseguiu ler');
+  assert.match(calls.notes[0], /rejeitados/);
+});
+
+test('wireCloudSaaSSync — demonstração ignora o provedor; botão sincronizar reconcilia', async () => {
+  const demo = setup({ disabled: true });
+  demo.publish(demo.provider);
+  demo.sync.onLocalSave();
+  assert.equal(demo.calls.pushes.length, 0);
+
+  const { calls, publish, provider, document, tick } = setup();
+  publish(provider);
+  await tick();
+  document.dispatchEvent(new CustomEvent(CLOUD_SYNC_NOW_EVENT));
+  await tick();
+  assert.equal(calls.flushes.length, 2);
+});

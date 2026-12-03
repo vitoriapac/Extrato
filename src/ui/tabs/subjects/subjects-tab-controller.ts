@@ -1,4 +1,5 @@
 import { h } from 'preact';
+import { guardEntitlementLimit } from '../../../application/billing/paywall-triggers.js';
 import { createClock } from '../../../core/clock.js';
 import { getRovingTabIndex } from '../../primitives/tabs.js';
 import { isSubjectColor } from '../../../domain/subjects/subject-color.js';
@@ -799,6 +800,8 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
   }
 
   function addSubject(): void {
+    const activeCount = (ctx.state.subjects || []).filter((subject: Subject) => !subject.archived).length;
+    if (!guardEntitlementLimit({ kind: 'subject', currentCount: activeCount }).allowed) return;
     ctx.showPrompt(
       'Criar uma nova disciplina',
       {

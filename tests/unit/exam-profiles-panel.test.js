@@ -14,6 +14,7 @@ import {
   scopedProfileIds,
 } from '../../src/ui/tabs/goals/exam-matrix-controller.js';
 import { ensureCatalogExamProfiles } from '../../src/application/exams/exam-profiles-sync.js';
+import { CLERK_PROFILE_CACHE_KEY } from '../../src/auth/saas-auth-service.js';
 
 const TODAY = '2026-11-30';
 
@@ -196,10 +197,31 @@ test('deleteExamProfile — só remove depois da confirmação', () => {
   assert.equal(state.subjects[0].topics[0].examTags.includes('a'), true);
 });
 
+/** Simula o perfil Pro em cache (o plano Free só permite 1 prova ativa). */
+function withProPlan(fn) {
+  const previous = globalThis.localStorage;
+  const pro = { userId: 'u', email: 'a@b.c', role: 'user', planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: null, cachedAt: '' };
+  globalThis.localStorage = { getItem: key => (key === CLERK_PROFILE_CACHE_KEY ? JSON.stringify(pro) : null) };
+  try {
+    return fn();
+  } finally {
+    globalThis.localStorage = previous;
+  }
+}
+
+test('addExamProfile — plano Free com uma prova ativa abre o paywall e não cria outra', () => {
+  const state = baseState();
+  const before = state.examProfiles.length;
+  const { controller, toasts } = controllerFor(state);
+  controller.addExamProfile({ name: 'Caixa', examDate: '2027-06-01', preEdital: false, banca: '', interest: 'normal', allContent: true, subjectIds: [] });
+  assert.equal(state.examProfiles.length, before);
+  assert.deepEqual(toasts, []);
+});
+
 test('addExamProfile — marca os tópicos das disciplinas escolhidas sem tirar outras tags', () => {
   const state = baseState();
   const { controller, toasts } = controllerFor(state);
-  controller.addExamProfile({
+  withProPlan(() => controller.addExamProfile({
     name: 'Caixa',
     examDate: '2027-06-01',
     preEdital: false,
@@ -207,7 +229,7 @@ test('addExamProfile — marca os tópicos das disciplinas escolhidas sem tirar 
     interest: 'normal',
     allContent: false,
     subjectIds: ['s1'],
-  });
+  }));
   const created = state.examProfiles.find(p => p.id === 'exam-new');
   assert.equal(created.name, 'Caixa');
   assert.equal(created.banca, 'Cesgranrio');

@@ -2499,7 +2499,8 @@
       "imports": [
         "@playwright/test",
         "../../src/demo/demo-generator.js",
-        "./helpers.js"
+        "./helpers.js",
+        "./helpers/app-state.js"
       ],
       "staticTestDeclarations": 2,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
@@ -2559,7 +2560,7 @@
         "node:assert/strict",
         "../../supabase/functions/_shared/webhook-logic.ts"
       ],
-      "staticTestDeclarations": 4,
+      "staticTestDeclarations": 5,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -6939,9 +6940,10 @@
         "preact-render-to-string",
         "../../src/ui/components/ExamProfilesPanel.js",
         "../../src/ui/tabs/goals/exam-matrix-controller.js",
-        "../../src/application/exams/exam-profiles-sync.js"
+        "../../src/application/exams/exam-profiles-sync.js",
+        "../../src/auth/saas-auth-service.js"
       ],
-      "staticTestDeclarations": 21,
+      "staticTestDeclarations": 22,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -9309,7 +9311,7 @@
         "../../src/ui/components/PaywallModal.js",
         "../../src/ui/components/TelemetryConsentBanner.js"
       ],
-      "staticTestDeclarations": 5,
+      "staticTestDeclarations": 6,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -11885,7 +11887,8 @@
       "imports": [
         "node:test",
         "node:assert/strict",
-        "../../src/ui/controllers/report-controller.js"
+        "../../src/ui/controllers/report-controller.js",
+        "../../src/auth/saas-auth-service.js"
       ],
       "staticTestDeclarations": 1,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
@@ -16312,6 +16315,36 @@
         "../../src/ui/performance/performance-executive-summary-renderer.js"
       ],
       "staticTestDeclarations": 3,
+      "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
+      "measuredCases": 0,
+      "observedCaseSeconds": null,
+      "durationBasis": "not_measured_per_file",
+      "snapshotPlatform": "none",
+      "currentGates": [
+        "npm test",
+        "check",
+        "test:fast UTC/SP",
+        "test:regression UTC/SP",
+        "test:full UTC/SP"
+      ],
+      "stability": "not_assessed",
+      "removalDecision": "retain_pending_contract_review"
+    },
+    {
+      "file": "tests/unit/wire-cloud-saas-sync.test.js",
+      "layer": "node",
+      "area": "Aplicação",
+      "areaBasis": "filename_hint",
+      "criticality": "functional",
+      "roles": [
+        "contract"
+      ],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "../../src/bootstrap/wire-cloud-saas-sync.ts"
+      ],
+      "staticTestDeclarations": 5,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

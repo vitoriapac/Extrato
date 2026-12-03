@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { activateTab, openPlanningSubtab } from './helpers.js';
-import { waitForAppReady } from './helpers/app-state.js';
+import { seedProPlan, waitForAppReady } from './helpers/app-state.js';
 
 const profileRows = page => page.locator('[data-exam-profile-row]');
 const getProfiles = page =>
@@ -16,6 +16,7 @@ test('segunda prova assume o foco, cita as duas na prioridade e devolve o foco q
   page,
 }) => {
   await page.clock.install({ time: new Date('2026-11-30T12:00:00-03:00') });
+  await seedProPlan(page); // duas provas ativas exigem o plano Pro
   await page.goto('/?test=1');
   await waitForAppReady(page);
   await page.locator('#testReport').evaluate(element => element.remove());

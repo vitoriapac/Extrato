@@ -23,6 +23,7 @@ import {
   type CreateFlashcardInput,
 } from '../../domain/notebook/error-notebook-engine.js';
 import type { AppState, FlashcardRating } from '../../core/types.js';
+import { guardEntitlementLimit } from '../../application/billing/paywall-triggers.js';
 
 // Caderno de Erros: só baixa quando aberto.
 const ErrorNotebookView = lazyView(() =>
@@ -103,6 +104,8 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
         todayDate: context.todayISO(),
         finalStretchSweep: isFinalStretchSweepActive(state),
         onSaveFlashcard: (input: CreateFlashcardInput) => {
+          const cardCount = (state.errorFlashcards || []).length;
+          if (!guardEntitlementLimit({ kind: 'flashcard', currentCount: cardCount }).allowed) return;
           const result = addErrorFlashcard(state.errorFlashcards || [], {
             ...input,
             todayDate: context.todayISO(),

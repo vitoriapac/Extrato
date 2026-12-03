@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createReportController } from '../../src/ui/controllers/report-controller.js';
+import { CLERK_PROFILE_CACHE_KEY } from '../../src/auth/saas-auth-service.js';
 
 test('controlador do relatório lê período, monta dados e imprime sem lógica no app', () => {
   const elements = Object.fromEntries(
@@ -44,7 +45,19 @@ test('controlador do relatório lê período, monta dados e imprime sem lógica 
   elements.reportPeriodSelect.listeners.change();
   assert.equal(elements.reportPeriodStart.hidden, false);
   assert.equal(elements.reportPeriodEnd.hidden, false);
+  // Plano Free: exportar abre o paywall e não imprime.
   elements.exportReportBtn.listeners.click();
+  assert.equal(calls.length, 0);
+
+  // Plano Pro (perfil em cache do servidor): imprime.
+  const previousStorage = globalThis.localStorage;
+  const pro = { userId: 'u', email: 'a@b.c', role: 'user', planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: null, cachedAt: '' };
+  globalThis.localStorage = { getItem: key => (key === CLERK_PROFILE_CACHE_KEY ? JSON.stringify(pro) : null) };
+  try {
+    elements.exportReportBtn.listeners.click();
+  } finally {
+    globalThis.localStorage = previousStorage;
+  }
   assert.deepEqual(calls[0].period, { preset: 'custom', start: '2026-09-01', end: '2026-09-07' });
   assert.deepEqual(calls[0].diagnosis, { count: 1 });
   assert.equal(calls[1].report.id, 'report');

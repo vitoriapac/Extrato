@@ -25,8 +25,11 @@ Deno.serve(async (req: Request) => {
     return Response.json({ error: 'Método não permitido.' }, { status: 405 });
   }
 
+  // A AbacatePay envia o segredo no header X-Webhook-Secret e em ?webhookSecret= (docs v2, Segurança).
   const expectedSecret = Deno.env.get('ABACATEPAY_WEBHOOK_SECRET');
-  if (!expectedSecret || !(await safeEqual(req.headers.get('x-webhook-secret'), expectedSecret))) {
+  const providedSecret =
+    req.headers.get('x-webhook-secret') ?? new URL(req.url).searchParams.get('webhookSecret');
+  if (!expectedSecret || !(await safeEqual(providedSecret, expectedSecret))) {
     return Response.json({ error: 'Assinatura de webhook inválida.' }, { status: 401 });
   }
 
@@ -108,6 +111,22 @@ Deno.serve(async (req: Request) => {
     }
 
     return Response.json({ received: true });
+  }
+
+  if (event.type === 'renewed') {
+    if (!order) {
+      console.warn('webhook ignorado: renovação sem pedido', event.billingId);
+      return Response.json({ received: true, ignored: true });
+    }
+    const { data: renewed, error: renewError } = await supabaseAdmin.rpc('renew_billing_order', {
+      p_order_id: order.id,
+      p_payment_id: event.paymentId,
+    });
+    if (renewError) {
+      console.error('webhook: falha ao renovar', renewError.message);
+      return internalError();
+    }
+    return Response.json({ received: true, status: renewed ? 'renewed' : 'renewal_ignored' });
   }
 
   if (event.type === 'past_due' && order?.user_id) {

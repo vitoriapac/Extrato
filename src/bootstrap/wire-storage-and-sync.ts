@@ -22,6 +22,7 @@ import { createBackupModalController } from '../ui/controllers/backup-modal-cont
 import { createRemoteSyncProvider } from '../storage/remote-sync-provider.js';
 import { createRemoteSyncController } from '../ui/controllers/remote-sync-controller.js';
 import { createDemoController } from '../ui/controllers/demo-controller.js';
+import { wireCloudSaaSSync } from './wire-cloud-saas-sync.js';
 import { enterDemoMode, exitDemoMode, resetDemoMode } from '../application/demo/demo-mode.js';
 import { ensurePersistentStorage } from '../storage/persistent-storage.js';
 
@@ -181,6 +182,17 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
     isDisabled: () => deps.isDemoMode,
   }).mount();
 
+  const cloudSaaSSync = wireCloudSaaSSync({
+    document: deps.document,
+    isDisabled: () => deps.isDemoMode,
+    getPersistentState: () => pickPersistentState(deps.getState()),
+    validate: validateBackupData,
+    applyRemoteState: backupRestoreCoordinator.applyImportedBackup,
+    createSafetyBackup: () =>
+      rotateAutomaticBackup(JSON.stringify(pickPersistentState(deps.getState()))),
+    notify: deps.showToast,
+  });
+
   const demoController = createDemoController({
     document: deps.document,
     storage: sessionStorage,
@@ -222,6 +234,7 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
       }
       demoController.sync();
       stateSyncCoordinator.scheduleSave(options);
+      cloudSaaSSync.onLocalSave();
       deps.onStateChanged?.();
     },
     enqueueStateTransaction: stateSyncCoordinator.enqueueStateTransaction,

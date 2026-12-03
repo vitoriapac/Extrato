@@ -158,4 +158,20 @@ BEGIN
   END;
 END $$;
 
+-- Renovação do cartão: cada pagamento estende uma vez; pedido não pago não renova.
+DO $$
+DECLARE
+  before_end timestamptz := (SELECT subscription_period_end FROM public.profiles WHERE id = '00000000-0000-0000-0000-0000000000c3');
+BEGIN
+  ASSERT public.renew_billing_order('00000000-0000-0000-0000-00000000f0c3', 'card_ciclo2') = TRUE, 'renovação nova vale';
+  ASSERT (SELECT subscription_period_end FROM public.profiles WHERE id = '00000000-0000-0000-0000-0000000000c3')
+         = before_end + interval '31 days', 'renovação soma 31 dias ao vencimento atual';
+  ASSERT public.renew_billing_order('00000000-0000-0000-0000-00000000f0c3', 'card_ciclo2') = FALSE, 'reentrega do mesmo pagamento não soma';
+  UPDATE public.billing_orders SET status = 'REFUNDED' WHERE id = '00000000-0000-0000-0000-00000000f0e5';
+  ASSERT public.renew_billing_order('00000000-0000-0000-0000-00000000f0e5', 'card_x') = FALSE, 'pedido reembolsado não renova';
+  ASSERT pg_temp.try_as('00000000-0000-0000-0000-0000000000a1',
+    'SELECT public.renew_billing_order(''00000000-0000-0000-0000-00000000f0c3'', ''forjado'')') = 'denied',
+    'usuário não chama a renovação';
+END $$;
+
 ROLLBACK;

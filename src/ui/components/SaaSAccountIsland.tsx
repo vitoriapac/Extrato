@@ -15,6 +15,7 @@ import { createCloudSaaSProvider, type SyncStatus } from '../../storage/cloud-sa
 import { AuthAccountModal } from './AuthAccountModal.js';
 import { ClerkUserAvatarButton } from './ClerkUserAvatarButton.js';
 import { CloudSyncBadge } from './CloudSyncBadge.js';
+import { CLOUD_PROVIDER_EVENT, CLOUD_SYNC_NOW_EVENT } from '../../bootstrap/wire-cloud-saas-sync.js';
 import { PaywallModal, type PixCheckoutData } from './PaywallModal.js';
 import { TelemetryConsentBanner } from './TelemetryConsentBanner.js';
 import { WeeklyShareCardModal } from './WeeklyShareCardModal.js';
@@ -118,9 +119,10 @@ export function SaaSAccountIsland() {
       if (event.lastSyncedAt !== undefined) setLastSyncedAt(event.lastSyncedAt);
       setSyncError(event.error ?? null);
     });
-    void cloudProvider.healthCheck();
+    document.dispatchEvent(new CustomEvent(CLOUD_PROVIDER_EVENT, { detail: { provider: cloudProvider } }));
     return () => {
       unsubscribeSync();
+      document.dispatchEvent(new CustomEvent(CLOUD_PROVIDER_EVENT, { detail: { provider: null } }));
     };
   }, [cloudProvider]);
 
@@ -279,7 +281,7 @@ export function SaaSAccountIsland() {
     document.dispatchEvent(
       new CustomEvent('extrato:telemetry', { detail: { name: 'cloud_sync_manual' } })
     );
-    void cloudProvider.healthCheck();
+    document.dispatchEvent(new CustomEvent(CLOUD_SYNC_NOW_EVENT));
   }
 
   function handleToggleWeeklyDigest(enabled: boolean) {

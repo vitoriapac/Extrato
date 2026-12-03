@@ -1,3 +1,4 @@
+import { guardEntitlementLimit } from '../../application/billing/paywall-triggers.js';
 declare const __STUDYTRACK_BUILD_VERSION__: string;
 
 let reportsLoadPromise: Promise<{
@@ -66,6 +67,7 @@ export function createReportController({
     if (end) end.hidden = !custom;
   };
   const exportReport = () => {
+    if (!guardEntitlementLimit({ kind: 'pdf_export', isDemoMode: Boolean(isDemo) }).allowed) return;
     const candidates = getCandidates();
     const periodData = period();
     const stateData = getState();

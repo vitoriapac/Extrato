@@ -1,9 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { generateDemoData } from '../../src/demo/demo-generator.js';
 import { activateTab, openPerformanceSection } from './helpers.js';
+import { seedProPlan } from './helpers/app-state.js';
 
 async function prepare(page, { examDate = '2026-10-10' } = {}) {
   await page.clock.install({ time: new Date('2026-10-01T12:00:00-03:00') });
+  await seedProPlan(page); // o simulador "E se?" é recurso Pro
   await page.goto('/?test=1');
   await expect(page.locator('#testReport')).toBeVisible();
   await page.locator('#testReport').evaluate(node => node.remove());

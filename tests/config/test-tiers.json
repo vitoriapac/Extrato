@@ -2432,6 +2432,11 @@
       "rationale": "Contrato Node barato; vocabulário oficial e escape de selos de janela em Desempenho."
     },
     {
+      "file": "tests/unit/wire-cloud-saas-sync.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Teste unitário determinístico Node (< 1s)."
+    },
+    {
       "file": "tests/unit/wire-dependencies.test.js",
       "tier": "FAST_GATE",
       "rationale": "Teste unitário determinístico Node (< 1s)."

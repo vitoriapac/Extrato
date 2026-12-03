@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-439 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+440 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -547,6 +547,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/what-if-modal-components.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/what-if-simulator.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/window-badge.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/wire-cloud-saas-sync.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/wire-dependencies.test.js | node | Aplicação | functional | — | contract, demo | none |
 | tests/unit/xss-escape.test.js | node | Aplicação | functional | — | contract | none |
 

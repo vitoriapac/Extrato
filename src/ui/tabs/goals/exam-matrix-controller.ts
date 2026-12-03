@@ -1,4 +1,5 @@
 import { h } from 'preact';
+import { guardEntitlementLimit } from '../../../application/billing/paywall-triggers.js';
 import { mountPreact } from '../../preact-mount.js';
 import { ExamClassificationModal } from '../../modals/ExamClassificationModal.js';
 import { syncDialogOpen } from '../../primitives/dialog.js';
@@ -573,6 +574,10 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
   }
 
   function addExamProfile(draft: ExamProfileDraft) {
+    const activeExams = (ctx.getState().examProfiles || []).filter(
+      (profile: ExamProfile) => profile.status === 'ativa'
+    ).length;
+    if (!guardEntitlementLimit({ kind: 'exam', currentCount: activeExams }).allowed) return;
     const subjectIds = new Set(draft.subjectIds || []);
     commitExamProfile(
       state => {

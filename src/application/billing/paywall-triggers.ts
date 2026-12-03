@@ -6,6 +6,8 @@ import {
   resolveEntitlements,
   type UserSubscriptionProfile,
 } from '../../domain/billing/entitlements.js';
+import { loadCachedProfile } from '../../auth/saas-auth-service.js';
+import { APP_MODES, readAppMode } from '../demo/demo-mode.js';
 
 export type EntitlementGateKind = 'subject' | 'exam' | 'flashcard' | 'what_if' | 'pdf_export';
 
@@ -49,8 +51,9 @@ const GATE_COPY: Record<EntitlementGateKind, { title: string; description: strin
 export function guardEntitlementLimit({
   kind,
   currentCount = 0,
-  profile = null,
-  isDemoMode = false,
+  // Sem argumentos: plano do perfil em cache (servidor via ensure_profile) e modo demonstração da sessão.
+  profile = loadCachedProfile(),
+  isDemoMode = readAppMode(globalThis.sessionStorage) === APP_MODES.DEMO,
   dispatchTarget = typeof document !== 'undefined' ? document : undefined,
 }: {
   kind: EntitlementGateKind;

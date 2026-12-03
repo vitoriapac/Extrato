@@ -66,3 +66,20 @@ test('TelemetryConsentBanner renderiza sem erros e sem emojis', () => {
   const html = renderToString(h(TelemetryConsentBanner, { onConsentChange: () => {} }));
   assert.equal(emojiRegex.test(html), false);
 });
+
+test('guardEntitlementLimit — sem perfil explícito usa o plano em cache e o modo demonstração da sessão', () => {
+  const target = new EventTarget();
+  const previous = { local: globalThis.localStorage, session: globalThis.sessionStorage };
+  const pro = { userId: 'u', email: 'a@b.c', role: 'user', planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: null, cachedAt: '' };
+  try {
+    globalThis.localStorage = { getItem: key => (key === 'extrato_saas_clerk_profile_v1' ? JSON.stringify(pro) : null) };
+    assert.equal(guardEntitlementLimit({ kind: 'pdf_export', dispatchTarget: target }).allowed, true);
+
+    globalThis.localStorage = { getItem: () => null };
+    globalThis.sessionStorage = { getItem: key => (key === 'bb-premium-mode' ? 'demo' : null) };
+    assert.equal(guardEntitlementLimit({ kind: 'what_if', dispatchTarget: target }).allowed, true);
+  } finally {
+    globalThis.localStorage = previous.local;
+    globalThis.sessionStorage = previous.session;
+  }
+});
