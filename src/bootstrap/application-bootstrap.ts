@@ -14,6 +14,7 @@ import { bootstrapApplication } from './bootstrap-application.js';
 import { registerApplicationLifecycle } from './register-lifecycle.js';
 import { registerMobileInputVisibility } from '../ui/mobile-input-visibility.js';
 import { mountProgressiveLists } from '../ui/progressive-list.js';
+import { mountSaaSAccount } from './mount-saas-account.js';
 import { SAAS_PUBLIC_CONFIG } from '../config/saas-public-config.js';
 import { createAppTelemetryCoordinator } from '../application/telemetry/app-telemetry-coordinator.js';
 import { loadAnalyticsSessionToken } from '../application/analytics/analytics-auth-controller.js';
@@ -54,6 +55,7 @@ export function setupApplicationLifecycle(config: ApplicationLifecycleConfig): v
       }),
     });
     void telemetry.track('app_opened', { featureKey: 'app_shell' });
+    mountSaaSAccount(config.document);
 
     config.document.addEventListener('click', (event: Event) => {
       const target = (event.target as Element | null)?.closest?.('[data-tab]');
