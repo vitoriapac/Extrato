@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-437 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+438 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -362,6 +362,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/preparation-signals.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/priority-history.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/priority-view-model.test.js | node | Aplicação | critical | — | contract | none |
+| tests/unit/priority2-retention.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/product-consolidation.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/progressive-list.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/projection-calibration-history.test.js | node | Trajetória | critical | — | contract | none |

@@ -32,6 +32,9 @@ export interface AuthAccountModalProps {
   onChangePaymentMethod?: () => void;
   onCancelAutoRenew?: () => void;
   onLogout?: () => void;
+  weeklyDigestOptIn?: boolean;
+  onToggleWeeklyDigest?: (enabled: boolean) => void;
+  onOpenShareCard?: () => void;
 }
 
 function formatDateBR(isoString?: string | null): string {
@@ -70,6 +73,9 @@ export function AuthAccountModal({
   onChangePaymentMethod,
   onCancelAutoRenew,
   onLogout,
+  weeklyDigestOptIn = false,
+  onToggleWeeklyDigest,
+  onOpenShareCard,
 }: AuthAccountModalProps) {
   const [emailInput, setEmailInput] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -241,12 +247,49 @@ export function AuthAccountModal({
             </div>
           )}
 
+          {/* Preferência de Resumo Semanal */}
+          {onToggleWeeklyDigest && (
+            <div class="p-3 rounded-default border border-border-default bg-surface-subtle flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <span class="text-xs font-semibold text-text">
+                  Resumo semanal por e-mail
+                </span>
+                <span class="text-xs text-secondary">
+                  Receba seu extrato da semana às segundas-feiras (horas líquidas, sequência e acerto).
+                </span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={weeklyDigestOptIn}
+                aria-label="Receber resumo semanal por e-mail às segundas-feiras"
+                onClick={() => onToggleWeeklyDigest(!weeklyDigestOptIn)}
+                class={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors ${
+                  weeklyDigestOptIn
+                    ? 'bg-accent border-accent'
+                    : 'bg-surface-card border-border-default'
+                }`}
+              >
+                <span
+                  class={`inline-block h-4 w-4 transform rounded-full bg-surface-elevated transition-transform ${
+                    weeklyDigestOptIn ? 'translate-x-5' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+          )}
+
           {/* Barra de Ações Rápidas */}
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-default">
             <div class="flex flex-wrap items-center gap-2">
               {onOpenUserProfile && (
                 <Button variant="secondary" size="small" iconLeft="photo" onClick={onOpenUserProfile}>
                   Perfil e Foto (Clerk)
+                </Button>
+              )}
+              {onOpenShareCard && (
+                <Button variant="secondary" size="small" iconLeft="download" onClick={onOpenShareCard}>
+                  Extrato da Semana (PNG)
                 </Button>
               )}
               {isPaid && onSyncNow && (

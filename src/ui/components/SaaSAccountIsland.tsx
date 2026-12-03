@@ -1,14 +1,23 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { getWeeklyShareCardData } from '../../application/analytics/get-weekly-share-card.js';
+import {
+  getWeeklyDigestOptIn,
+  setWeeklyDigestOptIn,
+} from '../../application/notifications/weekly-digest-preference.js';
 import {
   createSaaSAuthService,
   type CachedUserProfile,
 } from '../../auth/saas-auth-service.js';
 import { SAAS_PUBLIC_CONFIG } from '../../config/saas-public-config.js';
+import type { WeeklyShareCardData, WeeklyShareSessionInput } from '../../domain/analytics/weekly-share-card.js';
 import type { BillingCycle, PaymentMethod } from '../../domain/billing/entitlements.js';
+import { createCloudSaaSProvider, type SyncStatus } from '../../storage/cloud-saas-provider.js';
 import { AuthAccountModal } from './AuthAccountModal.js';
 import { ClerkUserAvatarButton } from './ClerkUserAvatarButton.js';
+import { CloudSyncBadge } from './CloudSyncBadge.js';
 import { PaywallModal, type PixCheckoutData } from './PaywallModal.js';
 import { TelemetryConsentBanner } from './TelemetryConsentBanner.js';
+import { WeeklyShareCardModal } from './WeeklyShareCardModal.js';
 
 const PRO_WAITLIST_KEY = 'extrato_pro_waitlist_email_v1';
 
@@ -43,6 +52,44 @@ export function SaaSAccountIsland() {
   const [checkoutSubmitting, setCheckoutSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [pixCheckoutData, setPixCheckoutData] = useState<PixCheckoutData | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [weeklyDigestOptIn, setWeeklyDigestOptInState] = useState<boolean>(() =>
+    getWeeklyDigestOptIn()
+  );
+  const [shareCardOpen, setShareCardOpen] = useState(false);
+  const [shareCardData, setShareCardData] = useState<WeeklyShareCardData>(() =>
+    getWeeklyShareCardData({ displayName: authService.getCachedProfile()?.displayName })
+  );
+
+  const cloudProvider = useMemo(() => {
+    const baseUrl = SAAS_PUBLIC_CONFIG.supabaseUrl?.replace(/\/+$/, '');
+    if (!baseUrl || !profile?.userId) return null;
+    const session = authService.getSession();
+    return createCloudSaaSProvider({
+      config: {
+        apiUrl: `${baseUrl}/functions/v1/state-sync`,
+        authToken: session?.accessToken || '',
+      },
+    });
+  }, [authService, profile?.userId]);
+
+  useEffect(() => {
+    if (!cloudProvider) {
+      setSyncStatus('idle');
+      return;
+    }
+    const unsubscribeSync = cloudProvider.onSyncStatusChanged(event => {
+      setSyncStatus(event.status);
+      if (event.lastSyncedAt !== undefined) setLastSyncedAt(event.lastSyncedAt);
+      setSyncError(event.error ?? null);
+    });
+    void cloudProvider.healthCheck();
+    return () => {
+      unsubscribeSync();
+    };
+  }, [cloudProvider]);
 
   useEffect(() => {
     const unsubscribe = authService.onAuthStateChanged(next => {
@@ -65,9 +112,22 @@ export function SaaSAccountIsland() {
     const onOpenAccount = () => {
       setAccountOpen(true);
     };
+    const onOpenShareCard = (event: Event) => {
+      const detail = (
+        event as CustomEvent<{ sessions?: ReadonlyArray<WeeklyShareSessionInput> }>
+      ).detail;
+      setShareCardData(
+        getWeeklyShareCardData({
+          displayName: profile?.displayName,
+          sessionsOverride: detail?.sessions,
+        })
+      );
+      setShareCardOpen(true);
+    };
 
     document.addEventListener('extrato:open-paywall', onOpenPaywall);
     document.addEventListener('extrato:open-account', onOpenAccount);
+    document.addEventListener('extrato:open-share-card', onOpenShareCard);
 
     if (
       typeof window !== 'undefined' &&
@@ -80,8 +140,9 @@ export function SaaSAccountIsland() {
       unsubscribe();
       document.removeEventListener('extrato:open-paywall', onOpenPaywall);
       document.removeEventListener('extrato:open-account', onOpenAccount);
+      document.removeEventListener('extrato:open-share-card', onOpenShareCard);
     };
-  }, [authService]);
+  }, [authService, profile?.displayName]);
 
   async function handleSelectCheckout(
     cycle: BillingCycle,
@@ -168,34 +229,72 @@ export function SaaSAccountIsland() {
     setAccountOpen(false);
   }
 
+  function handleSyncNow() {
+    if (!cloudProvider) return;
+    document.dispatchEvent(
+      new CustomEvent('extrato:telemetry', { detail: { name: 'cloud_sync_manual' } })
+    );
+    void cloudProvider.healthCheck();
+  }
+
+  function handleToggleWeeklyDigest(enabled: boolean) {
+    setWeeklyDigestOptInState(enabled);
+    setWeeklyDigestOptIn(enabled);
+    document.dispatchEvent(
+      new CustomEvent('extrato:telemetry', {
+        detail: { name: 'weekly_digest_opt_in_changed', enabled },
+      })
+    );
+  }
+
+  function handleOpenShareCard() {
+    setShareCardData(getWeeklyShareCardData({ displayName: profile?.displayName }));
+    setAccountOpen(false);
+    setShareCardOpen(true);
+    document.dispatchEvent(
+      new CustomEvent('extrato:telemetry', { detail: { name: 'weekly_share_card_opened' } })
+    );
+  }
+
   return (
     <>
-      <ClerkUserAvatarButton
-        profile={profile}
-        onOpenSignIn={() => setAccountOpen(true)}
-        onOpenUserProfile={() => {
-          if (authService.isClerkLoaded()) {
-            void authService.openClerkUserProfile();
-          } else {
-            setAccountOpen(true);
+      <div class="flex items-center gap-2">
+        {profile?.userId && (
+          <CloudSyncBadge
+            isCompact
+            status={syncStatus}
+            lastSyncedAt={lastSyncedAt}
+            errorMessage={syncError}
+            onSyncNow={handleSyncNow}
+          />
+        )}
+        <ClerkUserAvatarButton
+          profile={profile}
+          onOpenSignIn={() => setAccountOpen(true)}
+          onOpenUserProfile={() => {
+            if (authService.isClerkLoaded()) {
+              void authService.openClerkUserProfile();
+            } else {
+              setAccountOpen(true);
+            }
+          }}
+          onOpenSubscription={() => {
+            setPaywallFeatureTitle(undefined);
+            setPaywallFeatureDescription(undefined);
+            setCheckoutError(null);
+            setPixCheckoutData(null);
+            setPaywallOpen(true);
+          }}
+          onOpenAdminPanel={
+            profile?.role === 'admin'
+              ? () => {
+                  window.location.assign('/analytics.html');
+                }
+              : undefined
           }
-        }}
-        onOpenSubscription={() => {
-          setPaywallFeatureTitle(undefined);
-          setPaywallFeatureDescription(undefined);
-          setCheckoutError(null);
-          setPixCheckoutData(null);
-          setPaywallOpen(true);
-        }}
-        onOpenAdminPanel={
-          profile?.role === 'admin'
-            ? () => {
-                window.location.assign('/analytics.html');
-              }
-            : undefined
-        }
-        onSignOut={() => void handleLogout()}
-      />
+          onSignOut={() => void handleLogout()}
+        />
+      </div>
 
       <AuthAccountModal
         open={accountOpen}
@@ -207,6 +306,11 @@ export function SaaSAccountIsland() {
         planTier={profile?.planTier || 'free'}
         subscriptionPeriodEnd={profile?.subscriptionPeriodEnd || null}
         paymentMethod={profile?.paymentMethod || 'pix'}
+        lastSyncedAt={lastSyncedAt}
+        weeklyDigestOptIn={weeklyDigestOptIn}
+        onToggleWeeklyDigest={handleToggleWeeklyDigest}
+        onOpenShareCard={handleOpenShareCard}
+        onSyncNow={handleSyncNow}
         onRequestMagicLink={email => authService.requestMagicLink(email)}
         onGoogleLogin={() => {
           const url = authService.getGoogleOAuthUrl();
@@ -250,6 +354,12 @@ export function SaaSAccountIsland() {
       />
 
       <TelemetryConsentBanner />
+
+      <WeeklyShareCardModal
+        open={shareCardOpen}
+        onClose={() => setShareCardOpen(false)}
+        data={shareCardData}
+      />
     </>
   );
 }

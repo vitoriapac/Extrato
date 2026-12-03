@@ -2720,6 +2720,11 @@
       "file": "tests/unit/today-review-load.test.js",
       "tier": "FAST_GATE",
       "rationale": "Regra pura de carga semanal de revisões e pendências em Hoje."
+    },
+    {
+      "file": "tests/unit/priority2-retention.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regra pura do cartão semanal compartilhável, opt-in do resumo semanal e SSR sem emojis."
     }
   ]
 }

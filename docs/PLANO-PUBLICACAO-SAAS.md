@@ -91,9 +91,9 @@ Este documento complementa o [PLANO-TRANSFORMACAO-SAAS.md](file:///c:/Users/vito
 - [x] **PIX Copia e Cola Inline + Pré-reserva:** exibição de QR Code/Copia e Cola direto no [PaywallModal](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/PaywallModal.tsx) após ativação da AbacatePay, e captura de interesse (pré-reserva) enquanto a aprovação cadastral finaliza.
 
 ### Prioridade 2 — Retenção e Hábito
-- [ ] **Cloud Sync + Badge no Cabeçalho:** ligar [cloud-saas-provider.ts](file:///c:/Users/vitor/Documents/Extrato/src/storage/cloud-saas-provider.ts) e [CloudSyncBadge.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/CloudSyncBadge.tsx) à sessão autenticada do [SaaSAccountIsland.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/SaaSAccountIsland.tsx).
-- [ ] **Opt-in do Resumo Semanal (`weekly_study_digest`):** opção nas preferências do aluno para receber o extrato semanal às segundas via Resend.
-- [ ] **Cartão Compartilhável ("Extrato da Semana"):** geração de imagem PNG limpa com horas estudadas, *streak* e taxa de acerto para compartilhamento social.
+- [x] **Cloud Sync + Badge no Cabeçalho:** ligar [cloud-saas-provider.ts](file:///c:/Users/vitor/Documents/Extrato/src/storage/cloud-saas-provider.ts) e [CloudSyncBadge.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/CloudSyncBadge.tsx) à sessão autenticada do [SaaSAccountIsland.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/SaaSAccountIsland.tsx).
+- [x] **Opt-in do Resumo Semanal (`weekly_study_digest`):** opção nas preferências do aluno ([weekly-digest-preference.ts](file:///c:/Users/vitor/Documents/Extrato/src/application/notifications/weekly-digest-preference.ts) e [AuthAccountModal.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/AuthAccountModal.tsx)) para receber o extrato semanal às segundas via Resend.
+- [x] **Cartão Compartilhável ("Extrato da Semana"):** geração de imagem PNG limpa ([weekly-share-card.ts](file:///c:/Users/vitor/Documents/Extrato/src/domain/analytics/weekly-share-card.ts) e [WeeklyShareCardModal.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/WeeklyShareCardModal.tsx)) com horas estudadas, *streak* e taxa de acerto para compartilhamento social.
 
 ### Prioridade 3 — Escala Orgânica e B2B (v1.1+)
 - [ ] **SEO Programático de Editais:** páginas públicas indexáveis (`/editais/<concurso>`) geradas a partir do catálogo oficial com CTA de importação em 1 clique.
