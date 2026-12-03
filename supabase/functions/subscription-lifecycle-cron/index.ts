@@ -8,6 +8,9 @@ import { createClient } from '../_shared/supabase.ts';
 import { sendTransactionalEmail } from '../_shared/resend-mailer.ts';
 import { escapeHtml } from '../_shared/resend-webhook-logic.ts';
 
+/** Mesma tolerância de has_active_pro (banco) e resolveEntitlements (app). */
+const GRACE_DAYS = 3;
+
 function formatDatePtBr(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -31,27 +34,44 @@ Deno.serve(async (req: Request) => {
   const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
   const now = new Date();
-  const todayIso = now.toISOString().slice(0, 10);
   const { data: profiles } = await adminClient
     .from('profiles')
     .select('id, email, display_name, plan_tier, subscription_status, payment_method, subscription_period_end, card_last4')
     .eq('plan_tier', 'pro')
     .in('subscription_status', ['active', 'past_due']);
 
+  // email_logs guarda a chave: um aviso enviado não sai de novo (o Idempotency-Key do Resend dura só 24 h).
+  const alreadySent = async (key: string): Promise<boolean> => {
+    const { data } = await adminClient
+      .from('email_logs')
+      .select('id')
+      .eq('idempotency_key', key)
+      .neq('status', 'failed')
+      .limit(1);
+    return Boolean(data && data.length > 0);
+  };
+
   let sentCount = 0;
   for (const profile of profiles || []) {
     if (!profile.email) continue;
 
     if (profile.subscription_status === 'past_due') {
+      // Um aviso por episódio de inadimplência: o vencimento não muda até o pagamento.
+      const episode = String(profile.subscription_period_end ?? '').slice(0, 10);
+      const pastDueKey = `past-due-${profile.id}-${episode}`;
+      if (!profile.subscription_period_end || (await alreadySent(pastDueKey))) continue;
+      const graceEndBr = formatDatePtBr(
+        new Date(Date.parse(profile.subscription_period_end) + GRACE_DAYS * 86_400_000).toISOString()
+      );
       const subject = `Ação necessária: não foi possível renovar seu cartão${profile.card_last4 ? ` (final ${profile.card_last4})` : ''}`;
-      const text = `Olá, ${profile.display_name || 'Estudante'}. A renovação do seu cartão foi recusada. Mantivemos seu acesso Pro por 3 dias de cortesia para você regularizar o pagamento em https://extratoestudos.com.br/app.`;
+      const text = `Olá, ${profile.display_name || 'Estudante'}. A renovação do seu cartão foi recusada. Seu acesso Pro continua até ${graceEndBr} para você regularizar o pagamento em https://extratoestudos.com.br/app.`;
       const result = await sendTransactionalEmail({
         apiKey: resendApiKey,
         to: profile.email,
         subject,
         text,
         html: `<p>${escapeHtml(text)}</p>`,
-        idempotencyKey: `past-due-${profile.id}-${todayIso}`,
+        idempotencyKey: pastDueKey,
         templateId: 'card_payment_failed_past_due',
         userId: profile.id,
         adminClient,
@@ -64,7 +84,8 @@ Deno.serve(async (req: Request) => {
       const diffDays = Math.ceil(
         (new Date(profile.subscription_period_end).getTime() - now.getTime()) / 86_400_000
       );
-      if (diffDays === 7 || diffDays === 1) {
+      const pixKey = `pix-expiring-${profile.id}-${diffDays}d-${String(profile.subscription_period_end).slice(0, 10)}`;
+      if ((diffDays === 7 || diffDays === 1) && !(await alreadySent(pixKey))) {
         const periodBr = formatDatePtBr(profile.subscription_period_end);
         const subject =
           diffDays === 1
@@ -77,7 +98,7 @@ Deno.serve(async (req: Request) => {
           subject,
           text,
           html: `<p>${escapeHtml(text)}</p>`,
-          idempotencyKey: `pix-expiring-${profile.id}-${diffDays}d-${todayIso}`,
+          idempotencyKey: pixKey,
           templateId: 'pix_expiring_reminder',
           userId: profile.id,
           adminClient,

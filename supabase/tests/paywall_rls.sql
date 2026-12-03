@@ -174,4 +174,15 @@ BEGIN
     'usuário não chama a renovação';
 END $$;
 
+-- Cartão recusado: past_due mantém o Pro por 3 dias após o vencimento, não mais.
+DO $$
+DECLARE
+  uid uuid := '00000000-0000-0000-0000-0000000000b2';
+BEGIN
+  UPDATE public.profiles SET subscription_status = 'past_due', subscription_period_end = now() - interval '2 days' WHERE id = uid;
+  ASSERT public.has_active_pro(uid), 'past_due dentro da tolerância mantém o Pro';
+  UPDATE public.profiles SET subscription_period_end = now() - interval '4 days' WHERE id = uid;
+  ASSERT NOT public.has_active_pro(uid), 'past_due após 3 dias perde o Pro';
+END $$;
+
 ROLLBACK;

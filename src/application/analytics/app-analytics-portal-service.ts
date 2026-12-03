@@ -171,8 +171,19 @@ export async function fetchAppAnalyticsSnapshot({
     }
 
     const data = (await response.json()) as Partial<AppAnalyticsSnapshot>;
+    // Campo ausente na API fica vazio: nunca completa dados reais com números do sandbox.
     return {
-      ...fallback,
+      generatedAt: new Date().toISOString(),
+      referenceDate: fallback.referenceDate,
+      wau: 0,
+      mau: 0,
+      retention: { d1Pct: 0, d7Pct: 0, d30Pct: 0 },
+      dailyUsage: [],
+      featureUsage: [],
+      funnelSteps: [],
+      dailyStudy: [],
+      topSubjects: [],
+      avgStreakDays: 0,
       ...data,
       source: 'api',
       posthogProjectUrl: data.posthogProjectUrl || posthogProjectUrl,

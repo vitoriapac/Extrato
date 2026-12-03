@@ -112,6 +112,10 @@ test('fetchAppAnalyticsSnapshot usa fallback sandbox sem API e integra API quand
   assert.equal(fromApi.source, 'api');
   assert.equal(fromApi.wau, 999);
   assert.equal(fromApi.posthogProjectUrl, 'https://app.posthog.com/project/1');
+  // Campos que a API não mandou ficam vazios, sem números do sandbox.
+  assert.deepEqual(fromApi.dailyUsage, []);
+  assert.deepEqual(fromApi.topSubjects, []);
+  assert.equal(fromApi.avgStreakDays, 0);
 });
 
 test('AppUsageAnalyticsView e StudyPlatformAnalyticsView renderizam sem emojis', () => {

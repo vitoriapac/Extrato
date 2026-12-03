@@ -5,14 +5,29 @@
  * - GET  /v1/admin/dashboard
  * - POST /v1/admin/extend-subscription
  * - POST /v1/admin/change-role
- * - POST /v1/admin/refund-order
- * - GET  /v1/admin/user-snapshots
- * - POST /v1/admin/restore-snapshot
+ * - GET  /v1/admin/analytics-summary
  */
 
 import { corsFor } from '../_shared/cors.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from '../_shared/supabase.ts';
+
+/** Corpo JSON como objeto; null se inválido (vira 400, não 500). */
+async function readJsonObject(req: Request): Promise<Record<string, unknown> | null> {
+  try {
+    const body = await req.json();
+    return body && typeof body === 'object' && !Array.isArray(body) ? body : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Só as mensagens dos nossos RAISE EXCEPTION (P0001) vão ao cliente; o resto fica no log. */
+function rpcErrorMessage(error: { code?: string; message: string }): string {
+  if (error.code === 'P0001') return error.message;
+  console.error('admin-api: falha no RPC', error.code, error.message);
+  return 'Não foi possível concluir a operação.';
+}
 
 Deno.serve(async (req: Request) => {
   const CORS_HEADERS = corsFor(
@@ -66,7 +81,11 @@ Deno.serve(async (req: Request) => {
 
   // 2. Extensão / Concessão manual de assinatura
   if (url.pathname.endsWith('/extend-subscription') && req.method === 'POST') {
-    const { userId, days, reason } = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) {
+      return Response.json({ error: 'JSON inválido.' }, { status: 400, headers: CORS_HEADERS });
+    }
+    const { userId, days, reason } = body;
     if (!userId || !days || !reason) {
       return Response.json({ error: 'Parâmetros incompletos.' }, { status: 400, headers: CORS_HEADERS });
     }
@@ -79,7 +98,7 @@ Deno.serve(async (req: Request) => {
     });
 
     if (rpcError) {
-      return Response.json({ error: rpcError.message }, { status: 400, headers: CORS_HEADERS });
+      return Response.json({ error: rpcErrorMessage(rpcError) }, { status: 400, headers: CORS_HEADERS });
     }
 
     return Response.json({ ok: true }, { headers: CORS_HEADERS });
@@ -87,7 +106,11 @@ Deno.serve(async (req: Request) => {
 
   // 3. Alteração de Role (Promoção para Mentor ou Admin)
   if (url.pathname.endsWith('/change-role') && req.method === 'POST') {
-    const { userId, newRole, reason } = await req.json();
+    const body = await readJsonObject(req);
+    if (!body) {
+      return Response.json({ error: 'JSON inválido.' }, { status: 400, headers: CORS_HEADERS });
+    }
+    const { userId, newRole, reason } = body;
     if (!userId || !newRole || !reason) {
       return Response.json({ error: 'Parâmetros incompletos.' }, { status: 400, headers: CORS_HEADERS });
     }
@@ -100,7 +123,7 @@ Deno.serve(async (req: Request) => {
     });
 
     if (rpcError) {
-      return Response.json({ error: rpcError.message }, { status: 400, headers: CORS_HEADERS });
+      return Response.json({ error: rpcErrorMessage(rpcError) }, { status: 400, headers: CORS_HEADERS });
     }
 
     return Response.json({ ok: true }, { headers: CORS_HEADERS });
@@ -108,20 +131,32 @@ Deno.serve(async (req: Request) => {
 
   // 4. Resumo de Analytics de Uso e Estudo Agregado (/analytics.html)
   if (url.pathname.endsWith('/analytics-summary') && req.method === 'GET') {
-    const [{ data: dailyRows }, { data: eventsRows }] = await Promise.all([
+    const [
+      { data: dailyRows, error: dailyError },
+      { data: eventsRows, error: eventsError },
+      { data: summary, error: summaryError },
+    ] = await Promise.all([
       adminClient
         .from('daily_product_metrics')
         .select('*')
-        .order('metric_date', { ascending: true })
+        .order('metric_date', { ascending: false })
         .limit(30),
       adminClient
         .from('app_usage_events')
         .select('feature_key, user_id')
         .not('feature_key', 'is', null)
+        .gte('occurred_on', new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10))
         .limit(5000),
+      adminClient.rpc('admin_usage_summary'),
     ]);
+    const queryError = dailyError || eventsError || summaryError;
+    if (queryError) {
+      // Sem dados reais o portal não deve mostrar números inventados.
+      console.error('admin-api: falha no resumo de analytics', queryError.message);
+      return Response.json({ error: 'Falha ao carregar o resumo.' }, { status: 500, headers: CORS_HEADERS });
+    }
 
-    const rows = dailyRows || [];
+    const rows = (dailyRows || []).reverse();
     const referenceDate =
       rows.length > 0
         ? String(rows[rows.length - 1].metric_date)
@@ -161,20 +196,19 @@ Deno.serve(async (req: Request) => {
       eventsCount: stats.events,
     }));
 
-    const latestDau = dailyUsage.length > 0 ? dailyUsage[dailyUsage.length - 1].dau : 0;
-
     return Response.json(
       {
         referenceDate,
-        wau: latestDau,
-        mau: latestDau,
-        retention: { d1Pct: 0, d7Pct: 0, d30Pct: 0 },
+        wau: Number(summary?.wau ?? 0),
+        mau: Number(summary?.mau ?? 0),
+        retention: summary?.retention ?? { d1Pct: 0, d7Pct: 0, d30Pct: 0 },
         dailyUsage,
         dailyStudy,
         featureUsage,
-        funnelSteps: [],
+        funnelSteps: summary?.funnelSteps ?? [],
+        // Matérias não saem do aparelho (local-first): não há o que agregar no servidor.
         topSubjects: [],
-        avgStreakDays: 0,
+        avgStreakDays: Number(summary?.avgStreakDays ?? 0),
       },
       { headers: CORS_HEADERS }
     );
