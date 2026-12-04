@@ -43,7 +43,7 @@ export interface ClerkUser {
 
 export interface ClerkClient {
   loaded?: boolean;
-  load?: (opts?: { publishableKey?: string }) => Promise<void>;
+  load?: (opts?: { publishableKey?: string; ui?: { ClerkUI: unknown } }) => Promise<void>;
   user?: ClerkUser | null;
   session?: {
     getToken: (options?: { template?: string }) => Promise<string | null>;
@@ -133,8 +133,8 @@ export interface SaaSAuthService {
   initializeClerk: (opts?: { publishableKey?: string }) => Promise<boolean>;
   isClerkLoaded: () => boolean;
   getClerkToken: (template?: string) => Promise<string | null>;
-  openClerkSignIn: (options?: { redirectUrl?: string }) => Promise<void>;
-  openClerkSignUp: (options?: { redirectUrl?: string }) => Promise<void>;
+  openClerkSignIn: (options?: { fallbackRedirectUrl?: string }) => Promise<void>;
+  openClerkSignUp: (options?: { fallbackRedirectUrl?: string }) => Promise<void>;
   openClerkUserProfile: () => Promise<void>;
   clerkSignOut: () => Promise<void>;
   getCachedProfile: () => CachedUserProfile | null;
@@ -306,7 +306,12 @@ export function createSaaSAuthService({
         }
 
         if (typeof activeClerk.load === 'function' && !activeClerk.loaded) {
-          await activeClerk.load({ publishableKey: key });
+          // Core 3: os componentes vêm do @clerk/ui, que se registra em window ao carregar.
+          const ClerkUI =
+            typeof window !== 'undefined'
+              ? (window as { __internal_ClerkUICtor?: unknown }).__internal_ClerkUICtor
+              : undefined;
+          await activeClerk.load({ publishableKey: key, ...(ClerkUI ? { ui: { ClerkUI } } : {}) });
         }
 
         attachClerkListener();
@@ -342,13 +347,13 @@ export function createSaaSAuthService({
     }
   }
 
-  async function openClerkSignIn(options?: { redirectUrl?: string }): Promise<void> {
+  async function openClerkSignIn(options?: { fallbackRedirectUrl?: string }): Promise<void> {
     if (activeClerk && typeof activeClerk.openSignIn === 'function') {
       await activeClerk.openSignIn(options);
     }
   }
 
-  async function openClerkSignUp(options?: { redirectUrl?: string }): Promise<void> {
+  async function openClerkSignUp(options?: { fallbackRedirectUrl?: string }): Promise<void> {
     if (activeClerk && typeof activeClerk.openSignUp === 'function') {
       await activeClerk.openSignUp(options);
     }

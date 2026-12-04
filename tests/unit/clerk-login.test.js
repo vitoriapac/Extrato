@@ -4,6 +4,7 @@ import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import {
   buildClerkScriptUrl,
+  buildClerkUiScriptUrl,
   clerkFrontendApiFromPublishableKey,
   loadClerkScript,
 } from '../../src/auth/clerk-script-loader.ts';
@@ -91,10 +92,14 @@ test('clerkFrontendApiFromPublishableKey decodifica chave válida e rejeita inv�
   assert.equal(clerkFrontendApiFromPublishableKey('pk_live_!!!'), null);
 });
 
-test('buildClerkScriptUrl monta URL oficial @5', () => {
+test('buildClerkScriptUrl e buildClerkUiScriptUrl montam as URLs do Core 3', () => {
   assert.equal(
     buildClerkScriptUrl('clerk.extratoestudos.com.br'),
-    'https://clerk.extratoestudos.com.br/npm/@clerk/clerk-js@5/dist/clerk.browser.js'
+    'https://clerk.extratoestudos.com.br/npm/@clerk/clerk-js@6/dist/clerk.browser.js'
+  );
+  assert.equal(
+    buildClerkUiScriptUrl('https://clerk.extratoestudos.com.br/'),
+    'https://clerk.extratoestudos.com.br/npm/@clerk/ui@1/dist/ui.browser.js'
   );
 });
 
@@ -106,11 +111,13 @@ test('loadClerkScript reutiliza script em chamadas concorrentes e resolve instâ
   const p1 = loadClerkScript({ publishableKey, documentRef, windowRef, timeoutMs: 2000 });
   const p2 = loadClerkScript({ publishableKey, documentRef, windowRef, timeoutMs: 2000 });
 
-  assert.equal(appendedScripts.length, 1);
-  const scriptEl = appendedScripts[0];
+  // Core 3: UI e clerk-js, uma vez só mesmo com chamadas concorrentes.
+  assert.equal(appendedScripts.length, 2);
+  const [uiEl, scriptEl] = appendedScripts;
+  assert.equal(uiEl.src, 'https://clerk.extratoestudos.com.br/npm/@clerk/ui@1/dist/ui.browser.js');
   assert.equal(
     scriptEl.src,
-    'https://clerk.extratoestudos.com.br/npm/@clerk/clerk-js@5/dist/clerk.browser.js'
+    'https://clerk.extratoestudos.com.br/npm/@clerk/clerk-js@6/dist/clerk.browser.js'
   );
   assert.equal(scriptEl.async, true);
   assert.equal(scriptEl.crossOrigin, 'anonymous');
@@ -124,6 +131,7 @@ test('loadClerkScript reutiliza script em chamadas concorrentes e resolve instâ
     }
   };
   emit(scriptEl, 'load');
+  emit(uiEl, 'load');
 
   const [c1, c2] = await Promise.all([p1, p2]);
   assert.ok(c1);
@@ -140,8 +148,8 @@ test('loadClerkScript resolve null em error e em timeout', async () => {
     windowRef: {},
     timeoutMs: 2000,
   });
-  assert.equal(scriptsErr.length, 1);
-  emitErr(scriptsErr[0], 'error');
+  assert.equal(scriptsErr.length, 2);
+  emitErr(scriptsErr[1], 'error');
   assert.equal(await errPromise, null);
 
   const { documentRef: docTimeout } = createFakeDom();
@@ -205,6 +213,33 @@ test('createSaaSAuthService inicializa Clerk uma única vez e sincroniza perfil 
   });
   assert.equal(await failingService.initializeClerk(), false);
   assert.equal(failingService.isClerkLoaded(), false);
+});
+
+test('Core 3: initializeClerk passa a UI do @clerk/ui ao load()', async () => {
+  class FakeClerkUI {}
+  const previousWindow = globalThis.window;
+  globalThis.window = { __internal_ClerkUICtor: FakeClerkUI };
+  let loadOptions;
+  const fakeClerk = {
+    loaded: false,
+    user: null,
+    async load(opts) {
+      loadOptions = opts;
+      fakeClerk.loaded = true;
+    },
+    addListener: () => () => {},
+  };
+  try {
+    const service = createSaaSAuthService({
+      config: { supabaseUrl: '', supabaseAnonKey: '', clerkPublishableKey: 'pk_live_Y2xlcmsuZXh0cmF0b2VzdHVkb3MuY29tLmJyJA' },
+      storage: createMemoryStorage(),
+      loadClerk: async () => fakeClerk,
+    });
+    assert.equal(await service.initializeClerk(), true);
+    assert.equal(loadOptions.ui.ClerkUI, FakeClerkUI);
+  } finally {
+    globalThis.window = previousWindow;
+  }
 });
 
 test('AuthAccountModal SSR com showMagicLink=false e estados do Clerk sem emojis', () => {

@@ -70,9 +70,18 @@ export function clerkFrontendApiFromPublishableKey(key: string): string | null {
   return host;
 }
 
-export function buildClerkScriptUrl(host: string, major = '5'): string {
-  const cleanHost = host.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-  return `https://${cleanHost}/npm/@clerk/clerk-js@${major}/dist/clerk.browser.js`;
+// Core 3: clerk-js@6 traz só a lógica; os componentes (openSignIn etc.) vêm do @clerk/ui@1.
+export const CLERK_JS_MAJOR = '6';
+export const CLERK_UI_MAJOR = '1';
+
+const cleanClerkHost = (host: string) => host.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+
+export function buildClerkScriptUrl(host: string, major = CLERK_JS_MAJOR): string {
+  return `https://${cleanClerkHost(host)}/npm/@clerk/clerk-js@${major}/dist/clerk.browser.js`;
+}
+
+export function buildClerkUiScriptUrl(host: string, major = CLERK_UI_MAJOR): string {
+  return `https://${cleanClerkHost(host)}/npm/@clerk/ui@${major}/dist/ui.browser.js`;
 }
 
 function resolveClerkInstance(
@@ -98,7 +107,7 @@ export function loadClerkScript({
   documentRef = (typeof document !== 'undefined' ? document : null) as ClerkDocumentLike | null,
   windowRef = (typeof window !== 'undefined' ? window : null) as ClerkWindowLike | null,
   timeoutMs = 15000,
-  majorVersion = '5',
+  majorVersion = CLERK_JS_MAJOR,
 }: LoadClerkScriptOptions): Promise<ClerkClient | null> {
   if (!publishableKey || !windowRef) {
     return Promise.resolve(null);
@@ -151,6 +160,23 @@ export function loadClerkScript({
     return fallbackPromise;
   }
 
+  // A UI carrega em paralelo; se falhar, o Clerk ainda funciona, só sem os modais.
+  const uiScript = documentRef.createElement('script') as ClerkScriptElementLike;
+  uiScript.src = buildClerkUiScriptUrl(host);
+  uiScript.async = true;
+  uiScript.crossOrigin = 'anonymous';
+  uiScript.setAttribute('data-extrato-clerk-ui', '');
+  const uiLoaded = new Promise<void>(resolve => {
+    const uiTimer = setTimeout(resolve, timeoutMs);
+    const done = () => {
+      clearTimeout(uiTimer);
+      resolve();
+    };
+    uiScript.addEventListener('load', done);
+    uiScript.addEventListener('error', done);
+  });
+  documentRef.head.appendChild(uiScript);
+
   const promise = new Promise<ClerkClient | null>(resolve => {
     const script = documentRef.createElement('script') as ClerkScriptElementLike;
     script.src = buildClerkScriptUrl(host, majorVersion);
@@ -183,7 +209,7 @@ export function loadClerkScript({
     };
 
     const onLoad = () => {
-      finish(resolveClerkInstance(windowRef.Clerk, publishableKey));
+      void uiLoaded.then(() => finish(resolveClerkInstance(windowRef.Clerk, publishableKey)));
     };
 
     const onError = () => {
