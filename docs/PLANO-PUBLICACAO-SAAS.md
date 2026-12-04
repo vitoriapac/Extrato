@@ -1,6 +1,6 @@
 # Plano de Publicação SaaS, SEO e Crescimento — Extrato de Estudos
 
-Este documento complementa o [PLANO-TRANSFORMACAO-SAAS.md](file:///c:/Users/vitor/Documents/Extrato/docs/PLANO-TRANSFORMACAO-SAAS.md) com o roteiro prático de **publicação em produção**, **SEO técnico** e **estratégias de melhoria e visibilidade** para transformar o Extrato de Estudos em um SaaS escalável.
+Os próximos passos estão em [PLANO-EVOLUCAO-SAAS.md](file:///c:/Users/vitor/Documents/Extrato/docs/PLANO-EVOLUCAO-SAAS.md). Este documento complementa o [PLANO-TRANSFORMACAO-SAAS.md](file:///c:/Users/vitor/Documents/Extrato/docs/PLANO-TRANSFORMACAO-SAAS.md) com o roteiro prático de **publicação em produção**, **SEO técnico** e **estratégias de melhoria e visibilidade** para transformar o Extrato de Estudos em um SaaS escalável.
 
 ---
 

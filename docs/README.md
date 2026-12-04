@@ -10,7 +10,7 @@ Pontos de entrada na raiz do repositório: [README](../README.md), [ARCHITECTURE
 - **Critérios de UX e jornada:** [VISUAL-HIERARCHY](VISUAL-HIERARCHY.md), [PRODUCT-JOURNEY-AUDIT](PRODUCT-JOURNEY-AUDIT.md) e [PRODUCT-EXPERIENCE-GATE](PRODUCT-EXPERIENCE-GATE.md).
 - **Regras do motor de planejamento e projeção:** [PLANNING-SUSTAINABILITY](PLANNING-SUSTAINABILITY.md), [RECOVERY-EXECUTION](RECOVERY-EXECUTION.md), [PROJECTION-EVIDENCE-CONTRACT](PROJECTION-EVIDENCE-CONTRACT.md), [projecao-atingimento-contrato](projecao-atingimento-contrato.md) e [STRATEGIC-CYCLE](STRATEGIC-CYCLE.md). [PLANO-PENDENCIAS-CRITICA](PLANO-PENDENCIAS-CRITICA.md) segue aqui até confirmar que os lotes acabaram.
 - **Demonstração e acessibilidade:** [DEMO-SCENARIO](DEMO-SCENARIO.md) e [ROTEIRO-AUDITORIA-NVDA](ROTEIRO-AUDITORIA-NVDA.md).
-- **SaaS (reservado):** [PLANO-TRANSFORMACAO-SAAS](PLANO-TRANSFORMACAO-SAAS.md).
+- **SaaS:** [PLANO-TRANSFORMACAO-SAAS](PLANO-TRANSFORMACAO-SAAS.md) (arquitetura e fases construídas), [PLANO-PUBLICACAO-SAAS](PLANO-PUBLICACAO-SAAS.md) (o que está publicado) e [PLANO-EVOLUCAO-SAAS](PLANO-EVOLUCAO-SAAS.md) (próximos passos, do lançamento ao crescimento).
 - **Pendências de planejamento:** [superpowers/plans/](superpowers/plans/) mantém a auditoria visual (itens de acessibilidade ainda abertos) e o plano de correções de segurança, a conferir contra o [SECURITY-AUDIT](../SECURITY-AUDIT.md).
 
 ## Arquivo (`docs/arquivo/`)
