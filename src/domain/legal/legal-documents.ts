@@ -4,7 +4,7 @@
  * Módulo puramente algorítmico e determinístico em TypeScript, sem dependências de UI/DOM.
  */
 
-export const CURRENT_LEGAL_VERSION = '2026-12-v1';
+export const CURRENT_LEGAL_VERSION = '2026-12-v2';
 
 export interface LegalMetadata {
   version: string;
@@ -19,8 +19,8 @@ export interface LegalMetadata {
 
 export const LEGAL_METADATA: LegalMetadata = {
   version: CURRENT_LEGAL_VERSION,
-  lastUpdated: '03 de dezembro de 2026',
-  effectiveDate: '03 de dezembro de 2026',
+  lastUpdated: '04 de dezembro de 2026',
+  effectiveDate: '04 de dezembro de 2026',
   dpoEmail: 'privacidade@extratoestudos.com.br',
   supportEmail: 'suporte@extratoestudos.com.br',
   companyName: 'Extrato de Estudos Tecnologia Ltda.',
@@ -153,15 +153,16 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       id: 'subprocessadores',
       title: '3. Operadores Técnicos e Subprocessadores Homologados',
-      simpleSummary: 'Trabalhamos com Clerk, Supabase, AbacatePay, Resend, PostHog e Cloudflare/Vercel. Alguns ficam fora do Brasil.',
+      simpleSummary: 'Trabalhamos com Clerk, Google (login opcional), Supabase, AbacatePay, Resend, PostHog e Cloudflare. Alguns ficam fora do Brasil.',
       content: [
         'Clerk: fornecedor de gestão de identidade, autenticação multifator (MFA), gerenciamento de sessões e perfil.',
+        'Google: login opcional com a conta Google. Se você escolher entrar assim, o Google compartilha com o Clerk seu nome, e-mail e foto de perfil, e nada além disso é pedido. Você também pode entrar só com e-mail.',
         'Supabase: infraestrutura de banco de dados PostgreSQL hospedada com criptografia em repouso e políticas RLS de isolamento estrito.',
         'AbacatePay / Gateway de Pagamento: processador de pagamentos PIX e Cartão de Crédito em conformidade PCI-DSS SAQ-A. O Extrato de Estudos armazena apenas a bandeira e os últimos 4 dígitos do cartão (card_last4), jamais tendo acesso a números completos de cartão ou códigos de segurança (CVV).',
         'Resend: serviço de mensageria para envio seguro de e-mails transacionais, confirmações de pagamento e alertas de segurança autenticados por SPF/DKIM/DMARC.',
-        'Cloudflare / Vercel: rede de distribuição de conteúdo (CDN) e proteção contra ataques de negação de serviço (DDoS).',
+        'Cloudflare: hospedagem do site, rede de distribuição de conteúdo (CDN) e proteção contra ataques de negação de serviço (DDoS).',
         'PostHog: análise de uso do produto, ativada só com o seu consentimento. Não recebe o conteúdo dos seus estudos.',
-        'Transferência internacional (Art. 33 da LGPD): Clerk, Resend, PostHog, Cloudflare e Vercel processam dados nos Estados Unidos, e a infraestrutura do Supabase pode estar fora do Brasil. As transferências se apoiam nas cláusulas contratuais de proteção de dados oferecidas por esses fornecedores (Art. 33, II) e, para a telemetria, no seu consentimento específico (Art. 33, VIII).',
+        'Transferência internacional (Art. 33 da LGPD): Clerk, Google, Resend, PostHog e Cloudflare processam dados nos Estados Unidos, e a infraestrutura do Supabase pode estar fora do Brasil. As transferências se apoiam nas cláusulas contratuais de proteção de dados oferecidas por esses fornecedores (Art. 33, II) e, para a telemetria, no seu consentimento específico (Art. 33, VIII).',
       ],
     },
     {
