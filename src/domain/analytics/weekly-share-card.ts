@@ -122,6 +122,6 @@ export function buildWeeklyShareCaption(data: WeeklyShareCardData): string {
   return [
     `Extrato da Semana (${data.periodLabel}) — ${data.displayName}`,
     `${data.formattedHours} líquidos em ${data.activeDaysCount} dia(s) | Sequência: ${data.streakDays} dia(s)${accuracyPart}`,
-    'Registrado no Extrato de Estudos (extratodeestudos.com.br)',
+    'Registrado no Extrato de Estudos (extratoestudos.com.br)',
   ].join('\n');
 }

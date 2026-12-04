@@ -33,7 +33,7 @@ export function createAppTelemetryCoordinator({
   config: SaaSPublicConfig;
   fetchImpl?: typeof fetch;
   storage?: Storage;
-  getAuthContext?: () => AppTelemetryAuthContext;
+  getAuthContext?: () => AppTelemetryAuthContext | Promise<AppTelemetryAuthContext>;
   initialConsent?: boolean;
 }): AppTelemetryCoordinator {
   const posthog = createPostHogClient({
@@ -53,7 +53,8 @@ export function createAppTelemetryCoordinator({
     featureKey: string | undefined,
     auth: AppTelemetryAuthContext
   ): Promise<boolean> {
-    if (!supabaseUrl || !supabaseAnonKey || !auth.userId || !auth.accessToken || !fetchImpl) {
+    // LGPD: o canal próprio respeita o mesmo consentimento do PostHog.
+    if (!posthog.hasConsent() || !supabaseUrl || !supabaseAnonKey || !auth.accessToken || !fetchImpl) {
       return false;
     }
 
@@ -85,7 +86,14 @@ export function createAppTelemetryCoordinator({
     properties: Record<string, unknown> & { featureKey?: string } = {},
     explicitAuth?: AppTelemetryAuthContext
   ): Promise<{ posthogSent: boolean; supabaseSent: boolean }> {
-    const auth = explicitAuth || (getAuthContext ? getAuthContext() : {});
+    let auth: AppTelemetryAuthContext = explicitAuth || {};
+    if (!explicitAuth && getAuthContext) {
+      try {
+        auth = (await getAuthContext()) || {};
+      } catch {
+        auth = {};
+      }
+    }
     const { featureKey, ...cleanProps } = properties;
 
     const [posthogSent, supabaseSent] = await Promise.all([

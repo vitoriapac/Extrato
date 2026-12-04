@@ -8,6 +8,8 @@ import {
   createSaaSAuthService,
   type CachedUserProfile,
 } from '../../auth/saas-auth-service.js';
+import type { TelemetryEventName } from '../../application/telemetry/posthog-client.js';
+import { setTelemetryTokenProvider } from '../../application/telemetry/telemetry-auth.js';
 import { SAAS_PUBLIC_CONFIG } from '../../config/saas-public-config.js';
 import type { WeeklyShareCardData, WeeklyShareSessionInput } from '../../domain/analytics/weekly-share-card.js';
 import type { BillingCycle, PaymentMethod } from '../../domain/billing/entitlements.js';
@@ -21,6 +23,22 @@ import { TelemetryConsentBanner } from './TelemetryConsentBanner.js';
 import { WeeklyShareCardModal } from './WeeklyShareCardModal.js';
 
 const PRO_WAITLIST_KEY = 'extrato_pro_waitlist_email_v1';
+
+function track(event: TelemetryEventName, properties: Record<string, unknown> = {}) {
+  document.dispatchEvent(new CustomEvent('extrato:telemetry', { detail: { event, properties } }));
+}
+
+function weeklyDigestSummary(displayName?: string | null) {
+  const card = getWeeklyShareCardData({ displayName });
+  return {
+    periodLabel: card.periodLabel,
+    totalMinutes: card.totalMinutes,
+    questionsTotal: card.questionsTotal,
+    questionsCorrect: card.questionsCorrect,
+    sessionsCount: card.sessionsCount,
+    activeDaysCount: card.activeDaysCount,
+  };
+}
 
 /**
  * Ilha reativa do cabeçalho para autenticação SaaS, perfil e cadastro/upgrade para o plano Pro.
@@ -97,6 +115,17 @@ export function SaaSAccountIsland() {
       cancelled = true;
     };
   }, [authService, clerkStatus, profile?.userId]);
+
+  useEffect(() => {
+    setTelemetryTokenProvider(() => authService.getClerkToken());
+    return () => setTelemetryTokenProvider(null);
+  }, [authService]);
+
+  // Com opt-in, atualiza no servidor os totais da semana (uma vez por abertura logada).
+  useEffect(() => {
+    if (!sessionReady || !profile?.userId || !weeklyDigestOptIn) return;
+    void authService.saveWeeklyDigest(true, weeklyDigestSummary(profile.displayName));
+  }, [authService, sessionReady, profile?.userId]);
 
   const cloudProvider = useMemo(() => {
     const baseUrl = SAAS_PUBLIC_CONFIG.supabaseUrl?.replace(/\/+$/, '');
@@ -251,19 +280,16 @@ export function SaaSAccountIsland() {
     if (!email || !email.includes('@')) {
       return { ok: false, error: 'Informe um e-mail válido.' };
     }
+    const saved = await authService.joinProWaitlist(email.trim());
+    if (!saved) {
+      return { ok: false, error: 'Não foi possível registrar agora. Tente de novo em instantes.' };
+    }
     try {
-      window.localStorage?.setItem(PRO_WAITLIST_KEY, email);
+      window.localStorage?.setItem(PRO_WAITLIST_KEY, email.trim());
     } catch {
       // Ignora falhas de storage
     }
-    document.dispatchEvent(
-      new CustomEvent('extrato:telemetry', {
-        detail: {
-          event: 'pro_checkout_started',
-          properties: { waitlist: true, featureKey: 'pro_waitlist' },
-        },
-      })
-    );
+    track('pro_waitlist_joined', { featureKey: 'pro_waitlist' });
     return { ok: true };
   }
 
@@ -276,31 +302,38 @@ export function SaaSAccountIsland() {
     setAccountOpen(false);
   }
 
+  async function handleDeleteAccount(): Promise<{ ok: boolean; error?: string }> {
+    const result = await authService.deleteAccount();
+    if (result.ok) await handleLogout();
+    return result;
+  }
+
   function handleSyncNow() {
     if (!cloudProvider) return;
-    document.dispatchEvent(
-      new CustomEvent('extrato:telemetry', { detail: { name: 'cloud_sync_manual' } })
-    );
+    track('cloud_sync_manual', { featureKey: 'cloud_sync' });
     document.dispatchEvent(new CustomEvent(CLOUD_SYNC_NOW_EVENT));
   }
 
-  function handleToggleWeeklyDigest(enabled: boolean) {
+  async function handleToggleWeeklyDigest(enabled: boolean) {
     setWeeklyDigestOptInState(enabled);
-    setWeeklyDigestOptIn(enabled);
-    document.dispatchEvent(
-      new CustomEvent('extrato:telemetry', {
-        detail: { name: 'weekly_digest_opt_in_changed', enabled },
-      })
+    const saved = await authService.saveWeeklyDigest(
+      enabled,
+      enabled ? weeklyDigestSummary(profile?.displayName) : null
     );
+    if (!saved) {
+      // Sem servidor não há envio: volta o interruptor para não prometer o que não sai.
+      setWeeklyDigestOptInState(!enabled);
+      return;
+    }
+    setWeeklyDigestOptIn(enabled);
+    track('weekly_digest_opt_in_changed', { enabled, featureKey: 'weekly_digest' });
   }
 
   function handleOpenShareCard() {
     setShareCardData(getWeeklyShareCardData({ displayName: profile?.displayName }));
     setAccountOpen(false);
     setShareCardOpen(true);
-    document.dispatchEvent(
-      new CustomEvent('extrato:telemetry', { detail: { name: 'weekly_share_card_opened' } })
-    );
+    track('weekly_share_card_opened', { featureKey: 'weekly_share_card' });
   }
 
   function openSignIn() {
@@ -402,6 +435,7 @@ export function SaaSAccountIsland() {
           setPaywallOpen(true);
         }}
         onLogout={() => void handleLogout()}
+        onDeleteAccount={handleDeleteAccount}
       />
 
       <PaywallModal

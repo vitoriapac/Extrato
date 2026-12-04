@@ -7,7 +7,11 @@ export type TelemetryEventName =
   | 'tab_viewed'
   | 'study_session_completed'
   | 'paywall_opened'
-  | 'pro_checkout_started';
+  | 'pro_checkout_started'
+  | 'pro_waitlist_joined'
+  | 'cloud_sync_manual'
+  | 'weekly_digest_opt_in_changed'
+  | 'weekly_share_card_opened';
 
 export interface PostHogClientConfig {
   apiKey?: string;

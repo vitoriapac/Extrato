@@ -68,3 +68,23 @@ test('customer: normaliza válidos e rejeita inválidos', () => {
     { taxId: 'abc45678909' }, { cellphone: '12ab' }, { email: 5 },
   ]) assert.ok('error' in parseCustomer(c), JSON.stringify(c));
 });
+
+test('buildWeeklyDigest formata horas, acerto e semana sem questões', async () => {
+  const { buildWeeklyDigest } = await import('../../supabase/functions/_shared/weekly-digest.ts');
+  const full = buildWeeklyDigest('Ana', {
+    periodLabel: '23/11 a 29/11',
+    totalMinutes: 135,
+    questionsTotal: 40,
+    questionsCorrect: 30,
+    sessionsCount: 5,
+    activeDaysCount: 4,
+  });
+  assert.equal(full.subject, 'Seu Extrato da Semana (23/11 a 29/11): 2h15 estudadas');
+  assert.match(full.text, /Questões: 40 \(75% de acerto\)/);
+  assert.match(full.text, /desligue o resumo semanal/);
+
+  const empty = buildWeeklyDigest(null, { totalMinutes: 'x' });
+  assert.match(empty.text, /^Olá, Estudante\./);
+  assert.match(empty.text, /Nenhuma questão registrada/);
+  assert.match(empty.subject, /0h00/);
+});

@@ -17,7 +17,7 @@ import { mountProgressiveLists } from '../ui/progressive-list.js';
 import { mountSaaSAccount } from './mount-saas-account.js';
 import { SAAS_PUBLIC_CONFIG } from '../config/saas-public-config.js';
 import { createAppTelemetryCoordinator } from '../application/telemetry/app-telemetry-coordinator.js';
-import { loadAnalyticsSessionToken } from '../application/analytics/analytics-auth-controller.js';
+import { getTelemetryAccessToken } from '../application/telemetry/telemetry-auth.js';
 import { loadCachedProfile } from '../auth/saas-auth-service.js';
 import type { TelemetryEventName } from '../application/telemetry/posthog-client.js';
 
@@ -49,9 +49,9 @@ export function setupApplicationLifecycle(config: ApplicationLifecycleConfig): v
   if (!config.isTestMode && config.document && typeof config.document.addEventListener === 'function') {
     const telemetry = createAppTelemetryCoordinator({
       config: SAAS_PUBLIC_CONFIG,
-      getAuthContext: () => ({
+      getAuthContext: async () => ({
         userId: loadCachedProfile()?.userId,
-        accessToken: loadAnalyticsSessionToken(),
+        accessToken: await getTelemetryAccessToken(),
       }),
     });
     void telemetry.track('app_opened', { featureKey: 'app_shell' });

@@ -35,6 +35,7 @@ export interface AuthAccountModalProps {
   onChangePaymentMethod?: () => void;
   onCancelAutoRenew?: () => void;
   onLogout?: () => void;
+  onDeleteAccount?: () => Promise<{ ok: boolean; error?: string }>;
   weeklyDigestOptIn?: boolean;
   onToggleWeeklyDigest?: (enabled: boolean) => void;
   onOpenShareCard?: () => void;
@@ -79,6 +80,7 @@ export function AuthAccountModal({
   onChangePaymentMethod,
   onCancelAutoRenew,
   onLogout,
+  onDeleteAccount,
   weeklyDigestOptIn = false,
   onToggleWeeklyDigest,
   onOpenShareCard,
@@ -88,6 +90,21 @@ export function AuthAccountModal({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  async function handleDeleteAccount() {
+    if (!onDeleteAccount || deleting) return;
+    const confirmed = window.confirm(
+      'Excluir sua conta apaga o perfil, a assinatura e os dados salvos na nuvem. Os estudos guardados neste navegador continuam aqui. Não dá para desfazer. Continuar?'
+    );
+    if (!confirmed) return;
+    setDeleting(true);
+    setDeleteError(null);
+    const result = await onDeleteAccount();
+    setDeleting(false);
+    if (!result.ok) setDeleteError(result.error || 'Não foi possível excluir a conta agora.');
+  }
 
   const isAuthenticated = Boolean(userEmail);
   const isPaid = planTier === 'pro' || planTier === 'mentor';
@@ -319,6 +336,16 @@ export function AuthAccountModal({
               <Button variant="ghost" size="small" iconLeft="logout" onClick={onLogout}>
                 Sair da conta
               </Button>
+            )}
+            {onDeleteAccount && (
+              <Button variant="ghost" size="small" onClick={() => void handleDeleteAccount()} disabled={deleting}>
+                {deleting ? 'Excluindo conta…' : 'Excluir conta e dados na nuvem'}
+              </Button>
+            )}
+            {deleteError && (
+              <p role="alert" class="text-xs text-danger m-0">
+                {deleteError}
+              </p>
             )}
           </div>
         </div>

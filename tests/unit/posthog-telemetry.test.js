@@ -105,3 +105,31 @@ test('createAppTelemetryCoordinator envia para PostHog e Supabase app_usage_even
     )
   );
 });
+
+test('createAppTelemetryCoordinator não grava no Supabase sem consentimento e aceita token assíncrono', async () => {
+  const requests = [];
+  const storage = createMemoryStorage();
+  const coordinator = createAppTelemetryCoordinator({
+    config: {
+      supabaseUrl: 'https://exemplo.supabase.co',
+      supabaseAnonKey: 'anon_key',
+      posthogKey: 'phc_key',
+    },
+    storage,
+    getAuthContext: async () => ({ accessToken: 'clerk_jwt' }),
+    fetchImpl: async (url, init) => {
+      requests.push({ url: String(url), headers: init?.headers });
+      return new Response('', { status: 201 });
+    },
+  });
+
+  const blocked = await coordinator.track('cloud_sync_manual', { featureKey: 'cloud_sync' });
+  assert.deepEqual(blocked, { posthogSent: false, supabaseSent: false });
+  assert.equal(requests.length, 0);
+
+  coordinator.posthog.setConsent(true);
+  const sent = await coordinator.track('cloud_sync_manual', { featureKey: 'cloud_sync' });
+  assert.equal(sent.supabaseSent, true);
+  const supabaseCall = requests.find(r => r.url.includes('/rest/v1/app_usage_events'));
+  assert.equal(supabaseCall.headers.Authorization, 'Bearer clerk_jwt');
+});

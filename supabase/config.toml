@@ -20,3 +20,6 @@ verify_jwt = false
 
 [functions.subscription-lifecycle-cron]
 verify_jwt = false
+
+[functions.account-delete]
+verify_jwt = false

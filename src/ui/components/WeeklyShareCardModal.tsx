@@ -116,7 +116,7 @@ function renderShareCardPngDataUrl(data: WeeklyShareCardData): string | null {
   // Rodapé
   ctx.fillStyle = secondaryColor;
   ctx.font = '18px system-ui, -apple-system, sans-serif';
-  ctx.fillText('extratodeestudos.com.br', 96, 536);
+  ctx.fillText('extratoestudos.com.br', 96, 536);
 
   return canvas.toDataURL('image/png');
 }
@@ -214,7 +214,7 @@ export function WeeklyShareCardModal({ open, onClose, data }: WeeklyShareCardMod
           </div>
 
           <div class="flex items-center justify-between text-xs text-secondary pt-1 border-t border-border-default">
-            <span>extratodeestudos.com.br</span>
+            <span>extratoestudos.com.br</span>
             <span>Resumo dos últimos 7 dias</span>
           </div>
         </div>

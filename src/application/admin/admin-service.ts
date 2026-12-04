@@ -124,7 +124,7 @@ export const MOCK_ADMIN_PROFILES: AdminUserProfile[] = [
   {
     id: 'usr_mock_006',
     clerkUserId: 'user_2xyz006',
-    email: 'admin.operacoes@extratodeestudos.com.br',
+    email: 'admin.operacoes@extratoestudos.com.br',
     displayName: 'Admin Operações',
     avatarUrl: null,
     planTier: 'pro',

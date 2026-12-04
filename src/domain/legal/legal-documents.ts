@@ -4,7 +4,7 @@
  * Módulo puramente algorítmico e determinístico em TypeScript, sem dependências de UI/DOM.
  */
 
-export const CURRENT_LEGAL_VERSION = '2026-11-v1';
+export const CURRENT_LEGAL_VERSION = '2026-12-v1';
 
 export interface LegalMetadata {
   version: string;
@@ -19,10 +19,10 @@ export interface LegalMetadata {
 
 export const LEGAL_METADATA: LegalMetadata = {
   version: CURRENT_LEGAL_VERSION,
-  lastUpdated: '08 de novembro de 2026',
-  effectiveDate: '08 de novembro de 2026',
-  dpoEmail: 'privacidade@extratodeestudos.com.br',
-  supportEmail: 'suporte@extratodeestudos.com.br',
+  lastUpdated: '03 de dezembro de 2026',
+  effectiveDate: '03 de dezembro de 2026',
+  dpoEmail: 'privacidade@extratoestudos.com.br',
+  supportEmail: 'suporte@extratoestudos.com.br',
   companyName: 'Extrato de Estudos Tecnologia Ltda.',
   cnpj: '69.987.492/0001-57',
   jurisdiction: 'Foro do domicílio do consumidor (Art. 101, I do Código de Defesa do Consumidor)',
@@ -92,7 +92,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
       simpleSummary: 'Você tem 7 dias corridos para testar e pedir reembolso integral imediato caso não fique satisfeito.',
       content: [
         'Em estrito cumprimento ao Art. 49 do Código de Defesa do Consumidor (Lei nº 8.078/1990), o assinante tem o direito de desistir imotivadamente da contratação no prazo de até 7 (sete) dias corridos a contar da confirmação do pagamento.',
-        'A solicitação de estorno pode ser feita diretamente pelo painel da conta ou via canal de suporte (suporte@extratodeestudos.com.br).',
+        'A solicitação de estorno pode ser feita diretamente pelo painel da conta ou via canal de suporte (suporte@extratoestudos.com.br).',
         'O reembolso é integral, processado de forma imediata (devolução via PIX para a chave pagadora ou estorno na fatura do cartão de crédito).',
       ],
     },
@@ -146,18 +146,22 @@ export const PRIVACY_POLICY: LegalDocument = {
         'Execução de Contrato (Art. 7º, V): nome, e-mail, identificador de autenticação Clerk (sub), foto/avatar opcional e estado de estudo sincronizado para entrega do serviço.',
         'Cumprimento de Obrigação Legal e Regulatória (Art. 7º, II): CPF/CNPJ (taxId), telefone e registros fiscais de pagamento exigidos pelas autoridades tributárias, bem como registros de acesso à aplicação mantidos pelo prazo legal de 6 meses (Art. 15 da Lei nº 12.965/2014 - Marco Civil da Internet).',
         'Legítimo Interesse e Prevenção à Fraude (Art. 7º, IX e Art. 11, II, "g"): identificador de dispositivo técnico (device_id), hashes de integridade (checksum_sha256) e limites de requisições por segundo para proteção da infraestrutura.',
+        'Consentimento (Art. 7º, I): métricas de uso do produto (telas abertas, sessões concluídas, cliques em planos), enviadas ao PostHog e à nossa base no Supabase só depois que você aceita no aviso de telemetria. Você pode revogar a qualquer momento, e os dois canais deixam de receber dados.',
+        'Consentimento (Art. 7º, I): e-mail informado na pré-reserva do plano Pro, usado só para avisar sobre o lançamento; e, se você ligar o resumo semanal, os totais da semana (minutos, sessões, dias ativos e questões) calculados no seu aparelho, usados só para montar o e-mail. Desligar o resumo apaga esses totais.',
       ],
     },
     {
       id: 'subprocessadores',
       title: '3. Operadores Técnicos e Subprocessadores Homologados',
-      simpleSummary: 'Trabalhamos apenas com parceiros de alto nível de segurança (Clerk, Supabase, AbacatePay, Resend e Cloudflare).',
+      simpleSummary: 'Trabalhamos com Clerk, Supabase, AbacatePay, Resend, PostHog e Cloudflare/Vercel. Alguns ficam fora do Brasil.',
       content: [
         'Clerk: fornecedor de gestão de identidade, autenticação multifator (MFA), gerenciamento de sessões e perfil.',
         'Supabase: infraestrutura de banco de dados PostgreSQL hospedada com criptografia em repouso e políticas RLS de isolamento estrito.',
         'AbacatePay / Gateway de Pagamento: processador de pagamentos PIX e Cartão de Crédito em conformidade PCI-DSS SAQ-A. O Extrato de Estudos armazena apenas a bandeira e os últimos 4 dígitos do cartão (card_last4), jamais tendo acesso a números completos de cartão ou códigos de segurança (CVV).',
         'Resend: serviço de mensageria para envio seguro de e-mails transacionais, confirmações de pagamento e alertas de segurança autenticados por SPF/DKIM/DMARC.',
         'Cloudflare / Vercel: rede de distribuição de conteúdo (CDN) e proteção contra ataques de negação de serviço (DDoS).',
+        'PostHog: análise de uso do produto, ativada só com o seu consentimento. Não recebe o conteúdo dos seus estudos.',
+        'Transferência internacional (Art. 33 da LGPD): Clerk, Resend, PostHog, Cloudflare e Vercel processam dados nos Estados Unidos, e a infraestrutura do Supabase pode estar fora do Brasil. As transferências se apoiam nas cláusulas contratuais de proteção de dados oferecidas por esses fornecedores (Art. 33, II) e, para a telemetria, no seu consentimento específico (Art. 33, VIII).',
       ],
     },
     {
@@ -166,7 +170,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       simpleSummary: 'Nunca vendemos nem compartilhamos seus dados pessoais com redes de anúncios ou terceiros.',
       content: [
         'Não vendemos, alugamos, licenciamos ou comercializamos dados de usuários sob nenhuma circunstância.',
-        'A plataforma não contém rastreadores publicitários invasivos, pixels de redes sociais de terceiros ou qualquer mecanismo de perfilamento comercial.',
+        'A plataforma não contém rastreadores publicitários, pixels de redes sociais ou perfilamento comercial. A única análise de uso (PostHog) depende do seu consentimento e serve só para melhorar o produto.',
       ],
     },
     {
@@ -176,7 +180,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       content: [
         'Todas as comunicações entre o cliente e a nuvem utilizam TLS 1.3 com certificados válidos.',
         'Os dados de estudo sincronizados são armazenados enquanto o titular mantiver a conta ativa na plataforma.',
-        'Após solicitação de exclusão definitiva da conta, todos os registros de estudo e snapshots são permanentemente apagados dos servidores em até 48 horas, preservando-se unicamente os registros fiscais obrigatórios pela legislação tributária brasileira.',
+        'Ao excluir a conta (pelo botão em Minha conta ou pelo e-mail do Encarregado), perfil, estado sincronizado, snapshots, telemetria, logs de e-mail e pré-reserva são apagados na hora, e o login é removido do Clerk. Ficam apenas os registros de cobrança, desvinculados do perfil, pelo prazo exigido pela legislação tributária (5 anos).',
       ],
     },
   ],
@@ -212,11 +216,11 @@ export const USER_RIGHTS_LGPD: LegalDocument = {
     {
       id: 'eliminacao-esquecimento',
       title: '3. Eliminação e Direito ao Esquecimento (Art. 18, VI)',
-      simpleSummary: 'Apague seus dados locais com 1 clique ou requisite a exclusão definitiva da sua conta na nuvem.',
+      simpleSummary: 'Apague seus dados locais limpando o navegador e exclua sua conta na nuvem pelo botão em Minha conta.',
       content: [
         'Você pode apagar todos os dados armazenados no navegador do seu dispositivo atual limpando o armazenamento local.',
-        'Caso deseje a eliminação definitiva da sua conta de usuário e de todos os dados sincronizados na nuvem, disponibilizamos o canal direto com o Encarregado de Proteção de Dados (privacidade@extratodeestudos.com.br).',
-        'A exclusão na nuvem remove irrevogavelmente todos os registros de user_study_states e user_state_snapshots.',
+        'Para eliminar a conta e todos os dados na nuvem, use "Excluir conta e dados na nuvem" em Minha conta. A exclusão é imediata, remove o login do Clerk e é confirmada por e-mail. Se preferir, peça pelo e-mail do Encarregado (privacidade@extratoestudos.com.br).',
+        'A exclusão remove de forma irreversível o estado sincronizado, os snapshots, a telemetria e os logs de e-mail. Os registros de cobrança ficam, sem vínculo com o perfil, pelo prazo fiscal.',
       ],
     },
     {
@@ -225,7 +229,7 @@ export const USER_RIGHTS_LGPD: LegalDocument = {
       simpleSummary: 'Nosso canal exclusivo para dúvidas ou requisições sobre privacidade está à sua disposição.',
       content: [
         'Encarregado pelo Tratamento de Dados (DPO): Equipe de Privacidade e Governança do Extrato de Estudos.',
-        'E-mail oficial para requisições de titulares: privacidade@extratodeestudos.com.br.',
+        'E-mail oficial para requisições de titulares: privacidade@extratoestudos.com.br.',
         'Tempo médio de resposta: em até 5 dias úteis, em conformidade com as diretrizes da Autoridade Nacional de Proteção de Dados (ANPD).',
       ],
     },

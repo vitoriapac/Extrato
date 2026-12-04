@@ -137,6 +137,9 @@ export interface SaaSAuthService {
   openClerkSignUp: (options?: { fallbackRedirectUrl?: string }) => Promise<void>;
   openClerkUserProfile: () => Promise<void>;
   clerkSignOut: () => Promise<void>;
+  joinProWaitlist: (email: string) => Promise<boolean>;
+  saveWeeklyDigest: (optIn: boolean, summary?: Record<string, unknown> | null) => Promise<boolean>;
+  deleteAccount: () => Promise<{ ok: boolean; error?: string }>;
   getCachedProfile: () => CachedUserProfile | null;
   setCachedProfile: (profile: CachedUserProfile | null) => void;
   onAuthStateChanged: (listener: (profile: CachedUserProfile | null) => void) => () => void;
@@ -566,8 +569,52 @@ export function createSaaSAuthService({
     }
   }
 
+  async function callRpc(name: string, body: Record<string, unknown>, requireAuth: boolean): Promise<boolean> {
+    if (!baseUrl) return false;
+    const token = (await getClerkToken()) || undefined;
+    if (requireAuth && !token) return false;
+    try {
+      const response = await fetchImpl(`${baseUrl}/rest/v1/rpc/${name}`, {
+        method: 'POST',
+        headers: buildSupabaseHeaders(token),
+        body: JSON.stringify(body),
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Pré-reserva do Pro: o e-mail vai para public.pro_waitlist (aceita visitante sem login). */
+  const joinProWaitlist = (email: string) => callRpc('join_pro_waitlist', { p_email: email }, false);
+
+  /** Opt-in do resumo semanal; com opt-in, envia só os totais da semana calculados no aparelho. */
+  const saveWeeklyDigest = (optIn: boolean, summary?: Record<string, unknown> | null) =>
+    callRpc('set_weekly_digest', { p_opt_in: optIn, p_summary: optIn ? summary || null : null }, true);
+
+  /** Exclusão da conta (LGPD art. 18, VI): apaga perfil, dados na nuvem e o usuário no Clerk. */
+  async function deleteAccount(): Promise<{ ok: boolean; error?: string }> {
+    const token = await getClerkToken();
+    if (!baseUrl || !token) return { ok: false, error: 'Entre na sua conta para excluí-la.' };
+    try {
+      const response = await fetchImpl(`${baseUrl}/functions/v1/account-delete`, {
+        method: 'POST',
+        headers: buildSupabaseHeaders(token),
+        body: JSON.stringify({ confirm: true }),
+      });
+      if (response.ok) return { ok: true };
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      return { ok: false, error: data.error || 'Não foi possível excluir a conta agora.' };
+    } catch {
+      return { ok: false, error: 'Sem conexão. Tente de novo em instantes.' };
+    }
+  }
+
   return Object.freeze({
     initializeClerk,
+    joinProWaitlist,
+    saveWeeklyDigest,
+    deleteAccount,
     isClerkLoaded,
     getClerkToken,
     openClerkSignIn,

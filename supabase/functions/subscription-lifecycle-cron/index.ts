@@ -2,11 +2,13 @@
  * Supabase Edge Function: subscription-lifecycle-cron
  *
  * Job diário para enviar lembretes de vencimento PIX (D-7 e D-1) e alertas de cartão `past_due`.
+ * Às segundas (horário de Brasília) envia também o resumo semanal a quem ligou o opt-in.
  */
 
 import { createClient } from '../_shared/supabase.ts';
 import { sendTransactionalEmail } from '../_shared/resend-mailer.ts';
 import { escapeHtml } from '../_shared/resend-webhook-logic.ts';
+import { buildWeeklyDigest } from '../_shared/weekly-digest.ts';
 
 /** Mesma tolerância de has_active_pro (banco) e resolveEntitlements (app). */
 const GRACE_DAYS = 3;
@@ -105,6 +107,36 @@ Deno.serve(async (req: Request) => {
         });
         if (result.ok) sentCount++;
       }
+    }
+  }
+
+  // Resumo semanal: os totais vêm do próprio app (set_weekly_digest); resumo velho não sai.
+  const todayBr = new Date(now.getTime() - 3 * 3_600_000);
+  if (todayBr.getUTCDay() === 1) {
+    const sendDate = todayBr.toISOString().slice(0, 10);
+    const { data: digestProfiles } = await adminClient
+      .from('profiles')
+      .select('id, email, display_name, weekly_digest_summary')
+      .eq('weekly_digest_opt_in', true)
+      .gte('weekly_digest_summary_at', new Date(now.getTime() - 8 * 86_400_000).toISOString());
+
+    for (const profile of digestProfiles || []) {
+      const summary = profile.weekly_digest_summary as Record<string, unknown> | null;
+      const digestKey = `weekly-digest-${profile.id}-${sendDate}`;
+      if (!profile.email || !summary || (await alreadySent(digestKey))) continue;
+      const { subject, text } = buildWeeklyDigest(profile.display_name, summary);
+      const result = await sendTransactionalEmail({
+        apiKey: resendApiKey,
+        to: profile.email,
+        subject,
+        text,
+        html: text.split('\n').map(line => `<p>${escapeHtml(line)}</p>`).join(''),
+        idempotencyKey: digestKey,
+        templateId: 'weekly_study_digest',
+        userId: profile.id,
+        adminClient,
+      });
+      if (result.ok) sentCount++;
     }
   }
 

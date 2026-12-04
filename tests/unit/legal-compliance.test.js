@@ -16,9 +16,9 @@ import {
 import { LegalComplianceView } from '../../src/ui/views/LegalComplianceView.js';
 
 test('CURRENT_LEGAL_VERSION e LEGAL_METADATA — metadados canônicos e canal do DPO', () => {
-  assert.equal(CURRENT_LEGAL_VERSION, '2026-11-v1');
+  assert.equal(CURRENT_LEGAL_VERSION, '2026-12-v1');
   assert.equal(LEGAL_METADATA.version, CURRENT_LEGAL_VERSION);
-  assert.equal(LEGAL_METADATA.dpoEmail, 'privacidade@extratodeestudos.com.br');
+  assert.equal(LEGAL_METADATA.dpoEmail, 'privacidade@extratoestudos.com.br');
   assert.ok(LEGAL_METADATA.jurisdiction.includes('Art. 101, I do Código de Defesa do Consumidor'));
 });
 
@@ -152,7 +152,7 @@ test('LegalComplianceView — renderiza painel de autoatendimento na aba de dire
   assert.ok(html.includes('Painel de Autoatendimento do Titular'));
   assert.ok(html.includes('Portabilidade de Dados (Art. 18, V)'));
   assert.ok(html.includes('Eliminação Local (Art. 18, VI)'));
-  assert.ok(html.includes('privacidade@extratodeestudos.com.br'));
+  assert.ok(html.includes('privacidade@extratoestudos.com.br'));
 
   const emojiRegex = /\p{Extended_Pictographic}/u;
   assert.equal(emojiRegex.test(html), false);
