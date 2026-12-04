@@ -11,7 +11,8 @@ export type TelemetryEventName =
   | 'pro_waitlist_joined'
   | 'cloud_sync_manual'
   | 'weekly_digest_opt_in_changed'
-  | 'weekly_share_card_opened';
+  | 'weekly_share_card_opened'
+  | 'client_error';
 
 export interface PostHogClientConfig {
   apiKey?: string;
@@ -153,4 +154,22 @@ export function createPostHogClient({
     reset,
     capture,
   });
+}
+
+/**
+ * Relata erros de JavaScript não tratados ao PostHog (só com consentimento, via capture).
+ * No máximo `limit` por carregamento de página; mensagem e origem truncadas.
+ */
+export function createClientErrorReporter(capture: TelemetryClient['capture'], limit = 5) {
+  let sent = 0;
+  return (kind: 'error' | 'unhandledrejection', reason: unknown, source = ''): void => {
+    if (sent >= limit) return;
+    sent++;
+    const message = reason instanceof Error ? reason.message : String(reason ?? '');
+    void capture('client_error', {
+      kind,
+      message: message.slice(0, 200),
+      source: String(source).split('?')[0].slice(0, 200),
+    }).catch(() => undefined);
+  };
 }

@@ -133,3 +133,15 @@ test('createAppTelemetryCoordinator não grava no Supabase sem consentimento e a
   const supabaseCall = requests.find(r => r.url.includes('/rest/v1/app_usage_events'));
   assert.equal(supabaseCall.headers.Authorization, 'Bearer clerk_jwt');
 });
+
+test('erros do cliente: no máximo 5 por página, mensagem e origem truncadas', async () => {
+  const { createClientErrorReporter } = await import('../../src/application/telemetry/posthog-client.js');
+  const calls = [];
+  const report = createClientErrorReporter(async (event, props) => { calls.push([event, props]); return true; });
+  report('error', new Error('m'.repeat(300)), 'https://x.com/app.js?token=abc');
+  for (let i = 0; i < 10; i++) report('unhandledrejection', 'falhou');
+  assert.equal(calls.length, 5);
+  assert.equal(calls[0][0], 'client_error');
+  assert.equal(calls[0][1].message.length, 200);
+  assert.equal(calls[0][1].source, 'https://x.com/app.js');
+});

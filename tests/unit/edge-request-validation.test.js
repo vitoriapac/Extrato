@@ -113,3 +113,14 @@ test('AbacatePay v2: recusa produto existente com preço diferente do catálogo'
     new Response(JSON.stringify({ data: [{ id: 'prod_a', price: 100, status: 'ACTIVE' }], success: true }), { status: 200 });
   await assert.rejects(resolveProductId('pro_annual', 'k', fetchImpl), /preço 100, esperado 17880/);
 });
+
+test('alerta de operação: uma chave por função, status e hora; detalhe truncado', async () => {
+  const { buildOpsAlert } = await import('../../supabase/functions/_shared/ops-alert.ts');
+  const a = buildOpsAlert({ fn: 'state-sync', status: 500, detail: 'x'.repeat(900), now: NOW });
+  assert.equal(a.key, 'ops-state-sync-500-2026-11-07T12');
+  assert.ok(a.subject.endsWith("state-sync (HTTP 500)"));
+  assert.ok(a.text.includes('x'.repeat(500)) && !a.text.includes('x'.repeat(501)));
+  const later = buildOpsAlert({ fn: 'state-sync', status: 500, detail: '', now: new Date('2026-11-07T12:59:00Z') });
+  assert.equal(later.key, a.key);
+  assert.ok(!later.text.includes('Detalhe'));
+});

@@ -10,6 +10,7 @@
  * - charge.dispute.created: só registra aviso (não revoga)
  */
 
+import { serveWithAlerts } from '../_shared/ops-alert.ts';
 import { createClient } from '../_shared/supabase.ts';
 import {
   checkOrder,
@@ -20,7 +21,7 @@ import {
 
 const internalError = () => Response.json({ error: 'Falha interna.' }, { status: 500 });
 
-Deno.serve(async (req: Request) => {
+serveWithAlerts('abacatepay-webhook', async (req: Request) => {
   if (req.method !== 'POST') {
     return Response.json({ error: 'Método não permitido.' }, { status: 405 });
   }

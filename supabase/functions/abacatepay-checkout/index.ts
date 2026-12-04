@@ -6,13 +6,14 @@
  * A chave precisa ser v2 (chaves v1 recebem "API key version mismatch").
  */
 
+import { serveWithAlerts } from '../_shared/ops-alert.ts';
 import { corsFor } from '../_shared/cors.ts';
 import { MAX_CHECKOUT_BODY_BYTES } from '../_shared/request-validation.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from '../_shared/supabase.ts';
 import { createProCheckout, PRO_PRODUCTS } from '../_shared/abacatepay-v2.ts';
 
-Deno.serve(async (req: Request) => {
+serveWithAlerts('abacatepay-checkout', async (req: Request) => {
   const CORS_HEADERS = corsFor(req, 'POST, OPTIONS', 'authorization, x-client-info, apikey, content-type');
   const fail = (error: string, status: number) => Response.json({ error }, { status, headers: CORS_HEADERS });
 

@@ -270,3 +270,13 @@ test('AuthAccountModal SSR com showMagicLink=false e estados do Clerk sem emojis
   assert.match(failedHtml, /Tentar novamente/);
   assert.equal(/\p{Extended_Pictographic}/u.test(failedHtml), false);
 });
+
+test('config pública: produção só no domínio próprio; staging nos outros hosts quando preenchido', async () => {
+  const { selectSaaSPublicConfig, PRODUCTION_CONFIG } = await import('../../src/config/saas-public-config.ts');
+  const staging = { supabaseUrl: 'https://stg.supabase.co', supabaseAnonKey: 'k', clerkPublishableKey: 'pk_test_x' };
+  assert.equal(selectSaaSPublicConfig('extratoestudos.com.br', staging), PRODUCTION_CONFIG);
+  assert.equal(selectSaaSPublicConfig('www.extratoestudos.com.br', staging), PRODUCTION_CONFIG);
+  assert.equal(selectSaaSPublicConfig('extratoestudos.com.br.evil.com', staging), staging);
+  assert.equal(selectSaaSPublicConfig('abc.extrato.workers.dev', staging), staging);
+  assert.equal(selectSaaSPublicConfig('localhost', { supabaseUrl: '' }), PRODUCTION_CONFIG);
+});

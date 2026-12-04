@@ -8,6 +8,7 @@
  * Segredos: CLERK_SECRET_KEY, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY.
  */
 
+import { serveWithAlerts } from '../_shared/ops-alert.ts';
 import { corsFor } from '../_shared/cors.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from '../_shared/supabase.ts';
@@ -25,7 +26,7 @@ function tokenSubject(authHeader: string): string | null {
   }
 }
 
-Deno.serve(async (req: Request) => {
+serveWithAlerts('account-delete', async (req: Request) => {
   const CORS_HEADERS = corsFor(req, 'POST, OPTIONS', 'authorization, x-client-info, apikey, content-type');
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS });
   if (req.method !== 'POST') {

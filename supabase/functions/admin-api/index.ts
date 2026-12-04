@@ -8,6 +8,7 @@
  * - GET  /v1/admin/analytics-summary
  */
 
+import { serveWithAlerts } from '../_shared/ops-alert.ts';
 import { corsFor } from '../_shared/cors.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from '../_shared/supabase.ts';
@@ -29,7 +30,7 @@ function rpcErrorMessage(error: { code?: string; message: string }): string {
   return 'Não foi possível concluir a operação.';
 }
 
-Deno.serve(async (req: Request) => {
+serveWithAlerts('admin-api', async (req: Request) => {
   const CORS_HEADERS = corsFor(
     req,
     'GET, POST, OPTIONS',

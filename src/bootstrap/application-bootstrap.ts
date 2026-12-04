@@ -19,7 +19,7 @@ import { SAAS_PUBLIC_CONFIG } from '../config/saas-public-config.js';
 import { createAppTelemetryCoordinator } from '../application/telemetry/app-telemetry-coordinator.js';
 import { getTelemetryAccessToken } from '../application/telemetry/telemetry-auth.js';
 import { loadCachedProfile } from '../auth/saas-auth-service.js';
-import type { TelemetryEventName } from '../application/telemetry/posthog-client.js';
+import { createClientErrorReporter, type TelemetryEventName } from '../application/telemetry/posthog-client.js';
 
 export interface ApplicationLifecycleConfig {
   window: Window | any;
@@ -63,6 +63,14 @@ export function setupApplicationLifecycle(config: ApplicationLifecycleConfig): v
       if (tabId) {
         void telemetry.track('tab_viewed', { tabId, featureKey: tabId });
       }
+    });
+
+    const reportClientError = createClientErrorReporter(telemetry.posthog.capture);
+    config.window?.addEventListener?.('error', (event: ErrorEvent) => {
+      reportClientError('error', event.error ?? event.message, event.filename);
+    });
+    config.window?.addEventListener?.('unhandledrejection', (event: PromiseRejectionEvent) => {
+      reportClientError('unhandledrejection', event.reason);
     });
 
     config.document.addEventListener('extrato:telemetry', (event: Event) => {

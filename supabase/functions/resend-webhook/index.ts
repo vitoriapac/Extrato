@@ -6,6 +6,7 @@
  * Exige RESEND_WEBHOOK_SECRET (whsec_...) e verifica a assinatura Svix sobre o corpo bruto.
  */
 
+import { serveWithAlerts } from '../_shared/ops-alert.ts';
 import { createClient } from '../_shared/supabase.ts';
 import { MAX_BODY_BYTES } from '../_shared/webhook-logic.ts';
 import {
@@ -14,7 +15,7 @@ import {
   verifySvixSignature,
 } from '../_shared/resend-webhook-logic.ts';
 
-Deno.serve(async (req: Request) => {
+serveWithAlerts('resend-webhook', async (req: Request) => {
   if (req.method !== 'POST') {
     return Response.json({ error: 'Método não permitido.' }, { status: 405 });
   }

@@ -29,7 +29,8 @@ São ajustes nos painéis, sem código, que destravam recursos já publicados.
 
 O objetivo é que nenhum cliente pague e fique sem o Pro, e que nenhuma falha passe despercebida.
 
-### 1.1 Teste de ponta a ponta do fluxo de dinheiro
+### 1.1 🔧 Teste de ponta a ponta do fluxo de dinheiro
+- **Status:** script pronto em `scripts/smoke-money-flow.mjs` (API, sem navegador); falta o staging existir para rodar. Ver [OPERACAO-SAAS.md](OPERACAO-SAAS.md).
 - **Por quê:** os testes atuais cobrem cada parte isolada. Foi assim que os erros entre login, token, checkout e sincronização passaram despercebidos.
 - **O que fazer:**
   - Escrever um teste que percorra: login → `ensure_profile` → checkout no modo de testes da AbacatePay → webhook → perfil Pro → `state-sync` (push e pull) → renovação → estorno.
@@ -38,7 +39,8 @@ O objetivo é que nenhum cliente pague e fique sem o Pro, e que nenhuma falha pa
 - **Pronto quando:** o teste roda antes de cada publicação e falha se qualquer elo quebrar.
 - **Depende de:** 1.2.
 
-### 1.2 Ambiente de staging
+### 1.2 🔧 Ambiente de staging
+- **Status:** código pronto (config por host, runbook). Falta criar o projeto Supabase, ligar o Clerk de desenvolvimento e preencher `STAGING_CONFIG`.
 - **Por quê:** hoje as migrações são ensaiadas direto no banco de produção, com rollback.
 - **O que fazer:**
   - Criar um branch do Supabase, ou um segundo projeto, com as mesmas migrações.
@@ -47,7 +49,8 @@ O objetivo é que nenhum cliente pague e fique sem o Pro, e que nenhuma falha pa
 - **Onde:** `supabase/` (branch), um novo arquivo `wrangler.staging.jsonc` e a configuração pública por ambiente em [saas-public-config.ts](../src/config/saas-public-config.ts).
 - **Pronto quando:** `npx supabase db push` roda primeiro em staging, e o teste 1.1 passa lá.
 
-### 1.3 Monitoramento de erros e alertas
+### 1.3 ✅ Monitoramento de erros e alertas
+- **Status:** alertas por e-mail (Resend) em 5xx das funções e falhas de envio do cron; erros do navegador no PostHog (`client_error`). Falta o segredo `OPS_ALERT_EMAIL` e o alerta de tendência no PostHog.
 - **Por quê:** hoje um erro no navegador ou numa Edge Function só aparece se alguém reclamar.
 - **O que fazer:**
   - Capturar exceções no app, com o registro de erros do PostHog (já contratado) ou com o Sentry.
@@ -60,14 +63,16 @@ O objetivo é que nenhum cliente pague e fique sem o Pro, e que nenhuma falha pa
 - **Pronto quando:** um erro provocado de propósito em staging gera um alerta em até 5 minutos.
 - **Cuidado (LGPD):** os erros no navegador só podem ser enviados com o consentimento de telemetria, e sem dados de estudo.
 
-### 1.4 Backup com restauração testada
+### 1.4 🔧 Backup com restauração testada
+- **Status:** roteiro em [OPERACAO-SAAS.md](OPERACAO-SAAS.md); PITR fica para quando houver clientes pagantes (plano Pro). Falta executar o ensaio uma vez.
 - **O que fazer:**
   - Ativar o point-in-time recovery no Supabase.
   - Restaurar um backup em staging uma vez e conferir os dados.
   - Registrar o passo a passo.
 - **Pronto quando:** existe um roteiro de restauração e ele já foi executado uma vez com sucesso.
 
-### 1.5 Publicação automatizada (CI/CD)
+### 1.5 🔧 Publicação automatizada (CI/CD)
+- **Status:** `promote-production.yml` avança o branch `production` depois do CI (e do teste em staging). Falta trocar o production branch no Cloudflare.
 - **O que fazer:** um workflow que, a cada push na main, roda o typecheck, os testes unitários e o build, e publica em staging. A publicação em produção fica com aprovação manual.
 - **Onde:** `.github/workflows/deploy.yml`.
 - **Pronto quando:** nenhum deploy de produção acontece sem os testes passando.

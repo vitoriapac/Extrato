@@ -1,0 +1,46 @@
+name: Promote to production
+
+# A Cloudflare (Workers Builds) publica o branch `production`. Ele só avança quando o CI do
+# push no main passou e, se o staging estiver configurado, o teste do fluxo de dinheiro também.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote-production
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      STAGING_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      STAGING_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+      STAGING_CLERK_SECRET_KEY: ${{ secrets.STAGING_CLERK_SECRET_KEY }}
+      STAGING_ABACATEPAY_WEBHOOK_SECRET: ${{ secrets.STAGING_ABACATEPAY_WEBHOOK_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Teste do fluxo de dinheiro no staging
+        if: env.STAGING_SUPABASE_URL != ''
+        run: node scripts/smoke-money-flow.mjs
+      - name: Avançar production (só fast-forward)
+        run: git push origin "${SHA}:refs/heads/production"

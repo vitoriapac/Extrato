@@ -8,6 +8,7 @@
  * - GET  /health
  */
 
+import { serveWithAlerts } from '../_shared/ops-alert.ts';
 import { corsFor } from '../_shared/cors.ts';
 import { MAX_REQUEST_BYTES, MAX_STATE_BYTES, parsePushBody } from '../_shared/request-validation.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
@@ -20,7 +21,7 @@ async function computeSha256Hex(payload: string): Promise<string> {
     .join('');
 }
 
-Deno.serve(async (req: Request) => {
+serveWithAlerts('state-sync', async (req: Request) => {
   const CORS_HEADERS = corsFor(
     req,
     'GET, POST, OPTIONS',

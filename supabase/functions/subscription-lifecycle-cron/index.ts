@@ -5,6 +5,7 @@
  * Às segundas (horário de Brasília) envia também o resumo semanal a quem ligou o opt-in.
  */
 
+import { sendOpsAlert, serveWithAlerts } from '../_shared/ops-alert.ts';
 import { createClient } from '../_shared/supabase.ts';
 import { sendTransactionalEmail } from '../_shared/resend-mailer.ts';
 import { escapeHtml } from '../_shared/resend-webhook-logic.ts';
@@ -19,7 +20,7 @@ function formatDatePtBr(iso: string): string {
   return `${String(date.getUTCDate()).padStart(2, '0')}/${String(date.getUTCMonth() + 1).padStart(2, '0')}/${date.getUTCFullYear()}`;
 }
 
-Deno.serve(async (req: Request) => {
+serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
   if (req.method !== 'POST') {
     return Response.json({ error: 'Método não permitido.' }, { status: 405 });
   }
@@ -54,6 +55,7 @@ Deno.serve(async (req: Request) => {
   };
 
   let sentCount = 0;
+  let failedCount = 0;
   for (const profile of profiles || []) {
     if (!profile.email) continue;
 
@@ -79,6 +81,7 @@ Deno.serve(async (req: Request) => {
         adminClient,
       });
       if (result.ok) sentCount++;
+      else failedCount++;
       continue;
     }
 
@@ -106,6 +109,7 @@ Deno.serve(async (req: Request) => {
           adminClient,
         });
         if (result.ok) sentCount++;
+        else failedCount++;
       }
     }
   }
@@ -138,8 +142,12 @@ Deno.serve(async (req: Request) => {
         adminClient,
       });
       if (result.ok) sentCount++;
+      else failedCount++;
     }
   }
 
-  return Response.json({ ok: true, sentCount });
+  if (failedCount > 0) {
+    await sendOpsAlert('subscription-lifecycle-cron', 502, `${failedCount} e-mail(s) não saíram pelo Resend (veja email_logs com status failed).`);
+  }
+  return Response.json({ ok: true, sentCount, failedCount });
 });
