@@ -249,8 +249,6 @@ export function SaaSAccountIsland() {
         cycle,
         paymentMethod,
         installments,
-        customerEmail: profile.email,
-        customerName: profile.displayName,
       });
 
       if (result.success && (result.pixCopyPaste || result.pixQrCodeBase64)) {

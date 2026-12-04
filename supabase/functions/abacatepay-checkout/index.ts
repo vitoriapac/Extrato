@@ -1,27 +1,16 @@
 /**
  * Supabase Edge Function: abacatepay-checkout
  *
- * Gera uma cobrança PIX na AbacatePay (https://api.abacatepay.com/v1/billing/create)
+ * Gera um checkout na API v2 da AbacatePay (https://api.abacatepay.com/v2/checkouts/create)
  * para o Plano Pro Mensal (R$ 19,90 = 1990 centavos) ou Anual (R$ 178,80 = 17880 centavos).
+ * A chave precisa ser v2 (chaves v1 recebem "API key version mismatch").
  */
 
 import { corsFor } from '../_shared/cors.ts';
-import { MAX_CHECKOUT_BODY_BYTES, parseCustomer } from '../_shared/request-validation.ts';
+import { MAX_CHECKOUT_BODY_BYTES } from '../_shared/request-validation.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from '../_shared/supabase.ts';
-
-const PLAN_CATALOG = {
-  pro_monthly: {
-    externalId: 'studytrack_pro_monthly',
-    name: 'Extrato de Estudos Pro — Assinatura Mensal (31 dias)',
-    priceCents: 1990,
-  },
-  pro_annual: {
-    externalId: 'studytrack_pro_annual',
-    name: 'Extrato de Estudos Pro — Assinatura Anual (366 dias)',
-    priceCents: 17880,
-  },
-} as const;
+import { createProCheckout, PRO_PRODUCTS } from '../_shared/abacatepay-v2.ts';
 
 Deno.serve(async (req: Request) => {
   const CORS_HEADERS = corsFor(req, 'POST, OPTIONS', 'authorization, x-client-info, apikey, content-type');
@@ -44,7 +33,7 @@ Deno.serve(async (req: Request) => {
   // Também garante o perfil, que billing_orders.user_id referencia.
   const auth = await authenticateRequest(req);
   if (!auth) return fail('Sessão inválida.', 401);
-  const user = { id: auth.profile.id, email: auth.profile.email || undefined };
+  const user = { id: auth.profile.id };
 
   let body: Record<string, unknown> | null;
   try {
@@ -58,15 +47,13 @@ Deno.serve(async (req: Request) => {
     return fail('Requisição inválida.', 400);
   }
   const planKey = body?.planId === 'pro_monthly' ? 'pro_monthly' : 'pro_annual';
-  const plan = PLAN_CATALOG[planKey];
+  const plan = PRO_PRODUCTS[planKey];
   const paymentMethod: 'pix' | 'card' = body?.paymentMethod === 'card' ? 'card' : 'pix';
   const installments =
     paymentMethod === 'card' && planKey === 'pro_annual'
       ? Math.min(12, Math.max(1, Number(body?.installments) || 12))
       : 1;
 
-  const customer = parseCustomer(body?.customer);
-  if ('error' in customer) return fail(customer.error, 400);
 
   const supabaseAdmin = createClient(
     Deno.env.get('SUPABASE_URL') ?? '',
@@ -88,48 +75,19 @@ Deno.serve(async (req: Request) => {
   }
   if (recent && recent.length > 0) return fail('Aguarde um minuto para gerar outro checkout.', 429);
 
-  const abacateResponse = await fetch('https://api.abacatepay.com/v1/billing/create', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${abacateApiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      frequency: paymentMethod === 'card' && planKey === 'pro_monthly' ? 'MONTHLY' : 'ONE_TIME',
-      methods: paymentMethod === 'card' ? ['CARD'] : ['PIX'],
-      products: [
-        {
-          externalId: plan.externalId,
-          name: plan.name,
-          quantity: 1,
-          price: plan.priceCents,
-        },
-      ],
-      returnUrl: appBaseUrl,
-      completionUrl: `${appBaseUrl}?checkout=success&plan=${planKey}&method=${paymentMethod}`,
-      customer: {
-        email: customer.email || user.email,
-        name: customer.name,
-        taxId: customer.taxId,
-        cellphone: customer.cellphone,
-      },
-      metadata: {
-        userId: user.id,
-        planId: planKey,
-        paymentMethod,
-        installments,
-      },
-    }),
-  });
-
-  if (!abacateResponse.ok) {
-    console.error('checkout: AbacatePay respondeu', abacateResponse.status, await abacateResponse.text());
-    return fail('Falha ao criar a cobrança.', 502);
-  }
-
-  const billingData = (await abacateResponse.json().catch(() => null))?.data;
-  if (!billingData?.id || !billingData?.url) {
-    console.error('checkout: resposta da AbacatePay sem id/url');
+  // A v2 não recebe dados do cliente no checkout: a página da AbacatePay os pede ao pagador.
+  let billingData: { id: string; url: string };
+  try {
+    billingData = await createProCheckout({
+      apiKey: abacateApiKey,
+      planKey,
+      paymentMethod,
+      installments,
+      appBaseUrl,
+      metadata: { userId: user.id, planId: planKey, paymentMethod, installments },
+    });
+  } catch (err) {
+    console.error('checkout: AbacatePay v2 falhou', err instanceof Error ? err.message : err);
     return fail('Falha ao criar a cobrança.', 502);
   }
 

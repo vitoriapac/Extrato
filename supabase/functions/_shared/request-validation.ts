@@ -64,36 +64,3 @@ export function parsePushBody(body: unknown, now = new Date()): PushInput | { er
     baseServerUpdatedAt,
   };
 }
-
-export type Customer = { email?: string; name?: string; taxId?: string; cellphone?: string };
-
-/** Valida `customer` do checkout; campos opcionais ausentes ficam de fora. */
-export function parseCustomer(raw: unknown): Customer | { error: string } {
-  if (raw == null) return {};
-  if (typeof raw !== 'object' || Array.isArray(raw)) return { error: 'Dados do cliente inválidos.' };
-  const c = raw as Record<string, unknown>;
-  const out: Customer = {};
-  const str = (v: unknown) => (typeof v === 'string' ? v.trim() : null);
-
-  if (c.email != null && c.email !== '') {
-    const v = str(c.email);
-    if (!v || v.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { error: 'E-mail inválido.' };
-    out.email = v;
-  }
-  if (c.name != null && c.name !== '') {
-    const v = str(c.name);
-    if (!v || v.length > 120) return { error: 'Nome inválido.' };
-    out.name = v;
-  }
-  if (c.taxId != null && c.taxId !== '') {
-    const v = str(c.taxId)?.replace(/[.\-/]/g, '');
-    if (!v || !/^(\d{11}|\d{14})$/.test(v)) return { error: 'CPF/CNPJ inválido.' };
-    out.taxId = v;
-  }
-  if (c.cellphone != null && c.cellphone !== '') {
-    const v = str(c.cellphone)?.replace(/[\s()+\-]/g, '');
-    if (!v || !/^\d{10,13}$/.test(v)) return { error: 'Telefone inválido.' };
-    out.cellphone = v;
-  }
-  return out;
-}

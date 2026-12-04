@@ -151,10 +151,6 @@ export interface SaaSAuthService {
   refreshSession: () => Promise<SaaSUserSession | null>;
   createAbacatePayCheckout: (params: {
     cycle: BillingCycle;
-    customerEmail: string;
-    customerName?: string;
-    taxId?: string;
-    cellphone?: string;
     accessToken?: string;
     paymentMethod?: 'pix' | 'card';
     installments?: number;
@@ -499,10 +495,6 @@ export function createSaaSAuthService({
 
   async function createAbacatePayCheckout(params: {
     cycle: BillingCycle;
-    customerEmail: string;
-    customerName?: string;
-    taxId?: string;
-    cellphone?: string;
     accessToken?: string;
     paymentMethod?: 'pix' | 'card';
     installments?: number;
@@ -532,12 +524,6 @@ export function createSaaSAuthService({
           planId: params.cycle === 'annual' ? 'pro_annual' : 'pro_monthly',
           paymentMethod: params.paymentMethod || 'pix',
           installments: params.installments || 1,
-          customer: {
-            email: params.customerEmail,
-            name: params.customerName || '',
-            taxId: params.taxId || '',
-            cellphone: params.cellphone || '',
-          },
         }),
       });
 

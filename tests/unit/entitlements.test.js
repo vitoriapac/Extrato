@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import {
+  CARD_PAYMENTS_ENABLED,
   FREE_TIER_LIMITS,
   PRICING_PLANS,
   calculateCardInstallments,
@@ -290,10 +291,13 @@ test('calculateCardInstallments e limit checks — valida parcelamento e regras 
     })
   );
 
-  assert.ok(paywallCardHtml.includes('Cartão de Crédito'));
   assert.ok(paywallCardHtml.includes('PIX Instantâneo'));
-  assert.ok(paywallCardHtml.includes('cardInstallmentsSelect'));
-  assert.ok(paywallCardHtml.includes('12x de R$ 14,90 sem juros'));
+  // Com o cartão desligado (CARD_PAYMENTS_ENABLED), o teste só-PIX abaixo cobre o paywall.
+  if (CARD_PAYMENTS_ENABLED) {
+    assert.ok(paywallCardHtml.includes('Cartão de Crédito'));
+    assert.ok(paywallCardHtml.includes('cardInstallmentsSelect'));
+    assert.ok(paywallCardHtml.includes('12x de R$ 14,90 sem juros'));
+  }
   assert.ok(!/\p{Extended_Pictographic}/u.test(paywallCardHtml));
 });
 
@@ -331,4 +335,20 @@ test('AuthAccountModal — autoatendimento de assinatura com cartão e grace per
   assert.ok(authAccountHtml.includes('Trocar método'));
   assert.ok(authAccountHtml.includes('Cancelar renovação'));
   assert.ok(!/\p{Extended_Pictographic}/u.test(authAccountHtml));
+});
+
+test('Cartão desligado (conta AbacatePay só PIX): paywall e catálogo oferecem só PIX', async () => {
+  const { CARD_PAYMENTS_ENABLED, PRICING_PLANS: plans } = await import('../../src/domain/billing/entitlements.ts');
+  if (CARD_PAYMENTS_ENABLED) return;
+  for (const plan of Object.values(plans)) {
+    assert.deepEqual([...plan.availablePaymentMethods], ['pix']);
+    assert.doesNotMatch(plan.billingNotice, /Cart[aã]o|12x/i);
+  }
+  const html = renderToString(
+    h(PaywallModal, { open: true, onClose: () => {}, defaultPaymentMethod: 'card', onSelectCheckout: () => {} })
+  );
+  assert.ok(html.includes('PIX Instantâneo'));
+  assert.ok(!html.includes('Cartão de Crédito'));
+  assert.ok(!html.includes('cardInstallmentsSelect'));
+  assert.match(html, /no PIX/);
 });

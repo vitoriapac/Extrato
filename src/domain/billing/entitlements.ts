@@ -19,6 +19,13 @@ export type PaymentMethod = 'pix' | 'card';
 export const GRACE_PERIOD_DAYS = 3;
 export const GRACE_PERIOD_MS = GRACE_PERIOD_DAYS * 24 * 60 * 60 * 1000;
 
+/**
+ * A conta da AbacatePay foi aprovada só para PIX. Mude para true quando o cartão for liberado:
+ * o paywall volta a oferecer cartão e parcelamento, e os avisos de cobrança voltam a citá-lo.
+ */
+export const CARD_PAYMENTS_ENABLED = false;
+const OFFERED_METHODS: PaymentMethod[] = CARD_PAYMENTS_ENABLED ? ['pix', 'card'] : ['pix'];
+
 export interface UserSubscriptionProfile {
   planTier: PlanTier;
   subscriptionStatus: SubscriptionStatus;
@@ -127,11 +134,13 @@ export const PRICING_PLANS: Readonly<Record<'monthly' | 'annual', PricingPlanOff
     monthlyEquivalentCents: 1990,
     priceFormatted: 'R$ 19,90',
     monthlyEquivalentFormatted: 'R$ 19,90',
-    billingNotice: 'Cobrado mensalmente via PIX ou Cartão (R$ 19,90/mês)',
+    billingNotice: CARD_PAYMENTS_ENABLED
+      ? 'Cobrado mensalmente via PIX ou Cartão (R$ 19,90/mês)'
+      : 'Pago mês a mês via PIX (R$ 19,90/mês)',
     savingsPercent: 0,
     durationDays: 31,
     isRecommended: false,
-    availablePaymentMethods: Object.freeze(['pix', 'card'] as PaymentMethod[]),
+    availablePaymentMethods: Object.freeze([...OFFERED_METHODS]),
     cardRecurrenceNotice: 'Cobrança recorrente mensal com renovação automática no cartão',
     maxCardInstallments: 1,
     installments: Object.freeze(calculateCardInstallments(1990, 1)),
@@ -144,12 +153,14 @@ export const PRICING_PLANS: Readonly<Record<'monthly' | 'annual', PricingPlanOff
     monthlyEquivalentCents: 1490,
     priceFormatted: 'R$ 178,80',
     monthlyEquivalentFormatted: 'R$ 14,90',
-    billingNotice: 'R$ 178,80/ano à vista no PIX ou até 12x de R$ 14,90 no Cartão',
+    billingNotice: CARD_PAYMENTS_ENABLED
+      ? 'R$ 178,80/ano à vista no PIX ou até 12x de R$ 14,90 no Cartão'
+      : 'R$ 178,80/ano à vista no PIX (equivale a R$ 14,90/mês)',
     savingsPercent: 25,
     badgeLabel: 'Economize 25% — Mais escolhido',
     durationDays: 366,
     isRecommended: true,
-    availablePaymentMethods: Object.freeze(['pix', 'card'] as PaymentMethod[]),
+    availablePaymentMethods: Object.freeze([...OFFERED_METHODS]),
     cardInstallmentNotice: 'Até 12x de R$ 14,90 sem juros no cartão de crédito',
     maxCardInstallments: 12,
     installments: Object.freeze(calculateCardInstallments(17880, 12)),

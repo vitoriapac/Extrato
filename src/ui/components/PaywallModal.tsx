@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import {
+  CARD_PAYMENTS_ENABLED,
   FREE_TIER_LIMITS,
   PRICING_PLANS,
   type BillingCycle,
@@ -73,7 +74,8 @@ export function PaywallModal({
   onJoinWaitlist,
 }: PaywallModalProps) {
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>(defaultCycle);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(defaultPaymentMethod);
+  const [chosenMethod, setPaymentMethod] = useState<PaymentMethod>(defaultPaymentMethod);
+  const paymentMethod: PaymentMethod = CARD_PAYMENTS_ENABLED ? chosenMethod : 'pix';
   const [selectedInstallments, setSelectedInstallments] = useState<number>(12);
   const [pixCopied, setPixCopied] = useState(false);
   const [waitlistEmail, setWaitlistEmail] = useState(defaultEmail);
@@ -172,7 +174,7 @@ export function PaywallModal({
           <div
             role="group"
             aria-label="Forma de pagamento"
-            class="grid grid-cols-1 sm:grid-cols-2 gap-3"
+            class={`grid grid-cols-1 gap-3 ${CARD_PAYMENTS_ENABLED ? 'sm:grid-cols-2' : ''}`}
           >
             {/* Botão PIX */}
             <button
@@ -197,6 +199,7 @@ export function PaywallModal({
             </button>
 
             {/* Botão Cartão */}
+            {CARD_PAYMENTS_ENABLED && (
             <button
               type="button"
               aria-pressed={paymentMethod === 'card'}
@@ -217,6 +220,7 @@ export function PaywallModal({
                 </span>
               </div>
             </button>
+            )}
           </div>
 
           {/* Opções de Parcelamento no Cartão (Plano Anual) */}

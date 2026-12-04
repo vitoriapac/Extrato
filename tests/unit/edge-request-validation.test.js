@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCorsHeaders, parseAllowedOrigins } from '../../supabase/functions/_shared/cors.ts';
-import { parseCustomer, parsePushBody } from '../../supabase/functions/_shared/request-validation.ts';
+import { parsePushBody } from '../../supabase/functions/_shared/request-validation.ts';
 
 const NOW = new Date('2026-11-07T12:00:00.000Z');
 
@@ -57,18 +57,6 @@ test('push: rejeita forma inválida', () => {
   assert.ok('error' in parsePushBody({ stateJson: deep }, NOW));
 });
 
-test('customer: normaliza válidos e rejeita inválidos', () => {
-  assert.deepEqual(parseCustomer(undefined), {});
-  assert.deepEqual(
-    parseCustomer({ email: 'a@b.co', name: ' Ana ', taxId: '123.456.789-09', cellphone: '(11) 99999-8888' }),
-    { email: 'a@b.co', name: 'Ana', taxId: '12345678909', cellphone: '11999998888' }
-  );
-  for (const c of [
-    'x', { email: 'sem-arroba' }, { name: 'a'.repeat(121) }, { taxId: '123' },
-    { taxId: 'abc45678909' }, { cellphone: '12ab' }, { email: 5 },
-  ]) assert.ok('error' in parseCustomer(c), JSON.stringify(c));
-});
-
 test('buildWeeklyDigest formata horas, acerto e semana sem questões', async () => {
   const { buildWeeklyDigest } = await import('../../supabase/functions/_shared/weekly-digest.ts');
   const full = buildWeeklyDigest('Ana', {
@@ -87,4 +75,41 @@ test('buildWeeklyDigest formata horas, acerto e semana sem questões', async () 
   assert.match(empty.text, /^Olá, Estudante\./);
   assert.match(empty.text, /Nenhuma questão registrada/);
   assert.match(empty.subject, /0h00/);
+});
+
+test('AbacatePay v2: cria o produto do plano uma vez e monta o checkout só PIX', async () => {
+  const { createProCheckout, resetProductCache } = await import('../../supabase/functions/_shared/abacatepay-v2.ts');
+  resetProductCache();
+  const calls = [];
+  const reply = data => new Response(JSON.stringify({ data, success: true, error: null }), { status: 200 });
+  const fetchImpl = async (url, init = {}) => {
+    calls.push({ url: String(url), method: init.method || 'GET', body: init.body ? JSON.parse(init.body) : null, auth: init.headers?.Authorization });
+    if (String(url).includes('/products/list')) return reply([]);
+    if (String(url).endsWith('/products/create')) return reply({ id: 'prod_m', price: 1990, status: 'ACTIVE' });
+    if (String(url).endsWith('/checkouts/create')) return reply({ id: 'bill_1', url: 'https://app.abacatepay.com/pay/bill_1' });
+    throw new Error('inesperado ' + url);
+  };
+  const args = { apiKey: 'abc_k', planKey: 'pro_monthly', paymentMethod: 'pix', installments: 1, appBaseUrl: 'https://x.br/app', metadata: { userId: 'u1' }, fetchImpl };
+
+  assert.deepEqual(await createProCheckout(args), { id: 'bill_1', url: 'https://app.abacatepay.com/pay/bill_1' });
+  assert.ok(calls.every(c => c.url.startsWith('https://api.abacatepay.com/v2/') && c.auth === 'Bearer abc_k'));
+  assert.deepEqual(calls[1].body, { externalId: 'extrato_pro_monthly', name: 'Extrato de Estudos Pro — Mensal (31 dias)', price: 1990, currency: 'BRL' });
+  const checkout = calls[2].body;
+  assert.deepEqual(checkout.items, [{ id: 'prod_m', quantity: 1 }]);
+  assert.deepEqual(checkout.methods, ['PIX']);
+  assert.equal(checkout.card, undefined);
+  assert.equal(checkout.completionUrl, 'https://x.br/app?checkout=success&plan=pro_monthly&method=pix');
+
+  // Segunda compra reaproveita o produto (sem listar nem criar de novo).
+  await createProCheckout(args);
+  assert.equal(calls.length, 4);
+  assert.ok(calls[3].url.endsWith('/checkouts/create'));
+});
+
+test('AbacatePay v2: recusa produto existente com preço diferente do catálogo', async () => {
+  const { resolveProductId, resetProductCache } = await import('../../supabase/functions/_shared/abacatepay-v2.ts');
+  resetProductCache();
+  const fetchImpl = async () =>
+    new Response(JSON.stringify({ data: [{ id: 'prod_a', price: 100, status: 'ACTIVE' }], success: true }), { status: 200 });
+  await assert.rejects(resolveProductId('pro_annual', 'k', fetchImpl), /preço 100, esperado 17880/);
 });
