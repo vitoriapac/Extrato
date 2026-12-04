@@ -21,24 +21,21 @@ EXCEPTION WHEN OTHERS THEN
   RETURN 'denied';
 END $$;
 
-DO $$
+-- O cliente não tem INSERT/UPDATE/SELECT direto em user_study_states: grava só por push_user_state.
+DO $
 DECLARE
   free_id uuid := '00000000-0000-0000-0000-0000000000a1';
   pro_id  uuid := '00000000-0000-0000-0000-0000000000b2';
   ins text := 'INSERT INTO public.user_study_states(user_id,schema_version,state_json,checksum_sha256,client_updated_at) VALUES (%L,1,''{}'',''x'',now())';
+  push text := 'SELECT public.push_user_state(1, ''{"v":1}'', ''c1'', ''dev-a'', now())';
 BEGIN
-  ASSERT pg_temp.try_as(free_id, format(ins, free_id)) = 'denied', 'free não deveria gravar';
-  ASSERT pg_temp.try_as(pro_id, format(ins, pro_id)) = 'ok', 'pro deveria gravar';
-  ASSERT pg_temp.try_as(pro_id, format(ins, free_id)) = 'denied', 'pro não grava como outro usuário';
-  ASSERT pg_temp.try_as(pro_id, format('UPDATE public.user_study_states SET schema_version=0 WHERE user_id=%L', pro_id)) = 'denied', 'schema_version fora da faixa';
+  ASSERT pg_temp.try_as(pro_id, format(ins, pro_id)) = 'denied', 'nem o Pro grava direto na tabela';
+  ASSERT pg_temp.try_as(free_id, push) = 'denied', 'free não grava pelo RPC';
+  ASSERT pg_temp.try_as(pro_id, push) = 'ok', 'pro grava pelo RPC';
+  ASSERT (SELECT user_id FROM public.user_study_states WHERE user_id = pro_id) = pro_id, 'o RPC grava no titular do token';
   ASSERT pg_temp.try_as(free_id, format('UPDATE public.profiles SET plan_tier=''pro'' WHERE id=%L', free_id)) = 'denied', 'usuário não altera o próprio plano';
-
-  -- Usuário free não enxerga o estado do Pro (RLS de SELECT).
-  PERFORM set_config('request.jwt.claims', json_build_object('sub', free_id, 'role', 'authenticated')::text, true);
-  SET LOCAL ROLE authenticated;
-  ASSERT (SELECT count(*) FROM public.user_study_states) = 0, 'free não lê estado de outro';
-  RESET ROLE;
-END $$;
+  ASSERT pg_temp.try_as(free_id, 'SELECT count(*) FROM public.user_study_states') = 'denied', 'cliente não lê a tabela direto';
+END $;
 
 -- Renovação: settle_billing_order soma sobre um Pro ativo e não herda vencimento de plano revogado.
 -- now() é fixo dentro da transação, então as datas esperadas são exatas.
@@ -102,18 +99,19 @@ DECLARE
   r jsonb;
   base timestamptz;
 BEGIN
+  -- o Pro já tem uma linha (gravada pelo RPC acima); a base atual passa e grava
+  SELECT server_updated_at INTO base FROM public.user_study_states WHERE user_id = pro_id;
   PERFORM set_config('request.jwt.claims', json_build_object('sub', pro_id, 'role', 'authenticated')::text, true);
   SET LOCAL ROLE authenticated;
-
-  -- o Pro já tem uma linha (inserida acima); a base atual passa e grava
-  SELECT server_updated_at INTO base FROM public.user_study_states WHERE user_id = pro_id;
   r := public.push_user_state(1, '{"v":2}', 'c2', 'dev-a', now(), base);
   ASSERT r->>'status' = 'ok', 'push com a base atual deve gravar';
 
   -- base antiga (outro aparelho já avançou): conflito e nada gravado
   r := public.push_user_state(1, '{"v":3}', 'c3', 'dev-b', now(), base - interval '1 minute');
   ASSERT r->>'status' = 'conflict', 'base desatualizada deve dar conflito';
+  RESET ROLE;
   ASSERT (SELECT state_json->>'v' FROM public.user_study_states WHERE user_id = pro_id) = '2', 'conflito não grava';
+  SET LOCAL ROLE authenticated;
 
   -- sem base (primeira sincronização) grava
   r := public.push_user_state(1, '{"v":4}', 'c4', 'dev-b', now());
