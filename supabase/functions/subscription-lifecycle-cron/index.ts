@@ -118,6 +118,7 @@ Deno.serve(async (req: Request) => {
       .from('profiles')
       .select('id, email, display_name, weekly_digest_summary')
       .eq('weekly_digest_opt_in', true)
+      .eq('email_verified', true)
       .gte('weekly_digest_summary_at', new Date(now.getTime() - 8 * 86_400_000).toISOString());
 
     for (const profile of digestProfiles || []) {

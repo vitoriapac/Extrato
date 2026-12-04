@@ -610,7 +610,7 @@ O app usa o **token de sessão padrão** do Clerk (`Clerk.session.getToken()`, s
 1. No Clerk, ative a integração **Supabase** (Configure > Integrations), que acrescenta `role: "authenticated"` ao token de sessão.
 2. No Supabase, em **Authentication > Sign In / Providers > Third-Party Auth**, adicione o Clerk com o domínio da instância.
 3. **Nunca** defina a claim `role` com papéis do produto (`student`, `admin`): o PostgREST usa `role` para trocar de papel no banco, e qualquer valor que não seja `authenticated` derruba o request. O papel do produto vive em `public.profiles.role`.
-4. (Opcional) Em **Sessions > Customize session token**, acrescente `"email": "{{user.primary_email_address}}"` para o banco usar o e-mail verificado do token.
+4. **(Obrigatório)** Em **Sessions > Customize session token**, acrescente `"email": "{{user.primary_email_address}}"`. Só o e-mail dessa claim marca `profiles.email_verified` (migration `20261204000000_verified_profile_email.sql`); sem ela, o resumo semanal não é enviado e a exclusão de conta não manda confirmação.
 5. O `sub` do Clerk (`user_…`) não é UUID: o banco o converte em `current_profile_id()` e cria o perfil free no primeiro acesso via `ensure_profile()` (migration `20261203000000_clerk_identity_bridge.sql`).
 6. As Edge Functions rodam com `verify_jwt = false` ([supabase/config.toml](file:///c:/Users/vitor/Documents/Extrato/supabase/config.toml)) e validam o token pelo PostgREST em `_shared/auth.ts`.
 

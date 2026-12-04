@@ -3,6 +3,7 @@ import { createClient } from './supabase.ts';
 export type RequestProfile = {
   id: string;
   email: string;
+  emailVerified?: boolean;
   displayName: string | null;
   role: string;
   planTier: string;

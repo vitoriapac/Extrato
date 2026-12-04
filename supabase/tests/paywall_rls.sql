@@ -139,12 +139,24 @@ BEGIN
   r := public.ensure_profile('ignorado@t.test', 'Aluna Clerk');
   ASSERT (r->>'id')::uuid = clerk_id, 'ensure_profile usa o id derivado do sub';
   ASSERT r->>'email' = 'clerk@t.test', 'e-mail do token tem prioridade';
+  ASSERT (r->>'emailVerified')::boolean, 'e-mail do token é verificado';
   ASSERT r->>'planTier' = 'free', 'perfil novo nasce free';
   ASSERT (SELECT count(*) FROM public.profiles) = 1, 'titular Clerk lê só o próprio perfil';
   r := public.ensure_profile();
   ASSERT (r->>'id')::uuid = clerk_id, 'segunda chamada é idempotente';
   RESET ROLE;
 
+  -- Sem a claim, o e-mail do cliente é só dica: não vira verificado nem troca o do token.
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', 'user_2clerkTeste', 'role', 'authenticated')::text, true);
+  SET LOCAL ROLE authenticated;
+  r := public.ensure_profile('vitima@t.test');
+  ASSERT r->>'email' = 'clerk@t.test' AND (r->>'emailVerified')::boolean, 'dica não sobrescreve e-mail verificado';
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', 'user_2semClaim', 'role', 'authenticated')::text, true);
+  SET LOCAL ROLE authenticated;
+  r := public.ensure_profile('vitima@t.test');
+  ASSERT NOT (r->>'emailVerified')::boolean, 'e-mail sem claim não é verificado';
+  RESET ROLE;
   PERFORM set_config('request.jwt.claims', json_build_object('sub', 'user_2clerkTeste', 'role', 'authenticated')::text, true);
   BEGIN
     SET LOCAL ROLE authenticated;

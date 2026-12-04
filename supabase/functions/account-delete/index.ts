@@ -2,7 +2,8 @@
  * Supabase Edge Function: account-delete
  *
  * Exclusão da conta pelo próprio titular (LGPD art. 18, VI). Apaga o perfil (em cascata:
- * estado na nuvem, snapshots, cobranças e telemetria), os logs de e-mail e a pré-reserva,
+ * estado na nuvem, snapshots e telemetria; cobranças ficam desvinculadas pelo prazo fiscal),
+ * os logs de e-mail e a pré-reserva,
  * depois remove o usuário no Clerk e confirma por e-mail.
  * Segredos: CLERK_SECRET_KEY, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY.
  */
@@ -42,7 +43,9 @@ Deno.serve(async (req: Request) => {
     return Response.json({ error: 'Token inválido.' }, { status: 401, headers: CORS_HEADERS });
   }
 
-  const { id, email } = auth.profile;
+  const { id } = auth.profile;
+  // E-mail sem verificação pode ser de outra pessoa: não apaga a pré-reserva dela nem lhe escreve.
+  const email = auth.profile.emailVerified ? auth.profile.email : '';
   const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
 
   // Banco primeiro: se o Clerk falhar, um novo login recria só um perfil free vazio e a pessoa repete.
