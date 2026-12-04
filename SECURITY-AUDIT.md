@@ -11,11 +11,15 @@
 
 ## Cabeçalhos HTTP
 
-Produção é servida pelo Cloudflare (`wrangler.jsonc`, assets de `dist/`). O build (`scripts/build-prod.mjs`) gera `dist/_headers` com a CSP lida do `index.html` mais `frame-ancestors 'none'` (a meta não suporta essa diretiva), `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` e `Cache-Control: no-cache` para `/service-worker.js`. O `vercel.json` espelha CSP e HSTS para o outro host. O teste `tests/unit/csp-headers.test.js` falha se a CSP do cabeçalho divergir da meta (ignorando `frame-ancestors`). A landing herda a CSP pelo cabeçalho (não tem meta própria; não usa scripts nem estilos inline).
+Produção é servida pelo Cloudflare (`wrangler.jsonc`, assets de `dist/`). O build (`scripts/build-prod.mjs`) gera `dist/_headers` com a CSP lida do `index.html` mais `frame-ancestors 'none'` (a meta não suporta essa diretiva), `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` e `Cache-Control: no-cache` para `/service-worker.js`. O teste `tests/unit/csp-headers.test.js` falha se a CSP do cabeçalho divergir da meta (ignorando `frame-ancestors`). A landing herda a CSP pelo cabeçalho (não tem meta própria; não usa scripts nem estilos inline).
 
 ## Risco residual aceito: `connect-src https:`
 
 A CSP permite conexão a qualquer origem `https:` por causa do WebDAV em servidor escolhido pela pessoa. Em caso de XSS, isso permitiria exfiltrar dados para qualquer host https. É uma decisão consciente; `http:` remoto segue bloqueado. Quando o SaaS entrar, avaliar WebDAV apenas via domínios cadastrados e restringir `connect-src`.
+
+## Risco residual aceito: plano do usuário no navegador
+
+O plano (`planTier`) vem do perfil em cache no `localStorage` ([saas-auth-service.ts](src/auth/saas-auth-service.ts)). Quem editar esse valor à mão libera os recursos Pro que rodam só no aparelho (limites de disciplinas, flashcards, simulador e PDF). É aceitável num app local-first: esses recursos não custam nada no servidor, e tudo que usa a nuvem confere o plano no banco (`has_active_pro` no RLS e em `push_user_state`). O perfil em cache é sobrescrito pelo servidor a cada login (`ensure_profile`). Se algum recurso Pro passar a custar no servidor, ele precisa checar o plano lá, nunca no cliente.
 
 ## Sincronização WebDAV (E2EE)
 

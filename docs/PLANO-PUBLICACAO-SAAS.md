@@ -8,11 +8,13 @@ Este documento complementa o [PLANO-TRANSFORMACAO-SAAS.md](file:///c:/Users/vito
 
 - **Já pronto, configurado e publicado em produção:**
   - **Hospedagem e Publicação na Cloudflare:** projeto publicado e hospedado na **Cloudflare** a partir de `dist/` ([wrangler.jsonc](file:///c:/Users/vitor/Documents/Extrato/wrangler.jsonc), `npm run build:prod`), com CNPJ `69.987.492/0001-57` exibido no rodapé da landing e nos documentos legais.
-  - **Supabase (`fdpjoixkwnewwmnmjcdg`):** 10 migrações SQL aplicadas, 6 Edge Functions publicadas, `pg_cron` + `pg_net` agendados e Portal [`/analytics.html`](file:///c:/Users/vitor/Documents/Extrato/analytics.html) validado com **Dados em produção**.
+  - **Supabase (`fdpjoixkwnewwmnmjcdg`):** 17 migrações SQL aplicadas (até `20261203060000`), 7 Edge Functions publicadas (incluindo `account-delete`), `pg_cron` + `pg_net` agendados e Portal [`/analytics.html`](file:///c:/Users/vitor/Documents/Extrato/analytics.html) validado com **Dados em produção**.
   - **Clerk, PostHog e Resend:** Clerk em produção (`pk_live_...` configurada, Third-Party Auth no Supabase e `role: "admin"`), PostHog US Cloud (projeto `785929`, `phc_...` configurada) e Resend (domínio verificado, `RESEND_API_KEY`, webhook e cron diário configurados).
   - **SEO, Google Search Console & Monitoramento:** [robots.txt](file:///c:/Users/vitor/Documents/Extrato/robots.txt), [sitemap.xml](file:///c:/Users/vitor/Documents/Extrato/sitemap.xml), Open Graph/JSON-LD em [landing.html](file:///c:/Users/vitor/Documents/Extrato/landing.html), Search Console e monitor de uptime configurados.
-- **Pendente apenas para liberar cobranças:**
-  1. **AbacatePay (Produção — aguardando aprovação cadastral):** após aprovação, gerar `ABACATEPAY_API_KEY` + `ABACATEPAY_WEBHOOK_SECRET`, salvar nos secrets do Supabase, cadastrar o webhook `abacatepay-webhook` e executar o Smoke Test D-Zero (compra PIX + estorno).
+- **Pendente:**
+  1. **AbacatePay (Produção — aguardando aprovação cadastral):** após aprovação, gerar `ABACATEPAY_API_KEY` + `ABACATEPAY_WEBHOOK_SECRET`, salvar nos secrets do Supabase, cadastrar o webhook `abacatepay-webhook` e executar o Smoke Test D-Zero (compra PIX + estorno). Até lá, checkout, sincronização em nuvem e resumo semanal pago ficam sem uso real.
+  2. **Caixas de e-mail do domínio:** `extratoestudos.com.br` tem MX nulo, então `privacidade@` e `suporte@` (citados na Política de Privacidade) ainda não recebem mensagens. Configurar o roteamento de e-mail (ex.: Cloudflare Email Routing).
+  3. **Validação em produção com conta real:** login pelo Clerk (Core 3), exclusão de conta (`account-delete`, depende de `CLERK_SECRET_KEY`) e primeiro envio do resumo semanal ainda não foram testados ponta a ponta.
 
 ---
 
@@ -84,15 +86,16 @@ Este documento complementa o [PLANO-TRANSFORMACAO-SAAS.md](file:///c:/Users/vito
 
 ## 5. Backlog Aprovado de Evolução SaaS (Próximas Entregas)
 
-### Prioridade 1 — Ativação, Conversão e Pagamentos [Concluída em Código]
+### Prioridade 1 — Ativação, Conversão e Pagamentos [Concluída em Código; pagamentos aguardam AbacatePay]
 - [x] **Consentimento LGPD discreto (PostHog):** banner leve ([TelemetryConsentBanner.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/TelemetryConsentBanner.tsx)) na [landing.html](file:///c:/Users/vitor/Documents/Extrato/landing.html) e no app gravando `extrato_telemetry_consent_v1` para habilitar a captura completa de funil no [posthog-client.ts](file:///c:/Users/vitor/Documents/Extrato/src/application/telemetry/posthog-client.ts).
 - [x] **CTAs da Landing para Upgrade Direto:** botão do plano Pro na landing ([landing.tsx](file:///c:/Users/vitor/Documents/Extrato/src/landing.tsx)) apontando para `/app?upgrade=pro` abrindo o [PaywallModal](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/PaywallModal.tsx) automaticamente.
 - [x] **Gatilhos de Paywall nos Limites do Plano Free:** helper [paywall-triggers.ts](file:///c:/Users/vitor/Documents/Extrato/src/application/billing/paywall-triggers.ts) disparando `extrato:open-paywall` nos limites definidos em [entitlements.ts](file:///c:/Users/vitor/Documents/Extrato/src/domain/billing/entitlements.ts) (9ª disciplina, 2º concurso, 31º flashcard, Simulador *What-If* e Exportação PDF).
-- [x] **PIX Copia e Cola Inline + Pré-reserva:** exibição de QR Code/Copia e Cola direto no [PaywallModal](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/PaywallModal.tsx) após ativação da AbacatePay, e captura de interesse (pré-reserva) enquanto a aprovação cadastral finaliza.
+- [ ] **PIX Copia e Cola Inline:** QR Code/Copia e Cola no [PaywallModal](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/PaywallModal.tsx) pronto em código; só funciona depois da aprovação da AbacatePay.
+- [x] **Pré-reserva do Pro:** e-mail gravado no servidor (`public.pro_waitlist` via `join_pro_waitlist`) e evento próprio `pro_waitlist_joined`.
 
 ### Prioridade 2 — Retenção e Hábito
-- [x] **Cloud Sync + Badge no Cabeçalho:** ligar [cloud-saas-provider.ts](file:///c:/Users/vitor/Documents/Extrato/src/storage/cloud-saas-provider.ts) e [CloudSyncBadge.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/CloudSyncBadge.tsx) à sessão autenticada do [SaaSAccountIsland.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/SaaSAccountIsland.tsx).
-- [x] **Opt-in do Resumo Semanal (`weekly_study_digest`):** opção nas preferências do aluno ([weekly-digest-preference.ts](file:///c:/Users/vitor/Documents/Extrato/src/application/notifications/weekly-digest-preference.ts) e [AuthAccountModal.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/AuthAccountModal.tsx)) para receber o extrato semanal às segundas via Resend.
+- [x] **Cloud Sync + Badge no Cabeçalho (código):** [cloud-saas-provider.ts](file:///c:/Users/vitor/Documents/Extrato/src/storage/cloud-saas-provider.ts) ligado ao salvamento do app (push/pull em [wire-cloud-saas-sync.ts](file:///c:/Users/vitor/Documents/Extrato/src/bootstrap/wire-cloud-saas-sync.ts)) e [CloudSyncBadge.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/CloudSyncBadge.tsx) na sessão do [SaaSAccountIsland.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/SaaSAccountIsland.tsx). Só roda para assinantes Pro, então depende da AbacatePay para uso real.
+- [x] **Opt-in do Resumo Semanal (`weekly_study_digest`):** preferência e totais da semana gravados no perfil (`set_weekly_digest`), envio às segundas pelo `subscription-lifecycle-cron` via Resend. Primeiro envio real ainda não observado.
 - [x] **Cartão Compartilhável ("Extrato da Semana"):** geração de imagem PNG limpa ([weekly-share-card.ts](file:///c:/Users/vitor/Documents/Extrato/src/domain/analytics/weekly-share-card.ts) e [WeeklyShareCardModal.tsx](file:///c:/Users/vitor/Documents/Extrato/src/ui/components/WeeklyShareCardModal.tsx)) com horas estudadas, *streak* e taxa de acerto para compartilhamento social.
 
 ### Prioridade 3 — Escala Orgânica e B2B (v1.1+)

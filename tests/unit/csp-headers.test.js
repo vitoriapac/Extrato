@@ -6,7 +6,7 @@ const read = path => readFile(new URL(`../../${path}`, import.meta.url), 'utf8')
 // meta não suporta frame-ancestors; o cabeçalho HTTP o acrescenta.
 const stripFrameAncestors = csp => csp.replace(/;\s*frame-ancestors[^;]*/, '').trim();
 
-test('CSP do cabeçalho (vercel.json e _headers do build) igual à meta do index.html', async () => {
+test('CSP do cabeçalho (_headers do build) igual à meta do index.html', async () => {
   const meta = (await read('index.html')).match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
   assert.ok(meta, 'CSP não encontrada no index.html');
   const scriptSrc = meta
@@ -16,13 +16,6 @@ test('CSP do cabeçalho (vercel.json e _headers do build) igual à meta do index
   assert.ok(scriptSrc, 'Diretiva script-src ausente na meta CSP');
   assert.match(scriptSrc, /https:\/\/clerk\.extratoestudos\.com\.br/);
   assert.doesNotMatch(scriptSrc, /'unsafe-inline'|'unsafe-eval'/);
-
-  const vercel = JSON.parse(await read('vercel.json')).headers[0].headers;
-  const vercelCsp = vercel.find(h => h.key === 'Content-Security-Policy')?.value;
-  assert.ok(vercelCsp, 'CSP ausente no vercel.json');
-  assert.match(vercelCsp, /frame-ancestors 'none'/);
-  assert.equal(stripFrameAncestors(vercelCsp), meta);
-  assert.ok(vercel.some(h => h.key === 'Strict-Transport-Security'));
 
   const { buildProductionDist } = await import('../../scripts/build-prod.mjs');
   const { mkdtemp, rm } = await import('node:fs/promises');

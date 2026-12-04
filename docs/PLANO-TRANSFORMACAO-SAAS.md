@@ -792,7 +792,7 @@ flowchart TD
    - **Always Use HTTPS:** Ativo (redireciona qualquer chamada HTTP para HTTPS).
    - **HSTS (HTTP Strict Transport Security):** Ativo com `max-age=31536000` (1 ano), `includeSubdomains` e `preload`.
    - **TLS Mínimo:** TLS 1.3 (e TLS 1.2 como fallback restrito).
-   - **Cabeçalhos de Segurança:** Injetados automaticamente via `_headers` (Cloudflare) e [`vercel.json`](file:///c:/Users/vitor/Documents/Extrato/vercel.json), incluindo `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin` e `Permissions-Policy`.
+   - **Cabeçalhos de Segurança:** Injetados automaticamente via `_headers` (Cloudflare), incluindo `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin` e `Permissions-Policy`.
 
 ### 7.2. Custom Domain no Clerk (Resolução de ITP e Cookies no Safari/iOS)
 
