@@ -190,14 +190,12 @@ test('createSaaSAuthService — valida Magic Link, gera URL Google OAuth e dispa
   // Sem sessão não envia a chave pública como se fosse o usuário (o servidor responderia 401).
   const anonymous = await authService.createAbacatePayCheckout({
     cycle: 'annual',
-    customerEmail: 'estudante@exemplo.com',
   });
   assert.equal(anonymous.success, false);
   assert.equal(calls.length, 1);
 
   const checkout = await authService.createAbacatePayCheckout({
     cycle: 'annual',
-    customerEmail: 'estudante@exemplo.com',
     accessToken: 'clerk_token',
   });
   assert.equal(checkout.success, true);

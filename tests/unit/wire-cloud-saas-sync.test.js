@@ -26,13 +26,13 @@ function setup({ remote = null, valid = true, disabled = false } = {}) {
   };
 
   const sync = wireCloudSaaSSync({
-    document,
+    document: /** @type {any} */ (document),
     isDisabled: () => disabled,
     getPersistentState: () => localState,
     validate: state => (valid ? { valid: true, normalized: state } : { valid: false, message: 'x' }),
     applyRemoteState: normalized => {
       calls.applied.push(normalized);
-      localState = normalized;
+      localState = /** @type {any} */ (normalized);
       sync.onLocalSave(); // aplicar salva localmente, como persistAndRender
       return true;
     },

@@ -201,7 +201,7 @@ test('deleteExamProfile — só remove depois da confirmação', () => {
 function withProPlan(fn) {
   const previous = globalThis.localStorage;
   const pro = { userId: 'u', email: 'a@b.c', role: 'user', planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: null, cachedAt: '' };
-  globalThis.localStorage = { getItem: key => (key === CLERK_PROFILE_CACHE_KEY ? JSON.stringify(pro) : null) };
+  globalThis.localStorage = /** @type {any} */ ({ getItem: key => (key === CLERK_PROFILE_CACHE_KEY ? JSON.stringify(pro) : null) });
   try {
     return fn();
   } finally {

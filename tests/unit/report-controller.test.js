@@ -52,7 +52,7 @@ test('controlador do relatório lê período, monta dados e imprime sem lógica 
   // Plano Pro (perfil em cache do servidor): imprime.
   const previousStorage = globalThis.localStorage;
   const pro = { userId: 'u', email: 'a@b.c', role: 'user', planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: null, cachedAt: '' };
-  globalThis.localStorage = { getItem: key => (key === CLERK_PROFILE_CACHE_KEY ? JSON.stringify(pro) : null) };
+  globalThis.localStorage = /** @type {any} */ ({ getItem: key => (key === CLERK_PROFILE_CACHE_KEY ? JSON.stringify(pro) : null) });
   try {
     elements.exportReportBtn.listeners.click();
   } finally {

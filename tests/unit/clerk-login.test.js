@@ -218,7 +218,7 @@ test('createSaaSAuthService inicializa Clerk uma única vez e sincroniza perfil 
 test('Core 3: initializeClerk passa a UI do @clerk/ui ao load()', async () => {
   class FakeClerkUI {}
   const previousWindow = globalThis.window;
-  globalThis.window = { __internal_ClerkUICtor: FakeClerkUI };
+  globalThis.window = /** @type {any} */ ({ __internal_ClerkUICtor: FakeClerkUI });
   let loadOptions;
   const fakeClerk = {
     loaded: false,

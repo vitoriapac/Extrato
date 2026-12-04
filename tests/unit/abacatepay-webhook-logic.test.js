@@ -128,7 +128,7 @@ test('parseBillingWebhookEvent: eventos da API v2 (checkout e assinatura)', () =
     }
   );
   assert.equal(
-    parseBillingWebhookEvent({ event: 'checkout.completed', data: { checkout, payerInformation: { method: 'PIX' } } })
+    /** @type {any} */ (parseBillingWebhookEvent({ event: 'checkout.completed', data: { checkout, payerInformation: { method: 'PIX' } } }))
       .paymentMethod,
     'pix'
   );

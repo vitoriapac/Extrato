@@ -4344,7 +4344,7 @@
         "../../src/auth/saas-auth-service.ts",
         "../../src/ui/components/AuthAccountModal.tsx"
       ],
-      "staticTestDeclarations": 8,
+      "staticTestDeclarations": 10,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -5734,7 +5734,7 @@
         "../../supabase/functions/_shared/cors.ts",
         "../../supabase/functions/_shared/request-validation.ts"
       ],
-      "staticTestDeclarations": 5,
+      "staticTestDeclarations": 8,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -5860,7 +5860,7 @@
         "../../src/ui/components/AuthAccountModal.js",
         "../../src/ui/components/SalesLandingPage.js"
       ],
-      "staticTestDeclarations": 17,
+      "staticTestDeclarations": 18,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -10288,7 +10288,7 @@
         "../../src/application/telemetry/app-telemetry-coordinator.js",
         "../../src/application/telemetry/posthog-client.js"
       ],
-      "staticTestDeclarations": 3,
+      "staticTestDeclarations": 5,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

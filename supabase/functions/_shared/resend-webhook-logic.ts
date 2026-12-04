@@ -3,7 +3,7 @@
 /** Tolerância de relógio para svix-timestamp (anti-replay), como no SDK oficial. */
 export const SVIX_TOLERANCE_SECONDS = 5 * 60;
 
-const base64ToBytes = (b64: string): Uint8Array => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+const base64ToBytes = (b64: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
 function constantTimeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
@@ -31,7 +31,7 @@ export async function verifySvixSignature(params: {
   const now = params.nowSeconds ?? Math.floor(Date.now() / 1000);
   if (!/^\d+$/.test(timestamp) || Math.abs(now - ts) > SVIX_TOLERANCE_SECONDS) return false;
 
-  let keyBytes: Uint8Array;
+  let keyBytes: Uint8Array<ArrayBuffer>;
   try {
     keyBytes = base64ToBytes(secret.startsWith('whsec_') ? secret.slice(6) : secret);
   } catch {
