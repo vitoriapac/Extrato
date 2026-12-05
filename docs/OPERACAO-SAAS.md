@@ -2,45 +2,44 @@
 
 Roteiro da Fase 1 do [PLANO-EVOLUCAO-SAAS.md](PLANO-EVOLUCAO-SAAS.md). Produção é o projeto Supabase `fdpjoixkwnewwmnmjcdg`, a instância de produção do Clerk e a conta real da AbacatePay.
 
-## 1. Staging (item 1.2)
+## 1. Staging com branch do Supabase (item 1.2)
 
-O staging tem três peças, todas gratuitas:
+O staging é um **branch de preview** do projeto de produção, criado na hora do teste e apagado em seguida. O branch tem banco, Auth, Edge Functions e segredos próprios, todos isolados da produção, e começa sem nenhum dado dela.
 
-- um segundo projeto Supabase;
-- a instância de desenvolvimento do Clerk;
-- a chave do modo de testes (dev mode) da AbacatePay.
+- **Custo:** o branching exige o plano Pro do Supabase. O branch é cobrado por hora (Micro, a partir de US$ 0,01344/h) e fica fora do spend cap. Um branch aberto por 2 horas custa centavos; um branch esquecido aberto custa uns US$ 10 por mês.
+- **Sem site de staging:** a URL do branch muda a cada criação, então o `STAGING_CONFIG` do site fica vazio. O teste roda direto contra a API (seção 2).
+- **Clerk e AbacatePay:** o branch usa a instância de desenvolvimento do Clerk e o dev mode da AbacatePay. Prepare isso uma vez:
+  1. No Clerk, abra a instância *Development* e personalize o token de sessão com `"email": "{{user.primary_email_address}}"`.
+  2. Na AbacatePay, ative o dev mode e crie uma chave de API.
 
-### Criar uma vez
+### A cada teste (antes de uma migração ou de mexer em pagamento)
 
-1. **Supabase:** crie o projeto `extrato-staging` (plano Free, região São Paulo) e anote o *project ref*, a URL e a chave publicável.
-2. **Migrações e funções**, a partir da raiz do repositório:
+1. **Criar o branch** e anotar o ref dele (coluna *BRANCH PROJECT ID*):
    ```powershell
-   npx supabase link --project-ref <ref-do-staging>
-   npx supabase db push
-   npx supabase functions deploy
-   npx supabase link --project-ref fdpjoixkwnewwmnmjcdg
+   npx supabase --experimental branches create staging
    ```
-   O último comando volta o link para produção. Sem ele, o próximo `db push` cai no staging.
-3. **Clerk:** use a instância *Development* do mesmo app. Repita a personalização do token de sessão (`"email": "{{user.primary_email_address}}"`) e ligue o Google.
-4. **AbacatePay:** ative o dev mode e crie uma chave de API e um webhook apontando para `https://<ref-do-staging>.supabase.co/functions/v1/abacatepay-webhook`.
-5. **Segredos das funções no staging** (Supabase > Edge Functions > Secrets):
-   - `ABACATEPAY_API_KEY`: a chave do dev mode.
-   - `ABACATEPAY_WEBHOOK_SECRET`
-   - `APP_BASE_URL`: a URL do preview do Cloudflare, terminada em `/app`.
-   - `CLERK_SECRET_KEY` (`sk_test_…`). Em Authentication > Third-party Auth, adicione também o Clerk de desenvolvimento, para o banco aceitar os tokens dele.
-   - `RESEND_API_KEY` e `OPS_ALERT_EMAIL`, se quiser testar e-mails.
-   - `CRON_SECRET`
-   - `ALLOWED_ORIGINS`, com a origem do preview.
-6. **Site:** preencha `STAGING_CONFIG` em [saas-public-config.ts](../src/config/saas-public-config.ts) com a URL, a chave publicável, a `adminApiUrl` e a `pk_test_…` do Clerk. Assim, qualquer host fora de `extratoestudos.com.br` passa a usar o staging: os previews do Cloudflare e o `localhost`. O domínio próprio continua em produção.
-7. **GitHub** (Settings > Secrets and variables > Actions): crie
-   - `STAGING_SUPABASE_URL`
-   - `STAGING_SUPABASE_ANON_KEY`
-   - `STAGING_CLERK_SECRET_KEY`
-   - `STAGING_ABACATEPAY_WEBHOOK_SECRET`
+   ```powershell
+   npx supabase --experimental branches list
+   ```
+   O branch nasce com as migrações já aplicadas em produção. Para testar uma migração nova, rode depois `npx supabase db push --db-url "<connection string do branch>"`.
+2. **Funções e segredos** no branch:
+   ```powershell
+   npx supabase functions deploy --project-ref <ref-do-branch>
+   ```
+   ```powershell
+   npx supabase secrets set --project-ref <ref-do-branch> ABACATEPAY_API_KEY=<chave-dev> ABACATEPAY_WEBHOOK_SECRET=<um-segredo> CLERK_SECRET_KEY=<sk_test_…> APP_BASE_URL=http://localhost:4173/app CRON_SECRET=<aleatório>
+   ```
+   Para testar os alertas, acrescente `RESEND_API_KEY` e `OPS_ALERT_EMAIL`.
+3. **Clerk no banco do branch:** abra o branch no painel (seletor de branch no topo), vá em Authentication > Third-party Auth e adicione o Clerk com o domínio da instância de desenvolvimento.
+4. **Rodar o teste** da seção 2 com as variáveis apontando para o branch: `STAGING_SUPABASE_URL=https://<ref-do-branch>.supabase.co`, a chave publicável do branch (em Settings > API, com o branch selecionado) e o mesmo segredo de webhook do passo 2. O webhook da AbacatePay não precisa apontar para o branch, porque o teste o simula.
+5. **Apagar o branch:**
+   ```powershell
+   npx supabase --experimental branches delete staging
+   ```
 
 ### Rotina de mudança no banco
 
-Primeiro no staging (`link` + `db push` + o teste da seção 2), depois em produção. Não há mais ensaio direto no banco de produção.
+Primeiro no branch (passos 1 a 4), depois em produção com `npx supabase db push --remote`. Não há mais ensaio direto no banco de produção.
 
 ## 2. Teste do fluxo de dinheiro (item 1.1)
 
@@ -68,13 +67,14 @@ Limites:
 
 ## 3. Publicação (item 1.5)
 
-- O workflow [promote-production.yml](../.github/workflows/promote-production.yml) roda depois que o CI passa num push na `main`. Se os segredos de staging existirem, ele roda antes o teste da seção 2. Depois, avança o branch `production` (só fast-forward).
+- O workflow [promote-production.yml](../.github/workflows/promote-production.yml) roda depois que o CI passa num push na `main`. Se os segredos `STAGING_*` existirem no GitHub, ele roda antes o teste da seção 2. Depois, avança o branch `production` (só fast-forward).
 - **Configurar uma vez:**
   1. No Cloudflare, abra Workers & Pages > o worker do site > Settings > Builds.
   2. Troque o *production branch* de `main` para `production`.
   3. Deixe os builds de outros branches ligados.
 
-  Pushes na `main` passam a gerar só um preview, que é o site de staging. O domínio próprio só muda quando `production` avança.
+  Pushes na `main` passam a gerar só um preview. O preview usa o backend de produção, e o login do Clerk de produção só funciona no domínio próprio, então ele serve para conferir telas, não pagamento. O domínio próprio só muda quando `production` avança.
+- **Teste antes de publicar:** com o branch do Supabase, que só existe durante o teste, não cadastre os segredos `STAGING_*` no GitHub. Rode a seção 2 à mão antes de mudanças em pagamento ou no banco.
 - **Publicar à mão**, por exemplo depois de corrigir um teste instável: Actions > Promote to production > Run workflow, a partir da `main`.
 - **Voltar uma versão:** no Cloudflare, abra Deployments e use *Rollback* na versão anterior. Isso não mexe no Git.
 
@@ -86,29 +86,28 @@ Limites:
 - **Não coberto ainda:**
   - Cron que deixou de rodar. Para conferir: `select * from cron.job_run_details order by start_time desc limit 20;`
   - Picos de 401 no `state-sync`, que não são 5xx.
-- **Para testar:** no staging, apague o segredo `ABACATEPAY_API_KEY` e tente um checkout. A função responde 500 e o e-mail deve chegar em poucos segundos. Depois, recoloque o segredo.
+- **Para testar:** num branch (seção 1), apague o segredo `ABACATEPAY_API_KEY` e tente um checkout. A função responde 500 e o e-mail deve chegar em poucos segundos. Depois, recoloque o segredo.
 
 ## 5. Backup e restauração (item 1.4)
 
-- **Hoje (plano Free):** o Supabase não oferece backup para baixar. O backup é manual, um dump lógico:
+- **No plano Free:** o Supabase não oferece backup para baixar. O backup é manual, um dump lógico:
   ```powershell
   npx supabase db dump --linked -f backup-schema.sql
   npx supabase db dump --linked --data-only -f backup-dados.sql
   ```
   Guarde os arquivos fora do repositório, criptografados: eles têm dados pessoais. Faça antes de cada migração arriscada e uma vez por semana.
-- **Quando houver clientes pagantes:**
-  1. Passe para o plano Pro, que tem backup diário por 7 dias.
+- **No plano Pro** (necessário para o branch da seção 1):
+  1. O backup diário por 7 dias já vem incluído.
   2. Ative o PITR (Database > Backups > Point in time), que permite restaurar até um minuto específico.
   3. Registre aqui a data em que foi ativado.
 - **Ensaio de restauração** (fazer uma vez e registrar abaixo):
   1. Gere os dois dumps de produção.
-  2. No staging limpo (`npx supabase db reset --linked`, **com o link no staging**), rode:
+  2. Crie um branch (seção 1, passo 1). Ele já tem o schema das migrações, então só os dados entram:
      ```powershell
-     psql "<connection string do staging>" -f backup-schema.sql
-     psql "<connection string do staging>" -f backup-dados.sql
+     psql "<connection string do branch>" -f backup-dados.sql
      ```
   3. Compare as contagens dos dois lados: `select count(*) from profiles;`, `billing_orders` e `user_study_states`.
-  4. Rode o teste da seção 2 contra o staging restaurado.
+  4. Rode o teste da seção 2 contra o branch restaurado e apague o branch.
 - **Registro dos ensaios:**
 
   | Data | Quem | Resultado |

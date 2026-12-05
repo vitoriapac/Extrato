@@ -40,7 +40,7 @@ O objetivo é que nenhum cliente pague e fique sem o Pro, e que nenhuma falha pa
 - **Depende de:** 1.2.
 
 ### 1.2 🔧 Ambiente de staging
-- **Status:** código pronto (config por host, runbook). Falta criar o projeto Supabase, ligar o Clerk de desenvolvimento e preencher `STAGING_CONFIG`.
+- **Status:** decidido usar um branch de preview do Supabase, criado na hora do teste e apagado depois (exige o plano Pro). Roteiro em [OPERACAO-SAAS.md](OPERACAO-SAAS.md). Não há site de staging: `STAGING_CONFIG` fica vazio. Falta a primeira execução.
 - **Por quê:** hoje as migrações são ensaiadas direto no banco de produção, com rollback.
 - **O que fazer:**
   - Criar um branch do Supabase, ou um segundo projeto, com as mesmas migrações.
