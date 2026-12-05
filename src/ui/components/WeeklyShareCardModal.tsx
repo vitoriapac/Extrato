@@ -25,42 +25,51 @@ function renderShareCardPngDataUrl(data: WeeklyShareCardData): string | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  const bgColor = readThemeColor('--bg-surface', 'rgb(15, 23, 42)');
-  const cardColor = readThemeColor('--bg-card', 'rgb(30, 41, 59)');
-  const borderColor = readThemeColor('--border-default', 'rgb(51, 65, 85)');
-  const textColor = readThemeColor('--text-primary', 'rgb(248, 250, 252)');
-  const secondaryColor = readThemeColor('--text-secondary', 'rgb(148, 163, 184)');
-  const accentColor = readThemeColor('--accent', 'rgb(59, 130, 246)');
+  const pageColor = readThemeColor('--surface-page', '#F4F6F4');
+  const cardColor = readThemeColor('--surface-card', '#FBFCFA');
+  const subtleColor = readThemeColor('--surface-subtle', '#E6EDE6');
+  const borderColor = readThemeColor('--border-default', '#D5DDD6');
+  const textColor = readThemeColor('--text-primary', '#17302A');
+  const secondaryColor = readThemeColor('--text-secondary', '#4F6158');
+  const headerBg = readThemeColor('--footer-bg', '#1E3F35');
+  const headerText = readThemeColor('--footer-text', '#F4F6F4');
+  const highlightColor = readThemeColor('--secondary', '#E9953F');
+  const highlightText = readThemeColor('--secondary-text', '#A8480A');
 
-  // Fundo principal
-  ctx.fillStyle = bgColor;
+  // Fundo externo
+  ctx.fillStyle = pageColor;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Cartão central
-  ctx.fillStyle = cardColor;
-  ctx.strokeStyle = borderColor;
-  ctx.lineWidth = 2;
+  // Cartão central arredondado com recorte limpo
+  ctx.save();
   ctx.beginPath();
   ctx.roundRect(48, 48, 1104, 534, 24);
-  ctx.fill();
-  ctx.stroke();
+  ctx.clip();
 
-  // Faixa superior de destaque
-  ctx.fillStyle = accentColor;
-  ctx.fillRect(48, 48, 1104, 10);
+  ctx.fillStyle = cardColor;
+  ctx.fillRect(48, 48, 1104, 534);
 
-  // Cabeçalho
-  ctx.fillStyle = accentColor;
-  ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
-  ctx.fillText('EXTRATO DE ESTUDOS', 96, 120);
+  // Cabeçalho musgo editorial + faixa superior laranja
+  ctx.fillStyle = headerBg;
+  ctx.fillRect(48, 48, 1104, 176);
 
-  ctx.fillStyle = secondaryColor;
-  ctx.font = '20px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`Semana: ${data.periodLabel}`, 96, 154);
+  ctx.fillStyle = highlightColor;
+  ctx.fillRect(48, 48, 1104, 8);
 
-  ctx.fillStyle = textColor;
-  ctx.font = 'bold 42px system-ui, -apple-system, sans-serif';
-  ctx.fillText(data.displayName, 96, 218);
+  // Eyebrow em laranja e nome em destaque sobre o cabeçalho musgo
+  ctx.fillStyle = highlightColor;
+  ctx.font = '600 18px "IBM Plex Sans", "Segoe UI", Arial, sans-serif';
+  ctx.fillText('EXTRATO DE ESTUDOS', 96, 108);
+
+  ctx.fillStyle = headerText;
+  ctx.font = '600 42px Fraunces, Georgia, serif';
+  ctx.fillText(data.displayName, 96, 166);
+
+  ctx.font = '500 20px "IBM Plex Mono", Consolas, monospace';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = highlightColor;
+  ctx.fillText(`Semana: ${data.periodLabel}`, 1104, 108);
+  ctx.textAlign = 'left';
 
   // Blocos de métricas (3 colunas)
   const metrics = [
@@ -87,12 +96,12 @@ function renderShareCardPngDataUrl(data: WeeklyShareCardData): string | null {
   const boxWidth = 316;
   const boxGap = 30;
   const startX = 96;
-  const boxY = 276;
-  const boxHeight = 196;
+  const boxY = 264;
+  const boxHeight = 204;
 
   metrics.forEach((metric, index) => {
     const x = startX + index * (boxWidth + boxGap);
-    ctx.fillStyle = bgColor;
+    ctx.fillStyle = subtleColor;
     ctx.strokeStyle = borderColor;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -100,23 +109,36 @@ function renderShareCardPngDataUrl(data: WeeklyShareCardData): string | null {
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = secondaryColor;
-    ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
-    ctx.fillText(metric.label, x + 24, boxY + 48);
+    ctx.fillStyle = highlightText;
+    ctx.font = '600 15px "IBM Plex Sans", "Segoe UI", Arial, sans-serif';
+    ctx.fillText(metric.label, x + 24, boxY + 46);
 
     ctx.fillStyle = textColor;
-    ctx.font = 'bold 46px system-ui, -apple-system, sans-serif';
-    ctx.fillText(metric.value, x + 24, boxY + 114);
+    ctx.font = '600 44px Fraunces, Georgia, serif';
+    ctx.fillText(metric.value, x + 24, boxY + 112);
 
     ctx.fillStyle = secondaryColor;
-    ctx.font = '18px system-ui, -apple-system, sans-serif';
-    ctx.fillText(metric.sub, x + 24, boxY + 158);
+    ctx.font = '400 18px "IBM Plex Sans", "Segoe UI", Arial, sans-serif';
+    ctx.fillText(metric.sub, x + 24, boxY + 160);
   });
 
-  // Rodapé
+  // Rodapé do cartão
   ctx.fillStyle = secondaryColor;
-  ctx.font = '18px system-ui, -apple-system, sans-serif';
+  ctx.font = '500 18px "IBM Plex Mono", Consolas, monospace';
   ctx.fillText('extratoestudos.com.br', 96, 536);
+
+  ctx.textAlign = 'right';
+  ctx.fillText('Cada estudo soma.', 1104, 536);
+  ctx.textAlign = 'left';
+
+  ctx.restore();
+
+  // Contorno externo do cartão
+  ctx.strokeStyle = borderColor;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(48, 48, 1104, 534, 24);
+  ctx.stroke();
 
   return canvas.toDataURL('image/png');
 }
@@ -157,86 +179,113 @@ export function WeeklyShareCardModal({ open, onClose, data }: WeeklyShareCardMod
     <Dialog
       open={open}
       onClose={onClose}
+      variant="saas"
+      maxWidth="xl"
       title="Extrato da Semana"
+      description="Gere um cartão visual com seus números reais dos últimos 7 dias."
+      headerLeading={
+        <span class="grid size-10 place-items-center rounded-full bg-highlight text-on-highlight shrink-0">
+          <Icon name="flame" size={20} />
+        </span>
+      }
+      footer={
+        <div class="w-full flex flex-wrap items-center justify-end gap-2">
+          <Button
+            variant="secondary"
+            iconLeft={copied ? 'check' : 'copy'}
+            onClick={() => void handleCopyCaption()}
+            className="rounded-full"
+          >
+            {copied ? 'Legenda copiada' : 'Copiar legenda'}
+          </Button>
+          <Button
+            variant="cta"
+            iconLeft="download"
+            onClick={handleDownloadPng}
+            className="rounded-full px-5"
+          >
+            Baixar cartão PNG
+          </Button>
+        </div>
+      }
     >
-      <div class="flex flex-col gap-4 text-text">
-        <p class="text-xs text-secondary m-0">
-          Gere um cartão visual com seus números reais dos últimos 7 dias.
-        </p>
-
+      <div class="flex flex-col gap-4 text-content-primary">
         {/* Prévia visual fiel ao cartão PNG */}
-        <div class="p-5 rounded-default border border-border-default bg-surface-card flex flex-col gap-4 border-t-4 border-t-accent">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="rounded-2xl overflow-hidden border border-border-default bg-surface-card">
+          <div class="h-1 w-full bg-highlight" aria-hidden="true" />
+          <div class="bg-[var(--footer-bg)] text-[var(--footer-text)] px-5 py-4 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-col gap-0.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-accent">
+              <span class="text-xs font-semibold uppercase tracking-wider text-highlight">
                 Extrato de Estudos
               </span>
-              <h3 class="text-lg font-bold m-0 text-text">{data.displayName}</h3>
+              <h3 class="text-lg font-display font-semibold m-0 text-[var(--footer-text)]">
+                {data.displayName}
+              </h3>
             </div>
-            <Badge variant="default" icon="clock">
+            <Badge variant="highlight" icon="clock" className="rounded-full">
               {data.periodLabel}
             </Badge>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="p-3 rounded-default border border-border-default bg-surface-subtle flex flex-col gap-1">
-              <span class="text-xs font-semibold uppercase tracking-wide text-secondary flex items-center gap-1.5">
-                <Icon name="clock" size={14} class="text-accent" />
-                Horas líquidas
-              </span>
-              <strong class="text-2xl font-bold font-data text-text">{data.formattedHours}</strong>
-              <span class="text-xs text-secondary">{data.activeDaysCount} dia(s) ativo(s)</span>
+          <div class="p-5 flex flex-col gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl border border-border-default bg-surface-subtle/70 flex flex-col gap-1">
+                <span class="text-xs font-semibold uppercase tracking-wide text-highlight-text flex items-center gap-1.5">
+                  <Icon name="clock" size={14} class="text-highlight-text" />
+                  Horas líquidas
+                </span>
+                <strong class="text-2xl font-display font-semibold text-heading">
+                  {data.formattedHours}
+                </strong>
+                <span class="text-xs text-content-secondary">
+                  {data.activeDaysCount} dia(s) ativo(s)
+                </span>
+              </div>
+
+              <div class="p-3.5 rounded-xl border border-border-default bg-surface-subtle/70 flex flex-col gap-1">
+                <span class="text-xs font-semibold uppercase tracking-wide text-highlight-text flex items-center gap-1.5">
+                  <Icon name="flame" size={14} class="text-highlight-text" />
+                  Sequência atual
+                </span>
+                <strong class="text-2xl font-display font-semibold text-heading">
+                  {data.streakDays} dia(s)
+                </strong>
+                <span class="text-xs text-content-secondary">
+                  {data.sessionsCount} sessão(ões) na semana
+                </span>
+              </div>
+
+              <div class="p-3.5 rounded-xl border border-border-default bg-surface-subtle/70 flex flex-col gap-1">
+                <span class="text-xs font-semibold uppercase tracking-wide text-highlight-text flex items-center gap-1.5">
+                  <Icon name="circle-check" size={14} class="text-highlight-text" />
+                  Taxa de acerto
+                </span>
+                <strong class="text-2xl font-display font-semibold text-heading">
+                  {data.accuracyPercent !== null ? `${data.accuracyPercent}%` : '—'}
+                </strong>
+                <span class="text-xs text-content-secondary">
+                  {data.questionsTotal > 0
+                    ? `${data.questionsCorrect}/${data.questionsTotal} questões`
+                    : 'Sem questões na semana'}
+                </span>
+              </div>
             </div>
 
-            <div class="p-3 rounded-default border border-border-default bg-surface-subtle flex flex-col gap-1">
-              <span class="text-xs font-semibold uppercase tracking-wide text-secondary flex items-center gap-1.5">
-                <Icon name="flame" size={14} class="text-accent" />
-                Sequência atual
-              </span>
-              <strong class="text-2xl font-bold font-data text-text">{data.streakDays} dia(s)</strong>
-              <span class="text-xs text-secondary">{data.sessionsCount} sessão(ões) na semana</span>
+            <div class="flex items-center justify-between text-xs font-data text-content-secondary pt-2 border-t border-border-default">
+              <span>extratoestudos.com.br</span>
+              <span>Resumo dos últimos 7 dias</span>
             </div>
-
-            <div class="p-3 rounded-default border border-border-default bg-surface-subtle flex flex-col gap-1">
-              <span class="text-xs font-semibold uppercase tracking-wide text-secondary flex items-center gap-1.5">
-                <Icon name="circle-check" size={14} class="text-accent" />
-                Taxa de acerto
-              </span>
-              <strong class="text-2xl font-bold font-data text-text">
-                {data.accuracyPercent !== null ? `${data.accuracyPercent}%` : '—'}
-              </strong>
-              <span class="text-xs text-secondary">
-                {data.questionsTotal > 0
-                  ? `${data.questionsCorrect}/${data.questionsTotal} questões`
-                  : 'Sem questões na semana'}
-              </span>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between text-xs text-secondary pt-1 border-t border-border-default">
-            <span>extratoestudos.com.br</span>
-            <span>Resumo dos últimos 7 dias</span>
           </div>
         </div>
 
         {downloadStatus && (
-          <div class="p-2.5 rounded-default border border-emerald-border bg-emerald-bg text-emerald text-xs font-medium">
+          <div
+            role="status"
+            class="px-3.5 py-2.5 rounded-xl border border-green/35 bg-green-bg text-green text-xs font-medium"
+          >
             {downloadStatus}
           </div>
         )}
-
-        <div class="flex flex-wrap items-center justify-end gap-2">
-          <Button
-            variant="secondary"
-            iconLeft={copied ? 'check' : 'copy'}
-            onClick={handleCopyCaption}
-          >
-            {copied ? 'Legenda copiada' : 'Copiar legenda'}
-          </Button>
-          <Button variant="primary" iconLeft="download" onClick={handleDownloadPng}>
-            Baixar cartão PNG
-          </Button>
-        </div>
       </div>
     </Dialog>
   );

@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { Button } from '../primitives/button.js';
 import { Dialog } from '../primitives/dialog.js';
+import { Icon } from '../primitives/icon.js';
 import { InputField } from '../primitives/input-field.js';
 
 export type RemoteSyncField = 'serverUrl' | 'username' | 'password' | 'passphrase';
@@ -54,18 +55,40 @@ export function RemoteSyncModal({
   }, [open]);
 
   const statusClass = statusError
-    ? 'rounded border border-red bg-red-bg text-red px-3 py-3 text-sm leading-relaxed'
-    : 'rounded border border-border-emphasis bg-info-bg text-text-primary px-3 py-3 text-sm leading-relaxed';
+    ? 'rounded-xl border border-red/40 bg-red-bg text-red px-3.5 py-3 text-sm leading-relaxed'
+    : 'rounded-xl border border-border-emphasis bg-info-bg text-text-primary px-3.5 py-3 text-sm leading-relaxed';
 
   return (
     <Dialog
       id="remoteSyncOverlay"
       open={open}
       onClose={onClose}
+      variant="saas"
       title="Sincronização em Nuvem (WebDAV + E2EE)"
+      description="Conecte-se ao seu Nextcloud, ownCloud ou WebDAV pessoal com criptografia ponta a ponta."
+      headerLeading={
+        <span class="grid size-10 place-items-center rounded-full bg-highlight text-on-highlight shrink-0">
+          <Icon name="cloud" size={20} />
+        </span>
+      }
       maxWidth="xl"
       className={open ? 'show' : ''}
       aria-describedby="remoteSyncDescription"
+      footer={
+        <div class="w-full flex flex-wrap justify-end gap-2">
+          <Button variant="ghost" id="closeRemoteSyncBtn" onClick={onClose} className="rounded-full">
+            Fechar
+          </Button>
+          <Button
+            variant="cta"
+            id="saveRemoteSyncConfigBtn"
+            onClick={onSaveConfig}
+            className="rounded-full px-5"
+          >
+            Salvar URL e usuário
+          </Button>
+        </div>
+      }
     >
       <div class="flex flex-col gap-4 text-text-primary">
         <p id="remoteSyncDescription" class="text-sm text-text-secondary leading-relaxed m-0">
@@ -181,15 +204,6 @@ export function RemoteSyncModal({
             onClick={() => onPull()}
           >
             Baixar da nuvem
-          </Button>
-        </div>
-
-        <div class="flex flex-wrap justify-end gap-3 pt-2 border-t border-border-default">
-          <Button variant="ghost" id="closeRemoteSyncBtn" onClick={onClose}>
-            Fechar
-          </Button>
-          <Button variant="primary" id="saveRemoteSyncConfigBtn" onClick={onSaveConfig}>
-            Salvar URL e usuário
           </Button>
         </div>
       </div>

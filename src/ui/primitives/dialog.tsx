@@ -1,9 +1,9 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useId, useRef } from 'preact/hooks';
-import { Button } from './button.js';
 import { Icon } from './icon.js';
 
 export type DialogMaxWidth = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl';
+export type DialogVariant = 'default' | 'saas';
 
 export type DialogProps = Omit<JSX.IntrinsicElements['dialog'], 'title'> & {
   open: boolean;
@@ -13,6 +13,8 @@ export type DialogProps = Omit<JSX.IntrinsicElements['dialog'], 'title'> & {
   description?: string;
   descriptionId?: string;
   footer?: ComponentChildren;
+  variant?: DialogVariant;
+  headerLeading?: ComponentChildren;
   showHeader?: boolean;
   showCloseButton?: boolean;
   closeButtonId?: string;
@@ -144,6 +146,8 @@ export function Dialog({
   description = '',
   descriptionId: customDescId,
   footer,
+  variant = 'default',
+  headerLeading,
   showHeader = true,
   showCloseButton = true,
   closeButtonId,
@@ -236,7 +240,13 @@ export function Dialog({
 
   const dialogClass = unstyled
     ? ['ui-dialog', 'ui-dialog--bare', classProp, className].filter(Boolean).join(' ')
-    : ['ui-dialog', sizeClass[maxWidth] || sizeClass.md, classProp, className]
+    : [
+        'ui-dialog',
+        sizeClass[maxWidth] || sizeClass.md,
+        variant === 'saas' ? 'ui-dialog--saas' : '',
+        classProp,
+        className,
+      ]
         .filter(Boolean)
         .join(' ');
 
@@ -303,31 +313,39 @@ export function Dialog({
         children
       ) : (
         <div class={['ui-dialog__inner', innerClassName].filter(Boolean).join(' ')}>
+          {variant === 'saas' && <div class="h-1 w-full bg-highlight shrink-0" aria-hidden="true" />}
           {showHeader && (
             <header class="ui-dialog__header">
-              <div class="min-w-0">
-                {title && (
-                  <h3 id={resolvedTitleId} class="ui-dialog__title">
-                    {title}
-                  </h3>
-                )}
-                {description && (
-                  <p id={resolvedDescId} class="ui-dialog__description">
-                    {description}
-                  </p>
-                )}
+              <div class="min-w-0 flex items-center gap-3">
+                {headerLeading && <div class="shrink-0">{headerLeading}</div>}
+                <div class="min-w-0">
+                  {title && (
+                    <h3 id={resolvedTitleId} class="ui-dialog__title">
+                      {title}
+                    </h3>
+                  )}
+                  {description && (
+                    <p id={resolvedDescId} class="ui-dialog__description">
+                      {description}
+                    </p>
+                  )}
+                </div>
               </div>
               {showCloseButton && (
-                <Button
+                <button
                   id={closeButtonId}
-                  variant="ghost"
-                  size="small"
+                  type="button"
                   onClick={onClose}
                   aria-label={closeButtonAriaLabel}
-                  className="ui-dialog__close"
+                  class={
+                    variant === 'saas'
+                      ? 'ui-dialog__close inline-flex items-center justify-center rounded-full text-[var(--footer-text)] border border-white/25 bg-white/10 cursor-pointer transition-colors hover:bg-highlight/30 hover:border-highlight hover:text-[var(--footer-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong'
+                      : 'btn ui-btn btn-ghost ghost btn-small text-xs inline-flex items-center justify-center gap-2 font-medium font-body rounded cursor-pointer transition-colors border-transparent bg-transparent text-secondary hover:text-text hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ui-dialog__close'
+                  }
+                  onMouseDown={e => e.preventDefault()}
                 >
                   <Icon name="x" size={16} />
-                </Button>
+                </button>
               )}
             </header>
           )}

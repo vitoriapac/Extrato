@@ -1,7 +1,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { Icon, renderIconSvg, type IconName } from './icon.js';
 
-export type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'insufficient';
+export type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'insufficient' | 'highlight';
 
 export type BadgeProps = JSX.IntrinsicElements['span'] & {
   variant?: BadgeVariant;
@@ -19,6 +19,7 @@ export const BADGE_VARIANT_ICONS: Record<BadgeVariant, IconName | null> = {
   danger: 'alert-circle',
   info: 'info-circle',
   insufficient: 'circle-dashed',
+  highlight: 'bolt',
 };
 
 export function Badge({
@@ -35,6 +36,7 @@ export function Badge({
     danger: 'status-pill--danger bg-red-bg text-red',
     info: 'status-pill--info bg-info-bg text-brand-secondary',
     insufficient: 'status-pill--insufficient bg-surface-subtle text-muted',
+    highlight: 'status-pill--highlight',
   };
 
   const baseClass =

@@ -99,19 +99,19 @@ export function AuthAccountModal({
   const [isSending, setIsSending] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [refundState, setRefundState] = useState<'idle' | 'choosing' | 'sending' | 'sent'>('idle');
+  const [refundState, setRefundState] = useState<'idle' | 'choosing' | 'confirming' | 'sending' | 'sent'>('idle');
+  const [selectedRefundReason, setSelectedRefundReason] = useState<CancelReasonCode | null>(null);
   const [refundError, setRefundError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
-  async function handleRequestRefund(reasonCode: CancelReasonCode) {
-    if (!onRequestRefund || refundState !== 'choosing') return;
-    const confirmed = window.confirm(
-      'Pedir o reembolso integral deste pagamento? Quando o estorno for concluído, sua conta volta ao plano Gratuito. Os estudos neste navegador continuam aqui.'
-    );
-    if (!confirmed) return;
+  async function handleConfirmRefund() {
+    if (!onRequestRefund || !selectedRefundReason || refundState !== 'confirming') return;
     setRefundState('sending');
     setRefundError(null);
-    const result = await onRequestRefund(reasonCode);
+    const result = await onRequestRefund(selectedRefundReason);
     if (result.ok) {
       setRefundState('sent');
     } else {
@@ -119,9 +119,6 @@ export function AuthAccountModal({
       setRefundError(result.error || 'Não foi possível registrar o pedido agora.');
     }
   }
-
-  const [exporting, setExporting] = useState(false);
-  const [exportError, setExportError] = useState<string | null>(null);
 
   async function handleExportData() {
     if (!onExportData || exporting) return;
@@ -132,17 +129,17 @@ export function AuthAccountModal({
     if (!result.ok) setExportError(result.error || 'Não foi possível reunir seus dados agora.');
   }
 
-  async function handleDeleteAccount() {
+  async function handleConfirmDeleteAccount() {
     if (!onDeleteAccount || deleting) return;
-    const confirmed = window.confirm(
-      'Excluir sua conta apaga o perfil, a assinatura e os dados salvos na nuvem. Os estudos guardados neste navegador continuam aqui. Não dá para desfazer. Continuar?'
-    );
-    if (!confirmed) return;
     setDeleting(true);
     setDeleteError(null);
     const result = await onDeleteAccount();
     setDeleting(false);
-    if (!result.ok) setDeleteError(result.error || 'Não foi possível excluir a conta agora.');
+    if (!result.ok) {
+      setDeleteError(result.error || 'Não foi possível excluir a conta agora.');
+      return;
+    }
+    setDeleteConfirmOpen(false);
   }
 
   const isAuthenticated = Boolean(userEmail);
@@ -180,16 +177,31 @@ export function AuthAccountModal({
     <Dialog
       open={open}
       onClose={onClose}
-      title={isAuthenticated ? 'Sua Conta & Assinatura' : 'Entrar ou Criar Conta'}
-      maxWidth="md"
+      variant="saas"
+      title={isAuthenticated ? 'Sua Conta e Assinatura' : 'Entrar ou criar conta'}
+      description={
+        isAuthenticated
+          ? 'Gerencie assinatura, sincronização e exportação dos seus registros.'
+          : 'Conecte seu e-mail para vincular seus estudos à nuvem com segurança.'
+      }
+      headerLeading={
+        <span class="grid size-10 place-items-center rounded-full bg-highlight text-on-highlight shrink-0">
+          <Icon name={isAuthenticated ? 'shield-check' : 'login'} size={20} />
+        </span>
+      }
+      maxWidth={isAuthenticated ? 'xl' : 'lg'}
       aria-label="Gerenciar conta, assinatura e sincronização na nuvem"
     >
       {isAuthenticated ? (
-        <div class="flex flex-col gap-4 text-text">
+        <div class="flex flex-col gap-5 text-content-primary">
           {/* Card Principal do Usuário */}
-          <div class="p-card rounded-default border border-border-default bg-surface-subtle flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full overflow-hidden bg-surface-card border border-border-default flex items-center justify-center shrink-0">
+          <div class="p-4 rounded-2xl border border-border-default bg-surface-subtle/70 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div
+                class={`w-12 h-12 rounded-full overflow-hidden bg-surface-card border border-border-default flex items-center justify-center shrink-0 ${
+                  isPaid ? 'ring-2 ring-highlight/70' : ''
+                }`}
+              >
                 {avatarUrl && !imgError ? (
                   <img
                     src={avatarUrl}
@@ -199,56 +211,91 @@ export function AuthAccountModal({
                     class="w-full h-full object-cover"
                   />
                 ) : (
-                  <span class="text-xs font-semibold text-text select-none">{initials}</span>
+                  <span class="text-sm font-semibold text-content-primary select-none">
+                    {initials}
+                  </span>
                 )}
               </div>
-              <div class="flex flex-col gap-1">
-                <span class="text-xs text-secondary">Conectado como</span>
-                <strong class="text-sm font-semibold text-text">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="text-xs text-content-secondary">Conectado como</span>
+                <strong class="text-base font-semibold text-content-primary truncate">
                   {displayName || userEmail}
                 </strong>
                 {displayName && userEmail && (
-                  <span class="text-xs text-secondary">{userEmail}</span>
+                  <span class="text-xs text-content-secondary truncate">{userEmail}</span>
                 )}
                 {lastSyncedAt && (
-                  <span class="text-xs font-data text-secondary">
+                  <span class="text-xs font-data text-content-secondary">
                     Última sincronização: {lastSyncedAt}
                   </span>
                 )}
               </div>
             </div>
-            <div class="flex flex-col items-end gap-1">
-              <Badge variant={isPaid ? 'success' : 'default'} icon={isPaid ? 'circle-check' : false}>
+            <div class="flex flex-col items-end gap-1.5">
+              <Badge
+                variant={isPaid ? 'highlight' : 'default'}
+                icon={isPaid ? 'crown' : false}
+                className="rounded-full"
+              >
                 {isPaid ? (isTrial ? 'Teste grátis do Pro' : 'Plano Pro Ativo') : 'Plano Gratuito'}
               </Badge>
               {isAdmin && (
-                <Badge variant="warning" icon="shield-check">
+                <Badge variant="warning" icon="shield-check" className="rounded-full">
                   Administrador
                 </Badge>
               )}
             </div>
           </div>
 
+          {/* Convite dedicado ao Plano Pro quando no Gratuito */}
+          {!isPaid && onOpenUpgrade && (
+            <div class="p-4 rounded-2xl border-2 border-highlight-strong/50 bg-surface-highlight flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="grid size-8 place-items-center rounded-full bg-highlight text-on-highlight shrink-0 mt-0.5">
+                  <Icon name="crown" size={16} />
+                </span>
+                <div class="flex flex-col gap-0.5">
+                  <strong class="text-sm font-semibold text-content-primary">
+                    Libere a nuvem e editais completos no Pro
+                  </strong>
+                  <span class="text-xs text-content-secondary leading-relaxed">
+                    Sincronize dois aparelhos, cadastre até 100 disciplinas e use o simulador "E se?".
+                  </span>
+                </div>
+              </div>
+              <Button
+                variant="cta"
+                size="default"
+                iconRight="arrow-right"
+                onClick={onOpenUpgrade}
+                className="shrink-0 whitespace-nowrap rounded-full px-5"
+              >
+                Conhecer o Plano Pro
+              </Button>
+            </div>
+          )}
+
           {/* Alerta de Período de Tolerância (Grace Period) */}
           {isInGracePeriod && (
             <div
               role="alert"
-              class="p-3 rounded-default border border-amber-border bg-amber-bg text-amber flex items-start gap-3 text-xs"
+              class="p-4 rounded-2xl border border-amber/45 bg-amber-bg text-amber flex items-start gap-3 text-xs"
             >
-              <span class="inline-flex h-4 items-center shrink-0">
+              <span class="inline-flex h-4 items-center shrink-0 mt-0.5">
                 <Icon name="alert-triangle" size={18} class="shrink-0" />
               </span>
-              <div class="flex flex-col gap-1">
-                <strong class="font-semibold">Período de tolerância ativo (3 dias)</strong>
+              <div class="flex flex-col gap-1.5">
+                <strong class="font-semibold text-sm">Período de tolerância ativo (3 dias)</strong>
                 <p class="m-0 leading-relaxed">
-                  Identificamos uma pendência na renovação do seu cartão. Seus recursos Pro continuam liberados,
-                  mas atualize sua forma de pagamento ou quite via PIX para não perder a sincronização na nuvem.
+                  Identificamos uma pendência na renovação do seu cartão. Seus recursos Pro
+                  continuam liberados, mas atualize sua forma de pagamento ou quite via PIX para
+                  não perder a sincronização na nuvem.
                 </p>
                 {onChangePaymentMethod && (
                   <button
                     type="button"
                     onClick={onChangePaymentMethod}
-                    class="self-start underline font-semibold cursor-pointer bg-transparent border-0 p-0 text-amber hover:opacity-80"
+                    class="self-start underline underline-offset-2 font-semibold cursor-pointer bg-transparent border-0 p-0 text-amber hover:opacity-80"
                   >
                     Regularizar pagamento agora
                   </button>
@@ -259,13 +306,13 @@ export function AuthAccountModal({
 
           {/* Painel de Autoatendimento da Assinatura Pro */}
           {isPaid && (
-            <div class="p-card rounded-default border border-border-default bg-surface-card flex flex-col gap-3">
-              <div class="flex items-center justify-between gap-2 border-b border-border-default pb-2">
-                <span class="text-xs font-semibold uppercase tracking-wide text-secondary">
+            <div class="p-4 rounded-2xl border border-border-default bg-surface-card flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-default pb-2.5">
+                <span class="text-xs font-semibold uppercase tracking-wide text-content-secondary">
                   Detalhes do Plano Pro
                 </span>
                 {expirationFormatted && (
-                  <span class="text-xs font-data text-secondary">
+                  <span class="text-xs font-data text-highlight-text font-medium">
                     {isTrial
                       ? `Teste termina em: ${expirationFormatted}`
                       : autoRenew
@@ -275,41 +322,49 @@ export function AuthAccountModal({
                 )}
               </div>
 
-              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <Icon
-                    name={paymentMethod === 'card' ? 'credit-card' : 'bolt'}
-                    size={16}
-                    class="text-accent shrink-0"
-                  />
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="grid size-8 place-items-center rounded-full bg-highlight-bg text-highlight-text shrink-0">
+                    <Icon name={paymentMethod === 'card' ? 'credit-card' : 'bolt'} size={16} />
+                  </span>
                   <div class="flex flex-col">
-                    <span class="text-xs font-medium text-text">
+                    <span class="text-xs font-semibold text-content-primary">
                       {isTrial
                         ? 'Teste grátis, sem cartão'
                         : paymentMethod === 'card'
-                        ? `Cartão de Crédito ${cardBrand ? cardBrand.toUpperCase() : ''} ${cardLast4 ? `(final •••• ${cardLast4})` : ''}`.trim()
-                        : 'PIX Instantâneo Pré-pago'}
+                          ? `Cartão de Crédito ${cardBrand ? cardBrand.toUpperCase() : ''} ${cardLast4 ? `(final •••• ${cardLast4})` : ''}`.trim()
+                          : 'PIX Instantâneo Pré-pago'}
                     </span>
-                    <span class="text-xs text-secondary">
+                    <span class="text-xs text-content-secondary">
                       {isTrial
                         ? 'Sem cobrança: no fim do teste você volta ao Gratuito, com os dados no aparelho'
                         : paymentMethod === 'card'
-                        ? autoRenew
-                          ? 'Renovação automática ativa'
-                          : 'Cancelamento programado para o final do período'
-                        : 'Sem renovação automática — renovável a qualquer momento'}
+                          ? autoRenew
+                            ? 'Renovação automática ativa'
+                            : 'Cancelamento programado para o final do período'
+                          : 'Sem renovação automática — renovável a qualquer momento'}
                     </span>
                   </div>
                 </div>
 
                 <div class="flex items-center gap-2">
                   {onChangePaymentMethod && (
-                    <Button variant="ghost" size="small" onClick={onChangePaymentMethod}>
+                    <Button
+                      variant="secondary"
+                      size="small"
+                      onClick={onChangePaymentMethod}
+                      className="rounded-full"
+                    >
                       Trocar método
                     </Button>
                   )}
                   {autoRenew && onCancelAutoRenew && (
-                    <Button variant="ghost" size="small" onClick={onCancelAutoRenew}>
+                    <Button
+                      variant="ghost"
+                      size="small"
+                      onClick={onCancelAutoRenew}
+                      className="rounded-full"
+                    >
                       Cancelar renovação
                     </Button>
                   )}
@@ -317,24 +372,68 @@ export function AuthAccountModal({
               </div>
 
               {!isTrial && onRequestRefund && (
-                <div class="flex flex-col gap-1.5 border-t border-border-default pt-2">
+                <div class="flex flex-col gap-2 border-t border-border-default pt-3">
                   {refundState === 'sent' ? (
-                    <p role="status" class="text-xs text-text m-0">
-                      Pedido de reembolso recebido. Você recebe a confirmação por e-mail, e a devolução integral sai pelo mesmo meio do pagamento.
+                    <p role="status" class="text-xs text-content-primary m-0">
+                      Pedido de reembolso recebido. Você recebe a confirmação por e-mail, e a
+                      devolução integral sai pelo mesmo meio do pagamento.
                     </p>
                   ) : refundState === 'idle' ? (
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <span class="text-xs text-secondary">
+                      <span class="text-xs text-content-secondary">
                         Reembolso integral em até 7 dias após o pagamento.
                       </span>
-                      <Button variant="ghost" size="small" onClick={() => setRefundState('choosing')}>
+                      <Button
+                        variant="ghost"
+                        size="small"
+                        onClick={() => setRefundState('choosing')}
+                        className="rounded-full self-start sm:self-auto"
+                      >
                         Pedir reembolso
                       </Button>
                     </div>
+                  ) : refundState === 'confirming' ? (
+                    <div
+                      role="alert"
+                      class="p-3 rounded-xl border border-amber/40 bg-amber-bg flex flex-col gap-2.5"
+                    >
+                      <p class="text-xs text-amber m-0 leading-relaxed">
+                        Pedir o reembolso integral deste pagamento? Quando o estorno for concluído,
+                        sua conta volta ao plano Gratuito e os estudos neste navegador continuam
+                        aqui.
+                      </p>
+                      <div class="flex flex-wrap gap-2">
+                        <Button
+                          variant="danger"
+                          size="small"
+                          onClick={() => void handleConfirmRefund()}
+                          className="rounded-full"
+                        >
+                          Confirmar reembolso
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="small"
+                          onClick={() => {
+                            setSelectedRefundReason(null);
+                            setRefundState('choosing');
+                          }}
+                          className="rounded-full"
+                        >
+                          Voltar
+                        </Button>
+                      </div>
+                    </div>
                   ) : (
-                    <div role="group" aria-labelledby="refund-reason-label" class="flex flex-col gap-1.5">
-                      <span id="refund-reason-label" class="text-xs text-secondary">
-                        {refundState === 'sending' ? 'Enviando pedido…' : 'Qual o principal motivo? Um clique envia o pedido.'}
+                    <div
+                      role="group"
+                      aria-labelledby="refund-reason-label"
+                      class="flex flex-col gap-2"
+                    >
+                      <span id="refund-reason-label" class="text-xs text-content-secondary">
+                        {refundState === 'sending'
+                          ? 'Enviando pedido…'
+                          : 'Qual o principal motivo? Selecione para confirmar.'}
                       </span>
                       <div class="flex flex-wrap gap-1.5">
                         {CANCEL_REASONS.map(reason => (
@@ -343,7 +442,11 @@ export function AuthAccountModal({
                             variant="secondary"
                             size="small"
                             disabled={refundState === 'sending'}
-                            onClick={() => void handleRequestRefund(reason.code)}
+                            onClick={() => {
+                              setSelectedRefundReason(reason.code);
+                              setRefundState('confirming');
+                            }}
+                            className="rounded-full"
                           >
                             {reason.label}
                           </Button>
@@ -353,6 +456,7 @@ export function AuthAccountModal({
                           size="small"
                           disabled={refundState === 'sending'}
                           onClick={() => setRefundState('idle')}
+                          className="rounded-full"
                         >
                           Voltar
                         </Button>
@@ -371,13 +475,14 @@ export function AuthAccountModal({
 
           {/* Preferência de Resumo Semanal */}
           {onToggleWeeklyDigest && (
-            <div class="p-3 rounded-default border border-border-default bg-surface-subtle flex items-center justify-between gap-3">
+            <div class="p-4 rounded-2xl border border-border-default bg-surface-subtle/70 flex items-center justify-between gap-3">
               <div class="flex flex-col gap-0.5">
-                <span class="text-xs font-semibold text-text">
+                <span class="text-sm font-semibold text-content-primary">
                   Resumo semanal por e-mail
                 </span>
-                <span class="text-xs text-secondary">
-                  Receba seu extrato da semana às segundas-feiras (horas líquidas, sequência e acerto).
+                <span class="text-xs text-content-secondary">
+                  Receba seu extrato da semana às segundas-feiras (horas líquidas, sequência e
+                  acerto).
                 </span>
               </div>
               <button
@@ -386,15 +491,17 @@ export function AuthAccountModal({
                 aria-checked={weeklyDigestOptIn}
                 aria-label="Receber resumo semanal por e-mail às segundas-feiras"
                 onClick={() => onToggleWeeklyDigest(!weeklyDigestOptIn)}
-                class={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors ${
+                class={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong ${
                   weeklyDigestOptIn
-                    ? 'bg-accent border-accent'
-                    : 'bg-surface-card border-border-default'
+                    ? 'bg-highlight border-highlight-strong'
+                    : 'bg-surface-card border-border-control'
                 }`}
               >
                 <span
-                  class={`inline-block h-4 w-4 transform rounded-full bg-surface-elevated transition-transform ${
-                    weeklyDigestOptIn ? 'translate-x-5' : 'translate-x-1'
+                  class={`inline-block h-4 w-4 transform rounded-full transition-transform ${
+                    weeklyDigestOptIn
+                      ? 'translate-x-5 bg-on-highlight'
+                      : 'translate-x-1 bg-content-secondary'
                   }`}
                 />
               </button>
@@ -402,62 +509,138 @@ export function AuthAccountModal({
           )}
 
           {/* Barra de Ações Rápidas */}
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-default">
+          <div class="flex flex-col gap-3 pt-3 border-t border-border-default">
             <div class="flex flex-wrap items-center gap-2">
               {onOpenUserProfile && (
-                <Button variant="secondary" size="small" iconLeft="photo" onClick={onOpenUserProfile}>
+                <Button
+                  variant="secondary"
+                  size="small"
+                  iconLeft="photo"
+                  onClick={onOpenUserProfile}
+                  className="rounded-full"
+                >
                   Perfil e Foto (Clerk)
                 </Button>
               )}
               {onOpenShareCard && (
-                <Button variant="secondary" size="small" iconLeft="download" onClick={onOpenShareCard}>
+                <Button
+                  variant="secondary"
+                  size="small"
+                  iconLeft="download"
+                  onClick={onOpenShareCard}
+                  className="rounded-full"
+                >
                   Extrato da Semana (PNG)
                 </Button>
               )}
               {isPaid && onSyncNow && (
-                <Button variant="secondary" size="small" iconLeft="refresh" onClick={onSyncNow}>
+                <Button
+                  variant="tonal"
+                  size="small"
+                  iconLeft="refresh"
+                  onClick={onSyncNow}
+                  className="rounded-full"
+                >
                   Sincronizar agora
                 </Button>
               )}
-              {!isPaid && onOpenUpgrade && (
-                <Button variant="primary" size="small" iconLeft="bolt" onClick={onOpenUpgrade}>
-                  Conhecer o Plano Pro
-                </Button>
-              )}
               {isAdmin && onOpenAdminPanel && (
-                <Button variant="secondary" size="small" iconLeft="shield" onClick={onOpenAdminPanel}>
+                <Button
+                  variant="secondary"
+                  size="small"
+                  iconLeft="shield"
+                  onClick={onOpenAdminPanel}
+                  className="rounded-full"
+                >
                   Painel Admin
                 </Button>
               )}
+              {onExportData && (
+                <Button
+                  variant="ghost"
+                  size="small"
+                  iconLeft="download"
+                  onClick={() => void handleExportData()}
+                  disabled={exporting}
+                  className="rounded-full"
+                >
+                  {exporting ? 'Reunindo seus dados…' : 'Baixar meus dados'}
+                </Button>
+              )}
+              {onLogout && (
+                <Button
+                  variant="ghost"
+                  size="small"
+                  iconLeft="logout"
+                  onClick={onLogout}
+                  className="rounded-full"
+                >
+                  Sair da conta
+                </Button>
+              )}
             </div>
-            <a
-              href="/ajuda"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex min-h-touch items-center text-xs underline text-secondary hover:text-text"
-            >
-              Central de ajuda: PIX, reembolso, sincronização e exclusão de conta
-            </a>
-            {onLogout && (
-              <Button variant="ghost" size="small" iconLeft="logout" onClick={onLogout}>
-                Sair da conta
-              </Button>
-            )}
-            {onExportData && (
-              <Button variant="ghost" size="small" iconLeft="download" onClick={() => void handleExportData()} disabled={exporting}>
-                {exporting ? 'Reunindo seus dados…' : 'Baixar meus dados'}
-              </Button>
-            )}
+
             {exportError && (
               <p role="alert" class="text-xs text-danger m-0">
                 {exportError}
               </p>
             )}
-            {onDeleteAccount && (
-              <Button variant="ghost" size="small" onClick={() => void handleDeleteAccount()} disabled={deleting}>
-                {deleting ? 'Excluindo conta…' : 'Excluir conta e dados na nuvem'}
-              </Button>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-subtle">
+              <a
+                href="/ajuda"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-touch items-center text-xs text-content-secondary hover:text-content-primary underline underline-offset-2"
+              >
+                Central de ajuda: PIX, reembolso, sincronização e exclusão de conta
+              </a>
+
+              {onDeleteAccount && !deleteConfirmOpen && (
+                <Button
+                  variant="ghost"
+                  size="small"
+                  onClick={() => setDeleteConfirmOpen(true)}
+                  disabled={deleting}
+                  className="rounded-full text-red hover:bg-red-bg hover:text-red"
+                >
+                  Excluir conta e dados na nuvem
+                </Button>
+              )}
+            </div>
+
+            {onDeleteAccount && deleteConfirmOpen && (
+              <div
+                role="alert"
+                class="p-3.5 rounded-xl border border-red/40 bg-red-bg flex flex-col gap-2.5"
+              >
+                <p class="text-xs text-red m-0 leading-relaxed">
+                  Excluir sua conta apaga o perfil, a assinatura e os dados salvos na nuvem. Os
+                  estudos guardados neste navegador continuam aqui. Não dá para desfazer.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <Button
+                    variant="danger"
+                    size="small"
+                    disabled={deleting}
+                    onClick={() => void handleConfirmDeleteAccount()}
+                    className="rounded-full"
+                  >
+                    {deleting ? 'Excluindo conta…' : 'Confirmar exclusão da conta'}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="small"
+                    disabled={deleting}
+                    onClick={() => setDeleteConfirmOpen(false)}
+                    className="rounded-full"
+                  >
+                    Cancelar
+                  </Button>
+                </div>
+              </div>
             )}
+
             {deleteError && (
               <p role="alert" class="text-xs text-danger m-0">
                 {deleteError}
@@ -466,44 +649,81 @@ export function AuthAccountModal({
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} class="flex flex-col gap-4 text-text">
-          <p class="text-xs text-secondary m-0">
-            Seus dados já estão salvos neste navegador. Conecte sua conta para vincular seus estudos
-            à nuvem, fazer backup automático e sincronizar entre computador e celular.
+        <form onSubmit={handleSubmit} class="flex flex-col gap-5 text-content-primary">
+          <p class="text-sm text-content-secondary leading-relaxed m-0">
+            Seus dados já estão salvos neste navegador. Conecte sua conta para vincular seus
+            estudos à nuvem, fazer backup automático e sincronizar entre computador e celular.
           </p>
 
+          <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3 list-none m-0 p-0">
+            <li class="p-3 rounded-xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
+              <span class="grid size-7 place-items-center rounded-full bg-highlight-bg text-highlight-text shrink-0">
+                <Icon name="cloud" size={14} />
+              </span>
+              <span class="text-xs text-content-secondary leading-snug">
+                Backup automático na nuvem
+              </span>
+            </li>
+            <li class="p-3 rounded-xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
+              <span class="grid size-7 place-items-center rounded-full bg-highlight-bg text-highlight-text shrink-0">
+                <Icon name="devices" size={14} />
+              </span>
+              <span class="text-xs text-content-secondary leading-snug">
+                Sincronização entre aparelhos
+              </span>
+            </li>
+            <li class="p-3 rounded-xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
+              <span class="grid size-7 place-items-center rounded-full bg-highlight-bg text-highlight-text shrink-0">
+                <Icon name="shield-check" size={14} />
+              </span>
+              <span class="text-xs text-content-secondary leading-snug">
+                Dados locais preservados
+              </span>
+            </li>
+          </ul>
+
           {onClerkSignIn ? (
-            <div class="p-3 rounded-default border border-border-default bg-surface-subtle flex flex-col gap-2">
-              <span class="text-xs font-semibold text-text">Acesso Rápido e Seguro</span>
+            <div class="p-4 rounded-2xl border border-highlight-strong/40 bg-surface-highlight flex flex-col gap-3">
+              <span class="text-xs font-semibold text-content-primary">
+                Acesso Rápido e Seguro
+              </span>
               <Button
-                variant="primary"
+                variant="cta"
+                size="touch"
                 onClick={onClerkSignIn}
                 iconLeft="login"
-                className="w-full"
+                className="w-full rounded-full"
               >
                 Entrar ou criar conta (Google, e-mail e senha)
               </Button>
             </div>
           ) : clerkStatus === 'loading' ? (
-            <p role="status" class="text-xs text-secondary m-0">
+            <p role="status" class="text-xs text-content-secondary m-0">
               Carregando login seguro…
             </p>
           ) : clerkStatus === 'failed' ? (
             <div
               role="alert"
-              class="p-3 rounded-default border border-red-border bg-red-bg text-red text-xs flex flex-col gap-3"
+              class="p-4 rounded-2xl border border-red/40 bg-red-bg text-red text-xs flex flex-col gap-3"
             >
-              <div class="flex items-start gap-2">
-                <span class="inline-flex h-4 items-center shrink-0">
+              <div class="flex items-start gap-2.5">
+                <span class="inline-flex h-4 items-center shrink-0 mt-0.5">
                   <Icon name="alert-circle" size={16} class="shrink-0" />
                 </span>
-                <span>
-                  Não foi possível carregar o serviço de login. Verifique sua conexão ou desative bloqueadores de conteúdo para este site.
+                <span class="leading-relaxed">
+                  Não foi possível carregar o serviço de login. Verifique sua conexão ou desative
+                  bloqueadores de conteúdo para este site.
                 </span>
               </div>
               {onRetryClerk && (
                 <div>
-                  <Button variant="secondary" size="small" iconLeft="refresh" onClick={onRetryClerk}>
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    iconLeft="refresh"
+                    onClick={onRetryClerk}
+                    className="rounded-full"
+                  >
                     Tentar novamente
                   </Button>
                 </div>
@@ -515,7 +735,7 @@ export function AuthAccountModal({
             <>
               <div class="relative flex py-1 items-center">
                 <div class="flex-grow border-t border-border-default" />
-                <span class="flex-shrink mx-3 text-xs text-secondary uppercase font-medium">
+                <span class="flex-shrink mx-3 text-xs text-content-secondary uppercase font-medium">
                   Ou receba um link de acesso por e-mail
                 </span>
                 <div class="flex-grow border-t border-border-default" />
@@ -535,7 +755,7 @@ export function AuthAccountModal({
               {statusMessage && (
                 <div
                   role="status"
-                  class="p-3 rounded bg-green-bg text-green text-xs flex items-start gap-2"
+                  class="p-3.5 rounded-xl border border-green/35 bg-green-bg text-green text-xs flex items-start gap-2"
                 >
                   <span class="inline-flex h-4 items-center shrink-0">
                     <Icon name="circle-check" size={16} class="shrink-0" />
@@ -547,14 +767,14 @@ export function AuthAccountModal({
               {errorMessage && (
                 <div
                   role="alert"
-                  class="p-3 rounded bg-red-bg text-red text-xs flex items-start gap-2"
+                  class="p-3.5 rounded-xl border border-red/40 bg-red-bg text-red text-xs flex items-start gap-2"
                 >
                   <span class="inline-flex h-4 items-center shrink-0">
                     <Icon name="alert-circle" size={16} class="shrink-0" />
                   </span>
                   <div class="flex flex-col gap-1">
                     <span>{errorMessage}</span>
-                    <span class="text-secondary">
+                    <span class="text-content-secondary">
                       Confira o formato do e-mail digitado ou tente entrar com Clerk acima.
                     </span>
                   </div>
@@ -564,30 +784,44 @@ export function AuthAccountModal({
           )}
 
           {/* Aviso de Termos de Uso e LGPD */}
-          <p class="text-xs text-muted text-center leading-relaxed m-0">
+          <p class="text-xs text-content-secondary text-center leading-relaxed m-0">
             Ao entrar ou se cadastrar, você concorda com os{' '}
-            <a href="/app?legal=terms" target="_blank" rel="noopener noreferrer" class="underline hover:text-text">
+            <a
+              href="/app?legal=terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-content-secondary hover:text-content-primary underline underline-offset-2"
+            >
               Termos de Uso
             </a>{' '}
             e a{' '}
-            <a href="/app?legal=privacy" target="_blank" rel="noopener noreferrer" class="underline hover:text-text">
+            <a
+              href="/app?legal=privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-content-secondary hover:text-content-primary underline underline-offset-2"
+            >
               Política de Privacidade (LGPD)
             </a>
             .
           </p>
 
           {showMagicLink && (
-            <div class="flex flex-col sm:flex-row items-center justify-end gap-2 pt-2 border-t border-border-default">
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-2 pt-3 border-t border-border-default">
               {onGoogleLogin && (
-                <Button variant="secondary" onClick={onGoogleLogin} className="w-full sm:w-auto">
+                <Button
+                  variant="secondary"
+                  onClick={onGoogleLogin}
+                  className="w-full sm:w-auto rounded-full"
+                >
                   Continuar com Google
                 </Button>
               )}
               <Button
                 type="submit"
-                variant="primary"
+                variant="cta"
                 disabled={isSending}
-                className="w-full sm:w-auto"
+                className="w-full sm:w-auto rounded-full px-6"
               >
                 {isSending ? 'Enviando link...' : 'Receber link de acesso'}
               </Button>

@@ -105,9 +105,9 @@ const pageWidth = 'mx-auto w-full max-w-[1280px] px-4 sm:px-8';
 const primaryLink =
   'landing-action inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-primary px-6 font-semibold text-primary-contrast no-underline transition-colors hover:bg-brand-secondary motion-reduce:transition-none';
 const ctaLink =
-  'landing-action inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--secondary)] px-7 font-semibold text-[var(--on-secondary)] no-underline shadow-md hover:bg-[var(--secondary-hover)]';
+  'landing-action inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-highlight px-7 font-semibold text-on-highlight no-underline shadow-md hover:bg-highlight-hover';
 const eyebrow =
-  'm-0 text-sm font-semibold uppercase tracking-[0.08em] text-[var(--secondary-text)]';
+  'm-0 text-sm font-semibold uppercase tracking-[0.08em] text-highlight-text';
 const navLink =
   'inline-flex min-h-touch items-center whitespace-nowrap px-2 text-content-secondary no-underline hover:text-brand hover:underline underline-offset-4';
 const sectionTitle =
@@ -416,7 +416,7 @@ function LandingPage() {
                 data-rv
                 class="m-0 inline-flex items-center gap-2 rounded-full border border-border-default bg-surface-card px-4 py-1.5 text-sm font-medium text-brand"
               >
-                <span class="size-2 rounded-full bg-[var(--secondary)]" aria-hidden="true" />
+                <span class="size-2 rounded-full bg-highlight" aria-hidden="true" />
                 Grátis, no navegador e sem cadastro
               </p>
               <h1
@@ -425,7 +425,7 @@ function LandingPage() {
                 class="mt-6 mb-0 font-display text-[clamp(2.6rem,7vw,5.25rem)] leading-[1.03] tracking-[-0.035em] text-brand"
               >
                 Seu estudo merece{' '}
-                <span class="landing-mark text-[var(--secondary-text)]">um plano.</span>
+                <span class="landing-mark text-highlight-text">um plano.</span>
               </h1>
               <p
                 data-rv
@@ -468,7 +468,7 @@ function LandingPage() {
                 aria-hidden="true"
                 class="landing-float landing-float-late absolute -right-6 bottom-20 hidden items-center gap-3 rounded-default border border-border-default bg-surface-card p-3 pr-5 shadow-xl lg:flex"
               >
-                <span class="grid size-10 place-items-center rounded-full bg-[var(--secondary-bg)] text-[var(--secondary-text)]">
+                <span class="grid size-10 place-items-center rounded-full bg-highlight-bg text-highlight-text">
                   <Icon name="repeat" size={20} />
                 </span>
                 <span class="text-left text-sm">
@@ -528,7 +528,7 @@ function LandingPage() {
                       />
                     </div>
                     <div class="p-6 sm:p-8">
-                      <span class="font-display text-sm text-[var(--secondary-text)]">
+                      <span class="font-display text-sm text-highlight-text">
                         0{index + 1}
                       </span>
                       <h3 class="mt-1 mb-0 font-display text-2xl leading-tight text-brand">
@@ -542,7 +542,7 @@ function LandingPage() {
             </div>
           </section>
 
-          <section class="bg-surface-primary text-[var(--text-inverse)]">
+          <section class="bg-surface-primary text-text-inverse">
             <div
               class={`${pageWidth} grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[1fr_1.05fr] lg:gap-20`}
             >
@@ -561,13 +561,13 @@ function LandingPage() {
                   decoding="async"
                   class="aspect-square w-full rounded-[28px] object-cover"
                 />
-                <div class="grid place-items-center rounded-[28px] bg-[var(--secondary)] p-5 text-center text-[var(--on-secondary)]">
+                <div class="grid place-items-center rounded-[28px] bg-highlight p-5 text-center text-on-highlight">
                   <p class="m-0 font-display text-3xl leading-tight">Cada estudo soma.</p>
                 </div>
               </div>
               <div data-rv>
-                <p class={`${eyebrow} text-[var(--brand-on-header)]!`}>Feito para quem estuda</p>
-                <h2 class={`${sectionTitle} mt-3 text-[var(--text-inverse)]!`}>
+                <p class={`${eyebrow} text-brand-on-header!`}>Feito para quem estuda</p>
+                <h2 class={`${sectionTitle} mt-3 text-text-inverse!`}>
                   Menos planilha. Mais estudo de verdade.
                 </h2>
                 <p class="mt-5 mb-0 max-w-[50ch] text-lg leading-relaxed opacity-90">
@@ -580,7 +580,7 @@ function LandingPage() {
                       key={item.title}
                       class="rounded-default border border-white/15 bg-white/5 p-4"
                     >
-                      <Icon name={item.icon} size={22} class="text-[var(--secondary)]" />
+                      <Icon name={item.icon} size={22} class="text-highlight" />
                       <strong class="mt-3 block font-display text-lg">{item.title}</strong>
                       <span class="mt-1 block text-sm opacity-80">{item.text}</span>
                     </li>
@@ -652,7 +652,7 @@ function LandingPage() {
                     style={{ '--rv-delay': `${index * 90}ms` }}
                     class="rounded-[28px] bg-surface-card p-6 sm:p-8"
                   >
-                    <span class="font-display text-6xl leading-none text-[var(--secondary)]">
+                    <span class="font-display text-6xl leading-none text-highlight">
                       {index + 1}
                     </span>
                     <h3 class="mt-4 mb-0 font-display text-2xl text-brand">{step.title}</h3>
@@ -698,9 +698,9 @@ function LandingPage() {
             <div class={pageWidth}>
               <div
                 data-rv
-                class="landing-cta-panel relative overflow-hidden rounded-[32px] bg-surface-primary px-6 py-16 text-center text-[var(--text-inverse)] sm:px-12 sm:py-24"
+                class="landing-cta-panel relative overflow-hidden rounded-[32px] bg-surface-primary px-6 py-16 text-center text-text-inverse sm:px-12 sm:py-24"
               >
-                <h2 class={`${sectionTitle} mx-auto max-w-[18ch] text-[var(--text-inverse)]!`}>
+                <h2 class={`${sectionTitle} mx-auto max-w-[18ch] text-text-inverse!`}>
                   Monte sua primeira semana hoje.
                 </h2>
                 <p class="mx-auto mt-4 mb-0 max-w-[44ch] text-lg opacity-90">

@@ -29,6 +29,7 @@ import { CLOUD_PROVIDER_EVENT, CLOUD_SYNC_NOW_EVENT } from '../../bootstrap/wire
 import { PaywallModal, type PixCheckoutData } from './PaywallModal.js';
 import { TelemetryConsentBanner } from './TelemetryConsentBanner.js';
 import { WeeklyShareCardModal } from './WeeklyShareCardModal.js';
+import { Icon } from '../primitives/icon.js';
 
 const PRO_WAITLIST_KEY = 'extrato_pro_waitlist_email_v1';
 /** Ciclo escolhido antes do login: o paywall reabre nele depois de entrar, sem cobrar sozinho. */
@@ -89,22 +90,48 @@ export function CheckoutReturnNotice({
   onRetry: () => void;
 }) {
   const copy = CHECKOUT_RETURN_COPY[state];
+  const toneClass =
+    state === 'activated'
+      ? 'border-green/45 bg-surface-card'
+      : state === 'pending'
+        ? 'border-highlight-strong/50 bg-surface-highlight'
+        : 'border-highlight-strong/40 bg-surface-card';
+
+  const iconBoxClass =
+    state === 'activated'
+      ? 'bg-green-bg text-green'
+      : 'bg-highlight-bg text-highlight-text';
+
+  const iconName =
+    state === 'activated' ? 'circle-check' : state === 'pending' ? 'alert-triangle' : 'loader-2';
+
   return (
     <div
       role="status"
       aria-live="polite"
-      class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 p-card rounded-default border border-border-default bg-surface-elevated shadow-lg flex flex-col gap-2 text-text"
+      class={`fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 p-4 rounded-2xl border shadow-xl flex flex-col gap-3 text-content-primary ${toneClass}`}
     >
-      <strong class="text-sm">{copy.title}</strong>
-      <span class="text-xs text-secondary">{copy.text}</span>
+      <div class="flex items-start gap-3">
+        <span class={`grid size-8 place-items-center rounded-full shrink-0 ${iconBoxClass}`}>
+          <Icon
+            name={iconName}
+            size={16}
+            class={state === 'confirming' ? 'animate-spin' : ''}
+          />
+        </span>
+        <div class="flex flex-col gap-0.5">
+          <strong class="text-sm font-semibold text-content-primary">{copy.title}</strong>
+          <span class="text-xs text-content-secondary leading-relaxed">{copy.text}</span>
+        </div>
+      </div>
       <div class="flex justify-end gap-2">
         {state === 'pending' && (
-          <Button variant="secondary" size="small" onClick={onRetry}>
+          <Button variant="cta" size="small" onClick={onRetry} className="rounded-full px-4">
             Gerar novo PIX
           </Button>
         )}
         {state !== 'confirming' && (
-          <Button variant="ghost" size="small" onClick={onClose}>
+          <Button variant="ghost" size="small" onClick={onClose} className="rounded-full">
             Fechar
           </Button>
         )}

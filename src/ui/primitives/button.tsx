@@ -2,7 +2,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { Icon, type IconName } from './icon.js';
 
 export type ButtonProps = JSX.IntrinsicElements['button'] & {
-  variant?: 'primary' | 'secondary' | 'tonal' | 'tertiary' | 'ghost' | 'danger' | 'icon';
+  variant?: 'primary' | 'secondary' | 'cta' | 'tonal' | 'tertiary' | 'ghost' | 'danger' | 'icon';
   size?: 'default' | 'small' | 'touch';
   /** Decorative icons beside the label; they replace +, → and ▾ typed into the text. */
   iconLeft?: IconName;
@@ -28,6 +28,7 @@ export function Button({
       'btn-primary bg-brand-primary text-primary-contrast hover:bg-action-primary-hover active:brightness-95',
     secondary:
       'btn-secondary ghost bg-transparent text-heading border border-action-outline hover:bg-brand-primary hover:text-primary-contrast',
+    cta: 'btn-cta landing-action',
     tonal:
       'btn-tonal tonal bg-action-tonal-bg text-action-tonal-text border-0 hover:bg-action-tonal-hover',
     tertiary:

@@ -44,6 +44,12 @@
   --color-brand-on-header: var(--brand-on-header);
   --color-accent: var(--accent);
   --color-attention: var(--attention);
+  --color-highlight: var(--secondary);
+  --color-highlight-strong: var(--secondary-strong);
+  --color-highlight-text: var(--secondary-text);
+  --color-highlight-bg: var(--secondary-bg);
+  --color-highlight-hover: var(--secondary-hover);
+  --color-on-highlight: var(--on-secondary);
   --color-paper: var(--paper);
   --color-paper-line: var(--paper-line);
   --color-ink: var(--ink);
@@ -1215,6 +1221,134 @@
   .ui-dialog__footer .modal-actions {
     width: 100%;
     margin-top: 0;
+  }
+
+  /* Variante SaaS inspirada na landing: cabeçalho musgo quente, faixa laranja e cantos mais amplos */
+  .ui-dialog--saas {
+    border-radius: 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--secondary-strong) 35%, var(--border-default));
+    box-shadow: 0 28px 64px -16px var(--shadow-color), 0 12px 24px -12px var(--shadow-color);
+  }
+
+  .ui-dialog--saas .ui-dialog__inner {
+    height: 100%;
+  }
+
+  .ui-dialog--saas .ui-dialog__header {
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    align-items: center;
+    padding: var(--space-5) var(--space-6);
+    background-color: var(--footer-bg);
+    background-image:
+      radial-gradient(55% 130% at 96% 0%, color-mix(in srgb, var(--secondary) 36%, transparent), transparent 72%),
+      radial-gradient(45% 120% at 0% 100%, color-mix(in srgb, var(--brand-on-header) 22%, transparent), transparent 72%);
+    color: var(--footer-text);
+    border-bottom: 1px solid color-mix(in srgb, var(--secondary) 42%, transparent);
+  }
+
+  [data-theme="dark"] .ui-dialog--saas .ui-dialog__header {
+    background-color: var(--brand);
+    color: var(--on-brand);
+  }
+
+  .ui-dialog--saas .ui-dialog__title {
+    color: var(--footer-text);
+    font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  [data-theme="dark"] .ui-dialog--saas .ui-dialog__title {
+    color: var(--heading);
+  }
+
+  .ui-dialog--saas .ui-dialog__description {
+    margin-top: var(--space-1);
+    color: color-mix(in srgb, var(--footer-text) 84%, transparent);
+    font-size: var(--text-body);
+  }
+
+  [data-theme="dark"] .ui-dialog--saas .ui-dialog__description {
+    color: var(--text-secondary);
+  }
+
+  .ui-dialog--saas .ui-dialog__close {
+    border-radius: 9999px;
+    color: var(--footer-text);
+    border: 1px solid color-mix(in srgb, var(--footer-text) 28%, transparent);
+    background-color: color-mix(in srgb, var(--footer-text) 12%, transparent);
+  }
+
+  .ui-dialog--saas .ui-dialog__close:hover {
+    background-color: color-mix(in srgb, var(--secondary) 32%, transparent);
+    border-color: var(--secondary);
+    color: var(--footer-text);
+  }
+
+  .btn-cta {
+    background-color: var(--secondary);
+    color: var(--on-secondary);
+    border: 0;
+    font-weight: var(--font-weight-semibold);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--shadow-color) 28%, transparent);
+  }
+
+  .btn-cta:hover:not(:disabled) {
+    background-color: var(--secondary-hover);
+  }
+
+  .btn-cta:active:not(:disabled) {
+    filter: brightness(0.96);
+  }
+
+  .btn-cta:focus-visible {
+    outline-color: var(--secondary-strong);
+  }
+
+  .status-pill--highlight {
+    background-color: var(--secondary-bg);
+    color: var(--secondary-text);
+    border: 1px solid color-mix(in srgb, var(--secondary-strong) 32%, transparent);
+  }
+
+  .ui-dialog--saas .ui-dialog__close:focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 2px;
+  }
+
+  .ui-dialog--saas .ui-dialog__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-6);
+  }
+
+  .ui-dialog--saas .ui-dialog__footer {
+    flex-shrink: 0;
+    padding: var(--space-4) var(--space-6);
+    background-color: var(--surface-page);
+    border-top: 1px solid var(--border-default);
+    justify-content: space-between;
+  }
+
+  @media (max-width: 600px) {
+    .ui-dialog--saas {
+      max-height: 82dvh;
+    }
+
+    .ui-dialog--saas .ui-dialog__header {
+      padding: var(--space-4);
+    }
+
+    .ui-dialog--saas .ui-dialog__body {
+      padding: var(--space-4);
+    }
+
+    .ui-dialog--saas .ui-dialog__footer {
+      padding: var(--space-3) var(--space-4);
+    }
   }
 
   .ui-dialog--3xl:has(> .exam-import-box) {
