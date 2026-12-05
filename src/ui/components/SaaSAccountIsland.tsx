@@ -12,7 +12,7 @@ import type { TelemetryEventName } from '../../application/telemetry/posthog-cli
 import { setTelemetryTokenProvider } from '../../application/telemetry/telemetry-auth.js';
 import { SAAS_PUBLIC_CONFIG } from '../../config/saas-public-config.js';
 import type { WeeklyShareCardData, WeeklyShareSessionInput } from '../../domain/analytics/weekly-share-card.js';
-import type { BillingCycle, PaymentMethod } from '../../domain/billing/entitlements.js';
+import { resolveEntitlements, type BillingCycle, type PaymentMethod } from '../../domain/billing/entitlements.js';
 import { createCloudSaaSProvider, type SyncStatus } from '../../storage/cloud-saas-provider.js';
 import { AuthAccountModal } from './AuthAccountModal.js';
 import { ClerkUserAvatarButton } from './ClerkUserAvatarButton.js';
@@ -274,6 +274,20 @@ export function SaaSAccountIsland() {
     }
   }
 
+  async function handleStartTrial(): Promise<{ ok: boolean; error?: string }> {
+    if (!profile?.userId) {
+      setPaywallOpen(false);
+      setAccountOpen(true);
+      return { ok: false };
+    }
+    const result = await authService.startProTrial();
+    if (result.ok) {
+      track('pro_trial_started', { featureKey: 'pro_trial' });
+      setPaywallOpen(false);
+    }
+    return result;
+  }
+
   async function handleJoinWaitlist(email: string): Promise<{ ok: boolean; error?: string }> {
     if (!email || !email.includes('@')) {
       return { ok: false, error: 'Informe um e-mail válido.' };
@@ -396,7 +410,8 @@ export function SaaSAccountIsland() {
         displayName={profile?.displayName || null}
         avatarUrl={profile?.avatarUrl || null}
         role={profile?.role || 'user'}
-        planTier={profile?.planTier || 'free'}
+        planTier={resolveEntitlements(profile).tier}
+        isTrial={profile?.subscriptionStatus === 'trialing'}
         subscriptionPeriodEnd={profile?.subscriptionPeriodEnd || null}
         paymentMethod={profile?.paymentMethod || 'pix'}
         lastSyncedAt={lastSyncedAt}
@@ -449,6 +464,7 @@ export function SaaSAccountIsland() {
         pixCheckoutData={pixCheckoutData}
         defaultEmail={profile?.email || ''}
         onJoinWaitlist={handleJoinWaitlist}
+        onStartTrial={!profile?.trialUsed && !hasPaidPlan ? handleStartTrial : undefined}
       />
 
       <TelemetryConsentBanner />

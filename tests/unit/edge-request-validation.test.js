@@ -124,3 +124,13 @@ test('alerta de operação: uma chave por função, status e hora; detalhe trunc
   assert.equal(later.key, a.key);
   assert.ok(!later.text.includes('Detalhe'));
 });
+
+test('aviso de fim do teste grátis: D-2 e último dia, com preço e garantia de dados', async () => {
+  const { buildTrialEndingEmail } = await import('../../supabase/functions/_shared/weekly-digest.ts');
+  const d2 = buildTrialEndingEmail('Ana', 2, '12/12/2026');
+  assert.equal(d2.subject, 'Seu teste do Extrato Pro termina em 2 dias');
+  assert.ok(d2.text.includes('Olá, Ana.') && d2.text.includes('12/12/2026') && d2.text.includes('R$ 19,90'));
+  const d0 = buildTrialEndingEmail(null, 1, '12/12/2026');
+  assert.equal(d0.subject, 'Seu teste do Extrato Pro termina hoje');
+  assert.ok(d0.text.startsWith('Olá, Estudante.') && d0.text.includes('dados continuam no aparelho'));
+});

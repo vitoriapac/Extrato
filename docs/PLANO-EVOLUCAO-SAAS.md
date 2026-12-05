@@ -90,7 +90,8 @@ O objetivo é transformar visitantes e usuários Free em assinantes, medindo cad
   - Medir a conversão por origem (`utm_source`).
 - **Pronto quando:** existe um painel com a taxa de cada etapa, revisado toda semana.
 
-### 2.2 Teste grátis do Pro por 7 dias, sem cartão
+### 2.2 🔧 Teste grátis do Pro por 7 dias, sem cartão
+- **Status:** código pronto (migração `20261205000000_pro_trial.sql`, botão no paywall, avisos D-2/D-0 e volta ao Free no cron). Falta aplicar a migração e publicar o cron e o site.
 - **Por quê:** o valor do Pro (sincronização e limites maiores) só aparece com o uso. Um teste grátis converte melhor que a pré-reserva.
 - **O que fazer:**
   - Criar uma RPC `start_pro_trial()` que, uma vez por perfil, grava `plan_tier = 'pro'`, `subscription_status = 'trialing'` e `subscription_period_end = now() + 7 dias`.

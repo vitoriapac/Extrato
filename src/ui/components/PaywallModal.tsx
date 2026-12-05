@@ -33,6 +33,8 @@ export interface PaywallModalProps {
   pixCheckoutData?: PixCheckoutData | null;
   defaultEmail?: string;
   onJoinWaitlist?: (email: string) => Promise<{ ok: boolean; error?: string }>;
+  /** Com esta função, o paywall oferece o teste grátis de 7 dias (só para quem ainda não usou). */
+  onStartTrial?: () => Promise<{ ok: boolean; error?: string }>;
 }
 
 const PRO_HIGHLIGHTS: ReadonlyArray<{ label: string; detail: string }> = [
@@ -72,6 +74,7 @@ export function PaywallModal({
   pixCheckoutData = null,
   defaultEmail = '',
   onJoinWaitlist,
+  onStartTrial,
 }: PaywallModalProps) {
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>(defaultCycle);
   const [chosenMethod, setPaymentMethod] = useState<PaymentMethod>(defaultPaymentMethod);
@@ -81,6 +84,8 @@ export function PaywallModal({
   const [waitlistEmail, setWaitlistEmail] = useState(defaultEmail);
   const [waitlistJoined, setWaitlistJoined] = useState(false);
   const [waitlistError, setWaitlistError] = useState('');
+  const [trialSubmitting, setTrialSubmitting] = useState(false);
+  const [trialError, setTrialError] = useState('');
 
   const selectedPlan = PRICING_PLANS[selectedCycle];
   const isAnnual = selectedCycle === 'annual';
@@ -121,6 +126,41 @@ export function PaywallModal({
                 <p class="text-xs text-secondary m-0">{featureDescription}</p>
               )}
             </div>
+          </div>
+        )}
+
+        {onStartTrial && (
+          <div class="p-card rounded-default border border-border-default border-t-[3px] border-t-accent bg-surface-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <span class="text-sm font-semibold text-text">Teste o Pro por 7 dias, grátis</span>
+              <span class="text-xs text-secondary">
+                Sem cartão e sem cobrança automática. No fim do teste você volta ao Free, e seus
+                dados continuam no aparelho.
+              </span>
+              {trialError && (
+                <span role="alert" class="text-xs text-red">
+                  {trialError}
+                </span>
+              )}
+            </div>
+            <Button
+              variant="primary"
+              size="default"
+              iconLeft="bolt"
+              disabled={trialSubmitting}
+              onClick={async () => {
+                setTrialError('');
+                setTrialSubmitting(true);
+                try {
+                  const res = await onStartTrial();
+                  if (!res.ok && res.error) setTrialError(res.error);
+                } finally {
+                  setTrialSubmitting(false);
+                }
+              }}
+            >
+              {trialSubmitting ? 'Ativando...' : 'Testar 7 dias grátis'}
+            </Button>
           </div>
         )}
 

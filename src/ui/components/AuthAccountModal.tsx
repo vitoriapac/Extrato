@@ -21,6 +21,8 @@ export interface AuthAccountModalProps {
   cardLast4?: string | null;
   autoRenew?: boolean;
   isInGracePeriod?: boolean;
+  /** Pro vindo do teste grátis de 7 dias (sem pagamento). */
+  isTrial?: boolean;
   lastSyncedAt?: string | null;
   onRequestMagicLink?: (email: string) => Promise<{ success: boolean; error?: string }>;
   onGoogleLogin?: () => void;
@@ -61,6 +63,7 @@ export function AuthAccountModal({
   role = 'user',
   planTier = 'free',
   subscriptionPeriodEnd,
+  isTrial = false,
   paymentMethod = 'pix',
   cardBrand,
   cardLast4,
@@ -180,7 +183,7 @@ export function AuthAccountModal({
             </div>
             <div class="flex flex-col items-end gap-1">
               <Badge variant={isPaid ? 'success' : 'default'} icon={isPaid ? 'circle-check' : false}>
-                {isPaid ? 'Plano Pro Ativo' : 'Plano Free Local'}
+                {isPaid ? (isTrial ? 'Teste grátis do Pro' : 'Plano Pro Ativo') : 'Plano Free Local'}
               </Badge>
               {isAdmin && (
                 <Badge variant="warning" icon="shield-check">
@@ -227,7 +230,11 @@ export function AuthAccountModal({
                 </span>
                 {expirationFormatted && (
                   <span class="text-xs font-data text-secondary">
-                    {autoRenew ? `Próxima renovação: ${expirationFormatted}` : `Acesso ativo até: ${expirationFormatted}`}
+                    {isTrial
+                      ? `Teste termina em: ${expirationFormatted}`
+                      : autoRenew
+                        ? `Próxima renovação: ${expirationFormatted}`
+                        : `Acesso ativo até: ${expirationFormatted}`}
                   </span>
                 )}
               </div>
@@ -241,12 +248,16 @@ export function AuthAccountModal({
                   />
                   <div class="flex flex-col">
                     <span class="text-xs font-medium text-text">
-                      {paymentMethod === 'card'
+                      {isTrial
+                        ? 'Teste grátis, sem cartão'
+                        : paymentMethod === 'card'
                         ? `Cartão de Crédito ${cardBrand ? cardBrand.toUpperCase() : ''} ${cardLast4 ? `(final •••• ${cardLast4})` : ''}`.trim()
                         : 'PIX Instantâneo Pré-pago'}
                     </span>
                     <span class="text-xs text-secondary">
-                      {paymentMethod === 'card'
+                      {isTrial
+                        ? 'Sem cobrança: no fim do teste você volta ao Free, com os dados no aparelho'
+                        : paymentMethod === 'card'
                         ? autoRenew
                           ? 'Renovação automática ativa'
                           : 'Cancelamento programado para o final do período'

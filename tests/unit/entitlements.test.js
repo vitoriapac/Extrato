@@ -350,3 +350,51 @@ test('Cartão desligado (conta AbacatePay só PIX): paywall e catálogo oferecem
   assert.ok(!html.includes('cardInstallmentsSelect'));
   assert.match(html, /no PIX/);
 });
+
+test('teste grátis: startProTrial liga o trialing no cache e trata o segundo uso; paywall oferece o botão', async () => {
+  const storage = new Map();
+  const fakeStorage = /** @type {any} */ ({
+    getItem: k => storage.get(k) ?? null,
+    setItem: (k, v) => storage.set(k, v),
+    removeItem: k => storage.delete(k),
+  });
+  /** @type {any} */
+  let reply = {
+    ok: true,
+    status: 200,
+    json: async () => ({ planTier: 'pro', subscriptionStatus: 'trialing', subscriptionPeriodEnd: '2026-12-12T00:00:00Z' }),
+  };
+  const calls = [];
+  const fakeClerk = /** @type {any} */ ({ session: { getToken: async () => 'tok' } });
+  const authService = createSaaSAuthService({
+    config: { supabaseUrl: 'https://exemplo.supabase.co', supabaseAnonKey: 'anon' },
+    fetchImpl: async (url, init) => {
+      calls.push({ url, init });
+      return reply;
+    },
+    storage: fakeStorage,
+    clerkClient: fakeClerk,
+  });
+  authService.setCachedProfile({ userId: 'u1', email: 'a@b.c', role: 'user', planTier: 'free', subscriptionStatus: 'inactive', cachedAt: '' });
+
+  assert.deepEqual(await authService.startProTrial(), { ok: true });
+  assert.ok(String(calls[0].url).endsWith('/rest/v1/rpc/start_pro_trial'));
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer tok');
+  const cached = authService.getCachedProfile();
+  assert.equal(cached?.subscriptionStatus, 'trialing');
+  assert.equal(cached?.trialUsed, true);
+  assert.equal(resolveEntitlements(cached, Date.parse('2026-12-10T00:00:00Z')).canCloudSync, true);
+  assert.equal(resolveEntitlements(cached, Date.parse('2026-12-13T00:00:00Z')).canCloudSync, false);
+
+  reply = { ok: false, status: 400, json: async () => ({ message: 'trial_already_used' }) };
+  const again = await authService.startProTrial();
+  assert.equal(again.ok, false);
+  assert.equal(again.error, 'O teste grátis já foi usado nesta conta.');
+
+  const withTrial = renderToString(
+    h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {}, onStartTrial: async () => ({ ok: true }) })
+  );
+  assert.ok(withTrial.includes('Testar 7 dias grátis'));
+  const noTrial = renderToString(h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {} }));
+  assert.ok(!noTrial.includes('Testar 7 dias grátis'));
+});

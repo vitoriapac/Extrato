@@ -1,7 +1,8 @@
 /**
  * Supabase Edge Function: subscription-lifecycle-cron
  *
- * Job diário para enviar lembretes de vencimento PIX (D-7 e D-1) e alertas de cartão `past_due`.
+ * Job diário para enviar lembretes de vencimento PIX (D-7 e D-1), alertas de cartão `past_due` e
+ * avisos de fim do teste grátis (D-2 e D-0), devolvendo ao Free os testes vencidos.
  * Às segundas (horário de Brasília) envia também o resumo semanal a quem ligou o opt-in.
  */
 
@@ -9,7 +10,7 @@ import { sendOpsAlert, serveWithAlerts } from '../_shared/ops-alert.ts';
 import { createClient } from '../_shared/supabase.ts';
 import { sendTransactionalEmail } from '../_shared/resend-mailer.ts';
 import { escapeHtml } from '../_shared/resend-webhook-logic.ts';
-import { buildWeeklyDigest } from '../_shared/weekly-digest.ts';
+import { buildTrialEndingEmail, buildWeeklyDigest } from '../_shared/weekly-digest.ts';
 
 /** Mesma tolerância de has_active_pro (banco) e resolveEntitlements (app). */
 const GRACE_DAYS = 3;
@@ -112,6 +113,46 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
         else failedCount++;
       }
     }
+  }
+
+  // Teste grátis: quem já venceu volta ao Free (o acesso já tinha acabado pela data);
+  // quem vence em 2 dias ou nas próximas 24 h recebe um aviso.
+  await adminClient
+    .from('profiles')
+    .update({ plan_tier: 'free', subscription_status: 'inactive', updated_at: now.toISOString() })
+    .eq('subscription_status', 'trialing')
+    .lt('subscription_period_end', now.toISOString());
+
+  const { data: trialProfiles } = await adminClient
+    .from('profiles')
+    .select('id, email, display_name, subscription_period_end')
+    .eq('subscription_status', 'trialing')
+    .eq('email_verified', true)
+    .gte('subscription_period_end', now.toISOString());
+
+  for (const profile of trialProfiles || []) {
+    if (!profile.email || !profile.subscription_period_end) continue;
+    const diffDays = Math.ceil((Date.parse(profile.subscription_period_end) - now.getTime()) / 86_400_000);
+    const trialKey = `trial-ending-${profile.id}-${diffDays}d`;
+    if ((diffDays !== 2 && diffDays !== 1) || (await alreadySent(trialKey))) continue;
+    const { subject, text } = buildTrialEndingEmail(
+      profile.display_name,
+      diffDays,
+      formatDatePtBr(profile.subscription_period_end)
+    );
+    const result = await sendTransactionalEmail({
+      apiKey: resendApiKey,
+      to: profile.email,
+      subject,
+      text,
+      html: text.split('\n').map(line => `<p>${escapeHtml(line)}</p>`).join(''),
+      idempotencyKey: trialKey,
+      templateId: 'pro_trial_ending',
+      userId: profile.id,
+      adminClient,
+    });
+    if (result.ok) sentCount++;
+    else failedCount++;
   }
 
   // Resumo semanal: os totais vêm do próprio app (set_weekly_digest); resumo velho não sai.

@@ -195,4 +195,33 @@ BEGIN
   ASSERT NOT public.has_active_pro(uid), 'past_due após 3 dias perde o Pro';
 END $$;
 
+-- Teste grátis: um por conta, liga o Pro por 7 dias e vence sozinho pela data.
+DO $
+DECLARE
+  trial_id uuid := public.profile_id_for_sub('user_2trialTeste');
+  r jsonb;
+  denied text := '';
+BEGIN
+  PERFORM set_config('request.jwt.claims',
+    json_build_object('sub', 'user_2trialTeste', 'role', 'authenticated', 'email', 'trial@t.test')::text, true);
+  SET LOCAL ROLE authenticated;
+  r := public.ensure_profile();
+  ASSERT NOT (r->>'trialUsed')::boolean, 'perfil novo ainda não usou o teste';
+  r := public.start_pro_trial();
+  ASSERT r->>'subscriptionStatus' = 'trialing' AND r->>'planTier' = 'pro', 'teste liga o Pro em trialing';
+  ASSERT public.has_active_pro(trial_id), 'teste dá acesso Pro';
+  BEGIN
+    PERFORM public.start_pro_trial();
+  EXCEPTION WHEN OTHERS THEN
+    denied := SQLERRM;
+  END;
+  ASSERT denied = 'trial_already_used', 'segundo teste é recusado';
+  ASSERT (public.ensure_profile()->>'trialUsed')::boolean, 'ensure_profile informa o teste usado';
+  RESET ROLE;
+  UPDATE public.profiles SET subscription_period_end = now() - interval '1 minute' WHERE id = trial_id;
+  ASSERT NOT public.has_active_pro(trial_id), 'teste vencido perde o Pro';
+  ASSERT pg_temp.try_as('00000000-0000-0000-0000-0000000000c3', 'SELECT public.start_pro_trial()') <> 'ok',
+    'quem já é Pro não abre teste';
+END $;
+
 ROLLBACK;

@@ -5734,7 +5734,7 @@
         "../../supabase/functions/_shared/cors.ts",
         "../../supabase/functions/_shared/request-validation.ts"
       ],
-      "staticTestDeclarations": 8,
+      "staticTestDeclarations": 9,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -5860,7 +5860,7 @@
         "../../src/ui/components/AuthAccountModal.js",
         "../../src/ui/components/SalesLandingPage.js"
       ],
-      "staticTestDeclarations": 18,
+      "staticTestDeclarations": 19,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

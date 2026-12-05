@@ -28,6 +28,8 @@ export interface CachedUserProfile {
   subscriptionStatus: SubscriptionStatus;
   subscriptionPeriodEnd?: string | null;
   paymentMethod?: 'pix' | 'card' | null;
+  /** O teste grátis do Pro já foi usado nesta conta (um por perfil). */
+  trialUsed?: boolean;
   cachedAt: string;
 }
 
@@ -139,6 +141,7 @@ export interface SaaSAuthService {
   clerkSignOut: () => Promise<void>;
   joinProWaitlist: (email: string) => Promise<boolean>;
   saveWeeklyDigest: (optIn: boolean, summary?: Record<string, unknown> | null) => Promise<boolean>;
+  startProTrial: () => Promise<{ ok: boolean; error?: string }>;
   deleteAccount: () => Promise<{ ok: boolean; error?: string }>;
   getCachedProfile: () => CachedUserProfile | null;
   setCachedProfile: (profile: CachedUserProfile | null) => void;
@@ -449,6 +452,7 @@ export function createSaaSAuthService({
         subscriptionPeriodEnd?: string | null;
         paymentMethod?: 'pix' | 'card' | null;
         role?: string;
+        trialUsed?: boolean;
       } | null;
       if (!row || typeof row !== 'object') return null;
 
@@ -463,6 +467,7 @@ export function createSaaSAuthService({
           ...cachedProfile,
           ...server,
           paymentMethod: row.paymentMethod || null,
+          trialUsed: row.trialUsed === true,
           role: row.role === 'admin' ? 'admin' : cachedProfile.role,
           cachedAt: new Date().toISOString(),
         };
@@ -578,6 +583,53 @@ export function createSaaSAuthService({
   const saveWeeklyDigest = (optIn: boolean, summary?: Record<string, unknown> | null) =>
     callRpc('set_weekly_digest', { p_opt_in: optIn, p_summary: optIn ? summary || null : null }, true);
 
+  /** Teste grátis do Pro por 7 dias (RPC start_pro_trial): um por conta, sem cartão. */
+  async function startProTrial(): Promise<{ ok: boolean; error?: string }> {
+    const token = await getClerkToken();
+    if (!baseUrl || !token) return { ok: false, error: 'Entre na sua conta para testar o Pro.' };
+    try {
+      const response = await fetchImpl(`${baseUrl}/rest/v1/rpc/start_pro_trial`, {
+        method: 'POST',
+        headers: buildSupabaseHeaders(token),
+        body: '{}',
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        planTier?: PlanTier;
+        subscriptionStatus?: SubscriptionStatus;
+        subscriptionPeriodEnd?: string | null;
+        message?: string;
+      };
+      if (!response.ok) {
+        const reason = String(data.message || '');
+        if (reason.includes('trial_already_used')) {
+          if (cachedProfile) {
+            cachedProfile = { ...cachedProfile, trialUsed: true };
+            saveCachedProfile(cachedProfile, activeStorage);
+            notifyListeners();
+          }
+          return { ok: false, error: 'O teste grátis já foi usado nesta conta.' };
+        }
+        if (reason.includes('already_pro')) return { ok: false, error: 'Sua conta já tem o Pro ativo.' };
+        return { ok: false, error: 'Não foi possível ativar o teste agora. Tente de novo em instantes.' };
+      }
+      if (cachedProfile) {
+        cachedProfile = {
+          ...cachedProfile,
+          planTier: data.planTier || 'pro',
+          subscriptionStatus: data.subscriptionStatus || 'trialing',
+          subscriptionPeriodEnd: data.subscriptionPeriodEnd || null,
+          trialUsed: true,
+          cachedAt: new Date().toISOString(),
+        };
+        saveCachedProfile(cachedProfile, activeStorage);
+        notifyListeners();
+      }
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Sem conexão. Tente de novo em instantes.' };
+    }
+  }
+
   /** Exclusão da conta (LGPD art. 18, VI): apaga perfil, dados na nuvem e o usuário no Clerk. */
   async function deleteAccount(): Promise<{ ok: boolean; error?: string }> {
     const token = await getClerkToken();
@@ -600,6 +652,7 @@ export function createSaaSAuthService({
     initializeClerk,
     joinProWaitlist,
     saveWeeklyDigest,
+    startProTrial,
     deleteAccount,
     isClerkLoaded,
     getClerkToken,

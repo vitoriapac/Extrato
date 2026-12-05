@@ -9,6 +9,7 @@ export type TelemetryEventName =
   | 'paywall_opened'
   | 'pro_checkout_started'
   | 'pro_waitlist_joined'
+  | 'pro_trial_started'
   | 'cloud_sync_manual'
   | 'weekly_digest_opt_in_changed'
   | 'weekly_share_card_opened'
