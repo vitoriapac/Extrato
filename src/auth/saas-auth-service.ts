@@ -143,6 +143,7 @@ export interface SaaSAuthService {
   saveWeeklyDigest: (optIn: boolean, summary?: Record<string, unknown> | null) => Promise<boolean>;
   startProTrial: () => Promise<{ ok: boolean; error?: string }>;
   deleteAccount: () => Promise<{ ok: boolean; error?: string }>;
+  requestRefund: () => Promise<{ ok: boolean; error?: string }>;
   getCachedProfile: () => CachedUserProfile | null;
   setCachedProfile: (profile: CachedUserProfile | null) => void;
   onAuthStateChanged: (listener: (profile: CachedUserProfile | null) => void) => () => void;
@@ -648,12 +649,31 @@ export function createSaaSAuthService({
     }
   }
 
+  /** Reembolso em 7 dias (CDC art. 49): registra o pedido; o estorno sai pelo painel da AbacatePay. */
+  async function requestRefund(): Promise<{ ok: boolean; error?: string }> {
+    const token = await getClerkToken();
+    if (!baseUrl || !token) return { ok: false, error: 'Entre na sua conta para pedir o reembolso.' };
+    try {
+      const response = await fetchImpl(`${baseUrl}/functions/v1/refund-request`, {
+        method: 'POST',
+        headers: buildSupabaseHeaders(token),
+        body: JSON.stringify({}),
+      });
+      if (response.ok) return { ok: true };
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      return { ok: false, error: data.error || 'Não foi possível registrar o pedido agora.' };
+    } catch {
+      return { ok: false, error: 'Sem conexão. Tente de novo em instantes.' };
+    }
+  }
+
   return Object.freeze({
     initializeClerk,
     joinProWaitlist,
     saveWeeklyDigest,
     startProTrial,
     deleteAccount,
+    requestRefund,
     isClerkLoaded,
     getClerkToken,
     openClerkSignIn,

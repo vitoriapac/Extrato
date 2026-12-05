@@ -183,6 +183,32 @@ test('adminRefundOrder — estorna pedido integralmente (CDC 7 dias) e revoga pl
   assert.equal(user.subscriptionStatus, 'canceled');
 });
 
+test('adminRefundOrder — com a admin-api, grava pelo mark-refunded e repassa o erro sem recair na simulação', async () => {
+  resetAdminMockState();
+  const calls = [];
+  const okFetch = async (url, init) => {
+    calls.push({ url, init });
+    return new Response(JSON.stringify({ ok: true, result: 'refunded' }), { status: 200 });
+  };
+  const res = await adminRefundOrder('ord_real_1', ' Estorno feito na AbacatePay ', {
+    apiUrl: 'https://x.supabase.co/',
+    authToken: 'tok',
+    fetchImpl: okFetch,
+  });
+  assert.equal(res.success, true);
+  assert.equal(calls[0].url, 'https://x.supabase.co/functions/v1/admin-api/mark-refunded');
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer tok');
+  assert.deepEqual(JSON.parse(calls[0].init.body), { orderId: 'ord_real_1', reason: 'Estorno feito na AbacatePay' });
+
+  const failFetch = async () => new Response(JSON.stringify({ error: 'Só um pedido pago pode ser marcado como estornado.' }), { status: 400 });
+  await assert.rejects(
+    adminRefundOrder('ord_mock_101', 'motivo', { apiUrl: 'https://x.supabase.co', authToken: 'tok', fetchImpl: failFetch }),
+    /Só um pedido pago/
+  );
+  const dash = await fetchAdminDashboard();
+  assert.equal(dash.orders.find(o => o.id === 'ord_mock_101').status, 'PAID');
+});
+
 test('adminRestoreUserSnapshot — restaura snapshot com registro de justificativa de auditoria', async () => {
   resetAdminMockState();
 

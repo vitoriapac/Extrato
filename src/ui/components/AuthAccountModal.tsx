@@ -38,6 +38,8 @@ export interface AuthAccountModalProps {
   onCancelAutoRenew?: () => void;
   onLogout?: () => void;
   onDeleteAccount?: () => Promise<{ ok: boolean; error?: string }>;
+  /** Reembolso em 7 dias (CDC art. 49); o servidor confere o prazo. */
+  onRequestRefund?: () => Promise<{ ok: boolean; error?: string }>;
   weeklyDigestOptIn?: boolean;
   onToggleWeeklyDigest?: (enabled: boolean) => void;
   onOpenShareCard?: () => void;
@@ -84,6 +86,7 @@ export function AuthAccountModal({
   onCancelAutoRenew,
   onLogout,
   onDeleteAccount,
+  onRequestRefund,
   weeklyDigestOptIn = false,
   onToggleWeeklyDigest,
   onOpenShareCard,
@@ -95,6 +98,25 @@ export function AuthAccountModal({
   const [imgError, setImgError] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [refundState, setRefundState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [refundError, setRefundError] = useState<string | null>(null);
+
+  async function handleRequestRefund() {
+    if (!onRequestRefund || refundState !== 'idle') return;
+    const confirmed = window.confirm(
+      'Pedir o reembolso integral deste pagamento? Quando o estorno for concluído, sua conta volta ao plano Free. Os estudos neste navegador continuam aqui.'
+    );
+    if (!confirmed) return;
+    setRefundState('sending');
+    setRefundError(null);
+    const result = await onRequestRefund();
+    if (result.ok) {
+      setRefundState('sent');
+    } else {
+      setRefundState('idle');
+      setRefundError(result.error || 'Não foi possível registrar o pedido agora.');
+    }
+  }
 
   async function handleDeleteAccount() {
     if (!onDeleteAccount || deleting) return;
@@ -279,6 +301,35 @@ export function AuthAccountModal({
                   )}
                 </div>
               </div>
+
+              {!isTrial && onRequestRefund && (
+                <div class="flex flex-col gap-1.5 border-t border-border-default pt-2">
+                  {refundState === 'sent' ? (
+                    <p role="status" class="text-xs text-text m-0">
+                      Pedido de reembolso recebido. Você recebe a confirmação por e-mail, e a devolução integral sai pelo mesmo meio do pagamento.
+                    </p>
+                  ) : (
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span class="text-xs text-secondary">
+                        Reembolso integral em até 7 dias após o pagamento.
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="small"
+                        onClick={() => void handleRequestRefund()}
+                        disabled={refundState === 'sending'}
+                      >
+                        {refundState === 'sending' ? 'Enviando pedido…' : 'Pedir reembolso'}
+                      </Button>
+                    </div>
+                  )}
+                  {refundError && (
+                    <p role="alert" class="text-xs text-danger m-0">
+                      {refundError}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           )}
 

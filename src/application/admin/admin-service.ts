@@ -387,15 +387,32 @@ export async function adminChangeUserRole(
 }
 
 /**
- * Realiza estorno integral de cobrança (Art. 49 do CDC - Arrependimento em 7 dias)
+ * Marca como estornado um pedido já estornado no painel da AbacatePay (a API dela não estorna).
+ * Com a admin-api, grava no banco e devolve a conta ao Free; sem ela, só a base de simulação muda.
  */
 export async function adminRefundOrder(
   orderId: string,
   reason: string,
-  _options: AdminServiceOptions = {}
+  options: AdminServiceOptions = {}
 ): Promise<{ success: boolean }> {
   if (!reason || !reason.trim()) {
     throw new Error('Motivo do estorno é obrigatório para auditoria.');
+  }
+
+  const fetchFn = options.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+  const apiUrl = options.apiUrl || (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_URL : '');
+  if (fetchFn && apiUrl && options.authToken) {
+    // Dinheiro: sem recair na simulação, para nunca mostrar "estornado" sem ter gravado.
+    const res = await fetchFn(`${apiUrl.replace(/\/+$/, '')}/functions/v1/admin-api/mark-refunded`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${options.authToken}` },
+      body: JSON.stringify({ orderId, reason: reason.trim() }),
+    });
+    if (!res.ok) {
+      const payload = (await res.json().catch(() => ({}))) as { error?: string };
+      throw new Error(payload.error || 'Não foi possível marcar o pedido como estornado.');
+    }
+    return { success: true };
   }
 
   const order = runtimeOrders.find(o => o.id === orderId);

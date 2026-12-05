@@ -3125,7 +3125,7 @@
         "../../src/application/admin/admin-service.js",
         "../../src/ui/views/AdminDashboardView.js"
       ],
-      "staticTestDeclarations": 11,
+      "staticTestDeclarations": 12,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -5860,7 +5860,7 @@
         "../../src/ui/components/AuthAccountModal.js",
         "../../src/ui/components/SalesLandingPage.js"
       ],
-      "staticTestDeclarations": 19,
+      "staticTestDeclarations": 20,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

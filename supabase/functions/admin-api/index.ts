@@ -5,6 +5,7 @@
  * - GET  /v1/admin/dashboard
  * - POST /v1/admin/extend-subscription
  * - POST /v1/admin/change-role
+ * - POST /v1/admin/mark-refunded
  * - GET  /v1/admin/analytics-summary
  */
 
@@ -128,6 +129,29 @@ serveWithAlerts('admin-api', async (req: Request) => {
     }
 
     return Response.json({ ok: true }, { headers: CORS_HEADERS });
+  }
+
+  // Pedido já estornado no painel da AbacatePay: marca REFUNDED e devolve a conta ao Free.
+  if (url.pathname.endsWith('/mark-refunded') && req.method === 'POST') {
+    const body = await readJsonObject(req);
+    if (!body) {
+      return Response.json({ error: 'JSON inválido.' }, { status: 400, headers: CORS_HEADERS });
+    }
+    const { orderId, reason } = body;
+    if (!orderId || !reason) {
+      return Response.json({ error: 'Parâmetros incompletos.' }, { status: 400, headers: CORS_HEADERS });
+    }
+
+    const { data: result, error: rpcError } = await adminClient.rpc('admin_mark_order_refunded', {
+      p_admin_id: user.id,
+      p_order_id: String(orderId),
+      p_reason: String(reason),
+    });
+    if (rpcError) {
+      return Response.json({ error: rpcErrorMessage(rpcError) }, { status: 400, headers: CORS_HEADERS });
+    }
+
+    return Response.json({ ok: true, result }, { headers: CORS_HEADERS });
   }
 
   // 4. Resumo de Analytics de Uso e Estudo Agregado (/analytics.html)

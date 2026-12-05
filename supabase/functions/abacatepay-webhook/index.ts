@@ -93,6 +93,15 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
       return Response.json({ error: 'Falha interna.' }, { status: 500 });
     }
 
+    // PIX: grava a forma de pagamento no perfil (o painel da conta mostra "PIX").
+    if (event.paymentMethod === 'pix' && order?.user_id) {
+      const { error: pixError } = await supabaseAdmin
+        .from('profiles')
+        .update({ payment_method: 'pix', updated_at: new Date().toISOString() })
+        .eq('id', order.user_id);
+      if (pixError) console.error('webhook: falha ao gravar PIX no perfil', pixError.message);
+    }
+
     // Se pago com cartão, grava marca e últimos 4 dígitos no perfil
     if (event.paymentMethod === 'card' && order?.user_id) {
       const { error: cardError } = await supabaseAdmin
@@ -172,6 +181,13 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
       console.error('webhook: falha ao marcar reembolso', refundError.message);
       return internalError();
     }
+    // Fecha o pedido de reembolso feito pelo app, se houver.
+    const { error: requestError } = await supabaseAdmin
+      .from('refund_requests')
+      .update({ status: 'refunded', resolved_at: new Date().toISOString() })
+      .eq('order_id', order.id)
+      .eq('status', 'requested');
+    if (requestError) console.error('webhook: falha ao fechar pedido de reembolso', requestError.message);
 
     // Pedido que nunca foi pago não revoga nada (p.ex. Pro concedido pelo admin).
     if (!wasPaid) return Response.json({ received: true, status: 'refunded_unpaid' });

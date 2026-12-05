@@ -398,3 +398,14 @@ test('teste grátis: startProTrial liga o trialing no cache e trata o segundo us
   const noTrial = renderToString(h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {} }));
   assert.ok(!noTrial.includes('Testar 7 dias grátis'));
 });
+
+test('AuthAccountModal — Pro pago mostra "Pedir reembolso"; teste grátis e Free não', () => {
+  const base = { open: true, onClose: () => {}, userEmail: 'a@b.com', onRequestRefund: async () => ({ ok: true }) };
+  const paid = renderToString(h(AuthAccountModal, { ...base, planTier: 'pro', paymentMethod: 'pix' }));
+  assert.ok(paid.includes('Pedir reembolso'));
+  assert.ok(paid.includes('Reembolso integral em até 7 dias após o pagamento.'));
+  const trial = renderToString(h(AuthAccountModal, { ...base, planTier: 'pro', isTrial: true }));
+  assert.ok(!trial.includes('Pedir reembolso'));
+  const free = renderToString(h(AuthAccountModal, { ...base, planTier: 'free' }));
+  assert.ok(!free.includes('Pedir reembolso'));
+});

@@ -386,6 +386,11 @@ export function SaaSAccountIsland() {
             }
           }}
           onOpenSubscription={() => {
+            // Quem já tem Pro (ou teste) vê a própria assinatura, não uma nova oferta.
+            if (resolveEntitlements(profile).tier !== 'free') {
+              setAccountOpen(true);
+              return;
+            }
             setPaywallFeatureTitle(undefined);
             setPaywallFeatureDescription(undefined);
             setCheckoutError(null);
@@ -449,6 +454,7 @@ export function SaaSAccountIsland() {
         }}
         onLogout={() => void handleLogout()}
         onDeleteAccount={handleDeleteAccount}
+        onRequestRefund={() => authService.requestRefund()}
       />
 
       <PaywallModal

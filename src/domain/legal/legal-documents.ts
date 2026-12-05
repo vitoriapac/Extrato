@@ -89,11 +89,11 @@ export const TERMS_OF_SERVICE: LegalDocument = {
     {
       id: 'direito-arrependimento-7d',
       title: '4. Direito de Arrependimento de 7 Dias (Art. 49 do CDC)',
-      simpleSummary: 'Você tem 7 dias corridos para testar e pedir reembolso integral imediato caso não fique satisfeito.',
+      simpleSummary: 'Você tem 7 dias corridos para testar e pedir reembolso integral pelo botão "Pedir reembolso" da sua conta.',
       content: [
         'Em estrito cumprimento ao Art. 49 do Código de Defesa do Consumidor (Lei nº 8.078/1990), o assinante tem o direito de desistir imotivadamente da contratação no prazo de até 7 (sete) dias corridos a contar da confirmação do pagamento.',
-        'A solicitação de estorno pode ser feita diretamente pelo painel da conta ou via canal de suporte (suporte@extratoestudos.com.br).',
-        'O reembolso é integral, processado de forma imediata (devolução via PIX para a chave pagadora ou estorno na fatura do cartão de crédito).',
+        'A solicitação de reembolso pode ser feita pelo botão "Pedir reembolso", no painel da conta, ou pelo suporte (suporte@extratoestudos.com.br). A confirmação do pedido chega por e-mail.',
+        'O reembolso é integral e devolvido pelo mesmo meio do pagamento (PIX para a chave pagadora ou estorno na fatura do cartão de crédito). Com o estorno concluído, a conta volta ao plano Free, e os estudos guardados no aparelho continuam lá.',
       ],
     },
     {

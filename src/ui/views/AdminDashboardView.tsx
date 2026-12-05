@@ -132,7 +132,7 @@ export function AdminDashboardView({
 
   const handleRefund = async (order: AdminBillingOrder) => {
     const confirmRefund = window.confirm(
-      `Confirmar estorno integral de ${formatCurrencyBRL(order.amountCents)} do pedido ${order.id} (Direito de Arrependimento — Art. 49 CDC)?`
+      `Você já estornou ${formatCurrencyBRL(order.amountCents)} do pedido ${order.id} no painel da AbacatePay? Marcar como estornado devolve a conta ao Free (Art. 49 CDC).`
     );
     if (!confirmRefund) return;
 
@@ -141,10 +141,10 @@ export function AdminDashboardView({
 
     try {
       await adminRefundOrder(order.id, reason, { apiUrl, authToken });
-      setFeedbackMessage(`Pedido ${order.id} estornado com sucesso.`);
+      setFeedbackMessage(`Pedido ${order.id} marcado como estornado.`);
       loadData();
     } catch (err: any) {
-      alert(err?.message || 'Erro ao estornar pedido.');
+      alert(err?.message || 'Erro ao marcar o pedido como estornado.');
     }
   };
 
@@ -552,7 +552,7 @@ export function AdminDashboardView({
                                   className="text-red hover:bg-red-bg"
                                   onClick={() => handleRefund(order)}
                                 >
-                                  Estornar CDC
+                                  Marcar estornado
                                 </Button>
                               ) : (
                                 <span class="text-muted">—</span>
