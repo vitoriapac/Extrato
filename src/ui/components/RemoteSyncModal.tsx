@@ -80,7 +80,7 @@ export function RemoteSyncModal({
             Fechar
           </Button>
           <Button
-            variant="cta"
+            variant="primary"
             id="saveRemoteSyncConfigBtn"
             onClick={onSaveConfig}
             className="rounded-full px-5"

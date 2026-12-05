@@ -1122,6 +1122,10 @@
     overflow: hidden;
   }
 
+  .ui-dialog:focus {
+    outline: none;
+  }
+
   .ui-dialog:not([open]) {
     display: none;
   }
@@ -1223,7 +1227,7 @@
     margin-top: 0;
   }
 
-  /* Variante SaaS inspirada na landing: cabeçalho musgo quente, faixa laranja e cantos mais amplos */
+  /* Variante SaaS inspirada na landing: cabeçalho musgo sólido, faixa laranja e cantos mais amplos */
   .ui-dialog--saas {
     border-radius: 1.25rem;
     border: 1px solid color-mix(in srgb, var(--secondary-strong) 35%, var(--border-default));
@@ -1241,9 +1245,6 @@
     align-items: center;
     padding: var(--space-5) var(--space-6);
     background-color: var(--footer-bg);
-    background-image:
-      radial-gradient(55% 130% at 96% 0%, color-mix(in srgb, var(--secondary) 36%, transparent), transparent 72%),
-      radial-gradient(45% 120% at 0% 100%, color-mix(in srgb, var(--brand-on-header) 22%, transparent), transparent 72%);
     color: var(--footer-text);
     border-bottom: 1px solid color-mix(in srgb, var(--secondary) 42%, transparent);
   }

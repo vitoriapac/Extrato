@@ -198,6 +198,10 @@ export function Dialog({
         } else {
           dialog.setAttribute('open', '');
         }
+        const closeBtn = dialog.querySelector('.ui-dialog__close');
+        if (closeBtn && document.activeElement === closeBtn) {
+          dialog.focus({ preventScroll: true });
+        }
       }
     } else if (wasOpenRef.current || dialog.open || dialog.hasAttribute?.('open')) {
       wasOpenRef.current = false;
@@ -299,6 +303,7 @@ export function Dialog({
   return (
     <dialog
       ref={dialogRef}
+      tabIndex={-1}
       open={ssrOpenAttr}
       aria-label={ariaLabel}
       aria-labelledby={resolvedAriaLabelledBy}

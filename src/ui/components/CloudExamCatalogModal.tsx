@@ -221,7 +221,16 @@ export function CloudExamCatalogModal({
               className="rounded-full"
               onClick={() => {
                 setError(null);
-                void fetchCatalogList({ apiUrl }).then(setItems);
+                setLoading(true);
+                void fetchCatalogList({ apiUrl })
+                  .then(res => {
+                    setItems(res);
+                    setLoading(false);
+                  })
+                  .catch(() => {
+                    setError('Não foi possível carregar o catálogo de editais online.');
+                    setLoading(false);
+                  });
               }}
             >
               Tentar novamente
@@ -230,7 +239,7 @@ export function CloudExamCatalogModal({
         )}
 
         {/* Lista de Editais / Grid de Cards */}
-        <div class="overflow-y-auto max-h-[50vh] pr-1">
+        <div>
           {loading ? (
             <div class="flex flex-col items-center justify-center py-12 gap-3 text-content-secondary">
               <Icon name="loader-2" size={28} class="animate-spin text-highlight-text" />
@@ -300,10 +309,10 @@ export function CloudExamCatalogModal({
                     <div class="mt-4 pt-3 border-t border-border-subtle flex items-center justify-end">
                       {!canAccess ? (
                         <Button
-                          variant="cta"
+                          variant="secondary"
                           size="small"
                           iconLeft="crown"
-                          className="rounded-full px-4"
+                          className="rounded-full px-4 border-highlight-strong/45 bg-highlight-bg text-highlight-text hover:bg-highlight hover:text-on-highlight hover:border-highlight"
                           onClick={() => onUpgradeRequired && onUpgradeRequired(item)}
                         >
                           Desbloquear no Pro

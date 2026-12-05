@@ -1,6 +1,5 @@
 import { useState } from 'preact/hooks';
 import {
-  ANNUAL_SAVINGS_FORMATTED,
   CARD_PAYMENTS_ENABLED,
   PRO_SALES_OPEN,
   FREE_TIER_LIMITS,
@@ -106,15 +105,15 @@ export function PaywallModal({
   }
 
   const footerContent = (
-    <div class="w-full flex flex-col gap-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="w-full flex flex-col gap-2">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="flex items-center gap-2 text-xs text-content-secondary">
-          <Icon name="shield-check" size={16} class="text-highlight-text shrink-0" />
+          <Icon name="shield-check" size={16} class="text-accent shrink-0" />
           <span>
             {!salesOpen
               ? 'Seus dados locais preservados'
               : paymentMethod === 'pix'
-                ? 'PIX Instantâneo via AbacatePay · Liberação instantânea no PIX · Garantia de 7 dias (CDC)'
+                ? 'PIX Instantâneo via AbacatePay · Garantia de 7 dias (CDC)'
                 : 'Ambiente seguro tokenizado · Garantia de 7 dias (CDC)'}
           </span>
         </div>
@@ -237,13 +236,13 @@ export function PaywallModal({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setSelectedCycle(cycle)}
-                class={`text-left p-5 rounded-2xl border transition-colors cursor-pointer flex flex-col justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong ${
+                class={`text-left p-5 rounded-2xl border transition-colors cursor-pointer flex flex-col justify-start gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong ${
                   isSelected
                     ? 'border-2 border-highlight-strong bg-surface-highlight'
                     : 'border-border-default bg-surface-card hover:border-highlight-strong/50 hover:bg-surface-subtle/50'
                 }`}
               >
-                <div class="flex items-start justify-between gap-2 w-full">
+                <div class="flex items-start justify-between gap-2 w-full min-h-[26px]">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-base font-semibold text-content-primary">{plan.name}</span>
                     {plan.badgeLabel && (
@@ -274,14 +273,14 @@ export function PaywallModal({
                 </div>
 
                 <span
-                  class={`text-xs leading-relaxed ${
+                  class={`text-xs leading-relaxed mt-auto ${
                     cycle === 'annual'
                       ? 'font-medium text-highlight-text'
                       : 'font-data text-content-secondary'
                   }`}
                 >
                   {cycle === 'annual' && !CARD_PAYMENTS_ENABLED
-                    ? `Equivale a ${plan.monthlyEquivalentFormatted}/mês, economia de ${ANNUAL_SAVINGS_FORMATTED} no ano`
+                    ? `Equivale a ${plan.monthlyEquivalentFormatted}/mês · pagamento único`
                     : plan.billingNotice}
                 </span>
               </button>
@@ -377,7 +376,7 @@ export function PaywallModal({
           <ul class="list-none m-0 p-0 flex flex-col gap-3">
             {PRO_HIGHLIGHTS.map(item => (
               <li key={item.label} class="flex items-start gap-3 text-sm leading-snug">
-                <span class="grid size-6 place-items-center rounded-full bg-highlight-bg text-highlight-text shrink-0 mt-0.5">
+                <span class="grid size-6 place-items-center rounded-full bg-info-bg text-accent shrink-0 mt-0.5">
                   <Icon name="check" size={14} stroke={2} />
                 </span>
                 <div>
@@ -393,7 +392,7 @@ export function PaywallModal({
         {onStartTrial && (
           <div class="rounded-2xl border border-border-default bg-surface-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-start gap-3">
-              <span class="grid size-8 place-items-center rounded-full bg-highlight-bg text-highlight-text shrink-0 mt-0.5">
+              <span class="grid size-8 place-items-center rounded-full bg-surface-subtle text-accent shrink-0 mt-0.5">
                 <Icon name="clock" size={16} />
               </span>
               <div class="flex flex-col gap-0.5">

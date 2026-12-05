@@ -145,6 +145,7 @@ function renderShareCardPngDataUrl(data: WeeklyShareCardData): string | null {
 
 export function WeeklyShareCardModal({ open, onClose, data }: WeeklyShareCardModalProps) {
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
 
   const handleDownloadPng = () => {
@@ -164,14 +165,19 @@ export function WeeklyShareCardModal({ open, onClose, data }: WeeklyShareCardMod
 
   const handleCopyCaption = async () => {
     const caption = buildWeeklyShareCaption(data);
+    setCopyError(null);
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(caption);
         setCopied(true);
         setTimeout(() => setCopied(false), 2500);
+      } else {
+        setCopied(false);
+        setCopyError('Não foi possível copiar a legenda automaticamente. Tente novamente.');
       }
     } catch {
       setCopied(false);
+      setCopyError('Não foi possível copiar a legenda automaticamente. Tente novamente.');
     }
   };
 
@@ -210,15 +216,14 @@ export function WeeklyShareCardModal({ open, onClose, data }: WeeklyShareCardMod
       }
     >
       <div class="flex flex-col gap-4 text-content-primary">
-        {/* Prévia visual fiel ao cartão PNG */}
+        {/* Prévia visual do cartão PNG */}
         <div class="rounded-2xl overflow-hidden border border-border-default bg-surface-card">
-          <div class="h-1 w-full bg-highlight" aria-hidden="true" />
-          <div class="bg-[var(--footer-bg)] text-[var(--footer-text)] px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="bg-surface-subtle border-b border-border-default px-5 py-4 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-col gap-0.5">
-              <span class="text-xs font-semibold uppercase tracking-wider text-highlight">
+              <span class="text-xs font-semibold uppercase tracking-wider text-highlight-text">
                 Extrato de Estudos
               </span>
-              <h3 class="text-lg font-display font-semibold m-0 text-[var(--footer-text)]">
+              <h3 class="text-lg font-display font-semibold m-0 text-heading">
                 {data.displayName}
               </h3>
             </div>
@@ -277,6 +282,15 @@ export function WeeklyShareCardModal({ open, onClose, data }: WeeklyShareCardMod
             </div>
           </div>
         </div>
+
+        {copyError && (
+          <div
+            role="alert"
+            class="px-3.5 py-2.5 rounded-xl border border-red/35 bg-red-bg text-red text-xs font-medium"
+          >
+            {copyError}
+          </div>
+        )}
 
         {downloadStatus && (
           <div

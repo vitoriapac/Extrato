@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'preact/hooks';
 import { Button } from '../primitives/button.js';
 import { Dialog } from '../primitives/dialog.js';
 import { Icon } from '../primitives/icon.js';
@@ -21,6 +22,16 @@ export function AccountMergeConflictModal({
   onChooseLocal,
   onDownloadBackup,
 }: AccountMergeConflictModalProps) {
+  const [backupDownloaded, setBackupDownloaded] = useState(false);
+  const [pendingChoice, setPendingChoice] = useState<'local' | 'remote' | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      setBackupDownloaded(false);
+      setPendingChoice(null);
+    }
+  }, [open]);
+
   return (
     <Dialog
       open={open}
@@ -42,30 +53,44 @@ export function AccountMergeConflictModal({
           lugares.
         </p>
 
-        <div class="p-4 rounded-2xl border-2 border-highlight-strong bg-surface-highlight flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div class="flex items-start gap-3">
-            <span class="grid size-8 place-items-center rounded-full bg-highlight text-on-highlight shrink-0 mt-0.5">
-              <Icon name="shield-check" size={16} />
-            </span>
-            <div class="flex flex-col gap-0.5">
-              <span class="text-sm font-semibold text-content-primary">
-                Primeiro, guarde uma cópia (recomendado)
+        <div class="p-4 rounded-2xl border-2 border-highlight-strong bg-surface-highlight flex flex-col gap-3">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="grid size-8 place-items-center rounded-full bg-highlight text-on-highlight shrink-0 mt-0.5">
+                <Icon name="shield-check" size={16} />
               </span>
-              <span class="text-xs text-content-secondary leading-relaxed">
-                O backup salva tudo o que está neste navegador num arquivo. Com ele, nada se perde,
-                qualquer que seja a escolha.
-              </span>
+              <div class="flex flex-col gap-0.5">
+                <span class="text-sm font-semibold text-content-primary">
+                  Primeiro, guarde uma cópia (recomendado)
+                </span>
+                <span class="text-xs text-content-secondary leading-relaxed">
+                  O backup salva tudo o que está neste navegador num arquivo. Com ele, nada se perde,
+                  qualquer que seja a escolha.
+                </span>
+              </div>
             </div>
+            <Button
+              variant="cta"
+              size="small"
+              iconLeft={backupDownloaded ? 'circle-check' : 'download'}
+              onClick={() => {
+                onDownloadBackup();
+                setBackupDownloaded(true);
+              }}
+              className="shrink-0 whitespace-nowrap rounded-full px-4"
+            >
+              Baixar backup JSON
+            </Button>
           </div>
-          <Button
-            variant="cta"
-            size="small"
-            iconLeft="download"
-            onClick={onDownloadBackup}
-            className="shrink-0 whitespace-nowrap rounded-full px-4"
-          >
-            Baixar backup JSON
-          </Button>
+          {backupDownloaded && (
+            <div
+              role="status"
+              class="flex items-center gap-2 text-xs text-green font-medium pt-2 border-t border-highlight-strong/25"
+            >
+              <Icon name="circle-check" size={14} class="shrink-0" />
+              <span>Backup salvo neste aparelho. Agora você pode escolher uma opção abaixo com segurança.</span>
+            </div>
+          )}
         </div>
 
         {/* Comparativo de Versões */}
@@ -93,7 +118,7 @@ export function AccountMergeConflictModal({
               <Button
                 variant="secondary"
                 size="small"
-                onClick={onChooseLocal}
+                onClick={() => setPendingChoice('local')}
                 className="w-full rounded-full"
               >
                 Substituir nuvem por este dispositivo
@@ -122,7 +147,7 @@ export function AccountMergeConflictModal({
               <Button
                 variant="tonal"
                 size="small"
-                onClick={onChooseRemote}
+                onClick={() => setPendingChoice('remote')}
                 className="w-full rounded-full"
               >
                 Manter dados da nuvem
@@ -130,6 +155,51 @@ export function AccountMergeConflictModal({
             </div>
           </div>
         </div>
+
+        {pendingChoice && (
+          <div
+            role="alert"
+            class="p-4 rounded-2xl border border-red/40 bg-red-bg flex flex-col gap-3"
+          >
+            <div class="flex items-start gap-2.5 text-xs text-red">
+              <Icon name="alert-triangle" size={16} class="shrink-0 mt-0.5" />
+              <div class="flex flex-col gap-1">
+                <strong class="font-semibold">Confirmar substituição dos dados</strong>
+                <span class="leading-relaxed">
+                  {pendingChoice === 'local'
+                    ? 'Os dados da nuvem serão substituídos permanentemente pelos estudos deste navegador.'
+                    : 'Os estudos salvos apenas neste navegador serão substituídos permanentemente pelos dados da nuvem.'}
+                </span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              <Button
+                variant="ghost"
+                size="small"
+                onClick={() => setPendingChoice(null)}
+                className="rounded-full"
+              >
+                Cancelar
+              </Button>
+              <Button
+                variant="danger"
+                size="small"
+                onClick={() => {
+                  const choice = pendingChoice;
+                  setPendingChoice(null);
+                  if (choice === 'local') {
+                    onChooseLocal();
+                  } else {
+                    onChooseRemote();
+                  }
+                }}
+                className="rounded-full px-5"
+              >
+                Confirmar substituição
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
     </Dialog>
   );

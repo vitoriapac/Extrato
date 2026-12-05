@@ -519,7 +519,7 @@ export function AuthAccountModal({
                   onClick={onOpenUserProfile}
                   className="rounded-full"
                 >
-                  Perfil e Foto (Clerk)
+                  Perfil e foto
                 </Button>
               )}
               {onOpenShareCard && (
@@ -657,7 +657,7 @@ export function AuthAccountModal({
 
           <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3 list-none m-0 p-0">
             <li class="p-3 rounded-xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
-              <span class="grid size-7 place-items-center rounded-full bg-highlight-bg text-highlight-text shrink-0">
+              <span class="grid size-7 place-items-center rounded-full bg-info-bg text-accent shrink-0">
                 <Icon name="cloud" size={14} />
               </span>
               <span class="text-xs text-content-secondary leading-snug">
@@ -665,7 +665,7 @@ export function AuthAccountModal({
               </span>
             </li>
             <li class="p-3 rounded-xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
-              <span class="grid size-7 place-items-center rounded-full bg-highlight-bg text-highlight-text shrink-0">
+              <span class="grid size-7 place-items-center rounded-full bg-info-bg text-accent shrink-0">
                 <Icon name="devices" size={14} />
               </span>
               <span class="text-xs text-content-secondary leading-snug">
@@ -673,7 +673,7 @@ export function AuthAccountModal({
               </span>
             </li>
             <li class="p-3 rounded-xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
-              <span class="grid size-7 place-items-center rounded-full bg-highlight-bg text-highlight-text shrink-0">
+              <span class="grid size-7 place-items-center rounded-full bg-info-bg text-accent shrink-0">
                 <Icon name="shield-check" size={14} />
               </span>
               <span class="text-xs text-content-secondary leading-snug">
@@ -698,9 +698,13 @@ export function AuthAccountModal({
               </Button>
             </div>
           ) : clerkStatus === 'loading' ? (
-            <p role="status" class="text-xs text-content-secondary m-0">
-              Carregando login seguro…
-            </p>
+            <div
+              role="status"
+              class="min-h-[76px] p-4 rounded-2xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5 text-xs text-content-secondary"
+            >
+              <Icon name="loader-2" size={16} class="animate-spin text-accent shrink-0" />
+              <span>Carregando login seguro…</span>
+            </div>
           ) : clerkStatus === 'failed' ? (
             <div
               role="alert"
@@ -775,7 +779,7 @@ export function AuthAccountModal({
                   <div class="flex flex-col gap-1">
                     <span>{errorMessage}</span>
                     <span class="text-content-secondary">
-                      Confira o formato do e-mail digitado ou tente entrar com Clerk acima.
+                      Confira o formato do e-mail digitado ou tente o acesso rápido acima.
                     </span>
                   </div>
                 </div>
