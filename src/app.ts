@@ -126,7 +126,7 @@ decorateTermHints(document);
 let state: AppState = createDefaultState();
 const uiState = createUiState();
 
-const { EXAM_PRESETS, ensureExamCatalog } = createExamCatalogLoader({
+const { EXAM_PRESETS, ensureExamCatalog, ensureExamPreset } = createExamCatalogLoader({
   document,
   window,
   buildVersion: __STUDYTRACK_BUILD_VERSION__,
@@ -321,6 +321,7 @@ importControllers = wireImportControllers({
   questionService: coreServices.questionService,
   examPresets: EXAM_PRESETS,
   ensureExamCatalog,
+  ensureExamPreset,
   suspendGuidedOnboarding: () => uiControllers.onboardingModalController.suspendGuidedOnboarding(),
   resumeGuidedOnboarding: (step?: string) =>
     uiControllers.onboardingModalController.resumeGuidedOnboarding(step),

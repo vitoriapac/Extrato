@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-447 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+449 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -212,6 +212,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/diagnosis-groups.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/diagnostic-engines-calibration.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/diagnostics-tab-controller.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/edge-billing-guards.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/edge-request-validation.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/editable-collection-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/edital-pages.test.js | node | Aplicação | functional | — | contract | none |
@@ -235,6 +236,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/evidence-quality.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/evidence-scope-migration.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/exam-balance-policy.test.js | node | Inteligência da prova | functional | — | contract | none |
+| tests/unit/exam-catalog-loader.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/exam-count-import.test.js | node | Inteligência da prova | critical | — | contract | none |
 | tests/unit/exam-cutoff-scores.test.js | node | Inteligência da prova | functional | — | contract | none |
 | tests/unit/exam-cutoff.test.js | node | Inteligência da prova | functional | — | contract | none |

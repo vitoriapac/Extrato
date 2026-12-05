@@ -83,7 +83,7 @@ Este documento complementa o [PLANO-EVOLUCAO-SAAS.md](PLANO-EVOLUCAO-SAAS.md), r
 - **O que fazer:**
   - **Painel de Funil no PostHog (Fase 2.1):** acompanhar semanalmente `landing_cta_click -> app_opened -> study_session_completed (TTV < 60s) -> pdf_preview_opened / paywall_opened -> pro_trial_started -> trial_banner_cta_clicked -> pro_checkout_started -> pago`, segmentado por `utm_source` e `featureKey`.
   - **Staging + Smoke Test D-Zero (Fases 0.5, 1.1, 1.2):** provisionar branch/projeto de staging com `wrangler.staging.jsonc`, executar uma compra PIX real + estorno controlado em produção e integrar `tests/e2e/saas-money-flow.spec.js` antes de promoções à branch `production`.
-  - **Gate `npm run test:fast` limpo:** classificar os arquivos pré-existentes fora de `tests/config/test-tiers.json` (`tests/unit/admin-revenue-metrics.test.js` e `tests/unit/first-session-timing.test.js`) e manter `node scripts/check-test-tiers.mjs` verde em todo commit.
+  - **Gate `npm run test:fast` regulado:** `tests/config/test-tiers.json` regularizado no Sprint 1 (incluindo `admin-revenue-metrics.test.js`, `edital-pages.test.js`, `first-session-timing.test.js` e `free-tools.test.js`); manter `node scripts/check-test-tiers.mjs` verde em todo commit.
 - **Onde mexer:** Painéis do PostHog, `wrangler.staging.jsonc`, `tests/e2e/saas-money-flow.spec.js`, `tests/config/test-tiers.json`.
 - **Dependências:** Plano Supabase com Preview Branching ou projeto Supabase de staging dedicado.
 - **Pronto quando:** O funil completo é revisado semanalmente, `npm run test:fast` passa 100% em menos de 120s e todo release valida staging + money flow antes de ir ao ar.

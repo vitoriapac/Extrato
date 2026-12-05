@@ -12,6 +12,7 @@ import { serveWithAlerts } from '../_shared/ops-alert.ts';
 import { corsFor } from '../_shared/cors.ts';
 import { MAX_REQUEST_BYTES, MAX_STATE_BYTES, parsePushBody } from '../_shared/request-validation.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
+import { isPaidSyncAllowed } from '../_shared/billing-guards.ts';
 
 async function computeSha256Hex(payload: string): Promise<string> {
   const bytes = new TextEncoder().encode(payload);
@@ -43,11 +44,8 @@ serveWithAlerts('state-sync', async (req: Request) => {
   const { client: supabase, profile } = auth;
   const user = { id: profile.id };
 
-  // Verifica se o usuário possui assinatura Pro/Mentor ativa
-  const isPaidActive =
-    (profile.planTier === 'pro' || profile.planTier === 'mentor') &&
-    (profile.subscriptionStatus === 'active' || profile.subscriptionStatus === 'trialing') &&
-    (!profile.subscriptionPeriodEnd || Date.parse(profile.subscriptionPeriodEnd) > Date.now());
+  // Verifica se o usuário possui assinatura Pro/Mentor ativa (incluindo carência de 3 dias em past_due)
+  const isPaidActive = isPaidSyncAllowed(profile);
 
   if (!isPaidActive) {
     return Response.json(

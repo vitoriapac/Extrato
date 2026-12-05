@@ -54,7 +54,7 @@ export function buildExamImportViewModel({
       .filter((subject: any) => subject.topics.length);
   // busca do passo 1 (há ~230 editais): cada palavra no nome ou na descrição, sem acento
   const shownPresets = presetQuery
-    ? presets.filter((item: any) => {
+    ? presets.filter((item: { name: string; description?: string }) => {
         const text = normalizeExamImportSearch(`${item.name} ${item.description || ''}`);
         return presetQuery.split(/\s+/).every((word: string) => text.includes(word));
       })
@@ -75,7 +75,7 @@ export function buildExamImportViewModel({
     // no passo 1, não continuar com um edital escondido pela busca
     canContinue:
       state.step === 1
-        ? !presetQuery || shownPresets.some((item: any) => item.id === preset?.id)
+        ? !presetQuery || shownPresets.some((item: { id: string }) => item.id === preset?.id)
         : state.step !== 2 || state.topicIds.size > 0,
     preview,
   };

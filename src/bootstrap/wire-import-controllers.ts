@@ -33,7 +33,8 @@ export interface WireImportControllersDeps {
   subjectService: any;
   questionService: any;
   examPresets: any[];
-  ensureExamCatalog: () => Promise<any>;
+  ensureExamCatalog: () => Promise<unknown>;
+  ensureExamPreset?: (presetId: string) => Promise<unknown>;
   suspendGuidedOnboarding: () => void;
   resumeGuidedOnboarding: (step?: string) => void;
   examBadges: (topic: any) => string;
@@ -133,6 +134,7 @@ export function wireImportControllers(deps: WireImportControllersDeps) {
     EXAM_SOURCES,
     EXAM_TAGS,
     ensureExamCatalog: deps.ensureExamCatalog,
+    ensureExamPreset: deps.ensureExamPreset,
     topicExamScopeLabel,
     isCommonTopic,
     normalizeExamTags,

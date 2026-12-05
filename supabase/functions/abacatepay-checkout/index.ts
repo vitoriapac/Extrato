@@ -10,6 +10,7 @@ import { serveWithAlerts } from '../_shared/ops-alert.ts';
 import { corsFor } from '../_shared/cors.ts';
 import { MAX_CHECKOUT_BODY_BYTES } from '../_shared/request-validation.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
+import { parseCardPaymentsEnabled, validateCheckoutEligibility } from '../_shared/billing-guards.ts';
 import { createClient } from '../_shared/supabase.ts';
 import { createProCheckout, PRO_PRODUCTS } from '../_shared/abacatepay-v2.ts';
 
@@ -50,6 +51,13 @@ serveWithAlerts('abacatepay-checkout', async (req: Request) => {
   const planKey = body?.planId === 'pro_monthly' ? 'pro_monthly' : 'pro_annual';
   const plan = PRO_PRODUCTS[planKey];
   const paymentMethod: 'pix' | 'card' = body?.paymentMethod === 'card' ? 'card' : 'pix';
+
+  const eligibility = validateCheckoutEligibility({
+    paymentMethod,
+    cardPaymentsEnabled: parseCardPaymentsEnabled(Deno.env.get('CARD_PAYMENTS_ENABLED')),
+    profile: auth.profile,
+  });
+  if (!eligibility.ok) return fail(eligibility.error, eligibility.status);
   const installments =
     paymentMethod === 'card' && planKey === 'pro_annual'
       ? Math.min(12, Math.max(1, Number(body?.installments) || 12))

@@ -9,6 +9,7 @@ export function createExamImportController({
   close,
   confirm,
   includeTopic,
+  onBeforeStepForward,
 }: any = {}) {
   const content = document.getElementById('examImportContent'),
     cancel = document.getElementById('examImportCancelBtn'),
@@ -71,8 +72,20 @@ export function createExamImportController({
         state.step--;
         render();
       });
-      next.addEventListener('click', () => {
+      next.addEventListener('click', async () => {
         if (state.step < 3) {
+          if (typeof onBeforeStepForward === 'function') {
+            next.disabled = true;
+            try {
+              const allowed = await onBeforeStepForward(state.step);
+              if (allowed === false) {
+                render();
+                return;
+              }
+            } finally {
+              next.disabled = false;
+            }
+          }
           state.step++;
           render();
           return;

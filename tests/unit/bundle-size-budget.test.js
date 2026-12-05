@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -9,17 +9,16 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const src = resolve(root, 'src');
 const gzipOf = path => gzipSync(readFileSync(path)).length;
 
-// Orçamento em bytes gzip, ~10% acima do tamanho de 2026-11-20 (demo 49.530; help 41.369;
-// landing 21.578; report 14.818; catálogo 13.714). Ao estourar: reduza o bundle ou suba o limite de propósito.
+// Orçamento em bytes gzip, ~10% acima do tamanho medido. Ao estourar: reduza o bundle ou suba o limite de propósito.
 const BUDGET_GZIP = {
   // demo, landing e report levam os rótulos e a lista da nuvem dos editais (~300 presets em 05/12/2026: demo 71.995, report 25.793).
   'demo.bundle.js': 79_000,
   'help.bundle.js': 46_000,
   'landing.bundle.js': 25_500,
   'report.bundle.js': 28_500,
-  // ~300 presets e ~16 mil tópicos em 05/12/2026: 805.721 bytes gzip; só carrega ao importar um edital.
-  // shortcut: um bundle único para todos os editais (já passou dos ~150 KB); separar por preset (um JSON por edital, baixado sob demanda) antes do próximo lote grande.
-  'exam-catalog.bundle.js': 890_000,
+  // Índice leve de metadados (~10 KB gzip); o conteúdo completo de cada edital é baixado sob demanda em /catalog/<id>.json.
+  'exam-catalog.bundle.js': 25_000,
+  'tools.bundle.js': 32_000,
 };
 
 for (const [name, limit] of Object.entries(BUDGET_GZIP)) {
@@ -41,3 +40,27 @@ test(`abertura do app (principal + pré-carregados) cabe em ${STARTUP_BUDGET_GZI
   const total = gzipOf(resolve(src, 'app.bundle.js')) + preloaded.reduce((sum, path) => sum + gzipOf(resolve(root, path)), 0);
   assert.ok(total <= STARTUP_BUDGET_GZIP, `abertura está com ${total} bytes gzip (limite ${STARTUP_BUDGET_GZIP}).`);
 });
+
+test('service-worker.js não pré-carrega o catálogo pesado de editais no install do PWA', () => {
+  const sw = readFileSync(resolve(root, 'service-worker.js'), 'utf8');
+  const shell = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/)?.[1] || '';
+  assert.ok(shell.includes('src/demo.bundle.js'), 'APP_SHELL deve preservar demo.bundle.js para offline F11.');
+  assert.equal(/exam-catalog\.bundle\.js/.test(shell), false, 'exam-catalog.bundle.js não pode entrar no pré-cache síncrono.');
+  assert.equal(/chunks\/exam-presets-/.test(shell), false, 'chunks/exam-presets-* não pode entrar no pré-cache síncrono.');
+});
+
+test('src/chunks/ não contém monolitos exam-presets-*.js nem chunks acima de 300 KB gzip', () => {
+  const chunkDir = resolve(src, 'chunks');
+  const chunkFiles = readdirSync(chunkDir);
+  assert.equal(
+    chunkFiles.some(name => /^exam-presets-.*\.js$/.test(name)),
+    false,
+    'src/chunks/ não deve empacotar exam-presets-*.js no bundle do app.'
+  );
+  for (const name of chunkFiles) {
+    if (!name.endsWith('.js')) continue;
+    const gzip = gzipOf(resolve(chunkDir, name));
+    assert.ok(gzip <= 300_000, `src/chunks/${name} excedeu 300.000 bytes gzip (${gzip}).`);
+  }
+});
+

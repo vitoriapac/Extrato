@@ -632,6 +632,11 @@
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
     },
     {
+      "file": "tests/unit/admin-revenue-metrics.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato unitário determinístico de métricas de receita e normalização do admin no Node."
+    },
+    {
       "file": "tests/unit/analytics-auth-gate.test.js",
       "tier": "FAST_GATE",
       "rationale": "Teste unitário determinístico do gate de autenticação e autorização do portal /analytics.html."
@@ -1007,6 +1012,11 @@
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
     },
     {
+      "file": "tests/unit/edital-pages.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato Node determinístico das páginas estáticas de editais, distribuição oficial e sitemap."
+    },
+    {
       "file": "tests/unit/ensure-state-defaults-collapsed.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
@@ -1210,6 +1220,11 @@
       "file": "tests/unit/first-activity-date.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
+    },
+    {
+      "file": "tests/unit/first-session-timing.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato unitário rápido de medição do tempo até a primeira sessão (TTV)."
     },
     {
       "file": "tests/unit/five-features-master-plan.test.js",
@@ -2755,6 +2770,16 @@
       "file": "tests/unit/seo-public-pages.test.js",
       "tier": "FAST_GATE",
       "rationale": "SSR da landing, páginas estáticas /privacidade e /termos, sitemap automatizado, metadados OG/JSON-LD e cabeçalhos de cache."
+    },
+    {
+      "file": "tests/unit/exam-catalog-loader.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Índice leve do catálogo, carregamento sob demanda por preset, deduplicação em voo e retentativa após erro."
+    },
+    {
+      "file": "tests/unit/edge-billing-guards.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Elegibilidade de checkout (bloqueio de cartão desabilitado e duplicata Pro ativa) e janela de carência de 3 dias em past_due no state-sync."
     }
   ]
 }

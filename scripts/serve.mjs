@@ -16,6 +16,37 @@ const types = {
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
 };
+let devCatalogPromise = null;
+async function getDevCatalogMap() {
+  if (!devCatalogPromise) {
+    devCatalogPromise = (async () => {
+      await import('./ts-resolve-hook.mjs');
+      const { EXAM_PRESETS } = await import('../src/domain/exams/exam-presets.ts');
+      const entries = new Map();
+      const index = [];
+      for (const preset of EXAM_PRESETS) {
+        const subjects = preset.subjects || [];
+        index.push({
+          id: preset.id,
+          name: preset.name,
+          version: preset.version,
+          examTags: preset.examTags || [],
+          sources: preset.sources || [],
+          description: preset.description || '',
+          subjectCount: subjects.length,
+          topicCount: subjects.reduce((sum, s) => sum + (s.topics || []).length, 0),
+        });
+        entries.set(`${preset.id}.json`, JSON.stringify(preset));
+      }
+      entries.set('index.json', JSON.stringify(index));
+      return entries;
+    })().catch(error => {
+      devCatalogPromise = null;
+      throw error;
+    });
+  }
+  return devCatalogPromise;
+}
 createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
@@ -42,6 +73,21 @@ createServer(async (request, response) => {
     if (pathname === '/analytics') {
       response.setHeader('Content-Type', types['.html']);
       return createReadStream(resolve(root, 'analytics.html')).pipe(response);
+    }
+    if (!production && pathname.startsWith('/catalog/') && pathname.endsWith('.json')) {
+      const slug = pathname.slice('/catalog/'.length);
+      if (!/^[a-z0-9-]+\.json$/.test(slug)) {
+        response.writeHead(404);
+        return response.end('Nao encontrado');
+      }
+      const catalogMap = await getDevCatalogMap();
+      const payload = catalogMap.get(slug);
+      if (!payload) {
+        response.writeHead(404);
+        return response.end('Nao encontrado');
+      }
+      response.setHeader('Content-Type', types['.json']);
+      return response.end(payload);
     }
     // Páginas de editais, guias e ferramentas: dist/ as tem prontas; em desenvolvimento, gere via build-*.mjs.
     if (

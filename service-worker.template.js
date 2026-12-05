@@ -1,4 +1,5 @@
 const CACHE_NAME = 'studytrack-__BUILD_VERSION__';
+// Catálogo completo de editais (exam-catalog.bundle.js e chunks/exam-presets-*) é cacheado sob demanda via fetch ao abrir o importador.
 const APP_SHELL = [
   './',
   './app',
@@ -17,7 +18,6 @@ const APP_SHELL = [
   './src/app.bundle.js?v=__BUILD_VERSION__',
   '__APP_CHUNKS__',
   './src/report.bundle.js?v=__BUILD_VERSION__',
-  './src/exam-catalog.bundle.js?v=__BUILD_VERSION__',
   './src/help.bundle.js?v=__BUILD_VERSION__',
   './src/demo.bundle.js?v=__BUILD_VERSION__',
   './src/pwa.js',

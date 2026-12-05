@@ -63,6 +63,9 @@ const cloudflareHeaders = csp => `/*
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+/catalog/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 /icons/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
@@ -134,6 +137,12 @@ export async function buildProductionDist({
   execFileSync(
     process.execPath,
     ['--import', './scripts/ts-resolve-hook.mjs', resolve(rootDir, 'scripts/build-tool-pages.mjs'), outDir],
+    { cwd: rootDir, stdio: 'inherit' }
+  );
+
+  execFileSync(
+    process.execPath,
+    ['--import', './scripts/ts-resolve-hook.mjs', resolve(rootDir, 'scripts/build-catalog-presets.mjs'), outDir],
     { cwd: rootDir, stdio: 'inherit' }
   );
 

@@ -25,7 +25,8 @@ export interface ExamImportModalControllerContext {
   EXAM_PRESETS: readonly any[];
   EXAM_SOURCES: Record<string, any>;
   EXAM_TAGS: Record<string, string>;
-  ensureExamCatalog: () => Promise<void>;
+  ensureExamCatalog: () => Promise<unknown>;
+  ensureExamPreset?: (presetId: string) => Promise<unknown>;
   topicExamScopeLabel?: (topic: any) => string;
   isCommonTopic: (topic: any, tags: string[]) => boolean;
   normalizeExamTags: (tags: string[]) => string[];
@@ -283,6 +284,23 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
     facade: editalImportFacade,
     render: renderExamImport,
     close: () => closeExamImport(),
+    onBeforeStepForward: async (step: number) => {
+      if (step === 1 && ctx.ensureExamPreset && examImportState.presetId) {
+        try {
+          await ctx.ensureExamPreset(examImportState.presetId);
+          editalImportFacade.begin(examImportState.presetId);
+          return true;
+        } catch (error) {
+          ctx.showToast(
+            error instanceof Error && error.message
+              ? error.message
+              : 'Não foi possível carregar este edital.'
+          );
+          return false;
+        }
+      }
+      return true;
+    },
     includeTopic: (action: string, topic: Record<string, any>) => {
       const tags = topic.examTags || [];
       return (

@@ -113,3 +113,39 @@ Limites:
   | Data | Quem | Resultado |
   |---|---|---|
   | — | — | ainda não executado |
+
+## 6. Redirecionamento `www` → domínio raiz (301)
+
+Como o Extrato é **Local-First** (`IndexedDB` e `localStorage` isolados por origem) e a sessão do Clerk é vinculada ao domínio principal, servir o app simultaneamente em `https://extratoestudos.com.br` e `https://www.extratoestudos.com.br` fragmenta estudos locais, autenticação e sinais canônicos de SEO.
+
+Por usar **Cloudflare Workers Static Assets** (`wrangler.jsonc`), o arquivo `_redirects` **não** suporta redirecionamento entre hostnames completos (`www.` → raiz). A regra precisa ficar na borda em **Redirect Rules**:
+
+1. No painel da Cloudflare, confirme em **DNS → Records** que existe um registro para `www` com **Proxy ativo (nuvem laranja)** (ex.: `A` apontando para `192.0.2.1` ou `AAAA` para `100::` se for só redirect).
+2. Acesse **Rules → Redirect Rules → Create rule**.
+3. Use o template **Redirect from WWW to Root** (ou configure manualmente: *Hostname equals* `www.extratoestudos.com.br` → Dynamic redirect `concat("https://extratoestudos.com.br", http.request.uri.path)` preservando query string e com **Status code `301`**).
+4. Valide `curl -I https://www.extratoestudos.com.br/app?demo=1` retornando `HTTP/2 301` com `location: https://extratoestudos.com.br/app?demo=1`.
+5. Somente após o 301 estar ativo em produção, remova a entrada `www.extratoestudos.com.br` de `wrangler.jsonc`.
+
+## 7. Checklist de Deploy Backend & Smoke Test D-Zero (Sprint 2)
+
+Antes de liberar tráfego pago ou campanhas externas após alterar funções/migrações:
+
+1. **Conferir migrações pendentes no projeto vinculado (`fdpjoixkwnewwmnmjcdg`):**
+   ```powershell
+   npx supabase migration list --linked
+   npx supabase db push --remote
+   ```
+   *(Confirme antes que o backup lógico da seção 5 foi atualizado caso haja novas tabelas ou políticas RLS.)*
+
+2. **Publicar Edge Functions endurecidas:**
+   ```powershell
+   npx supabase functions deploy abacatepay-checkout state-sync
+   ```
+   - `abacatepay-checkout`: lê o segredo opcional `CARD_PAYMENTS_ENABLED` (padrão `false`; só altere para `true` quando a conta AbacatePay estiver aprovada para cartão) e bloqueia com HTTP `409` novo checkout para assinante `active` com mais de 7 dias restantes.
+   - `state-sync`: preserva a sincronização em nuvem durante os 3 dias de carência para `past_due` (`subscriptionPeriodEnd + 3 dias`), alinhado à função SQL `has_active_pro` e ao domínio `entitlements.ts`.
+
+3. **Smoke Test D-Zero em produção (R$ 19,90 PIX controlado + estorno):**
+   - Com conta de teste autenticada via Clerk em `https://extratoestudos.com.br/app`, dispare um checkout Pro Mensal (`R$ 19,90`) em PIX e conclua o pagamento real.
+   - Verifique no banco: registro em `billing_orders` com `status = 'PAID'`, `profiles.plan_tier = 'pro'`, `subscription_status = 'active'` e push/pull em `state-sync` respondendo HTTP `200`.
+   - Teste que um segundo clique em checkout nessa conta retorna HTTP `409` enquanto houver mais de 7 dias no período.
+   - Solicite ou processe o reembolso/estorno pelo fluxo administrativo (`refund-request` / AbacatePay) e confirme o retorno da conta para `free` (`canceled`).

@@ -3734,20 +3734,61 @@ const PRESET_BACKED_BLUEPRINTS: Record<string, string> = {
   'pf-adm-comunicacao-social-2025': 'pf-adm-comunicacao-social',
 };
 
-async function presetBlueprint(slug: string, presetId: string): Promise<ExamCatalogBlueprint | null> {
-  const { getExamPreset } = await import('../../domain/exams/exam-presets.js');
-  const preset = getExamPreset(presetId);
+interface RawPresetLike {
+  name: string;
+  sources?: string[];
+  description?: string;
+  subjects?: Array<{
+    id: string;
+    name?: string;
+    topics?: Array<{ id: string; name: string }>;
+  }>;
+}
+
+async function presetBlueprint(
+  slug: string,
+  presetId: string,
+  fetchFn?: typeof fetch | null,
+  signal?: AbortSignal
+): Promise<ExamCatalogBlueprint | null> {
+  let preset: RawPresetLike | null = null;
+  if (typeof window !== 'undefined') {
+    const loader = fetchFn || (typeof fetch !== 'undefined' ? fetch : null);
+    if (!loader) return null;
+    try {
+      const base =
+        typeof document !== 'undefined' && document.baseURI
+          ? document.baseURI
+          : window.location.origin + '/';
+      const url = new URL(`catalog/${encodeURIComponent(presetId)}.json`, base).href;
+      const res = await loader(url, { method: 'GET', signal });
+      if (!res.ok) return null;
+      preset = (await res.json()) as RawPresetLike;
+    } catch {
+      return null;
+    }
+  } else {
+    // Mantém os testes unitários em Node independentes de HTTP, sem puxar o catálogo para o bundle do navegador.
+    const modulePath = ['..', '..', 'domain', 'exams', 'exam-presets.js'].join('/');
+    const { getExamPreset } = (await import(modulePath)) as {
+      getExamPreset: (id: string) => RawPresetLike | null;
+    };
+    preset = getExamPreset(presetId);
+  }
   if (!preset) return null;
   return {
     id: slug,
     name: preset.name,
     version: '2026-v2',
-    sources: [...preset.sources],
+    sources: [...(preset.sources || [])],
     description: preset.description,
-    subjects: preset.subjects.map(subject => ({
+    subjects: (preset.subjects || []).map(subject => ({
       id: subject.id,
-      name: (subject as { name?: string }).name || '',
-      topics: subject.topics.map((topic: { id: string; name: string }) => ({ id: topic.id, name: topic.name })),
+      name: subject.name || '',
+      topics: (subject.topics || []).map(topic => ({
+        id: topic.id,
+        name: topic.name,
+      })),
     })),
   };
 }
@@ -3793,7 +3834,7 @@ export async function fetchExamBlueprint(
     return structuredClone(BUILTIN_BLUEPRINTS[slug]);
   }
   const presetId = PRESET_BACKED_BLUEPRINTS[slug];
-  if (presetId) return presetBlueprint(slug, presetId);
+  if (presetId) return presetBlueprint(slug, presetId, fetchFn, options.signal);
 
   return null;
 }

@@ -10,12 +10,15 @@ const bundles = [
   { entry: 'src/app.ts', output: 'src/app.bundle.js' },
   { entry: 'src/landing.tsx', output: 'src/landing.bundle.js' },
   { entry: 'src/analytics.tsx', output: 'src/analytics.bundle.js' },
-  { entry: 'src/domain/exams/exam-catalog-runtime.ts', output: 'src/exam-catalog.bundle.js' },
   { entry: 'src/reports/report-runtime.ts', output: 'src/report.bundle.js' },
   { entry: 'src/ui/help/help-runtime.ts', output: 'src/help.bundle.js' },
   { entry: 'src/demo/demo-runtime.ts', output: 'src/demo.bundle.js' },
   { entry: 'src/tools.tsx', output: 'src/tools.bundle.js' },
 ];
+const generatedRootOutputs = new Set([
+  ...bundles.map(bundle => bundle.output),
+  'src/exam-catalog.bundle.js',
+]);
 const checkOnly = process.argv.includes('--check');
 const versionPlaceholder = '__BUILD_VERSION__';
 const assetVersionPattern =
@@ -67,7 +70,7 @@ const sourceFiles = [
   ...(await filesUnder('src')).filter(
     path =>
       /\.(?:js|ts|tsx)$/.test(path) &&
-      !bundles.some(bundle => bundle.output === path) &&
+      !generatedRootOutputs.has(path) &&
       !path.startsWith(`${chunkDir}/`)
   ),
   ...(await filesUnder('styles')).filter(
@@ -82,8 +85,10 @@ const sourceFiles = [
   'package.json',
   'package-lock.json',
   'scripts/build.mjs',
+  'scripts/build-catalog-index.mjs',
   'scripts/render-public-seo.mjs',
   'service-worker.template.js',
+  'src/domain/exams/exam-catalog-data.json',
 ].sort();
 const versionHash = createHash('sha256');
 for (const path of sourceFiles) {
@@ -224,6 +229,7 @@ const generatedServiceWorker = serviceWorkerTemplate
   .replace(
     /  '__APP_CHUNKS__',\r?\n/,
     chunkFiles
+      .filter(path => !/^src\/chunks\/exam-presets-[^/]+\.js$/.test(path))
       .sort()
       .map(path => `  './${path}',\n`)
       .join('')
@@ -255,5 +261,11 @@ await writeOrCheck('privacidade.html', seoOutputs.privacyHtml);
 await writeOrCheck('termos.html', seoOutputs.termsHtml);
 await writeOrCheck('sitemap.xml', seoOutputs.sitemapXml);
 await writeOrCheck('analytics.html', normalizedAnalytics.replaceAll(versionPlaceholder, buildVersion));
+const catalogIndexJs = execFileSync(
+  process.execPath,
+  ['--import', './scripts/ts-resolve-hook.mjs', resolve(projectRoot, 'scripts/build-catalog-index.mjs')],
+  { cwd: projectRoot, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
+);
+await writeOrCheck('src/exam-catalog.bundle.js', catalogIndexJs);
 await writeOrCheck('service-worker.js', generatedServiceWorker);
 if (stale) process.exitCode = 1;
