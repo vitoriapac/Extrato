@@ -64,3 +64,18 @@ test('FinalStretchBanner — renderiza badge, dias restantes e botão de simula�
   assert.match(html, /Foco total em questões de fixação/);
   assert.match(html, /Simular &quot;E se\?&quot;/);
 });
+
+test('WhatIfSimulatorModal — prévia do Free: cenário padrão completo, demais bloqueados e borrados', () => {
+  const metrics = { readinessScore: 62, coverageScore: 45, masteryScore: 55, weeklyStudyMinutes: 720 };
+  const preview = render(h(WhatIfSimulatorModal, { open: true, onClose: () => {}, currentMetrics: metrics, previewOnly: true, onUnlock: () => {} }));
+  assert.match(preview, /Prontidão Geral/, 'o cenário padrão aparece inteiro');
+  assert.match(preview, /\+60 min \(disponível no Pro\)/);
+  assert.match(preview, /15 dias \(disponível no Pro\)/);
+  assert.match(preview, /90% \(disponível no Pro\)/);
+  assert.doesNotMatch(preview, /\+30 min \(disponível no Pro\)/, 'o padrão (+30 min) fica livre');
+  assert.match(preview, /blur-sm/);
+  assert.match(preview, /Ver todos os cenários com o Pro/);
+
+  const full = render(h(WhatIfSimulatorModal, { open: true, onClose: () => {}, currentMetrics: metrics }));
+  assert.doesNotMatch(full, /disponível no Pro|Ver todos os cenários/);
+});

@@ -17,12 +17,7 @@ export interface EntitlementGateResult {
   featureDescription?: string;
 }
 
-const GATE_COPY: Record<EntitlementGateKind, { title: string; description: string }> = {
-  subject: {
-    title: `Limite de ${FREE_TIER_LIMITS.maxActiveSubjects} disciplinas no plano Free`,
-    description:
-      'O plano Free permite até 8 disciplinas ativas. Faça upgrade para o Pro para cadastrar editais completos sem limites.',
-  },
+const GATE_COPY: Record<Exclude<EntitlementGateKind, 'subject'>, { title: string; description: string }> = {
   exam: {
     title: `Limite de ${FREE_TIER_LIMITS.maxActiveExams} concurso ativo no plano Free`,
     description:
@@ -34,9 +29,9 @@ const GATE_COPY: Record<EntitlementGateKind, { title: string; description: strin
       'Você atingiu o teto de 30 cartões no Caderno de Erros. Libere revisões ilimitadas no plano Pro.',
   },
   what_if: {
-    title: 'Simulador de Cenários "E se?" (Plano Pro)',
+    title: 'Compare todos os cenários com o Pro',
     description:
-      'Simule horas extras, redistribuição de foco e Modo Reta Final sem alterar seu planejamento real.',
+      'Você viu o cenário de +30 min por dia. No Pro você testa qualquer combinação de tempo, prazo e meta, quantas vezes quiser, sem mexer no seu plano.',
   },
   pdf_export: {
     title: 'Relatório Estratégico em PDF A4 (Plano Pro)',
@@ -44,6 +39,38 @@ const GATE_COPY: Record<EntitlementGateKind, { title: string; description: strin
       'Exporte seu dossiê completo de evolução, lacunas e aderência em PDF com o plano Pro.',
   },
 };
+
+/** Texto do limite de disciplinas: diz o que muda com o Pro, a partir de quantas o aluno já tem. */
+export function subjectGateCopy(currentCount: number): { title: string; description: string } {
+  const max = FREE_TIER_LIMITS.maxActiveSubjects;
+  const next = Math.max(currentCount, max) + 1;
+  return {
+    title: `Sua ${next}ª disciplina entra com o Pro`,
+    description: `No Free, plano do dia, prontidão e ciclo de estudos acompanham até ${max} disciplinas. Com o Pro, a ${next}ª e as próximas entram em tudo isso, e o edital completo cabe no seu plano. Suas ${max} disciplinas atuais continuam como estão.`,
+  };
+}
+
+type GateInput = {
+  kind: EntitlementGateKind;
+  currentCount?: number;
+  profile?: UserSubscriptionProfile | null;
+  isDemoMode?: boolean;
+};
+
+/** Só verifica o limite, sem abrir o paywall (para prévias como a do simulador). */
+export function isEntitlementAllowed({
+  kind,
+  currentCount = 0,
+  profile = loadCachedProfile(),
+  isDemoMode = readAppMode(globalThis.sessionStorage) === APP_MODES.DEMO,
+}: GateInput): boolean {
+  const entitlements = resolveEntitlements(profile, Date.now(), { isDemoMode });
+  if (kind === 'subject') return checkSubjectLimit(currentCount, entitlements).allowed;
+  if (kind === 'exam') return checkExamLimit(currentCount, entitlements).allowed;
+  if (kind === 'flashcard') return checkFlashcardLimit(currentCount, entitlements).allowed;
+  if (kind === 'what_if') return entitlements.canUseWhatIfSimulator;
+  return entitlements.canExportStrategicPdf;
+}
 
 /**
  * Verifica os limites do plano Free/Pro e dispara a abertura do PaywallModal quando bloqueado.
@@ -62,26 +89,11 @@ export function guardEntitlementLimit({
   isDemoMode?: boolean;
   dispatchTarget?: EventTarget;
 }): EntitlementGateResult {
-  const entitlements = resolveEntitlements(profile, Date.now(), { isDemoMode });
-
-  let allowed = true;
-  if (kind === 'subject') {
-    allowed = checkSubjectLimit(currentCount, entitlements).allowed;
-  } else if (kind === 'exam') {
-    allowed = checkExamLimit(currentCount, entitlements).allowed;
-  } else if (kind === 'flashcard') {
-    allowed = checkFlashcardLimit(currentCount, entitlements).allowed;
-  } else if (kind === 'what_if') {
-    allowed = entitlements.canUseWhatIfSimulator;
-  } else if (kind === 'pdf_export') {
-    allowed = entitlements.canExportStrategicPdf;
-  }
-
-  if (allowed) {
+  if (isEntitlementAllowed({ kind, currentCount, profile, isDemoMode })) {
     return { allowed: true };
   }
 
-  const copy = GATE_COPY[kind];
+  const copy = kind === 'subject' ? subjectGateCopy(currentCount) : GATE_COPY[kind];
   if (dispatchTarget && typeof CustomEvent === 'function') {
     dispatchTarget.dispatchEvent(
       new CustomEvent('extrato:open-paywall', {

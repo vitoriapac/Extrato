@@ -83,3 +83,28 @@ test('guardEntitlementLimit — sem perfil explícito usa o plano em cache e o m
     globalThis.sessionStorage = previous.session;
   }
 });
+
+test('isEntitlementAllowed só verifica; o texto da 9ª disciplina explica o que muda com o Pro', async () => {
+  const { isEntitlementAllowed, subjectGateCopy } = await import('../../src/application/billing/paywall-triggers.js');
+  const dispatched = [];
+  const previous = globalThis.document;
+  globalThis.document = /** @type {any} */ ({ dispatchEvent: e => dispatched.push(e) });
+  try {
+    assert.equal(isEntitlementAllowed({ kind: 'what_if', profile: null, isDemoMode: false }), false);
+    assert.equal(isEntitlementAllowed({ kind: 'subject', currentCount: 7, profile: null, isDemoMode: false }), true);
+    assert.equal(dispatched.length, 0, 'não abre o paywall');
+  } finally {
+    globalThis.document = previous;
+  }
+
+  const copy = subjectGateCopy(8);
+  assert.equal(copy.title, 'Sua 9ª disciplina entra com o Pro');
+  assert.match(copy.description, /até 8 disciplinas/);
+  assert.match(copy.description, /continuam como estão/);
+  assert.equal(subjectGateCopy(12).title, 'Sua 13ª disciplina entra com o Pro');
+
+  const target = { dispatchEvent: e => { dispatched.push(e); return true; } };
+  const result = guardEntitlementLimit({ kind: 'subject', currentCount: 8, profile: null, isDemoMode: false, dispatchTarget: /** @type {any} */ (target) });
+  assert.equal(result.featureTitle, 'Sua 9ª disciplina entra com o Pro');
+  assert.equal(dispatched[0].detail.featureTitle, 'Sua 9ª disciplina entra com o Pro');
+});

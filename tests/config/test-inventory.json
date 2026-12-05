@@ -9311,7 +9311,7 @@
         "../../src/ui/components/PaywallModal.js",
         "../../src/ui/components/TelemetryConsentBanner.js"
       ],
-      "staticTestDeclarations": 6,
+      "staticTestDeclarations": 7,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -16282,7 +16282,7 @@
         "../../src/ui/forecasts/WhatIfSimulatorModal.js",
         "../../src/ui/components/FinalStretchBanner.js"
       ],
-      "staticTestDeclarations": 3,
+      "staticTestDeclarations": 4,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

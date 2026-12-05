@@ -106,7 +106,8 @@ O objetivo é transformar visitantes e usuários Free em assinantes, medindo cad
 - **Pronto quando:** um usuário novo ativa o teste, sincroniza, recebe os avisos e volta ao Free sozinho no D+7.
 - **Cuidado:** um teste por conta. Como cada conta do Clerk é nova, o abuso por e-mails descartáveis é um risco aceito na primeira versão.
 
-### 2.3 Paywall que mostra o resultado
+### 2.3 🔧 Paywall que mostra o resultado
+- **Status:** pronto no código. No Free o simulador abre com o cenário padrão (+30 min, 30 dias, 80%) completo; os outros presets têm cadeado e +60/+90 min aparecem borrados, e tocar neles abre o paywall. O paywall da 9ª disciplina explica o que muda com o Pro. Falta publicar e medir no funil (2.1).
 - **Por quê:** bloquear sem mostrar o ganho converte pouco.
 - **O que fazer:**
   - No simulador "E se?", mostrar o primeiro cenário completo e borrar os demais.
