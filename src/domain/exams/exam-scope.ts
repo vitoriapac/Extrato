@@ -1,4 +1,4 @@
-import { EXAM_TAGS, institutionForExamTag } from './exam-constants.js';
+import { EXAM_TAGS, EXAM_TAG_LABELS, institutionForExamTag } from './exam-constants.js';
 import type { ExamProfile } from '../../core/types.js';
 
 type Row = Record<string, any>;
@@ -75,7 +75,7 @@ export function topicExamScopeLabel(topic: Row) {
           ? 'CAIXA'
           : tag === EXAM_TAGS.CAIXA_TI
             ? 'CAIXA TI'
-            : tag
+            : (EXAM_TAG_LABELS[tag] ?? tag)
     )
     .join(' · ');
 }

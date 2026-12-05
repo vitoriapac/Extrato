@@ -1,4 +1,7 @@
-import { guardEntitlementLimit } from '../../application/billing/paywall-triggers.js';
+import {
+  guardEntitlementLimit,
+  isEntitlementAllowed,
+} from '../../application/billing/paywall-triggers.js';
 declare const __STUDYTRACK_BUILD_VERSION__: string;
 
 let reportsLoadPromise: Promise<{
@@ -67,7 +70,39 @@ export function createReportController({
     if (end) end.hidden = !custom;
   };
   const exportReport = () => {
-    if (!guardEntitlementLimit({ kind: 'pdf_export', isDemoMode: Boolean(isDemo) }).allowed) return;
+    if (!isEntitlementAllowed({ kind: 'pdf_export', isDemoMode: Boolean(isDemo) })) {
+      if (typeof document?.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        const periodData = period();
+        const stateData = getState?.();
+        const readinessData = getReadiness?.();
+        const selectEl = byId('reportPeriodSelect') as HTMLSelectElement | undefined;
+        const selectedOption = selectEl?.selectedOptions?.[0]?.textContent?.trim();
+        const periodLabel =
+          periodData.preset === 'custom' && periodData.start && periodData.end
+            ? `${periodData.start} a ${periodData.end}`
+            : selectedOption || `Últimos ${periodData.preset || '30'} dias`;
+        document.dispatchEvent(
+          new CustomEvent('extrato:open-pdf-preview', {
+            detail: {
+              periodLabel,
+              readinessScore:
+                typeof readinessData?.score === 'number'
+                  ? readinessData.score
+                  : typeof readinessData?.value === 'number'
+                    ? readinessData.value
+                    : null,
+              subjectsCount: Array.isArray(stateData?.subjects)
+                ? stateData.subjects.filter((s: any) => !s?.archived).length
+                : 0,
+              sessionsCount: Array.isArray(stateData?.estudos) ? stateData.estudos.length : 0,
+            },
+          })
+        );
+      } else {
+        guardEntitlementLimit({ kind: 'pdf_export', isDemoMode: Boolean(isDemo) });
+      }
+      return;
+    }
     const candidates = getCandidates();
     const periodData = period();
     const stateData = getState();

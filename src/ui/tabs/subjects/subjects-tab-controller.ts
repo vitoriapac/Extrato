@@ -1,5 +1,10 @@
 import { h } from 'preact';
-import { guardEntitlementLimit } from '../../../application/billing/paywall-triggers.js';
+import { INSTITUTION_BADGES, institutionForExamTag } from '../../../domain/exams/exam-constants.js';
+import {
+  getFreePlanUsageMeter,
+  guardEntitlementLimit,
+} from '../../../application/billing/paywall-triggers.js';
+import { PlanLimitMeter } from '../../components/PlanLimitMeter.js';
 import { createClock } from '../../../core/clock.js';
 import { getRovingTabIndex } from '../../primitives/tabs.js';
 import { isSubjectColor } from '../../../domain/subjects/subject-color.js';
@@ -180,7 +185,7 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
 
   function examBadges(topic: Record<string, any>): string {
     const tags = topic.examTags || [];
-    return `${tags.includes(ctx.EXAM_TAGS.BB) ? '<span class="exam-tag exam-tag--bb">BB</span>' : ''}${tags.includes(ctx.EXAM_TAGS.CAIXA) ? '<span class="exam-tag exam-tag--caixa">CAIXA</span>' : ''}${tags.includes(ctx.EXAM_TAGS.CAIXA_TI) ? '<span class="exam-tag exam-tag--caixa">CAIXA TI</span>' : ''}`;
+    return `${tags.includes(ctx.EXAM_TAGS.CAIXA) ? '<span class="exam-tag exam-tag--caixa">CAIXA</span>' : ''}${tags.includes(ctx.EXAM_TAGS.CAIXA_TI) ? '<span class="exam-tag exam-tag--caixa">CAIXA TI</span>' : ''}${[...new Set(tags.map((tag: string) => INSTITUTION_BADGES[institutionForExamTag(tag) || '']).filter(Boolean))].map(badge => `<span class="exam-tag exam-tag--bb">${badge}</span>`).join('')}`;
   }
 
   function getTopicStrategyEditorModel(
@@ -638,6 +643,41 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
     }
     if (!container) return;
     container.hidden = false;
+
+    const subjectsList = Array.isArray(ctx.state?.subjects) ? ctx.state.subjects : [];
+    const activeSubjectsCount = subjectsList.filter(
+      (s: { archived?: boolean } | null | undefined) => !s?.archived
+    ).length;
+    const meter = getFreePlanUsageMeter('subject', activeSubjectsCount);
+    let meterMount = ctx.document.getElementById('subjectsLimitMeterMount');
+    if (
+      !meterMount &&
+      meter &&
+      typeof ctx.document.createElement === 'function' &&
+      container.parentNode &&
+      typeof container.parentNode.insertBefore === 'function'
+    ) {
+      meterMount = ctx.document.createElement('div');
+      meterMount.id = 'subjectsLimitMeterMount';
+      meterMount.className = 'mb-3';
+      container.parentNode.insertBefore(meterMount, container);
+    }
+    if (meterMount) {
+      if (meter) {
+        meterMount.hidden = false;
+        mountPreact(
+          h(PlanLimitMeter, {
+            meter,
+            onOpenUpgrade: () =>
+              guardEntitlementLimit({ kind: 'subject', currentCount: activeSubjectsCount }),
+          }),
+          meterMount
+        );
+      } else {
+        unmountPreact(meterMount);
+        meterMount.hidden = true;
+      }
+    }
 
     const controller = createSubjectsController({
       state: ctx.state,

@@ -54,6 +54,10 @@ serveWithAlerts('abacatepay-checkout', async (req: Request) => {
     paymentMethod === 'card' && planKey === 'pro_annual'
       ? Math.min(12, Math.max(1, Number(body?.installments) || 12))
       : 1;
+  const rawReferral = typeof body?.referralCode === 'string'
+    ? body.referralCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
+    : '';
+  const referredByCode = /^[A-Z0-9]{6,12}$/.test(rawReferral) ? rawReferral : null;
 
 
   const supabaseAdmin = createClient(
@@ -102,6 +106,7 @@ serveWithAlerts('abacatepay-checkout', async (req: Request) => {
     amount_cents: plan.priceCents,
     status: 'PENDING',
     checkout_url: billingData.url,
+    ...(referredByCode ? { referred_by_code: referredByCode } : {}),
   });
   if (insertError) {
     console.error('checkout: falha ao registrar pedido', billingData.id, insertError.message);

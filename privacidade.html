@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de Privacidade e LGPD · Extrato de Estudos</title>
+  <meta name="description" content="Arquitetura Privacy-by-Design, dados locais no navegador no plano Gratuito, proteção por RLS e criptografia na nuvem Pro, e direitos do titular (LGPD).">
+  <link rel="canonical" href="https://extratoestudos.com.br/privacidade">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Extrato de Estudos">
+  <meta property="og:title" content="Política de Privacidade e LGPD · Extrato de Estudos">
+  <meta property="og:description" content="Arquitetura Privacy-by-Design, dados locais no navegador no plano Gratuito, proteção por RLS e criptografia na nuvem Pro, e direitos do titular (LGPD).">
+  <meta property="og:url" content="https://extratoestudos.com.br/privacidade">
+  <meta property="og:image" content="https://extratoestudos.com.br/assets/landing/demo-desempenho.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Política de Privacidade e LGPD · Extrato de Estudos">
+  <meta name="twitter:description" content="Arquitetura Privacy-by-Design, dados locais no navegador no plano Gratuito, proteção por RLS e criptografia na nuvem Pro, e direitos do titular (LGPD).">
+  <meta name="twitter:image" content="https://extratoestudos.com.br/assets/landing/demo-desempenho.png">
+  <link rel="icon" type="image/svg+xml" href="/icons/app-icon.svg">
+  <link rel="stylesheet" href="/styles/fonts.css">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/public-pages.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"Política de Privacidade e LGPD · Extrato de Estudos","description":"Arquitetura Privacy-by-Design, dados locais no navegador no plano Gratuito, proteção por RLS e criptografia na nuvem Pro, e direitos do titular (LGPD).","url":"https://extratoestudos.com.br/privacidade","inLanguage":"pt-BR","dateModified":"2026-12-05","isPartOf":{"@type":"WebSite","name":"Extrato de Estudos","url":"https://extratoestudos.com.br/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Extrato de Estudos","item":"https://extratoestudos.com.br/"},{"@type":"ListItem","position":2,"name":"Privacidade","item":"https://extratoestudos.com.br/privacidade"}]}]}</script>
+</head>
+<body>
+  <main>
+    <a class="back" href="/">← Página inicial</a>
+    <h1>Política de Privacidade e Proteção de Dados</h1>
+    <p class="lead">Arquitetura Privacy-by-Design, conformidade integral com a LGPD e o Marco Civil da Internet.</p>
+    <p class="note">Versão 2026-12-v2 · Atualizado em 04 de dezembro de 2026 · Controlador: Extrato de Estudos Tecnologia Ltda. (CNPJ 69.987.492/0001-57).</p>
+    <p class="note">Encarregado pelo Tratamento de Dados (DPO): <a href="mailto:privacidade@extratoestudos.com.br">privacidade@extratoestudos.com.br</a>.</p>
+    <section aria-labelledby="arquitetura-privacy-by-design">
+      <h2 id="arquitetura-privacy-by-design">1. Arquitetura Privacy-by-Design e Modo Local-First</h2>
+      <p class="note">No plano Gratuito, tudo fica no seu navegador. No modo Pro, seus dados são isolados por RLS e criptografia.</p>
+      <p>O Extrato de Estudos (Extrato de Estudos Tecnologia Ltda., CNPJ 69.987.492/0001-57) atua como controlador dos dados pessoais tratados e adota o princípio de Privacidade desde a Concepção (Privacy-by-Design).</p>
+      <p>No plano Gratuito, 100% dos seus dados (matérias, tópicos, sessões, notas pessoais e erros) são gravados exclusivamente no banco de dados do seu navegador (IndexedDB e localStorage). Nenhum byte do seu conteúdo de estudo é enviado aos nossos servidores.</p>
+      <p>No Modo Sincronizado (Pro/Mentor), os dados são transmitidos por conexões criptografadas (TLS 1.3) e armazenados em tabelas isoladas por Row Level Security (RLS) no PostgreSQL, com opção de criptografia adicional ponta a ponta (Zero-Knowledge).</p>
+    </section>
+    <section aria-labelledby="bases-legais-e-inventario">
+      <h2 id="bases-legais-e-inventario">2. Dados Coletados e Bases Legais da LGPD (Art. 7º)</h2>
+      <p class="note">Coletamos apenas o essencial para autenticar sua conta, emitir recibos fiscais e sincronizar seus estudos.</p>
+      <p>Execução de Contrato (Art. 7º, V): nome, e-mail, identificador de autenticação Clerk (sub), foto/avatar opcional e estado de estudo sincronizado para entrega do serviço.</p>
+      <p>Cumprimento de Obrigação Legal e Regulatória (Art. 7º, II): CPF/CNPJ (taxId), telefone e registros fiscais de pagamento exigidos pelas autoridades tributárias, bem como registros de acesso à aplicação mantidos pelo prazo legal de 6 meses (Art. 15 da Lei nº 12.965/2014 - Marco Civil da Internet).</p>
+      <p>Legítimo Interesse e Prevenção à Fraude (Art. 7º, IX e Art. 11, II, &quot;g&quot;): identificador de dispositivo técnico (device_id), hashes de integridade (checksum_sha256) e limites de requisições por segundo para proteção da infraestrutura.</p>
+      <p>Consentimento (Art. 7º, I): métricas de uso do produto (telas abertas, sessões concluídas, cliques em planos), enviadas ao PostHog e à nossa base no Supabase só depois que você aceita no aviso de telemetria. Você pode revogar a qualquer momento, e os dois canais deixam de receber dados.</p>
+      <p>Consentimento (Art. 7º, I): e-mail informado na pré-reserva do plano Pro, usado só para avisar sobre o lançamento; e, se você ligar o resumo semanal, os totais da semana (minutos, sessões, dias ativos e questões) calculados no seu aparelho, usados só para montar o e-mail. Desligar o resumo apaga esses totais.</p>
+    </section>
+    <section aria-labelledby="subprocessadores">
+      <h2 id="subprocessadores">3. Operadores Técnicos e Subprocessadores Homologados</h2>
+      <p class="note">Trabalhamos com Clerk, Google (login opcional), Supabase, AbacatePay, Resend, PostHog e Cloudflare. Alguns ficam fora do Brasil.</p>
+      <p>Clerk: fornecedor de gestão de identidade, autenticação multifator (MFA), gerenciamento de sessões e perfil.</p>
+      <p>Google: login opcional com a conta Google. Se você escolher entrar assim, o Google compartilha com o Clerk seu nome, e-mail e foto de perfil, e nada além disso é pedido. Você também pode entrar só com e-mail.</p>
+      <p>Supabase: infraestrutura de banco de dados PostgreSQL hospedada com criptografia em repouso e políticas RLS de isolamento estrito.</p>
+      <p>AbacatePay / Gateway de Pagamento: processador de pagamentos PIX e Cartão de Crédito em conformidade PCI-DSS SAQ-A. O Extrato de Estudos armazena apenas a bandeira e os últimos 4 dígitos do cartão (card_last4), jamais tendo acesso a números completos de cartão ou códigos de segurança (CVV).</p>
+      <p>Resend: serviço de mensageria para envio seguro de e-mails transacionais, confirmações de pagamento e alertas de segurança autenticados por SPF/DKIM/DMARC.</p>
+      <p>Cloudflare: hospedagem do site, rede de distribuição de conteúdo (CDN) e proteção contra ataques de negação de serviço (DDoS).</p>
+      <p>PostHog: análise de uso do produto, ativada só com o seu consentimento. Não recebe o conteúdo dos seus estudos.</p>
+      <p>Transferência internacional (Art. 33 da LGPD): Clerk, Google, Resend, PostHog e Cloudflare processam dados nos Estados Unidos, e a infraestrutura do Supabase pode estar fora do Brasil. As transferências se apoiam nas cláusulas contratuais de proteção de dados oferecidas por esses fornecedores (Art. 33, II) e, para a telemetria, no seu consentimento específico (Art. 33, VIII).</p>
+    </section>
+    <section aria-labelledby="zero-comercializacao">
+      <h2 id="zero-comercializacao">4. Declaração Estrita de Zero Comercialização de Dados</h2>
+      <p class="note">Nunca vendemos nem compartilhamos seus dados pessoais com redes de anúncios ou terceiros.</p>
+      <p>Não vendemos, alugamos, licenciamos ou comercializamos dados de usuários sob nenhuma circunstância.</p>
+      <p>A plataforma não contém rastreadores publicitários, pixels de redes sociais ou perfilamento comercial. A única análise de uso (PostHog) depende do seu consentimento e serve só para melhorar o produto.</p>
+    </section>
+    <section aria-labelledby="seguranca-retencao">
+      <h2 id="seguranca-retencao">5. Segurança da Informação e Prazo de Retenção</h2>
+      <p class="note">Seus dados são protegidos por criptografia moderna e mantidos apenas enquanto você mantiver sua conta ativa.</p>
+      <p>Todas as comunicações entre o cliente e a nuvem utilizam TLS 1.3 com certificados válidos.</p>
+      <p>Os dados de estudo sincronizados são armazenados enquanto o titular mantiver a conta ativa na plataforma.</p>
+      <p>Ao excluir a conta (pelo botão em Minha conta ou pelo e-mail do Encarregado), perfil, estado sincronizado, snapshots, telemetria, logs de e-mail e pré-reserva são apagados na hora, e o login é removido do Clerk. Ficam apenas os registros de cobrança, desvinculados do perfil, pelo prazo exigido pela legislação tributária (5 anos).</p>
+    </section>
+    <h2 id="direitos-lgpd">Seus Direitos como Titular (Art. 18 da LGPD)</h2>
+    <p class="note">Transparência ativa e controle total sobre seus dados pessoais com ferramentas de autoatendimento.</p>
+    <section aria-labelledby="acesso-portabilidade">
+      <h2 id="acesso-portabilidade">1. Confirmação, Acesso e Portabilidade (Art. 18, I, II e V)</h2>
+      <p class="note">Você pode baixar 100% dos seus dados a qualquer momento em arquivo JSON interoperável.</p>
+      <p>Você tem o direito de obter a confirmação da existência de tratamento dos seus dados e acessá-los integralmente.</p>
+      <p>A qualquer instante, você pode utilizar a ferramenta de Backup e Portabilidade do Extrato de Estudos para baixar uma cópia completa de suas matérias, sessões, métricas e histórico em formato aberto (JSON).</p>
+    </section>
+    <section aria-labelledby="retificacao">
+      <h2 id="retificacao">2. Correção de Dados Incompletos ou Inexatos (Art. 18, III)</h2>
+      <p class="note">Edite seu nome, foto e credenciais com facilidade no painel de perfil.</p>
+      <p>Você pode atualizar seus dados cadastrais (nome, avatar, e-mail e credenciais de login) diretamente pelo botão de Perfil do cabeçalho da plataforma a qualquer momento.</p>
+    </section>
+    <section aria-labelledby="eliminacao-esquecimento">
+      <h2 id="eliminacao-esquecimento">3. Eliminação e Direito ao Esquecimento (Art. 18, VI)</h2>
+      <p class="note">Apague seus dados locais limpando o navegador e exclua sua conta na nuvem pelo botão em Minha conta.</p>
+      <p>Você pode apagar todos os dados armazenados no navegador do seu dispositivo atual limpando o armazenamento local.</p>
+      <p>Para eliminar a conta e todos os dados na nuvem, use &quot;Excluir conta e dados na nuvem&quot; em Minha conta. A exclusão é imediata, remove o login do Clerk e é confirmada por e-mail. Se preferir, peça pelo e-mail do Encarregado (privacidade@extratoestudos.com.br).</p>
+      <p>A exclusão remove de forma irreversível o estado sincronizado, os snapshots, a telemetria e os logs de e-mail. Os registros de cobrança ficam, sem vínculo com o perfil, pelo prazo fiscal.</p>
+    </section>
+    <section aria-labelledby="contato-dpo">
+      <h2 id="contato-dpo">4. Encarregado pelo Tratamento de Dados Pessoais (DPO — Art. 41)</h2>
+      <p class="note">Nosso canal exclusivo para dúvidas ou requisições sobre privacidade está à sua disposição.</p>
+      <p>Encarregado pelo Tratamento de Dados (DPO): Equipe de Privacidade e Governança do Extrato de Estudos.</p>
+      <p>E-mail oficial para requisições de titulares: privacidade@extratoestudos.com.br.</p>
+      <p>Tempo médio de resposta: em até 5 dias úteis, em conformidade com as diretrizes da Autoridade Nacional de Proteção de Dados (ANPD).</p>
+    </section>
+    <footer>
+      <a href="/">Página inicial</a>
+      <a href="/editais">Editais</a>
+      <a href="/ajuda">Ajuda</a>
+      <a href="/privacidade">Privacidade</a>
+      <a href="/termos">Termos</a>
+      <a href="/app">Abrir aplicativo</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -15,11 +15,16 @@ import { setTelemetryTokenProvider } from '../../application/telemetry/telemetry
 import { SAAS_PUBLIC_CONFIG } from '../../config/saas-public-config.js';
 import type { WeeklyShareCardData, WeeklyShareSessionInput } from '../../domain/analytics/weekly-share-card.js';
 import {
+  guardEntitlementLimit,
+} from '../../application/billing/paywall-triggers.js';
+import { captureReferralCodeFromLocation } from '../../application/billing/referral-storage.js';
+import {
   parseBillingCycle,
   resolveEntitlements,
   type BillingCycle,
   type PaymentMethod,
 } from '../../domain/billing/entitlements.js';
+import { resolveSubscriptionBannerState } from '../../domain/billing/subscription-status-banner.js';
 import { createCloudSaaSProvider, type SyncStatus } from '../../storage/cloud-saas-provider.js';
 import { AuthAccountModal } from './AuthAccountModal.js';
 import { ClerkUserAvatarButton } from './ClerkUserAvatarButton.js';
@@ -27,6 +32,11 @@ import { Button } from '../primitives/button.js';
 import { CloudSyncBadge } from './CloudSyncBadge.js';
 import { CLOUD_PROVIDER_EVENT, CLOUD_SYNC_NOW_EVENT } from '../../bootstrap/wire-cloud-saas-sync.js';
 import { PaywallModal, type PixCheckoutData } from './PaywallModal.js';
+import {
+  PdfReportPreviewModal,
+  type PdfReportPreviewSummary,
+} from './PdfReportPreviewModal.js';
+import { SubscriptionStatusBanner } from './SubscriptionStatusBanner.js';
 import { TelemetryConsentBanner } from './TelemetryConsentBanner.js';
 import { WeeklyShareCardModal } from './WeeklyShareCardModal.js';
 import { Icon } from '../primitives/icon.js';
@@ -165,6 +175,24 @@ function weeklyDigestSummary(displayName?: string | null) {
   };
 }
 
+function readLocalSubjectsAndSessionsCount(): { subjectsCount: number; sessionsCount: number } {
+  try {
+    const raw = repositoryReadLocalState(STORAGE_KEY);
+    if (!raw) return { subjectsCount: 0, sessionsCount: 0 };
+    const parsed = JSON.parse(raw) as {
+      subjects?: Array<{ archived?: boolean }>;
+      estudos?: unknown[];
+    } | null;
+    const subjectsCount = Array.isArray(parsed?.subjects)
+      ? parsed!.subjects.filter(s => !s?.archived).length
+      : 0;
+    const sessionsCount = Array.isArray(parsed?.estudos) ? parsed!.estudos.length : 0;
+    return { subjectsCount, sessionsCount };
+  } catch {
+    return { subjectsCount: 0, sessionsCount: 0 };
+  }
+}
+
 /**
  * Ilha reativa do cabeçalho para autenticação SaaS, perfil e cadastro/upgrade para o plano Pro.
  */
@@ -208,6 +236,12 @@ export function SaaSAccountIsland() {
   const [shareCardData, setShareCardData] = useState<WeeklyShareCardData>(() =>
     getWeeklyShareCardData({ displayName: authService.getCachedProfile()?.displayName })
   );
+  const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
+  const [pdfPreviewSummary, setPdfPreviewSummary] = useState<PdfReportPreviewSummary>(() => {
+    const counts = readLocalSubjectsAndSessionsCount();
+    return { periodLabel: 'Últimos 30 dias', readinessScore: null, ...counts };
+  });
+  const [bannerDismissed, setBannerDismissed] = useState(false);
   const [clerkStatus, setClerkStatus] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
   const displayNameRef = useRef<string | undefined>(profile?.displayName);
   // Lido uma vez: ?ciclo= da landing ou o ciclo guardado antes do login.
@@ -218,6 +252,14 @@ export function SaaSAccountIsland() {
   const hasPaidPlan =
     (profile?.planTier === 'pro' || profile?.planTier === 'mentor') &&
     (profile?.subscriptionStatus === 'active' || profile?.subscriptionStatus === 'trialing');
+  const statusBanner = resolveSubscriptionBannerState(profile);
+  const localCounts = readLocalSubjectsAndSessionsCount();
+
+  // Captura eventual ?ref=CODIGO da URL e persiste no aparelho até o checkout.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    captureReferralCodeFromLocation(window.location.search);
+  }, []);
 
   // Com o Clerk pronto e um usuário logado: token + perfil do servidor (cria o perfil no 1º acesso).
   // Na volta do checkout o webhook pode chegar depois do redirect: tenta de novo até o Pro aparecer.
@@ -365,8 +407,24 @@ export function SaaSAccountIsland() {
       setShareCardOpen(true);
     };
     document.addEventListener('extrato:open-share-card', onOpenShareCard);
+    const onOpenPdfPreview = (event: Event) => {
+      const detail = (event as CustomEvent<Partial<PdfReportPreviewSummary>>).detail;
+      const counts = readLocalSubjectsAndSessionsCount();
+      setPdfPreviewSummary({
+        periodLabel: detail?.periodLabel || 'Últimos 30 dias',
+        readinessScore: detail?.readinessScore ?? null,
+        subjectsCount:
+          typeof detail?.subjectsCount === 'number' ? detail.subjectsCount : counts.subjectsCount,
+        sessionsCount:
+          typeof detail?.sessionsCount === 'number' ? detail.sessionsCount : counts.sessionsCount,
+      });
+      setPdfPreviewOpen(true);
+      track('pdf_preview_opened', { featureKey: 'pdf_export' });
+    };
+    document.addEventListener('extrato:open-pdf-preview', onOpenPdfPreview);
     return () => {
       document.removeEventListener('extrato:open-share-card', onOpenShareCard);
+      document.removeEventListener('extrato:open-pdf-preview', onOpenPdfPreview);
     };
   }, []);
 
@@ -536,6 +594,22 @@ export function SaaSAccountIsland() {
   return (
     <>
       <div class="flex items-center gap-2">
+        {!bannerDismissed && (
+          <SubscriptionStatusBanner
+            banner={statusBanner}
+            variant="chip"
+            onDismiss={() => setBannerDismissed(true)}
+            onAction={() => {
+              track('trial_banner_cta_clicked', {
+                kind: statusBanner?.kind || 'none',
+                featureKey: 'pro_banner',
+              });
+              setCheckoutError(null);
+              setPixCheckoutData(null);
+              setPaywallOpen(true);
+            }}
+          />
+        )}
         {cloudProvider && (
           <CloudSyncBadge
             isCompact
@@ -593,6 +667,12 @@ export function SaaSAccountIsland() {
         weeklyDigestOptIn={weeklyDigestOptIn}
         onToggleWeeklyDigest={handleToggleWeeklyDigest}
         onOpenShareCard={handleOpenShareCard}
+        statusBanner={statusBanner}
+        activeSubjectsCount={localCounts.subjectsCount}
+        referralCode={profile?.referralCode || null}
+        referralConvertedCount={profile?.referralConvertedCount || 0}
+        referralBonusDays={profile?.referralBonusDays || 0}
+        onCopyReferral={() => track('referral_link_copied', { featureKey: 'referral' })}
         onSyncNow={handleSyncNow}
         showMagicLink={false}
         clerkStatus={clerkStatus}
@@ -667,6 +747,17 @@ export function SaaSAccountIsland() {
         open={shareCardOpen}
         onClose={() => setShareCardOpen(false)}
         data={shareCardData}
+        referralCode={profile?.referralCode || null}
+      />
+
+      <PdfReportPreviewModal
+        open={pdfPreviewOpen}
+        onClose={() => setPdfPreviewOpen(false)}
+        summary={pdfPreviewSummary}
+        onUnlockPro={() => {
+          setPdfPreviewOpen(false);
+          guardEntitlementLimit({ kind: 'pdf_export' });
+        }}
       />
     </>
   );

@@ -2740,6 +2740,16 @@
       "file": "tests/unit/clerk-login.test.js",
       "tier": "FAST_GATE",
       "rationale": "Loader de script do Clerk, inicialização única de sessão e SSR do modal sem emojis."
+    },
+    {
+      "file": "tests/unit/saas-growth-features.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regras puras e SSR de banner trial/PIX, indicação, QR Code, medidores, prévia PDF e e-mails de ciclo de vida."
+    },
+    {
+      "file": "tests/unit/seo-public-pages.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "SSR da landing, páginas estáticas /privacidade e /termos, sitemap automatizado, metadados OG/JSON-LD e cabeçalhos de cache."
     }
   ]
 }

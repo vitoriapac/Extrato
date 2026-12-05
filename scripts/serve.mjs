@@ -31,9 +31,25 @@ createServer(async (request, response) => {
       response.setHeader('Content-Type', types['.html']);
       return createReadStream(resolve(root, 'ajuda.html')).pipe(response);
     }
+    if (pathname === '/privacidade') {
+      response.setHeader('Content-Type', types['.html']);
+      return createReadStream(resolve(root, 'privacidade.html')).pipe(response);
+    }
+    if (pathname === '/termos') {
+      response.setHeader('Content-Type', types['.html']);
+      return createReadStream(resolve(root, 'termos.html')).pipe(response);
+    }
     if (pathname === '/analytics') {
       response.setHeader('Content-Type', types['.html']);
       return createReadStream(resolve(root, 'analytics.html')).pipe(response);
+    }
+    // Páginas de editais: dist/ as tem prontas; em desenvolvimento, gere com scripts/build-edital-pages.mjs dist.
+    if (pathname === '/editais' || pathname.startsWith('/editais/')) {
+      const page = resolve(projectRoot, 'dist', '.' + pathname + '.html');
+      if (page.startsWith(resolve(projectRoot, 'dist') + sep)) {
+        response.setHeader('Content-Type', types['.html']);
+        return createReadStream(page).on('error', () => { response.writeHead(404); response.end('Nao encontrado'); }).pipe(response);
+      }
     }
     let file = resolve(root, '.' + pathname);
     if (file !== root && !file.startsWith(root + sep)) throw new Error('Caminho invalido');

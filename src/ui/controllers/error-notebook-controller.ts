@@ -23,7 +23,10 @@ import {
   type CreateFlashcardInput,
 } from '../../domain/notebook/error-notebook-engine.js';
 import type { AppState, FlashcardRating } from '../../core/types.js';
-import { guardEntitlementLimit } from '../../application/billing/paywall-triggers.js';
+import {
+  getFreePlanUsageMeter,
+  guardEntitlementLimit,
+} from '../../application/billing/paywall-triggers.js';
 
 // Caderno de Erros: só baixa quando aberto.
 const ErrorNotebookView = lazyView(() =>
@@ -93,16 +96,22 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
       })),
     }));
 
+    const flashcardsList = state.errorFlashcards || [];
+    const flashcardLimitMeter = getFreePlanUsageMeter('flashcard', flashcardsList.length);
+
     mountComponent(
       h(ErrorNotebookView, {
-        flashcards: state.errorFlashcards || [],
+        flashcards: flashcardsList,
         subjects: subjectsData,
         questionDrafts: findQuestionsAwaitingFlashcard(
           state.questoes || [],
-          state.errorFlashcards || []
+          flashcardsList
         ),
         todayDate: context.todayISO(),
         finalStretchSweep: isFinalStretchSweepActive(state),
+        flashcardLimitMeter,
+        onOpenUpgrade: () =>
+          guardEntitlementLimit({ kind: 'flashcard', currentCount: flashcardsList.length }),
         onSaveFlashcard: (input: CreateFlashcardInput) => {
           const cardCount = (state.errorFlashcards || []).length;
           if (!guardEntitlementLimit({ kind: 'flashcard', currentCount: cardCount }).allowed) return;

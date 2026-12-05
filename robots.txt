@@ -4,4 +4,19 @@ Allow: /app
 Disallow: /analytics
 Disallow: /analytics.html
 
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /analytics
+Disallow: /analytics.html
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /analytics
+Disallow: /analytics.html
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /analytics
+Disallow: /analytics.html
+
 Sitemap: https://extratoestudos.com.br/sitemap.xml

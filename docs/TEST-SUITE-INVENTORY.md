@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-443 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+446 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -214,6 +214,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/diagnostics-tab-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/edge-request-validation.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/editable-collection-controller.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/edital-pages.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/email-templates.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/ensure-state-defaults-collapsed.test.js | node | Estado | critical | — | contract | none |
 | tests/unit/entitlements.test.js | node | Aplicação | functional | — | contract | none |
@@ -430,12 +431,14 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/rolling-weeks-consistency.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/routine-sustainability.test.js | node | Sustentabilidade | functional | — | contract | none |
 | tests/unit/row-action-names.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/saas-growth-features.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/schema-migration-v37.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/schema-migration-v38.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/schema-migration-v39.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/schema-v36-migration.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/scroll-behavior.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/search-controller.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/seo-public-pages.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/session-history-controller.test.js | node | Sessões | critical | — | contract | none |
 | tests/unit/session-history.test.js | node | Sessões | critical | — | contract | none |
 | tests/unit/session-modal-controller.test.js | node | Sessões | functional | — | contract | none |

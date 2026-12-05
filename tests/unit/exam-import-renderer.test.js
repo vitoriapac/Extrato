@@ -38,3 +38,11 @@ test('renderer do importador compõe as três etapas a partir do view-model', ()
   assert.match(preview, /2/);
   assert.match(preview, /3/);
 });
+test('filtros BB/Caixa só aparecem em editais bancários', () => {
+  const subjects = [{ id: 's', name: 'Direito Penal', topics: [{ key: 't', name: 'Peculato' }] }];
+  const step = examTags =>
+    renderSelectionStep({ preset: { examTags, subjects }, visibleSubjects: subjects }, { escapeHtml: esc });
+  assert.doesNotMatch(step(['tjsp-escrevente']), /data-exam-select="bb"/);
+  assert.match(step(['tjsp-escrevente']), /data-exam-select="all"/);
+  assert.match(step(['bb-escriturario']), /data-exam-select="bb"/);
+});

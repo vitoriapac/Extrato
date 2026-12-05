@@ -15,6 +15,7 @@ import type {
   SubscriptionStatus,
   UserSubscriptionProfile,
 } from '../domain/billing/entitlements.js';
+import { loadCapturedReferralCode } from '../application/billing/referral-storage.js';
 import { loadClerkScript } from './clerk-script-loader.js';
 
 export type UserRole = 'user' | 'admin';
@@ -31,6 +32,9 @@ export interface CachedUserProfile {
   paymentMethod?: 'pix' | 'card' | null;
   /** O teste grátis do Pro já foi usado nesta conta (um por perfil). */
   trialUsed?: boolean;
+  referralCode?: string | null;
+  referralConvertedCount?: number;
+  referralBonusDays?: number;
   cachedAt: string;
 }
 
@@ -165,6 +169,7 @@ export interface SaaSAuthService {
     accessToken?: string;
     paymentMethod?: 'pix' | 'card';
     installments?: number;
+    referralCode?: string | null;
   }) => Promise<AbacatePayCheckoutResult>;
   getSession: () => SaaSUserSession | null;
   setSession: (session: SaaSUserSession | null) => void;
@@ -269,6 +274,10 @@ export function createSaaSAuthService({
       subscriptionStatus: existingStatus,
       subscriptionPeriodEnd: cachedProfile?.subscriptionPeriodEnd || null,
       paymentMethod: cachedProfile?.paymentMethod || null,
+      trialUsed: cachedProfile?.trialUsed,
+      referralCode: cachedProfile?.referralCode ?? null,
+      referralConvertedCount: cachedProfile?.referralConvertedCount,
+      referralBonusDays: cachedProfile?.referralBonusDays,
       cachedAt: new Date().toISOString(),
     };
 
@@ -480,6 +489,9 @@ export function createSaaSAuthService({
         paymentMethod?: 'pix' | 'card' | null;
         role?: string;
         trialUsed?: boolean;
+        referralCode?: string | null;
+        referralConvertedCount?: number;
+        referralBonusDays?: number;
       } | null;
       if (!row || typeof row !== 'object') return null;
 
@@ -495,6 +507,15 @@ export function createSaaSAuthService({
           ...server,
           paymentMethod: row.paymentMethod || null,
           trialUsed: row.trialUsed === true,
+          referralCode: row.referralCode ?? cachedProfile.referralCode ?? null,
+          referralConvertedCount:
+            typeof row.referralConvertedCount === 'number'
+              ? row.referralConvertedCount
+              : cachedProfile.referralConvertedCount,
+          referralBonusDays:
+            typeof row.referralBonusDays === 'number'
+              ? row.referralBonusDays
+              : cachedProfile.referralBonusDays,
           role: row.role === 'admin' ? 'admin' : cachedProfile.role,
           cachedAt: new Date().toISOString(),
         };
@@ -530,6 +551,7 @@ export function createSaaSAuthService({
     accessToken?: string;
     paymentMethod?: 'pix' | 'card';
     installments?: number;
+    referralCode?: string | null;
   }): Promise<AbacatePayCheckoutResult> {
     const endpoint =
       config.checkoutEndpoint ||
@@ -547,6 +569,15 @@ export function createSaaSAuthService({
       return { success: false, error: 'Entre na sua conta para assinar o plano Pro.' };
     }
 
+    const capturedReferral =
+      params.referralCode !== undefined
+        ? params.referralCode
+        : loadCapturedReferralCode(activeStorage);
+    const referralCode =
+      capturedReferral && capturedReferral !== cachedProfile?.referralCode
+        ? capturedReferral
+        : null;
+
     try {
       const response = await fetchImpl(endpoint, {
         method: 'POST',
@@ -556,6 +587,7 @@ export function createSaaSAuthService({
           planId: params.cycle === 'annual' ? 'pro_annual' : 'pro_monthly',
           paymentMethod: params.paymentMethod || 'pix',
           installments: params.installments || 1,
+          ...(referralCode ? { referralCode } : {}),
         }),
       });
 

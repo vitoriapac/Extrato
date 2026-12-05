@@ -7,7 +7,15 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distRoot = resolve(projectRoot, 'dist');
 const skipCompile = process.argv.includes('--skip-compile');
 
-const ROOT_FILES = ['manifest.webmanifest', 'service-worker.js', 'robots.txt', 'sitemap.xml', 'ajuda.html'];
+const ROOT_FILES = [
+  'manifest.webmanifest',
+  'service-worker.js',
+  'robots.txt',
+  'sitemap.xml',
+  'ajuda.html',
+  'privacidade.html',
+  'termos.html',
+];
 
 const SRC_RUNTIME_FILES = [
   'src/theme-bootstrap.js',
@@ -28,6 +36,7 @@ const STYLE_FILES = [
   'styles/tailwind.css',
   'styles/app.css',
   'styles/print.css',
+  'styles/public-pages.css',
 ];
 
 // src/chunks: pedaços do app (ESM com divisão de código), nomes com hash.
@@ -48,7 +57,13 @@ const cloudflareHeaders = csp => `/*
   Cache-Control: public, max-age=31536000, immutable
 
 /styles/*.css
-  Cache-Control: no-cache
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
@@ -102,6 +117,12 @@ export async function buildProductionDist({
     const destDir = resolve(outDir, dirName);
     await cp(srcDir, destDir, { recursive: true });
   }
+
+  execFileSync(
+    process.execPath,
+    ['--import', './scripts/ts-resolve-hook.mjs', resolve(rootDir, 'scripts/build-edital-pages.mjs'), outDir],
+    { cwd: rootDir, stdio: 'inherit' }
+  );
 
   await writeFile(resolve(outDir, '.nojekyll'), '', 'utf8');
   const indexHtml = await readFile(resolve(rootDir, 'index.html'), 'utf8');

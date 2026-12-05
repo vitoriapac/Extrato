@@ -1,20 +1,32 @@
 /**
  * Supabase Edge Function: subscription-lifecycle-cron
  *
- * Job diário para enviar lembretes de vencimento PIX (D-7 e D-1), alertas de cartão `past_due` e
- * avisos de fim do teste grátis (D-2 e D-0), devolvendo ao Free os testes vencidos.
- * Às segundas (horário de Brasília) envia também o resumo semanal a quem ligou o opt-in.
- * Todo dia, a quem ligou o resumo: aviso após 7 dias sem estudo e a 30 dias da prova.
+ * Job diário para:
+ * - Lembretes de vencimento PIX (D-7, D-1), recuperação pós-vencimento (D+2) e convite Mensal -> Anual
+ * - Alertas de cartão `past_due`
+ * - Boas-vindas D+0, avisos D-2/D-1 e devolução pós-expiração D+7 do teste grátis
+ * - Resumo semanal às segundas-feiras e nudges de retenção (7d inativo, 30d da prova)
  */
 
 import { sendOpsAlert, serveWithAlerts } from '../_shared/ops-alert.ts';
 import { createClient } from '../_shared/supabase.ts';
 import { sendTransactionalEmail } from '../_shared/resend-mailer.ts';
-import { escapeHtml } from '../_shared/resend-webhook-logic.ts';
-import { buildRetentionEmail, buildTrialEndingEmail, buildWeeklyDigest, retentionNudges } from '../_shared/weekly-digest.ts';
+import { renderBrandedEmailHtml } from '../_shared/email-layout.ts';
+import {
+  buildMonthlyToAnnualNudgeEmail,
+  buildPixExpiredRecoveryEmail,
+  buildPixExpiringEmail,
+  buildRetentionEmail,
+  buildTrialEndingEmail,
+  buildTrialExpiredEmail,
+  buildTrialWelcomeEmail,
+  buildWeeklyDigest,
+  retentionNudges,
+} from '../_shared/weekly-digest.ts';
 
 /** Mesma tolerância de has_active_pro (banco) e resolveEntitlements (app). */
 const GRACE_DAYS = 3;
+const DAY_MS = 86_400_000;
 
 function formatDatePtBr(iso: string): string {
   const date = new Date(iso);
@@ -39,6 +51,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
   const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
   const now = new Date();
+  const nowMs = now.getTime();
   const { data: profiles } = await adminClient
     .from('profiles')
     .select('id, email, display_name, plan_tier, subscription_status, payment_method, subscription_period_end, card_last4')
@@ -58,25 +71,36 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
 
   let sentCount = 0;
   let failedCount = 0;
+
   for (const profile of profiles || []) {
     if (!profile.email) continue;
 
     if (profile.subscription_status === 'past_due') {
-      // Um aviso por episódio de inadimplência: o vencimento não muda até o pagamento.
       const episode = String(profile.subscription_period_end ?? '').slice(0, 10);
       const pastDueKey = `past-due-${profile.id}-${episode}`;
       if (!profile.subscription_period_end || (await alreadySent(pastDueKey))) continue;
       const graceEndBr = formatDatePtBr(
-        new Date(Date.parse(profile.subscription_period_end) + GRACE_DAYS * 86_400_000).toISOString()
+        new Date(Date.parse(profile.subscription_period_end) + GRACE_DAYS * DAY_MS).toISOString()
       );
       const subject = `Ação necessária: não foi possível renovar seu cartão${profile.card_last4 ? ` (final ${profile.card_last4})` : ''}`;
-      const text = `Olá, ${profile.display_name || 'Estudante'}. A renovação do seu cartão foi recusada. Seu acesso Pro continua até ${graceEndBr} para você regularizar o pagamento em https://extratoestudos.com.br/app.`;
+      const text = `Olá, ${profile.display_name || 'Estudante'}. A renovação do seu cartão foi recusada. Seu acesso Pro continua até ${graceEndBr} para você regularizar o pagamento em https://extratoestudos.com.br/app?conta=1.`;
+      const html = renderBrandedEmailHtml({
+        eyebrow: 'Regularize sua assinatura',
+        title: 'Falha na renovação do cartão',
+        paragraphs: [
+          `Olá, ${profile.display_name || 'Estudante'}.`,
+          `A renovação do seu cartão${profile.card_last4 ? ` (final ${profile.card_last4})` : ''} foi recusada.`,
+          `Seu acesso Pro continua liberado até ${graceEndBr} para você atualizar o pagamento sem perder a sincronização.`,
+        ],
+        ctaLabel: 'Abrir Minha conta',
+        ctaUrl: 'https://extratoestudos.com.br/app?conta=1',
+      });
       const result = await sendTransactionalEmail({
         apiKey: resendApiKey,
         to: profile.email,
         subject,
         text,
-        html: `<p>${escapeHtml(text)}</p>`,
+        html,
         idempotencyKey: pastDueKey,
         templateId: 'card_payment_failed_past_due',
         userId: profile.id,
@@ -87,26 +111,79 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       continue;
     }
 
-    if (profile.payment_method === 'pix' && profile.subscription_period_end) {
-      const diffDays = Math.ceil(
-        (new Date(profile.subscription_period_end).getTime() - now.getTime()) / 86_400_000
-      );
-      const pixKey = `pix-expiring-${profile.id}-${diffDays}d-${String(profile.subscription_period_end).slice(0, 10)}`;
+    if ((profile.payment_method ?? 'pix') === 'pix' && profile.subscription_period_end) {
+      const endMs = Date.parse(profile.subscription_period_end);
+      const diffDays = Math.ceil((endMs - nowMs) / DAY_MS);
+      const periodIsoDay = String(profile.subscription_period_end).slice(0, 10);
+      const periodBr = formatDatePtBr(profile.subscription_period_end);
+
+      // Descobre o último plano pago do usuário para deep-link e convite Mensal -> Anual.
+      const { data: paidOrders } = await adminClient
+        .from('billing_orders')
+        .select('plan_id')
+        .eq('user_id', profile.id)
+        .eq('status', 'PAID')
+        .order('paid_at', { ascending: false })
+        .limit(5);
+
+      const latestPlan = paidOrders?.[0]?.plan_id === 'pro_monthly' ? 'monthly' : 'annual';
+      const monthlyCount = (paidOrders || []).filter(o => o.plan_id === 'pro_monthly').length;
+
+      const pixKey = `pix-expiring-${profile.id}-${diffDays}d-${periodIsoDay}`;
       if ((diffDays === 7 || diffDays === 1) && !(await alreadySent(pixKey))) {
-        const periodBr = formatDatePtBr(profile.subscription_period_end);
-        const subject =
-          diffDays === 1
-            ? 'Seu Extrato Pro vence amanhã — renove sem perder a sincronização'
-            : `Seu Extrato Pro vence em 7 dias (${periodBr})`;
-        const text = `Olá, ${profile.display_name || 'Estudante'}. Seu período Pro via PIX vence em ${periodBr}. Renove em menos de 1 minuto em https://extratoestudos.com.br/app.`;
+        const msg = buildPixExpiringEmail(profile.display_name, diffDays, periodBr, latestPlan);
         const result = await sendTransactionalEmail({
           apiKey: resendApiKey,
           to: profile.email,
-          subject,
-          text,
-          html: `<p>${escapeHtml(text)}</p>`,
+          subject: msg.subject,
+          text: msg.text,
+          html: msg.html,
           idempotencyKey: pixKey,
           templateId: 'pix_expiring_reminder',
+          userId: profile.id,
+          adminClient,
+        });
+        if (result.ok) sentCount++;
+        else failedCount++;
+      }
+
+      // Recuperação D+2 para PIX vencido há 1..3 dias.
+      const daysOverdue = Math.floor((nowMs - endMs) / DAY_MS);
+      const recoveryKey = `pix-expired-recovery-${profile.id}-${periodIsoDay}`;
+      if (daysOverdue >= 1 && daysOverdue <= 3 && !(await alreadySent(recoveryKey))) {
+        const msg = buildPixExpiredRecoveryEmail(profile.display_name, periodBr, latestPlan);
+        const result = await sendTransactionalEmail({
+          apiKey: resendApiKey,
+          to: profile.email,
+          subject: msg.subject,
+          text: msg.text,
+          html: msg.html,
+          idempotencyKey: recoveryKey,
+          templateId: 'pix_expired_recovery',
+          userId: profile.id,
+          adminClient,
+        });
+        if (result.ok) sentCount++;
+        else failedCount++;
+      }
+
+      // Convite Mensal -> Anual para quem já renovou >= 2 vezes no mensal e ainda está ativo.
+      const quarterKey = `monthly-to-annual-${profile.id}-${now.getUTCFullYear()}Q${Math.floor(now.getUTCMonth() / 3) + 1}`;
+      if (
+        latestPlan === 'monthly' &&
+        monthlyCount >= 2 &&
+        diffDays > 7 &&
+        !(await alreadySent(quarterKey))
+      ) {
+        const msg = buildMonthlyToAnnualNudgeEmail(profile.display_name);
+        const result = await sendTransactionalEmail({
+          apiKey: resendApiKey,
+          to: profile.email,
+          subject: msg.subject,
+          text: msg.text,
+          html: msg.html,
+          idempotencyKey: quarterKey,
+          templateId: 'monthly_to_annual_nudge',
           userId: profile.id,
           adminClient,
         });
@@ -116,37 +193,77 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
     }
   }
 
-  // Teste grátis: quem já venceu volta ao Free (o acesso já tinha acabado pela data);
-  // quem vence em 2 dias ou nas próximas 24 h recebe um aviso.
-  await adminClient
+  // Teste grátis: quem já venceu volta ao Free e recebe resumo pós-teste (D+7).
+  const { data: expiredTrials } = await adminClient
     .from('profiles')
     .update({ plan_tier: 'free', subscription_status: 'inactive', updated_at: now.toISOString() })
     .eq('subscription_status', 'trialing')
-    .lt('subscription_period_end', now.toISOString());
+    .lt('subscription_period_end', now.toISOString())
+    .select('id, email, display_name, email_verified');
 
+  for (const profile of expiredTrials || []) {
+    if (!profile.email || !profile.email_verified) continue;
+    const expiredKey = `trial-expired-${profile.id}`;
+    if (await alreadySent(expiredKey)) continue;
+    const msg = buildTrialExpiredEmail(profile.display_name);
+    const result = await sendTransactionalEmail({
+      apiKey: resendApiKey,
+      to: profile.email,
+      subject: msg.subject,
+      text: msg.text,
+      html: msg.html,
+      idempotencyKey: expiredKey,
+      templateId: 'pro_trial_expired',
+      userId: profile.id,
+      adminClient,
+    });
+    if (result.ok) sentCount++;
+    else failedCount++;
+  }
+
+  // Testes ativos: boas-vindas D+0 e avisos D-2/D-1.
   const { data: trialProfiles } = await adminClient
     .from('profiles')
-    .select('id, email, display_name, subscription_period_end')
+    .select('id, email, display_name, subscription_period_end, trial_used_at')
     .eq('subscription_status', 'trialing')
     .eq('email_verified', true)
     .gte('subscription_period_end', now.toISOString());
 
   for (const profile of trialProfiles || []) {
     if (!profile.email || !profile.subscription_period_end) continue;
-    const diffDays = Math.ceil((Date.parse(profile.subscription_period_end) - now.getTime()) / 86_400_000);
+    const endBr = formatDatePtBr(profile.subscription_period_end);
+
+    if (profile.trial_used_at) {
+      const hoursSinceStart = (nowMs - Date.parse(profile.trial_used_at)) / 3_600_000;
+      const welcomeKey = `trial-welcome-${profile.id}`;
+      if (hoursSinceStart >= 0 && hoursSinceStart <= 36 && !(await alreadySent(welcomeKey))) {
+        const welcome = buildTrialWelcomeEmail(profile.display_name, endBr);
+        const result = await sendTransactionalEmail({
+          apiKey: resendApiKey,
+          to: profile.email,
+          subject: welcome.subject,
+          text: welcome.text,
+          html: welcome.html,
+          idempotencyKey: welcomeKey,
+          templateId: 'pro_trial_welcome',
+          userId: profile.id,
+          adminClient,
+        });
+        if (result.ok) sentCount++;
+        else failedCount++;
+      }
+    }
+
+    const diffDays = Math.ceil((Date.parse(profile.subscription_period_end) - nowMs) / DAY_MS);
     const trialKey = `trial-ending-${profile.id}-${diffDays}d`;
     if ((diffDays !== 2 && diffDays !== 1) || (await alreadySent(trialKey))) continue;
-    const { subject, text } = buildTrialEndingEmail(
-      profile.display_name,
-      diffDays,
-      formatDatePtBr(profile.subscription_period_end)
-    );
+    const msg = buildTrialEndingEmail(profile.display_name, diffDays, endBr);
     const result = await sendTransactionalEmail({
       apiKey: resendApiKey,
       to: profile.email,
-      subject,
-      text,
-      html: text.split('\n').map(line => `<p>${escapeHtml(line)}</p>`).join(''),
+      subject: msg.subject,
+      text: msg.text,
+      html: msg.html,
       idempotencyKey: trialKey,
       templateId: 'pro_trial_ending',
       userId: profile.id,
@@ -157,7 +274,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
   }
 
   // Resumo semanal: os totais vêm do próprio app (set_weekly_digest); resumo velho não sai.
-  const todayBr = new Date(now.getTime() - 3 * 3_600_000);
+  const todayBr = new Date(nowMs - 3 * 3_600_000);
   if (todayBr.getUTCDay() === 1) {
     const sendDate = todayBr.toISOString().slice(0, 10);
     const { data: digestProfiles } = await adminClient
@@ -165,19 +282,19 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       .select('id, email, display_name, weekly_digest_summary')
       .eq('weekly_digest_opt_in', true)
       .eq('email_verified', true)
-      .gte('weekly_digest_summary_at', new Date(now.getTime() - 8 * 86_400_000).toISOString());
+      .gte('weekly_digest_summary_at', new Date(nowMs - 8 * DAY_MS).toISOString());
 
     for (const profile of digestProfiles || []) {
       const summary = profile.weekly_digest_summary as Record<string, unknown> | null;
       const digestKey = `weekly-digest-${profile.id}-${sendDate}`;
       if (!profile.email || !summary || (await alreadySent(digestKey))) continue;
-      const { subject, text } = buildWeeklyDigest(profile.display_name, summary);
+      const msg = buildWeeklyDigest(profile.display_name, summary);
       const result = await sendTransactionalEmail({
         apiKey: resendApiKey,
         to: profile.email,
-        subject,
-        text,
-        html: text.split('\n').map(line => `<p>${escapeHtml(line)}</p>`).join(''),
+        subject: msg.subject,
+        text: msg.text,
+        html: msg.html,
         idempotencyKey: digestKey,
         templateId: 'weekly_study_digest',
         userId: profile.id,
@@ -202,13 +319,13 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
     if (!profile.email || !summary) continue;
     for (const nudge of retentionNudges(profile.id, summary, todayIso)) {
       if (await alreadySent(nudge.key)) continue;
-      const { subject, text } = buildRetentionEmail(profile.display_name, nudge);
+      const msg = buildRetentionEmail(profile.display_name, nudge);
       const result = await sendTransactionalEmail({
         apiKey: resendApiKey,
         to: profile.email,
-        subject,
-        text,
-        html: text.split('\n').map(line => `<p>${escapeHtml(line)}</p>`).join(''),
+        subject: msg.subject,
+        text: msg.text,
+        html: msg.html,
         idempotencyKey: nudge.key,
         templateId: nudge.kind === 'inactive_7d' ? 'reactivation_7d' : 'exam_30d',
         userId: profile.id,
@@ -220,7 +337,11 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
   }
 
   if (failedCount > 0) {
-    await sendOpsAlert('subscription-lifecycle-cron', 502, `${failedCount} e-mail(s) não saíram pelo Resend (veja email_logs com status failed).`);
+    await sendOpsAlert(
+      'subscription-lifecycle-cron',
+      502,
+      `${failedCount} e-mail(s) não saíram pelo Resend (veja email_logs com status failed).`
+    );
   }
   return Response.json({ ok: true, sentCount, failedCount });
 });

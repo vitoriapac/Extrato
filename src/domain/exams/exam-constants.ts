@@ -3,13 +3,53 @@ export const EXAM_TAGS = Object.freeze({
   BB: 'bb-escriturario',
   CAIXA: 'caixa-tbn',
   CAIXA_TI: 'caixa-tbn-ti',
+  TJSP_OFICIAL: 'tjsp-oficial-justica',
+  TJSP_ESCREVENTE: 'tjsp-escrevente',
+  PCSP_ESCRIVAO: 'pcsp-escrivao',
+  PCSP_INVESTIGADOR: 'pcsp-investigador',
+  PCSP_DELEGADO: 'pcsp-delegado',
+  PCSP_PERITO: 'pcsp-perito-criminal',
+  PRF: 'prf-policial',
+  PF_ADMINISTRATIVO: 'pf-agente-administrativo',
+  PF_DELEGADO: 'pf-delegado',
+  PF_ESCRIVAO: 'pf-escrivao',
+  PF_AGENTE_POLICIA: 'pf-agente-policia',
+  PF_PAPILOSCOPISTA: 'pf-papiloscopista',
+  PF_PERITO_INFORMATICA: 'pf-perito-informatica',
+  PF_PERITO_CONTABIL: 'pf-perito-contabil',
+  BB_AGENTE_TECNOLOGIA: 'bb-agente-tecnologia',
+  INSS_TECNICO: 'inss-tecnico',
+  RFB_AUDITOR_FISCAL: 'rfb-auditor-fiscal',
+  RFB_ANALISTA_TRIBUTARIO: 'rfb-analista-tributario',
+  TSE_ANALISTA_JUDICIARIO: 'tse-analista-judiciario',
+  TSE_TECNICO_ADMINISTRATIVO: 'tse-tecnico-administrativo',
 });
 export const EXAM_TAG_LABELS: Readonly<Record<string, string>> = Object.freeze({
   [EXAM_TAGS.BB]: 'Banco do Brasil — Escriturário',
   [EXAM_TAGS.CAIXA]: 'Caixa — TBN',
   [EXAM_TAGS.CAIXA_TI]: 'Caixa — TBN TI',
+  [EXAM_TAGS.TJSP_OFICIAL]: 'TJSP — Oficial de Justiça',
+  [EXAM_TAGS.TJSP_ESCREVENTE]: 'TJSP — Escrevente',
+  [EXAM_TAGS.PCSP_ESCRIVAO]: 'PC-SP — Escrivão',
+  [EXAM_TAGS.PCSP_INVESTIGADOR]: 'PC-SP — Investigador',
+  [EXAM_TAGS.PCSP_DELEGADO]: 'PC-SP — Delegado',
+  [EXAM_TAGS.PCSP_PERITO]: 'PC-SP — Perito Criminal',
+  [EXAM_TAGS.PRF]: 'PRF — Policial Rodoviário Federal',
+  [EXAM_TAGS.PF_ADMINISTRATIVO]: 'PF — Agente Administrativo',
+  'pf-delegado': 'PF — Delegado',
+  'pf-escrivao': 'PF — Escrivão',
+  'pf-agente-policia': 'PF — Agente',
+  'pf-papiloscopista': 'PF — Papiloscopista',
+  'pf-perito-informatica': 'PF — Perito (Informática)',
+  'pf-perito-contabil': 'PF — Perito (Contábil)',
+  'bb-agente-tecnologia': 'BB — Agente de Tecnologia',
+  'inss-tecnico': 'INSS — Técnico',
+  'rfb-auditor-fiscal': 'RFB — Auditor-Fiscal',
+  'rfb-analista-tributario': 'RFB — Analista-Tributário',
+  'tse-analista-judiciario': 'TSE — Analista Judiciário',
+  'tse-tecnico-administrativo': 'TSE — Técnico Administrativo',
 });
-export const INSTITUTIONS = Object.freeze({ BB: 'bb', CAIXA: 'caixa' });
+export const INSTITUTIONS = Object.freeze({ BB: 'bb', CAIXA: 'caixa', TJSP: 'tjsp', PCSP: 'pcsp', PRF: 'prf', PF: 'pf' });
 export const EXAM_SOURCES = Object.freeze({
   'bb-escriturario-2023': Object.freeze({
     institution: 'bb',
@@ -31,11 +71,162 @@ export const EXAM_SOURCES = Object.freeze({
     official: false,
     label: 'Catálogo curado Extrato de Estudos',
   }),
+  'tjsp-oficial-justica-2026': Object.freeze({
+    institution: 'tjsp',
+    year: 2026,
+    role: 'Oficial de Justiça',
+    official: true,
+    label: 'Edital TJSP nº 01/2026 (VUNESP)',
+  }),
+  'tjsp-escrevente-2026': Object.freeze({
+    institution: 'tjsp',
+    year: 2026,
+    role: 'Escrevente Técnico Judiciário',
+    official: true,
+    label: 'Edital TJSP nº 02/2026 (VUNESP)',
+  }),
+  'pcsp-escrivao-2023': Object.freeze({
+    institution: 'pcsp',
+    year: 2023,
+    role: 'Escrivão de Polícia',
+    official: true,
+    label: 'Edital PC-SP EP nº 1/2023 (VUNESP)',
+  }),
+  'pcsp-investigador-2023': Object.freeze({
+    institution: 'pcsp',
+    year: 2023,
+    role: 'Investigador de Polícia',
+    official: true,
+    label: 'Edital PC-SP IP nº 1/2023 (VUNESP)',
+  }),
+  'pcsp-delegado-2023': Object.freeze({
+    institution: 'pcsp',
+    year: 2023,
+    role: 'Delegado de Polícia',
+    official: true,
+    label: 'Edital PC-SP DP nº 1/2023 (VUNESP)',
+  }),
+  'pcsp-perito-criminal-2023': Object.freeze({
+    institution: 'pcsp',
+    year: 2023,
+    role: 'Perito Criminal',
+    official: true,
+    label: 'Edital PC-SP PC nº 1/2023 (VUNESP)',
+  }),
+  'prf-policial-2021': Object.freeze({
+    institution: 'prf',
+    year: 2021,
+    role: 'Policial Rodoviário Federal',
+    official: true,
+    label: 'Edital PRF nº 1/2021 (Cebraspe)',
+  }),
+  'pf-agente-administrativo-2025': Object.freeze({
+    institution: 'pf',
+    year: 2025,
+    role: 'Agente Administrativo',
+    official: true,
+    label: 'Edital PF Administrativo nº 1/2025 (Cebraspe)',
+  }),
+  'pf-delegado-2025': Object.freeze({
+    institution: 'pf',
+    year: 2025,
+    role: 'Delegado de Polícia Federal',
+    official: true,
+    label: 'Edital PF nº 1/2025 (Cebraspe)',
+  }),
+  'pf-escrivao-2025': Object.freeze({
+    institution: 'pf',
+    year: 2025,
+    role: 'Escrivão de Polícia Federal',
+    official: true,
+    label: 'Edital PF nº 1/2025 (Cebraspe)',
+  }),
+  'pf-agente-policia-2025': Object.freeze({
+    institution: 'pf',
+    year: 2025,
+    role: 'Agente de Polícia Federal',
+    official: true,
+    label: 'Edital PF nº 1/2025 (Cebraspe)',
+  }),
+  'pf-papiloscopista-2025': Object.freeze({
+    institution: 'pf',
+    year: 2025,
+    role: 'Papiloscopista Policial Federal',
+    official: true,
+    label: 'Edital PF nº 1/2025 (Cebraspe)',
+  }),
+  'pf-perito-informatica-2025': Object.freeze({
+    institution: 'pf',
+    year: 2025,
+    role: 'Perito Criminal Federal — Informática Forense',
+    official: true,
+    label: 'Edital PF nº 1/2025 (Cebraspe)',
+  }),
+  'pf-perito-contabil-2025': Object.freeze({
+    institution: 'pf',
+    year: 2025,
+    role: 'Perito Criminal Federal — Contábil-Financeira',
+    official: true,
+    label: 'Edital PF nº 1/2025 (Cebraspe)',
+  }),
+  'bb-agente-tecnologia-2022': Object.freeze({
+    institution: 'bb',
+    year: 2022,
+    role: 'Escriturário — Agente de Tecnologia',
+    official: true,
+    label: 'Edital BB nº 1/2022 (Cesgranrio)',
+  }),
+  'inss-tecnico-2022': Object.freeze({
+    institution: 'inss',
+    year: 2022,
+    role: 'Técnico do Seguro Social',
+    official: true,
+    label: 'Edital INSS nº 1/2022 (Cebraspe)',
+  }),
+  'rfb-auditor-fiscal-2022': Object.freeze({
+    institution: 'rfb',
+    year: 2022,
+    role: 'Auditor-Fiscal da Receita Federal do Brasil',
+    official: true,
+    label: 'Edital RFB nº 1/2022 (FGV)',
+  }),
+  'rfb-analista-tributario-2022': Object.freeze({
+    institution: 'rfb',
+    year: 2022,
+    role: 'Analista-Tributário da Receita Federal do Brasil',
+    official: true,
+    label: 'Edital RFB nº 1/2022 (FGV)',
+  }),
+  'tse-analista-judiciario-2024': Object.freeze({
+    institution: 'tse',
+    year: 2024,
+    role: 'Analista Judiciário — Área Judiciária',
+    official: true,
+    label: 'Edital nº 1/2024 — Concurso Unificado da Justiça Eleitoral (Cebraspe)',
+  }),
+  'tse-tecnico-administrativo-2024': Object.freeze({
+    institution: 'tse',
+    year: 2024,
+    role: 'Técnico Judiciário — Área Administrativa',
+    official: true,
+    label: 'Edital nº 1/2024 — Concurso Unificado da Justiça Eleitoral (Cebraspe)',
+  }),
+});
+/** Sigla curta da instituição, usada nos selos dos tópicos. */
+export const INSTITUTION_BADGES: Readonly<Record<string, string>> = Object.freeze({
+  tjsp: 'TJSP',
+  pcsp: 'PC-SP',
+  prf: 'PRF',
+  pf: 'PF',
+  bb: 'BB',
+  inss: 'INSS',
+  rfb: 'RFB',
+  tse: 'TSE',
 });
 export function institutionForExamTag(tag: string) {
-  return tag === EXAM_TAGS.BB
-    ? INSTITUTIONS.BB
-    : [EXAM_TAGS.CAIXA, EXAM_TAGS.CAIXA_TI].includes(tag as typeof EXAM_TAGS.CAIXA)
-      ? INSTITUTIONS.CAIXA
-      : null;
+  if (tag === EXAM_TAGS.BB) return INSTITUTIONS.BB;
+  if (tag === EXAM_TAGS.CAIXA || tag === EXAM_TAGS.CAIXA_TI) return INSTITUTIONS.CAIXA;
+  // Demais editais: a instituição vem da fonte oficial (id da fonte = tag + ano).
+  const source = Object.entries(EXAM_SOURCES).find(([id]) => id.startsWith(`${tag}-`));
+  return source ? source[1].institution : null;
 }

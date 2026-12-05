@@ -47,6 +47,10 @@ const normalizedIndex = indexSource
   );
 const landingSource = await readFile(resolve(projectRoot, 'landing.html'), 'utf8');
 const normalizedLanding = landingSource
+  .replace(
+    /<div id="landing-root">[\s\S]*<\/div>(\r?\n\s*<script src="\/src\/landing\.bundle\.js)/,
+    '<div id="landing-root">__LANDING_SSR__</div>$1'
+  )
   .replace(assetVersionPattern, `$1${versionPlaceholder}`)
   .replace(/\s*<link rel="icon"[^>]*>/, '')
   .replace(
@@ -77,6 +81,7 @@ const sourceFiles = [
   'package.json',
   'package-lock.json',
   'scripts/build.mjs',
+  'scripts/render-public-seo.mjs',
   'service-worker.template.js',
 ].sort();
 const versionHash = createHash('sha256');
@@ -232,7 +237,22 @@ await writeOrCheck(
       `${indentation}<script type="module" src="src/app.bundle.js?v=`
   )
 );
-await writeOrCheck('landing.html', normalizedLanding.replaceAll(versionPlaceholder, buildVersion));
+const seoOutputs = JSON.parse(
+  execFileSync(
+    process.execPath,
+    ['--import', './scripts/ts-resolve-hook.mjs', resolve(projectRoot, 'scripts/render-public-seo.mjs')],
+    { cwd: projectRoot, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
+  )
+);
+await writeOrCheck(
+  'landing.html',
+  normalizedLanding
+    .replaceAll(versionPlaceholder, buildVersion)
+    .replace('__LANDING_SSR__', () => seoOutputs.landingSsrHtml)
+);
+await writeOrCheck('privacidade.html', seoOutputs.privacyHtml);
+await writeOrCheck('termos.html', seoOutputs.termsHtml);
+await writeOrCheck('sitemap.xml', seoOutputs.sitemapXml);
 await writeOrCheck('analytics.html', normalizedAnalytics.replaceAll(versionPlaceholder, buildVersion));
 await writeOrCheck('service-worker.js', generatedServiceWorker);
 if (stale) process.exitCode = 1;

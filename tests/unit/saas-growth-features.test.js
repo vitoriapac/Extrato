@@ -1,0 +1,334 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { h } from 'preact';
+import { renderToString } from 'preact-render-to-string';
+import {
+  formatPeriodEndShortBr,
+  resolveSubscriptionBannerState,
+} from '../../src/domain/billing/subscription-status-banner.js';
+import {
+  buildReferralUrl,
+  extractReferralCodeFromSearch,
+  normalizeReferralCode,
+  REFERRAL_BONUS_DAYS,
+} from '../../src/domain/billing/referral.js';
+import { encodeQrMatrix } from '../../src/domain/ui/qr-matrix.js';
+import { buildWeeklyShareCaption, buildWeeklyShareCardData } from '../../src/domain/analytics/weekly-share-card.js';
+import {
+  captureReferralCodeFromLocation,
+  clearCapturedReferralCode,
+  loadCapturedReferralCode,
+} from '../../src/application/billing/referral-storage.js';
+import {
+  getFreePlanUsageMeter,
+  guardEntitlementLimit,
+  isEntitlementAllowed,
+} from '../../src/application/billing/paywall-triggers.js';
+import { renderBrandedEmailHtml } from '../../supabase/functions/_shared/email-layout.ts';
+import {
+  buildMonthlyToAnnualNudgeEmail,
+  buildPixExpiredRecoveryEmail,
+  buildPixExpiringEmail,
+  buildTrialExpiredEmail,
+  buildTrialWelcomeEmail,
+} from '../../supabase/functions/_shared/weekly-digest.ts';
+import { ConnectMobileCard } from '../../src/ui/components/ConnectMobileCard.js';
+import { PdfReportPreviewModal } from '../../src/ui/components/PdfReportPreviewModal.js';
+import { PlanLimitMeter } from '../../src/ui/components/PlanLimitMeter.js';
+import { ReferralCard } from '../../src/ui/components/ReferralCard.js';
+import { SubscriptionStatusBanner } from '../../src/ui/components/SubscriptionStatusBanner.js';
+import { WeeklyShareCardModal } from '../../src/ui/components/WeeklyShareCardModal.js';
+import { QrCodeSvg } from '../../src/ui/primitives/qr-code.js';
+
+const emojiRegex = /\p{Extended_Pictographic}/u;
+
+function createMemoryStorage() {
+  const map = new Map();
+  return {
+    get length() {
+      return map.size;
+    },
+    key: index => Array.from(map.keys())[index] ?? null,
+    getItem: key => (map.has(key) ? map.get(key) : null),
+    setItem: (key, value) => map.set(key, String(value)),
+    removeItem: key => map.delete(key),
+    clear: () => map.clear(),
+  };
+}
+
+test('resolveSubscriptionBannerState cobre trial ativo, urgente, expirado e PIX perto do vencimento', () => {
+  const now = Date.parse('2026-12-05T12:00:00.000Z');
+
+  const trial5d = resolveSubscriptionBannerState(
+    {
+      planTier: 'pro',
+      subscriptionStatus: 'trialing',
+      subscriptionPeriodEnd: '2026-12-10T12:00:00.000Z',
+      trialUsed: true,
+    },
+    now
+  );
+  assert.deepEqual(trial5d, {
+    kind: 'trial_active',
+    daysLeft: 5,
+    periodEndIso: '2026-12-10T12:00:00.000Z',
+    urgent: false,
+  });
+
+  const trial2d = resolveSubscriptionBannerState(
+    {
+      planTier: 'pro',
+      subscriptionStatus: 'trialing',
+      subscriptionPeriodEnd: '2026-12-07T10:00:00.000Z',
+      trialUsed: true,
+    },
+    now
+  );
+  assert.equal(trial2d?.kind, 'trial_active');
+  assert.equal(trial2d?.urgent, true);
+
+  const pixExpiring3d = resolveSubscriptionBannerState(
+    {
+      planTier: 'pro',
+      subscriptionStatus: 'active',
+      paymentMethod: 'pix',
+      subscriptionPeriodEnd: '2026-12-08T12:00:00.000Z',
+    },
+    now
+  );
+  assert.equal(pixExpiring3d?.kind, 'pix_expiring');
+  assert.equal(pixExpiring3d?.daysLeft, 3);
+
+  const pixFar = resolveSubscriptionBannerState(
+    {
+      planTier: 'pro',
+      subscriptionStatus: 'active',
+      paymentMethod: 'pix',
+      subscriptionPeriodEnd: '2026-12-20T12:00:00.000Z',
+    },
+    now
+  );
+  assert.equal(pixFar, null);
+
+  const trialExpiredRecent = resolveSubscriptionBannerState(
+    {
+      planTier: 'free',
+      subscriptionStatus: 'inactive',
+      subscriptionPeriodEnd: '2026-12-03T12:00:00.000Z',
+      trialUsed: true,
+    },
+    now
+  );
+  assert.equal(trialExpiredRecent?.kind, 'trial_expired');
+  assert.equal(trialExpiredRecent?.daysSinceExpired, 2);
+
+  const trialExpiredOld = resolveSubscriptionBannerState(
+    {
+      planTier: 'free',
+      subscriptionStatus: 'inactive',
+      subscriptionPeriodEnd: '2026-11-10T12:00:00.000Z',
+      trialUsed: true,
+    },
+    now
+  );
+  assert.equal(trialExpiredOld, null);
+  assert.equal(formatPeriodEndShortBr('2026-12-08T12:00:00.000Z'), '08/12');
+});
+
+test('referral domain + storage normaliza, extrai ?ref= e persiste sem lixo', () => {
+  assert.equal(REFERRAL_BONUS_DAYS, 30);
+  assert.equal(normalizeReferralCode(' ab12cd34 '), 'AB12CD34');
+  assert.equal(normalizeReferralCode('curto'), null);
+  assert.equal(normalizeReferralCode('@@@'), null);
+  assert.equal(buildReferralUrl('ab12cd34'), 'https://extratoestudos.com.br/app?ref=AB12CD34');
+  assert.equal(extractReferralCodeFromSearch('?utm_source=ig&ref=xy98zw76'), 'XY98ZW76');
+  assert.equal(extractReferralCodeFromSearch('?indicacao=k9m8n7p6'), 'K9M8N7P6');
+
+  const storage = createMemoryStorage();
+  assert.equal(captureReferralCodeFromLocation('?ref=a1b2c3d4', storage), 'A1B2C3D4');
+  assert.equal(loadCapturedReferralCode(storage), 'A1B2C3D4');
+  // Segunda abertura sem ?ref continua lembrando o código capturado
+  assert.equal(captureReferralCodeFromLocation('', storage), 'A1B2C3D4');
+  clearCapturedReferralCode(storage);
+  assert.equal(loadCapturedReferralCode(storage), null);
+});
+
+test('encodeQrMatrix gera matriz determinística ISO/IEC 18004 com padrões de localização válidos', () => {
+  const shortQr = encodeQrMatrix('https://extratoestudos.com.br/app?conta=1');
+  assert.ok([21, 25, 29, 33, 37].includes(shortQr.size));
+  assert.equal(shortQr.modules.length, shortQr.size);
+  assert.equal(shortQr.modules[0].length, shortQr.size);
+  // Finder pattern superior esquerdo 7x7: cantos escuros e anel interno branco em (1,1)
+  assert.equal(shortQr.modules[0][0], true);
+  assert.equal(shortQr.modules[0][6], true);
+  assert.equal(shortQr.modules[6][0], true);
+  assert.equal(shortQr.modules[1][1], false);
+  assert.equal(shortQr.modules[3][3], true);
+  // Módulo escuro fixo (size - 8, 8)
+  assert.equal(shortQr.modules[shortQr.size - 8][8], true);
+
+  const second = encodeQrMatrix('https://extratoestudos.com.br/app?conta=1');
+  assert.deepEqual(second, shortQr);
+
+  const longerQr = encodeQrMatrix('https://extratoestudos.com.br/app?ref=AB12CD34&utm_source=story');
+  assert.ok(longerQr.size >= 29);
+});
+
+test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem deep-links e zero emojis', () => {
+  const safeHtml = renderBrandedEmailHtml({
+    eyebrow: 'Aviso <script>alert(1)</script>',
+    title: 'Olá & Bem-vindo',
+    paragraphs: ['Conteúdo seguro <b>sem tag crua</b>'],
+    ctaLabel: 'Abrir',
+    ctaUrl: 'https://extratoestudos.com.br/app?upgrade=pro',
+  });
+  assert.doesNotMatch(safeHtml, /<script>/);
+  assert.match(safeHtml, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.match(safeHtml, /#1E3F35/);
+  assert.match(safeHtml, /#E9953F/);
+
+  const welcome = buildTrialWelcomeEmail('Ana', '12/12/2026');
+  const expired = buildTrialExpiredEmail('Ana');
+  const pixD7 = buildPixExpiringEmail('Ana', 7, '12/12/2026', 'monthly');
+  const pixRec = buildPixExpiredRecoveryEmail('Ana', '10/12/2026', 'annual');
+  const m2a = buildMonthlyToAnnualNudgeEmail('Ana');
+
+  assert.match(welcome.ctaUrl, /\?conta=1/);
+  assert.match(expired.ctaUrl, /\?upgrade=pro&ciclo=anual/);
+  assert.match(pixD7.ctaUrl, /\?upgrade=pro&ciclo=mensal/);
+  assert.match(pixRec.ctaUrl, /\?upgrade=pro&ciclo=anual/);
+  assert.match(m2a.subject, /R\$ 60,00/);
+
+  for (const msg of [welcome, expired, pixD7, pixRec, m2a]) {
+    assert.equal(emojiRegex.test(msg.subject), false);
+    assert.equal(emojiRegex.test(msg.text), false);
+    assert.equal(emojiRegex.test(msg.html), false);
+    assert.match(msg.html, /^<!doctype html>/i);
+  }
+});
+
+test('paywall-triggers usa plano Gratuito, cobre gates cloud_sync/pdf_syllabus e calcula medidor de uso', () => {
+  const dispatched = [];
+  const target = {
+    dispatchEvent: event => {
+      dispatched.push(event);
+      return true;
+    },
+  };
+
+  assert.equal(isEntitlementAllowed({ kind: 'cloud_sync', profile: null, isDemoMode: false }), false);
+  assert.equal(isEntitlementAllowed({ kind: 'pdf_syllabus', profile: null, isDemoMode: false }), false);
+
+  const examBlock = guardEntitlementLimit({
+    kind: 'exam',
+    currentCount: 1,
+    profile: null,
+    isDemoMode: false,
+    dispatchTarget: /** @type {any} */ (target),
+  });
+  assert.equal(examBlock.allowed, false);
+  assert.match(examBlock.featureTitle || '', /plano Gratuito/);
+
+  const meterLow = getFreePlanUsageMeter('subject', 4, null, false);
+  assert.deepEqual(meterLow, {
+    kind: 'subject',
+    current: 4,
+    limit: 8,
+    percent: 50,
+    nearLimit: false,
+    atLimit: false,
+  });
+
+  const meterNear = getFreePlanUsageMeter('subject', 6, null, false);
+  assert.equal(meterNear?.nearLimit, true);
+  assert.equal(meterNear?.atLimit, false);
+
+  const meterPro = getFreePlanUsageMeter(
+    'subject',
+    6,
+    { planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: null },
+    false
+  );
+  assert.equal(meterPro, null);
+
+  const meterDemo = getFreePlanUsageMeter('flashcard', 25, null, true);
+  assert.equal(meterDemo, null);
+});
+
+test('novos componentes SaaS renderizam acessíveis, com tokens e zero emojis', () => {
+  const bannerHtml = renderToString(
+    h(SubscriptionStatusBanner, {
+      banner: { kind: 'trial_active', daysLeft: 2, periodEndIso: '2026-12-07T12:00:00.000Z', urgent: true },
+      variant: 'card',
+      activeSubjectsCount: 11,
+      onAction: () => {},
+    })
+  );
+  assert.match(bannerHtml, /restam 2 dia\(s\)/);
+  assert.match(bannerHtml, /11 disciplina\(s\)/);
+  assert.equal(emojiRegex.test(bannerHtml), false);
+
+  const meterHtml = renderToString(
+    h(PlanLimitMeter, {
+      meter: { kind: 'subject', current: 7, limit: 8, percent: 88, nearLimit: true, atLimit: false },
+      onOpenUpgrade: () => {},
+    })
+  );
+  assert.match(meterHtml, /role="progressbar"/);
+  assert.match(meterHtml, /7 de 8 disciplinas ativas no plano Gratuito/);
+  assert.equal(emojiRegex.test(meterHtml), false);
+
+  const previewHtml = renderToString(
+    h(PdfReportPreviewModal, {
+      open: true,
+      onClose: () => {},
+      onUnlockPro: () => {},
+      summary: { periodLabel: 'Últimos 30 dias', readinessScore: 72, subjectsCount: 6, sessionsCount: 14 },
+    })
+  );
+  assert.match(previewHtml, /Prévia do Relatório Estratégico/);
+  assert.match(previewHtml, /72%/);
+  assert.match(previewHtml, /Desbloquear PDF no Pro/);
+  assert.equal(emojiRegex.test(previewHtml), false);
+
+  const qrHtml = renderToString(
+    h(QrCodeSvg, { value: 'https://extratoestudos.com.br/app?conta=1', label: 'QR Conta' })
+  );
+  assert.match(qrHtml, /role="img"/);
+  assert.match(qrHtml, /aria-label="QR Conta"/);
+
+  const mobileHtml = renderToString(
+    h(ConnectMobileCard, { connectUrl: 'https://extratoestudos.com.br/app?conta=1' })
+  );
+  assert.match(mobileHtml, /Conectar seu celular em 10 segundos/);
+  assert.equal(emojiRegex.test(mobileHtml), false);
+
+  const refHtml = renderToString(
+    h(ReferralCard, { referralCode: 'AB12CD34', convertedCount: 2, bonusDays: 60 })
+  );
+  assert.match(refHtml, /https:\/\/extratoestudos\.com\.br\/app\?ref=AB12CD34/);
+  assert.match(refHtml, /2 indicação\(ões\) · \+60d ganhos/);
+  assert.equal(emojiRegex.test(refHtml), false);
+
+  const shareData = buildWeeklyShareCardData({
+    displayName: 'Marina',
+    todayLocalDate: '2026-12-05',
+    sessions: [{ date: '2026-12-05', durationMinutes: 90, questionsTotal: 25, questionsCorrect: 20 }],
+  });
+  const shareHtml = renderToString(
+    h(WeeklyShareCardModal, {
+      open: true,
+      onClose: () => {},
+      data: shareData,
+      referralCode: 'AB12CD34',
+    })
+  );
+  assert.match(shareHtml, /Stories 9:16/);
+  assert.match(shareHtml, /extratoestudos\.com\.br\/app\?ref=AB12CD34/);
+  assert.equal(emojiRegex.test(shareHtml), false);
+
+  const captionWithRef = buildWeeklyShareCaption(shareData, {
+    referralUrl: 'https://extratoestudos.com.br/app?ref=AB12CD34',
+  });
+  assert.match(captionWithRef, /extratoestudos\.com\.br\/app\?ref=AB12CD34/);
+});

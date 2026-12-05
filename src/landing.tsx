@@ -1,4 +1,4 @@
-import { render } from 'preact';
+import { hydrate } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { SAAS_PUBLIC_CONFIG } from './config/saas-public-config.js';
 import { createAppTelemetryCoordinator } from './application/telemetry/app-telemetry-coordinator.js';
@@ -21,18 +21,24 @@ const situations = [
     title: 'Planeje e ajuste sua semana',
     text: 'Confira uma prévia de recuperação e escolha se deseja aplicar a mudança ao planejamento.',
     image: '/assets/landing/demo-previa-recuperacao.png',
+    width: 394,
+    height: 876,
     alt: 'Prévia do plano de recuperação com mudanças e capacidade preservada',
   },
   {
     title: 'Saiba o que fazer hoje',
     text: 'Veja as atividades planejadas e inicie o estudo com o tempo previsto à mão.',
     image: '/assets/landing/demo-execucao-hoje.png',
+    width: 375,
+    height: 900,
     alt: 'Tela Hoje da demonstração com atividades planejadas e tempos previstos',
   },
   {
     title: 'Entenda sua evolução',
     text: 'Acompanhe o período, a evidência disponível e os limites das análises.',
     image: '/assets/landing/demo-desempenho.png',
+    width: 1216,
+    height: 517,
     alt: 'Resumo de desempenho com evolução, prontidão e dados do período',
   },
 ];
@@ -48,7 +54,7 @@ const questions = [
   },
   {
     title: 'Onde ficam meus registros?',
-    text: 'Seus dados ficam neste navegador. Você pode exportar um backup para guardar uma cópia ou transferir seus registros.',
+    text: 'No plano Gratuito, seus dados ficam salvos neste navegador com exportação de backup em JSON. No Plano Pro, você conta também com sincronização automática na nuvem entre computador e celular.',
   },
 ];
 
@@ -101,23 +107,27 @@ const steps = [
   },
 ];
 
-const pageWidth = 'mx-auto w-full max-w-[1280px] px-4 sm:px-8';
-const primaryLink =
-  'landing-action inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-primary px-6 font-semibold text-primary-contrast no-underline transition-colors hover:bg-brand-secondary motion-reduce:transition-none';
-const ctaLink =
-  'landing-action inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-highlight px-7 font-semibold text-on-highlight no-underline shadow-md hover:bg-highlight-hover';
-const eyebrow =
-  'm-0 text-sm font-semibold uppercase tracking-[0.08em] text-highlight-text';
-const navLink =
-  'inline-flex min-h-touch items-center whitespace-nowrap px-2 text-content-secondary no-underline hover:text-brand hover:underline underline-offset-4';
-const sectionTitle =
-  'm-0 font-display text-[clamp(2rem,5vw,3.25rem)] leading-[1.08] tracking-[-0.025em] text-brand';
+const pageWidth = 'landing-wrap';
+const primaryLink = 'landing-action landing-primary-link';
+const ctaLink = 'landing-action landing-cta-link';
+const eyebrow = 'landing-eyebrow';
+const navLink = 'landing-nav-link';
+const footLink = 'landing-nav-link px-0! min-w-touch justify-start';
+const sectionTitle = 'landing-section-title';
+const comparisonRows = [
+  ['Disciplinas ativas', `Até ${FREE_TIER_LIMITS.maxActiveSubjects}`, `Até ${PRO_TIER_LIMITS.maxActiveSubjects}`],
+  ['Concursos ativos', String(FREE_TIER_LIMITS.maxActiveExams), `Até ${PRO_TIER_LIMITS.maxActiveExams}`],
+  ['Caderno de erros', `Até ${FREE_TIER_LIMITS.maxErrorFlashcards} flashcards`, `Até ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} flashcards`],
+  ['Onde ficam os dados', 'Neste navegador + backup JSON', 'Sincronização automática na nuvem'],
+  ['Simulador "E se?" e PDF A4', 'Prévia limitada', 'Simulador completo e PDF A4'],
+  ['Valor no PIX', 'R$ 0 (sem cadastro)', 'R$ 19,90/mês ou R$ 178,80/ano'],
+];
 
 function StudyPreview() {
   return (
     <figure
       id="painel"
-      class="m-0 min-w-0 overflow-hidden rounded-[28px] border border-border-default bg-surface-card p-3 shadow-2xl sm:p-5"
+      class="landing-preview-fig"
     >
       <figcaption class="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-brand">
         Visão geral do Extrato <Badge variant="info">Dados fictícios da demonstração</Badge>
@@ -135,6 +145,8 @@ function StudyPreview() {
             alt="Visão geral com próxima ação, tempo planejado e revisões"
             width="1216"
             height="689"
+            decoding="async"
+            fetchpriority="high"
             class="block h-auto w-[180%] max-w-none sm:w-full"
           />
         </span>
@@ -166,7 +178,7 @@ function LandingPricing() {
           </p>
         </div>
         <div class="mx-auto mt-6 grid max-w-[920px] gap-4 sm:grid-cols-2">
-          <article class="flex flex-col rounded-default border-2 border-brand bg-surface-card p-6 sm:p-8">
+          <article class="landing-price-card flex flex-col border-2 border-brand bg-surface-card">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="m-0 font-display text-2xl text-brand">Gratuito</h3>
               <Badge variant="info">Disponível agora</Badge>
@@ -178,7 +190,7 @@ function LandingPricing() {
               <strong class="font-display text-4xl leading-none text-brand">R$ 0</strong>
               <span class="text-sm text-content-secondary">sem cadastro</span>
             </p>
-            <ul class="my-6 list-none space-y-3 border-t border-border-default p-0 pt-6">
+            <ul class="landing-price-list my-6">
               <li class="flex gap-2">
                 <Icon name="check" size={18} class="mt-1 shrink-0 text-accent" />{' '}
                 <span>
@@ -205,7 +217,7 @@ function LandingPricing() {
               Começar no gratuito <Icon name="arrow-right" size={18} />
             </a>
           </article>
-          <article class="rounded-default border border-border-default bg-surface-subtle p-6 sm:p-8">
+          <article class="landing-price-card border border-border-default bg-surface-subtle">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="m-0 font-display text-2xl text-brand">Pro</h3>
               {!PRO_SALES_OPEN && <Badge variant="info">Em preparação</Badge>}
@@ -253,7 +265,7 @@ function LandingPricing() {
             </div>
             <ul
               aria-label={PRO_SALES_OPEN ? 'Recursos do Pro' : 'Recursos previstos para o Pro'}
-              class="mt-6 mb-0 list-none space-y-3 border-t border-border-default p-0 pt-6"
+              class="landing-price-list mt-6"
             >
               <li class="flex gap-2">
                 <Icon name="check" size={18} class="mt-1 shrink-0 text-accent" />{' '}
@@ -346,7 +358,7 @@ function FooterWordmark() {
   );
 }
 
-function LandingPage() {
+export function LandingPage() {
   useLayoutEffect(() => {
     const root = document.getElementById('inicio');
     if (!root || !('IntersectionObserver' in window)) return;
@@ -373,11 +385,11 @@ function LandingPage() {
         <header class={`${pageWidth} pt-3 sm:pt-6`}>
           <nav
             aria-label="Navegação principal"
-            class="flex min-h-16 items-center justify-between gap-2 rounded-full border border-border-default bg-surface-card px-2 sm:gap-6 sm:px-4"
+            class="landing-nav-bar"
           >
             <a
               href="#inicio"
-              class="inline-flex min-h-touch items-center gap-2 pl-1 font-display text-base font-semibold text-brand no-underline sm:text-lg"
+              class="landing-brand-link"
             >
               <img
                 src="/assets/landing/logo-extrato.svg"
@@ -414,7 +426,7 @@ function LandingPage() {
             <div class="mx-auto flex max-w-[820px] flex-col items-center text-center">
               <p
                 data-rv
-                class="m-0 inline-flex items-center gap-2 rounded-full border border-border-default bg-surface-card px-4 py-1.5 text-sm font-medium text-brand"
+                class="landing-pill-badge"
               >
                 <span class="size-2 rounded-full bg-highlight" aria-hidden="true" />
                 Grátis, no navegador e sem cadastro
@@ -440,7 +452,7 @@ function LandingPage() {
                 </a>
                 <a
                   href="/app?demo=1"
-                  class="landing-action inline-flex min-h-12 items-center gap-2 rounded-full border border-border-default bg-surface-card px-6 font-semibold text-brand no-underline hover:bg-surface-subtle"
+                  class="landing-action landing-secondary-link"
                 >
                   Explorar demo com dados fictícios
                 </a>
@@ -454,7 +466,7 @@ function LandingPage() {
               <StudyPreview />
               <div
                 aria-hidden="true"
-                class="landing-float absolute -left-6 top-16 hidden items-center gap-3 rounded-default border border-border-default bg-surface-card p-3 pr-5 shadow-xl lg:flex"
+                class="landing-float landing-float-badge absolute -left-6 top-16 hidden lg:flex"
               >
                 <span class="grid size-10 place-items-center rounded-full bg-surface-subtle text-brand">
                   <Icon name="timer" size={20} />
@@ -466,7 +478,7 @@ function LandingPage() {
               </div>
               <div
                 aria-hidden="true"
-                class="landing-float landing-float-late absolute -right-6 bottom-20 hidden items-center gap-3 rounded-default border border-border-default bg-surface-card p-3 pr-5 shadow-xl lg:flex"
+                class="landing-float landing-float-late landing-float-badge absolute -right-6 bottom-20 hidden lg:flex"
               >
                 <span class="grid size-10 place-items-center rounded-full bg-highlight-bg text-highlight-text">
                   <Icon name="repeat" size={20} />
@@ -490,7 +502,7 @@ function LandingPage() {
                   {marqueeItems.map(item => (
                     <li
                       key={item.label}
-                      class="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-border-default bg-surface-card px-5 py-2.5 text-sm font-medium text-brand"
+                      class="landing-marquee-pill"
                     >
                       <Icon name={item.icon} size={16} class="text-accent" />
                       {item.label}
@@ -502,26 +514,28 @@ function LandingPage() {
           </section>
 
           <section id="como-funciona" class="bg-surface-card">
-            <div class={`${pageWidth} py-16 sm:py-24`}>
-              <div data-rv class="mx-auto max-w-[720px] text-center">
+            <div class={'landing-wrap landing-sec'}>
+              <div data-rv class="landing-center-hdr">
                 <p class={eyebrow}>Como funciona</p>
                 <h2 class={`${sectionTitle} mt-3`}>Do plano da semana ao estudo de hoje.</h2>
                 <p class="mt-4 mb-0 text-lg text-content-secondary">
                   Três momentos do app, com dados fictícios da demonstração.
                 </p>
               </div>
-              <div class="mt-12 grid gap-5 md:grid-cols-3">
+              <div class="landing-bento-3">
                 {situations.map((item, index) => (
                   <article
                     key={item.title}
                     data-rv
                     style={{ '--rv-delay': `${index * 90}ms` }}
-                    class="group flex min-w-0 flex-col overflow-hidden rounded-[28px] border border-border-default bg-surface-page"
+                    class="group landing-sit-card"
                   >
                     <div class="h-72 overflow-hidden bg-surface-subtle p-6 pb-0">
                       <img
                         src={item.image}
                         alt={item.alt}
+                        width={item.width}
+                        height={item.height}
                         loading="lazy"
                         decoding="async"
                         class="block h-auto w-full rounded-t-default border border-b-0 border-border-default shadow-xl transition-transform duration-500 group-hover:-translate-y-2 motion-reduce:transition-none"
@@ -544,12 +558,14 @@ function LandingPage() {
 
           <section class="bg-surface-primary text-text-inverse">
             <div
-              class={`${pageWidth} grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[1fr_1.05fr] lg:gap-20`}
+              class={`${pageWidth} landing-dark-grid`}
             >
               <div data-rv class="grid grid-cols-2 gap-4">
                 <img
                   src="/assets/landing/estudo-na-mesa.webp"
                   alt="Pessoa estudando com notebook, caderno e livros sobre uma mesa"
+                  width="800"
+                  height="1200"
                   loading="lazy"
                   decoding="async"
                   class="row-span-2 h-full min-h-[360px] w-full rounded-[28px] object-cover"
@@ -557,6 +573,8 @@ function LandingPage() {
                 <img
                   src="/assets/landing/livros-abertos.webp"
                   alt="Mesa vista de cima com livros abertos, anotações e uma xícara de café"
+                  width="960"
+                  height="640"
                   loading="lazy"
                   decoding="async"
                   class="aspect-square w-full rounded-[28px] object-cover"
@@ -591,8 +609,8 @@ function LandingPage() {
           </section>
 
           <section class="bg-surface-card">
-            <div class={`${pageWidth} py-16 sm:py-24`}>
-              <div data-rv class="mx-auto max-w-[720px] text-center">
+            <div class={'landing-wrap landing-sec'}>
+              <div data-rv class="landing-center-hdr">
                 <p class={eyebrow}>O que muda</p>
                 <h2 class={`${sectionTitle} mt-3`}>O seu dia de estudo, antes e depois.</h2>
               </div>
@@ -639,18 +657,18 @@ function LandingPage() {
           </section>
 
           <section class="bg-surface-highlight">
-            <div class={`${pageWidth} py-16 sm:py-24`}>
-              <div data-rv class="mx-auto max-w-[720px] text-center">
+            <div class={'landing-wrap landing-sec'}>
+              <div data-rv class="landing-center-hdr">
                 <p class={eyebrow}>Como você começa</p>
                 <h2 class={`${sectionTitle} mt-3`}>Em três passos, sua semana está pronta.</h2>
               </div>
-              <ol class="mt-12 grid list-none gap-5 p-0 md:grid-cols-3">
+              <ol class="landing-bento-3 list-none p-0">
                 {steps.map((step, index) => (
                   <li
                     key={step.title}
                     data-rv
                     style={{ '--rv-delay': `${index * 90}ms` }}
-                    class="rounded-[28px] bg-surface-card p-6 sm:p-8"
+                    class="landing-step-card"
                   >
                     <span class="font-display text-6xl leading-none text-highlight">
                       {index + 1}
@@ -665,6 +683,36 @@ function LandingPage() {
 
           <LandingPricing />
 
+          <section id="comparativo-planos" aria-labelledby="comparativo-planos-title" class="border-b border-border-default bg-surface-card">
+            <div class={`${pageWidth} py-12 sm:py-16`}>
+              <div class="mx-auto max-w-[920px]">
+                <h2 id="comparativo-planos-title" class="m-0 font-display text-2xl text-brand sm:text-3xl">
+                  Comparativo Gratuito vs. Pro
+                </h2>
+                <div class="mt-6 overflow-x-auto rounded-default border border-border-default bg-surface-page">
+                  <table class="landing-cmp-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Recurso</th>
+                        <th scope="col">Gratuito</th>
+                        <th scope="col">Pro</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {comparisonRows.map(([l, f, p]) => (
+                        <tr key={l}>
+                          <th scope="row">{l}</th>
+                          <td>{f}</td>
+                          <td>{p}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
           <section id="duvidas" class="bg-surface-card">
             <div
               class={`${pageWidth} grid gap-8 py-16 sm:py-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)]`}
@@ -677,9 +725,9 @@ function LandingPage() {
                 {questions.map(item => (
                   <details
                     key={item.title}
-                    class="group rounded-default border border-border-default bg-surface-page px-5"
+                    class="group landing-faq-item"
                   >
-                    <summary class="flex min-h-touch cursor-pointer list-none items-center justify-between gap-4 rounded py-4 font-medium text-brand [&::-webkit-details-marker]:hidden">
+                    <summary class="landing-faq-summary [&::-webkit-details-marker]:hidden">
                       {item.title}
                       <Icon
                         name="chevron-down"
@@ -698,7 +746,7 @@ function LandingPage() {
             <div class={pageWidth}>
               <div
                 data-rv
-                class="landing-cta-panel relative overflow-hidden rounded-[32px] bg-surface-primary px-6 py-16 text-center text-text-inverse sm:px-12 sm:py-24"
+                class="landing-cta-panel landing-cta-box"
               >
                 <h2 class={`${sectionTitle} mx-auto max-w-[18ch] text-text-inverse!`}>
                   Monte sua primeira semana hoje.
@@ -736,41 +784,44 @@ function LandingPage() {
             </div>
             <nav
               aria-label="Navegação do rodapé"
-              class="grid grid-cols-2 gap-x-3 gap-y-4 text-sm sm:grid-cols-3 sm:gap-x-8"
+              class="landing-footer-nav"
             >
               <div class="flex flex-col items-start">
                 <p class="m-0 font-semibold text-brand">Produto</p>
-                <a href="#como-funciona" class={`${navLink} px-0! min-w-touch justify-start`}>
+                <a href="#como-funciona" class={footLink}>
                   Como funciona
                 </a>
-                <a href="#precos" class={`${navLink} px-0! min-w-touch justify-start`}>
+                <a href="#precos" class={footLink}>
                   Planos
+                </a>
+                <a href="/editais" class={footLink}>
+                  Editais
                 </a>
               </div>
               <div class="flex flex-col items-start">
                 <p class="m-0 font-semibold text-brand">Acesso</p>
-                <a href="/app" class={`${navLink} px-0! min-w-touch justify-start`}>
+                <a href="/app" class={footLink}>
                   Abrir o app
                 </a>
-                <a href="#duvidas" class={`${navLink} px-0! min-w-touch justify-start`}>
+                <a href="#duvidas" class={footLink}>
                   Dúvidas
                 </a>
               </div>
               <div class="flex flex-col items-start">
                 <p class="m-0 font-semibold text-brand">Ajuda e privacidade</p>
-                <a href="/ajuda" class={`${navLink} px-0! min-w-touch justify-start`}>
+                <a href="/ajuda" class={footLink}>
                   Central de ajuda
                 </a>
-                <a href="/ajuda#status" class={`${navLink} px-0! min-w-touch justify-start`}>
+                <a href="/ajuda#status" class={footLink}>
                   Status do serviço
                 </a>
-                <a href="mailto:suporte@extratoestudos.com.br" class={`${navLink} px-0! min-w-touch justify-start`}>
+                <a href="mailto:suporte@extratoestudos.com.br" class={footLink}>
                   Suporte
                 </a>
-                <a href="/app?legal=privacy" class={`${navLink} px-0! min-w-touch justify-start`}>
+                <a href="/privacidade" class={footLink}>
                   Privacidade
                 </a>
-                <a href="/app?legal=terms" class={`${navLink} px-0! min-w-touch justify-start`}>
+                <a href="/termos" class={footLink}>
                   Termos
                 </a>
                 <button
@@ -798,35 +849,27 @@ function LandingPage() {
   );
 }
 
-const legacyAppHashes = [
-  '#hoje',
-  '#questoes',
-  '#agenda',
-  '#disciplinas',
-  '#dashboard',
-  '#desempenho',
-  '#metas',
-  '#instrucoes',
-];
-if (
-  window.matchMedia('(display-mode: standalone)').matches ||
-  legacyAppHashes.includes(location.hash)
-) {
-  location.replace(`/app${location.search}${location.hash}`);
-} else {
-  const root = document.getElementById('landing-root');
-  if (root) {
-    root.textContent = '';
-    render(<LandingPage />, root);
-    const telemetry = createAppTelemetryCoordinator({ config: SAAS_PUBLIC_CONFIG });
-    root.addEventListener('click', event => {
-      const link = (event.target as Element | null)?.closest?.('a[href^="/app"]');
-      if (link) {
-        void telemetry.track('landing_cta_click', {
-          href: link.getAttribute('href') || '/app',
-          featureKey: 'landing_visit',
-        });
-      }
-    });
+const legacyAppHashes = new Set('#hoje,#questoes,#agenda,#disciplinas,#dashboard,#desempenho,#metas,#instrucoes'.split(','));
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  if (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    legacyAppHashes.has(location.hash)
+  ) {
+    location.replace(`/app${location.search}${location.hash}`);
+  } else {
+    const root = document.getElementById('landing-root');
+    if (root) {
+      hydrate(<LandingPage />, root);
+      const telemetry = createAppTelemetryCoordinator({ config: SAAS_PUBLIC_CONFIG });
+      root.addEventListener('click', event => {
+        const link = (event.target as Element | null)?.closest?.('a[href^="/app"]');
+        if (link) {
+          void telemetry.track('landing_cta_click', {
+            href: link.getAttribute('href') || '/app',
+            featureKey: 'landing_visit',
+          });
+        }
+      });
+    }
   }
 }

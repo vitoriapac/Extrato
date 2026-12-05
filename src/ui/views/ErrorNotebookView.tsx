@@ -18,6 +18,8 @@ import { Icon } from '../primitives/icon.js';
 import { InputField, TextareaField } from '../primitives/input-field.js';
 import { SelectField } from '../primitives/select-field.js';
 import { SegmentedControl } from '../primitives/tabs.js';
+import type { FreePlanUsageMeter } from '../../application/billing/paywall-triggers.js';
+import { PlanLimitMeter } from '../components/PlanLimitMeter.js';
 
 export interface SubjectWithTopics {
   id: string;
@@ -35,6 +37,8 @@ export interface ErrorNotebookViewProps {
   questionDrafts?: FlashcardDraft[];
   todayDate?: string;
   finalStretchSweep?: boolean;
+  flashcardLimitMeter?: FreePlanUsageMeter | null;
+  onOpenUpgrade?: () => void;
 }
 
 const MAX_VISIBLE_DRAFTS = 5;
@@ -60,6 +64,8 @@ export function ErrorNotebookView({
   questionDrafts = [],
   todayDate,
   finalStretchSweep = false,
+  flashcardLimitMeter = null,
+  onOpenUpgrade,
 }: ErrorNotebookViewProps) {
   const [viewMode, setViewMode] = useState<'deck' | 'warmup' | 'catalog'>('deck');
   const [currentDeckIndex, setCurrentDeckIndex] = useState<number>(0);
@@ -321,6 +327,10 @@ export function ErrorNotebookView({
           </Button>
         </div>
       </div>
+
+      {flashcardLimitMeter && onOpenUpgrade && (
+        <PlanLimitMeter meter={flashcardLimitMeter} onOpenUpgrade={onOpenUpgrade} />
+      )}
 
       {/* Resumo de Métricas do Deck */}
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">

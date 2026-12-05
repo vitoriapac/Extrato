@@ -24,9 +24,10 @@ function readInitialDecision(): 'granted' | 'denied' | null {
  * Banner discreto de consentimento LGPD para telemetria opt-in (PostHog).
  */
 export function TelemetryConsentBanner({ onConsentChange }: TelemetryConsentBannerProps) {
-  const [decision, setDecision] = useState<'granted' | 'denied' | null>(readInitialDecision);
+  const [decision, setDecision] = useState<'granted' | 'denied' | null>('denied');
 
   useEffect(() => {
+    setDecision(readInitialDecision());
     const reopen = () => setDecision(null);
     window.addEventListener(OPEN_TELEMETRY_PREFERENCES_EVENT, reopen);
     return () => window.removeEventListener(OPEN_TELEMETRY_PREFERENCES_EVENT, reopen);
@@ -56,7 +57,7 @@ export function TelemetryConsentBanner({ onConsentChange }: TelemetryConsentBann
         <p class="m-0 text-secondary leading-relaxed">
           Usamos métricas anônimas de uso (PostHog) para melhorar o Extrato. Seus dados de estudo
           nunca são compartilhados.{' '}
-          <a href="/app?legal=privacy" class="underline text-primary hover:text-brand">
+          <a href="/privacidade" class="underline text-primary hover:text-brand">
             Privacidade
           </a>
         </p>

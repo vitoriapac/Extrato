@@ -19,3 +19,4 @@ export * from './drawer.js';
 export * from './stepper.js';
 export * from './collapsible.js';
 export * from './table.js';
+export * from './qr-code.js';

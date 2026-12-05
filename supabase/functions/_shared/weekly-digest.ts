@@ -1,23 +1,78 @@
-/** Texto do resumo semanal a partir dos totais gravados por set_weekly_digest. Puro, testável sob Node. */
+/** Builders de e-mails transacionais, retenção e renovação. Puros, testáveis sob Node. */
+
+import { renderBrandedEmailHtml } from './email-layout.ts';
+
+export interface LifecycleEmailContent {
+  subject: string;
+  text: string;
+  html: string;
+  ctaLabel: string;
+  ctaUrl: string;
+}
+
+const APP_URL = 'https://extratoestudos.com.br/app';
+const ACCOUNT_LINK = 'https://extratoestudos.com.br/app?conta=1';
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function daysBetween(fromIso: string, toIso: string): number {
+  return Math.round((Date.parse(`${toIso}T00:00:00Z`) - Date.parse(`${fromIso}T00:00:00Z`)) / 86_400_000);
+}
+
+/** Texto e HTML do resumo semanal a partir dos totais gravados por set_weekly_digest. */
 export function buildWeeklyDigest(
   displayName: string | null,
   summary: Record<string, unknown>
-): { subject: string; text: string } {
+): LifecycleEmailContent {
   const num = (key: string) => Math.max(0, Math.round(Number(summary[key]) || 0));
   const minutes = num('totalMinutes');
   const hours = `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')}`;
   const questions = num('questionsTotal');
   const accuracy = questions > 0 ? Math.round((num('questionsCorrect') / questions) * 100) : null;
   const period = String(summary.periodLabel || 'última semana');
+  const greeting = `Olá, ${displayName || 'Estudante'}.`;
   const lines = [
-    `Olá, ${displayName || 'Estudante'}.`,
+    greeting,
     `Resumo da semana (${period}):`,
     `Tempo estudado: ${hours} em ${num('activeDaysCount')} dia(s), ${num('sessionsCount')} sessão(ões).`,
     questions > 0 ? `Questões: ${questions} (${accuracy}% de acerto).` : 'Nenhuma questão registrada na semana.',
-    'Abrir seu plano da semana: https://extratoestudos.com.br/app',
+    `Abrir seu plano da semana: ${APP_URL}`,
     'Para parar de receber, desligue o resumo semanal em Minha conta.',
   ];
-  return { subject: `Seu Extrato da Semana (${period}): ${hours} estudadas`, text: lines.join('\n') };
+  const subject = `Seu Extrato da Semana (${period}): ${hours} estudadas`;
+  const ctaLabel = 'Abrir plano da semana';
+  const html = renderBrandedEmailHtml({
+    eyebrow: 'Resumo semanal',
+    title: `Seu Extrato da Semana (${period})`,
+    paragraphs: lines.slice(0, 4),
+    ctaLabel,
+    ctaUrl: APP_URL,
+    footerNote: 'Para parar de receber o resumo às segundas-feiras, desligue a opção em Minha conta.',
+  });
+  return { subject, text: lines.join('\n'), html, ctaLabel, ctaUrl: APP_URL };
+}
+
+/** Aviso D+0 de boas-vindas ao teste grátis do Pro com checklist rápido de ativação. */
+export function buildTrialWelcomeEmail(
+  displayName: string | null,
+  endDateBr: string
+): LifecycleEmailContent {
+  const ctaUrl = ACCOUNT_LINK;
+  const ctaLabel = 'Conectar celular agora';
+  const subject = 'Seu teste grátis de 7 dias do Extrato Pro começou';
+  const paragraphs = [
+    `Olá, ${displayName || 'Estudante'}.`,
+    `Você ativou 7 dias gratuitos do Extrato de Estudos Pro (válido até ${endDateBr}), sem cartão e sem cobrança automática.`,
+    'Dois passos rápidos para sentir a diferença hoje: 1) conecte seu celular na nuvem em Minha conta (há um QR Code pronto lá); 2) abra o Simulador "E se?" para testar cenários de meta e prazo.',
+  ];
+  const text = [...paragraphs, `${ctaLabel}: ${ctaUrl}`].join('\n');
+  const html = renderBrandedEmailHtml({
+    eyebrow: 'Teste Pro · 7 dias grátis',
+    title: 'Aproveite seus 7 dias do Plano Pro',
+    paragraphs,
+    ctaLabel,
+    ctaUrl,
+  });
+  return { subject, text, html, ctaLabel, ctaUrl };
 }
 
 /** Aviso de fim do teste grátis do Pro: diffDays 2 (D-2) ou 1 (vence nas próximas 24 h). */
@@ -25,27 +80,125 @@ export function buildTrialEndingEmail(
   displayName: string | null,
   diffDays: number,
   endDateBr: string
-): { subject: string; text: string } {
+): LifecycleEmailContent {
   const endsToday = diffDays <= 1;
+  const ctaUrl = `${APP_URL}?upgrade=pro&ciclo=anual`;
+  const ctaLabel = 'Assinar Plano Pro';
   const lines = [
     `Olá, ${displayName || 'Estudante'}.`,
     endsToday
       ? `Seu teste grátis do Extrato Pro termina hoje (${endDateBr}).`
       : `Seu teste grátis do Extrato Pro termina em 2 dias (${endDateBr}).`,
-    'Para continuar com a sincronização na nuvem e os recursos Pro, assine por R$ 19,90/mês ou R$ 178,80/ano no PIX: https://extratoestudos.com.br/app',
+    `Para continuar com a sincronização na nuvem e os recursos Pro, assine por R$ 19,90/mês ou R$ 178,80/ano no PIX: ${ctaUrl}`,
     'Se não assinar, você volta ao plano Gratuito sem cobrança nenhuma, e seus dados continuam no aparelho.',
   ];
-  return {
-    subject: endsToday ? 'Seu teste do Extrato Pro termina hoje' : 'Seu teste do Extrato Pro termina em 2 dias',
-    text: lines.join('\n'),
-  };
+  const subject = endsToday ? 'Seu teste do Extrato Pro termina hoje' : 'Seu teste do Extrato Pro termina em 2 dias';
+  const html = renderBrandedEmailHtml({
+    eyebrow: 'Teste grátis do Pro',
+    title: subject,
+    paragraphs: [lines[0], lines[1], 'Seus dados locais continuam salvos no aparelho mesmo se você voltar ao Gratuito, sem nenhuma cobrança automática.'],
+    ctaLabel,
+    ctaUrl,
+  });
+  return { subject, text: lines.join('\n'), html, ctaLabel, ctaUrl };
 }
 
-const ACCOUNT_LINK = 'https://extratoestudos.com.br/app?conta=1';
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** Aviso pós-expiração do teste grátis (enviado quando o cron devolve o perfil ao Gratuito). */
+export function buildTrialExpiredEmail(displayName: string | null): LifecycleEmailContent {
+  const ctaUrl = `${APP_URL}?upgrade=pro&ciclo=anual`;
+  const ctaLabel = 'Continuar com o Plano Pro';
+  const subject = 'Seu teste grátis do Extrato Pro terminou';
+  const paragraphs = [
+    `Olá, ${displayName || 'Estudante'}.`,
+    'Seus 7 dias de teste do Plano Pro terminaram hoje e sua conta voltou ao plano Gratuito, sem nenhuma cobrança.',
+    'Todos os seus estudos continuam intactos neste navegador. Quando quiser retomar a sincronização entre aparelhos e até 100 disciplinas, reative o Pro em 1 clique no PIX.',
+  ];
+  const text = [...paragraphs, `${ctaLabel}: ${ctaUrl}`].join('\n');
+  const html = renderBrandedEmailHtml({
+    eyebrow: 'Resumo do seu teste',
+    title: 'Seu teste Pro terminou — seus estudos seguem salvos',
+    paragraphs,
+    ctaLabel,
+    ctaUrl,
+  });
+  return { subject, text, html, ctaLabel, ctaUrl };
+}
 
-function daysBetween(fromIso: string, toIso: string): number {
-  return Math.round((Date.parse(`${toIso}T00:00:00Z`) - Date.parse(`${fromIso}T00:00:00Z`)) / 86_400_000);
+/** Lembrete D-7 ou D-1 de vencimento do Pro via PIX, com deep-link para o ciclo do assinante. */
+export function buildPixExpiringEmail(
+  displayName: string | null,
+  diffDays: number,
+  endDateBr: string,
+  cycle: 'monthly' | 'annual' = 'annual'
+): LifecycleEmailContent {
+  const cicloParam = cycle === 'monthly' ? 'mensal' : 'anual';
+  const ctaUrl = `${APP_URL}?upgrade=pro&ciclo=${cicloParam}`;
+  const ctaLabel = 'Renovar no PIX agora';
+  const subject =
+    diffDays <= 1
+      ? 'Seu Extrato Pro vence amanhã — renove sem perder a sincronização'
+      : `Seu Extrato Pro vence em ${diffDays} dias (${endDateBr})`;
+  const paragraphs = [
+    `Olá, ${displayName || 'Estudante'}.`,
+    `Seu período do Extrato Pro via PIX vence em ${endDateBr}.`,
+    'Como o PIX não cobra sozinho, basta gerar o novo código em menos de 1 minuto — os dias restantes são somados automaticamente se você renovar antes do vencimento.',
+  ];
+  const text = [...paragraphs, `${ctaLabel}: ${ctaUrl}`].join('\n');
+  const html = renderBrandedEmailHtml({
+    eyebrow: 'Renovação PIX',
+    title: diffDays <= 1 ? 'Seu Extrato Pro vence amanhã' : `Seu Pro vence em ${endDateBr}`,
+    paragraphs,
+    ctaLabel,
+    ctaUrl,
+  });
+  return { subject, text, html, ctaLabel, ctaUrl };
+}
+
+/** Recuperação D+2 para assinantes PIX que passaram do vencimento sem renovar. */
+export function buildPixExpiredRecoveryEmail(
+  displayName: string | null,
+  endDateBr: string,
+  cycle: 'monthly' | 'annual' = 'annual'
+): LifecycleEmailContent {
+  const cicloParam = cycle === 'monthly' ? 'mensal' : 'anual';
+  const ctaUrl = `${APP_URL}?upgrade=pro&ciclo=${cicloParam}`;
+  const ctaLabel = 'Reativar Extrato Pro no PIX';
+  const subject = 'Sua assinatura PIX venceu — reative em 1 minuto';
+  const paragraphs = [
+    `Olá, ${displayName || 'Estudante'}.`,
+    `O período do seu Extrato Pro venceu em ${endDateBr}. Seus registros locais e na nuvem continuam preservados.`,
+    'Para retomar a sincronização automática entre computador e celular e os limites completos de edital, gere um novo PIX abaixo.',
+  ];
+  const text = [...paragraphs, `${ctaLabel}: ${ctaUrl}`].join('\n');
+  const html = renderBrandedEmailHtml({
+    eyebrow: 'Renovação pendente',
+    title: 'Retome sua sincronização na nuvem',
+    paragraphs,
+    ctaLabel,
+    ctaUrl,
+  });
+  return { subject, text, html, ctaLabel, ctaUrl };
+}
+
+/** Convite de upgrade Mensal -> Anual para assinantes PIX recorrentes. */
+export function buildMonthlyToAnnualNudgeEmail(displayName: string | null): LifecycleEmailContent {
+  const ctaUrl = `${APP_URL}?upgrade=pro&ciclo=anual`;
+  const ctaLabel = 'Mudar para o Plano Anual';
+  const subject = 'Economize R$ 60,00 trocando seu Pro Mensal pelo Anual';
+  const paragraphs = [
+    `Olá, ${displayName || 'Estudante'}.`,
+    'Você já renovou seu Extrato Pro Mensal no PIX nos últimos meses. No Plano Anual (R$ 178,80 à vista por 12 meses), você paga o equivalente a R$ 14,90/mês — uma economia de R$ 60,00 no ano.',
+    'Além disso, seus dias restantes do ciclo atual são somados ao novo período e você resolve 1 ano inteiro em um único PIX.',
+  ];
+  const text = [...paragraphs, `${ctaLabel}: ${ctaUrl}`].join('\n');
+  const html = renderBrandedEmailHtml({
+    eyebrow: 'Economize R$ 60,00 no ano',
+    title: 'Esqueça a renovação todo mês',
+    paragraphs,
+    ctaLabel,
+    ctaUrl,
+  });
+  return { subject, text, html, ctaLabel, ctaUrl };
 }
 
 export type RetentionNudge =
@@ -54,8 +207,6 @@ export type RetentionNudge =
 
 /**
  * Avisos de retenção (3.2) a partir das datas que o app grava em set_weekly_digest.
- * Folga de 2 dias para o cron que falhou um dia; a chave inclui a data, então cada
- * parada (ou cada prova) gera no máximo um aviso.
  */
 export function retentionNudges(profileId: string, summary: Record<string, unknown>, todayIso: string): RetentionNudge[] {
   const nudges: RetentionNudge[] = [];
@@ -72,30 +223,54 @@ export function retentionNudges(profileId: string, summary: Record<string, unkno
   return nudges;
 }
 
-export function buildRetentionEmail(displayName: string | null, nudge: RetentionNudge): { subject: string; text: string } {
+export function buildRetentionEmail(displayName: string | null, nudge: RetentionNudge): LifecycleEmailContent {
   const hello = `Olá, ${displayName || 'Estudante'}.`;
   const footer = `Para parar de receber estes avisos, desligue o resumo semanal em Minha conta: ${ACCOUNT_LINK}`;
   if (nudge.kind === 'inactive_7d') {
+    const subject = 'Faz uma semana que você não registra estudo';
+    const ctaLabel = 'Abrir o plano de hoje';
+    const paragraphs = [
+      hello,
+      `Seu último estudo registrado foi há ${nudge.days} dias.`,
+      'Uma sessão curta hoje já recoloca o plano em dia, e o app mostra por onde começar.',
+    ];
+    const html = renderBrandedEmailHtml({
+      eyebrow: 'Retomada de ritmo',
+      title: subject,
+      paragraphs,
+      ctaLabel,
+      ctaUrl: APP_URL,
+      footerNote: 'Para parar de receber estes lembretes, desligue o resumo semanal em Minha conta.',
+    });
     return {
-      subject: 'Faz uma semana que você não registra estudo',
-      text: [
-        hello,
-        `Seu último estudo registrado foi há ${nudge.days} dias.`,
-        'Uma sessão curta hoje já recoloca o plano em dia, e o app mostra por onde começar.',
-        'Abrir o plano de hoje: https://extratoestudos.com.br/app',
-        footer,
-      ].join('\n'),
+      subject,
+      text: [...paragraphs, `${ctaLabel}: ${APP_URL}`, footer].join('\n'),
+      html,
+      ctaLabel,
+      ctaUrl: APP_URL,
     };
   }
   const [year, month, day] = nudge.examDate.split('-');
+  const subject = `Faltam ${nudge.days} dias para a sua prova`;
+  const ctaLabel = 'Ver a reta final';
+  const paragraphs = [
+    hello,
+    `Sua prova está marcada para ${day}/${month}/${year}, daqui a ${nudge.days} dias.`,
+    'É uma boa hora para priorizar revisões e simulados. O app mostra as disciplinas que mais pesam e onde você está errando.',
+  ];
+  const html = renderBrandedEmailHtml({
+    eyebrow: 'Reta final da prova',
+    title: subject,
+    paragraphs,
+    ctaLabel,
+    ctaUrl: APP_URL,
+    footerNote: 'Para parar de receber estes lembretes, desligue o resumo semanal em Minha conta.',
+  });
   return {
-    subject: `Faltam ${nudge.days} dias para a sua prova`,
-    text: [
-      hello,
-      `Sua prova está marcada para ${day}/${month}/${year}, daqui a ${nudge.days} dias.`,
-      'É uma boa hora para priorizar revisões e simulados. O app mostra as disciplinas que mais pesam e onde você está errando.',
-      'Ver a reta final: https://extratoestudos.com.br/app',
-      footer,
-    ].join('\n'),
+    subject,
+    text: [...paragraphs, `${ctaLabel}: ${APP_URL}`, footer].join('\n'),
+    html,
+    ctaLabel,
+    ctaUrl: APP_URL,
   };
 }

@@ -62,8 +62,7 @@ test('filterCatalogItems — filtra por categoria corretamente', () => {
   assert.ok(bancarios.every(item => item.category === 'bancario'));
 
   const fiscais = filterCatalogItems(BUILTIN_EXAM_CATALOG, { category: 'fiscal' });
-  assert.equal(fiscais.length, 1);
-  assert.equal(fiscais[0].slug, 'receita-federal-afrfb');
+  assert.deepEqual(fiscais.map(item => item.slug).sort(), ['rfb-analista-tributario-2022', 'rfb-auditor-fiscal-2022']);
 
   const todos = filterCatalogItems(BUILTIN_EXAM_CATALOG, { category: 'todos' });
   assert.equal(todos.length, BUILTIN_EXAM_CATALOG.length);
@@ -75,8 +74,9 @@ test('filterCatalogItems — filtra por termo de busca insensível a maiúsculas
   assert.ok(porBanca.every(item => item.organizerBanca.toLowerCase() === 'cesgranrio'));
 
   const porAcento = filterCatalogItems(BUILTIN_EXAM_CATALOG, { query: 'policia' });
-  assert.ok(porAcento.length >= 1);
-  assert.equal(porAcento[0].slug, 'pf-agente-2021');
+  const slugs = porAcento.map(item => item.slug);
+  assert.ok(slugs.includes('pf-agente-policia-2025'));
+  assert.ok(slugs.includes('pcsp-delegado-2023'));
 
   const termoInexistente = filterCatalogItems(BUILTIN_EXAM_CATALOG, { query: 'concurso_inexistente_xyz' });
   assert.equal(termoInexistente.length, 0);
@@ -250,6 +250,21 @@ test('fetchExamBlueprint — recupera blueprint de slug conhecido', async () => 
 
   const inexistente = await fetchExamBlueprint('slug-desconhecido');
   assert.equal(inexistente, null);
+});
+
+test('fetchExamBlueprint — editais TJSP, PC-SP, PRF e PF saem do catálogo mestre, grátis e com as contagens da lista', async () => {
+  const slugs = ['tjsp-escrevente-2026', 'tjsp-oficial-justica-2026', 'pcsp-escrivao-2023', 'pcsp-investigador-2023', 'pcsp-delegado-2023', 'pcsp-perito-criminal-2023', 'prf-policial-2021', 'pf-agente-administrativo-2025',
+    'pf-delegado-2025', 'pf-escrivao-2025', 'pf-agente-policia-2025', 'pf-papiloscopista-2025', 'pf-perito-informatica-2025', 'pf-perito-contabil-2025',
+    'bb-agente-tecnologia-2022', 'inss-tecnico-2022', 'rfb-auditor-fiscal-2022', 'rfb-analista-tributario-2022', 'tse-analista-judiciario-2024', 'tse-tecnico-administrativo-2024'];
+  for (const slug of slugs) {
+    const item = BUILTIN_EXAM_CATALOG.find(i => i.slug === slug);
+    assert.equal(item.isPremium, false);
+    const bp = await fetchExamBlueprint(slug);
+    assert.equal(bp.id, slug);
+    assert.equal(bp.subjects.length, item.subjectsCount);
+    assert.equal(bp.subjects.reduce((n, s) => n + s.topics.length, 0), item.topicsCount);
+  }
+  assert.ok(!BUILTIN_EXAM_CATALOG.some(i => i.slug === 'tjsp-escrevente-2024'));
 });
 
 test('CloudExamCatalogModal — renderiza com Lucide Icons e conformidade estrita de Zero Emojis (WCAG AA)', () => {

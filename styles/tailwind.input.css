@@ -1314,6 +1314,379 @@
     border: 1px solid color-mix(in srgb, var(--secondary-strong) 32%, transparent);
   }
 
+  .landing-primary-link {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--action-primary-bg);
+    padding-inline: 1.5rem;
+    font-weight: 600;
+    color: var(--action-primary-text);
+    text-decoration: none;
+  }
+
+  .landing-primary-link:hover {
+    background-color: var(--action-primary-hover);
+  }
+
+  .landing-cta-link {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--secondary);
+    padding-inline: 1.75rem;
+    font-weight: 600;
+    color: var(--on-secondary);
+    text-decoration: none;
+    box-shadow: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
+  }
+
+  .landing-cta-link:hover {
+    background-color: var(--secondary-hover);
+  }
+
+  .landing-eyebrow {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--secondary-text);
+  }
+
+  .landing-nav-link {
+    display: inline-flex;
+    min-height: var(--touch-target);
+    align-items: center;
+    white-space: nowrap;
+    padding-inline: 0.5rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    text-underline-offset: 4px;
+  }
+
+  .landing-nav-link:hover {
+    color: var(--brand);
+    text-decoration-line: underline;
+  }
+
+  .landing-section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--brand);
+  }
+
+  .landing-wrap {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 1280px;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .landing-wrap {
+      padding-inline: 2rem;
+    }
+
+    .landing-sec {
+      padding-block: 6rem;
+    }
+  }
+
+  .landing-sec {
+    padding-block: 4rem;
+  }
+
+  .landing-pill-badge {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-card);
+    padding: 0.375rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--brand);
+  }
+
+  .landing-faq-item {
+    border-radius: var(--radius-default);
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-page);
+    padding-inline: 1.25rem;
+  }
+
+  .landing-faq-summary {
+    display: flex;
+    min-height: var(--touch-target);
+    cursor: pointer;
+    list-style: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-radius: var(--radius-default);
+    padding-block: 1rem;
+    font-weight: 500;
+    color: var(--brand);
+  }
+
+  .landing-center-hdr {
+    margin-inline: auto;
+    max-width: 720px;
+    text-align: center;
+  }
+
+  .landing-bento-3 {
+    margin-top: 3rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .landing-bento-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .landing-sit-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 28px;
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-page);
+  }
+
+  .landing-step-card {
+    border-radius: 28px;
+    background-color: var(--surface-card);
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .landing-step-card {
+      padding: 2rem;
+    }
+  }
+
+  .landing-marquee-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    border-radius: 9999px;
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-card);
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--brand);
+  }
+
+  .landing-secondary-link {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-card);
+    padding-inline: 1.5rem;
+    font-weight: 600;
+    color: var(--brand);
+    text-decoration: none;
+  }
+
+  .landing-secondary-link:hover {
+    background-color: var(--surface-subtle);
+  }
+
+  .landing-float-badge {
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: var(--radius-default);
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-card);
+    padding: 0.75rem 1.25rem 0.75rem 0.75rem;
+    box-shadow: 0 20px 25px -5px var(--shadow-color), 0 8px 10px -6px var(--shadow-color);
+  }
+
+  .landing-price-list {
+    margin-bottom: 0;
+    list-style: none;
+    border-top: 1px solid var(--border-default);
+    padding: 1.5rem 0 0;
+  }
+
+  .landing-price-list > li + li {
+    margin-top: 0.75rem;
+  }
+
+  .landing-price-card {
+    border-radius: var(--radius-default);
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .landing-price-card {
+      padding: 2rem;
+    }
+  }
+
+  .landing-nav-bar {
+    display: flex;
+    min-height: 4rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-card);
+    padding-inline: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .landing-nav-bar {
+      gap: 1.5rem;
+      padding-inline: 1rem;
+    }
+  }
+
+  .landing-brand-link {
+    display: inline-flex;
+    min-height: var(--touch-target);
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--brand);
+    text-decoration: none;
+  }
+
+  @media (min-width: 640px) {
+    .landing-brand-link {
+      font-size: 1.125rem;
+    }
+  }
+
+  .landing-preview-fig {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 28px;
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-card);
+    padding: 0.75rem;
+    box-shadow: 0 25px 50px -12px var(--shadow-color);
+  }
+
+  @media (min-width: 640px) {
+    .landing-preview-fig {
+      padding: 1.25rem;
+    }
+  }
+
+  .landing-dark-grid {
+    display: grid;
+    align-items: center;
+    gap: 3rem;
+    padding-block: 4rem;
+  }
+
+  @media (min-width: 640px) {
+    .landing-dark-grid {
+      padding-block: 6rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .landing-dark-grid {
+      grid-template-columns: 1fr 1.05fr;
+      gap: 5rem;
+    }
+  }
+
+  .landing-cta-box {
+    position: relative;
+    overflow: hidden;
+    border-radius: 32px;
+    background-color: var(--surface-primary);
+    padding: 4rem 1.5rem;
+    text-align: center;
+    color: var(--text-inverse);
+  }
+
+  @media (min-width: 640px) {
+    .landing-cta-box {
+      padding: 6rem 3rem;
+    }
+  }
+
+  .landing-footer-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 640px) {
+    .landing-footer-nav {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 2rem;
+    }
+  }
+
+  .landing-cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .landing-cmp-table th,
+  .landing-cmp-table td {
+    padding: 0.75rem 1rem;
+  }
+
+  .landing-cmp-table thead tr {
+    border-bottom: 1px solid var(--border-default);
+    background-color: var(--surface-subtle);
+    color: var(--brand);
+  }
+
+  .landing-cmp-table thead th {
+    font-weight: 600;
+  }
+
+  .landing-cmp-table tbody tr + tr {
+    border-top: 1px solid var(--border-default);
+  }
+
+  .landing-cmp-table tbody th,
+  .landing-cmp-table tbody td:last-child {
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .landing-cmp-table tbody td:nth-child(2) {
+    color: var(--text-secondary);
+  }
+
   .ui-dialog--saas .ui-dialog__close:focus-visible {
     outline: 2px solid var(--secondary);
     outline-offset: 2px;

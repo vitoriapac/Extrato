@@ -1,14 +1,17 @@
 import { useState } from 'preact/hooks';
 import {
   buildWeeklyShareCaption,
+  type ShareCardFormat,
   type WeeklyShareCardData,
 } from '../../domain/analytics/weekly-share-card.js';
-import { Badge, Button, Dialog, Icon } from '../primitives/index.js';
+import { buildReferralUrl } from '../../domain/billing/referral.js';
+import { Badge, Button, Dialog, Icon, SegmentedControl } from '../primitives/index.js';
 
 export interface WeeklyShareCardModalProps {
   open: boolean;
   onClose: () => void;
   data: WeeklyShareCardData;
+  referralCode?: string | null;
 }
 
 function readThemeColor(cssVar: string, fallback: string): string {
@@ -17,11 +20,16 @@ function readThemeColor(cssVar: string, fallback: string): string {
   return value || fallback;
 }
 
-function renderShareCardPngDataUrl(data: WeeklyShareCardData): string | null {
+export function renderShareCardPngDataUrl(
+  data: WeeklyShareCardData,
+  format: ShareCardFormat = 'landscape',
+  referralUrl: string | null = null
+): string | null {
   if (typeof document === 'undefined') return null;
+  const isStory = format === 'story';
   const canvas = document.createElement('canvas');
-  canvas.width = 1200;
-  canvas.height = 630;
+  canvas.width = isStory ? 1080 : 1200;
+  canvas.height = isStory ? 1920 : 630;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
@@ -36,42 +44,6 @@ function renderShareCardPngDataUrl(data: WeeklyShareCardData): string | null {
   const highlightColor = readThemeColor('--secondary', '#E9953F');
   const highlightText = readThemeColor('--secondary-text', '#A8480A');
 
-  // Fundo externo
-  ctx.fillStyle = pageColor;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  // Cartão central arredondado com recorte limpo
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(48, 48, 1104, 534, 24);
-  ctx.clip();
-
-  ctx.fillStyle = cardColor;
-  ctx.fillRect(48, 48, 1104, 534);
-
-  // Cabeçalho musgo editorial + faixa superior laranja
-  ctx.fillStyle = headerBg;
-  ctx.fillRect(48, 48, 1104, 176);
-
-  ctx.fillStyle = highlightColor;
-  ctx.fillRect(48, 48, 1104, 8);
-
-  // Eyebrow em laranja e nome em destaque sobre o cabeçalho musgo
-  ctx.fillStyle = highlightColor;
-  ctx.font = '600 18px "IBM Plex Sans", "Segoe UI", Arial, sans-serif';
-  ctx.fillText('EXTRATO DE ESTUDOS', 96, 108);
-
-  ctx.fillStyle = headerText;
-  ctx.font = '600 42px Fraunces, Georgia, serif';
-  ctx.fillText(data.displayName, 96, 166);
-
-  ctx.font = '500 20px "IBM Plex Mono", Consolas, monospace';
-  ctx.textAlign = 'right';
-  ctx.fillStyle = highlightColor;
-  ctx.fillText(`Semana: ${data.periodLabel}`, 1104, 108);
-  ctx.textAlign = 'left';
-
-  // Blocos de métricas (3 colunas)
   const metrics = [
     {
       label: 'HORAS LÍQUIDAS',
@@ -92,6 +64,125 @@ function renderShareCardPngDataUrl(data: WeeklyShareCardData): string | null {
           : 'Sem questões registradas',
     },
   ];
+
+  // Fundo externo
+  ctx.fillStyle = pageColor;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if (isStory) {
+    const padX = 64;
+    const cardW = canvas.width - padX * 2;
+    const cardY = 120;
+    const cardH = canvas.height - 240;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(padX, cardY, cardW, cardH, 32);
+    ctx.clip();
+
+    ctx.fillStyle = cardColor;
+    ctx.fillRect(padX, cardY, cardW, cardH);
+
+    // Cabeçalho musgo vertical + faixa superior laranja
+    ctx.fillStyle = headerBg;
+    ctx.fillRect(padX, cardY, cardW, 290);
+    ctx.fillStyle = highlightColor;
+    ctx.fillRect(padX, cardY, cardW, 12);
+
+    ctx.fillStyle = highlightColor;
+    ctx.font = '600 22px "IBM Plex Sans", "Segoe UI", Arial, sans-serif';
+    ctx.fillText('EXTRATO DE ESTUDOS · SEMANA', padX + 52, cardY + 86);
+
+    ctx.fillStyle = headerText;
+    ctx.font = '600 54px Fraunces, Georgia, serif';
+    ctx.fillText(data.displayName, padX + 52, cardY + 162);
+
+    ctx.fillStyle = highlightColor;
+    ctx.font = '500 24px "IBM Plex Mono", Consolas, monospace';
+    ctx.fillText(`Período: ${data.periodLabel}`, padX + 52, cardY + 224);
+
+    // 3 cards empilhados para leitura confortável em Stories
+    const innerPad = 52;
+    const boxW = cardW - innerPad * 2;
+    const boxH = 320;
+    const gap = 36;
+    const startY = cardY + 356;
+
+    metrics.forEach((metric, index) => {
+      const y = startY + index * (boxH + gap);
+      ctx.fillStyle = subtleColor;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(padX + innerPad, y, boxW, boxH, 24);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = highlightText;
+      ctx.font = '600 20px "IBM Plex Sans", "Segoe UI", Arial, sans-serif';
+      ctx.fillText(metric.label, padX + innerPad + 36, y + 66);
+
+      ctx.fillStyle = textColor;
+      ctx.font = '600 76px Fraunces, Georgia, serif';
+      ctx.fillText(metric.value, padX + innerPad + 36, y + 172);
+
+      ctx.fillStyle = secondaryColor;
+      ctx.font = '400 26px "IBM Plex Sans", "Segoe UI", Arial, sans-serif';
+      ctx.fillText(metric.sub, padX + innerPad + 36, y + 244);
+    });
+
+    // Rodapé do Story com link de indicação quando disponível
+    ctx.fillStyle = textColor;
+    ctx.font = '600 28px Fraunces, Georgia, serif';
+    ctx.fillText('Cada estudo soma.', padX + innerPad, cardY + cardH - 130);
+
+    ctx.fillStyle = secondaryColor;
+    ctx.font = '500 22px "IBM Plex Mono", Consolas, monospace';
+    ctx.fillText(
+      referralUrl ? referralUrl.replace(/^https?:\/\//, '') : 'extratoestudos.com.br',
+      padX + innerPad,
+      cardY + cardH - 72
+    );
+
+    ctx.restore();
+
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(padX, cardY, cardW, cardH, 32);
+    ctx.stroke();
+
+    return canvas.toDataURL('image/png');
+  }
+
+  // Formato paisagem 1200x630 (Feed / LinkedIn / X)
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(48, 48, 1104, 534, 24);
+  ctx.clip();
+
+  ctx.fillStyle = cardColor;
+  ctx.fillRect(48, 48, 1104, 534);
+
+  ctx.fillStyle = headerBg;
+  ctx.fillRect(48, 48, 1104, 176);
+
+  ctx.fillStyle = highlightColor;
+  ctx.fillRect(48, 48, 1104, 8);
+
+  ctx.fillStyle = highlightColor;
+  ctx.font = '600 18px "IBM Plex Sans", "Segoe UI", Arial, sans-serif';
+  ctx.fillText('EXTRATO DE ESTUDOS', 96, 108);
+
+  ctx.fillStyle = headerText;
+  ctx.font = '600 42px Fraunces, Georgia, serif';
+  ctx.fillText(data.displayName, 96, 166);
+
+  ctx.font = '500 20px "IBM Plex Mono", Consolas, monospace';
+  ctx.textAlign = 'right';
+  ctx.fillStyle = highlightColor;
+  ctx.fillText(`Semana: ${data.periodLabel}`, 1104, 108);
+  ctx.textAlign = 'left';
 
   const boxWidth = 316;
   const boxGap = 30;
@@ -122,10 +213,13 @@ function renderShareCardPngDataUrl(data: WeeklyShareCardData): string | null {
     ctx.fillText(metric.sub, x + 24, boxY + 160);
   });
 
-  // Rodapé do cartão
   ctx.fillStyle = secondaryColor;
   ctx.font = '500 18px "IBM Plex Mono", Consolas, monospace';
-  ctx.fillText('extratoestudos.com.br', 96, 536);
+  ctx.fillText(
+    referralUrl ? referralUrl.replace(/^https?:\/\//, '') : 'extratoestudos.com.br',
+    96,
+    536
+  );
 
   ctx.textAlign = 'right';
   ctx.fillText('Cada estudo soma.', 1104, 536);
@@ -133,7 +227,6 @@ function renderShareCardPngDataUrl(data: WeeklyShareCardData): string | null {
 
   ctx.restore();
 
-  // Contorno externo do cartão
   ctx.strokeStyle = borderColor;
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -143,28 +236,42 @@ function renderShareCardPngDataUrl(data: WeeklyShareCardData): string | null {
   return canvas.toDataURL('image/png');
 }
 
-export function WeeklyShareCardModal({ open, onClose, data }: WeeklyShareCardModalProps) {
+export function WeeklyShareCardModal({
+  open,
+  onClose,
+  data,
+  referralCode,
+}: WeeklyShareCardModalProps) {
+  const [format, setFormat] = useState<ShareCardFormat>('landscape');
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState<string | null>(null);
   const [downloadStatus, setDownloadStatus] = useState<string | null>(null);
+  const referralUrl = buildReferralUrl(referralCode);
 
   const handleDownloadPng = () => {
-    const dataUrl = renderShareCardPngDataUrl(data);
+    const dataUrl = renderShareCardPngDataUrl(data, format, referralUrl);
     if (!dataUrl || typeof document === 'undefined') {
       setDownloadStatus('Não foi possível gerar a imagem neste navegador.');
       return;
     }
     const link = document.createElement('a');
     link.href = dataUrl;
-    link.download = `extrato-semana-${data.periodEnd}.png`;
+    link.download =
+      format === 'story'
+        ? `extrato-semana-stories-${data.periodEnd}.png`
+        : `extrato-semana-${data.periodEnd}.png`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    setDownloadStatus('Imagem PNG baixada com sucesso.');
+    setDownloadStatus(
+      format === 'story'
+        ? 'Imagem vertical 9:16 (Stories) baixada com sucesso.'
+        : 'Imagem PNG baixada com sucesso.'
+    );
   };
 
   const handleCopyCaption = async () => {
-    const caption = buildWeeklyShareCaption(data);
+    const caption = buildWeeklyShareCaption(data, { referralUrl });
     setCopyError(null);
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
@@ -216,8 +323,27 @@ export function WeeklyShareCardModal({ open, onClose, data }: WeeklyShareCardMod
       }
     >
       <div class="flex flex-col gap-4 text-content-primary">
+        {/* Seletor de formato Feed (16:9 / 1200x630) ou Stories (9:16 / 1080x1920) */}
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-medium text-content-secondary">Formato do cartão PNG</span>
+          <SegmentedControl
+            size="sm"
+            label="Formato da imagem compartilhável"
+            value={format}
+            onChange={value => setFormat(value as ShareCardFormat)}
+            options={[
+              { value: 'landscape', label: 'Feed (1200×630)', icon: 'photo' },
+              { value: 'story', label: 'Stories 9:16', icon: 'devices' },
+            ]}
+          />
+        </div>
+
         {/* Prévia visual do cartão PNG */}
-        <div class="rounded-2xl overflow-hidden border border-border-default bg-surface-card">
+        <div
+          class={`rounded-2xl overflow-hidden border border-border-default bg-surface-card transition-all ${
+            format === 'story' ? 'max-w-[320px] mx-auto w-full' : 'w-full'
+          }`}
+        >
           <div class="bg-surface-subtle border-b border-border-default px-5 py-4 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-col gap-0.5">
               <span class="text-xs font-semibold uppercase tracking-wider text-highlight-text">
@@ -233,7 +359,11 @@ export function WeeklyShareCardModal({ open, onClose, data }: WeeklyShareCardMod
           </div>
 
           <div class="p-5 flex flex-col gap-4">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div
+              class={`grid gap-3 ${
+                format === 'story' ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-3'
+              }`}
+            >
               <div class="p-3.5 rounded-xl border border-border-default bg-surface-subtle/70 flex flex-col gap-1">
                 <span class="text-xs font-semibold uppercase tracking-wide text-highlight-text flex items-center gap-1.5">
                   <Icon name="clock" size={14} class="text-highlight-text" />
@@ -276,9 +406,13 @@ export function WeeklyShareCardModal({ open, onClose, data }: WeeklyShareCardMod
               </div>
             </div>
 
-            <div class="flex items-center justify-between text-xs font-data text-content-secondary pt-2 border-t border-border-default">
-              <span>extratoestudos.com.br</span>
-              <span>Resumo dos últimos 7 dias</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-data text-content-secondary pt-2 border-t border-border-default">
+              <span class="truncate">
+                {referralUrl ? referralUrl.replace(/^https?:\/\//, '') : 'extratoestudos.com.br'}
+              </span>
+              <span>
+                {referralUrl ? 'Indicação: +30 dias de Pro' : 'Resumo dos últimos 7 dias'}
+              </span>
             </div>
           </div>
         </div>

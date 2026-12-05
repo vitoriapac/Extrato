@@ -1,11 +1,15 @@
 import { useState } from 'preact/hooks';
 import { CANCEL_REASONS, type CancelReasonCode, type PlanTier } from '../../domain/billing/entitlements.js';
+import type { SubscriptionBannerState } from '../../domain/billing/subscription-status-banner.js';
 import type { UserRole } from '../../auth/saas-auth-service.js';
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Dialog } from '../primitives/dialog.js';
 import { Icon } from '../primitives/icon.js';
 import { InputField } from '../primitives/input-field.js';
+import { ConnectMobileCard } from './ConnectMobileCard.js';
+import { ReferralCard } from './ReferralCard.js';
+import { SubscriptionStatusBanner } from './SubscriptionStatusBanner.js';
 
 export interface AuthAccountModalProps {
   open: boolean;
@@ -44,6 +48,12 @@ export interface AuthAccountModalProps {
   weeklyDigestOptIn?: boolean;
   onToggleWeeklyDigest?: (enabled: boolean) => void;
   onOpenShareCard?: () => void;
+  statusBanner?: SubscriptionBannerState | null;
+  activeSubjectsCount?: number;
+  referralCode?: string | null;
+  referralConvertedCount?: number;
+  referralBonusDays?: number;
+  onCopyReferral?: (url: string) => void;
 }
 
 function formatDateBR(isoString?: string | null): string {
@@ -92,6 +102,12 @@ export function AuthAccountModal({
   weeklyDigestOptIn = false,
   onToggleWeeklyDigest,
   onOpenShareCard,
+  statusBanner = null,
+  activeSubjectsCount,
+  referralCode = null,
+  referralConvertedCount = 0,
+  referralBonusDays = 0,
+  onCopyReferral,
 }: AuthAccountModalProps) {
   const [emailInput, setEmailInput] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -247,8 +263,18 @@ export function AuthAccountModal({
             </div>
           </div>
 
-          {/* Convite dedicado ao Plano Pro quando no Gratuito */}
-          {!isPaid && onOpenUpgrade && (
+          {/* Aviso de trial / vencimento PIX / retorno pós-teste */}
+          {statusBanner && onOpenUpgrade && (
+            <SubscriptionStatusBanner
+              banner={statusBanner}
+              variant="card"
+              activeSubjectsCount={activeSubjectsCount}
+              onAction={onOpenUpgrade}
+            />
+          )}
+
+          {/* Convite dedicado ao Plano Pro quando no Gratuito (oculto se o banner pós-teste já exibe o CTA) */}
+          {!isPaid && onOpenUpgrade && statusBanner?.kind !== 'trial_expired' && (
             <div class="p-4 rounded-2xl border-2 border-highlight-strong/50 bg-surface-highlight flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-start gap-3">
                 <span class="grid size-8 place-items-center rounded-full bg-highlight text-on-highlight shrink-0 mt-0.5">
@@ -471,6 +497,17 @@ export function AuthAccountModal({
                 </div>
               )}
             </div>
+          )}
+
+          {/* Conectar celular em 10s (QR Code) + Programa de indicação (+30 dias) */}
+          {isPaid && <ConnectMobileCard />}
+          {referralCode && (
+            <ReferralCard
+              referralCode={referralCode}
+              convertedCount={referralConvertedCount}
+              bonusDays={referralBonusDays}
+              onCopyReferral={onCopyReferral}
+            />
           )}
 
           {/* Preferência de Resumo Semanal */}

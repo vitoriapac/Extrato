@@ -114,14 +114,27 @@ export function buildWeeklyShareCardData(input: WeeklyShareCardInput): WeeklySha
   };
 }
 
-export function buildWeeklyShareCaption(data: WeeklyShareCardData): string {
+export type ShareCardFormat = 'landscape' | 'story';
+
+export interface BuildWeeklyShareCaptionOptions {
+  referralUrl?: string | null;
+}
+
+export function buildWeeklyShareCaption(
+  data: WeeklyShareCardData,
+  options: BuildWeeklyShareCaptionOptions = {}
+): string {
   const accuracyPart =
     data.accuracyPercent !== null
       ? ` | ${data.accuracyPercent}% de acerto (${data.questionsCorrect}/${data.questionsTotal} questões)`
       : '';
+  const referralUrl = options.referralUrl?.trim();
+  const footerLine = referralUrl
+    ? `Registrado no Extrato de Estudos · Comece por aqui: ${referralUrl}`
+    : 'Registrado no Extrato de Estudos (extratoestudos.com.br)';
   return [
     `Extrato da Semana (${data.periodLabel}) — ${data.displayName}`,
     `${data.formattedHours} líquidos em ${data.activeDaysCount} dia(s) | Sequência: ${data.streakDays} dia(s)${accuracyPart}`,
-    'Registrado no Extrato de Estudos (extratoestudos.com.br)',
+    footerLine,
   ].join('\n');
 }

@@ -14,6 +14,9 @@ export type TelemetryEventName =
   | 'cloud_sync_manual'
   | 'weekly_digest_opt_in_changed'
   | 'weekly_share_card_opened'
+  | 'referral_link_copied'
+  | 'pdf_preview_opened'
+  | 'trial_banner_cta_clicked'
   | 'client_error';
 
 export interface PostHogClientConfig {

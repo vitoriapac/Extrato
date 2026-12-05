@@ -97,5 +97,680 @@
         "totalPoints": 10
       }
     }
+  },
+  "tjsp-oficial-justica-2026": {
+    "label": "TJSP — Oficial de Justiça 2026",
+    "totalQuestions": 70,
+    "totalObjectivePoints": 70,
+    "scoringNote": "Todas as questões valem o mesmo; a nota vai de 0 a 10 e os blocos I e II exigem 50% de acertos cada.",
+    "disciplines": {
+      "Língua Portuguesa": {
+        "questions": 15,
+        "questionWeight": 1,
+        "totalPoints": 15
+      },
+      "Conhecimentos Específicos": {
+        "questions": 40,
+        "questionWeight": 1,
+        "totalPoints": 40
+      },
+      "Atualidades": {
+        "questions": 3,
+        "questionWeight": 1,
+        "totalPoints": 3
+      },
+      "Matemática": {
+        "questions": 3,
+        "questionWeight": 1,
+        "totalPoints": 3
+      },
+      "Raciocínio Lógico": {
+        "questions": 4,
+        "questionWeight": 1,
+        "totalPoints": 4
+      },
+      "Informática": {
+        "questions": 5,
+        "questionWeight": 1,
+        "totalPoints": 5
+      }
+    }
+  },
+  "tjsp-escrevente-2026": {
+    "label": "TJSP — Escrevente Técnico Judiciário 2026",
+    "totalQuestions": 70,
+    "totalObjectivePoints": 70,
+    "scoringNote": "Todas as questões valem o mesmo; a nota vai de 0 a 10 e os blocos I e II exigem 50% de acertos cada.",
+    "disciplines": {
+      "Língua Portuguesa": {
+        "questions": 16,
+        "questionWeight": 1,
+        "totalPoints": 16
+      },
+      "Conhecimentos em Direito": {
+        "questions": 30,
+        "questionWeight": 1,
+        "totalPoints": 30
+      },
+      "Atualidades": {
+        "questions": 4,
+        "questionWeight": 1,
+        "totalPoints": 4
+      },
+      "Matemática": {
+        "questions": 4,
+        "questionWeight": 1,
+        "totalPoints": 4
+      },
+      "Informática": {
+        "questions": 9,
+        "questionWeight": 1,
+        "totalPoints": 9
+      },
+      "Raciocínio Lógico": {
+        "questions": 7,
+        "questionWeight": 1,
+        "totalPoints": 7
+      }
+    }
+  },
+  "pcsp-escrivao-2023": {
+    "label": "PC-SP — Escrivão de Polícia 2023",
+    "totalQuestions": 80,
+    "totalObjectivePoints": 80,
+    "scoringNote": "Todas as questões valem o mesmo; a nota vai de 0 a 100 e é preciso acertar ao menos 50% em cada módulo.",
+    "disciplines": {
+      "Noções de Direito": {
+        "questions": 30,
+        "questionWeight": 1,
+        "totalPoints": 30
+      },
+      "Noções de Criminologia": {
+        "questions": 14,
+        "questionWeight": 1,
+        "totalPoints": 14
+      },
+      "Noções de Informática": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      },
+      "Noções de Lógica": {
+        "questions": 6,
+        "questionWeight": 1,
+        "totalPoints": 6
+      },
+      "Língua Portuguesa": {
+        "questions": 20,
+        "questionWeight": 1,
+        "totalPoints": 20
+      }
+    }
+  },
+  "pcsp-investigador-2023": {
+    "label": "PC-SP — Investigador de Polícia 2023",
+    "totalQuestions": 80,
+    "totalObjectivePoints": 80,
+    "scoringNote": "Todas as questões valem o mesmo; a nota vai de 0 a 100 e é preciso acertar ao menos 50% em cada módulo.",
+    "disciplines": {
+      "Língua Portuguesa": {
+        "questions": 20,
+        "questionWeight": 1,
+        "totalPoints": 20
+      },
+      "Noções de Direito": {
+        "questions": 30,
+        "questionWeight": 1,
+        "totalPoints": 30
+      },
+      "Noções de Criminologia": {
+        "questions": 14,
+        "questionWeight": 1,
+        "totalPoints": 14
+      },
+      "Noções de Lógica": {
+        "questions": 6,
+        "questionWeight": 1,
+        "totalPoints": 6
+      },
+      "Noções de Informática": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      }
+    }
+  },
+  "pcsp-delegado-2023": {
+    "label": "PC-SP — Delegado de Polícia 2023",
+    "totalQuestions": 80,
+    "totalObjectivePoints": 80,
+    "scoringNote": "Todas as questões valem o mesmo; a nota vai de 0 a 100 e é preciso acertar ao menos 50% em cada módulo.",
+    "disciplines": {
+      "Direito Penal": {
+        "questions": 12,
+        "questionWeight": 1,
+        "totalPoints": 12
+      },
+      "Direito Processual Penal": {
+        "questions": 12,
+        "questionWeight": 1,
+        "totalPoints": 12
+      },
+      "Legislação Especial": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      },
+      "Direito Constitucional": {
+        "questions": 12,
+        "questionWeight": 1,
+        "totalPoints": 12
+      },
+      "Direitos Humanos": {
+        "questions": 12,
+        "questionWeight": 1,
+        "totalPoints": 12
+      },
+      "Direito Administrativo": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      },
+      "Medicina Legal": {
+        "questions": 3,
+        "questionWeight": 1,
+        "totalPoints": 3
+      },
+      "Direito Civil": {
+        "questions": 3,
+        "questionWeight": 1,
+        "totalPoints": 3
+      },
+      "Criminologia": {
+        "questions": 3,
+        "questionWeight": 1,
+        "totalPoints": 3
+      },
+      "Noções de Informática": {
+        "questions": 3,
+        "questionWeight": 1,
+        "totalPoints": 3
+      }
+    }
+  },
+  "pcsp-perito-criminal-2023": {
+    "label": "PC-SP — Perito Criminal 2023",
+    "totalQuestions": 80,
+    "totalObjectivePoints": 80,
+    "scoringNote": "Todas as questões valem o mesmo; a nota vai de 0 a 100 e é preciso acertar ao menos 50% em cada módulo.",
+    "disciplines": {
+      "Noções de Direito": {
+        "questions": 5,
+        "questionWeight": 1,
+        "totalPoints": 5
+      },
+      "Noções de Criminologia": {
+        "questions": 4,
+        "questionWeight": 1,
+        "totalPoints": 4
+      },
+      "Criminalística": {
+        "questions": 5,
+        "questionWeight": 1,
+        "totalPoints": 5
+      },
+      "Noções de Medicina Legal": {
+        "questions": 4,
+        "questionWeight": 1,
+        "totalPoints": 4
+      },
+      "Matemática e Raciocínio Lógico": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      },
+      "Informática": {
+        "questions": 6,
+        "questionWeight": 1,
+        "totalPoints": 6
+      },
+      "Biologia": {
+        "questions": 9,
+        "questionWeight": 1,
+        "totalPoints": 9
+      },
+      "Física": {
+        "questions": 9,
+        "questionWeight": 1,
+        "totalPoints": 9
+      },
+      "Química": {
+        "questions": 9,
+        "questionWeight": 1,
+        "totalPoints": 9
+      },
+      "Contabilidade": {
+        "questions": 9,
+        "questionWeight": 1,
+        "totalPoints": 9
+      },
+      "Língua Portuguesa": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      }
+    }
+  },
+  "prf-policial-2021": {
+    "label": "PRF — Policial Rodoviário Federal 2021",
+    "totalQuestions": 120,
+    "totalObjectivePoints": 120,
+    "scoringNote": "Itens de certo ou errado: cada acerto vale 1 ponto e cada erro tira 1 ponto. É preciso fazer ao menos 15 pontos no Bloco I, 10 no Bloco II, 10 no Bloco III e 50 no total.",
+    "disciplines": {
+      "Bloco I": {
+        "questions": 55,
+        "questionWeight": 1,
+        "totalPoints": 55
+      },
+      "Legislação de Trânsito": {
+        "questions": 30,
+        "questionWeight": 1,
+        "totalPoints": 30
+      },
+      "Bloco III": {
+        "questions": 35,
+        "questionWeight": 1,
+        "totalPoints": 35
+      }
+    }
+  },
+  "pf-agente-administrativo-2025": {
+    "label": "PF — Agente Administrativo 2025",
+    "totalQuestions": 120,
+    "totalObjectivePoints": 120,
+    "scoringNote": "Itens de certo ou errado: cada acerto vale 1 ponto e cada erro tira 1 ponto. É preciso fazer ao menos 10 pontos em Conhecimentos Básicos, 21 em Conhecimentos Específicos e 36 no total.",
+    "disciplines": {
+      "Conhecimentos Básicos": {
+        "questions": 50,
+        "questionWeight": 1,
+        "totalPoints": 50
+      },
+      "Conhecimentos Específicos": {
+        "questions": 70,
+        "questionWeight": 1,
+        "totalPoints": 70
+      }
+    }
+  },
+  "pf-delegado-2025": {
+    "label": "PF — Delegado de Polícia Federal 2025",
+    "totalQuestions": 120,
+    "totalObjectivePoints": 120,
+    "scoringNote": "Itens de certo ou errado: cada acerto vale 1 ponto e cada erro tira 1 ponto. É preciso fazer ao menos 48 pontos na prova objetiva.",
+    "disciplines": {
+      "Conhecimentos específicos": {
+        "questions": 120,
+        "questionWeight": 1,
+        "totalPoints": 120
+      }
+    }
+  },
+  "pf-escrivao-2025": {
+    "label": "PF — Escrivão de Polícia Federal 2025",
+    "totalQuestions": 120,
+    "totalObjectivePoints": 120,
+    "scoringNote": "Itens de certo ou errado: cada acerto vale 1 ponto e cada erro tira 1 ponto. É preciso fazer ao menos 6 pontos no Bloco I, 3 no Bloco II, 2 no Bloco III e 48 no total.",
+    "disciplines": {
+      "Bloco I": {
+        "questions": 60,
+        "questionWeight": 1,
+        "totalPoints": 60
+      },
+      "Bloco II": {
+        "questions": 36,
+        "questionWeight": 1,
+        "totalPoints": 36
+      },
+      "Bloco III": {
+        "questions": 24,
+        "questionWeight": 1,
+        "totalPoints": 24
+      }
+    }
+  },
+  "pf-agente-policia-2025": {
+    "label": "PF — Agente de Polícia Federal 2025",
+    "totalQuestions": 120,
+    "totalObjectivePoints": 120,
+    "scoringNote": "Itens de certo ou errado: cada acerto vale 1 ponto e cada erro tira 1 ponto. É preciso fazer ao menos 6 pontos no Bloco I, 3 no Bloco II, 2 no Bloco III e 48 no total.",
+    "disciplines": {
+      "Bloco I": {
+        "questions": 60,
+        "questionWeight": 1,
+        "totalPoints": 60
+      },
+      "Bloco II": {
+        "questions": 36,
+        "questionWeight": 1,
+        "totalPoints": 36
+      },
+      "Bloco III": {
+        "questions": 24,
+        "questionWeight": 1,
+        "totalPoints": 24
+      }
+    }
+  },
+  "pf-papiloscopista-2025": {
+    "label": "PF — Papiloscopista Policial Federal 2025",
+    "totalQuestions": 120,
+    "totalObjectivePoints": 120,
+    "scoringNote": "Itens de certo ou errado: cada acerto vale 1 ponto e cada erro tira 1 ponto. É preciso fazer ao menos 6 pontos no Bloco I, 3 no Bloco II, 2 no Bloco III e 48 no total.",
+    "disciplines": {
+      "Bloco I": {
+        "questions": 60,
+        "questionWeight": 1,
+        "totalPoints": 60
+      },
+      "Bloco II": {
+        "questions": 36,
+        "questionWeight": 1,
+        "totalPoints": 36
+      },
+      "Bloco III": {
+        "questions": 24,
+        "questionWeight": 1,
+        "totalPoints": 24
+      }
+    }
+  },
+  "pf-perito-informatica-2025": {
+    "label": "PF — Perito Criminal Federal (Informática Forense) 2025",
+    "totalQuestions": 120,
+    "totalObjectivePoints": 120,
+    "scoringNote": "Itens de certo ou errado: cada acerto vale 1 ponto e cada erro tira 1 ponto. É preciso fazer ao menos 10 pontos nos conhecimentos básicos, 21 nos específicos e 48 no total.",
+    "disciplines": {
+      "Conhecimentos básicos": {
+        "questions": 50,
+        "questionWeight": 1,
+        "totalPoints": 50
+      },
+      "Conhecimentos específicos": {
+        "questions": 70,
+        "questionWeight": 1,
+        "totalPoints": 70
+      }
+    }
+  },
+  "pf-perito-contabil-2025": {
+    "label": "PF — Perito Criminal Federal (Contábil-Financeira) 2025",
+    "totalQuestions": 120,
+    "totalObjectivePoints": 120,
+    "scoringNote": "Itens de certo ou errado: cada acerto vale 1 ponto e cada erro tira 1 ponto. É preciso fazer ao menos 10 pontos nos conhecimentos básicos, 21 nos específicos e 48 no total.",
+    "disciplines": {
+      "Conhecimentos básicos": {
+        "questions": 50,
+        "questionWeight": 1,
+        "totalPoints": 50
+      },
+      "Conhecimentos específicos": {
+        "questions": 70,
+        "questionWeight": 1,
+        "totalPoints": 70
+      }
+    }
+  },
+  "bb-agente-tecnologia-2022": {
+    "label": "Banco do Brasil — Agente de Tecnologia 2022",
+    "totalQuestions": 70,
+    "totalObjectivePoints": 100,
+    "scoringNote": "Questões de múltipla escolha com pesos diferentes (1,0 ou 1,5 ponto), somando 100 pontos; a redação vale mais 100 pontos.",
+    "disciplines": {
+      "Língua Portuguesa": {
+        "questions": 10,
+        "questionWeight": 1.5,
+        "totalPoints": 15
+      },
+      "Língua Inglesa": {
+        "questions": 5,
+        "questionWeight": 1,
+        "totalPoints": 5
+      },
+      "Matemática": {
+        "questions": 5,
+        "questionWeight": 1.5,
+        "totalPoints": 7.5
+      },
+      "Atualidades do Mercado Financeiro": {
+        "questions": 5,
+        "questionWeight": 1,
+        "totalPoints": 5
+      },
+      "Probabilidade e Estatística": {
+        "questions": 5,
+        "questionWeight": 1.5,
+        "totalPoints": 7.5
+      },
+      "Conhecimentos Bancários": {
+        "questions": 5,
+        "questionWeight": 1.5,
+        "totalPoints": 7.5
+      },
+      "Tecnologia da Informação": {
+        "questions": 35,
+        "questionWeight": 1.5,
+        "totalPoints": 52.5
+      }
+    }
+  },
+  "inss-tecnico-2022": {
+    "label": "INSS — Técnico do Seguro Social 2022",
+    "totalQuestions": 120,
+    "totalObjectivePoints": 120,
+    "scoringNote": "Itens de certo ou errado: cada acerto vale 1 ponto e cada erro tira 1 ponto. É preciso fazer ao menos 10 pontos nos conhecimentos básicos, 21 nos específicos e 36 no total.",
+    "disciplines": {
+      "Conhecimentos básicos": {
+        "questions": 50,
+        "questionWeight": 1,
+        "totalPoints": 50
+      },
+      "Conhecimentos específicos": {
+        "questions": 70,
+        "questionWeight": 1,
+        "totalPoints": 70
+      }
+    }
+  },
+  "rfb-auditor-fiscal-2022": {
+    "label": "Receita Federal — Auditor-Fiscal 2022",
+    "totalQuestions": 140,
+    "totalObjectivePoints": 140,
+    "scoringNote": "Questões de múltipla escolha valendo 1 ponto cada. É preciso acertar ao menos 50% dos conhecimentos básicos, 50% dos específicos e não zerar nenhuma disciplina.",
+    "disciplines": {
+      "Língua Portuguesa": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      },
+      "Língua Inglesa": {
+        "questions": 8,
+        "questionWeight": 1,
+        "totalPoints": 8
+      },
+      "Raciocínio Lógico - Matemático": {
+        "questions": 8,
+        "questionWeight": 1,
+        "totalPoints": 8
+      },
+      "Estatística": {
+        "questions": 6,
+        "questionWeight": 1,
+        "totalPoints": 6
+      },
+      "Economia e Finanças Públicas": {
+        "questions": 6,
+        "questionWeight": 1,
+        "totalPoints": 6
+      },
+      "Administração Geral": {
+        "questions": 8,
+        "questionWeight": 1,
+        "totalPoints": 8
+      },
+      "Administração Pública": {
+        "questions": 8,
+        "questionWeight": 1,
+        "totalPoints": 8
+      },
+      "Auditoria": {
+        "questions": 8,
+        "questionWeight": 1,
+        "totalPoints": 8
+      },
+      "Contabilidade Geral e Pública": {
+        "questions": 8,
+        "questionWeight": 1,
+        "totalPoints": 8
+      },
+      "Fluência em dados": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      },
+      "Direito Administrativo": {
+        "questions": 8,
+        "questionWeight": 1,
+        "totalPoints": 8
+      },
+      "Direito Constitucional": {
+        "questions": 8,
+        "questionWeight": 1,
+        "totalPoints": 8
+      },
+      "Direito Previdenciário": {
+        "questions": 8,
+        "questionWeight": 1,
+        "totalPoints": 8
+      },
+      "Direito Tributário": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      },
+      "Legislação Tributária": {
+        "questions": 8,
+        "questionWeight": 1,
+        "totalPoints": 8
+      },
+      "Comércio Internacional": {
+        "questions": 8,
+        "questionWeight": 1,
+        "totalPoints": 8
+      },
+      "Legislação Aduaneira": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      }
+    }
+  },
+  "rfb-analista-tributario-2022": {
+    "label": "Receita Federal — Analista-Tributário 2022",
+    "totalQuestions": 140,
+    "totalObjectivePoints": 140,
+    "scoringNote": "Questões de múltipla escolha valendo 1 ponto cada. É preciso acertar ao menos 50% dos conhecimentos básicos, 50% dos específicos e não zerar nenhuma disciplina.",
+    "disciplines": {
+      "Língua Portuguesa": {
+        "questions": 15,
+        "questionWeight": 1,
+        "totalPoints": 15
+      },
+      "Língua Inglesa": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      },
+      "Raciocínio Lógico - Matemático e Estatística": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      },
+      "Contabilidade Geral": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      },
+      "Administração Geral e Pública": {
+        "questions": 10,
+        "questionWeight": 1,
+        "totalPoints": 10
+      },
+      "Fluência em dados": {
+        "questions": 15,
+        "questionWeight": 1,
+        "totalPoints": 15
+      },
+      "Direito Constitucional": {
+        "questions": 14,
+        "questionWeight": 1,
+        "totalPoints": 14
+      },
+      "Direito Administrativo": {
+        "questions": 12,
+        "questionWeight": 1,
+        "totalPoints": 12
+      },
+      "Direito Tributário e Previdenciário": {
+        "questions": 16,
+        "questionWeight": 1,
+        "totalPoints": 16
+      },
+      "Legislação Tributária": {
+        "questions": 14,
+        "questionWeight": 1,
+        "totalPoints": 14
+      },
+      "Legislação Aduaneira": {
+        "questions": 14,
+        "questionWeight": 1,
+        "totalPoints": 14
+      }
+    }
+  },
+  "tse-analista-judiciario-2024": {
+    "label": "Justiça Eleitoral — Analista Judiciário (Área Judiciária) 2024",
+    "totalQuestions": 120,
+    "totalObjectivePoints": 190,
+    "scoringNote": "Itens de certo ou errado. Nos conhecimentos básicos, cada acerto vale 1 ponto e cada erro tira 1; nos específicos, cada acerto vale 2 pontos e cada erro tira 2. É preciso fazer ao menos 10 pontos nos básicos, 40 nos específicos e 55 no total.",
+    "disciplines": {
+      "Conhecimentos básicos": {
+        "questions": 50,
+        "questionWeight": 1,
+        "totalPoints": 50
+      },
+      "Conhecimentos específicos": {
+        "questions": 70,
+        "questionWeight": 2,
+        "totalPoints": 140
+      }
+    }
+  },
+  "tse-tecnico-administrativo-2024": {
+    "label": "Justiça Eleitoral — Técnico Judiciário (Área Administrativa) 2024",
+    "totalQuestions": 120,
+    "totalObjectivePoints": 190,
+    "scoringNote": "Itens de certo ou errado. Nos conhecimentos básicos, cada acerto vale 1 ponto e cada erro tira 1; nos específicos, cada acerto vale 2 pontos e cada erro tira 2. É preciso fazer ao menos 10 pontos nos básicos, 40 nos específicos e 55 no total.",
+    "disciplines": {
+      "Conhecimentos básicos": {
+        "questions": 50,
+        "questionWeight": 1,
+        "totalPoints": 50
+      },
+      "Conhecimentos específicos": {
+        "questions": 70,
+        "questionWeight": 2,
+        "totalPoints": 140
+      }
+    }
   }
 }

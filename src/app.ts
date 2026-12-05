@@ -54,6 +54,7 @@ import { createAchievementNotifier } from './ui/controllers/achievement-notifier
 import { buildAchievementNotice } from './application/achievements/achievement-notice.js';
 import { RENDER_SCOPE_SECTIONS, buildRenderSections } from './bootstrap/render-sections-config.js';
 import { createTestBridgeConfig } from './bootstrap/create-test-bridge-api.js';
+import { editalPageIdFromSearch } from './domain/exams/edital-page-ids.js';
 import {
   setupApplicationLifecycle,
   bootstrapAppRuntime,
@@ -427,8 +428,27 @@ const activateInitialTab = () => {
   syncEssentialUnlocks();
   uiControllers.tabRouter.activateInitialTab();
   uiControllers.firstAccessModalController?.checkAndTrigger();
+  openEditalFromPublicPage();
   scheduleAchievementCheck();
 };
+
+// "Importar no Extrato" das páginas /editais/<id> chega como ?edital=<id>: abre a importação
+// naquele edital, mede o clique e sai da URL para não reabrir ao recarregar.
+function openEditalFromPublicPage() {
+  const editalId = editalPageIdFromSearch(location.search);
+  if (!editalId) return;
+  const params = new URLSearchParams(location.search);
+  params.delete('edital');
+  const query = params.toString();
+  history.replaceState(history.state, '', location.pathname + (query ? `?${query}` : '') + location.hash);
+  document.dispatchEvent(
+    new CustomEvent('extrato:telemetry', {
+      detail: { event: 'landing_cta_click', properties: { featureKey: `edital_import:${editalId}` } },
+    })
+  );
+  // Na demo a importação fica bloqueada; o edital vale para os dados reais.
+  if (!IS_DEMO_MODE) void importControllers.examImportModalController.openExamImport(editalId, 'public_page');
+}
 const pristineTestState = TEST_MODE ? structuredCloneSafe(state) : null;
 
 bootstrapAppRuntime({

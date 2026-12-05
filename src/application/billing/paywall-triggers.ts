@@ -10,7 +10,14 @@ import {
 import { loadCachedProfile } from '../../auth/saas-auth-service.js';
 import { APP_MODES, readAppMode } from '../demo/demo-mode.js';
 
-export type EntitlementGateKind = 'subject' | 'exam' | 'flashcard' | 'what_if' | 'pdf_export';
+export type EntitlementGateKind =
+  | 'subject'
+  | 'exam'
+  | 'flashcard'
+  | 'what_if'
+  | 'pdf_export'
+  | 'cloud_sync'
+  | 'pdf_syllabus';
 
 export interface EntitlementGateResult {
   allowed: boolean;
@@ -20,12 +27,12 @@ export interface EntitlementGateResult {
 
 const GATE_COPY: Record<Exclude<EntitlementGateKind, 'subject'>, { title: string; description: string }> = {
   exam: {
-    title: `Limite de ${FREE_TIER_LIMITS.maxActiveExams} concurso ativo no plano Free`,
+    title: `Limite de ${FREE_TIER_LIMITS.maxActiveExams} concurso ativo no plano Gratuito`,
     description:
       `O plano Gratuito acompanha ${FREE_TIER_LIMITS.maxActiveExams} concurso ativo por vez. No Pro você acompanha até ${PRO_TIER_LIMITS.maxActiveExams} concursos ao mesmo tempo.`,
   },
   flashcard: {
-    title: `Limite de ${FREE_TIER_LIMITS.maxErrorFlashcards} flashcards no plano Free`,
+    title: `Limite de ${FREE_TIER_LIMITS.maxErrorFlashcards} flashcards no plano Gratuito`,
     description:
       `Você chegou aos ${FREE_TIER_LIMITS.maxErrorFlashcards} cartões do Caderno de Erros. No Pro, o caderno guarda até ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} cartões.`,
   },
@@ -38,6 +45,16 @@ const GATE_COPY: Record<Exclude<EntitlementGateKind, 'subject'>, { title: string
     title: 'Relatório Estratégico em PDF A4 (Plano Pro)',
     description:
       'Exporte seu dossiê completo de evolução, lacunas e aderência em PDF com o plano Pro.',
+  },
+  cloud_sync: {
+    title: 'Sincronização automática na nuvem (Plano Pro)',
+    description:
+      'No plano Pro seus estudos sincronizam entre computador e celular com backup automático na nuvem.',
+  },
+  pdf_syllabus: {
+    title: 'Importação de edital em PDF (Plano Pro)',
+    description:
+      'Extraia disciplinas e tópicos automaticamente de editais em PDF com o plano Pro.',
   },
 };
 
@@ -70,7 +87,45 @@ export function isEntitlementAllowed({
   if (kind === 'exam') return checkExamLimit(currentCount, entitlements).allowed;
   if (kind === 'flashcard') return checkFlashcardLimit(currentCount, entitlements).allowed;
   if (kind === 'what_if') return entitlements.canUseWhatIfSimulator;
+  if (kind === 'cloud_sync') return entitlements.canCloudSync;
+  if (kind === 'pdf_syllabus') return entitlements.canParsePdfSyllabus;
   return entitlements.canExportStrategicPdf;
+}
+
+export interface FreePlanUsageMeter {
+  kind: 'subject' | 'flashcard';
+  current: number;
+  limit: number;
+  percent: number;
+  nearLimit: boolean;
+  atLimit: boolean;
+}
+
+/** Retorna medidor de cota apenas quando no plano Gratuito (null no Pro ou Demonstração). */
+export function getFreePlanUsageMeter(
+  kind: 'subject' | 'flashcard',
+  currentCount: number,
+  profile: UserSubscriptionProfile | null = loadCachedProfile(),
+  isDemoMode = readAppMode(globalThis.sessionStorage) === APP_MODES.DEMO
+): FreePlanUsageMeter | null {
+  const entitlements = resolveEntitlements(profile, Date.now(), { isDemoMode });
+  if (entitlements.tier !== 'free' || entitlements.isDemoBypass) {
+    return null;
+  }
+  const limit =
+    kind === 'subject'
+      ? FREE_TIER_LIMITS.maxActiveSubjects
+      : FREE_TIER_LIMITS.maxErrorFlashcards;
+  const current = Math.max(0, Math.round(Number(currentCount) || 0));
+  const percent = Math.min(100, Math.round((current / limit) * 100));
+  return {
+    kind,
+    current,
+    limit,
+    percent,
+    nearLimit: percent >= 75,
+    atLimit: current >= limit,
+  };
 }
 
 /**

@@ -4505,7 +4505,7 @@
         "../../src/application/subjects/exam-import-service.js",
         "../../src/ui/components/CloudExamCatalogModal.js"
       ],
-      "staticTestDeclarations": 12,
+      "staticTestDeclarations": 13,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -5811,6 +5811,38 @@
       "removalDecision": "retain_pending_contract_review"
     },
     {
+      "file": "tests/unit/edital-pages.test.js",
+      "layer": "node",
+      "area": "Aplicação",
+      "areaBasis": "filename_hint",
+      "criticality": "functional",
+      "roles": [
+        "contract"
+      ],
+      "imports": [
+        "node:test",
+        "node:assert/strict",
+        "node:fs",
+        "../../src/domain/exams/edital-pages.js",
+        "../../src/domain/exams/exam-presets.js"
+      ],
+      "staticTestDeclarations": 8,
+      "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
+      "measuredCases": 0,
+      "observedCaseSeconds": null,
+      "durationBasis": "not_measured_per_file",
+      "snapshotPlatform": "none",
+      "currentGates": [
+        "npm test",
+        "check",
+        "test:fast UTC/SP",
+        "test:regression UTC/SP",
+        "test:full UTC/SP"
+      ],
+      "stability": "not_assessed",
+      "removalDecision": "retain_pending_contract_review"
+    },
+    {
       "file": "tests/unit/email-templates.test.js",
       "layer": "node",
       "area": "Aplicação",
@@ -6668,7 +6700,7 @@
         "node:assert/strict",
         "../../src/features/exam-import/exam-import-renderer.js"
       ],
-      "staticTestDeclarations": 1,
+      "staticTestDeclarations": 2,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -12644,6 +12676,52 @@
       "removalDecision": "retain_pending_contract_review"
     },
     {
+      "file": "tests/unit/saas-growth-features.test.js",
+      "layer": "node",
+      "area": "Aplicação",
+      "areaBasis": "filename_hint",
+      "criticality": "functional",
+      "roles": [
+        "contract"
+      ],
+      "imports": [
+        "node:assert/strict",
+        "node:test",
+        "preact",
+        "preact-render-to-string",
+        "../../src/domain/billing/subscription-status-banner.js",
+        "../../src/domain/billing/referral.js",
+        "../../src/domain/ui/qr-matrix.js",
+        "../../src/domain/analytics/weekly-share-card.js",
+        "../../src/application/billing/referral-storage.js",
+        "../../src/application/billing/paywall-triggers.js",
+        "../../supabase/functions/_shared/email-layout.ts",
+        "../../supabase/functions/_shared/weekly-digest.ts",
+        "../../src/ui/components/ConnectMobileCard.js",
+        "../../src/ui/components/PdfReportPreviewModal.js",
+        "../../src/ui/components/PlanLimitMeter.js",
+        "../../src/ui/components/ReferralCard.js",
+        "../../src/ui/components/SubscriptionStatusBanner.js",
+        "../../src/ui/components/WeeklyShareCardModal.js",
+        "../../src/ui/primitives/qr-code.js"
+      ],
+      "staticTestDeclarations": 15,
+      "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
+      "measuredCases": 0,
+      "observedCaseSeconds": null,
+      "durationBasis": "not_measured_per_file",
+      "snapshotPlatform": "none",
+      "currentGates": [
+        "npm test",
+        "check",
+        "test:fast UTC/SP",
+        "test:regression UTC/SP",
+        "test:full UTC/SP"
+      ],
+      "stability": "not_assessed",
+      "removalDecision": "retain_pending_contract_review"
+    },
+    {
       "file": "tests/unit/schema-migration-v37.test.js",
       "layer": "node",
       "area": "Aplicação",
@@ -12825,6 +12903,43 @@
         "../../src/ui/renderers/global-search-renderer.js"
       ],
       "staticTestDeclarations": 10,
+      "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
+      "measuredCases": 0,
+      "observedCaseSeconds": null,
+      "durationBasis": "not_measured_per_file",
+      "snapshotPlatform": "none",
+      "currentGates": [
+        "npm test",
+        "check",
+        "test:fast UTC/SP",
+        "test:regression UTC/SP",
+        "test:full UTC/SP"
+      ],
+      "stability": "not_assessed",
+      "removalDecision": "retain_pending_contract_review"
+    },
+    {
+      "file": "tests/unit/seo-public-pages.test.js",
+      "layer": "node",
+      "area": "Aplicação",
+      "areaBasis": "filename_hint",
+      "criticality": "functional",
+      "roles": [
+        "contract"
+      ],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:fs/promises",
+        "node:os",
+        "node:path",
+        "node:test",
+        "../../src/domain/exams/edital-page-ids.js",
+        "../../src/domain/exams/edital-pages.js",
+        "../../src/domain/seo/public-legal-pages.js",
+        "../../src/domain/seo/sitemap.js"
+      ],
+      "staticTestDeclarations": 7,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
