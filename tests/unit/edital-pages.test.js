@@ -2,12 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  EDITAL_CAREER_HUBS,
+  EDITAL_CAREER_SLUGS,
   EDITAL_PAGE_IDS,
   REFERENCE_WEEKLY_HOURS,
   buildEditalPageModel,
+  careerSlugForEditalId,
   editalPageIdFromSearch,
+  renderEditalCareerHubHtml,
   renderEditalIndexHtml,
   renderEditalPageHtml,
+  selectRelatedEditais,
 } from '../../src/domain/exams/edital-pages.js';
 import { EXAM_PRESETS } from '../../src/domain/exams/exam-presets.js';
 
@@ -154,4 +159,61 @@ test('editais: ?edital= só aceita os publicados', () => {
   assert.equal(editalPageIdFromSearch('?edital=empty'), null);
   assert.equal(editalPageIdFromSearch('?edital=<script>'), null);
   assert.equal(editalPageIdFromSearch(''), null);
+});
+
+test('editais: hubs por carreira cobrem 100% dos editais sem colisão de slug', () => {
+  const emojiRegex = /\p{Extended_Pictographic}/u;
+  const editalIdSet = new Set(/** @type {readonly string[]} */ (EDITAL_PAGE_IDS));
+  for (const careerSlug of EDITAL_CAREER_SLUGS) {
+    assert.equal(editalIdSet.has(careerSlug), false, `Colisão de slug com edital: ${careerSlug}`);
+  }
+
+  const models = EDITAL_PAGE_IDS.map(buildEditalPageModel);
+  let coveredCount = 0;
+  for (const hub of EDITAL_CAREER_HUBS) {
+    const careerModels = models.filter(m => careerSlugForEditalId(m.id) === hub.slug);
+    assert.ok(careerModels.length > 0, `Hub vazio: ${hub.slug}`);
+    coveredCount += careerModels.length;
+
+    const hubHtml = renderEditalCareerHubHtml(hub, careerModels);
+    assert.match(
+      hubHtml,
+      new RegExp(`<link rel="canonical" href="https://extratoestudos\\.com\\.br/editais/${hub.slug}">`)
+    );
+    assert.doesNotMatch(hubHtml, /<script(?! type="application\/ld\+json")/);
+    assert.equal(emojiRegex.test(hubHtml), false);
+    for (const m of careerModels) {
+      assert.match(hubHtml, new RegExp(`href="/editais/${m.id}"`));
+    }
+    const hubLd = JSON.parse(
+      hubHtml.match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1] || '{}'
+    );
+    assert.deepEqual(
+      hubLd['@graph'].map(item => item['@type']),
+      ['CollectionPage', 'ItemList', 'BreadcrumbList']
+    );
+  }
+  assert.equal(coveredCount, EDITAL_PAGE_IDS.length);
+
+  // Índice pesquisável inclui todos os hubs, busca e script externo CSP-safe
+  const indexHtml = renderEditalIndexHtml(models);
+  assert.match(indexHtml, /id="editalIndexSearch"/);
+  assert.match(indexHtml, /src="\/src\/edital-index-search\.js"/);
+  for (const slug of EDITAL_CAREER_SLUGS) {
+    assert.match(indexHtml, new RegExp(`href="/editais/${slug}"`));
+    assert.match(indexHtml, new RegExp(`data-edital-career-filter="${slug}"`));
+  }
+
+  // Editais relacionados nunca apontam para si próprios e mantêm CSP sem scripts extras
+  const tjspModel = models.find(m => m.id === 'tjsp-escrevente');
+  assert.ok(tjspModel);
+  const related = selectRelatedEditais(tjspModel.id, models, 6);
+  assert.equal(related.length, 6);
+  assert.equal(related.some(item => item.id === tjspModel.id), false);
+  assert.equal(related[0].id, 'tjsp-oficial-justica');
+
+  const relatedPageHtml = renderEditalPageHtml(tjspModel, models);
+  assert.match(relatedPageHtml, /Editais relacionados e próximos passos/);
+  assert.match(relatedPageHtml, /href="\/editais\/tjsp-oficial-justica"/);
+  assert.doesNotMatch(relatedPageHtml, /<script(?! type="application\/ld\+json")/);
 });

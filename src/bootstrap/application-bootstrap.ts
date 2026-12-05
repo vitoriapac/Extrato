@@ -21,6 +21,11 @@ import { getTelemetryAccessToken } from '../application/telemetry/telemetry-auth
 import { loadCachedProfile } from '../auth/saas-auth-service.js';
 import { createClientErrorReporter, type TelemetryEventName } from '../application/telemetry/posthog-client.js';
 import { markFirstOpen } from '../application/telemetry/first-session-timing.js';
+import {
+  acquisitionEventProperties,
+  extractAcquisitionContext,
+  resolveFirstTouchAttribution,
+} from '../domain/telemetry/acquisition-context.js';
 
 export interface ApplicationLifecycleConfig {
   window: Window | any;
@@ -55,8 +60,18 @@ export function setupApplicationLifecycle(config: ApplicationLifecycleConfig): v
         accessToken: await getTelemetryAccessToken(),
       }),
     });
+    const firstTouch = resolveFirstTouchAttribution(
+      config.window?.localStorage,
+      extractAcquisitionContext({
+        search: config.window?.location?.search || '',
+        referrer: config.document?.referrer || '',
+        currentOrigin: config.window?.location?.origin || '',
+      })
+    );
+    const attributionProps = acquisitionEventProperties(firstTouch);
+
     markFirstOpen(config.window?.localStorage);
-    void telemetry.track('app_opened', { featureKey: 'app_shell' });
+    void telemetry.track('app_opened', { featureKey: 'app_shell', ...attributionProps });
     mountSaaSAccount(config.document);
 
     config.document.addEventListener('click', (event: Event) => {
@@ -75,10 +90,22 @@ export function setupApplicationLifecycle(config: ApplicationLifecycleConfig): v
       reportClientError('unhandledrejection', event.reason);
     });
 
+    const funnelEvents = new Set<TelemetryEventName>([
+      'landing_cta_click',
+      'study_session_completed',
+      'paywall_opened',
+      'pro_trial_started',
+      'pro_checkout_started',
+      'pro_waitlist_joined',
+    ]);
+
     config.document.addEventListener('extrato:telemetry', (event: Event) => {
       const detail = (event as CustomEvent<{ event?: TelemetryEventName; properties?: Record<string, unknown> }>).detail;
       if (detail?.event) {
-        void telemetry.track(detail.event, detail.properties || {});
+        const props = funnelEvents.has(detail.event)
+          ? { ...attributionProps, ...(detail.properties || {}) }
+          : detail.properties || {};
+        void telemetry.track(detail.event, props);
       }
     });
   }

@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { ANNUAL_SAVINGS_FORMATTED } from '../../domain/billing/entitlements.js';
 import {
   formatPeriodEndShortBr,
   type SubscriptionBannerState,
@@ -100,7 +101,7 @@ export function SubscriptionStatusBanner({
         ? `Sua assinatura via PIX vence amanhã (${endShort})`
         : `Sua assinatura via PIX vence em ${banner.daysLeft} dia(s) (${endShort})`;
     detail =
-      'Como o PIX não renova sozinho, renove agora em menos de 1 minuto. Os dias que ainda restam são somados automaticamente.';
+      `Como o PIX não renova sozinho, renove agora em menos de 1 minuto (os dias restantes são somados). No plano anual você economiza ${ANNUAL_SAVINGS_FORMATTED} por ano e renova só uma vez.`;
     ctaLabel = 'Renovar no PIX';
   } else {
     iconName = 'crown';

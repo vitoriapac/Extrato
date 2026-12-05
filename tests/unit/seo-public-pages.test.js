@@ -114,9 +114,14 @@ test('buildProductionDist empacota privacidade.html, termos.html, sitemap.xml e 
     const terms = await readFile(join(out, 'termos.html'), 'utf8');
     const guidesHub = await readFile(join(out, 'guias.html'), 'utf8');
     const sitemap = await readFile(join(out, 'sitemap.xml'), 'utf8');
+    const policialHub = await readFile(join(out, 'editais', 'policiais.html'), 'utf8');
+    const searchScript = await readFile(join(out, 'src', 'edital-index-search.js'), 'utf8');
     assert.match(priv, /Política de Privacidade/);
     assert.match(terms, /Termos e Condições de Uso/);
     assert.match(guidesHub, /Guias práticos e comparativos/);
+    assert.match(policialHub, /Carreiras Policiais/);
+    assert.match(searchScript, /editalIndexSearch/);
+    assert.match(sitemap, /\/editais\/policiais<\/loc>/);
     assert.match(sitemap, /\/privacidade/);
     assert.match(sitemap, /\/termos/);
     assert.match(sitemap, /\/guias<\/loc>/);

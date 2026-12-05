@@ -20,6 +20,7 @@ const ROOT_FILES = [
 const SRC_RUNTIME_FILES = [
   'src/theme-bootstrap.js',
   'src/pwa.js',
+  'src/edital-index-search.js',
   'src/app.bundle.js',
   'src/landing.bundle.js',
   'src/analytics.bundle.js',

@@ -21,13 +21,15 @@ export function renderSitemapXml(
   editalIds: readonly string[],
   lastmod = PUBLIC_SEO_LASTMOD,
   guideSlugs: readonly string[] = [],
-  toolSlugs: readonly string[] = []
+  toolSlugs: readonly string[] = [],
+  editalCareerSlugs: readonly string[] = []
 ): string {
   const staticPaths = ['/', '/app', '/ajuda', '/privacidade', '/termos', '/editais'];
   const toolPaths = toolSlugs.length ? ['/ferramentas', ...toolSlugs.map(slug => `/ferramentas/${slug}`)] : [];
   const guidePaths = guideSlugs.length ? ['/guias', ...guideSlugs.map(slug => `/guias/${slug}`)] : [];
+  const careerPaths = editalCareerSlugs.map(slug => `/editais/${slug}`);
   const editalPaths = editalIds.map(id => `/editais/${id}`);
-  const allPaths = [...staticPaths, ...toolPaths, ...guidePaths, ...editalPaths];
+  const allPaths = [...staticPaths, ...toolPaths, ...guidePaths, ...careerPaths, ...editalPaths];
 
   const entries = allPaths
     .map(

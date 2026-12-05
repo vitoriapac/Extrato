@@ -1,9 +1,9 @@
 /**
- * Cabeçalho e rodapé compartilhados das páginas públicas editoriais (/guias e /ferramentas),
+ * Cabeçalho e rodapé compartilhados das páginas públicas (/guias, /ferramentas e /editais),
  * alinhados visualmente à landing page e protegidos para impressão (.no-print).
  */
 
-export function renderPublicHeader(active: 'guias' | 'ferramentas'): string {
+export function renderPublicHeader(active: 'guias' | 'ferramentas' | 'editais'): string {
   const navItem = (href: string, label: string, isActive: boolean, extraClass = '') => {
     const classes = ['pub-nav-link', isActive ? 'is-active' : '', extraClass].filter(Boolean).join(' ');
     return `<a href="${href}" class="${classes}"${isActive ? ' aria-current="page"' : ''}>${label}</a>`;
@@ -18,7 +18,7 @@ export function renderPublicHeader(active: 'guias' | 'ferramentas'): string {
       <div class="pub-nav-links">
         ${navItem('/ferramentas', 'Ferramentas', active === 'ferramentas')}
         ${navItem('/guias', 'Guias', active === 'guias')}
-        ${navItem('/editais', 'Editais', false, 'pub-nav-hide-sm')}
+        ${navItem('/editais', 'Editais', active === 'editais', active === 'editais' ? '' : 'pub-nav-hide-sm')}
         ${navItem('/ajuda', 'Ajuda', false, 'pub-nav-hide-sm')}
       </div>
       <a href="/app" class="pub-nav-cta">Abrir app</a>

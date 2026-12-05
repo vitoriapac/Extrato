@@ -209,3 +209,24 @@ test('ExamImportModalController - sem perfis, o edital vai para o blueprint e vi
   assert.equal(first.id, 'bb');
   assert.equal(first.subjects[0].subjectId, 'sub-1');
 });
+
+test('ExamImportModalController - entrada via página pública (?edital=) hidrata preset e abre no passo 2 já selecionado', async () => {
+  const { doc } = createMockDom();
+  const { context } = createBaseContext(doc);
+  let hydratedId = null;
+  /** @type {any} */ (context).ensureExamPreset = async presetId => {
+    hydratedId = presetId;
+    return context.EXAM_PRESETS[0];
+  };
+  const controller = createExamImportModalController(/** @type {any} */ (context));
+
+  await controller.openExamImport('bb-preset', 'public_page');
+  assert.equal(hydratedId, 'bb-preset');
+  assert.equal(controller.state.step, 2);
+  assert.equal(controller.state.topicIds.has('sub-1:top-1'), true);
+
+  // Abertura padrão sem origin public_page mantém passo 1 e 0 tópicos marcados.
+  await controller.openExamImport('bb-preset');
+  assert.equal(controller.state.step, 1);
+  assert.equal(controller.state.topicIds.size, 0);
+});

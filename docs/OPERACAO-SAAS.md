@@ -149,3 +149,25 @@ Antes de liberar tráfego pago ou campanhas externas após alterar funções/mig
    - Verifique no banco: registro em `billing_orders` com `status = 'PAID'`, `profiles.plan_tier = 'pro'`, `subscription_status = 'active'` e push/pull em `state-sync` respondendo HTTP `200`.
    - Teste que um segundo clique em checkout nessa conta retorna HTTP `409` enquanto houver mais de 7 dias no período.
    - Solicite ou processe o reembolso/estorno pelo fluxo administrativo (`refund-request` / AbacatePay) e confirme o retorno da conta para `free` (`canceled`).
+
+## 8. Funil Orgânico (PostHog) & Indexação (Search Console / Bing) — Sprint 3
+
+1. **Funil semanal de aquisição no PostHog:**
+   - Crie o *Funnel* com 5 etapas ordenadas:
+     1. `app_opened`
+     2. `study_session_completed` *(acompanhar em paralelo mediana p50 de `secondsSinceFirstOpen` com meta `< 60s`)*
+     3. `paywall_opened`
+     4. `pro_trial_started`
+     5. `pro_checkout_started`
+   - Quebre o funil pelas propriedades anexadas pelo primeiro toque ([acquisition-context.ts](../src/domain/telemetry/acquisition-context.ts)): `entryOrigin` (`edital_page`, `edital_hub`, `guide_page`, `tool_page`, `landing`, `external`, `direct`), `entryPath`, `utmSource`, `editalId` e `featureKey`.
+
+2. **Submissão e acompanhamento de indexação:**
+   - Envie `https://extratoestudos.com.br/sitemap.xml` no **Google Search Console** e no **Bing Webmaster Tools** (que também abastece a busca do ChatGPT).
+   - Priorize *Solicitar indexação* para a raiz (`/editais`, `/guias`, `/ferramentas`) e para os 7 hubs de carreira:
+     - `/editais/policiais`
+     - `/editais/tribunais`
+     - `/editais/bancarios`
+     - `/editais/fiscais`
+     - `/editais/cnu`
+     - `/editais/petroleo-energia`
+     - `/editais/administrativo-legislativo`

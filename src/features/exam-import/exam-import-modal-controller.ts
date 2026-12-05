@@ -2,6 +2,7 @@ import { h } from 'preact';
 import { mountPreact } from '../../ui/preact-mount.js';
 import { ExamImportModal } from '../../ui/modals/ExamImportModal.js';
 import { syncDialogOpen } from '../../ui/primitives/dialog.js';
+import { selectExamTopics } from './exam-import-actions.js';
 import { createExamImportState, resetExamImportState } from './exam-import-state.js';
 import { buildExamImportViewModel } from './exam-import-view-model.js';
 import {
@@ -235,12 +236,25 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
       await ctx.ensureExamCatalog();
       const requestedId = typeof initialPreset === 'string' ? initialPreset : initialPreset?.id;
       const preset = ctx.EXAM_PRESETS.find(item => item.id === requestedId) || ctx.EXAM_PRESETS[0];
+      if (origin === 'public_page' && requestedId && preset?.id === requestedId && ctx.ensureExamPreset) {
+        await ctx.ensureExamPreset(preset.id);
+      }
       examImportOrigin = origin;
       resetExamImportState(
         examImportState,
         preset,
         ctx.document.activeElement as HTMLElement | null
       );
+      if (
+        origin === 'public_page' &&
+        requestedId &&
+        preset?.id === requestedId &&
+        Array.isArray(preset.subjects) &&
+        preset.subjects.length > 0
+      ) {
+        examImportState.step = 2;
+        selectExamTopics(examImportState, preset, () => true);
+      }
       if (origin === 'onboarding' && ctx.suspendGuidedOnboarding) {
         ctx.suspendGuidedOnboarding();
       }
@@ -251,7 +265,14 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
         ctx.document.getElementById('examImportOverlay')?.classList.add('show');
       }
       renderExamImport();
-      ctx.document.querySelector<HTMLElement>('[name="examPreset"]')?.focus();
+      if (examImportState.step === 2) {
+        const focusTarget =
+          ctx.document.getElementById('examImportSearch') ||
+          ctx.document.getElementById('examImportNextBtn');
+        focusTarget?.focus();
+      } else {
+        ctx.document.querySelector<HTMLElement>('[name="examPreset"]')?.focus();
+      }
     } catch (error: any) {
       ctx.showToast(error.message || 'Não foi possível abrir a importação de edital.');
     }
@@ -313,6 +334,7 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
     },
     confirm: () => {
       const inOnboarding = examImportOrigin === 'onboarding';
+      const fromPublicPage = examImportOrigin === 'public_page';
       const preset = selectedExamPreset();
       const result = editalImportFacade.confirm(
         examImportState.subjectIds,
@@ -324,7 +346,7 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
       }
       ctx.persistAndRender();
       closeExamImport({ completed: true });
-      if (inOnboarding && ctx.activateTab) {
+      if ((inOnboarding || fromPublicPage) && ctx.activateTab) {
         ctx.activateTab('dashboard');
       }
       ctx.showToast(

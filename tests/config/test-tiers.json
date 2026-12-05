@@ -2780,6 +2780,11 @@
       "file": "tests/unit/edge-billing-guards.test.js",
       "tier": "FAST_GATE",
       "rationale": "Elegibilidade de checkout (bloqueio de cartão desabilitado e duplicata Pro ativa) e janela de carência de 3 dias em past_due no state-sync."
+    },
+    {
+      "file": "tests/unit/acquisition-context.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Classificação pura sem PII de origens orgânicas (/editais, /guias, /ferramentas, hubs, UTMs) e persistência de primeiro toque no PostHog."
     }
   ]
 }

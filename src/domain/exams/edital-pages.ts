@@ -1,14 +1,33 @@
 /**
  * Páginas públicas de editais (PLANO-EVOLUCAO-SAAS 4.1): geradas no build, uma por preset
- * que o app importa de verdade. Puro: devolve modelo e HTML; quem grava é scripts/build-edital-pages.mjs.
+ * que o app importa de verdade, mais hubs por carreira e índice pesquisável.
  */
 import { EXAM_PRESETS } from './exam-presets.js';
 import { EXAM_PROFILES } from './exam-profiles.js';
 import { EXAM_SOURCES } from './exam-constants.js';
 import { PUBLIC_SEO_LASTMOD } from '../seo/sitemap.js';
+import { renderPublicFooter, renderPublicHeader } from '../seo/public-chrome.js';
 import type { EditalPageId } from './edital-page-ids.js';
+import {
+  EDITAL_CAREER_HUBS,
+  EDITAL_CAREER_SLUGS,
+  careerSlugForEditalId,
+  getEditalCareerHub,
+  selectRelatedEditais,
+  type EditalCareerHub,
+  type EditalCareerSlug,
+} from './edital-careers.js';
 
 export { EDITAL_PAGE_IDS, editalPageIdFromSearch, type EditalPageId } from './edital-page-ids.js';
+export {
+  EDITAL_CAREER_HUBS,
+  EDITAL_CAREER_SLUGS,
+  careerSlugForEditalId,
+  getEditalCareerHub,
+  selectRelatedEditais,
+  type EditalCareerHub,
+  type EditalCareerSlug,
+};
 
 export const SITE_URL = 'https://extratoestudos.com.br';
 const OG_IMAGE_URL = `${SITE_URL}/assets/landing/demo-desempenho.png`;
@@ -60,14 +79,17 @@ export function buildEditalPageModel(id: EditalPageId): EditalPageModel {
           questionWeight: row.questionWeight,
           points: row.totalPoints,
           sharePercent: Math.round((row.totalPoints / profile.totalObjectivePoints) * 1000) / 10,
-          hoursPerWeek: Math.round((row.totalPoints / profile.totalObjectivePoints) * REFERENCE_WEEKLY_HOURS * 2) / 2,
+          hoursPerWeek:
+            Math.round((row.totalPoints / profile.totalObjectivePoints) * REFERENCE_WEEKLY_HOURS * 2) / 2,
         }))
         .sort((a, b) => b.points - a.points)
     : [];
   const subjects = preset.subjects.map(subject => ({
     name: (subject as { name?: string }).name || '',
     // Incidência do próprio concurso: tópicos compartilhados não herdam a estimativa de outra prova.
-    topics: (subject.topics as { name: string; examMetrics?: Record<string, { incidenceLevel?: string }> }[]).map(topic => ({
+    topics: (
+      subject.topics as { name: string; examMetrics?: Record<string, { incidenceLevel?: string }> }[]
+    ).map(topic => ({
       name: topic.name,
       incidence: topic.examMetrics?.[sourceId]?.incidenceLevel ?? null,
     })),
@@ -98,6 +120,13 @@ const formatNumber = (value: number) => value.toLocaleString('pt-BR', { maximumF
 // JSON-LD dentro de <script>: "<" escapado impede fechar a tag por dentro do texto.
 const jsonLd = (value: unknown) => JSON.stringify(value).replaceAll('<', '\\u003c');
 
+function normalizeSearchIndexText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
 function pageHead(title: string, description: string, path: string, structuredData: unknown[]): string {
   return `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -126,19 +155,14 @@ ${structuredData.map(data => `  <script type="application/ld+json">${jsonLd(data
 </head>`;
 }
 
-const FOOTER = `    <footer>
-      <a href="/">Página inicial</a>
-      <a href="/editais">Editais</a>
-      <a href="/guias">Guias</a>
-      <a href="/ferramentas">Ferramentas</a>
-      <a href="/ajuda">Ajuda</a>
-      <a href="/privacidade">Privacidade</a>
-      <a href="/termos">Termos</a>
-    </footer>`;
-
-export function renderEditalPageHtml(model: EditalPageModel): string {
+export function renderEditalPageHtml(
+  model: EditalPageModel,
+  allModels: readonly EditalPageModel[] = []
+): string {
   const path = `/editais/${model.id}`;
   const importHref = `/app?edital=${model.id}`;
+  const careerSlug = careerSlugForEditalId(model.id);
+  const careerHub = getEditalCareerHub(careerSlug);
   const title = `${model.title}: matérias, pesos e plano de estudos · Extrato de Estudos`;
   const description = model.totalQuestions
     ? `${model.title}: ${model.totalQuestions} questões, peso de cada matéria, horas sugeridas por semana e ${model.topicsCount} tópicos. Importe o edital no Extrato e comece a estudar.`
@@ -155,7 +179,11 @@ export function renderEditalPageHtml(model: EditalPageModel): string {
       dateModified: PUBLIC_SEO_LASTMOD,
       offers: { '@type': 'Offer', category: 'Free', price: 0, priceCurrency: 'BRL' },
       provider: { '@type': 'Organization', name: 'Extrato de Estudos', url: SITE_URL },
-      hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: `PT${REFERENCE_WEEKLY_HOURS}H` },
+      hasCourseInstance: {
+        '@type': 'CourseInstance',
+        courseMode: 'online',
+        courseWorkload: `PT${REFERENCE_WEEKLY_HOURS}H`,
+      },
       teaches: model.subjects.map(subject => subject.name),
     },
     {
@@ -164,7 +192,13 @@ export function renderEditalPageHtml(model: EditalPageModel): string {
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Extrato de Estudos', item: `${SITE_URL}/` },
         { '@type': 'ListItem', position: 2, name: 'Editais', item: `${SITE_URL}/editais` },
-        { '@type': 'ListItem', position: 3, name: model.title, item: `${SITE_URL}${path}` },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: careerHub.name,
+          item: `${SITE_URL}/editais/${careerHub.slug}`,
+        },
+        { '@type': 'ListItem', position: 4, name: model.title, item: `${SITE_URL}${path}` },
       ],
     },
   ];
@@ -200,29 +234,142 @@ ${subject.topics.map(topic => `        <li>${escapeHtml(topic.name)}${topic.inci
     )
     .join('\n');
 
+  const relatedEditais = allModels.length ? selectRelatedEditais(model.id, allModels, 6) : [];
+  const relatedCards = relatedEditais.length
+    ? `      <ul class="edital-related-grid">
+${relatedEditais
+  .map(
+    item =>
+      `        <li><a class="pub-card" href="/editais/${item.id}"><span class="pub-card-title">${escapeHtml(item.title)}</span><span class="pub-card-meta">${item.subjects.length} matéria(s) · ${item.topicsCount} tópicos</span></a></li>`
+  )
+  .join('\n')}
+      </ul>`
+    : '';
+
   return `${pageHead(title, description, path, structuredData)}
 <body>
-  <main>
-    <a class="back" href="/editais">← Todos os editais</a>
-    <h1>${escapeHtml(model.title)}</h1>
-    <p class="lead">${escapeHtml(model.description)}</p>
-    <a class="cta" href="${importHref}" data-edital-import="${model.id}">Importar no Extrato</a>
-    <p class="note">Grátis e sem cadastro: o app abre com as matérias deste edital prontas para revisar e montar o seu plano.</p>
+${renderPublicHeader('editais')}
+  <main class="pub-main">
+    <nav class="edital-breadcrumbs" aria-label="Caminho do edital">
+      <a class="pub-breadcrumb" href="/editais">Editais</a>
+      <span aria-hidden="true">/</span>
+      <a class="pub-breadcrumb" href="/editais/${careerHub.slug}">${escapeHtml(careerHub.shortLabel)}</a>
+    </nav>
+    <div class="pub-hero">
+      <p class="pub-pill"><span class="pub-pill-dot" aria-hidden="true"></span>${escapeHtml(careerHub.name)}</p>
+      <h1>${escapeHtml(model.title)}</h1>
+      <p class="lead">${escapeHtml(model.description)}</p>
+      <div class="guide-actions">
+        <a class="cta-accent" href="${importHref}" data-edital-import="${model.id}">Importar no Extrato</a>
+        <a class="cta-secondary" href="/editais/${careerHub.slug}">Mais em ${escapeHtml(careerHub.shortLabel)}</a>
+      </div>
+      <p class="note">Grátis e sem cadastro: o app abre com as matérias deste edital prontas para revisar e montar o seu plano.</p>
+    </div>
 ${distribution}
 
     <h2 id="conteudo">Conteúdo: ${model.subjects.length} matéria(s), ${model.topicsCount} tópicos</h2>
 ${model.subjects.some(subject => subject.topics.some(topic => topic.incidence)) ? '    <p class="note">A incidência é uma estimativa do Extrato a partir de provas anteriores, não um dado da banca.</p>\n' : ''}${subjects}
 
-    <a class="cta" href="${importHref}" data-edital-import="${model.id}">Importar no Extrato</a>
-${FOOTER}
+    <div class="guide-actions">
+      <a class="cta-accent" href="${importHref}" data-edital-import="${model.id}">Importar no Extrato</a>
+    </div>
+
+    <section class="edital-related-section" aria-labelledby="edital-relacionados-titulo">
+      <h2 id="edital-relacionados-titulo">Editais relacionados e próximos passos</h2>
+      <div class="edital-hub-links">
+        <a class="pub-tag" href="/editais/${careerHub.slug}">Hub: ${escapeHtml(careerHub.name)}</a>
+        <a class="pub-tag" href="/guias/${careerHub.recommendedGuideSlug}">Guia: ${escapeHtml(careerHub.recommendedGuideLabel)}</a>
+        <a class="pub-tag" href="/ferramentas/${careerHub.recommendedToolSlug}">Ferramenta: ${escapeHtml(careerHub.recommendedToolLabel)}</a>
+      </div>
+${relatedCards}
+    </section>
+${renderPublicFooter()}
   </main>
 </body>
 </html>
 `;
 }
 
-export function renderEditalIndexHtml(models: EditalPageModel[]): string {
-  const description = `Editais de concursos com matérias, pesos e plano de estudos prontos para importar no Extrato: ${models.map(model => model.title).join(', ')}.`;
+export function renderEditalCareerHubHtml(
+  hub: EditalCareerHub,
+  models: readonly EditalPageModel[]
+): string {
+  const path = `/editais/${hub.slug}`;
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: hub.name,
+          description: hub.description,
+          url: `${SITE_URL}${path}`,
+          inLanguage: 'pt-BR',
+          dateModified: PUBLIC_SEO_LASTMOD,
+        },
+        {
+          '@type': 'ItemList',
+          itemListElement: models.map((model, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: model.title,
+            url: `${SITE_URL}/editais/${model.id}`,
+          })),
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Extrato de Estudos', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Editais', item: `${SITE_URL}/editais` },
+            { '@type': 'ListItem', position: 3, name: hub.name, item: `${SITE_URL}${path}` },
+          ],
+        },
+      ],
+    },
+  ];
+
+  const otherHubs = EDITAL_CAREER_HUBS.filter(item => item.slug !== hub.slug);
+
+  return `${pageHead(hub.seoTitle, hub.description, path, structuredData)}
+<body>
+${renderPublicHeader('editais')}
+  <main class="pub-main pub-main--wide">
+    <a class="pub-breadcrumb" href="/editais">← Todos os editais</a>
+    <div class="pub-hero">
+      <p class="pub-pill"><span class="pub-pill-dot" aria-hidden="true"></span>${models.length} editais verticalizados</p>
+      <h1>${escapeHtml(hub.name)}</h1>
+      <p class="lead">${escapeHtml(hub.lead)}</p>
+      <div class="edital-hub-links">
+        <a class="pub-tag" href="/guias/${hub.recommendedGuideSlug}">Guia: ${escapeHtml(hub.recommendedGuideLabel)}</a>
+        <a class="pub-tag" href="/ferramentas/${hub.recommendedToolSlug}">Ferramenta: ${escapeHtml(hub.recommendedToolLabel)}</a>
+      </div>
+    </div>
+
+    <ul class="cards">
+${models
+  .map(
+    model =>
+      `      <li><a href="/editais/${model.id}">${escapeHtml(model.title)} <span class="tag">${model.subjects.length} matéria(s), ${model.topicsCount} tópicos</span></a></li>`
+  )
+  .join('\n')}
+    </ul>
+
+    <section class="edital-related-section" aria-labelledby="outros-hubs-titulo">
+      <h2 id="outros-hubs-titulo">Explorar outras carreiras</h2>
+      <div class="edital-hub-links">
+${otherHubs.map(other => `        <a class="pub-tag" href="/editais/${other.slug}">${escapeHtml(other.name)}</a>`).join('\n')}
+      </div>
+    </section>
+${renderPublicFooter()}
+  </main>
+</body>
+</html>
+`;
+}
+
+export function renderEditalIndexHtml(models: readonly EditalPageModel[]): string {
+  const description =
+    'Editais verticalizados de concursos (Policiais, Tribunais, Bancários, Fiscal, CNU, Petrobras e Administrativos) com matérias, pesos e plano de estudos prontos para importar no Extrato.';
   const structuredData = [
     {
       '@context': 'https://schema.org',
@@ -235,17 +382,73 @@ export function renderEditalIndexHtml(models: EditalPageModel[]): string {
       })),
     },
   ];
+
+  const countsByCareer = new Map<EditalCareerSlug, number>();
+  for (const model of models) {
+    const slug = careerSlugForEditalId(model.id);
+    countsByCareer.set(slug, (countsByCareer.get(slug) || 0) + 1);
+  }
+
   return `${pageHead('Editais de concursos: matérias, pesos e plano de estudos · Extrato de Estudos', description, '/editais', structuredData)}
 <body>
-  <main>
-    <a class="back" href="/">← Página inicial</a>
-    <h1>Editais</h1>
-    <p class="lead">Matérias, pesos e tópicos de cada concurso, prontos para virar um plano de estudos no Extrato.</p>
-    <ul class="cards">
-${models.map(model => `      <li><a href="/editais/${model.id}">${escapeHtml(model.title)} <span class="tag">${model.subjects.length} matéria(s), ${model.topicsCount} tópicos</span></a></li>`).join('\n')}
-    </ul>
-${FOOTER}
+${renderPublicHeader('editais')}
+  <main class="pub-main pub-main--wide">
+    <a class="pub-breadcrumb" href="/">← Página inicial</a>
+    <div class="pub-hero">
+      <p class="pub-pill"><span class="pub-pill-dot" aria-hidden="true"></span>${models.length} editais verticalizados e gratuitos</p>
+      <h1>Editais</h1>
+      <p class="lead">Escolha sua carreira ou busque o cargo pelo nome. Cada edital abre pronto para revisar matérias, pesos e montar seu ciclo de estudos no Extrato.</p>
+    </div>
+
+    <section aria-labelledby="hubs-carreira-titulo">
+      <h2 id="hubs-carreira-titulo">Explorar por carreira</h2>
+      <ul class="pub-card-grid">
+${EDITAL_CAREER_HUBS.map(hub => {
+  const count = countsByCareer.get(hub.slug) || 0;
+  return `        <li><a class="pub-card" href="/editais/${hub.slug}"><div class="pub-card-top"><span class="pub-tag">${escapeHtml(hub.shortLabel)}</span><span class="pub-card-meta">${count} editais</span></div><span class="pub-card-title">${escapeHtml(hub.name)}</span><span class="pub-card-desc">${escapeHtml(hub.lead)}</span><span class="pub-card-link">Ver editais da carreira →</span></a></li>`;
+}).join('\n')}
+      </ul>
+    </section>
+
+    <section aria-labelledby="todos-editais-titulo">
+      <h2 id="todos-editais-titulo">Todos os editais</h2>
+      <div class="edital-search-bar">
+        <div class="ui-select-field">
+          <label class="ui-select-field__label" for="editalIndexSearch">Buscar concurso, órgão ou cargo</label>
+          <input class="ui-input-field__control" type="search" id="editalIndexSearch" placeholder="Ex.: TJSP, PF, Petrobras, CNU, Auditor..." autocomplete="off">
+        </div>
+        <div class="edital-filter-chips" role="group" aria-label="Filtrar por carreira">
+          <button type="button" class="edital-filter-chip" data-edital-career-filter="all" aria-pressed="true">Todas (${models.length})</button>
+${EDITAL_CAREER_HUBS.map(hub => {
+  const count = countsByCareer.get(hub.slug) || 0;
+  return `          <button type="button" class="edital-filter-chip" data-edital-career-filter="${hub.slug}" aria-pressed="false">${escapeHtml(hub.shortLabel)} (${count})</button>`;
+}).join('\n')}
+        </div>
+        <p id="editalIndexCount" class="note" aria-live="polite">${models.length} editais disponíveis</p>
+      </div>
+
+      <div id="editalIndexEmpty" class="tool-panel" hidden>
+        <p class="note">Nenhum edital encontrado com esse termo na carreira selecionada.</p>
+        <div>
+          <button type="button" class="tool-btn-secondary" data-edital-filter-reset>Limpar busca</button>
+        </div>
+      </div>
+
+      <ul class="cards" id="editalIndexList">
+${models
+  .map(model => {
+    const careerSlug = careerSlugForEditalId(model.id);
+    const searchIndex = normalizeSearchIndexText(
+      `${model.title} ${model.description} ${careerSlug}`
+    );
+    return `        <li data-career="${careerSlug}" data-search="${escapeHtml(searchIndex)}"><a href="/editais/${model.id}">${escapeHtml(model.title)} <span class="tag">${model.subjects.length} matéria(s), ${model.topicsCount} tópicos</span></a></li>`;
+  })
+  .join('\n')}
+      </ul>
+    </section>
+${renderPublicFooter()}
   </main>
+  <script src="/src/edital-index-search.js" defer></script>
 </body>
 </html>
 `;
