@@ -12,10 +12,16 @@ import type { TelemetryEventName } from '../../application/telemetry/posthog-cli
 import { setTelemetryTokenProvider } from '../../application/telemetry/telemetry-auth.js';
 import { SAAS_PUBLIC_CONFIG } from '../../config/saas-public-config.js';
 import type { WeeklyShareCardData, WeeklyShareSessionInput } from '../../domain/analytics/weekly-share-card.js';
-import { resolveEntitlements, type BillingCycle, type PaymentMethod } from '../../domain/billing/entitlements.js';
+import {
+  parseBillingCycle,
+  resolveEntitlements,
+  type BillingCycle,
+  type PaymentMethod,
+} from '../../domain/billing/entitlements.js';
 import { createCloudSaaSProvider, type SyncStatus } from '../../storage/cloud-saas-provider.js';
 import { AuthAccountModal } from './AuthAccountModal.js';
 import { ClerkUserAvatarButton } from './ClerkUserAvatarButton.js';
+import { Button } from '../primitives/button.js';
 import { CloudSyncBadge } from './CloudSyncBadge.js';
 import { CLOUD_PROVIDER_EVENT, CLOUD_SYNC_NOW_EVENT } from '../../bootstrap/wire-cloud-saas-sync.js';
 import { PaywallModal, type PixCheckoutData } from './PaywallModal.js';
@@ -23,6 +29,95 @@ import { TelemetryConsentBanner } from './TelemetryConsentBanner.js';
 import { WeeklyShareCardModal } from './WeeklyShareCardModal.js';
 
 const PRO_WAITLIST_KEY = 'extrato_pro_waitlist_email_v1';
+/** Ciclo escolhido antes do login: o paywall reabre nele depois de entrar, sem cobrar sozinho. */
+const RESUME_CHECKOUT_KEY = 'extrato_resume_checkout_v1';
+
+function readSession(key: string): string | null {
+  try {
+    return globalThis.sessionStorage?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSession(key: string, value: string | null) {
+  try {
+    if (value === null) globalThis.sessionStorage?.removeItem(key);
+    else globalThis.sessionStorage?.setItem(key, value);
+  } catch {
+    // Sem sessionStorage (modo privado restrito): o ciclo só não sobrevive a um recarregamento.
+  }
+}
+
+/** Tira ?checkout=success&plan=&method= da URL: recarregar não repete a confirmação. */
+function clearCheckoutParams() {
+  if (typeof window === 'undefined') return;
+  const params = new URLSearchParams(window.location.search);
+  ['checkout', 'plan', 'method'].forEach(key => params.delete(key));
+  const query = params.toString();
+  window.history.replaceState(
+    window.history.state,
+    '',
+    window.location.pathname + (query ? `?${query}` : '') + window.location.hash
+  );
+}
+
+const CHECKOUT_RETURN_COPY = {
+  confirming: {
+    title: 'Confirmando seu pagamento',
+    text: 'O PIX costuma confirmar em segundos. Pode continuar estudando enquanto isso.',
+  },
+  activated: {
+    title: 'Pagamento confirmado. Pro ativado',
+    text: 'Sua conta já é Pro: a sincronização e os limites maiores estão liberados.',
+  },
+  pending: {
+    title: 'Ainda não recebemos a confirmação',
+    text: 'Se você pagou, ela chega em alguns minutos e o Pro ativa sozinho. Se o PIX venceu sem pagamento, gere outro.',
+  },
+} as const;
+
+export function CheckoutReturnNotice({
+  state,
+  onClose,
+  onRetry,
+}: {
+  state: keyof typeof CHECKOUT_RETURN_COPY;
+  onClose: () => void;
+  onRetry: () => void;
+}) {
+  const copy = CHECKOUT_RETURN_COPY[state];
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 p-card rounded-default border border-border-default bg-surface-elevated shadow-lg flex flex-col gap-2 text-text"
+    >
+      <strong class="text-sm">{copy.title}</strong>
+      <span class="text-xs text-secondary">{copy.text}</span>
+      <div class="flex justify-end gap-2">
+        {state === 'pending' && (
+          <Button variant="secondary" size="small" onClick={onRetry}>
+            Gerar novo PIX
+          </Button>
+        )}
+        {state !== 'confirming' && (
+          <Button variant="ghost" size="small" onClick={onClose}>
+            Fechar
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function initialPaywallCycle(): BillingCycle | undefined {
+  const fromUrl =
+    typeof window !== 'undefined'
+      ? parseBillingCycle(new URLSearchParams(window.location.search).get('ciclo'))
+      : undefined;
+  return fromUrl ?? parseBillingCycle(readSession(RESUME_CHECKOUT_KEY));
+}
 
 function track(event: TelemetryEventName, properties: Record<string, unknown> = {}) {
   document.dispatchEvent(new CustomEvent('extrato:telemetry', { detail: { event, properties } }));
@@ -64,6 +159,8 @@ export function SaaSAccountIsland() {
   );
   const [accountOpen, setAccountOpen] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
+  // Volta da página de pagamento da AbacatePay: confirmando, Pro ativado ou ainda sem confirmação.
+  const [checkoutReturn, setCheckoutReturn] = useState<'confirming' | 'activated' | 'pending' | null>(null);
   const [paywallFeatureTitle, setPaywallFeatureTitle] = useState<string | undefined>(undefined);
   const [paywallFeatureDescription, setPaywallFeatureDescription] = useState<string | undefined>(
     undefined
@@ -83,6 +180,8 @@ export function SaaSAccountIsland() {
   );
   const [clerkStatus, setClerkStatus] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
   const displayNameRef = useRef<string | undefined>(profile?.displayName);
+  // Lido uma vez: ?ciclo= da landing ou o ciclo guardado antes do login.
+  const initialCycleRef = useRef<BillingCycle | undefined>(initialPaywallCycle());
   displayNameRef.current = profile?.displayName;
 
   const [sessionReady, setSessionReady] = useState(false);
@@ -101,6 +200,7 @@ export function SaaSAccountIsland() {
     const backFromCheckout =
       typeof window !== 'undefined' &&
       new URLSearchParams(window.location.search).get('checkout') === 'success';
+    if (backFromCheckout) setCheckoutReturn('confirming');
     void (async () => {
       for (let attempt = 0; attempt < (backFromCheckout ? 6 : 1); attempt++) {
         if (attempt > 0) await new Promise(resolve => setTimeout(resolve, 5000));
@@ -108,7 +208,17 @@ export function SaaSAccountIsland() {
         const session = await authService.refreshSession();
         if (cancelled) return;
         setSessionReady(Boolean(session));
-        if (!backFromCheckout || session?.profile.planTier === 'pro') return;
+        if (!backFromCheckout) return;
+        // shortcut: quem já era Pro (renovação) vê "ativado" na hora; comparar o vencimento se isso confundir.
+        if (session?.profile.planTier === 'pro') {
+          setCheckoutReturn('activated');
+          clearCheckoutParams();
+          return;
+        }
+      }
+      if (backFromCheckout && !cancelled) {
+        setCheckoutReturn('pending');
+        clearCheckoutParams();
       }
     })();
     return () => {
@@ -158,6 +268,12 @@ export function SaaSAccountIsland() {
   useEffect(() => {
     const unsubscribe = authService.onAuthStateChanged(next => {
       setProfile(next);
+      // Voltou do login com um ciclo guardado: reabre o paywall nele (o pagamento continua sendo um clique).
+      if (next?.email && parseBillingCycle(readSession(RESUME_CHECKOUT_KEY))) {
+        writeSession(RESUME_CHECKOUT_KEY, null);
+        setAccountOpen(false);
+        setPaywallOpen(true);
+      }
     });
     if (SAAS_PUBLIC_CONFIG.clerkPublishableKey) {
       setClerkStatus('loading');
@@ -229,6 +345,7 @@ export function SaaSAccountIsland() {
     setPixCheckoutData(null);
 
     if (!profile?.email) {
+      writeSession(RESUME_CHECKOUT_KEY, cycle);
       setPaywallOpen(false);
       setAccountOpen(true);
       return;
@@ -459,6 +576,7 @@ export function SaaSAccountIsland() {
 
       <PaywallModal
         open={paywallOpen}
+        defaultCycle={initialCycleRef.current}
         onClose={() => setPaywallOpen(false)}
         featureTitle={paywallFeatureTitle}
         featureDescription={paywallFeatureDescription}
@@ -472,6 +590,19 @@ export function SaaSAccountIsland() {
         onJoinWaitlist={handleJoinWaitlist}
         onStartTrial={!profile?.trialUsed && !hasPaidPlan ? handleStartTrial : undefined}
       />
+
+      {checkoutReturn && (
+        <CheckoutReturnNotice
+          state={checkoutReturn}
+          onClose={() => setCheckoutReturn(null)}
+          onRetry={() => {
+            setCheckoutReturn(null);
+            setCheckoutError(null);
+            setPixCheckoutData(null);
+            setPaywallOpen(true);
+          }}
+        />
+      )}
 
       <TelemetryConsentBanner />
 

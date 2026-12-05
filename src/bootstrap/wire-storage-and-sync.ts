@@ -193,7 +193,17 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
     notify: deps.showToast,
   });
 
+  // ?demo=1 abre a apresentação da demo uma vez; sai da URL para não reabrir depois de recarregar.
+  const urlParams = new URLSearchParams(location.search);
+  const openDemoIntro = urlParams.get('demo') === '1';
+  if (openDemoIntro) {
+    urlParams.delete('demo');
+    const query = urlParams.toString();
+    history.replaceState(history.state, '', location.pathname + (query ? `?${query}` : '') + location.hash);
+  }
+
   const demoController = createDemoController({
+    openIntroOnMount: openDemoIntro,
     document: deps.document,
     storage: sessionStorage,
     demoKey: DEMO_STORAGE_KEY,

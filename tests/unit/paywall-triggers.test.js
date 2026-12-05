@@ -40,7 +40,7 @@ test('guardEntitlementLimit bloqueia limites do plano Free e libera em Pro ou De
   );
 });
 
-test('PaywallModal renderiza PIX inline e pre-reserva sem emojis', () => {
+test('PaywallModal renderiza PIX inline sem emojis e, com vendas abertas, sem lista de espera', () => {
   const html = renderToString(
     h(PaywallModal, {
       open: true,
@@ -58,8 +58,24 @@ test('PaywallModal renderiza PIX inline e pre-reserva sem emojis', () => {
 
   assert.match(html, /Pagamento PIX gerado/);
   assert.match(html, /Copiar código PIX/);
-  assert.match(html, /Entrar na pré-reserva/);
+  assert.doesNotMatch(html, /Avise-me quando o Pro abrir/);
+  assert.match(html, /Assinar por/);
   assert.equal(emojiRegex.test(html), false);
+});
+
+test('PaywallModal com vendas fechadas: sem botão de cobrança, só o aviso de abertura', () => {
+  const html = renderToString(
+    h(PaywallModal, {
+      open: true,
+      onClose: () => {},
+      onSelectCheckout: () => {},
+      onJoinWaitlist: async () => ({ ok: true }),
+      salesOpen: false,
+    })
+  );
+  assert.match(html, /Avise-me quando o Pro abrir/);
+  assert.doesNotMatch(html, /Assinar por/);
+  assert.doesNotMatch(html, /Liberação instantânea no PIX/);
 });
 
 test('TelemetryConsentBanner renderiza sem erros e sem emojis', () => {
@@ -107,4 +123,26 @@ test('isEntitlementAllowed só verifica; o texto da 9ª disciplina explica o que
   const result = guardEntitlementLimit({ kind: 'subject', currentCount: 8, profile: null, isDemoMode: false, dispatchTarget: /** @type {any} */ (target) });
   assert.equal(result.featureTitle, 'Sua 9ª disciplina entra com o Pro');
   assert.equal(dispatched[0].detail.featureTitle, 'Sua 9ª disciplina entra com o Pro');
+});
+
+test('PaywallModal — três ganhos concretos com os limites reais, sem "ilimitado" e com o nome Gratuito', () => {
+  const html = renderToString(h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {} }));
+  assert.match(html, /Estude em dois aparelhos/);
+  assert.match(html, /Cubra um edital maior/);
+  assert.match(html, /Entenda onde melhorar/);
+  assert.match(html, /Até 100 disciplinas, 10 concursos e 5\.000 flashcards/);
+  assert.doesNotMatch(html, /ilimitad/i);
+  assert.doesNotMatch(html, /\bFree\b/);
+});
+
+test('CheckoutReturnNotice — confirmando, Pro ativado e sem confirmação com "Gerar novo PIX"', async () => {
+  const { CheckoutReturnNotice } = await import('../../src/ui/components/SaaSAccountIsland.js');
+  const render = state => renderToString(h(CheckoutReturnNotice, { state, onClose: () => {}, onRetry: () => {} }));
+  const confirming = render('confirming');
+  assert.match(confirming, /Confirmando seu pagamento/);
+  assert.doesNotMatch(confirming, /Fechar/);
+  assert.match(render('activated'), /Pro ativado/);
+  const pending = render('pending');
+  assert.match(pending, /Ainda não recebemos a confirmação/);
+  assert.match(pending, /Gerar novo PIX/);
 });

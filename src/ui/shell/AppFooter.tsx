@@ -62,7 +62,7 @@ export function AppFooter({ onOpenLegal }: AppFooterProps) {
                 aria-haspopup="dialog"
               >
                 <Icon name="shield-check" size={14} class="icon-inline" />
-                Planos Free &amp; Pro
+                Planos Gratuito e Pro
               </button>
             </li>
             <li class="app-footer__item--stacked">

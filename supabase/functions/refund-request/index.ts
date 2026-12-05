@@ -106,7 +106,7 @@ serveWithAlerts('refund-request', async (req: Request) => {
     const text = [
       `Olá, ${displayName || 'Estudante'}.`,
       `Recebemos seu pedido de reembolso de R$ ${amount}. A devolução é integral e sai pelo mesmo meio do pagamento (PIX para a chave pagadora).`,
-      'Quando o estorno for concluído, sua conta volta ao plano Free. Os estudos guardados no seu aparelho continuam lá.',
+      'Quando o estorno for concluído, sua conta volta ao plano Gratuito. Os estudos guardados no seu aparelho continuam lá.',
       'Dúvidas: suporte@extratoestudos.com.br',
     ].join('\n');
     await sendTransactionalEmail({

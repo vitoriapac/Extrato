@@ -83,17 +83,23 @@ test('landing separada abre /app sem alterar dados armazenados', async ({ page }
     .filter({ has: page.getByRole('heading', { name: 'Pro', exact: true }) });
   await expect(free).toContainText('Disponível agora');
   await expect(free).toContainText('Exporte um backup');
-  await expect(pro).toContainText('Em preparação');
-  await expect(pro).toContainText('Ainda não disponível para contratação');
+  await expect(pro).not.toContainText('Em preparação');
+  await expect(pro).toContainText('reembolso integral em 7 dias');
   await expect(pro.getByRole('link', { name: /Assinar plano Pro/ })).toHaveAttribute(
     'href',
-    '/app?upgrade=pro'
+    '/app?upgrade=pro&ciclo=anual'
   );
   await expect(pro.getByRole('group', { name: 'Ciclo do plano Pro' })).toBeVisible();
-  await expect(pricing).toContainText('R$ 178,80 por ano à vista no Pix');
+  await expect(pricing).toContainText('R$ 178,80');
+  await expect(pricing).toContainText('à vista por 12 meses');
+  await expect(pricing).toContainText('economia de R$ 60,00 no ano');
   const monthly = pricing.getByRole('button', { name: 'Mensal' });
   await monthly.press('Enter');
   await expect(monthly).toHaveAttribute('aria-pressed', 'true');
+  await expect(pro.getByRole('link', { name: /Assinar plano Pro/ })).toHaveAttribute(
+    'href',
+    '/app?upgrade=pro&ciclo=mensal'
+  );
   await expect(pricing).toContainText('R$ 19,90');
   await expect(pricing).not.toContainText('R$ 178,80');
   await page
@@ -110,14 +116,13 @@ test('landing separada abre /app sem alterar dados armazenados', async ({ page }
 
 test('landing orienta a entrada na demonstração sem alterar registros', async ({ page }) => {
   await page.goto('/landing.html');
-  await expect(page.getByText(/na tela inicial ou no rodapé/)).toBeVisible();
-  await page.getByRole('link', { name: 'Conhecer demonstração' }).click();
+  await expect(page.getByText(/dados\s+são fictícios/)).toBeVisible();
+  await page.getByRole('link', { name: 'Explorar demo com dados fictícios' }).click();
+  // A apresentação abre direto, e o ?demo=1 sai da URL para não reabrir.
+  await expect(page.locator('#demoIntroDialog')).toBeVisible();
   await expect(page).toHaveURL(/\/app$/);
   await expect(page.locator('#mainContent')).toBeAttached();
   const before = await page.evaluate(() => localStorage.getItem('bb-premium-study-data'));
-  // Sem dados, a entrada fica no cartão de boas-vindas; o rodapé esconde a cópia duplicada.
-  await page.locator('#enterDemoHeroBtn').click();
-  await expect(page.locator('#demoIntroDialog')).toBeVisible();
   await page.getByRole('button', { name: 'Carregar demonstração' }).click();
   await expect(page.locator('#demoBanner')).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('bb-premium-study-data'))).toBe(before);

@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import {
+  ANNUAL_SAVINGS_FORMATTED,
+  billingCycleParam,
+  parseBillingCycle,
   CARD_PAYMENTS_ENABLED,
   FREE_TIER_LIMITS,
   PRICING_PLANS,
@@ -408,4 +411,31 @@ test('AuthAccountModal — Pro pago mostra "Pedir reembolso"; teste grátis e Fr
   assert.ok(!trial.includes('Pedir reembolso'));
   const free = renderToString(h(AuthAccountModal, { ...base, planTier: 'free' }));
   assert.ok(!free.includes('Pedir reembolso'));
+});
+
+test('parseBillingCycle e billingCycleParam — ?ciclo= da landing chega ao paywall; valor estranho é ignorado', () => {
+  assert.equal(parseBillingCycle('mensal'), 'monthly');
+  assert.equal(parseBillingCycle('anual'), 'annual');
+  assert.equal(parseBillingCycle('monthly'), 'monthly');
+  assert.equal(parseBillingCycle('semanal'), undefined);
+  assert.equal(parseBillingCycle(null), undefined);
+  assert.equal(parseBillingCycle(billingCycleParam('monthly')), 'monthly');
+  assert.equal(parseBillingCycle(billingCycleParam('annual')), 'annual');
+  assert.equal(ANNUAL_SAVINGS_FORMATTED, 'R$ 60,00');
+});
+
+test('PaywallModal — anual mostra o total à vista antes da equivalência mensal; ciclo inicial respeitado', () => {
+  const annual = renderToString(h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {} }));
+  assert.ok(annual.indexOf('R$ 178,80') < annual.indexOf('Equivale a R$ 14,90/mês'));
+  assert.ok(annual.includes('à vista por 12 meses'));
+  assert.ok(annual.includes('Assinar por R$ 178,80 no PIX'));
+  const monthly = renderToString(
+    h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {}, defaultCycle: 'monthly' })
+  );
+  assert.ok(monthly.includes('Assinar por R$ 19,90 no PIX'));
+});
+
+test('PRICING_PLANS — selo do anual mostra a economia em reais, igual à conta de 12 mensalidades', () => {
+  assert.equal(PRICING_PLANS.annual.badgeLabel, `Economize ${ANNUAL_SAVINGS_FORMATTED}`);
+  assert.equal(PRICING_PLANS.monthly.badgeLabel, undefined);
 });

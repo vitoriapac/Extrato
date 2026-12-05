@@ -3,6 +3,7 @@ import {
   checkFlashcardLimit,
   checkSubjectLimit,
   FREE_TIER_LIMITS,
+  PRO_TIER_LIMITS,
   resolveEntitlements,
   type UserSubscriptionProfile,
 } from '../../domain/billing/entitlements.js';
@@ -21,12 +22,12 @@ const GATE_COPY: Record<Exclude<EntitlementGateKind, 'subject'>, { title: string
   exam: {
     title: `Limite de ${FREE_TIER_LIMITS.maxActiveExams} concurso ativo no plano Free`,
     description:
-      'O plano Free acompanha 1 concurso ativo por vez. No plano Pro você gerencia até 10 concursos simultâneos.',
+      `O plano Gratuito acompanha ${FREE_TIER_LIMITS.maxActiveExams} concurso ativo por vez. No Pro você acompanha até ${PRO_TIER_LIMITS.maxActiveExams} concursos ao mesmo tempo.`,
   },
   flashcard: {
     title: `Limite de ${FREE_TIER_LIMITS.maxErrorFlashcards} flashcards no plano Free`,
     description:
-      'Você atingiu o teto de 30 cartões no Caderno de Erros. Libere revisões ilimitadas no plano Pro.',
+      `Você chegou aos ${FREE_TIER_LIMITS.maxErrorFlashcards} cartões do Caderno de Erros. No Pro, o caderno guarda até ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} cartões.`,
   },
   what_if: {
     title: 'Compare todos os cenários com o Pro',
@@ -46,7 +47,7 @@ export function subjectGateCopy(currentCount: number): { title: string; descript
   const next = Math.max(currentCount, max) + 1;
   return {
     title: `Sua ${next}ª disciplina entra com o Pro`,
-    description: `No Free, plano do dia, prontidão e ciclo de estudos acompanham até ${max} disciplinas. Com o Pro, a ${next}ª e as próximas entram em tudo isso, e o edital completo cabe no seu plano. Suas ${max} disciplinas atuais continuam como estão.`,
+    description: `No Gratuito, plano do dia, prontidão e ciclo de estudos acompanham até ${max} disciplinas. Com o Pro, a ${next}ª e as próximas entram em tudo isso, e o edital completo cabe no seu plano. Suas ${max} disciplinas atuais continuam como estão.`,
   };
 }
 

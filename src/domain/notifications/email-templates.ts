@@ -258,7 +258,7 @@ export function buildPixExpiringReminderEmail({
     `Olá, ${recipientName || 'Estudante'}.`,
     '',
     `Seu período Pro via PIX vence em ${periodEndFormatted} (${isLastDay ? 'amanhã' : `em ${daysRemaining} dias`}).`,
-    'Como pagamentos PIX são avulsos (sem cobrança automática), é necessário gerar uma nova renovação para manter o Cloud Sync, simuladores e disciplinas ilimitadas ativos.',
+    'Como pagamentos PIX são avulsos (sem cobrança automática), é necessário gerar uma nova renovação para manter a sincronização na nuvem, os simuladores e os limites maiores do Pro.',
     '',
     'Seus dados locais no navegador nunca são apagados.',
     `Renovar agora: ${renewUrl}`,

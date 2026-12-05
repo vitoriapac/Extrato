@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import {
   FREE_TIER_LIMITS,
+  PRO_TIER_LIMITS,
   PRICING_PLANS,
   type BillingCycle,
 } from '../../domain/billing/entitlements.js';
@@ -216,12 +217,12 @@ const ENGINE_SPECS: ReadonlyArray<{
 
 const FAQ_ITEMS: ReadonlyArray<{ question: string; answer: string }> = [
   {
-    question: 'Preciso cadastrar cartão de crédito para usar o Plano Free ou a Demonstração?',
+    question: 'Preciso cadastrar cartão de crédito para usar o plano Gratuito ou a demonstração?',
     answer:
       'Não. Você pode explorar imediatamente a demonstração interativa com 140 dias de histórico simulado (17 disciplinas e 305 tópicos) ou iniciar seu próprio plano gratuito local sem informar cartão nem criar senha.',
   },
   {
-    question: 'O que acontece com meus dados se eu começar no Plano Free e depois assinar o Pro?',
+    question: 'O que acontece com meus dados se eu começar no plano Gratuito e depois assinar o Pro?',
     answer:
       'Todo o histórico que você já registrou no navegador (sessões, questões, simulados e tópicos) é preservado integralmente e sincronizado com a sua conta na nuvem assim que você ativa o Plano Pro.',
   },
@@ -290,7 +291,7 @@ export function SalesLandingPage({
               href="#precos"
               class="hover:text-text no-underline rounded px-2 py-2 min-h-control inline-flex items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             >
-              Planos Free & Pro
+              Planos Gratuito e Pro
             </a>
             <a
               href="#duvidas"
@@ -673,9 +674,9 @@ export function SalesLandingPage({
                   Comece grátis no navegador. Evolua para o Pro quando quiser nuvem e escala.
                 </h2>
                 <p class="text-sm sm:text-base text-secondary m-0 leading-relaxed">
-                  Sem pegadinhas: o Plano Free funciona por tempo ilimitado no seu dispositivo para
-                  editais enxutos. O Plano Pro libera sincronização entre PC e celular, editais
-                  ilimitados e todos os simuladores avançados.
+                  Sem pegadinhas: o plano Gratuito funciona sem prazo no seu aparelho para editais
+                  enxutos. O Pro sincroniza computador e celular, cobre editais maiores e libera os
+                  simuladores avançados.
                 </p>
               </div>
 
@@ -718,7 +719,7 @@ export function SalesLandingPage({
                 <div class="flex flex-col gap-4">
                   <div class="flex items-center justify-between gap-2">
                     <h3 class="font-display font-semibold text-xl text-text m-0">
-                      Plano Free Local
+                      Plano Gratuito
                     </h3>
                     <Badge variant="default">Sem cadastro obrigatório</Badge>
                   </div>
@@ -772,7 +773,7 @@ export function SalesLandingPage({
                 </div>
 
                 <Button variant="secondary" size="touch" onClick={onStartFreeApp} className="w-full">
-                  Começar no Plano Free agora
+                  Começar no plano Gratuito
                 </Button>
               </article>
 
@@ -784,7 +785,7 @@ export function SalesLandingPage({
                       {activeOffer.name}
                     </h3>
                     <Badge variant="info" icon="circle-check">
-                      {activeOffer.badgeLabel || 'Acesso Total Ilimitado'}
+                      {activeOffer.badgeLabel || 'Plano Pro'}
                     </Badge>
                   </div>
 
@@ -817,8 +818,8 @@ export function SalesLandingPage({
                         <Icon name="circle-check" size={16} class="text-accent" />
                       </span>
                       <span>
-                        <strong>Disciplinas, concursos e flashcards ilimitados</strong> (desbloqueie
-                        editais completos com 15+ matérias)
+                        <strong>Até {PRO_TIER_LIMITS.maxActiveSubjects} disciplinas, {PRO_TIER_LIMITS.maxActiveExams} concursos e {PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} flashcards</strong>{' '}
+                        (editais completos com 15+ matérias)
                       </span>
                     </li>
                     <li class="flex items-start gap-2">

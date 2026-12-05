@@ -24,6 +24,12 @@ export const GRACE_PERIOD_MS = GRACE_PERIOD_DAYS * 24 * 60 * 60 * 1000;
  * o paywall volta a oferecer cartão e parcelamento, e os avisos de cobrança voltam a citá-lo.
  */
 export const CARD_PAYMENTS_ENABLED = false;
+
+/**
+ * Interruptor único das vendas do Pro, lido pela landing e pelo paywall.
+ * false: nenhuma tela sugere cobrança; a ação paga vira "Avise-me quando o Pro abrir".
+ */
+export const PRO_SALES_OPEN = true;
 const OFFERED_METHODS: PaymentMethod[] = CARD_PAYMENTS_ENABLED ? ['pix', 'card'] : ['pix'];
 
 export interface UserSubscriptionProfile {
@@ -157,7 +163,8 @@ export const PRICING_PLANS: Readonly<Record<'monthly' | 'annual', PricingPlanOff
       ? 'R$ 178,80/ano à vista no PIX ou até 12x de R$ 14,90 no Cartão'
       : 'R$ 178,80/ano à vista no PIX (equivale a R$ 14,90/mês)',
     savingsPercent: 25,
-    badgeLabel: 'Economize 25% — Mais escolhido',
+    // Economia em reais, sem "mais escolhido" enquanto não há dado de vendas que o sustente.
+    badgeLabel: 'Economize R$ 60,00',
     durationDays: 366,
     isRecommended: true,
     availablePaymentMethods: Object.freeze([...OFFERED_METHODS]),
@@ -166,6 +173,26 @@ export const PRICING_PLANS: Readonly<Record<'monthly' | 'annual', PricingPlanOff
     installments: Object.freeze(calculateCardInstallments(17880, 12)),
   }),
 });
+
+/** Economia do anual frente a 12 mensalidades ("R$ 60,00"). */
+export const ANNUAL_SAVINGS_FORMATTED = `R$ ${(
+  (PRICING_PLANS.monthly.priceCents * 12 - PRICING_PLANS.annual.priceCents) /
+  100
+)
+  .toFixed(2)
+  .replace('.', ',')}`;
+
+/** Ciclo vindo da URL (?ciclo=mensal|anual) ou do armazenamento; qualquer outro valor vira undefined. */
+export function parseBillingCycle(value: string | null | undefined): BillingCycle | undefined {
+  if (value === 'mensal' || value === 'monthly') return 'monthly';
+  if (value === 'anual' || value === 'annual') return 'annual';
+  return undefined;
+}
+
+/** Valor de ?ciclo= que a landing manda ao app. */
+export function billingCycleParam(cycle: BillingCycle): 'mensal' | 'anual' {
+  return cycle === 'monthly' ? 'mensal' : 'anual';
+}
 
 /**
  * Resolve os direitos de acesso e limites do usuário a partir do seu perfil de assinatura.

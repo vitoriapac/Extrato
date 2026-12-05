@@ -54,6 +54,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@clerk/localizations": "~4.29.2",
     "preact": "~11.0.2",
     "preact-render-to-string": "^6.8.1",
     "tailwindcss": "^4.3.3"

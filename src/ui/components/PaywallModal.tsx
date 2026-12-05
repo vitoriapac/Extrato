@@ -1,7 +1,10 @@
 import { useState } from 'preact/hooks';
 import {
+  ANNUAL_SAVINGS_FORMATTED,
   CARD_PAYMENTS_ENABLED,
+  PRO_SALES_OPEN,
   FREE_TIER_LIMITS,
+  PRO_TIER_LIMITS,
   PRICING_PLANS,
   type BillingCycle,
   type PaymentMethod,
@@ -35,28 +38,23 @@ export interface PaywallModalProps {
   onJoinWaitlist?: (email: string) => Promise<{ ok: boolean; error?: string }>;
   /** Com esta função, o paywall oferece o teste grátis de 7 dias (só para quem ainda não usou). */
   onStartTrial?: () => Promise<{ ok: boolean; error?: string }>;
+  /** Vendas abertas (padrão: PRO_SALES_OPEN). Fechadas: sem cobrança, só o aviso de abertura. */
+  salesOpen?: boolean;
 }
 
+/** Três ganhos concretos no primeiro nível; os números vêm de PRO_TIER_LIMITS, como na landing. */
 const PRO_HIGHLIGHTS: ReadonlyArray<{ label: string; detail: string }> = [
   {
-    label: 'Sincronização automática na nuvem',
-    detail: 'Estude no computador e revise no celular sem perder nenhum segundo.',
+    label: 'Estude em dois aparelhos',
+    detail: 'Seus estudos sincronizam sozinhos entre o computador e o celular.',
   },
   {
-    label: 'Disciplinas, editais e flashcards ilimitados',
-    detail: 'Desbloqueie editais completos acima de 8 matérias e caderno de erros sem teto.',
+    label: 'Cubra um edital maior',
+    detail: `Até ${PRO_TIER_LIMITS.maxActiveSubjects} disciplinas, ${PRO_TIER_LIMITS.maxActiveExams} concursos e ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} flashcards (no Gratuito: ${FREE_TIER_LIMITS.maxActiveSubjects}, ${FREE_TIER_LIMITS.maxActiveExams} e ${FREE_TIER_LIMITS.maxErrorFlashcards}).`,
   },
   {
-    label: 'Simulador de Cenários "E se?" & Modo Reta Final',
-    detail: 'Projete impacto de horas extras e priorização na prontidão sem alterar seus dados.',
-  },
-  {
-    label: 'Importador de Edital (PDF) e Questões em CSV',
-    detail: 'Estruture editais da Cebraspe/FGV/FCC e importe baterias do QConcursos/Tec.',
-  },
-  {
-    label: 'Análise Cronobiológica, Detector de Platô e Relatório PDF A4',
-    detail: 'Cruze foco e energia por turno e exporte seu dossiê estratégico completo.',
+    label: 'Entenda onde melhorar',
+    detail: 'Simulador "E se?", rendimento por turno, tópicos estagnados e relatório em PDF.',
   },
 ];
 
@@ -75,12 +73,14 @@ export function PaywallModal({
   defaultEmail = '',
   onJoinWaitlist,
   onStartTrial,
+  salesOpen = PRO_SALES_OPEN,
 }: PaywallModalProps) {
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>(defaultCycle);
   const [chosenMethod, setPaymentMethod] = useState<PaymentMethod>(defaultPaymentMethod);
   const paymentMethod: PaymentMethod = CARD_PAYMENTS_ENABLED ? chosenMethod : 'pix';
   const [selectedInstallments, setSelectedInstallments] = useState<number>(12);
   const [pixCopied, setPixCopied] = useState(false);
+  const [pixCopyFailed, setPixCopyFailed] = useState(false);
   const [waitlistEmail, setWaitlistEmail] = useState(defaultEmail);
   const [waitlistJoined, setWaitlistJoined] = useState(false);
   const [waitlistError, setWaitlistError] = useState('');
@@ -134,7 +134,7 @@ export function PaywallModal({
             <div class="flex flex-col gap-1">
               <span class="text-sm font-semibold text-text">Teste o Pro por 7 dias, grátis</span>
               <span class="text-xs text-secondary">
-                Sem cartão e sem cobrança automática. No fim do teste você volta ao Free, e seus
+                Sem cartão e sem cobrança automática. No fim do teste você volta ao Gratuito, e seus
                 dados continuam no aparelho.
               </span>
               {trialError && (
@@ -185,7 +185,7 @@ export function PaywallModal({
                     : 'border-border-default border-t-[3px] border-t-transparent bg-surface-card hover:bg-surface-subtle'
                 }`}
               >
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="text-sm font-semibold text-text">{plan.name}</span>
                   {plan.badgeLabel && (
                     <Badge variant="info" icon="circle-check">
@@ -193,13 +193,19 @@ export function PaywallModal({
                     </Badge>
                   )}
                 </div>
-                <div class="flex items-baseline gap-1">
+                <div class="flex flex-wrap items-baseline gap-1">
                   <span class="text-xl font-semibold font-display text-text">
-                    {plan.monthlyEquivalentFormatted}
+                    {plan.priceFormatted}
                   </span>
-                  <span class="text-xs font-data text-secondary">/mês</span>
+                  <span class="text-xs font-data text-secondary">
+                    {cycle === 'annual' ? 'à vista por 12 meses' : '/mês'}
+                  </span>
                 </div>
-                <span class="text-xs font-data text-secondary">{plan.billingNotice}</span>
+                <span class="text-xs font-data text-secondary">
+                  {cycle === 'annual' && !CARD_PAYMENTS_ENABLED
+                    ? `Equivale a ${plan.monthlyEquivalentFormatted}/mês, economia de ${ANNUAL_SAVINGS_FORMATTED} no ano`
+                    : plan.billingNotice}
+                </span>
               </button>
             );
           })}
@@ -289,7 +295,7 @@ export function PaywallModal({
               O que você desbloqueia no Plano Pro
             </span>
             <span class="text-xs font-data text-secondary">
-              Plano Free atual: até {FREE_TIER_LIMITS.maxActiveSubjects} matérias e{' '}
+              Plano Gratuito atual: até {FREE_TIER_LIMITS.maxActiveSubjects} matérias e{' '}
               {FREE_TIER_LIMITS.maxErrorFlashcards} flashcards
             </span>
           </div>
@@ -322,7 +328,7 @@ export function PaywallModal({
                     : `data:image/png;base64,${pixCheckoutData.pixQrCodeBase64}`
                 }
                 alt="QR Code PIX para assinatura Pro"
-                class="w-40 h-40 mx-auto rounded border border-border-default bg-surface-card p-1"
+                class="order-last sm:order-none w-40 h-40 mx-auto rounded border border-border-default bg-surface-card p-1"
               />
             )}
             {pixCheckoutData.pixCopyPaste && (
@@ -335,16 +341,25 @@ export function PaywallModal({
                     variant="secondary"
                     size="small"
                     iconLeft={pixCopied ? 'check' : 'copy'}
-                    onClick={() => {
-                      if (typeof navigator !== 'undefined' && navigator.clipboard && pixCheckoutData.pixCopyPaste) {
-                        void navigator.clipboard.writeText(pixCheckoutData.pixCopyPaste);
+                    onClick={async () => {
+                      // "Copiado" só depois que a cópia deu certo; no celular o código vem antes do QR.
+                      setPixCopyFailed(false);
+                      try {
+                        await navigator.clipboard.writeText(pixCheckoutData.pixCopyPaste || '');
                         setPixCopied(true);
                         setTimeout(() => setPixCopied(false), 2500);
+                      } catch {
+                        setPixCopyFailed(true);
                       }
                     }}
                   >
                     {pixCopied ? 'Código PIX copiado' : 'Copiar código PIX'}
                   </Button>
+                  {pixCopyFailed && (
+                    <span role="alert" class="text-xs text-red">
+                      Não deu para copiar. Toque e segure no código acima para copiar.
+                    </span>
+                  )}
                   {pixCheckoutData.checkoutUrl && (
                     <a
                       href={pixCheckoutData.checkoutUrl}
@@ -373,51 +388,51 @@ export function PaywallModal({
               <div class="flex flex-col gap-1">
                 <span>{errorMessage}</span>
                 <span class="text-secondary">
-                  Verifique sua conexão ou garanta sua vaga na pré-reserva abaixo. Seus dados
-                  locais permanecem intactos.
+                  Verifique sua conexão e tente de novo. Seus dados locais permanecem intactos.
                 </span>
               </div>
             </div>
-            {onJoinWaitlist && (
-              <div class="pt-2 border-t border-border-default flex flex-col gap-2 text-primary">
-                {waitlistJoined ? (
-                  <span class="text-xs font-medium text-accent">
-                    Pré-reserva registrada! Avisaremos por e-mail assim que o checkout liberar.
-                  </span>
-                ) : (
-                  <div class="flex flex-wrap items-center gap-2">
-                    <InputField
-                      label="E-mail para pré-reserva do plano Pro"
-                      hideLabel
-                      type="email"
-                      size="compact"
-                      placeholder="seu@email.com"
-                      value={waitlistEmail}
-                      className="flex-1 min-w-[180px]"
-                      onInput={(e: Event) => {
-                        setWaitlistEmail((e.currentTarget as HTMLInputElement).value);
-                      }}
-                    />
-                    <Button
-                      variant="secondary"
-                      size="small"
-                      onClick={async () => {
-                        setWaitlistError('');
-                        const res = await onJoinWaitlist(waitlistEmail.trim());
-                        if (res.ok) {
-                          setWaitlistJoined(true);
-                        } else if (res.error) {
-                          setWaitlistError(res.error);
-                        }
-                      }}
-                    >
-                      Entrar na pré-reserva
-                    </Button>
-                  </div>
-                )}
-                {waitlistError && <span class="text-xs text-red">{waitlistError}</span>}
+          </div>
+        )}
+
+        {!salesOpen && onJoinWaitlist && (
+          <div class="p-3 rounded-default border border-border-default bg-surface-subtle flex flex-col gap-2 text-primary">
+            {waitlistJoined ? (
+              <span class="text-xs font-medium text-accent">
+                Pronto: avisamos por e-mail quando o Pro abrir.
+              </span>
+            ) : (
+              <div class="flex flex-wrap items-center gap-2">
+                <InputField
+                  label="E-mail para o aviso de abertura do Pro"
+                  hideLabel
+                  type="email"
+                  size="compact"
+                  placeholder="seu@email.com"
+                  value={waitlistEmail}
+                  className="flex-1 min-w-[180px]"
+                  onInput={(e: Event) => {
+                    setWaitlistEmail((e.currentTarget as HTMLInputElement).value);
+                  }}
+                />
+                <Button
+                  variant="secondary"
+                  size="small"
+                  onClick={async () => {
+                    setWaitlistError('');
+                    const res = await onJoinWaitlist(waitlistEmail.trim());
+                    if (res.ok) {
+                      setWaitlistJoined(true);
+                    } else if (res.error) {
+                      setWaitlistError(res.error);
+                    }
+                  }}
+                >
+                  Avise-me quando o Pro abrir
+                </Button>
               </div>
             )}
+            {waitlistError && <span class="text-xs text-red">{waitlistError}</span>}
           </div>
         )}
 
@@ -438,7 +453,9 @@ export function PaywallModal({
           <div class="flex items-center gap-2 text-xs text-secondary">
             <Icon name="shield-check" size={16} class="text-accent shrink-0" />
             <span>
-              {paymentMethod === 'pix'
+              {!salesOpen
+                ? 'Seus dados locais preservados'
+                : paymentMethod === 'pix'
                 ? 'Liberação instantânea no PIX · Seus dados locais preservados'
                 : 'Ambiente seguro tokenizado · Seus dados locais preservados'}
             </span>
@@ -446,9 +463,10 @@ export function PaywallModal({
           <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
             {onExploreDemo && (
               <Button variant="secondary" size="default" onClick={onExploreDemo}>
-                Testar na Demo (140d)
+                Explorar demo com dados fictícios
               </Button>
             )}
+            {salesOpen && (
             <Button
               variant="primary"
               size="default"
@@ -464,6 +482,7 @@ export function PaywallModal({
                     ? `Assinar em ${installmentOption.label}`
                     : `Assinar por ${selectedPlan.priceFormatted}/mês no Cartão`}
             </Button>
+            )}
           </div>
         </div>
       </div>

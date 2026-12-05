@@ -6,6 +6,9 @@ import { TelemetryConsentBanner } from './ui/components/TelemetryConsentBanner.j
 import {
   FREE_TIER_LIMITS,
   PRICING_PLANS,
+  ANNUAL_SAVINGS_FORMATTED,
+  billingCycleParam,
+  PRO_SALES_OPEN,
   PRO_TIER_LIMITS,
   type BillingCycle,
 } from './domain/billing/entitlements.js';
@@ -205,10 +208,13 @@ function LandingPricing() {
           <article class="rounded-default border border-border-default bg-surface-subtle p-6 sm:p-8">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="m-0 font-display text-2xl text-brand">Pro</h3>
-              <Badge variant="info">Em preparação</Badge>
+              {!PRO_SALES_OPEN && <Badge variant="info">Em preparação</Badge>}
             </div>
             <p class="mt-2 mb-0 text-content-secondary">
-              Para editais maiores e análises avançadas. Ainda não disponível para contratação.
+              Para editais maiores e análises avançadas.
+              {PRO_SALES_OPEN
+                ? ' Assine no PIX, com reembolso integral em 7 dias.'
+                : ' Ainda não disponível para contratação.'}
             </p>
             <div
               role="group"
@@ -230,21 +236,23 @@ function LandingPricing() {
               ))}
             </div>
             <div id="pro-price" aria-live="polite" aria-atomic="true">
-              <p class="mt-4 mb-0 text-sm text-content-secondary">Valor previsto</p>
+              <p class="mt-4 mb-0 text-sm text-content-secondary">{PRO_SALES_OPEN ? 'Valor' : 'Valor previsto'}</p>
               <p class="mt-1 mb-0 flex flex-wrap items-baseline gap-2">
                 <strong class="font-display text-4xl leading-none text-brand">
-                  {offer.monthlyEquivalentFormatted}
+                  {offer.priceFormatted}
                 </strong>
-                <span class="text-sm text-content-secondary">/ mês</span>
+                <span class="text-sm text-content-secondary">
+                  {cycle === 'annual' ? 'à vista por 12 meses' : '/ mês'}
+                </span>
               </p>
               <p class="mt-2 mb-0 text-sm text-content-secondary">
                 {cycle === 'annual'
-                  ? `${offer.priceFormatted} por ano à vista no Pix`
+                  ? `No Pix. Equivale a ${offer.monthlyEquivalentFormatted}/mês, economia de ${ANNUAL_SAVINGS_FORMATTED} no ano.`
                   : 'Cobrança mensal via Pix'}
               </p>
             </div>
             <ul
-              aria-label="Recursos previstos para o Pro"
+              aria-label={PRO_SALES_OPEN ? 'Recursos do Pro' : 'Recursos previstos para o Pro'}
               class="mt-6 mb-0 list-none space-y-3 border-t border-border-default p-0 pt-6"
             >
               <li class="flex gap-2">
@@ -263,8 +271,12 @@ function LandingPricing() {
                 cenários e relatório estratégico
               </li>
             </ul>
-            <a href="/app?upgrade=pro" class={`${ctaLink} mt-6 w-full justify-center`}>
-              Assinar plano Pro <Icon name="arrow-right" size={18} />
+            <a
+              href={`/app?upgrade=pro&ciclo=${billingCycleParam(cycle)}`}
+              class={`${ctaLink} mt-6 w-full justify-center`}
+            >
+              {PRO_SALES_OPEN ? 'Assinar plano Pro' : 'Avise-me quando o Pro abrir'}{' '}
+              <Icon name="arrow-right" size={18} />
             </a>
           </article>
         </div>
@@ -427,15 +439,15 @@ function LandingPage() {
                   Começar grátis <Icon name="arrow-right" size={18} />
                 </a>
                 <a
-                  href="/app"
+                  href="/app?demo=1"
                   class="landing-action inline-flex min-h-12 items-center gap-2 rounded-full border border-border-default bg-surface-card px-6 font-semibold text-brand no-underline hover:bg-surface-subtle"
                 >
-                  Conhecer demonstração
+                  Explorar demo com dados fictícios
                 </a>
               </div>
               <p data-rv class="mt-4 mb-0 max-w-[56ch] text-sm text-content-secondary">
-                No aplicativo, escolha “Explorar demonstração” na tela inicial ou no rodapé. Os
-                dados são fictícios e ficam separados dos seus registros.
+                A demo abre com uma preparação de cerca de cinco meses para BB e Caixa. Os dados
+                são fictícios e ficam separados dos seus registros.
               </p>
             </div>
             <div class="landing-hero-visual relative mx-auto mt-12 max-w-[1080px] sm:mt-16">

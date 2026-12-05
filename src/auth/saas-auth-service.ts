@@ -45,7 +45,12 @@ export interface ClerkUser {
 
 export interface ClerkClient {
   loaded?: boolean;
-  load?: (opts?: { publishableKey?: string; ui?: { ClerkUI: unknown } }) => Promise<void>;
+  load?: (opts?: {
+    publishableKey?: string;
+    ui?: { ClerkUI: unknown };
+    localization?: unknown;
+    appearance?: unknown;
+  }) => Promise<void>;
   user?: ClerkUser | null;
   session?: {
     getToken: (options?: { template?: string }) => Promise<string | null>;
@@ -162,6 +167,20 @@ export interface SaaSAuthService {
   getSession: () => SaaSUserSession | null;
   setSession: (session: SaaSUserSession | null) => void;
 }
+
+/** Login e cadastro do Clerk em pt-BR; o pacote vem num pedaço próprio, só quando o Clerk carrega. */
+async function loadClerkPtBR(): Promise<unknown> {
+  try {
+    return (await import('@clerk/localizations/pt-BR')).ptBR;
+  } catch {
+    return undefined; // Sem a tradução o login continua funcionando, em inglês.
+  }
+}
+
+/** Cores da marca nos componentes do Clerk (botões, links e estados de erro). */
+const CLERK_APPEARANCE = Object.freeze({
+  variables: { colorPrimary: '#1E3F35', colorDanger: '#B42318', borderRadius: '0.5rem' },
+});
 
 export function createSaaSAuthService({
   config,
@@ -314,7 +333,12 @@ export function createSaaSAuthService({
             typeof window !== 'undefined'
               ? (window as { __internal_ClerkUICtor?: unknown }).__internal_ClerkUICtor
               : undefined;
-          await activeClerk.load({ publishableKey: key, ...(ClerkUI ? { ui: { ClerkUI } } : {}) });
+          await activeClerk.load({
+            publishableKey: key,
+            localization: await loadClerkPtBR(),
+            appearance: CLERK_APPEARANCE,
+            ...(ClerkUI ? { ui: { ClerkUI } } : {}),
+          });
         }
 
         attachClerkListener();

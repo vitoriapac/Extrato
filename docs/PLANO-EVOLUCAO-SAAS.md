@@ -20,7 +20,7 @@ São ajustes nos painéis, sem código, que destravam recursos já publicados.
 | 0.2 ✅ | Aplicar a migração `20261204000000_verified_profile_email.sql` e publicar `account-delete` e `subscription-lifecycle-cron` | `npx supabase db push --remote` e `npx supabase functions deploy ...` | `list_migrations` mostra a versão e as funções estão na versão nova |
 | 0.3 ✅ | Caixas `privacidade@` e `suporte@extratoestudos.com.br` | Cloudflare Email Routing (o MX do domínio hoje é nulo) | Um e-mail de teste chega às duas caixas |
 | 0.4 ✅ | Login com Google | Clerk → SSO connections, com credenciais próprias do Google Cloud. App do Google em **In production** | O botão aparece no modal e um login novo funciona em `extratoestudos.com.br/app` |
-| 0.5 | AbacatePay em produção | Após a aprovação: `ABACATEPAY_API_KEY` e `ABACATEPAY_WEBHOOK_SECRET` nos secrets do Supabase, mais o webhook cadastrado | Uma compra PIX real ativa o Pro e o estorno funciona (Smoke Test D-Zero) |
+| 0.5 🔧 | AbacatePay em produção (checkout PIX gerando cobrança desde 05/12; falta a compra real e o estorno) | Após a aprovação: `ABACATEPAY_API_KEY` e `ABACATEPAY_WEBHOOK_SECRET` nos secrets do Supabase, mais o webhook cadastrado | Uma compra PIX real ativa o Pro e o estorno funciona (Smoke Test D-Zero) |
 | 0.6 ✅ | Incluir o Google como provedor de login na Política de Privacidade (só se o 0.4 for feito) | [legal-documents.ts](../src/domain/legal/legal-documents.ts) | O texto cita o Google, e a versão legal sobe |
 
 ---
@@ -50,7 +50,7 @@ O objetivo é que nenhum cliente pague e fique sem o Pro, e que nenhuma falha pa
 - **Pronto quando:** `npx supabase db push` roda primeiro em staging, e o teste 1.1 passa lá.
 
 ### 1.3 ✅ Monitoramento de erros e alertas
-- **Status:** alertas por e-mail (Resend) em 5xx das funções e falhas de envio do cron; erros do navegador no PostHog (`client_error`). Falta o segredo `OPS_ALERT_EMAIL` e o alerta de tendência no PostHog.
+- **Status:** alertas por e-mail (Resend) em 5xx das funções e falhas de envio do cron; erros do navegador no PostHog (`client_error`). `OPS_ALERT_EMAIL` configurado (alerta real recebido em 05/12). Falta o alerta de tendência no PostHog.
 - **Por quê:** hoje um erro no navegador ou numa Edge Function só aparece se alguém reclamar.
 - **O que fazer:**
   - Capturar exceções no app, com o registro de erros do PostHog (já contratado) ou com o Sentry.
@@ -71,11 +71,31 @@ O objetivo é que nenhum cliente pague e fique sem o Pro, e que nenhuma falha pa
   - Registrar o passo a passo.
 - **Pronto quando:** existe um roteiro de restauração e ele já foi executado uma vez com sucesso.
 
-### 1.5 🔧 Publicação automatizada (CI/CD)
-- **Status:** `promote-production.yml` avança o branch `production` depois do CI (e do teste em staging). Falta trocar o production branch no Cloudflare.
+### 1.5 ✅ Publicação automatizada (CI/CD)
+- **Status:** `promote-production.yml` avança o branch `production` depois do CI (e do teste em staging), e o Cloudflare Workers Builds publica o `production`.
 - **O que fazer:** um workflow que, a cada push na main, roda o typecheck, os testes unitários e o build, e publica em staging. A publicação em produção fica com aprovação manual.
 - **Onde:** `.github/workflows/deploy.yml`.
 - **Pronto quando:** nenhum deploy de produção acontece sem os testes passando.
+
+### 1.6 ✅ Um só estado do Pro em todas as entradas
+- **Status:** `PRO_SALES_OPEN` em [entitlements.ts](../src/domain/billing/entitlements.ts), ligado (vendas abertas desde 05/12). A landing e o paywall leem o mesmo interruptor; desligado, o paywall não cobra e mostra "Avise-me quando o Pro abrir".
+- **Por quê:** a landing mostra o selo "Em preparação" ao lado do botão "Assinar plano Pro", e o modal (`/app?upgrade=pro`) promete liberação imediata no PIX. O visitante não sabe se pode comprar.
+- **O que fazer:**
+  - Um único sinalizador de disponibilidade do Pro, lido pela landing, pelo rodapé, pelo paywall e pelos bloqueios do app.
+  - Cobrança fechada: "Começar grátis" é a ação principal, e a ação paga vira "Avise-me quando o Pro abrir" (lista de espera, com confirmação e sem sugerir cobrança).
+  - Cobrança aberta (depois do 0.5): o selo some e todos os pontos mostram "Assinar".
+- **Onde:** [landing.tsx](../src/landing.tsx) (selo "Em preparação"), [PaywallModal.tsx](../src/ui/components/PaywallModal.tsx) e a configuração pública do SaaS.
+- **Pronto quando:** com o sinalizador desligado, nenhuma tela sugere pagamento. Com ele ligado, nenhuma tela diz "em preparação".
+
+### 1.7 ✅ Ciclo escolhido preservado e total em destaque
+- **Status:** a landing manda `?ciclo=mensal|anual`; o paywall abre nesse ciclo e, se pedir login, guarda o ciclo na sessão e reabre nele depois de entrar, sem cobrar sozinho. O anual mostra primeiro "R$ 178,80 à vista por 12 meses", com a equivalência e a economia (R$ 60,00) abaixo.
+- **Por quê:** escolher Mensal (R$ 19,90) na landing e clicar em assinar abre o app com o Anual selecionado (R$ 178,80). O cartão anual destaca "R$ 14,90/mês" mais que o valor à vista.
+- **O que fazer:**
+  - Levar o ciclo da landing ao app (por exemplo `?upgrade=pro&ciclo=mensal`) e mantê-lo ao abrir o modal e depois do login, sem iniciar o pagamento sozinho.
+  - Mostrar primeiro "R$ 178,80 à vista por 12 meses", com a equivalência mensal e a economia abaixo.
+  - Hoje o checkout fecha o paywall e abre a conta quando o perfil não tem e-mail. Depois do login, ele deve voltar ao paywall no mesmo ciclo.
+- **Onde:** [SaaSAccountIsland.tsx](../src/ui/components/SaaSAccountIsland.tsx) (`handleCheckout`), [PaywallModal.tsx](../src/ui/components/PaywallModal.tsx) e a landing.
+- **Pronto quando:** quem escolheu Mensal nunca cai no Anual, nem depois de entrar na conta.
 
 ---
 
@@ -88,10 +108,11 @@ O objetivo é transformar visitantes e usuários Free em assinantes, medindo cad
 - **O que fazer:**
   - Montar no PostHog o funil `landing_cta_click → app_opened → paywall_opened → pro_checkout_started`, com `pro_waitlist_joined` como saída alternativa.
   - Medir a conversão por origem (`utm_source`).
+  - Medir a conversão do teste grátis (`pro_trial_started`) para o pago.
 - **Pronto quando:** existe um painel com a taxa de cada etapa, revisado toda semana.
 
-### 2.2 🔧 Teste grátis do Pro por 7 dias, sem cartão
-- **Status:** código pronto (migração `20261205000000_pro_trial.sql`, botão no paywall, avisos D-2/D-0 e volta ao Free no cron). Falta aplicar a migração e publicar o cron e o site.
+### 2.2 ✅ Teste grátis do Pro por 7 dias, sem cartão
+- **Status:** no ar (migração `20261205000000_pro_trial.sql` aplicada, cron e site publicados): botão no paywall, avisos D-2/D-0 e volta ao Free no cron. Falta medir a conversão do teste para o pago no funil (2.1).
 - **Por quê:** o valor do Pro (sincronização e limites maiores) só aparece com o uso. Um teste grátis converte melhor que a pré-reserva.
 - **O que fazer:**
   - Criar uma RPC `start_pro_trial()` que, uma vez por perfil, grava `plan_tier = 'pro'`, `subscription_status = 'trialing'` e `subscription_period_end = now() + 7 dias`.
@@ -106,8 +127,8 @@ O objetivo é transformar visitantes e usuários Free em assinantes, medindo cad
 - **Pronto quando:** um usuário novo ativa o teste, sincroniza, recebe os avisos e volta ao Free sozinho no D+7.
 - **Cuidado:** um teste por conta. Como cada conta do Clerk é nova, o abuso por e-mails descartáveis é um risco aceito na primeira versão.
 
-### 2.3 🔧 Paywall que mostra o resultado
-- **Status:** pronto no código. No Free o simulador abre com o cenário padrão (+30 min, 30 dias, 80%) completo; os outros presets têm cadeado e +60/+90 min aparecem borrados, e tocar neles abre o paywall. O paywall da 9ª disciplina explica o que muda com o Pro. Falta publicar e medir no funil (2.1).
+### 2.3 ✅ Paywall que mostra o resultado
+- **Status:** no ar desde 05/12. No Free o simulador abre com o cenário padrão (+30 min, 30 dias, 80%) completo; os outros presets têm cadeado e +60/+90 min aparecem borrados, e tocar neles abre o paywall. O paywall da 9ª disciplina explica o que muda com o Pro. Falta medir no funil (2.1).
 - **Por quê:** bloquear sem mostrar o ganho converte pouco.
 - **O que fazer:**
   - No simulador "E se?", mostrar o primeiro cenário completo e borrar os demais.
@@ -116,10 +137,44 @@ O objetivo é transformar visitantes e usuários Free em assinantes, medindo cad
 - **Onde:** [paywall-triggers.ts](../src/application/billing/paywall-triggers.ts), `what-if-controller.ts`, `subjects-tab-controller.ts` e [MICROCOPY-CONTRACT.md](MICROCOPY-CONTRACT.md).
 - **Pronto quando:** cada gatilho mostra uma prévia concreta, e o funil (2.1) mede a diferença.
 
-### 2.4 Plano anual em destaque
+### 2.4 🔧 Plano anual em destaque
+- **Status:** o anual vem marcado quando não há ciclo escolhido (1.7), com o total à vista primeiro e o selo "Economize R$ 60,00" no lugar de "Mais escolhido". O cartão em 12x volta quando `CARD_PAYMENTS_ENABLED` for ligado. Falta medir a proporção anual/mensal, que depende do painel de receita (5.1).
 - **O que fazer:** deixar o anual selecionado por padrão no paywall, mostrar a economia em reais e manter o cartão em 12x visível.
 - **Onde:** [PaywallModal.tsx](../src/ui/components/PaywallModal.tsx) e a landing.
 - **Pronto quando:** a proporção entre anual e mensal aparece no painel de receita (5.1).
+- **Cuidado:** o anual só é o padrão quando a pessoa ainda não escolheu um ciclo. A escolha dela sempre vence (1.7). O valor à vista vem antes da equivalência mensal.
+
+### 2.5 ✅ Demo que cumpre a promessa do botão
+- **Status:** landing e paywall dizem "Explorar demo com dados fictícios". A landing abre `/app?demo=1`, que mostra direto a apresentação da demo ("Carregar demonstração"); o parâmetro sai da URL para não reabrir.
+- **Por quê:** "Conhecer demonstração" leva ao app normal, onde é preciso achar outra ação. "Testar na Demo (140d)" parece um período de teste, mas é uma apresentação com uns cinco meses de dados fictícios.
+- **O que fazer:**
+  - Usar "Explorar demo com dados fictícios" nas duas entradas e ir direto ao roteiro da demo.
+  - Manter o selo "Modo demonstração" e a saída explícita, que já funcionam bem.
+- **Onde:** a landing e a entrada da demo no app (`demo-mode`).
+- **Pronto quando:** um clique na landing abre a demo já no roteiro, e nenhum texto sugere teste grátis.
+
+### 2.6 ✅ Linguagem e hierarquia unificadas
+- **Status:** Clerk em pt-BR (`@clerk/localizations`, num pedaço que só carrega com o login) e com a cor da marca. O paywall mostra três ganhos (dois aparelhos, edital maior, onde melhorar) com os limites de `PRO_TIER_LIMITS`; "ilimitado" saiu de todas as telas, dos e-mails e dos Termos, e o plano se chama "Gratuito" em todo lugar.
+- **Por quê:**
+  - O login e o cadastro do Clerk aparecem em inglês, com botão cinza e estilo diferente do app.
+  - O modal promete "Disciplinas, editais e flashcards ilimitados", mas o Pro tem tetos de 100 disciplinas, 10 concursos e 5.000 flashcards ([entitlements.ts](../src/domain/billing/entitlements.ts)).
+  - No modal, o selo de economia espreme "Plano Pro Anual" em três linhas, e benefícios técnicos competem com o preço.
+- **O que fazer:**
+  - Clerk em pt-BR (localização), com a marca aplicada também nos estados de erro.
+  - Três benefícios concretos no primeiro nível: estudar em dois aparelhos, cobrir um edital maior e entender onde melhorar.
+  - Os mesmos números e o mesmo nome ("Gratuito" ou "Free", escolher um) na landing, no paywall e no app.
+- **Onde:** a configuração do Clerk no app, [PaywallModal.tsx](../src/ui/components/PaywallModal.tsx), a landing e [MICROCOPY-CONTRACT.md](MICROCOPY-CONTRACT.md).
+- **Pronto quando:** nenhuma tela diz "ilimitado", e o login sai em português.
+
+### 2.7 ✅ "Minha assinatura" como gestão, e estados do PIX
+- **Status:** "Minha assinatura" abre a conta de quem é Pro. Na volta da página da AbacatePay, um aviso mostra "Confirmando seu pagamento", "Pagamento confirmado. Pro ativado" ou, depois de 30 s sem confirmação, "Ainda não recebemos" com "Gerar novo PIX" (cobre o PIX vencido). "Copiar código PIX" vem antes do QR no celular e só diz "copiado" depois da cópia. O reembolso em 7 dias tem botão próprio na conta.
+- **Por quê:** a ação "Minha assinatura" abre o paywall, o que oferece uma nova venda a quem já é Pro.
+- **O que fazer:**
+  - Para quem é Pro: resumo do plano atual, vencimento ou renovação, forma de pagamento e ações de suporte.
+  - No PIX, quatro estados distintos: aguardando pagamento, expirado, confirmado e Pro ativado.
+  - No celular, "Copiar código PIX" vem antes do QR e só mostra "Copiado" depois que a cópia deu certo.
+- **Onde:** [SaaSAccountIsland.tsx](../src/ui/components/SaaSAccountIsland.tsx) (menu da conta), [AuthAccountModal.tsx](../src/ui/components/AuthAccountModal.tsx) e [PaywallModal.tsx](../src/ui/components/PaywallModal.tsx) (tela do PIX).
+- **Pronto quando:** quem já é Pro encontra a própria assinatura, não outra oferta, e um PIX vencido diz que venceu.
 
 ---
 
@@ -179,6 +234,9 @@ O objetivo é trazer visitantes qualificados sem depender de anúncios.
 - **O que fazer:** mostrar MRR, assinaturas novas, cancelamentos, proporção entre anual e mensal, inadimplentes no período de tolerância e testes grátis em andamento, ao lado das métricas de uso que já existem.
 - **Onde:** `admin-api` (uma nova rota que lê `billing_orders` e `profiles`, só para admin) e o portal `/analytics.html`.
 - **Pronto quando:** os números batem com o extrato da AbacatePay de um mês fechado.
+- **Também:**
+  - Separar a receita estimada da receita recebida, por período.
+  - Renomear "Retenção Ativa D7" para "Sincronizaram nos últimos 7 dias", que é o que a métrica mede ([AdminDashboardView.tsx](../src/ui/views/AdminDashboardView.tsx)).
 
 ### 5.2 Exportação de dados em autoatendimento (LGPD art. 18)
 - **O que fazer:** um botão "Baixar meus dados" em "Minha conta", que junta o estado local, o perfil e o histórico de cobranças da nuvem num JSON.
@@ -191,6 +249,20 @@ O objetivo é trazer visitantes qualificados sem depender de anúncios.
   - Uma central de ajuda curta: PIX, estorno em 7 dias, sincronização entre aparelhos, exclusão de conta e login com Google em navegadores de apps.
 - **Pronto quando:** a central tem link no rodapé, no paywall e na tela de conta.
 
+### 5.4 Onde ficam os estudos, em palavras claras
+- **Por quê:** "Gerenciar dados e backups" mostra exportação, recuperação e "Sincronização WebDAV (E2EE)", enquanto o Pro promete "sincronização automática na nuvem". Não fica claro onde os dados moram.
+- **O que fazer:**
+  - Três opções com nomes claros: Neste navegador, Nuvem do Extrato Pro e Servidor próprio (avançado).
+  - No conflito de contas ([AccountMergeConflictModal.tsx](../src/ui/components/AccountMergeConflictModal.tsx)), destacar a opção segura (backup) e explicar, antes de confirmar, o que será substituído em cada aparelho.
+  - Links para Privacidade, Termos, Suporte e Preferências de métricas sempre no rodapé público, mesmo depois que o aviso de telemetria some.
+- **Pronto quando:** quem lê a tela de dados sabe dizer onde estão os estudos, e nenhum conflito substitui dados sem dizer quais.
+
+### 5.5 Acessibilidade e celular do paywall
+- **O que fazer:**
+  - Devolver o foco ao botão que abriu o paywall também quando ele fecha pelo rodapé. Esc e Shift+Tab já funcionam.
+  - Conferir a leitura do total, o botão de fechar e os alvos de toque a 390 px e com zoom de 200%.
+- **Pronto quando:** o paywall e a tela do PIX passam nesse roteiro no celular e com leitor de tela.
+
 ---
 
 ## Ordem recomendada e marcos
@@ -198,9 +270,9 @@ O objetivo é trazer visitantes qualificados sem depender de anúncios.
 | Marco | Inclui | Resultado |
 |-------|--------|-----------|
 | **M0: Configuração** | Fase 0 inteira | Recursos já publicados funcionando de verdade |
-| **M1: Pronto para vender** | 1.1, 1.2, 1.3, 1.4, mais o 0.5 | Primeira venda real com fluxo testado e alertas |
-| **M2: Primeiras conversões** | 2.1, 2.2, 2.3, 1.5 | Funil medido e teste grátis no ar |
-| **M3: Retenção** | 3.1, 3.2, 3.3, 2.4, 5.1 | Cancelamentos medidos e reativação automática |
-| **M4: Crescimento** | 4.1, 4.2, 4.3, 5.2, 5.3, 4.4 | Aquisição orgânica e indicação |
+| **M1: Pronto para vender** | 1.1, 1.2, 1.3, 1.4, 1.6, 1.7, 2.7, mais o 0.5 | Primeira venda real com fluxo testado, alertas e oferta coerente |
+| **M2: Primeiras conversões** | 2.1, 2.2, 2.3, 2.5, 2.6, 1.5 | Funil medido, teste grátis no ar e entrada sem atrito |
+| **M3: Retenção** | 3.1, 3.2, 3.3, 2.4, 5.1, 5.4 | Cancelamentos medidos e reativação automática |
+| **M4: Crescimento** | 4.1, 4.2, 4.3, 5.2, 5.3, 5.5, 4.4 | Aquisição orgânica e indicação |
 
 Cada marco termina quando todos os seus itens atendem ao "pronto quando". Ao concluir um item, mova-o para o [PLANO-PUBLICACAO-SAAS.md](PLANO-PUBLICACAO-SAAS.md) como entregue.

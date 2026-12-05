@@ -94,7 +94,7 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
             onSelectProPlan: (cycle: BillingCycle) => {
               openPaywall(
                 cycle,
-                'Acesso Ilimitado & Sincronização na Nuvem',
+                'Edital maior e sincronização na nuvem',
                 'Desbloqueie editais completos, sincronização entre PC e celular e simuladores preditivos.'
               );
             },

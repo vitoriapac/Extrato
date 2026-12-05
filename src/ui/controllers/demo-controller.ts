@@ -12,6 +12,8 @@ export function createDemoController({
   reload,
   activateTab,
   notify,
+  // /app?demo=1 (landing e paywall): abre a apresentação da demo ao carregar.
+  openIntroOnMount = false,
 }: any = {}) {
   if (!document || !storage || typeof getState !== 'function')
     throw new TypeError('Controlador da demonstração requer documento, armazenamento e estado.');
@@ -88,6 +90,7 @@ export function createDemoController({
       document.getElementById('exportReportBtn')?.click();
     });
     sync();
+    if (openIntroOnMount && !isDemo) enter();
     return api;
   };
   const unmount = () => listeners.splice(0).forEach(remove => remove());

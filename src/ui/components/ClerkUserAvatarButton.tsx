@@ -181,7 +181,7 @@ export function ClerkUserAvatarButton({
               </span>
               <div class="mt-1">
                 <Badge variant={badgeVariant}>
-                  {badgeLabel === 'ADMIN' ? 'Administrador' : badgeLabel === 'PRO' ? 'Plano Pro Ativo' : 'Plano Free Local'}
+                  {badgeLabel === 'ADMIN' ? 'Administrador' : badgeLabel === 'PRO' ? 'Plano Pro Ativo' : 'Plano Gratuito'}
                 </Badge>
               </div>
             </div>

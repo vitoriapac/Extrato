@@ -104,7 +104,7 @@ export function AuthAccountModal({
   async function handleRequestRefund() {
     if (!onRequestRefund || refundState !== 'idle') return;
     const confirmed = window.confirm(
-      'Pedir o reembolso integral deste pagamento? Quando o estorno for concluído, sua conta volta ao plano Free. Os estudos neste navegador continuam aqui.'
+      'Pedir o reembolso integral deste pagamento? Quando o estorno for concluído, sua conta volta ao plano Gratuito. Os estudos neste navegador continuam aqui.'
     );
     if (!confirmed) return;
     setRefundState('sending');
@@ -205,7 +205,7 @@ export function AuthAccountModal({
             </div>
             <div class="flex flex-col items-end gap-1">
               <Badge variant={isPaid ? 'success' : 'default'} icon={isPaid ? 'circle-check' : false}>
-                {isPaid ? (isTrial ? 'Teste grátis do Pro' : 'Plano Pro Ativo') : 'Plano Free Local'}
+                {isPaid ? (isTrial ? 'Teste grátis do Pro' : 'Plano Pro Ativo') : 'Plano Gratuito'}
               </Badge>
               {isAdmin && (
                 <Badge variant="warning" icon="shield-check">
@@ -278,7 +278,7 @@ export function AuthAccountModal({
                     </span>
                     <span class="text-xs text-secondary">
                       {isTrial
-                        ? 'Sem cobrança: no fim do teste você volta ao Free, com os dados no aparelho'
+                        ? 'Sem cobrança: no fim do teste você volta ao Gratuito, com os dados no aparelho'
                         : paymentMethod === 'card'
                         ? autoRenew
                           ? 'Renovação automática ativa'
@@ -385,7 +385,7 @@ export function AuthAccountModal({
               )}
               {!isPaid && onOpenUpgrade && (
                 <Button variant="primary" size="small" iconLeft="bolt" onClick={onOpenUpgrade}>
-                  Ativar Plano Pro (Nuvem + Ilimitado)
+                  Conhecer o Plano Pro
                 </Button>
               )}
               {isAdmin && onOpenAdminPanel && (

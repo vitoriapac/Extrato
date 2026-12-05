@@ -5341,7 +5341,7 @@
         "node:assert/strict",
         "../../src/ui/controllers/demo-controller.js"
       ],
-      "staticTestDeclarations": 5,
+      "staticTestDeclarations": 6,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -5860,7 +5860,7 @@
         "../../src/ui/components/AuthAccountModal.js",
         "../../src/ui/components/SalesLandingPage.js"
       ],
-      "staticTestDeclarations": 20,
+      "staticTestDeclarations": 23,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -9311,7 +9311,7 @@
         "../../src/ui/components/PaywallModal.js",
         "../../src/ui/components/TelemetryConsentBanner.js"
       ],
-      "staticTestDeclarations": 7,
+      "staticTestDeclarations": 10,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

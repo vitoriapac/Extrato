@@ -66,12 +66,12 @@ export const TERMS_OF_SERVICE: LegalDocument = {
     },
     {
       id: 'licenca-planos',
-      title: '2. Licença de Uso e Planos (Free, Pro e Mentor)',
+      title: '2. Licença de Uso e Planos (Gratuito, Pro e Mentor)',
       simpleSummary: 'Sua conta é individual e intransferível. Os limites de cada plano são objetivos e respeitados pela plataforma.',
       content: [
         'A plataforma concede ao usuário uma licença de uso pessoal, não exclusiva, revogável e intransferível.',
-        'O Plano Free Local permite a gestão de até 8 disciplinas ativas, 1 concurso configurado e 30 flashcards de revisão no caderno de erros, funcionando inteiramente no navegador local.',
-        'Os Planos Pro (Mensal e Anual) e Mentor desbloqueiam disciplinas ilimitadas, sincronização contínua na nuvem entre dispositivos, simulador What-If e relatórios analíticos avançados.',
+        'O plano Gratuito permite a gestão de até 8 disciplinas ativas, 1 concurso configurado e 30 flashcards de revisão no caderno de erros, funcionando inteiramente no navegador local.',
+        'Os Planos Pro (Mensal e Anual) e Mentor ampliam os limites (até 100 disciplinas, 10 concursos e 5.000 flashcards), com sincronização contínua na nuvem entre dispositivos, simulador What-If e relatórios analíticos avançados.',
         'É vedado o compartilhamento de credenciais de acesso ou a revenda de planos a terceiros sem prévia autorização.',
       ],
     },
@@ -93,7 +93,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
       content: [
         'Em estrito cumprimento ao Art. 49 do Código de Defesa do Consumidor (Lei nº 8.078/1990), o assinante tem o direito de desistir imotivadamente da contratação no prazo de até 7 (sete) dias corridos a contar da confirmação do pagamento.',
         'A solicitação de reembolso pode ser feita pelo botão "Pedir reembolso", no painel da conta, ou pelo suporte (suporte@extratoestudos.com.br). A confirmação do pedido chega por e-mail.',
-        'O reembolso é integral e devolvido pelo mesmo meio do pagamento (PIX para a chave pagadora ou estorno na fatura do cartão de crédito). Com o estorno concluído, a conta volta ao plano Free, e os estudos guardados no aparelho continuam lá.',
+        'O reembolso é integral e devolvido pelo mesmo meio do pagamento (PIX para a chave pagadora ou estorno na fatura do cartão de crédito). Com o estorno concluído, a conta volta ao plano Gratuito, e os estudos guardados no aparelho continuam lá.',
       ],
     },
     {
@@ -131,10 +131,10 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       id: 'arquitetura-privacy-by-design',
       title: '1. Arquitetura Privacy-by-Design e Modo Local-First',
-      simpleSummary: 'No modo Free, tudo fica no seu navegador. No modo Pro, seus dados são isolados por RLS e criptografia.',
+      simpleSummary: 'No plano Gratuito, tudo fica no seu navegador. No modo Pro, seus dados são isolados por RLS e criptografia.',
       content: [
         'O Extrato de Estudos (Extrato de Estudos Tecnologia Ltda., CNPJ 69.987.492/0001-57) atua como controlador dos dados pessoais tratados e adota o princípio de Privacidade desde a Concepção (Privacy-by-Design).',
-        'No Modo Local (Free), 100% dos seus dados (matérias, tópicos, sessões, notas pessoais e erros) são gravados exclusivamente no banco de dados do seu navegador (IndexedDB e localStorage). Nenhum byte do seu conteúdo de estudo é enviado aos nossos servidores.',
+        'No plano Gratuito, 100% dos seus dados (matérias, tópicos, sessões, notas pessoais e erros) são gravados exclusivamente no banco de dados do seu navegador (IndexedDB e localStorage). Nenhum byte do seu conteúdo de estudo é enviado aos nossos servidores.',
         'No Modo Sincronizado (Pro/Mentor), os dados são transmitidos por conexões criptografadas (TLS 1.3) e armazenados em tabelas isoladas por Row Level Security (RLS) no PostgreSQL, com opção de criptografia adicional ponta a ponta (Zero-Knowledge).',
       ],
     },

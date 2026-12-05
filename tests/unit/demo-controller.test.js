@@ -188,3 +188,25 @@ test('atalho de relatório avisa e aciona a exportação mesmo com o botão em p
   nodes.demoReportShortcut.click();
   assert.deepEqual(calls, ['Gerando relatório PDF…', 'export']);
 });
+
+test('?demo=1 abre a apresentação ao montar, e não reabre dentro da demo', () => {
+  const makeDialog = () => ({
+    open: false,
+    showModal() {
+      this.open = true;
+    },
+  });
+  const mountWith = isDemo => {
+    const dialog = makeDialog();
+    createDemoController({
+      document: { getElementById: id => (id === 'demoIntroDialog' ? dialog : null), querySelectorAll: () => [] },
+      storage: {},
+      isDemo,
+      getState: () => ({ subjects: [], studySessions: [] }),
+      openIntroOnMount: true,
+    }).mount();
+    return dialog;
+  };
+  assert.equal(mountWith(false).open, true);
+  assert.equal(mountWith(true).open, false);
+});

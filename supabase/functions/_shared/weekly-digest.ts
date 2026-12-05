@@ -33,7 +33,7 @@ export function buildTrialEndingEmail(
       ? `Seu teste grátis do Extrato Pro termina hoje (${endDateBr}).`
       : `Seu teste grátis do Extrato Pro termina em 2 dias (${endDateBr}).`,
     'Para continuar com a sincronização na nuvem e os recursos Pro, assine por R$ 19,90/mês ou R$ 178,80/ano no PIX: https://extratoestudos.com.br/app',
-    'Se não assinar, você volta ao plano Free sem cobrança nenhuma, e seus dados continuam no aparelho.',
+    'Se não assinar, você volta ao plano Gratuito sem cobrança nenhuma, e seus dados continuam no aparelho.',
   ];
   return {
     subject: endsToday ? 'Seu teste do Extrato Pro termina hoje' : 'Seu teste do Extrato Pro termina em 2 dias',
