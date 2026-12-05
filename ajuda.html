@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajuda e status · Extrato de Estudos</title>
+  <meta name="description" content="Respostas curtas sobre PIX, reembolso, sincronização, exclusão de conta e login, e o status do Extrato de Estudos agora.">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/styles/fonts.css">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--surface-page);color:var(--text-primary);font:var(--text-lg)/var(--line-height-body) var(--font-body)}
+    main{max-width:44rem;margin:0 auto;padding:var(--space-8) var(--space-4) var(--space-16)}
+    a{color:var(--brand-secondary)}
+    a:focus-visible,summary:focus-visible{outline:2px solid var(--border-emphasis);outline-offset:2px;border-radius:var(--radius-control)}
+    h1,h2{font-family:var(--font-display);color:var(--heading);line-height:var(--line-height-heading)}
+    h1{font-size:2rem;margin:var(--space-6) 0 var(--space-2)}
+    h2{font-size:var(--text-xl);margin:var(--space-10) 0 var(--space-3)}
+    .lead{color:var(--text-secondary);margin:0}
+    .back{display:inline-flex;align-items:center;min-height:var(--touch-target);font-weight:600;text-decoration:none}
+    details{background:var(--surface-card);border:1px solid var(--border-default);border-radius:var(--radius-card);margin-bottom:var(--space-2)}
+    summary{cursor:pointer;min-height:var(--touch-target);padding:var(--space-3) var(--space-4);font-weight:600}
+    details p{margin:0;padding:0 var(--space-4) var(--space-4);color:var(--text-secondary)}
+    ul.status{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+    ul.status li{display:flex;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) var(--space-4);background:var(--surface-card);border:1px solid var(--border-default);border-radius:var(--radius-card)}
+    [data-state=ok]{color:var(--good-text);font-weight:600}
+    [data-state=down]{color:var(--danger-text);font-weight:600}
+    [data-state=checking]{color:var(--text-secondary)}
+    .note{font-size:var(--text-sm);color:var(--text-secondary)}
+    footer{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--border-default);display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);font-size:var(--text-sm)}
+    footer a{display:inline-flex;align-items:center;min-height:var(--touch-target)}
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/app">← Voltar ao app</a>
+    <h1>Ajuda</h1>
+    <p class="lead">Respostas curtas para o que mais perguntam. Não achou? Escreva para <a href="mailto:suporte@extratoestudos.com.br">suporte@extratoestudos.com.br</a>.</p>
+
+    <h2 id="pix">Pagamento com PIX</h2>
+    <details>
+      <summary>Como pago a assinatura?</summary>
+      <p>Pelo PIX, em pagamento único: R$ 19,90 por mês ou R$ 178,80 por ano. Você escolhe o plano, paga pelo QR Code ou pelo código "copia e cola" e o Pro libera assim que o banco confirma, em geral em segundos.</p>
+    </details>
+    <details>
+      <summary>Paguei e o Pro não ativou.</summary>
+      <p>Espere um minuto e recarregue o app. Se o PIX venceu antes do pagamento, gere um novo pelo botão "Gerar novo PIX". Se o valor saiu da sua conta e o Pro continua desligado, mande o comprovante para o suporte.</p>
+    </details>
+    <details>
+      <summary>A assinatura renova sozinha?</summary>
+      <p>Não. O PIX não renova automaticamente: avisamos por e-mail 7 dias e 1 dia antes do vencimento, e você paga de novo se quiser continuar.</p>
+    </details>
+
+    <h2 id="reembolso">Reembolso em 7 dias</h2>
+    <details>
+      <summary>Como peço o reembolso?</summary>
+      <p>Até 7 dias depois do pagamento, abra Minha conta no app e toque em "Pedir reembolso". A devolução é integral e sai pelo mesmo PIX. Quando o estorno é concluído, a conta volta ao plano Gratuito, e os estudos guardados no seu aparelho continuam lá.</p>
+    </details>
+
+    <h2 id="sincronizacao">Onde ficam seus estudos</h2>
+    <details>
+      <summary>Neste navegador, na nuvem ou no seu servidor?</summary>
+      <p>Por padrão, tudo fica neste navegador, sem conta. No Extrato Pro, a nuvem do Extrato guarda uma cópia e sincroniza entre computador e celular. Quem prefere pode usar um servidor próprio (WebDAV, com criptografia), em Gerenciar dados.</p>
+    </details>
+    <details>
+      <summary>Como uso em dois aparelhos?</summary>
+      <p>Com o Pro, entre na mesma conta nos dois aparelhos. A sincronização é automática; para forçar, use "Sincronizar agora" em Minha conta. Se os dois aparelhos tiverem estudos diferentes, o app pergunta qual manter e oferece um backup antes de substituir.</p>
+    </details>
+
+    <h2 id="conta">Conta e privacidade</h2>
+    <details>
+      <summary>Como baixo ou excluo meus dados?</summary>
+      <p>Em Minha conta: "Baixar meus dados" gera um arquivo com seus estudos e tudo o que o servidor guarda sobre você. "Excluir conta e dados na nuvem" apaga o perfil e os dados salvos na nuvem; as cobranças ficam guardadas só pelo prazo fiscal.</p>
+    </details>
+    <details>
+      <summary>O login com Google não abre no app do Instagram ou do WhatsApp.</summary>
+      <p>O Google bloqueia o login dentro de navegadores de outros apps. Toque nos três pontos e escolha "Abrir no navegador" (Chrome ou Safari), ou entre com e-mail e senha.</p>
+    </details>
+
+    <h2 id="status">Status do serviço</h2>
+    <ul class="status" aria-live="polite">
+      <li><span>App e site</span><span data-status="app" data-state="checking">Verificando…</span></li>
+      <li><span>Conta, nuvem e pagamentos</span><span data-status="cloud" data-state="checking">Verificando…</span></li>
+    </ul>
+    <p class="note">Verificado agora, a partir do seu aparelho. Se algo estiver fora do ar, seus estudos continuam salvos neste navegador.</p>
+
+    <footer>
+      <a href="/">Página inicial</a>
+      <a href="/app?legal=privacy">Privacidade</a>
+      <a href="/app?legal=terms">Termos</a>
+      <a href="mailto:suporte@extratoestudos.com.br">Suporte</a>
+    </footer>
+  </main>
+  <script src="/src/status-check.js" defer></script>
+</body>
+</html>

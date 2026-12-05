@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import type { PlanTier } from '../../domain/billing/entitlements.js';
+import { CANCEL_REASONS, type CancelReasonCode, type PlanTier } from '../../domain/billing/entitlements.js';
 import type { UserRole } from '../../auth/saas-auth-service.js';
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
@@ -38,8 +38,9 @@ export interface AuthAccountModalProps {
   onCancelAutoRenew?: () => void;
   onLogout?: () => void;
   onDeleteAccount?: () => Promise<{ ok: boolean; error?: string }>;
+  onExportData?: () => Promise<{ ok: boolean; error?: string }>;
   /** Reembolso em 7 dias (CDC art. 49); o servidor confere o prazo. */
-  onRequestRefund?: () => Promise<{ ok: boolean; error?: string }>;
+  onRequestRefund?: (reasonCode: CancelReasonCode) => Promise<{ ok: boolean; error?: string }>;
   weeklyDigestOptIn?: boolean;
   onToggleWeeklyDigest?: (enabled: boolean) => void;
   onOpenShareCard?: () => void;
@@ -86,6 +87,7 @@ export function AuthAccountModal({
   onCancelAutoRenew,
   onLogout,
   onDeleteAccount,
+  onExportData,
   onRequestRefund,
   weeklyDigestOptIn = false,
   onToggleWeeklyDigest,
@@ -98,24 +100,36 @@ export function AuthAccountModal({
   const [imgError, setImgError] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [refundState, setRefundState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [refundState, setRefundState] = useState<'idle' | 'choosing' | 'sending' | 'sent'>('idle');
   const [refundError, setRefundError] = useState<string | null>(null);
 
-  async function handleRequestRefund() {
-    if (!onRequestRefund || refundState !== 'idle') return;
+  async function handleRequestRefund(reasonCode: CancelReasonCode) {
+    if (!onRequestRefund || refundState !== 'choosing') return;
     const confirmed = window.confirm(
       'Pedir o reembolso integral deste pagamento? Quando o estorno for concluído, sua conta volta ao plano Gratuito. Os estudos neste navegador continuam aqui.'
     );
     if (!confirmed) return;
     setRefundState('sending');
     setRefundError(null);
-    const result = await onRequestRefund();
+    const result = await onRequestRefund(reasonCode);
     if (result.ok) {
       setRefundState('sent');
     } else {
-      setRefundState('idle');
+      setRefundState('choosing');
       setRefundError(result.error || 'Não foi possível registrar o pedido agora.');
     }
+  }
+
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  async function handleExportData() {
+    if (!onExportData || exporting) return;
+    setExporting(true);
+    setExportError(null);
+    const result = await onExportData();
+    setExporting(false);
+    if (!result.ok) setExportError(result.error || 'Não foi possível reunir seus dados agora.');
   }
 
   async function handleDeleteAccount() {
@@ -308,19 +322,41 @@ export function AuthAccountModal({
                     <p role="status" class="text-xs text-text m-0">
                       Pedido de reembolso recebido. Você recebe a confirmação por e-mail, e a devolução integral sai pelo mesmo meio do pagamento.
                     </p>
-                  ) : (
+                  ) : refundState === 'idle' ? (
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <span class="text-xs text-secondary">
                         Reembolso integral em até 7 dias após o pagamento.
                       </span>
-                      <Button
-                        variant="ghost"
-                        size="small"
-                        onClick={() => void handleRequestRefund()}
-                        disabled={refundState === 'sending'}
-                      >
-                        {refundState === 'sending' ? 'Enviando pedido…' : 'Pedir reembolso'}
+                      <Button variant="ghost" size="small" onClick={() => setRefundState('choosing')}>
+                        Pedir reembolso
                       </Button>
+                    </div>
+                  ) : (
+                    <div role="group" aria-labelledby="refund-reason-label" class="flex flex-col gap-1.5">
+                      <span id="refund-reason-label" class="text-xs text-secondary">
+                        {refundState === 'sending' ? 'Enviando pedido…' : 'Qual o principal motivo? Um clique envia o pedido.'}
+                      </span>
+                      <div class="flex flex-wrap gap-1.5">
+                        {CANCEL_REASONS.map(reason => (
+                          <Button
+                            key={reason.code}
+                            variant="secondary"
+                            size="small"
+                            disabled={refundState === 'sending'}
+                            onClick={() => void handleRequestRefund(reason.code)}
+                          >
+                            {reason.label}
+                          </Button>
+                        ))}
+                        <Button
+                          variant="ghost"
+                          size="small"
+                          disabled={refundState === 'sending'}
+                          onClick={() => setRefundState('idle')}
+                        >
+                          Voltar
+                        </Button>
+                      </div>
                     </div>
                   )}
                   {refundError && (
@@ -394,10 +430,28 @@ export function AuthAccountModal({
                 </Button>
               )}
             </div>
+            <a
+              href="/ajuda"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-touch items-center text-xs underline text-secondary hover:text-text"
+            >
+              Central de ajuda: PIX, reembolso, sincronização e exclusão de conta
+            </a>
             {onLogout && (
               <Button variant="ghost" size="small" iconLeft="logout" onClick={onLogout}>
                 Sair da conta
               </Button>
+            )}
+            {onExportData && (
+              <Button variant="ghost" size="small" iconLeft="download" onClick={() => void handleExportData()} disabled={exporting}>
+                {exporting ? 'Reunindo seus dados…' : 'Baixar meus dados'}
+              </Button>
+            )}
+            {exportError && (
+              <p role="alert" class="text-xs text-danger m-0">
+                {exportError}
+              </p>
             )}
             {onDeleteAccount && (
               <Button variant="ghost" size="small" onClick={() => void handleDeleteAccount()} disabled={deleting}>
@@ -512,11 +566,11 @@ export function AuthAccountModal({
           {/* Aviso de Termos de Uso e LGPD */}
           <p class="text-xs text-muted text-center leading-relaxed m-0">
             Ao entrar ou se cadastrar, você concorda com os{' '}
-            <a href="/?legal=terms" target="_blank" rel="noopener noreferrer" class="underline hover:text-text">
+            <a href="/app?legal=terms" target="_blank" rel="noopener noreferrer" class="underline hover:text-text">
               Termos de Uso
             </a>{' '}
             e a{' '}
-            <a href="/?legal=privacy" target="_blank" rel="noopener noreferrer" class="underline hover:text-text">
+            <a href="/app?legal=privacy" target="_blank" rel="noopener noreferrer" class="underline hover:text-text">
               Política de Privacidade (LGPD)
             </a>
             .

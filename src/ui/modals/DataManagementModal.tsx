@@ -48,12 +48,56 @@ export function DataManagementModal({ open, onClose }: DataManagementModalProps)
       maxWidth="2xl"
       className={`data-management-dialog${open ? ' show' : ''}`}
     >
+      <section class="flex flex-col gap-2 mb-4" aria-labelledby="dataLocationTitle">
+        <h3 id="dataLocationTitle" class="m-0 text-sm font-semibold text-text">Onde ficam seus estudos</h3>
+        <ul class="m-0 p-0 list-none grid gap-2 sm:grid-cols-3">
+          <li class="p-3 rounded-default border border-border-default bg-surface-card flex flex-col gap-1">
+            <strong class="text-sm text-text">Neste navegador</strong>
+            <span class="text-xs text-content-secondary">
+              Sempre ativo, sem conta. Limpar os dados do navegador apaga os estudos: exporte um backup de vez em quando.
+            </span>
+          </li>
+          <li class="p-3 rounded-default border border-border-default bg-surface-card flex flex-col gap-1 items-start">
+            <strong class="text-sm text-text">Nuvem do Extrato Pro</strong>
+            <span class="text-xs text-content-secondary">
+              Cópia automática na sua conta, para estudar no computador e no celular.
+            </span>
+            <Button
+              variant="ghost"
+              size="small"
+              iconLeft="user"
+              onClick={() => {
+                onClose();
+                document.dispatchEvent(new CustomEvent('extrato:open-account'));
+              }}
+            >
+              Minha conta
+            </Button>
+          </li>
+          <li class="p-3 rounded-default border border-border-default bg-surface-card flex flex-col gap-1 items-start">
+            <strong class="text-sm text-text">Servidor próprio (avançado)</strong>
+            <span class="text-xs text-content-secondary">
+              Sincroniza com um servidor WebDAV seu, com criptografia de ponta a ponta.
+            </span>
+            <Button
+              variant="ghost"
+              size="small"
+              id="openRemoteSyncBtn"
+              iconLeft="cloud"
+              data-demo-protected
+            >
+              Configurar servidor
+            </Button>
+          </li>
+        </ul>
+      </section>
+
       <div class="backup-block">
         <div>
           <div class="backup-title">Backup dos dados</div>
           <div class="backup-desc">
-            Tudo fica salvo só neste navegador. Exporte de vez em quando para não perder nada e
-            importe para restaurar em outro dispositivo.
+            Um arquivo com todos os seus estudos. Exporte de vez em quando para não perder nada e
+            importe para restaurar em outro aparelho.
           </div>
           {storageStatusText ? (
             <p class="text-xs text-content-secondary mt-1" id="persistentStorageStatus" role="status">
@@ -126,15 +170,6 @@ export function DataManagementModal({ open, onClose }: DataManagementModalProps)
             data-demo-protected
           >
             Importar backup
-          </Button>
-          <Button
-            variant="ghost"
-            size="small"
-            id="openRemoteSyncBtn"
-            iconLeft="cloud"
-            data-demo-protected
-          >
-            Sincronização WebDAV (E2EE)
           </Button>
           <input
             type="file"

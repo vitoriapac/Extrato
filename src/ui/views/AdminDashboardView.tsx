@@ -29,6 +29,7 @@ import {
   MOCK_ADMIN_SNAPSHOTS,
 } from '../../application/admin/admin-service.js';
 import { calculateAdminKpis } from '../../domain/admin/admin-metrics.js';
+import { CANCEL_REASONS } from '../../domain/billing/entitlements.js';
 
 export interface AdminDashboardViewProps {
   open: boolean;
@@ -53,6 +54,7 @@ export function AdminDashboardView({
   const [kpis, setKpis] = useState<AdminKpis | null>(() =>
     calculateAdminKpis(MOCK_ADMIN_PROFILES, MOCK_ADMIN_ORDERS)
   );
+  const [cancelReasons, setCancelReasons] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
@@ -69,6 +71,7 @@ export function AdminDashboardView({
         setOrders(data.orders);
         setAuditLogs(data.auditLogs);
         setKpis(data.kpis);
+        setCancelReasons(data.cancelReasons);
         setLoading(false);
       })
       .catch(() => {
@@ -226,15 +229,17 @@ export function AdminDashboardView({
                   {/* Grid de KPIs Principais */}
                   <div class="grid grid-cols-2 md:grid-cols-4 gap-stack-sm">
                     <div class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1">
-                      <span class="text-xs font-medium text-secondary">MRR Equivalente</span>
+                      <span class="text-xs font-medium text-secondary">MRR estimado</span>
                       <span class="text-xl font-semibold font-display text-text">{formatCurrencyBRL(kpis.mrrCents)}</span>
-                      <span class="text-xs text-muted">Receita mensal estimada</span>
+                      <span class="text-xs text-muted">Assinantes pagantes; anual conta R$ 14,90/mês, teste grátis não conta</span>
                     </div>
 
                     <div class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1">
-                      <span class="text-xs font-medium text-secondary">Receita Líquida</span>
-                      <span class="text-xl font-semibold font-display text-brand dark:text-accent">{formatCurrencyBRL(kpis.netRevenueCents)}</span>
-                      <span class="text-xs text-muted">Descontadas taxas de gateway</span>
+                      <span class="text-xs font-medium text-secondary">Recebido neste mês</span>
+                      <span class="text-xl font-semibold font-display text-brand dark:text-accent">{formatCurrencyBRL(kpis.receivedThisMonthCents)}</span>
+                      <span class="text-xs text-muted">
+                        {formatCurrencyBRL(kpis.receivedThisMonthNetCents)} líquido · mês passado {formatCurrencyBRL(kpis.receivedLastMonthCents)} ({formatCurrencyBRL(kpis.receivedLastMonthNetCents)} líquido)
+                      </span>
                     </div>
 
                     <div class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1">
@@ -246,11 +251,29 @@ export function AdminDashboardView({
                     </div>
 
                     <div class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1">
-                      <span class="text-xs font-medium text-secondary">Retenção Ativa D7</span>
+                      <span class="text-xs font-medium text-secondary">Sincronizaram nos últimos 7 dias</span>
                       <span class="text-xl font-semibold font-display text-text">{kpis.activePast7DaysPercent}%</span>
-                      <span class="text-xs text-muted">{kpis.activePast7DaysCount} sincronizaram em 7 dias</span>
+                      <span class="text-xs text-muted">{kpis.activePast7DaysCount} contas</span>
                     </div>
                   </div>
+
+                  {/* Receita do período (5.1): pedidos pagos e estados das assinaturas */}
+                  <dl class="m-0 grid grid-cols-2 md:grid-cols-3 gap-stack-sm text-xs">
+                    {[
+                      ['Assinaturas novas (30 dias)', kpis.newSubscriptions30d, 'Primeiro pagamento no período'],
+                      ['Estornos (30 dias)', kpis.refunds30d, `${kpis.refundedOrdersCount} no total`],
+                      ['Anual / mensal', `${kpis.annualSubscribers} / ${kpis.monthlySubscribers}`, 'Pelo último pedido pago'],
+                      ['Em carência', kpis.inGracePeriod, 'Vencidos há até 3 dias, ainda com acesso'],
+                      ['Testes grátis em andamento', kpis.trialsActive, 'Não entram no MRR'],
+                      ['Pedidos pagos (total)', kpis.paidOrdersCount, `${formatCurrencyBRL(kpis.netRevenueCents)} líquido acumulado`],
+                    ].map(([label, value, hint]) => (
+                      <div key={String(label)} class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1">
+                        <dt class="font-medium text-secondary">{label}</dt>
+                        <dd class="m-0 text-lg font-semibold font-display text-text">{value}</dd>
+                        <dd class="m-0 text-muted">{hint}</dd>
+                      </div>
+                    ))}
+                  </dl>
 
                   {/* Radar Duplo de Retenção e Alertas de Receita */}
                   <div class="flex flex-col gap-stack-sm">
@@ -333,6 +356,25 @@ export function AdminDashboardView({
                       </span>
                       <span class="text-secondary">{kpis.churnRatePercent}% de cancelamentos acumulados</span>
                     </div>
+                  </div>
+
+                  {/* Motivos dos pedidos de reembolso (3.3) */}
+                  <div class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1 text-xs">
+                    <span class="font-semibold text-text">Motivos de cancelamento</span>
+                    {Object.keys(cancelReasons).length === 0 ? (
+                      <span class="text-secondary">Nenhum pedido de reembolso ainda.</span>
+                    ) : (
+                      <ul class="m-0 p-0 list-none flex flex-wrap gap-x-4 gap-y-1">
+                        {Object.entries(cancelReasons)
+                          .sort((a, b) => b[1] - a[1])
+                          .map(([code, count]) => (
+                            <li key={code} class="text-secondary">
+                              {CANCEL_REASONS.find(reason => reason.code === code)?.label || 'Não informado'}:{' '}
+                              <strong class="text-text">{count}</strong>
+                            </li>
+                          ))}
+                      </ul>
+                    )}
                   </div>
                 </div>
               )}

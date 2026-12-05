@@ -1,7 +1,10 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { TELEMETRY_CONSENT_KEY } from '../../application/telemetry/posthog-client.js';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
+
+/** Reabre o aviso a partir do link "Preferências de métricas" do rodapé. */
+export const OPEN_TELEMETRY_PREFERENCES_EVENT = 'extrato:open-telemetry-preferences';
 
 export interface TelemetryConsentBannerProps {
   onConsentChange?: (granted: boolean) => void;
@@ -22,6 +25,12 @@ function readInitialDecision(): 'granted' | 'denied' | null {
  */
 export function TelemetryConsentBanner({ onConsentChange }: TelemetryConsentBannerProps) {
   const [decision, setDecision] = useState<'granted' | 'denied' | null>(readInitialDecision);
+
+  useEffect(() => {
+    const reopen = () => setDecision(null);
+    window.addEventListener(OPEN_TELEMETRY_PREFERENCES_EVENT, reopen);
+    return () => window.removeEventListener(OPEN_TELEMETRY_PREFERENCES_EVENT, reopen);
+  }, []);
 
   if (decision !== null) return null;
 
@@ -47,7 +56,7 @@ export function TelemetryConsentBanner({ onConsentChange }: TelemetryConsentBann
         <p class="m-0 text-secondary leading-relaxed">
           Usamos métricas anônimas de uso (PostHog) para melhorar o Extrato. Seus dados de estudo
           nunca são compartilhados.{' '}
-          <a href="/?legal=privacy" class="underline text-primary hover:text-brand">
+          <a href="/app?legal=privacy" class="underline text-primary hover:text-brand">
             Privacidade
           </a>
         </p>

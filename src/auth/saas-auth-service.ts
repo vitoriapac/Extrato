@@ -10,6 +10,7 @@
 
 import type {
   BillingCycle,
+  CancelReasonCode,
   PlanTier,
   SubscriptionStatus,
   UserSubscriptionProfile,
@@ -148,7 +149,8 @@ export interface SaaSAuthService {
   saveWeeklyDigest: (optIn: boolean, summary?: Record<string, unknown> | null) => Promise<boolean>;
   startProTrial: () => Promise<{ ok: boolean; error?: string }>;
   deleteAccount: () => Promise<{ ok: boolean; error?: string }>;
-  requestRefund: () => Promise<{ ok: boolean; error?: string }>;
+  exportAccountData: () => Promise<{ ok: boolean; data?: Record<string, unknown>; error?: string }>;
+  requestRefund: (reasonCode?: CancelReasonCode) => Promise<{ ok: boolean; error?: string }>;
   getCachedProfile: () => CachedUserProfile | null;
   setCachedProfile: (profile: CachedUserProfile | null) => void;
   onAuthStateChanged: (listener: (profile: CachedUserProfile | null) => void) => () => void;
@@ -655,6 +657,24 @@ export function createSaaSAuthService({
     }
   }
 
+  /** Portabilidade (LGPD art. 18, V): o que o banco guarda sobre o titular. */
+  async function exportAccountData(): Promise<{ ok: boolean; data?: Record<string, unknown>; error?: string }> {
+    const token = await getClerkToken();
+    if (!baseUrl || !token) return { ok: false, error: 'Entre na sua conta para baixar os dados da nuvem.' };
+    try {
+      const response = await fetchImpl(`${baseUrl}/functions/v1/account-export`, {
+        method: 'POST',
+        headers: buildSupabaseHeaders(token),
+        body: '{}',
+      });
+      const data = (await response.json().catch(() => ({}))) as Record<string, unknown> & { error?: string };
+      if (response.ok) return { ok: true, data };
+      return { ok: false, error: data.error || 'Não foi possível reunir seus dados agora.' };
+    } catch {
+      return { ok: false, error: 'Sem conexão. Tente de novo em instantes.' };
+    }
+  }
+
   /** Exclusão da conta (LGPD art. 18, VI): apaga perfil, dados na nuvem e o usuário no Clerk. */
   async function deleteAccount(): Promise<{ ok: boolean; error?: string }> {
     const token = await getClerkToken();
@@ -674,14 +694,14 @@ export function createSaaSAuthService({
   }
 
   /** Reembolso em 7 dias (CDC art. 49): registra o pedido; o estorno sai pelo painel da AbacatePay. */
-  async function requestRefund(): Promise<{ ok: boolean; error?: string }> {
+  async function requestRefund(reasonCode?: CancelReasonCode): Promise<{ ok: boolean; error?: string }> {
     const token = await getClerkToken();
     if (!baseUrl || !token) return { ok: false, error: 'Entre na sua conta para pedir o reembolso.' };
     try {
       const response = await fetchImpl(`${baseUrl}/functions/v1/refund-request`, {
         method: 'POST',
         headers: buildSupabaseHeaders(token),
-        body: JSON.stringify({}),
+        body: JSON.stringify(reasonCode ? { reasonCode } : {}),
       });
       if (response.ok) return { ok: true };
       const data = (await response.json().catch(() => ({}))) as { error?: string };
@@ -697,6 +717,7 @@ export function createSaaSAuthService({
     saveWeeklyDigest,
     startProTrial,
     deleteAccount,
+    exportAccountData,
     requestRefund,
     isClerkLoaded,
     getClerkToken,

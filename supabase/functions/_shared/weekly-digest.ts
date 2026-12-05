@@ -40,3 +40,62 @@ export function buildTrialEndingEmail(
     text: lines.join('\n'),
   };
 }
+
+const ACCOUNT_LINK = 'https://extratoestudos.com.br/app?conta=1';
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function daysBetween(fromIso: string, toIso: string): number {
+  return Math.round((Date.parse(`${toIso}T00:00:00Z`) - Date.parse(`${fromIso}T00:00:00Z`)) / 86_400_000);
+}
+
+export type RetentionNudge =
+  | { kind: 'inactive_7d'; key: string; days: number }
+  | { kind: 'exam_30d'; key: string; days: number; examDate: string };
+
+/**
+ * Avisos de retenção (3.2) a partir das datas que o app grava em set_weekly_digest.
+ * Folga de 2 dias para o cron que falhou um dia; a chave inclui a data, então cada
+ * parada (ou cada prova) gera no máximo um aviso.
+ */
+export function retentionNudges(profileId: string, summary: Record<string, unknown>, todayIso: string): RetentionNudge[] {
+  const nudges: RetentionNudge[] = [];
+  const lastStudyOn = String(summary.lastStudyOn ?? '');
+  if (ISO_DATE.test(lastStudyOn)) {
+    const days = daysBetween(lastStudyOn, todayIso);
+    if (days >= 7 && days <= 9) nudges.push({ kind: 'inactive_7d', key: `reactivation-7d-${profileId}-${lastStudyOn}`, days });
+  }
+  const examDate = String(summary.examDate ?? '');
+  if (ISO_DATE.test(examDate)) {
+    const days = daysBetween(todayIso, examDate);
+    if (days >= 28 && days <= 30) nudges.push({ kind: 'exam_30d', key: `exam-30d-${profileId}-${examDate}`, days, examDate });
+  }
+  return nudges;
+}
+
+export function buildRetentionEmail(displayName: string | null, nudge: RetentionNudge): { subject: string; text: string } {
+  const hello = `Olá, ${displayName || 'Estudante'}.`;
+  const footer = `Para parar de receber estes avisos, desligue o resumo semanal em Minha conta: ${ACCOUNT_LINK}`;
+  if (nudge.kind === 'inactive_7d') {
+    return {
+      subject: 'Faz uma semana que você não registra estudo',
+      text: [
+        hello,
+        `Seu último estudo registrado foi há ${nudge.days} dias.`,
+        'Uma sessão curta hoje já recoloca o plano em dia, e o app mostra por onde começar.',
+        'Abrir o plano de hoje: https://extratoestudos.com.br/app',
+        footer,
+      ].join('\n'),
+    };
+  }
+  const [year, month, day] = nudge.examDate.split('-');
+  return {
+    subject: `Faltam ${nudge.days} dias para a sua prova`,
+    text: [
+      hello,
+      `Sua prova está marcada para ${day}/${month}/${year}, daqui a ${nudge.days} dias.`,
+      'É uma boa hora para priorizar revisões e simulados. O app mostra as disciplinas que mais pesam e onde você está errando.',
+      'Ver a reta final: https://extratoestudos.com.br/app',
+      footer,
+    ].join('\n'),
+  };
+}

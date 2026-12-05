@@ -36,6 +36,7 @@ import {
 } from './timer-controller.js';
 import { scrollBehavior } from '../accessibility.js';
 import { TIMER_TAB } from './timer-ui-controller.js';
+import { studySessionCompletedProperties } from '../../application/telemetry/first-session-timing.js';
 
 export interface StudyTimerRuntimeControllerOptions {
   document: Document;
@@ -774,6 +775,16 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
           }
         }
         persistAndRender();
+        if (typeof document !== 'undefined') {
+          const properties = studySessionCompletedProperties(
+            session,
+            (getState().studySessions || []).length === 1,
+            typeof localStorage !== 'undefined' ? localStorage : null
+          );
+          document.dispatchEvent(
+            new CustomEvent('extrato:telemetry', { detail: { event: 'study_session_completed', properties } })
+          );
+        }
         const dayAfter = dayBefore ? getDailyExecutionItems() : null;
         const outcome = {
           readiness: {

@@ -349,3 +349,14 @@ export function partitionOnboardingSubjectsByEntitlement<
     requiresUpgradeForFullCatalog: lockedSubjects.length > 0,
   };
 }
+
+/** Motivos de cancelamento em um clique (3.3); os códigos batem com refund_requests.reason_code. */
+export const CANCEL_REASONS = [
+  { code: 'price', label: 'Preço' },
+  { code: 'not_using', label: 'Não estou usando' },
+  { code: 'missing_feature', label: 'Falta um recurso' },
+  { code: 'passed_exam', label: 'Já fiz a prova' },
+  { code: 'other', label: 'Outro motivo' },
+] as const;
+
+export type CancelReasonCode = (typeof CANCEL_REASONS)[number]['code'];

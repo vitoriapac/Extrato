@@ -80,6 +80,21 @@ export interface AdminKpis {
   cardPastDueCount: number;
   pixExpiringCount: number;
   churnRatePercent: number;
+  /** Receita (5.1): assinantes pagantes por ciclo, pelo último pedido pago de cada um. */
+  annualSubscribers: number;
+  monthlySubscribers: number;
+  /** Primeiro pagamento nos últimos 30 dias. */
+  newSubscriptions30d: number;
+  /** Pedidos estornados criados nos últimos 30 dias. */
+  refunds30d: number;
+  /** Pro vencido há até GRACE_DAYS, ainda com acesso, ou cartão em atraso. */
+  inGracePeriod: number;
+  trialsActive: number;
+  /** Recebido (pedidos pagos) por mês civil de Brasília, bruto e líquido de taxas. */
+  receivedThisMonthCents: number;
+  receivedThisMonthNetCents: number;
+  receivedLastMonthCents: number;
+  receivedLastMonthNetCents: number;
 }
 
 export interface AdminUserFilter {
@@ -91,6 +106,17 @@ export interface AdminUserFilter {
 }
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Mesma tolerância de has_active_pro (banco) e do cron. */
+const GRACE_DAYS = 3;
+const BRT_OFFSET_MS = 3 * 60 * 60 * 1000;
+const MONTHLY_CENTS = 1990;
+const ANNUAL_MONTHLY_CENTS = 1490; // R$ 178,80 / 12
+
+/** AAAA-MM do instante em horário de Brasília. */
+function brtMonth(timestamp: number): string {
+  return new Date(timestamp - BRT_OFFSET_MS).toISOString().slice(0, 7);
+}
 export const FLAT_PIX_FEE_CENTS = 80; // R$ 0,80 por transação PIX
 
 /**
@@ -202,6 +228,25 @@ export function calculateAdminKpis(
   let activePast7DaysCount = 0;
   let mrrCents = 0;
   let canceledCount = 0;
+  let annualSubscribers = 0;
+  let monthlySubscribers = 0;
+  let inGracePeriod = 0;
+  let trialsActive = 0;
+
+  // Último pedido pago e primeiro pagamento de cada titular.
+  const latestPaidPlan = new Map<string, AdminBillingOrder['planId']>();
+  const latestPaidAt = new Map<string, number>();
+  const firstPaidAt = new Map<string, number>();
+  for (const order of orders) {
+    if (order.status !== 'PAID') continue;
+    const paidAt = new Date(order.settledAt || order.createdAt).getTime();
+    if (isNaN(paidAt)) continue;
+    if (paidAt >= (latestPaidAt.get(order.userId) ?? -Infinity)) {
+      latestPaidAt.set(order.userId, paidAt);
+      latestPaidPlan.set(order.userId, order.planId);
+    }
+    if (paidAt < (firstPaidAt.get(order.userId) ?? Infinity)) firstPaidAt.set(order.userId, paidAt);
+  }
 
   for (const user of profiles) {
     if (user.role === 'admin') adminUsers++;
@@ -212,16 +257,21 @@ export function calculateAdminKpis(
     } else if (user.planTier === 'pro' || user.planTier === 'mentor') {
       proUsers++;
       // Cálculo de MRR Equivalente
-      const isActive =
-        user.subscriptionStatus === 'active' ||
-        user.subscriptionStatus === 'trialing' ||
-        user.subscriptionStatus === 'past_due';
-      if (isActive) {
-        // Se usuário possui plano anual, divide por 12 meses (R$ 14,90/mês); se mensal, R$ 19,90/mês
-        const isAnnual = user.subscriptionPeriodEnd
-          ? new Date(user.subscriptionPeriodEnd).getTime() - nowTimestamp > 45 * 24 * 60 * 60 * 1000
-          : false;
-        mrrCents += isAnnual ? 1490 : 1990;
+      const periodEnd = user.subscriptionPeriodEnd ? new Date(user.subscriptionPeriodEnd).getTime() : NaN;
+      if (user.subscriptionStatus === 'trialing') {
+        // Teste grátis não é receita.
+        if (!isNaN(periodEnd) && periodEnd > nowTimestamp) trialsActive++;
+      } else if (user.subscriptionStatus === 'active' || user.subscriptionStatus === 'past_due') {
+        const graceEnds = isNaN(periodEnd) ? Infinity : periodEnd + GRACE_DAYS * DAY_MS;
+        if (graceEnds > nowTimestamp) {
+          // Sem pedido pago conhecido (concessão manual), cai na regra antiga do vencimento distante.
+          const plan = latestPaidPlan.get(user.id);
+          const isAnnual = plan ? plan === 'pro_annual' : !isNaN(periodEnd) && periodEnd - nowTimestamp > 45 * DAY_MS;
+          mrrCents += isAnnual ? ANNUAL_MONTHLY_CENTS : MONTHLY_CENTS;
+          if (isAnnual) annualSubscribers++;
+          else monthlySubscribers++;
+          if (user.subscriptionStatus === 'past_due' || (!isNaN(periodEnd) && periodEnd <= nowTimestamp)) inGracePeriod++;
+        }
       }
     }
 
@@ -245,6 +295,16 @@ export function calculateAdminKpis(
   let refundedOrdersCount = 0;
   let pixOrdersPaid = 0;
   let cardOrdersPaid = 0;
+  let refunds30d = 0;
+  let receivedThisMonthCents = 0;
+  let receivedThisMonthNetCents = 0;
+  let receivedLastMonthCents = 0;
+  let receivedLastMonthNetCents = 0;
+  const thisMonth = brtMonth(nowTimestamp);
+  const lastMonthDate = new Date(nowTimestamp - BRT_OFFSET_MS);
+  lastMonthDate.setUTCDate(1);
+  lastMonthDate.setUTCMonth(lastMonthDate.getUTCMonth() - 1);
+  const lastMonth = lastMonthDate.toISOString().slice(0, 7);
 
   for (const order of orders) {
     if (order.status === 'PAID') {
@@ -257,10 +317,22 @@ export function calculateAdminKpis(
 
       if (order.paymentMethod === 'pix') pixOrdersPaid++;
       if (order.paymentMethod === 'card') cardOrdersPaid++;
+
+      const paidAt = new Date(order.settledAt || order.createdAt).getTime();
+      const month = isNaN(paidAt) ? '' : brtMonth(paidAt);
+      if (month === thisMonth) {
+        receivedThisMonthCents += order.amountCents;
+        receivedThisMonthNetCents += netAmountCents;
+      } else if (month === lastMonth) {
+        receivedLastMonthCents += order.amountCents;
+        receivedLastMonthNetCents += netAmountCents;
+      }
     } else if (order.status === 'PENDING') {
       pendingOrdersCount++;
     } else if (order.status === 'REFUNDED') {
       refundedOrdersCount++;
+      const createdAt = new Date(order.createdAt).getTime();
+      if (!isNaN(createdAt) && nowTimestamp - createdAt <= 30 * DAY_MS) refunds30d++;
     }
   }
 
@@ -291,6 +363,16 @@ export function calculateAdminKpis(
     cardPastDueCount: pastDueCard.length,
     pixExpiringCount: expiringSoonPix.length,
     churnRatePercent,
+    annualSubscribers,
+    monthlySubscribers,
+    newSubscriptions30d: [...firstPaidAt.values()].filter(paidAt => nowTimestamp - paidAt <= 30 * DAY_MS).length,
+    refunds30d,
+    inGracePeriod,
+    trialsActive,
+    receivedThisMonthCents,
+    receivedThisMonthNetCents,
+    receivedLastMonthCents,
+    receivedLastMonthNetCents,
   };
 }
 

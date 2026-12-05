@@ -96,7 +96,7 @@ export function AppFooter({ onOpenLegal }: AppFooterProps) {
                 aria-expanded="false"
               >
                 <Icon name="database" size={14} class="icon-inline" />
-                Gerenciar dados e backups
+                Dados, backup e sincronização
               </button>
             </li>
             <li class="app-footer__text">
@@ -138,6 +138,18 @@ export function AppFooter({ onOpenLegal }: AppFooterProps) {
                 <Icon name="lock" size={14} class="icon-inline" />
                 Política de privacidade
               </button>
+            </li>
+            <li>
+              <a class="app-footer__link" href="/ajuda">
+                <Icon name="help-circle" size={14} class="icon-inline" />
+                Central de ajuda e status
+              </a>
+            </li>
+            <li>
+              <a class="app-footer__link" href="mailto:suporte@extratoestudos.com.br">
+                <Icon name="inbox" size={14} class="icon-inline" />
+                Suporte
+              </a>
             </li>
           </ul>
         </section>

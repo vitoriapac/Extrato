@@ -27,6 +27,10 @@ createServer(async (request, response) => {
       response.setHeader('Content-Type', types['.html']);
       return createReadStream(resolve(root, production ? 'app.html' : 'index.html')).pipe(response);
     }
+    if (pathname === '/ajuda') {
+      response.setHeader('Content-Type', types['.html']);
+      return createReadStream(resolve(root, 'ajuda.html')).pipe(response);
+    }
     if (pathname === '/analytics') {
       response.setHeader('Content-Type', types['.html']);
       return createReadStream(resolve(root, 'analytics.html')).pipe(response);

@@ -205,3 +205,38 @@ test('first-access-modal-controller — bindGlobalTriggers expõe __EXTRATO_MODA
   listeners['open-cloud-catalog']();
   assert.equal(controller.getActiveView(), 'catalog');
 });
+
+test('first-access-modal-controller — ao fechar, devolve o foco a quem abriu (5.5)', async () => {
+  const tick = () => new Promise(resolve => setTimeout(resolve, 5));
+  const body = { tagName: 'BODY' };
+  const doc = { body, activeElement: null, getElementById: () => null, querySelector: () => null };
+  let focused = 0;
+  const plansButton = { isConnected: true, focus: () => { focused++; doc.activeElement = plansButton; } };
+  doc.activeElement = plansButton;
+  const controller = createFirstAccessModalController({
+    getContainer: () => null,
+    getState: () => ({ subjects: [] }),
+    isDemoMode: () => false,
+    isTestMode: () => false,
+    onStartGuidedPlan: () => {},
+    onStartDemo: () => {},
+    window: { document: doc },
+  });
+
+  controller.openPaywall('annual');
+  // Dentro do paywall o foco sai do botão; ao desmontar, cai no body.
+  doc.activeElement = body;
+  controller.openAuthModal();
+  controller.close();
+  await tick();
+  assert.equal(focused, 1);
+
+  // Se outra coisa já recebeu o foco, não rouba.
+  const other = { focus() {} };
+  doc.activeElement = plansButton;
+  controller.openPaywall('annual');
+  doc.activeElement = other;
+  controller.close();
+  await tick();
+  assert.equal(focused, 1);
+});

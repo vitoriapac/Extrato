@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { getWeeklyShareCardData } from '../../application/analytics/get-weekly-share-card.js';
+import { getRetentionDates, getWeeklyShareCardData } from '../../application/analytics/get-weekly-share-card.js';
+import { STORAGE_KEY } from '../../state/schema.js';
+import { repositoryReadLocalState } from '../../storage/repository.js';
 import {
   getWeeklyDigestOptIn,
   setWeeklyDigestOptIn,
@@ -132,6 +134,7 @@ function weeklyDigestSummary(displayName?: string | null) {
     questionsCorrect: card.questionsCorrect,
     sessionsCount: card.sessionsCount,
     activeDaysCount: card.activeDaysCount,
+    ...getRetentionDates(),
   };
 }
 
@@ -309,6 +312,10 @@ export function SaaSAccountIsland() {
     ) {
       setPaywallOpen(true);
     }
+    // Link "desligar avisos" dos e-mails de retenção: abre Minha conta.
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('conta') === '1') {
+      onOpenAccount();
+    }
 
     return () => {
       unsubscribe();
@@ -429,6 +436,25 @@ export function SaaSAccountIsland() {
       await authService.clerkSignOut();
     }
     setAccountOpen(false);
+  }
+
+  async function handleExportData(): Promise<{ ok: boolean; error?: string }> {
+    const cloud = await authService.exportAccountData();
+    if (!cloud.ok) return cloud;
+    let localState: unknown = null;
+    try {
+      localState = JSON.parse(repositoryReadLocalState(STORAGE_KEY) || 'null');
+    } catch {
+      localState = null;
+    }
+    const payload = { app: 'Extrato de Estudos', format: 1, localState, cloud: cloud.data };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `extrato-meus-dados-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return { ok: true };
   }
 
   async function handleDeleteAccount(): Promise<{ ok: boolean; error?: string }> {
@@ -571,7 +597,11 @@ export function SaaSAccountIsland() {
         }}
         onLogout={() => void handleLogout()}
         onDeleteAccount={handleDeleteAccount}
-        onRequestRefund={() => authService.requestRefund()}
+        onExportData={handleExportData}
+        onRequestRefund={reasonCode => {
+          track('pro_cancel_reason', { reason: reasonCode });
+          return authService.requestRefund(reasonCode);
+        }}
       />
 
       <PaywallModal

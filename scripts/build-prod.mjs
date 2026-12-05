@@ -7,7 +7,7 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distRoot = resolve(projectRoot, 'dist');
 const skipCompile = process.argv.includes('--skip-compile');
 
-const ROOT_FILES = ['manifest.webmanifest', 'service-worker.js', 'robots.txt', 'sitemap.xml'];
+const ROOT_FILES = ['manifest.webmanifest', 'service-worker.js', 'robots.txt', 'sitemap.xml', 'ajuda.html'];
 
 const SRC_RUNTIME_FILES = [
   'src/theme-bootstrap.js',
@@ -19,6 +19,7 @@ const SRC_RUNTIME_FILES = [
   'src/report.bundle.js',
   'src/help.bundle.js',
   'src/demo.bundle.js',
+  'src/status-check.js',
 ];
 
 const STYLE_FILES = [

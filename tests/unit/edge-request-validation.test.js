@@ -134,3 +134,20 @@ test('aviso de fim do teste grátis: D-2 e último dia, com preço e garantia de
   assert.equal(d0.subject, 'Seu teste do Extrato Pro termina hoje');
   assert.ok(d0.text.startsWith('Olá, Estudante.') && d0.text.includes('dados continuam no aparelho'));
 });
+
+test('retenção: aviso a 7 dias sem estudo e a 30 dias da prova, uma vez por data', async () => {
+  const { retentionNudges, buildRetentionEmail } = await import('../../supabase/functions/_shared/weekly-digest.ts');
+  const today = '2026-12-10';
+  assert.deepEqual(retentionNudges('p1', { lastStudyOn: '2026-12-05' }, today), []);
+  const inactive = retentionNudges('p1', { lastStudyOn: '2026-12-03' }, today);
+  assert.deepEqual(inactive.map(n => n.key), ['reactivation-7d-p1-2026-12-03']);
+  assert.deepEqual(retentionNudges('p1', { lastStudyOn: '2026-11-20' }, today), []);
+  const exam = retentionNudges('p1', { examDate: '2027-01-09', lastStudyOn: 'lixo' }, today);
+  assert.deepEqual(exam.map(n => [n.kind, n.key, n.days]), [['exam_30d', 'exam-30d-p1-2027-01-09', 30]]);
+  assert.deepEqual(retentionNudges('p1', { examDate: '2027-02-09' }, today), []);
+  const email = buildRetentionEmail(null, exam[0]);
+  assert.match(email.subject, /30 dias/);
+  assert.match(email.text, /09\/01\/2027/);
+  assert.match(email.text, /app\?conta=1/);
+  assert.match(buildRetentionEmail('Ana', inactive[0]).text, /há 7 dias/);
+});

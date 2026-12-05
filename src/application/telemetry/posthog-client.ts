@@ -10,6 +10,7 @@ export type TelemetryEventName =
   | 'pro_checkout_started'
   | 'pro_waitlist_joined'
   | 'pro_trial_started'
+  | 'pro_cancel_reason'
   | 'cloud_sync_manual'
   | 'weekly_digest_opt_in_changed'
   | 'weekly_share_card_opened'

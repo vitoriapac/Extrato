@@ -11,6 +11,7 @@ import {
   type AdminUserStateSnapshot,
   type AdminKpis,
   calculateAdminKpis,
+  calculateNetRevenue,
 } from '../../domain/admin/admin-metrics.js';
 
 export interface AdminDashboardData {
@@ -18,6 +19,8 @@ export interface AdminDashboardData {
   orders: AdminBillingOrder[];
   auditLogs: AdminAuditLog[];
   kpis: AdminKpis;
+  /** Pedidos de reembolso por motivo (3.3), com o código de CANCEL_REASONS. */
+  cancelReasons: Record<string, number>;
 }
 
 export interface AdminServiceOptions {
@@ -266,12 +269,83 @@ export function resetAdminMockState(): void {
   runtimeSnapshots = structuredClone(MOCK_ADMIN_SNAPSHOTS);
 }
 
+type Row = Record<string, any>;
+const pick = (row: Row, camel: string, snake: string) => (row[camel] !== undefined ? row[camel] : row[snake]);
+
+/**
+ * O admin-api devolve linhas do banco (snake_case); o painel calcula em camelCase.
+ * Aceita os dois formatos, então os mocks continuam valendo.
+ */
+export function normalizeAdminDashboardPayload(payload: Row): Omit<AdminDashboardData, 'kpis' | 'cancelReasons'> {
+  const syncedAt: Record<string, string> = payload.lastSyncedAt || {};
+  const profiles: AdminUserProfile[] = (payload.profiles || []).map((row: Row) => {
+    const role = pick(row, 'role', 'role');
+    return {
+      id: row.id,
+      clerkUserId: pick(row, 'clerkUserId', 'clerk_user_id') || '',
+      email: row.email || '',
+      displayName: pick(row, 'displayName', 'display_name') || '',
+      avatarUrl: pick(row, 'avatarUrl', 'avatar_url') ?? null,
+      planTier: pick(row, 'planTier', 'plan_tier') || 'free',
+      subscriptionStatus: pick(row, 'subscriptionStatus', 'subscription_status') || 'inactive',
+      paymentMethod: pick(row, 'paymentMethod', 'payment_method') ?? null,
+      cardBrand: pick(row, 'cardBrand', 'card_brand') ?? null,
+      cardLast4: pick(row, 'cardLast4', 'card_last4') ?? null,
+      subscriptionPeriodEnd: pick(row, 'subscriptionPeriodEnd', 'subscription_period_end') ?? null,
+      cancelAtPeriodEnd: Boolean(pick(row, 'cancelAtPeriodEnd', 'cancel_at_period_end')),
+      // No banco o papel comum é 'user'.
+      role: role === 'admin' || role === 'mentor' ? role : 'student',
+      createdAt: pick(row, 'createdAt', 'created_at') || '',
+      lastSyncedAt: pick(row, 'lastSyncedAt', 'last_synced_at') ?? syncedAt[row.id] ?? null,
+      storageUsageKb: Number(pick(row, 'storageUsageKb', 'storage_usage_kb')) || 0,
+    };
+  });
+  const emailById = new Map(profiles.map(profile => [profile.id, profile.email]));
+  const orders: AdminBillingOrder[] = (payload.orders || []).map((row: Row) => {
+    const amountCents = Number(pick(row, 'amountCents', 'amount_cents')) || 0;
+    const paymentMethod = pick(row, 'paymentMethod', 'payment_method') === 'card' ? 'card' : 'pix';
+    const rawFee = pick(row, 'feeCents', 'fee_cents');
+    const { feeCents, netAmountCents } = calculateNetRevenue({
+      amountCents,
+      paymentMethod,
+      feeCents: typeof rawFee === 'number' ? rawFee : undefined,
+    });
+    const userId = pick(row, 'userId', 'user_id') || '';
+    return {
+      id: row.id,
+      userId,
+      customerEmail: pick(row, 'customerEmail', 'customer_email') || emailById.get(userId) || '',
+      planId: pick(row, 'planId', 'plan_id'),
+      amountCents,
+      feeCents,
+      netAmountCents,
+      paymentMethod,
+      status: row.status,
+      installments: Number(row.installments) || 1,
+      cardBrand: pick(row, 'cardBrand', 'card_brand') ?? null,
+      cardLast4: pick(row, 'cardLast4', 'card_last4') ?? null,
+      createdAt: pick(row, 'createdAt', 'created_at') || '',
+      settledAt: pick(row, 'settledAt', 'paid_at') ?? null,
+    };
+  });
+  const auditLogs: AdminAuditLog[] = (payload.auditLogs || []).map((row: Row) => ({
+    id: row.id,
+    adminUserId: pick(row, 'adminUserId', 'admin_user_id') || '',
+    targetUserId: pick(row, 'targetUserId', 'target_user_id') ?? null,
+    action: row.action,
+    reason: row.reason || '',
+    metadata: row.metadata || {},
+    createdAt: pick(row, 'createdAt', 'created_at') || '',
+  }));
+  return { profiles, orders, auditLogs };
+}
+
 /**
  * Carrega a visão consolidada do painel administrativo
  */
 export async function fetchAdminDashboard(options: AdminServiceOptions = {}): Promise<AdminDashboardData> {
   const fetchFn = options.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
-  const apiUrl = options.apiUrl || (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_URL : '');
+  const apiUrl = options.apiUrl || (typeof window !== 'undefined' ? (window as { APP_CONFIG?: { SUPABASE_URL?: string } }).APP_CONFIG?.SUPABASE_URL : '');
   const token = options.authToken;
 
   if (fetchFn && apiUrl && token) {
@@ -288,11 +362,13 @@ export async function fetchAdminDashboard(options: AdminServiceOptions = {}): Pr
       if (res.ok) {
         const payload = await res.json();
         if (payload && payload.profiles && payload.orders) {
+          const { profiles, orders, auditLogs } = normalizeAdminDashboardPayload(payload);
           return {
-            profiles: payload.profiles,
-            orders: payload.orders,
-            auditLogs: payload.auditLogs || [],
-            kpis: calculateAdminKpis(payload.profiles, payload.orders),
+            profiles,
+            orders,
+            auditLogs,
+            kpis: calculateAdminKpis(profiles, orders),
+            cancelReasons: payload.cancelReasons || {},
           };
         }
       }
@@ -306,6 +382,7 @@ export async function fetchAdminDashboard(options: AdminServiceOptions = {}): Pr
     orders: structuredClone(runtimeOrders),
     auditLogs: structuredClone(runtimeAuditLogs),
     kpis: calculateAdminKpis(runtimeProfiles, runtimeOrders),
+    cancelReasons: {},
   };
 }
 

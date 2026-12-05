@@ -17,6 +17,15 @@ import { escapeHtml } from '../_shared/resend-webhook-logic.ts';
 
 const REFUND_WINDOW_MS = 7 * 86_400_000;
 
+/** Mesmos códigos de CANCEL_REASONS (app) e do CHECK de refund_requests.reason_code. */
+const REASON_LABELS: Record<string, string> = {
+  price: 'Preço',
+  not_using: 'Não estou usando',
+  missing_feature: 'Falta um recurso',
+  passed_exam: 'Já fiz a prova',
+  other: 'Outro motivo',
+};
+
 function toHtml(text: string): string {
   return text.split('\n').map(line => `<p>${escapeHtml(line)}</p>`).join('');
 }
@@ -33,8 +42,10 @@ serveWithAlerts('refund-request', async (req: Request) => {
     return Response.json({ error: 'Token inválido.' }, { status: 401, headers: CORS_HEADERS });
   }
 
-  const body = (await req.json().catch(() => ({}))) as { reason?: unknown };
+  const body = (await req.json().catch(() => ({}))) as { reason?: unknown; reasonCode?: unknown };
   const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, 500) || null : null;
+  const reasonCode =
+    typeof body.reasonCode === 'string' && Object.hasOwn(REASON_LABELS, body.reasonCode) ? body.reasonCode : null;
 
   const { id, email, emailVerified, displayName } = auth.profile;
   const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
@@ -66,7 +77,7 @@ serveWithAlerts('refund-request', async (req: Request) => {
   // order_id é UNIQUE: um segundo clique não cria outro pedido nem outro aviso.
   const { error: insertError } = await admin
     .from('refund_requests')
-    .insert({ order_id: order.id, user_id: id, reason });
+    .insert({ order_id: order.id, user_id: id, reason, reason_code: reasonCode });
   if (insertError?.code === '23505') {
     return Response.json({ ok: true, alreadyRequested: true }, { headers: CORS_HEADERS });
   }
@@ -84,7 +95,7 @@ serveWithAlerts('refund-request', async (req: Request) => {
       `Cobrança AbacatePay: ${order.provider_billing_id}`,
       `Pedido interno: ${order.id}`,
       `Titular: ${email || 'sem e-mail'} (perfil ${id})`,
-      `Motivo: ${reason || 'não informado'}`,
+      `Motivo: ${(reasonCode && REASON_LABELS[reasonCode]) || 'não informado'}${reason ? ` (${reason})` : ''}`,
       'Estorne no painel da AbacatePay. O webhook devolve a conta ao Free; se ele não chegar, use "Marcar estornado" no admin.',
     ].join('\n');
     const result = await sendTransactionalEmail({

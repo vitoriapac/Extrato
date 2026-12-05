@@ -926,13 +926,13 @@ export function SalesLandingPage({
           </div>
           <div class="flex flex-wrap items-center gap-4">
             <a
-              href="/?legal=terms"
+              href="/app?legal=terms"
               class="inline-flex items-center max-sm:min-h-11 max-sm:px-2 underline text-secondary hover:text-text p-1 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Termos de Uso
             </a>
             <a
-              href="/?legal=privacy"
+              href="/app?legal=privacy"
               class="inline-flex items-center max-sm:min-h-11 max-sm:px-2 underline text-secondary hover:text-text p-1 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Privacidade & LGPD

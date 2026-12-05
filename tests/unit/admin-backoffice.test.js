@@ -232,7 +232,9 @@ test('AdminDashboardView — renderiza cockpit executivo com Lucide Icons e conf
   // Validação de acessibilidade e títulos
   assert.ok(html.includes('Painel de Administração e Backoffice SaaS'));
   assert.ok(html.includes('Cockpit &amp; Receita') || html.includes('Cockpit & Receita'));
-  assert.ok(html.includes('MRR Equivalente'));
+  assert.ok(html.includes('MRR estimado'));
+  assert.ok(html.includes('Sincronizaram nos últimos 7 dias'));
+  assert.ok(html.includes('Assinaturas novas (30 dias)'));
   assert.ok(html.includes('Radar de Retenção &amp; Cobrança Preventiva') || html.includes('Radar de Retenção & Cobrança Preventiva'));
   assert.ok(html.includes('icon-lucide'));
 

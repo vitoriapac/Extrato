@@ -2,7 +2,7 @@ import { render } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { SAAS_PUBLIC_CONFIG } from './config/saas-public-config.js';
 import { createAppTelemetryCoordinator } from './application/telemetry/app-telemetry-coordinator.js';
-import { TelemetryConsentBanner } from './ui/components/TelemetryConsentBanner.js';
+import { OPEN_TELEMETRY_PREFERENCES_EVENT, TelemetryConsentBanner } from './ui/components/TelemetryConsentBanner.js';
 import {
   FREE_TIER_LIMITS,
   PRICING_PLANS,
@@ -736,7 +736,7 @@ function LandingPage() {
             </div>
             <nav
               aria-label="Navegação do rodapé"
-              class="grid grid-cols-2 gap-x-3 text-sm sm:gap-x-8"
+              class="grid grid-cols-2 gap-x-3 gap-y-4 text-sm sm:grid-cols-3 sm:gap-x-8"
             >
               <div class="flex flex-col items-start">
                 <p class="m-0 font-semibold text-brand">Produto</p>
@@ -755,6 +755,31 @@ function LandingPage() {
                 <a href="#duvidas" class={`${navLink} px-0! min-w-touch justify-start`}>
                   Dúvidas
                 </a>
+              </div>
+              <div class="flex flex-col items-start">
+                <p class="m-0 font-semibold text-brand">Ajuda e privacidade</p>
+                <a href="/ajuda" class={`${navLink} px-0! min-w-touch justify-start`}>
+                  Central de ajuda
+                </a>
+                <a href="/ajuda#status" class={`${navLink} px-0! min-w-touch justify-start`}>
+                  Status do serviço
+                </a>
+                <a href="mailto:suporte@extratoestudos.com.br" class={`${navLink} px-0! min-w-touch justify-start`}>
+                  Suporte
+                </a>
+                <a href="/app?legal=privacy" class={`${navLink} px-0! min-w-touch justify-start`}>
+                  Privacidade
+                </a>
+                <a href="/app?legal=terms" class={`${navLink} px-0! min-w-touch justify-start`}>
+                  Termos
+                </a>
+                <button
+                  type="button"
+                  class={`${navLink} px-0! min-w-touch justify-start bg-transparent border-0 cursor-pointer`}
+                  onClick={() => window.dispatchEvent(new Event(OPEN_TELEMETRY_PREFERENCES_EVENT))}
+                >
+                  Preferências de métricas
+                </button>
               </div>
             </nav>
           </div>

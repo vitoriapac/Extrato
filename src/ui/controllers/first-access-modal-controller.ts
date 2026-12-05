@@ -33,6 +33,8 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
   let paywallFeatureDescription: string | undefined;
   let legalInitialTab: 'terms' | 'privacy' | 'rights' = 'terms';
   let triggersBound = false;
+  // Quem abriu a primeira tela: as telas são desmontadas ao fechar, então o foco volta por aqui.
+  let opener: HTMLElement | null = null;
   let views: typeof import('./first-access-views.js') | null = null;
   let viewsLoading: Promise<void> | null = null;
 
@@ -212,12 +214,21 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
     );
   }
 
+  function rememberOpener() {
+    if (activeView !== 'closed') return;
+    const win = context.window || (typeof window !== 'undefined' ? window : null);
+    const active = win?.document?.activeElement;
+    opener = active && active !== win.document.body && typeof active.focus === 'function' ? active : null;
+  }
+
   function open() {
+    rememberOpener();
     activeView = 'welcome';
     renderModal();
   }
 
   function openSalesLanding() {
+    rememberOpener();
     activeView = 'landing';
     renderModal();
   }
@@ -230,27 +241,32 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
     paywallCycle = cycle;
     paywallFeatureTitle = featureTitle;
     paywallFeatureDescription = featureDescription;
+    rememberOpener();
     activeView = 'paywall';
     renderModal();
   }
 
   function openAuthModal() {
+    rememberOpener();
     activeView = 'auth';
     renderModal();
   }
 
   function openAdmin() {
+    rememberOpener();
     activeView = 'admin';
     renderModal();
   }
 
   function openLegal(tab: 'terms' | 'privacy' | 'rights' = 'terms') {
     legalInitialTab = tab;
+    rememberOpener();
     activeView = 'legal';
     renderModal();
   }
 
   function openCatalog() {
+    rememberOpener();
     activeView = 'catalog';
     renderModal();
   }
@@ -286,9 +302,19 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
   function close({ restoreFocus = false }: { restoreFocus?: boolean } = {}) {
     activeView = 'closed';
     renderModal();
-    if (restoreFocus) {
-      restoreFocusAfterManualDismiss();
+    const target = opener;
+    opener = null;
+    if (!target) {
+      if (restoreFocus) restoreFocusAfterManualDismiss();
+      return;
     }
+    // O botão que fechou só sai da página depois do desmonte: confere o foco no próximo ciclo.
+    setTimeout(() => {
+      const doc = (context.window || (typeof window !== 'undefined' ? window : null))?.document;
+      const active = doc?.activeElement;
+      const focusLost = !active || active === doc.body || active.isConnected === false;
+      if (activeView === 'closed' && target.isConnected && focusLost) target.focus();
+    }, 0);
   }
 
   function bindGlobalTriggers(win: any) {

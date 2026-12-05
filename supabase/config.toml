@@ -24,5 +24,8 @@ verify_jwt = false
 [functions.account-delete]
 verify_jwt = false
 
+[functions.account-export]
+verify_jwt = false
+
 [functions.refund-request]
 verify_jwt = false

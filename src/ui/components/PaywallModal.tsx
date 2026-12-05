@@ -439,14 +439,18 @@ export function PaywallModal({
         {/* Aviso de Conformidade Legal e CDC */}
         <p class="text-xs text-muted text-center leading-relaxed m-0">
           Ao prosseguir, você concorda com os{' '}
-          <a href="/?legal=terms" target="_blank" rel="noopener noreferrer" class="underline hover:text-text">
+          <a href="/app?legal=terms" target="_blank" rel="noopener noreferrer" class="underline hover:text-text">
             Termos de Uso
           </a>{' '}
           e a{' '}
-          <a href="/?legal=privacy" target="_blank" rel="noopener noreferrer" class="underline hover:text-text">
+          <a href="/app?legal=privacy" target="_blank" rel="noopener noreferrer" class="underline hover:text-text">
             Política de Privacidade (LGPD)
           </a>
-          . Garantia de arrependimento em até 7 dias (Art. 49 do CDC).
+          . Garantia de arrependimento em até 7 dias (Art. 49 do CDC). Dúvidas sobre PIX ou reembolso?{' '}
+          <a href="/ajuda" target="_blank" rel="noopener noreferrer" class="underline hover:text-text">
+            Central de ajuda
+          </a>
+          .
         </p>
 
         <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-2 border-t border-border-default">

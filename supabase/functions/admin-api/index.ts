@@ -65,17 +65,32 @@ serveWithAlerts('admin-api', async (req: Request) => {
 
   // 1. Dashboard: lista perfis, pedidos e logs de auditoria
   if (url.pathname.endsWith('/dashboard') && req.method === 'GET') {
-    const [{ data: profiles }, { data: orders }, { data: auditLogs }] = await Promise.all([
-      adminClient.from('profiles').select('*').order('created_at', { ascending: false }).limit(200),
-      adminClient.from('billing_orders').select('*').order('created_at', { ascending: false }).limit(200),
+    // Linhas cruas do banco (snake_case); o painel normaliza em admin-service. Limites altos o
+    // bastante para fechar a receita de um mês.
+    const [{ data: profiles }, { data: orders }, { data: auditLogs }, { data: refunds }, { data: syncRows }] = await Promise.all([
+      adminClient.from('profiles').select('*').order('created_at', { ascending: false }).limit(2000),
+      adminClient.from('billing_orders').select('*').order('created_at', { ascending: false }).limit(5000),
       adminClient.from('admin_audit_logs').select('*').order('created_at', { ascending: false }).limit(100),
+      adminClient.from('refund_requests').select('reason_code').order('created_at', { ascending: false }).limit(1000),
+      adminClient.from('user_study_states').select('user_id, server_updated_at').limit(5000),
     ]);
+    const lastSyncedAt: Record<string, string> = {};
+    for (const row of syncRows || []) {
+      if (row.server_updated_at) lastSyncedAt[row.user_id] = row.server_updated_at;
+    }
+    const cancelReasons: Record<string, number> = {};
+    for (const row of refunds || []) {
+      const code = row.reason_code || 'not_informed';
+      cancelReasons[code] = (cancelReasons[code] || 0) + 1;
+    }
 
     return Response.json(
       {
         profiles: profiles || [],
         orders: orders || [],
         auditLogs: auditLogs || [],
+        cancelReasons,
+        lastSyncedAt,
       },
       { headers: CORS_HEADERS }
     );

@@ -4,13 +4,14 @@
  * Job diário para enviar lembretes de vencimento PIX (D-7 e D-1), alertas de cartão `past_due` e
  * avisos de fim do teste grátis (D-2 e D-0), devolvendo ao Free os testes vencidos.
  * Às segundas (horário de Brasília) envia também o resumo semanal a quem ligou o opt-in.
+ * Todo dia, a quem ligou o resumo: aviso após 7 dias sem estudo e a 30 dias da prova.
  */
 
 import { sendOpsAlert, serveWithAlerts } from '../_shared/ops-alert.ts';
 import { createClient } from '../_shared/supabase.ts';
 import { sendTransactionalEmail } from '../_shared/resend-mailer.ts';
 import { escapeHtml } from '../_shared/resend-webhook-logic.ts';
-import { buildTrialEndingEmail, buildWeeklyDigest } from '../_shared/weekly-digest.ts';
+import { buildRetentionEmail, buildTrialEndingEmail, buildWeeklyDigest, retentionNudges } from '../_shared/weekly-digest.ts';
 
 /** Mesma tolerância de has_active_pro (banco) e resolveEntitlements (app). */
 const GRACE_DAYS = 3;
@@ -179,6 +180,37 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
         html: text.split('\n').map(line => `<p>${escapeHtml(line)}</p>`).join(''),
         idempotencyKey: digestKey,
         templateId: 'weekly_study_digest',
+        userId: profile.id,
+        adminClient,
+      });
+      if (result.ok) sentCount++;
+      else failedCount++;
+    }
+  }
+
+  // Retenção: as datas vêm do app (set_weekly_digest); só quem ligou o resumo e confirmou o e-mail.
+  const todayIso = todayBr.toISOString().slice(0, 10);
+  const { data: retentionProfiles } = await adminClient
+    .from('profiles')
+    .select('id, email, display_name, weekly_digest_summary')
+    .eq('weekly_digest_opt_in', true)
+    .eq('email_verified', true)
+    .not('weekly_digest_summary', 'is', null);
+
+  for (const profile of retentionProfiles || []) {
+    const summary = profile.weekly_digest_summary as Record<string, unknown> | null;
+    if (!profile.email || !summary) continue;
+    for (const nudge of retentionNudges(profile.id, summary, todayIso)) {
+      if (await alreadySent(nudge.key)) continue;
+      const { subject, text } = buildRetentionEmail(profile.display_name, nudge);
+      const result = await sendTransactionalEmail({
+        apiKey: resendApiKey,
+        to: profile.email,
+        subject,
+        text,
+        html: text.split('\n').map(line => `<p>${escapeHtml(line)}</p>`).join(''),
+        idempotencyKey: nudge.key,
+        templateId: nudge.kind === 'inactive_7d' ? 'reactivation_7d' : 'exam_30d',
         userId: profile.id,
         adminClient,
       });

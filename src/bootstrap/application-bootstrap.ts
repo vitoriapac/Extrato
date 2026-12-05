@@ -20,6 +20,7 @@ import { createAppTelemetryCoordinator } from '../application/telemetry/app-tele
 import { getTelemetryAccessToken } from '../application/telemetry/telemetry-auth.js';
 import { loadCachedProfile } from '../auth/saas-auth-service.js';
 import { createClientErrorReporter, type TelemetryEventName } from '../application/telemetry/posthog-client.js';
+import { markFirstOpen } from '../application/telemetry/first-session-timing.js';
 
 export interface ApplicationLifecycleConfig {
   window: Window | any;
@@ -54,6 +55,7 @@ export function setupApplicationLifecycle(config: ApplicationLifecycleConfig): v
         accessToken: await getTelemetryAccessToken(),
       }),
     });
+    markFirstOpen(config.window?.localStorage);
     void telemetry.track('app_opened', { featureKey: 'app_shell' });
     mountSaaSAccount(config.document);
 

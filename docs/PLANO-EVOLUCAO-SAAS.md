@@ -182,19 +182,22 @@ O objetivo é transformar visitantes e usuários Free em assinantes, medindo cad
 
 O objetivo é que quem assina continue estudando e continue pagando.
 
-### 3.1 Onboarding em até 60 segundos
+### 3.1 🟡 Onboarding em até 60 segundos
+- **Status:** medida instrumentada. O app já deixa estudar sem cadastro; agora `study_session_completed` sai a cada sessão salva (minutos e questões), e a primeira leva `secondsSinceFirstOpen`, contado a partir da primeira abertura neste aparelho. O redesenho do primeiro acesso espera a mediana real.
 - **O que fazer:** levar o visitante a escolher um edital oficial (ou entrar no Modo Demo) e concluir o primeiro bloco de estudo, ou ver o Índice de Prontidão, antes de pedir cadastro.
 - **Onde:** os fluxos de primeiro acesso (`first-access-views`) e o catálogo de editais.
 - **Pronto quando:** a mediana do tempo até a primeira sessão concluída fica abaixo de 60 segundos (medido com `study_session_completed`).
 
-### 3.2 E-mails de reativação
+### 3.2 ✅ E-mails de reativação
+- **Status:** o app manda `lastStudyOn` e `examDate` em `set_weekly_digest`; o cron diário avisa, só a quem ligou o resumo e confirmou o e-mail, após 7 dias sem estudo (`reactivation-7d-{perfil}-{último dia}`) e a 30 dias da prova (`exam-30d-{perfil}-{data}`), com link para Minha conta (`/app?conta=1`). Corrigido junto: o resumo semanal lia a chave errada do estado salvo e saía zerado.
 - **O que fazer:**
   - Avisar quem passou 7 dias sem estudar, só para quem ativou o resumo semanal ou deu um consentimento equivalente.
   - Mandar um lembrete 30 dias antes da data da prova, se ela estiver cadastrada.
 - **Onde:** `subscription-lifecycle-cron` (nova regra) e os totais que já chegam por `set_weekly_digest`. A data da prova precisaria entrar no resumo enviado pelo app.
 - **Pronto quando:** os envios aparecem em `email_logs` com dedupe por período e com link para desligar.
 
-### 3.3 Pesquisa de cancelamento
+### 3.3 ✅ Pesquisa de cancelamento
+- **Status:** o pedido de reembolso pergunta o motivo em um clique (Preço, Não estou usando, Falta um recurso, Já fiz a prova, Outro motivo); o código vai para `refund_requests.reason_code`, para o e-mail da operação e para o evento `pro_cancel_reason`. O painel do admin mostra os motivos agrupados. Pausa e oferta do anual ficaram de fora: o PIX não renova sozinho e o cancelamento de renovação no cartão não está ligado.
 - **O que fazer:** ao cancelar a renovação, perguntar o motivo em um clique (preço, não uso mais, falta recurso, passei na prova, outro) e oferecer, quando fizer sentido, uma pausa ou o plano anual.
 - **Onde:** o fluxo de "Cancelar renovação" em [AuthAccountModal.tsx](../src/ui/components/AuthAccountModal.tsx), mais um evento `pro_cancel_reason`, que entra na lista de eventos aceitos de `sanitize_app_usage_event`.
 - **Pronto quando:** os motivos aparecem agrupados no painel do admin.
@@ -230,7 +233,8 @@ O objetivo é trazer visitantes qualificados sem depender de anúncios.
 
 ## Fase 5: Operação e confiança
 
-### 5.1 Painel de receita no admin
+### 5.1 🟡 Painel de receita no admin
+- **Status:** o painel mostra MRR estimado (pelo plano do último pedido pago; teste grátis fora), recebido neste mês e no anterior (bruto e líquido, mês de Brasília), assinaturas novas e estornos em 30 dias, anual/mensal, carência e testes em andamento. "Retenção Ativa D7" virou "Sincronizaram nos últimos 7 dias". Corrigido junto: o `admin-api` devolve linhas em snake_case e o painel lia camelCase, então com dados reais os números saíam zerados; a normalização fica em `admin-service`. Falta conferir com o extrato da AbacatePay de um mês fechado.
 - **O que fazer:** mostrar MRR, assinaturas novas, cancelamentos, proporção entre anual e mensal, inadimplentes no período de tolerância e testes grátis em andamento, ao lado das métricas de uso que já existem.
 - **Onde:** `admin-api` (uma nova rota que lê `billing_orders` e `profiles`, só para admin) e o portal `/analytics.html`.
 - **Pronto quando:** os números batem com o extrato da AbacatePay de um mês fechado.
@@ -238,18 +242,21 @@ O objetivo é trazer visitantes qualificados sem depender de anúncios.
   - Separar a receita estimada da receita recebida, por período.
   - Renomear "Retenção Ativa D7" para "Sincronizaram nos últimos 7 dias", que é o que a métrica mede ([AdminDashboardView.tsx](../src/ui/views/AdminDashboardView.tsx)).
 
-### 5.2 Exportação de dados em autoatendimento (LGPD art. 18)
+### 5.2 ✅ Exportação de dados em autoatendimento (LGPD art. 18)
+- **Status:** "Baixar meus dados" em Minha conta junta o estado local ao que a função `account-export` devolve: perfil, estado e snapshots da nuvem, cobranças e renovações, pedidos de reembolso, e-mails enviados, eventos de uso, pré-reserva e ações da equipe sobre a conta (sem quem agiu nem o IP).
 - **O que fazer:** um botão "Baixar meus dados" em "Minha conta", que junta o estado local, o perfil e o histórico de cobranças da nuvem num JSON.
 - **Onde:** uma nova Edge Function `account-export` (autenticada como a `account-delete`) e o botão no modal.
 - **Pronto quando:** o arquivo inclui tudo o que o banco guarda sobre o titular.
 
-### 5.3 Página de status e central de ajuda
+### 5.3 ✅ Página de status e central de ajuda
+- **Status:** `/ajuda` (estática) responde PIX, reembolso, sincronização, exclusão e login com Google em navegadores de apps, e mostra o status do app e da nuvem verificado na hora. Links no rodapé da landing e do app, no paywall e em Minha conta. Se o monitor de uptime tiver uma página pública, vale linkar também.
 - **O que fazer:**
   - Uma página de status (o monitor de uptime já existe).
   - Uma central de ajuda curta: PIX, estorno em 7 dias, sincronização entre aparelhos, exclusão de conta e login com Google em navegadores de apps.
 - **Pronto quando:** a central tem link no rodapé, no paywall e na tela de conta.
 
-### 5.4 Onde ficam os estudos, em palavras claras
+### 5.4 ✅ Onde ficam os estudos, em palavras claras
+- **Status:** a tela de dados abre com "Onde ficam seus estudos": Neste navegador, Nuvem do Extrato Pro e Servidor próprio (avançado). No conflito de contas, o backup vem primeiro e em destaque, e cada opção diz o que será substituído. O rodapé da landing tem Ajuda, Status, Suporte, Privacidade, Termos e Preferências de métricas (que reabre o aviso). Os links legais que apontavam para `/?legal=` (a landing não trata o parâmetro) foram para `/app?legal=`.
 - **Por quê:** "Gerenciar dados e backups" mostra exportação, recuperação e "Sincronização WebDAV (E2EE)", enquanto o Pro promete "sincronização automática na nuvem". Não fica claro onde os dados moram.
 - **O que fazer:**
   - Três opções com nomes claros: Neste navegador, Nuvem do Extrato Pro e Servidor próprio (avançado).
@@ -257,7 +264,8 @@ O objetivo é trazer visitantes qualificados sem depender de anúncios.
   - Links para Privacidade, Termos, Suporte e Preferências de métricas sempre no rodapé público, mesmo depois que o aviso de telemetria some.
 - **Pronto quando:** quem lê a tela de dados sabe dizer onde estão os estudos, e nenhum conflito substitui dados sem dizer quais.
 
-### 5.5 Acessibilidade e celular do paywall
+### 5.5 ✅ Acessibilidade e celular do paywall
+- **Status:** o foco volta a quem abriu o paywall quando ele fecha pelo controlador de primeiro acesso (que desmonta a tela). A 390 px e a 320 px (zoom de 200%) não há rolagem lateral, o botão de fechar e os alvos têm 44 px; só os links dentro do texto legal são menores, o que a WCAG permite.
 - **O que fazer:**
   - Devolver o foco ao botão que abriu o paywall também quando ele fecha pelo rodapé. Esc e Shift+Tab já funcionam.
   - Conferir a leitura do total, o botão de fechar e os alvos de toque a 390 px e com zoom de 200%.
