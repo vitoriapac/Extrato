@@ -728,7 +728,7 @@ test('alvos de toque móveis, modo foco inerte, envio de metas e indicador de sa
   await openDemo(page);
 
   await activateTab(page, 'hoje');
-  const segmentedBtns = page.locator('.ui-segmented--sm .ui-segmented__item');
+  const segmentedBtns = page.locator('.ui-segmented--sm .ui-segmented__item:visible');
   if (await segmentedBtns.count()) {
     const segBox = await segmentedBtns.first().boundingBox();
     expect(segBox.height).toBeGreaterThanOrEqual(43);
