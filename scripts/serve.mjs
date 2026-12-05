@@ -43,8 +43,15 @@ createServer(async (request, response) => {
       response.setHeader('Content-Type', types['.html']);
       return createReadStream(resolve(root, 'analytics.html')).pipe(response);
     }
-    // Páginas de editais: dist/ as tem prontas; em desenvolvimento, gere com scripts/build-edital-pages.mjs dist.
-    if (pathname === '/editais' || pathname.startsWith('/editais/')) {
+    // Páginas de editais, guias e ferramentas: dist/ as tem prontas; em desenvolvimento, gere via build-*.mjs.
+    if (
+      pathname === '/editais' ||
+      pathname.startsWith('/editais/') ||
+      pathname === '/guias' ||
+      pathname.startsWith('/guias/') ||
+      pathname === '/ferramentas' ||
+      pathname.startsWith('/ferramentas/')
+    ) {
       const page = resolve(projectRoot, 'dist', '.' + pathname + '.html');
       if (page.startsWith(resolve(projectRoot, 'dist') + sep)) {
         response.setHeader('Content-Type', types['.html']);

@@ -12,14 +12,14 @@ const gzipOf = path => gzipSync(readFileSync(path)).length;
 // Orçamento em bytes gzip, ~10% acima do tamanho de 2026-11-20 (demo 49.530; help 41.369;
 // landing 21.578; report 14.818; catálogo 13.714). Ao estourar: reduza o bundle ou suba o limite de propósito.
 const BUDGET_GZIP = {
-  // demo e landing levam os rótulos e a lista da nuvem dos editais (25 presets em dez/2026).
-  'demo.bundle.js': 58_000,
+  // demo, landing e report levam os rótulos e a lista da nuvem dos editais (~300 presets em 05/12/2026: demo 71.995, report 25.793).
+  'demo.bundle.js': 79_000,
   'help.bundle.js': 46_000,
   'landing.bundle.js': 25_500,
-  'report.bundle.js': 17_000,
-  // 112 KB: catálogo com 25 presets (1.728 tópicos, dez/2026); só carrega ao importar um edital.
-  // shortcut: um bundle único para todos os editais; separar por preset se passar de ~150 KB.
-  'exam-catalog.bundle.js': 112_000,
+  'report.bundle.js': 28_500,
+  // ~300 presets e ~16 mil tópicos em 05/12/2026: 805.721 bytes gzip; só carrega ao importar um edital.
+  // shortcut: um bundle único para todos os editais (já passou dos ~150 KB); separar por preset (um JSON por edital, baixado sob demanda) antes do próximo lote grande.
+  'exam-catalog.bundle.js': 890_000,
 };
 
 for (const [name, limit] of Object.entries(BUDGET_GZIP)) {

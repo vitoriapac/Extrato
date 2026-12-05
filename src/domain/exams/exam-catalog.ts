@@ -133,12 +133,11 @@ export const CATALOG_METADATA = deepFreeze({
 
 export function catalogForExamTags(examTags: string[] = []) {
   const selected = new Set(examTags),
-    result = EXAM_CATALOG.map(group => ({
-      ...clone(group),
-      topics: group.topics
-        .filter((item: Row) => item.examTags.some((tag: string) => selected.has(tag)))
-        .map(clone),
-    })).filter(group => group.topics.length);
+    // filtra antes de clonar: clonar a disciplina inteira por preset ficava quadrático com ~300 presets
+    result = EXAM_CATALOG.flatMap(({ topics, ...group }) => {
+      const picked = topics.filter((item: Row) => item.examTags.some((tag: string) => selected.has(tag)));
+      return picked.length ? [{ ...clone(group), topics: picked.map(clone) }] : [];
+    });
   if (selected.has(EXAM_TAGS.CAIXA_TI)) {
     const source = EXAM_CATALOG.find(
         subject => subject.catalogId === 'tecnologia-e-inteligencia-artificial'

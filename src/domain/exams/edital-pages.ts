@@ -129,6 +129,8 @@ ${structuredData.map(data => `  <script type="application/ld+json">${jsonLd(data
 const FOOTER = `    <footer>
       <a href="/">Página inicial</a>
       <a href="/editais">Editais</a>
+      <a href="/guias">Guias</a>
+      <a href="/ferramentas">Ferramentas</a>
       <a href="/ajuda">Ajuda</a>
       <a href="/privacidade">Privacidade</a>
       <a href="/termos">Termos</a>

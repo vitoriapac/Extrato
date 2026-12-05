@@ -27,6 +27,7 @@ const SRC_RUNTIME_FILES = [
   'src/report.bundle.js',
   'src/help.bundle.js',
   'src/demo.bundle.js',
+  'src/tools.bundle.js',
   'src/status-check.js',
 ];
 
@@ -121,6 +122,18 @@ export async function buildProductionDist({
   execFileSync(
     process.execPath,
     ['--import', './scripts/ts-resolve-hook.mjs', resolve(rootDir, 'scripts/build-edital-pages.mjs'), outDir],
+    { cwd: rootDir, stdio: 'inherit' }
+  );
+
+  execFileSync(
+    process.execPath,
+    ['--import', './scripts/ts-resolve-hook.mjs', resolve(rootDir, 'scripts/build-guide-pages.mjs'), outDir],
+    { cwd: rootDir, stdio: 'inherit' }
+  );
+
+  execFileSync(
+    process.execPath,
+    ['--import', './scripts/ts-resolve-hook.mjs', resolve(rootDir, 'scripts/build-tool-pages.mjs'), outDir],
     { cwd: rootDir, stdio: 'inherit' }
   );
 

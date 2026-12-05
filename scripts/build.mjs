@@ -14,6 +14,7 @@ const bundles = [
   { entry: 'src/reports/report-runtime.ts', output: 'src/report.bundle.js' },
   { entry: 'src/ui/help/help-runtime.ts', output: 'src/help.bundle.js' },
   { entry: 'src/demo/demo-runtime.ts', output: 'src/demo.bundle.js' },
+  { entry: 'src/tools.tsx', output: 'src/tools.bundle.js' },
 ];
 const checkOnly = process.argv.includes('--check');
 const versionPlaceholder = '__BUILD_VERSION__';

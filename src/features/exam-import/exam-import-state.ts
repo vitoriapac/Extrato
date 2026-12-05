@@ -5,6 +5,7 @@ export interface ExamImportState {
   subjectIds: Set<string>;
   topicIds: Set<string>;
   query: string;
+  presetQuery?: string;
   previousFocus: HTMLElement | null;
 }
 
@@ -30,6 +31,6 @@ export function resetExamImportState(
   preset: Row | null | undefined,
   previousFocus: HTMLElement | null = null
 ) {
-  Object.assign(state, { step: 1, presetId: preset?.id || null, query: '', previousFocus });
+  Object.assign(state, { step: 1, presetId: preset?.id || null, query: '', presetQuery: '', previousFocus });
   return syncExamImportSelection(state, preset);
 }

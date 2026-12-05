@@ -10,7 +10,8 @@ export function buildExamImportViewModel({
   topicLabel = () => '',
   preview = null,
 }: any = {}) {
-  const query = normalizeExamImportSearch(state?.query?.trim()),
+  const presetQuery = normalizeExamImportSearch(state?.presetQuery?.trim()),
+    query = normalizeExamImportSearch(state?.query?.trim()),
     visibleSubjects = (preset?.subjects || [])
       .map((subject: any) => {
         const allTopics = subject.topics || [],
@@ -51,11 +52,19 @@ export function buildExamImportViewModel({
         };
       })
       .filter((subject: any) => subject.topics.length);
+  // busca do passo 1 (há ~230 editais): cada palavra no nome ou na descrição, sem acento
+  const shownPresets = presetQuery
+    ? presets.filter((item: any) => {
+        const text = normalizeExamImportSearch(`${item.name} ${item.description || ''}`);
+        return presetQuery.split(/\s+/).every((word: string) => text.includes(word));
+      })
+    : presets;
   return {
     step: state.step,
     query: state.query || '',
+    presetQuery: state.presetQuery || '',
     preset,
-    presets,
+    presets: shownPresets,
     visibleSubjects,
     subjects: visibleSubjects,
     selectedTopics: state.topicIds.size,
@@ -63,7 +72,11 @@ export function buildExamImportViewModel({
       (sum: any, subject: any) => sum + (subject.topics || []).length,
       0
     ),
-    canContinue: state.step !== 2 || state.topicIds.size > 0,
+    // no passo 1, não continuar com um edital escondido pela busca
+    canContinue:
+      state.step === 1
+        ? !presetQuery || shownPresets.some((item: any) => item.id === preset?.id)
+        : state.step !== 2 || state.topicIds.size > 0,
     preview,
   };
 }

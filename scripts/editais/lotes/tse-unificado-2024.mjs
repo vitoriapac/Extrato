@@ -40,8 +40,41 @@ const exams = [
     profile, description: 'Conteúdo do edital do Concurso Unificado da Justiça Eleitoral 2024 (Cebraspe): 120 itens de certo ou errado.',
     cloud: cloud('Justiça Eleitoral — Técnico Judiciário (Área Administrativa)', 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos (Português e noções de Direito Eleitoral, Administrativo e Constitucional) e 70 de Administração Pública, Gestão de Pessoas e Contratos.') },
 ];
-for (const e of exams) { e.source = `${e.tag}-2024`; e.label = e.name; }
 for (const x of tjaa) if (x.name === 'GESTÃO DE CONTRATOS') x.subject = 'gestao-de-contratos-e-materiais';
+
+// Demais 19 cargos. Básicos: Português para todos; Direito Administrativo para todos menos o cargo 18;
+// Eleitoral e Constitucional só para os cargos 1 e 19.
+const espEnd = t.indexOf('CARGO 1: ANALISTA JUDICIÁRIO', t.indexOf('CARGO 21: TÉCNICO JUDICIÁRIO', espStart)); // o TXT repete os cargos depois
+const cargoText = n => {
+  const a = t.indexOf(`CARGO ${n}: `, espStart);
+  const b = n < 21 ? t.indexOf(`CARGO ${n + 1}: `, a) : espEnd;
+  return t.slice(a, b).replace('ESPECIALIDADE: ESTATÍSTICAESTATÍSTICA:', '\nESTATÍSTICA:').replace(/^[^\n]*\n(\s*ÁREA:[^\n]*\n)?(\s*ESPECIALIDADE:[^\n]*\n)?/, '')
+    // título de disciplina quebrado em duas linhas ("… FISCALIZAÇÃO E\nLEGISLAÇÃO: 1 …")
+    .replace(/\n([A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9 ,()/–-]{2,}?)\s*\n(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-ZÁÉÍÓÚÂÊÔÃÕÇ ,()/–-]*:)/g, '\n$1 ');
+};
+// disciplinas de obras dos cargos de engenharia numa matéria só; especialidades médicas e de psicologia nas matérias gerais
+const SUBJ = [[/OBRAS|ORÇAMENTOS|LICITAÇÕES E CONTRATOS|ACESSIBILIDADE/, 'GESTÃO E FISCALIZAÇÃO DE OBRAS'], [/^PSIQUIATRA$/, 'MEDICINA'], [/^PSICOLOGIA /, 'PSICOLOGIA']];
+// [cargo, chave da tag, rótulo, papel]
+const MORE = [
+  [1, 'analista-administrativo', 'Analista Judiciário (Área Administrativa)', 'Analista Judiciário — Área Administrativa'],
+  ...[[2, 'contabilidade', 'Contabilidade'], [3, 'arquitetura', 'Arquitetura'], [4, 'arquivologia', 'Arquivologia'], [5, 'biblioteconomia', 'Biblioteconomia'], [6, 'enfermagem', 'Enfermagem'],
+    [7, 'engenharia-civil', 'Engenharia Civil'], [8, 'engenharia-eletrica', 'Engenharia Elétrica'], [9, 'engenharia-mecanica', 'Engenharia Mecânica'], [10, 'estatistica', 'Estatística'],
+    [11, 'medicina-clinica', 'Medicina (Clínica Médica)'], [12, 'medicina-psiquiatria', 'Medicina (Psiquiatria)'], [13, 'medicina-trabalho', 'Medicina do Trabalho'], [14, 'odontologia', 'Odontologia'],
+    [15, 'psicologia', 'Psicologia'], [16, 'servico-social', 'Serviço Social'], [17, 'tecnologia-informacao', 'Tecnologia da Informação']]
+    .map(([n, k, l]) => [n, `analista-${k}`, `Analista Judiciário (${l})`, `Analista Judiciário — ${n === 2 ? 'Área Administrativa' : 'Apoio Especializado'} — ${l}`]),
+  [20, 'tecnico-policia-judicial', 'Técnico Judiciário (Agente da Polícia Judicial)', 'Técnico Judiciário — Área Administrativa — Agente da Polícia Judicial'],
+  [21, 'tecnico-programacao', 'Técnico Judiciário (Programação de Sistemas)', 'Técnico Judiciário — Apoio Especializado — Programação de Sistemas'],
+];
+for (const [n, key, label, role] of MORE) {
+  const esp = parseDisciplines(cargoText(n)).map(x => ({ ...x, subject: SUBJ.find(([re]) => re.test(x.name))?.[1] }));
+  const basicos = n === 1 ? [d('LÍNGUA PORTUGUESA', lp), d('DIREITO ELEITORAL', eleit), d('DIREITO ADMINISTRATIVO', adm), d('DIREITO CONSTITUCIONAL', cons)] : [d('LÍNGUA PORTUGUESA', lp), d('DIREITO ADMINISTRATIVO', adm)];
+  const analista = n <= 17;
+  exams.push({ ...common, tag: `tse-${key}`, name: `Justiça Eleitoral — ${label}`, shortLabel: `TSE — ${label.replace(/^(Analista|Técnico) Judiciário \((.*)\)$/, '$2')}`, role,
+    blocks: [{ name: 'Conhecimentos básicos', questions: 50, disciplines: basicos }, { name: 'Conhecimentos específicos', questions: 70, weight: 2, disciplines: esp }],
+    profile, description: `Conteúdo do edital do Concurso Unificado da Justiça Eleitoral 2024 (Cebraspe): 120 itens de certo ou errado${analista ? ', discursiva e títulos' : n === 20 ? ' e teste físico' : ''}.`,
+    cloud: cloud(`Justiça Eleitoral — ${label}`, `Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: ${esp.slice(0, 4).map(x => x.name.toLowerCase()).join(', ')}.`) });
+}
+for (const e of exams) { e.source = `${e.tag}-2024`; e.label = e.name; }
 
 const cat = openCatalog();
 for (const e of exams) {

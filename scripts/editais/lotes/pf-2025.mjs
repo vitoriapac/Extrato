@@ -1,6 +1,6 @@
 // PF 2025 (Cebraspe): Delegado, Escrivão, Agente, Papiloscopista e Perito (Informática Forense e Contábil-Financeira).
 import { readFileSync } from 'node:fs';
-import { between, parseDisciplines, openCatalog, addExam } from '../lib/gen-lib.mjs';
+import { between, fineItems, parseDisciplines, openCatalog, addExam } from '../lib/gen-lib.mjs';
 import { register, countsFor } from '../lib/register.mjs';
 
 // Texto do edital extraído com scripts/editais/pdf-texto.cjs (ou HTML/TXT da banca), numa pasta fora do git.
@@ -56,6 +56,22 @@ const exams = [
     description: 'Conteúdo do edital PF nº 1/2025 (Cebraspe), área 1: 50 itens básicos, 70 de perícia contábil-financeira e discursiva.',
     cloud: cloud('PF — Perito Criminal Federal (Contábil-Financeira)', 'Edital PF nº 1/2025 (Cebraspe), área 1. 120 itens: conhecimentos básicos e perícia contábil-financeira.') },
 ];
+// Demais áreas de Perito: [cargo, área no edital, chave da tag, rótulo, matéria]
+const PERITOS = [
+  [3, 2, 'eletrica-eletronica', 'Engenharia Elétrica/Eletrônica', 'ENGENHARIA ELÉTRICA'], [5, 5, 'geologia', 'Geologia Forense', 'GEOLOGIA FORENSE'],
+  [6, 7, 'engenharia-civil', 'Engenharia Civil', 'ENGENHARIA CIVIL'], [7, 11, 'cartografia', 'Engenharia Cartográfica', 'ENGENHARIA CARTOGRÁFICA'],
+  [8, 12, 'medicina-legal', 'Medicina Legal', 'MEDICINA LEGAL'], [9, 16, 'fisica', 'Física Forense', 'FÍSICA FORENSE'], [10, 17, 'minas', 'Engenharia de Minas', 'ENGENHARIA DE MINAS'],
+  [11, 19, 'genetica', 'Genética Forense', 'GENÉTICA FORENSE'], [12, 20, 'engenharia-ambiental', 'Engenharia Ambiental', 'ENGENHARIA AMBIENTAL'],
+  [13, 21, 'antropologia', 'Antropologia Forense', 'ANTROPOLOGIA FORENSE'], [14, 22, 'meio-ambiente', 'Meio Ambiente', 'PERÍCIA AMBIENTAL'],
+];
+for (const [cargo, ar, key, label, subject] of PERITOS) {
+  const next = cargo < 14 ? `CARGO ${cargo + 1}: PERITO` : 'CARGO 15: ESCRIVÃO';
+  exams.push({ ...common, tag: `pf-perito-${key}`, name: `PF — Perito Criminal Federal (${label})`, shortLabel: `PF — Perito (${label})`, role: `Perito Criminal Federal — ${label}`,
+    blocks: [{ name: 'Conhecimentos básicos', questions: 50, disciplines: peritoBasico }, (b => ({ ...b, disciplines: b.disciplines.map(d => ({ name: d.name, items: fineItems(d.body) })) }))(area(`CARGO ${cargo}: PERITO CRIMINAL FEDERAL – ÁREA ${ar}`, next, subject))],
+    profile: { totalQuestions: 120, scoringNote: PER_NOTE, disciplines: { 'Conhecimentos básicos': 50, 'Conhecimentos específicos': 70 } },
+    description: `Conteúdo do edital PF nº 1/2025 (Cebraspe), área ${ar}: 50 itens básicos, 70 de ${label.toLowerCase()} e discursiva.`,
+    cloud: cloud(`PF — Perito Criminal Federal (${label})`, `Edital PF nº 1/2025 (Cebraspe), área ${ar}. 120 itens: conhecimentos básicos e ${label.toLowerCase()}.`) });
+}
 for (const e of exams) { e.source = `${e.tag}-2025`; e.label = e.name; e.sourceLabel = 'Edital PF nº 1/2025 (Cebraspe)'; }
 
 const cat = openCatalog();
@@ -64,6 +80,7 @@ for (const e of exams) {
   const st = addExam(cat.data, e);
   console.log(e.tag, e.blocks.map(b => `${b.name}: ${b.disciplines.map(d => d.name).join(', ')}`).join(' | '), st);
 }
+if (process.argv.includes('--dry')) process.exit(0);
 cat.save();
 const counts = countsFor(cat.data, exams.map(e => e.tag));
 console.log(counts);

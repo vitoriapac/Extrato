@@ -96,7 +96,8 @@ const SUBJECTS = [
   [/^(NOÇÕES DE )?MEDICINA LEGAL/, 'medicina-legal'],
   [/^LEGISLAÇÃO (PENAL )?ESPECIAL/, 'legislacao-penal-especial'],
   [/^(NOÇÕES DE )?RACIOC[ÍI]NIO LÓGICO( E MATEMÁTICO|-MATEMÁTICO| MATEMÁTICO)?$/, 'raciocinio-logico'],
-  [/^(NOÇÕES DE |NOÇÕES BÁSICAS DE )?INFORMÁTICA( BÁSICA)?$|^TECNOLOGIA DA INFORMAÇÃO$/, 'informatica-e-tic'],
+  [/^RACIOC[ÍI]NIO LÓGICO E (ANALÍTICO|NOÇÕES DE ESTATÍSTICA)$/, 'raciocinio-logico'],
+  [/^(NOÇÕES DE |NOÇÕES BÁSICAS DE )?INFORMÁTICA( BÁSICA| E DADOS)?$|^(NOÇÕES DE )?TECNOLOGIA DA INFORMAÇÃO( E DADOS|, DADOS E NO[ÇC][ÕO]ES DE ESTATÍSTICA)?$/, 'informatica-e-tic'],
   [/^(NOÇÕES DE )?ESTATÍSTICA|^PROBABILIDADE E ESTATÍSTICA/, 'probabilidade-e-estatistica'],
   [/^MATEMÁTICA FINANCEIRA/, 'matematica-financeira'],
   [/^MATEMÁTICA$/, 'matematica'],
@@ -152,7 +153,8 @@ export function addExam(data, exam) {
         s = { id: subj.id, catalogId: subj.id, name: subj.name, aliases: [], topics: [], examMetrics: {} };
         data.subjects.push(s);
       }
-      for (const name of [...new Set(items)]) {
+      // sem ®/™: o teste de governança trata esses símbolos como emoji
+      for (const name of [...new Set(items.map(i => i.replace(/\s*[®™]/g, '')))]) {
         const base = `${exam.idPrefix}-${slug(name).slice(0, 64).replace(/-$/, '')}`;
         const squash = v => v.replace(/\s+/g, '');
         let topic = s.topics.find(t => t.id === base || (t.id.startsWith(`${exam.idPrefix}-`) && squash(t.name) === squash(name)) || (exam.reuseByName && t.name === name));
@@ -221,4 +223,12 @@ export function fgvItems(body) {
     return pre.length > 3 && !/:$/.test(pre) ? [...fgvItems(pre), ...items] : items;
   }
   return body.split(/\.\s+(?=\p{Lu})/u).map(s => cap(cleanPiece(s))).filter(s => s.length > 3);
+}
+
+/** Conteúdo longo, numerado ou não (Cebraspe em blocos, Cesgranrio): um tópico por frase, por ";" ou por item numerado. */
+export function fineItems(body) {
+  return body.replace(/(^|[\s;.])(\d{1,2})(?=\p{Lu})/gu, '$1$2 ').replace(/\s+/g, ' ')
+    .split(/\.\s+(?=\p{Lu}|\d)|;\s*|\s(?=\d{1,2}(?:\.\d{1,2})*\.?\s+\p{Lu})/u)
+    .map(s => s.replace(/^\s*\d{1,2}(\.\d{1,2})*\.?\s+/, '').replace(/^[\s.;,:–-]+|[\s.;,:–-]+$/g, '').trim())
+    .filter(s => s.length > 3).map(s => (s.length > 220 ? s.slice(0, s.lastIndexOf(' ', 218)) + '…' : s));
 }

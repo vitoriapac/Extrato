@@ -15,15 +15,19 @@ function escapeXml(value: string): string {
 }
 
 /**
- * Monta o sitemap.xml completo unindo páginas institucionais, ajuda, documentos legais e editais.
+ * Monta o sitemap.xml completo unindo páginas institucionais, ajuda, documentos legais, ferramentas, guias e editais.
  */
 export function renderSitemapXml(
   editalIds: readonly string[],
-  lastmod = PUBLIC_SEO_LASTMOD
+  lastmod = PUBLIC_SEO_LASTMOD,
+  guideSlugs: readonly string[] = [],
+  toolSlugs: readonly string[] = []
 ): string {
   const staticPaths = ['/', '/app', '/ajuda', '/privacidade', '/termos', '/editais'];
+  const toolPaths = toolSlugs.length ? ['/ferramentas', ...toolSlugs.map(slug => `/ferramentas/${slug}`)] : [];
+  const guidePaths = guideSlugs.length ? ['/guias', ...guideSlugs.map(slug => `/guias/${slug}`)] : [];
   const editalPaths = editalIds.map(id => `/editais/${id}`);
-  const allPaths = [...staticPaths, ...editalPaths];
+  const allPaths = [...staticPaths, ...toolPaths, ...guidePaths, ...editalPaths];
 
   const entries = allPaths
     .map(

@@ -33,6 +33,14 @@ export function createExamImportController({
     }
   };
   const input = (event: any) => {
+    if (event.target.id === 'examPresetSearch') {
+      state.presetQuery = event.target.value;
+      render();
+      const field = document.getElementById('examPresetSearch');
+      field?.focus();
+      field?.setSelectionRange?.(field.value.length, field.value.length);
+      return;
+    }
     if (event.target.id === 'examImportSearch') {
       state.query = event.target.value;
       render();

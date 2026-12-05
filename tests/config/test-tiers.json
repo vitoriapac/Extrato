@@ -1237,6 +1237,11 @@
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
     },
     {
+      "file": "tests/unit/free-tools.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato Node determinístico das 7 ferramentas gratuitas, SSR e empacotamento em /ferramentas."
+    },
+    {
       "file": "tests/unit/goal-service.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."

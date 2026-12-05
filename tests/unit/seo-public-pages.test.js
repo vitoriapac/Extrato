@@ -7,6 +7,13 @@ import test from 'node:test';
 import { EDITAL_PAGE_IDS } from '../../src/domain/exams/edital-page-ids.js';
 import { buildEditalPageModel, renderEditalPageHtml } from '../../src/domain/exams/edital-pages.js';
 import {
+  GUIDE_PAGES,
+  GUIDE_PAGE_SLUGS,
+  getGuidePageBySlug,
+  renderGuideIndexHtml,
+  renderGuidePageHtml,
+} from '../../src/domain/seo/guide-pages.js';
+import {
   renderPrivacyPageHtml,
   renderTermsPageHtml,
 } from '../../src/domain/seo/public-legal-pages.js';
@@ -15,11 +22,20 @@ import { PUBLIC_SEO_LASTMOD, renderSitemapXml } from '../../src/domain/seo/sitem
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const emojiRegex = /\p{Extended_Pictographic}/u;
 
-test('renderSitemapXml gera todas as rotas públicas e editais com lastmod', () => {
-  const xml = renderSitemapXml(['bb-escriturario', 'tjsp-escrevente'], '2026-12-05');
+test('renderSitemapXml gera todas as rotas públicas, guias e editais com lastmod', () => {
+  const xml = renderSitemapXml(
+    ['bb-escriturario', 'tjsp-escrevente'],
+    '2026-12-05',
+    ['como-montar-ciclo-de-estudos']
+  );
   assert.match(xml, /<loc>https:\/\/extratoestudos\.com\.br\/<\/loc>/);
   assert.match(xml, /<loc>https:\/\/extratoestudos\.com\.br\/privacidade<\/loc>/);
   assert.match(xml, /<loc>https:\/\/extratoestudos\.com\.br\/termos<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/extratoestudos\.com\.br\/guias<\/loc>/);
+  assert.match(
+    xml,
+    /<loc>https:\/\/extratoestudos\.com\.br\/guias\/como-montar-ciclo-de-estudos<\/loc>/
+  );
   assert.match(xml, /<loc>https:\/\/extratoestudos\.com\.br\/editais\/bb-escriturario<\/loc>/);
   assert.match(xml, /<lastmod>2026-12-05<\/lastmod>/);
 });
@@ -96,11 +112,19 @@ test('buildProductionDist empacota privacidade.html, termos.html, sitemap.xml e 
 
     const priv = await readFile(join(out, 'privacidade.html'), 'utf8');
     const terms = await readFile(join(out, 'termos.html'), 'utf8');
+    const guidesHub = await readFile(join(out, 'guias.html'), 'utf8');
     const sitemap = await readFile(join(out, 'sitemap.xml'), 'utf8');
     assert.match(priv, /Política de Privacidade/);
     assert.match(terms, /Termos e Condições de Uso/);
+    assert.match(guidesHub, /Guias práticos e comparativos/);
     assert.match(sitemap, /\/privacidade/);
     assert.match(sitemap, /\/termos/);
+    assert.match(sitemap, /\/guias<\/loc>/);
+    for (const slug of GUIDE_PAGE_SLUGS) {
+      const guideHtml = await readFile(join(out, 'guias', `${slug}.html`), 'utf8');
+      assert.match(guideHtml, new RegExp(`https://extratoestudos\\.com\\.br/guias/${slug}`));
+      assert.match(sitemap, new RegExp(`/guias/${slug}</loc>`));
+    }
   } finally {
     await rm(out, { recursive: true, force: true });
   }
@@ -113,6 +137,7 @@ test('landing.html contém SSR pré-renderizado, tabela comparativa, preloads de
   assert.match(landingHtml, /Seu estudo merece/);
   assert.match(landingHtml, /Comparativo Gratuito vs\. Pro/);
   assert.match(landingHtml, /fetchpriority="high"/);
+  assert.match(landingHtml, /href="\/guias"/);
   assert.match(landingHtml, /href="\/privacidade"/);
   assert.match(landingHtml, /href="\/termos"/);
 
@@ -124,4 +149,78 @@ test('landing.html contém SSR pré-renderizado, tabela comparativa, preloads de
     ['Organization', 'WebSite', 'SoftwareApplication', 'FAQPage']
   );
   assert.equal(ld['@graph'][2].offers.length, 3);
+});
+
+test('guias práticos (/guias e /guias/<slug>) têm SEO, JSON-LD válido, zero emojis e links válidos', () => {
+  assert.equal(GUIDE_PAGES.length, 5);
+  assert.equal(getGuidePageBySlug('inexistente'), null);
+
+  const hubHtml = renderGuideIndexHtml();
+  assert.match(hubHtml, /<link rel="canonical" href="https:\/\/extratoestudos\.com\.br\/guias">/);
+  assert.match(hubHtml, /property="og:type" content="website"/);
+  assert.doesNotMatch(hubHtml, /<script(?! type="application\/ld\+json")/);
+  assert.equal(emojiRegex.test(hubHtml), false);
+
+  const hubBlocks = [...hubHtml.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(
+    m => JSON.parse(m[1])
+  );
+  assert.equal(hubBlocks.length, 1);
+  assert.deepEqual(
+    hubBlocks[0]['@graph'].map(item => item['@type']),
+    ['CollectionPage', 'ItemList', 'BreadcrumbList']
+  );
+
+  for (const guide of GUIDE_PAGES) {
+    assert.ok(getGuidePageBySlug(guide.slug));
+    const html = renderGuidePageHtml(guide);
+    assert.match(
+      html,
+      new RegExp(`<link rel="canonical" href="https://extratoestudos\\.com\\.br/guias/${guide.slug}">`)
+    );
+    assert.match(html, /property="og:type" content="article"/);
+    assert.match(html, /property="og:image"/);
+    assert.match(html, /name="twitter:card" content="summary_large_image"/);
+    assert.doesNotMatch(html, /<script(?! type="application\/ld\+json")/);
+    assert.equal(emojiRegex.test(html), false);
+    assert.match(html, /href="\/guias"/);
+
+    for (const match of html.matchAll(/href="\/editais\/([a-z0-9-]+)"/g)) {
+      assert.ok(
+        EDITAL_PAGE_IDS.includes(/** @type {any} */ (match[1])),
+        `Edital inexistente citado em ${guide.slug}: ${match[1]}`
+      );
+    }
+    for (const match of html.matchAll(/href="\/guias\/([a-z0-9-]+)"/g)) {
+      assert.ok(
+        GUIDE_PAGE_SLUGS.includes(/** @type {any} */ (match[1])),
+        `Guia inexistente citado em ${guide.slug}: ${match[1]}`
+      );
+    }
+
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(
+      m => JSON.parse(m[1])
+    );
+    assert.equal(blocks.length, 1);
+    assert.deepEqual(
+      blocks[0]['@graph'].map(item => item['@type']),
+      ['Article', 'BreadcrumbList', 'FAQPage']
+    );
+    assert.ok(blocks[0]['@graph'][2].mainEntity.length >= 3);
+  }
+
+  const trickyHtml = renderGuidePageHtml({
+    ...GUIDE_PAGES[0],
+    title: '</script><b>x</b>',
+  });
+  assert.doesNotMatch(trickyHtml, /<b>x<\/b>/);
+  assert.ok(trickyHtml.includes('\\u003c/script>'));
+});
+
+test('sitemap.xml gerado no projeto e páginas públicas incluem /guias', () => {
+  const sitemap = read('sitemap.xml');
+  assert.match(sitemap, /<loc>https:\/\/extratoestudos\.com\.br\/guias<\/loc>/);
+  for (const slug of GUIDE_PAGE_SLUGS) {
+    assert.match(sitemap, new RegExp(`<loc>https://extratoestudos\\.com\\.br/guias/${slug}</loc>`));
+  }
+  assert.match(read('ajuda.html'), /href="\/guias"/);
 });

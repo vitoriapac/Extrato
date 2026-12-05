@@ -20,6 +20,7 @@ function insertBefore(s, anchor, text, from = 0) {
  *          cloud: { title, banca, category, description, publishedAt, replaces? } }
  */
 export function register(exams, counts) {
+  assertNoTagPrefix(exams);
   patch('src/domain/exams/exam-constants.ts', s => {
     for (const e of exams) {
       if (s.includes(`'${e.source}': Object.freeze`)) continue;
@@ -91,6 +92,17 @@ export function register(exams, counts) {
 }
 
 /** Contagem de matérias e tópicos por tag no catálogo. */
+/** As métricas casam fonte por startsWith(tag): uma tag não pode ser prefixo da fonte de outro edital do catálogo. */
+export function assertNoTagPrefix(exams) {
+  const data = JSON.parse(readFileSync('src/domain/exams/exam-catalog-data.json', 'utf8'));
+  const tags = new Set([...data.examTags.map(t => t.id), ...exams.map(e => e.tag)]);
+  const sources = new Set(exams.map(e => e.source));
+  for (const s of data.subjects) { for (const k of Object.keys(s.examMetrics || {})) sources.add(k); for (const t of s.topics) for (const r of t.sourceRefs || []) sources.add(r); }
+  const bad = [];
+  for (const tag of tags) for (const src of sources) if (src.startsWith(`${tag}-`) && !/^\d{4}$/.test(src.slice(tag.length + 1))) bad.push(`${tag} → ${src}`);
+  if (bad.length) throw new Error(`tag é prefixo de outra fonte (renomeie uma delas):\n  ${bad.join('\n  ')}`);
+}
+
 export function countsFor(data, tags) {
   return Object.fromEntries(tags.map(tag => {
     const subjects = data.subjects.filter(s => s.topics.some(t => t.examTags.includes(tag)));

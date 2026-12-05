@@ -797,6 +797,12 @@ export function LandingPage() {
                 <a href="/editais" class={footLink}>
                   Editais
                 </a>
+                <a href="/guias" class={footLink}>
+                  Guias de estudo
+                </a>
+                <a href="/ferramentas" class={footLink}>
+                  Ferramentas grátis
+                </a>
               </div>
               <div class="flex flex-col items-start">
                 <p class="m-0 font-semibold text-brand">Acesso</p>

@@ -7729,6 +7729,47 @@
       "removalDecision": "retain_pending_contract_review"
     },
     {
+      "file": "tests/unit/free-tools.test.js",
+      "layer": "node",
+      "area": "Aplicação",
+      "areaBasis": "filename_hint",
+      "criticality": "functional",
+      "roles": [
+        "contract"
+      ],
+      "imports": [
+        "node:assert/strict",
+        "node:fs",
+        "node:fs/promises",
+        "node:os",
+        "node:path",
+        "node:test",
+        "preact",
+        "preact-render-to-string",
+        "../../src/domain/exams/edital-page-ids.js",
+        "../../src/domain/seo/guide-pages.js",
+        "../../src/domain/seo/sitemap.js",
+        "../../src/domain/seo/tool-pages.js",
+        "../../src/domain/tools/free-tools-calc.js",
+        "../../src/ui/tools/FreeToolApp.js"
+      ],
+      "staticTestDeclarations": 9,
+      "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
+      "measuredCases": 0,
+      "observedCaseSeconds": null,
+      "durationBasis": "not_measured_per_file",
+      "snapshotPlatform": "none",
+      "currentGates": [
+        "npm test",
+        "check",
+        "test:fast UTC/SP",
+        "test:regression UTC/SP",
+        "test:full UTC/SP"
+      ],
+      "stability": "not_assessed",
+      "removalDecision": "retain_pending_contract_review"
+    },
+    {
       "file": "tests/unit/fresh-vs-retry-metrics.test.js",
       "layer": "node",
       "area": "Aplicação",
@@ -12936,10 +12977,11 @@
         "node:test",
         "../../src/domain/exams/edital-page-ids.js",
         "../../src/domain/exams/edital-pages.js",
+        "../../src/domain/seo/guide-pages.js",
         "../../src/domain/seo/public-legal-pages.js",
         "../../src/domain/seo/sitemap.js"
       ],
-      "staticTestDeclarations": 7,
+      "staticTestDeclarations": 11,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

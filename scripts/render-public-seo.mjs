@@ -7,18 +7,20 @@
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { EDITAL_PAGE_IDS } from '../src/domain/exams/edital-page-ids.ts';
+import { GUIDE_PAGE_SLUGS } from '../src/domain/seo/guide-pages.ts';
+import { TOOL_PAGE_SLUGS } from '../src/domain/tools/tool-slugs.ts';
 import {
   renderPrivacyPageHtml,
   renderTermsPageHtml,
 } from '../src/domain/seo/public-legal-pages.ts';
-import { renderSitemapXml } from '../src/domain/seo/sitemap.ts';
+import { PUBLIC_SEO_LASTMOD, renderSitemapXml } from '../src/domain/seo/sitemap.ts';
 import { LandingPage } from '../src/landing.tsx';
 
 const payload = {
   landingSsrHtml: renderToString(h(LandingPage, {})),
   privacyHtml: renderPrivacyPageHtml(),
   termsHtml: renderTermsPageHtml(),
-  sitemapXml: renderSitemapXml(EDITAL_PAGE_IDS),
+  sitemapXml: renderSitemapXml(EDITAL_PAGE_IDS, PUBLIC_SEO_LASTMOD, GUIDE_PAGE_SLUGS, TOOL_PAGE_SLUGS),
 };
 
 process.stdout.write(JSON.stringify(payload));

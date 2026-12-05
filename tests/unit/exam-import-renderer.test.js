@@ -46,3 +46,21 @@ test('filtros BB/Caixa só aparecem em editais bancários', () => {
   assert.match(step(['tjsp-escrevente']), /data-exam-select="all"/);
   assert.match(step(['bb-escriturario']), /data-exam-select="bb"/);
 });
+
+test('passo 1 busca concurso por nome ou descrição, sem acento', async () => {
+  const { buildExamImportViewModel } = await import('../../src/features/exam-import/exam-import-view-model.js');
+  const presets = [
+    { id: 'pf-adm-contador', name: 'PF — Contador', description: 'PF Administrativo' },
+    { id: 'cnu25-bloco-1', name: 'CNU 2025 — Bloco 1', description: 'Seguridade Social: Saúde, Assistência e Previdência (INSS)' },
+  ];
+  const state = { step: 1, topicIds: new Set(), presetQuery: 'previdencia inss' };
+  const model = buildExamImportViewModel({ state, presets });
+  assert.deepEqual(model.presets.map(p => p.id), ['cnu25-bloco-1']);
+  assert.equal(buildExamImportViewModel({ state, presets, preset: presets[0] }).canContinue, false, 'edital escondido pela busca');
+  assert.equal(buildExamImportViewModel({ state, presets, preset: presets[1] }).canContinue, true);
+  const html = renderPresetStep(model, { escapeHtml: esc });
+  assert.match(html, /id="examPresetSearch" value="previdencia inss"/);
+  assert.equal((html.match(/name="examPreset"/g) || []).length, 1);
+  const empty = buildExamImportViewModel({ state: { ...state, presetQuery: 'xyz' }, presets });
+  assert.match(renderPresetStep(empty, { escapeHtml: esc }), /Nenhum concurso encontrado/);
+});

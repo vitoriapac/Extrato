@@ -122,16 +122,17 @@ Este documento complementa o [PLANO-EVOLUCAO-SAAS.md](PLANO-EVOLUCAO-SAAS.md), r
 - **Onde mexer:** `src/domain/exams/edital-pages.ts` e `tests/unit/edital-pages.test.js`.
 - **Pronto quando:** Todas as páginas com distribuição oficial exibem o bloco calculado das top 3 matérias e suas 2 primeiras listas de tópicos vêm expandidas por padrão.
 
-### SEO #8 — Escala Programática (30–50 Concursos), Micro-ferramentas Gratuitas e Conteúdo Fundo de Funil
-- **Por quê:** Multiplicar o topo de funil orgânico nas buscas perenes de concursos brasileiros com utilidades reais (não páginas genéricas) e converter intenção direta em uso sem cadastro.
-- **O que fazer:**
-  - Conectar importação direta por `/app?edital=<slug>` aos editais da nuvem para escalar `/editais/<id>` para **30–50 concursos** de alta demanda (INSS, PF, Correios, Receita Federal, TRFs/TRTs, OAB, ENEM, Petrobras, Banco Central).
-  - Publicar **2 micro-ferramentas estáticas gratuitas** no subdiretório `/ferramentas/`:
-    1. `/ferramentas/horas-ate-a-prova` — **Calculadora de horas líquidas até a prova**
-    2. `/ferramentas/ciclo-de-estudos` — **Gerador de ciclo de estudos por peso** (com CTA *"Abrir este plano grátis no Extrato"*).
-  - Publicar **4–6 guias práticos e comparativos** de alta intenção conectando método ao app (*"Como montar um ciclo de estudos"*, *"Revisão espaçada SM-2 para concursos"*, *"Caderno de erros prático"*, *"Planilha de estudos vs. Extrato de Estudos"*).
+### SEO #8 — Escala Programática (30–50 Concursos) e Micro-ferramentas Gratuitas (`/ferramentas/*`)
+- **Já entregue deste bloco:**
+  - **5 guias práticos e comparativos em `/guias` ([src/domain/seo/guide-pages.ts](../src/domain/seo/guide-pages.ts)):** `/guias/como-montar-ciclo-de-estudos`, `/guias/revisao-espacada-sm2-concursos`, `/guias/caderno-de-erros-pratico`, `/guias/planilha-de-estudos-vs-extrato` e `/guias/como-estudar-por-edital-verticalizado`, com Schema `Article`/`FAQPage`/`BreadcrumbList`, links para editais reais e inclusão automática no `sitemap.xml`.
+  - **Hub `/ferramentas` + 7 ferramentas gratuitas 100% client-side ([src/domain/seo/tool-pages.ts](../src/domain/seo/tool-pages.ts), [src/domain/tools/free-tools-calc.ts](../src/domain/tools/free-tools-calc.ts)):** `/ferramentas/horas-ate-a-prova`, `/ferramentas/ciclo-de-estudos`, `/ferramentas/nota-liquida-cebraspe`, `/ferramentas/calculadora-peso-edital`, `/ferramentas/meta-questoes-concurso`, `/ferramentas/diagnostico-plano-estudos` e `/ferramentas/modelo-caderno-de-erros` (A4 imprimível), todas com SSR + hidratação (`tools.bundle.js`), Schema `WebApplication`/`FAQPage` e inclusão no `sitemap.xml`.
+- **Por quê:** Multiplicar o topo de funil orgânico nas buscas perenes de concursos brasileiros com utilidades reais 100% client-side e converter intenção direta em uso sem cadastro.
+- **Próximas entregas do bloco (Micro-ferramentas Futuras & Escala de Editais):**
+  - Expandir o catálogo público de editais com foco em concursos de alta demanda ainda ausentes.
+  - **Backlog restante de micro-ferramentas:**
+    - `/ferramentas/simulador-revisao-espacada` — **Simulador de Carga de Revisão (SM-2 vs 24h/7d/30d)** ilustrando a curva de revisões acumuladas ao longo de 12 semanas.
 - **Onde mexer:** `scripts/build-edital-pages.mjs`, `src/application/subjects/cloud-catalog-service.ts`, novas rotas estáticas em `scripts/build-prod.mjs` e `src/domain/seo/sitemap.ts`.
-- **Pronto quando:** 30+ páginas de editais e as 2 micro-ferramentas passam no check de acessibilidade/bundle, entram no `sitemap.xml` e medem cliques de conversão (`landing_cta_click`).
+- **Pronto quando:** As ferramentas passam no check de acessibilidade/bundle, entram no `sitemap.xml` e medem cliques de conversão (`landing_cta_click`).
 
 ### Operação SEO, Search Console, Bing & Otimização WebP de Imagens
 - **O que fazer:**
