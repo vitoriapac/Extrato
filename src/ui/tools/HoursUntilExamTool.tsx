@@ -1,10 +1,34 @@
 import { useMemo, useState } from 'preact/hooks';
 import { addLocalDays, formatLocalDate } from '../../core/date-utils.js';
 import { calculateHoursUntilExam } from '../../domain/tools/free-tools-calc.js';
+import {
+  HOURS_HANDOFF_PARAM,
+  HOURS_HANDOFF_STORAGE_KEY,
+  serializeHoursHandoff,
+} from '../../domain/tools/hours-handoff.js';
 import { InputField } from '../primitives/input-field.js';
 
 const formatNum = (value: number) =>
   value.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+
+function openHoursPlanInApp(params: {
+  examDate: string;
+  weekdayHours: number;
+  weekendHours: number;
+  bufferPercent: number;
+  weeklyHours: number;
+  netHours: number;
+}) {
+  try {
+    localStorage.setItem(
+      HOURS_HANDOFF_STORAGE_KEY,
+      serializeHoursHandoff(params, Date.now())
+    );
+  } catch {
+    // Sem storage (modo privado restrito): o app abre e avisa que não encontrou o rascunho.
+  }
+  location.assign(`/app?${HOURS_HANDOFF_PARAM}=1`);
+}
 
 export function HoursUntilExamTool() {
   const [startDate, setStartDate] = useState('2026-12-05');
@@ -142,6 +166,25 @@ export function HoursUntilExamTool() {
                   </tr>
                 </tbody>
               </table>
+            </div>
+
+            <div class="tool-actions">
+              <button
+                type="button"
+                class="cta-accent"
+                onClick={() =>
+                  openHoursPlanInApp({
+                    examDate,
+                    weekdayHours,
+                    weekendHours,
+                    bufferPercent,
+                    weeklyHours: result.weeklyAverageHours,
+                    netHours: result.netHours,
+                  })
+                }
+              >
+                Abrir esse plano grátis no Extrato
+              </button>
             </div>
           </>
         ) : (

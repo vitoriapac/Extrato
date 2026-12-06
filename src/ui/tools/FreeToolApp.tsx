@@ -5,6 +5,7 @@ import { ExamWeightCalculatorTool } from './ExamWeightCalculatorTool.js';
 import { HoursUntilExamTool } from './HoursUntilExamTool.js';
 import { PlanDiagnosticTool } from './PlanDiagnosticTool.js';
 import { QuestionGoalTool } from './QuestionGoalTool.js';
+import { SpacedRepetitionSimulatorTool } from './SpacedRepetitionSimulatorTool.js';
 import { StudyCycleGeneratorTool } from './StudyCycleGeneratorTool.js';
 import type { ExamWeightPreset } from './tool-types.js';
 
@@ -29,5 +30,7 @@ export function FreeToolApp({ slug, examPresets = [] }: FreeToolAppProps) {
       return <PlanDiagnosticTool />;
     case 'modelo-caderno-de-erros':
       return <ErrorNotebookSheetTool examPresets={examPresets} />;
+    case 'simulador-revisao-espacada':
+      return <SpacedRepetitionSimulatorTool />;
   }
 }

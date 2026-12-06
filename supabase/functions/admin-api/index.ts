@@ -13,6 +13,7 @@ import { serveWithAlerts } from '../_shared/ops-alert.ts';
 import { corsFor } from '../_shared/cors.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from '../_shared/supabase.ts';
+import { fetchAll } from '../_shared/fetch-all.ts';
 
 /** Corpo JSON como objeto; null se inválido (vira 400, não 500). */
 async function readJsonObject(req: Request): Promise<Record<string, unknown> | null> {
@@ -65,29 +66,37 @@ serveWithAlerts('admin-api', async (req: Request) => {
 
   // 1. Dashboard: lista perfis, pedidos e logs de auditoria
   if (url.pathname.endsWith('/dashboard') && req.method === 'GET') {
-    // Linhas cruas do banco (snake_case); o painel normaliza em admin-service. Limites altos o
-    // bastante para fechar a receita de um mês.
-    const [{ data: profiles }, { data: orders }, { data: auditLogs }, { data: refunds }, { data: syncRows }] = await Promise.all([
-      adminClient.from('profiles').select('*').order('created_at', { ascending: false }).limit(2000),
-      adminClient.from('billing_orders').select('*').order('created_at', { ascending: false }).limit(5000),
+    // Linhas cruas do banco (snake_case); o painel normaliza em admin-service. Lê todas as
+    // páginas: o teto de 1.000 linhas cortava a receita em silêncio.
+    const [profiles, orders, { data: auditLogs }, refunds, syncRows] = await Promise.all([
+      fetchAll((from, to) =>
+        adminClient.from('profiles').select('*').order('created_at', { ascending: false }).order('id').range(from, to)
+      ),
+      fetchAll((from, to) =>
+        adminClient.from('billing_orders').select('*').order('created_at', { ascending: false }).order('id').range(from, to)
+      ),
       adminClient.from('admin_audit_logs').select('*').order('created_at', { ascending: false }).limit(100),
-      adminClient.from('refund_requests').select('reason_code').order('created_at', { ascending: false }).limit(1000),
-      adminClient.from('user_study_states').select('user_id, server_updated_at').limit(5000),
+      fetchAll((from, to) =>
+        adminClient.from('refund_requests').select('reason_code').order('id').range(from, to)
+      ),
+      fetchAll((from, to) =>
+        adminClient.from('user_study_states').select('user_id, server_updated_at').order('user_id').range(from, to)
+      ),
     ]);
     const lastSyncedAt: Record<string, string> = {};
-    for (const row of syncRows || []) {
+    for (const row of syncRows) {
       if (row.server_updated_at) lastSyncedAt[row.user_id] = row.server_updated_at;
     }
     const cancelReasons: Record<string, number> = {};
-    for (const row of refunds || []) {
+    for (const row of refunds) {
       const code = row.reason_code || 'not_informed';
       cancelReasons[code] = (cancelReasons[code] || 0) + 1;
     }
 
     return Response.json(
       {
-        profiles: profiles || [],
-        orders: orders || [],
+        profiles,
+        orders,
         auditLogs: auditLogs || [],
         cancelReasons,
         lastSyncedAt,

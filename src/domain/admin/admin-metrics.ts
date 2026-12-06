@@ -27,7 +27,7 @@ export interface AdminBillingOrder {
   id: string;
   userId: string;
   customerEmail: string;
-  planId: 'pro_monthly' | 'pro_annual';
+  planId: 'pro_monthly' | 'pro_semiannual' | 'pro_annual';
   amountCents: number;
   feeCents: number;
   netAmountCents: number;
@@ -82,6 +82,7 @@ export interface AdminKpis {
   churnRatePercent: number;
   /** Receita (5.1): assinantes pagantes por ciclo, pelo último pedido pago de cada um. */
   annualSubscribers: number;
+  semiannualSubscribers: number;
   monthlySubscribers: number;
   /** Primeiro pagamento nos últimos 30 dias. */
   newSubscriptions30d: number;
@@ -111,6 +112,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const GRACE_DAYS = 3;
 const BRT_OFFSET_MS = 3 * 60 * 60 * 1000;
 const MONTHLY_CENTS = 1990;
+const SEMIANNUAL_MONTHLY_CENTS = 1665; // R$ 99,90 / 6
 const ANNUAL_MONTHLY_CENTS = 1490; // R$ 178,80 / 12
 
 /** AAAA-MM do instante em horário de Brasília. */
@@ -229,6 +231,7 @@ export function calculateAdminKpis(
   let mrrCents = 0;
   let canceledCount = 0;
   let annualSubscribers = 0;
+  let semiannualSubscribers = 0;
   let monthlySubscribers = 0;
   let inGracePeriod = 0;
   let trialsActive = 0;
@@ -266,10 +269,23 @@ export function calculateAdminKpis(
         if (graceEnds > nowTimestamp) {
           // Sem pedido pago conhecido (concessão manual), cai na regra antiga do vencimento distante.
           const plan = latestPaidPlan.get(user.id);
-          const isAnnual = plan ? plan === 'pro_annual' : !isNaN(periodEnd) && periodEnd - nowTimestamp > 45 * DAY_MS;
-          mrrCents += isAnnual ? ANNUAL_MONTHLY_CENTS : MONTHLY_CENTS;
-          if (isAnnual) annualSubscribers++;
-          else monthlySubscribers++;
+          const inferredPlan: AdminBillingOrder['planId'] =
+            plan ??
+            (!isNaN(periodEnd) && periodEnd - nowTimestamp > 200 * DAY_MS
+              ? 'pro_annual'
+              : !isNaN(periodEnd) && periodEnd - nowTimestamp > 45 * DAY_MS
+                ? 'pro_semiannual'
+                : 'pro_monthly');
+          if (inferredPlan === 'pro_annual') {
+            mrrCents += ANNUAL_MONTHLY_CENTS;
+            annualSubscribers++;
+          } else if (inferredPlan === 'pro_semiannual') {
+            mrrCents += SEMIANNUAL_MONTHLY_CENTS;
+            semiannualSubscribers++;
+          } else {
+            mrrCents += MONTHLY_CENTS;
+            monthlySubscribers++;
+          }
           if (user.subscriptionStatus === 'past_due' || (!isNaN(periodEnd) && periodEnd <= nowTimestamp)) inGracePeriod++;
         }
       }
@@ -364,6 +380,7 @@ export function calculateAdminKpis(
     pixExpiringCount: expiringSoonPix.length,
     churnRatePercent,
     annualSubscribers,
+    semiannualSubscribers,
     monthlySubscribers,
     newSubscriptions30d: [...firstPaidAt.values()].filter(paidAt => nowTimestamp - paidAt <= 30 * DAY_MS).length,
     refunds30d,

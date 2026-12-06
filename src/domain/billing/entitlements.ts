@@ -8,7 +8,7 @@
  */
 
 export type PlanTier = 'free' | 'pro' | 'mentor';
-export type BillingCycle = 'monthly' | 'annual';
+export type BillingCycle = 'monthly' | 'semiannual' | 'annual';
 export type SubscriptionStatus = 'inactive' | 'trialing' | 'active' | 'past_due' | 'canceled';
 export type PaymentMethod = 'pix' | 'card';
 
@@ -73,7 +73,7 @@ export interface CardInstallmentOption {
 }
 
 export interface PricingPlanOffer {
-  id: 'pro_monthly' | 'pro_annual';
+  id: 'pro_monthly' | 'pro_semiannual' | 'pro_annual';
   cycle: BillingCycle;
   name: string;
   priceCents: number;
@@ -131,7 +131,7 @@ export function calculateCardInstallments(
   return list;
 }
 
-export const PRICING_PLANS: Readonly<Record<'monthly' | 'annual', PricingPlanOffer>> = Object.freeze({
+export const PRICING_PLANS: Readonly<Record<BillingCycle, PricingPlanOffer>> = Object.freeze({
   monthly: Object.freeze({
     id: 'pro_monthly',
     cycle: 'monthly',
@@ -150,6 +150,26 @@ export const PRICING_PLANS: Readonly<Record<'monthly' | 'annual', PricingPlanOff
     cardRecurrenceNotice: 'Cobrança recorrente mensal com renovação automática no cartão',
     maxCardInstallments: 1,
     installments: Object.freeze(calculateCardInstallments(1990, 1)),
+  }),
+  semiannual: Object.freeze({
+    id: 'pro_semiannual',
+    cycle: 'semiannual',
+    name: 'Plano Pro Semestral',
+    priceCents: 9990,
+    monthlyEquivalentCents: 1665,
+    priceFormatted: 'R$ 99,90',
+    monthlyEquivalentFormatted: 'R$ 16,65',
+    billingNotice: CARD_PAYMENTS_ENABLED
+      ? 'R$ 99,90 à vista no PIX (6 meses) ou até 6x de R$ 16,65 no Cartão'
+      : 'R$ 99,90 à vista no PIX por 6 meses (equivale a R$ 16,65/mês)',
+    savingsPercent: 16,
+    badgeLabel: 'Reta Final · 6 meses',
+    durationDays: 183,
+    isRecommended: false,
+    availablePaymentMethods: Object.freeze([...OFFERED_METHODS]),
+    cardInstallmentNotice: 'Até 6x de R$ 16,65 sem juros no cartão de crédito',
+    maxCardInstallments: 6,
+    installments: Object.freeze(calculateCardInstallments(9990, 6)),
   }),
   annual: Object.freeze({
     id: 'pro_annual',
@@ -174,6 +194,14 @@ export const PRICING_PLANS: Readonly<Record<'monthly' | 'annual', PricingPlanOff
   }),
 });
 
+/** Economia do semestral frente a 6 mensalidades ("R$ 19,50"). */
+export const SEMIANNUAL_SAVINGS_FORMATTED = `R$ ${(
+  (PRICING_PLANS.monthly.priceCents * 6 - PRICING_PLANS.semiannual.priceCents) /
+  100
+)
+  .toFixed(2)
+  .replace('.', ',')}`;
+
 /** Economia do anual frente a 12 mensalidades ("R$ 60,00"). */
 export const ANNUAL_SAVINGS_FORMATTED = `R$ ${(
   (PRICING_PLANS.monthly.priceCents * 12 - PRICING_PLANS.annual.priceCents) /
@@ -182,16 +210,23 @@ export const ANNUAL_SAVINGS_FORMATTED = `R$ ${(
   .toFixed(2)
   .replace('.', ',')}`;
 
-/** Ciclo vindo da URL (?ciclo=mensal|anual) ou do armazenamento; qualquer outro valor vira undefined. */
+export function planIdForCycle(cycle: BillingCycle): PricingPlanOffer['id'] {
+  return PRICING_PLANS[cycle].id;
+}
+
+/** Ciclo vindo da URL (?ciclo=mensal|semestral|anual) ou do armazenamento; qualquer outro valor vira undefined. */
 export function parseBillingCycle(value: string | null | undefined): BillingCycle | undefined {
   if (value === 'mensal' || value === 'monthly') return 'monthly';
+  if (value === 'semestral' || value === 'semiannual') return 'semiannual';
   if (value === 'anual' || value === 'annual') return 'annual';
   return undefined;
 }
 
 /** Valor de ?ciclo= que a landing manda ao app. */
-export function billingCycleParam(cycle: BillingCycle): 'mensal' | 'anual' {
-  return cycle === 'monthly' ? 'mensal' : 'anual';
+export function billingCycleParam(cycle: BillingCycle): 'mensal' | 'semestral' | 'anual' {
+  if (cycle === 'monthly') return 'mensal';
+  if (cycle === 'semiannual') return 'semestral';
+  return 'anual';
 }
 
 /**

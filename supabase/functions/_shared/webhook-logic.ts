@@ -14,20 +14,24 @@ export type WebhookLifecycleEvent =
       paymentMethod: 'pix' | 'card';
       cardBrand?: string;
       cardLast4?: string;
+      subscriptionId?: string;
     }
   | {
       type: 'renewed';
       billingId: string;
       paymentId: string;
+      subscriptionId?: string;
     }
   | {
       type: 'past_due';
       billingId: string;
       failureReason?: string;
+      subscriptionId?: string;
     }
   | {
       type: 'canceled';
       billingId: string;
+      subscriptionId?: string;
     }
   | {
       type: 'refunded';
@@ -73,10 +77,12 @@ const str = (v: unknown): string => (typeof v === 'string' ? v : '');
  * `data.payment.id` novo a cada ciclo (chave de idempotência). undefined = não é evento v2.
  */
 function parseV2Event(event: string, data: Obj | undefined): WebhookLifecycleEvent | null | undefined {
-  const checkout = obj(data?.checkout) ?? obj(data?.transparent);
+  const checkout = obj(data?.checkout) ?? obj(data?.transparent) ?? obj(data?.subscription);
   if (!checkout) return undefined;
   const billingId = str(checkout.id);
   if (!billingId) return null;
+  const subscriptionId =
+    str(obj(data?.subscription)?.id) || str(checkout.subscriptionId) || undefined;
 
   switch (event) {
     case 'checkout.completed':
@@ -93,16 +99,24 @@ function parseV2Event(event: string, data: Obj | undefined): WebhookLifecycleEve
         paymentMethod: method === 'CARD' ? 'card' : 'pix',
         cardBrand: str(card?.brand).toLowerCase() || undefined,
         cardLast4: /^\d{4}$/.test(str(card?.number)) ? str(card?.number) : undefined,
+        ...(subscriptionId ? { subscriptionId } : {}),
       };
     }
     case 'subscription.renewed': {
       const paymentId = str(obj(data?.payment)?.id);
-      return paymentId ? { type: 'renewed', billingId, paymentId } : null;
+      return paymentId
+        ? { type: 'renewed', billingId, paymentId, ...(subscriptionId ? { subscriptionId } : {}) }
+        : null;
     }
     case 'subscription.payment_failed':
-      return { type: 'past_due', billingId, failureReason: 'Falha na cobrança da renovação' };
+      return {
+        type: 'past_due',
+        billingId,
+        failureReason: 'Falha na cobrança da renovação',
+        ...(subscriptionId ? { subscriptionId } : {}),
+      };
     case 'subscription.cancelled':
-      return { type: 'canceled', billingId };
+      return { type: 'canceled', billingId, ...(subscriptionId ? { subscriptionId } : {}) };
     case 'checkout.refunded':
     case 'transparent.refunded':
       return { type: 'refunded', billingId };

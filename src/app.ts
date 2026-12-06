@@ -436,6 +436,19 @@ const activateInitialTab = () => {
   uiControllers.firstAccessModalController?.checkAndTrigger();
   openEditalFromPublicPage();
   openCycleFromFreeTool();
+  if (location.search.includes('horas_calc=1')) {
+    void import('./bootstrap/free-tool-handoff.js').then(({ consumeHoursHandoffFromLocation }) =>
+      consumeHoursHandoffFromLocation({
+        location,
+        history,
+        localStorage,
+        document,
+        isDemoMode: IS_DEMO_MODE,
+        showToast,
+        onLoadDraft: handoff => uiControllers.goalsTabController?.loadHoursDraftFromTool(handoff),
+      })
+    );
+  }
   scheduleAchievementCheck();
 };
 

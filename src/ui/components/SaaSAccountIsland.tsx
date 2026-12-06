@@ -225,6 +225,8 @@ export function SaaSAccountIsland() {
   );
   const [checkoutSubmitting, setCheckoutSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [checkoutIntent, setCheckoutIntent] = useState<'subscribe' | 'update_payment_method'>('subscribe');
+  const [preferredPaywallMethod, setPreferredPaywallMethod] = useState<PaymentMethod>('pix');
   const [pixCheckoutData, setPixCheckoutData] = useState<PixCheckoutData | null>(null);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
@@ -360,6 +362,8 @@ export function SaaSAccountIsland() {
       ).detail;
       setPaywallFeatureTitle(detail?.featureTitle);
       setPaywallFeatureDescription(detail?.featureDescription);
+      setCheckoutIntent('subscribe');
+      setPreferredPaywallMethod('pix');
       setCheckoutError(null);
       setPixCheckoutData(null);
       setPaywallOpen(true);
@@ -458,6 +462,7 @@ export function SaaSAccountIsland() {
         cycle,
         paymentMethod,
         installments,
+        intent: checkoutIntent,
       });
 
       if (result.success && (result.pixCopyPaste || result.pixQrCodeBase64)) {
@@ -663,6 +668,12 @@ export function SaaSAccountIsland() {
         isTrial={profile?.subscriptionStatus === 'trialing'}
         subscriptionPeriodEnd={profile?.subscriptionPeriodEnd || null}
         paymentMethod={profile?.paymentMethod || 'pix'}
+        cardBrand={profile?.cardBrand || null}
+        cardLast4={profile?.cardLast4 || null}
+        autoRenew={Boolean(profile?.autoRenew)}
+        cancelAtPeriodEnd={Boolean(profile?.cancelAtPeriodEnd)}
+        subscriptionPausedUntil={profile?.subscriptionPausedUntil || null}
+        isInGracePeriod={resolveEntitlements(profile).isInGracePeriod}
         lastSyncedAt={lastSyncedAt}
         weeklyDigestOptIn={weeklyDigestOptIn}
         onToggleWeeklyDigest={handleToggleWeeklyDigest}
@@ -698,9 +709,27 @@ export function SaaSAccountIsland() {
         }
         onOpenUpgrade={() => {
           setAccountOpen(false);
+          setCheckoutIntent('subscribe');
+          setPreferredPaywallMethod('pix');
           setCheckoutError(null);
           setPixCheckoutData(null);
           setPaywallOpen(true);
+        }}
+        onChangePaymentMethod={() => {
+          setAccountOpen(false);
+          setCheckoutIntent('update_payment_method');
+          setPreferredPaywallMethod(profile?.paymentMethod === 'card' ? 'card' : 'pix');
+          setCheckoutError(null);
+          setPixCheckoutData(null);
+          setPaywallOpen(true);
+        }}
+        onCancelAutoRenew={reasonCode => {
+          if (reasonCode) track('pro_cancel_reason', { reason: reasonCode });
+          return authService.manageSubscription('cancel_auto_renew', reasonCode);
+        }}
+        onPauseAutoRenew={reasonCode => {
+          if (reasonCode) track('pro_cancel_reason', { reason: reasonCode });
+          return authService.manageSubscription('pause_auto_renew', reasonCode);
         }}
         onLogout={() => void handleLogout()}
         onDeleteAccount={handleDeleteAccount}
@@ -714,6 +743,7 @@ export function SaaSAccountIsland() {
       <PaywallModal
         open={paywallOpen}
         defaultCycle={initialCycleRef.current}
+        defaultPaymentMethod={preferredPaywallMethod}
         onClose={() => setPaywallOpen(false)}
         featureTitle={paywallFeatureTitle}
         featureDescription={paywallFeatureDescription}

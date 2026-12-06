@@ -619,4 +619,149 @@ export function buildErrorNotebookSheetModel(
   };
 }
 
+export type SpacedDifficulty = 'facil' | 'medio' | 'dificil';
+
+export interface SpacedRepetitionSimulationInput {
+  newTopicsPerWeek: number;
+  minutesPerReview: number;
+  weeks: number;
+  difficulty: SpacedDifficulty;
+}
+
+export interface SpacedRepetitionWeekPoint {
+  week: number;
+  cumulativeTopics: number;
+  fixedReviews: number;
+  sm2Reviews: number;
+  fixedMinutes: number;
+  sm2Minutes: number;
+}
+
+export interface SpacedRepetitionSimulationResult {
+  weeks: SpacedRepetitionWeekPoint[];
+  totalFixedReviews: number;
+  totalSm2Reviews: number;
+  peakFixedReviews: number;
+  peakSm2Reviews: number;
+  peakFixedMinutes: number;
+  peakSm2Minutes: number;
+  savedReviewsPercent: number;
+  savedMinutesTotal: number;
+  verdict: string;
+}
+
+const FIXED_OFFSETS_DAYS = [1, 7, 30, 60, 90] as const;
+
+/**
+ * Simula a carga semanal acumulada de revisões por dias inteiros relativos (sem depender de fuso),
+ * comparando intervalos fixos (24h/7d/30d/60d/90d) contra progressão adaptativa SM-2.
+ */
+export function simulateSpacedRepetitionLoad(
+  input: SpacedRepetitionSimulationInput
+): SpacedRepetitionSimulationResult {
+  const topicsPerWeek = Math.round(clampNumber(input.newTopicsPerWeek, 1, 30));
+  const minutesPerReview = Math.round(clampNumber(input.minutesPerReview, 5, 45));
+  const totalWeeks = Math.round(clampNumber(input.weeks, 4, 24));
+  const totalDays = totalWeeks * 7;
+
+  const fixedDaily = new Array<number>(totalDays).fill(0);
+  const sm2Daily = new Array<number>(totalDays).fill(0);
+
+  const efByDifficulty: Record<SpacedDifficulty, number> = {
+    facil: 2.75,
+    medio: 2.35,
+    dificil: 1.95,
+  };
+  const baseEf = efByDifficulty[input.difficulty] ?? 2.35;
+
+  let cumulativeTopics = 0;
+  for (let w = 0; w < totalWeeks; w++) {
+    for (let i = 0; i < topicsPerWeek; i++) {
+      cumulativeTopics++;
+      const studyDay = w * 7 + (i % 6);
+
+      // Modelo fixo 24h / 7d / 30d / 60d / 90d
+      for (const offset of FIXED_OFFSETS_DAYS) {
+        const d = studyDay + offset;
+        if (d < totalDays) fixedDaily[d]++;
+      }
+
+      // Modelo SM-2 adaptativo: tópicos com base forte começam espaçados (+4d); médios/difíceis em +1d
+      let interval = input.difficulty === 'facil' ? 4 : 1;
+      let rep = input.difficulty === 'facil' ? 2 : 1;
+      let currentDay = studyDay + interval;
+      let relapsed = false;
+      while (currentDay < totalDays) {
+        sm2Daily[currentDay]++;
+        if (input.difficulty === 'dificil' && !relapsed && rep === 2 && cumulativeTopics % 3 === 0) {
+          relapsed = true;
+          interval = 1;
+          rep = 1;
+        } else if (rep === 1) {
+          interval = 6;
+          rep = 2;
+        } else {
+          interval = Math.max(6, Math.round(interval * baseEf));
+          rep++;
+        }
+        currentDay += interval;
+      }
+    }
+  }
+
+  const weeks: SpacedRepetitionWeekPoint[] = [];
+  let totalFixedReviews = 0;
+  let totalSm2Reviews = 0;
+  let peakFixedReviews = 0;
+  let peakSm2Reviews = 0;
+
+  for (let w = 0; w < totalWeeks; w++) {
+    let fixedReviews = 0;
+    let sm2Reviews = 0;
+    for (let d = 0; d < 7; d++) {
+      fixedReviews += fixedDaily[w * 7 + d];
+      sm2Reviews += sm2Daily[w * 7 + d];
+    }
+    totalFixedReviews += fixedReviews;
+    totalSm2Reviews += sm2Reviews;
+    if (fixedReviews > peakFixedReviews) peakFixedReviews = fixedReviews;
+    if (sm2Reviews > peakSm2Reviews) peakSm2Reviews = sm2Reviews;
+
+    weeks.push({
+      week: w + 1,
+      cumulativeTopics: (w + 1) * topicsPerWeek,
+      fixedReviews,
+      sm2Reviews,
+      fixedMinutes: fixedReviews * minutesPerReview,
+      sm2Minutes: sm2Reviews * minutesPerReview,
+    });
+  }
+
+  const peakFixedMinutes = peakFixedReviews * minutesPerReview;
+  const peakSm2Minutes = peakSm2Reviews * minutesPerReview;
+  const savedMinutesTotal = (totalFixedReviews - totalSm2Reviews) * minutesPerReview;
+  const savedReviewsPercent =
+    totalFixedReviews > 0
+      ? Math.round(((totalFixedReviews - totalSm2Reviews) / totalFixedReviews) * 100)
+      : 0;
+
+  const verdict =
+    input.difficulty === 'dificil'
+      ? 'Com alta dificuldade, o SM-2 antecipa revisões dos tópicos que falham enquanto espaça o que já firmou, evitando sobrecarga cega.'
+      : `Ao adaptar o espaçamento pelo domínio real, o SM-2 reduz em ${Math.max(0, savedReviewsPercent)}% a carga total de revisões sem perder retenção.`;
+
+  return {
+    weeks,
+    totalFixedReviews,
+    totalSm2Reviews,
+    peakFixedReviews,
+    peakSm2Reviews,
+    peakFixedMinutes,
+    peakSm2Minutes,
+    savedReviewsPercent,
+    savedMinutesTotal,
+    verdict,
+  };
+}
+
 export { addLocalDays };

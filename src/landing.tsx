@@ -7,6 +7,7 @@ import {
   FREE_TIER_LIMITS,
   PRICING_PLANS,
   ANNUAL_SAVINGS_FORMATTED,
+  SEMIANNUAL_SAVINGS_FORMATTED,
   billingCycleParam,
   PRO_SALES_OPEN,
   PRO_TIER_LIMITS,
@@ -120,7 +121,21 @@ const comparisonRows = [
   ['Caderno de erros', `Até ${FREE_TIER_LIMITS.maxErrorFlashcards} flashcards`, `Até ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} flashcards`],
   ['Onde ficam os dados', 'Neste navegador + backup JSON', 'Sincronização automática na nuvem'],
   ['Simulador "E se?" e PDF A4', 'Prévia limitada', 'Simulador completo e PDF A4'],
-  ['Valor no PIX', 'R$ 0 (sem cadastro)', 'R$ 19,90/mês ou R$ 178,80/ano'],
+  ['Valor no PIX', 'R$ 0 (sem cadastro)', 'R$ 19,90/mês, R$ 99,90/semestre ou R$ 178,80/ano'],
+];
+
+const featuredEditais = [
+  { id: 'bb-escriturario', title: 'Banco do Brasil — Escriturário', meta: 'Bancários · 70 questões' },
+  { id: 'caixa-tbn', title: 'Caixa — Técnico Bancário Novo', meta: 'Bancários · 60 questões' },
+  { id: 'inss-tecnico', title: 'INSS — Técnico do Seguro Social', meta: 'Fiscal e INSS · 120 itens' },
+  { id: 'pf-agente-policia', title: 'Polícia Federal — Agente 2025', meta: 'Policiais · 120 itens' },
+];
+
+const careerHubLinks = [
+  { href: '/editais/bancarios', label: 'Bancários' },
+  { href: '/editais/policiais', label: 'Policiais' },
+  { href: '/editais/tribunais', label: 'Tribunais' },
+  { href: '/editais/fiscais', label: 'Fiscal e INSS' },
 ];
 
 function StudyPreview() {
@@ -233,7 +248,7 @@ function LandingPricing() {
               aria-label="Ciclo do plano Pro"
               class="mt-6 inline-flex gap-1 rounded-default border border-border-default bg-surface-card p-1"
             >
-              {(['monthly', 'annual'] as const).map(option => (
+              {(['monthly', 'semiannual', 'annual'] as const).map(option => (
                 <Button
                   key={option}
                   variant={option === cycle ? 'tonal' : 'ghost'}
@@ -241,9 +256,9 @@ function LandingPricing() {
                   aria-pressed={option === cycle}
                   aria-controls="pro-price"
                   onClick={() => setCycle(option)}
-                  className="min-h-touch border-transparent px-4"
+                  className="min-h-touch border-transparent px-3 sm:px-4"
                 >
-                  {option === 'monthly' ? 'Mensal' : 'Anual'}
+                  {option === 'monthly' ? 'Mensal' : option === 'semiannual' ? 'Semestral' : 'Anual'}
                 </Button>
               ))}
             </div>
@@ -254,13 +269,19 @@ function LandingPricing() {
                   {offer.priceFormatted}
                 </strong>
                 <span class="text-sm text-content-secondary">
-                  {cycle === 'annual' ? 'à vista por 12 meses' : '/ mês'}
+                  {cycle === 'annual'
+                    ? 'à vista por 12 meses'
+                    : cycle === 'semiannual'
+                      ? 'à vista por 6 meses'
+                      : '/ mês'}
                 </span>
               </p>
               <p class="mt-2 mb-0 text-sm text-content-secondary">
                 {cycle === 'annual'
                   ? `No Pix. Equivale a ${offer.monthlyEquivalentFormatted}/mês, economia de ${ANNUAL_SAVINGS_FORMATTED} no ano.`
-                  : 'Cobrança mensal via Pix'}
+                  : cycle === 'semiannual'
+                    ? `No Pix. Equivale a ${offer.monthlyEquivalentFormatted}/mês, economia de ${SEMIANNUAL_SAVINGS_FORMATTED} no semestre.`
+                    : 'Cobrança mensal via Pix'}
               </p>
             </div>
             <ul
@@ -406,6 +427,9 @@ export function LandingPage() {
               </a>
               <a href="#como-funciona" class={navLink}>
                 Como funciona
+              </a>
+              <a href="/editais" class={navLink}>
+                Editais
               </a>
               <a href="/ferramentas" class={navLink}>
                 Ferramentas
@@ -685,6 +709,51 @@ export function LandingPage() {
           </section>
 
           <LandingPricing />
+
+          <section id="editais-populares" aria-labelledby="editais-populares-title" class="border-b border-border-default bg-surface-subtle">
+            <div class={`${pageWidth} py-12 sm:py-16`}>
+              <div class="mx-auto max-w-[920px]">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <p class={eyebrow}>Editais verticalizados</p>
+                    <h2 id="editais-populares-title" class="mt-2 mb-0 font-display text-2xl text-brand sm:text-3xl">
+                      Comece direto por um concurso
+                    </h2>
+                  </div>
+                  <a href="/editais" class={navLink}>
+                    Ver todos os editais <Icon name="arrow-right" size={16} />
+                  </a>
+                </div>
+                <div class="mt-6 grid gap-3 sm:grid-cols-2">
+                  {featuredEditais.map(item => (
+                    <a
+                      key={item.id}
+                      href={`/editais/${item.id}`}
+                      class="flex items-center justify-between gap-3 rounded-default border border-border-default bg-surface-card p-4 text-left no-underline transition-colors hover:border-brand"
+                    >
+                      <span>
+                        <strong class="block font-display text-base text-brand">{item.title}</strong>
+                        <span class="mt-0.5 block text-xs text-content-secondary">{item.meta}</span>
+                      </span>
+                      <Icon name="arrow-right" size={16} class="shrink-0 text-accent" />
+                    </a>
+                  ))}
+                </div>
+                <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                  <span class="text-content-secondary">Áreas:</span>
+                  {careerHubLinks.map(hub => (
+                    <a
+                      key={hub.href}
+                      href={hub.href}
+                      class="rounded-full border border-border-default bg-surface-card px-3 py-1 text-content-primary no-underline hover:border-brand"
+                    >
+                      {hub.label}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
 
           <section id="comparativo-planos" aria-labelledby="comparativo-planos-title" class="border-b border-border-default bg-surface-card">
             <div class={`${pageWidth} py-12 sm:py-16`}>

@@ -4,8 +4,10 @@ import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import {
   ANNUAL_SAVINGS_FORMATTED,
+  SEMIANNUAL_SAVINGS_FORMATTED,
   billingCycleParam,
   parseBillingCycle,
+  planIdForCycle,
   CARD_PAYMENTS_ENABLED,
   FREE_TIER_LIMITS,
   PRICING_PLANS,
@@ -415,27 +417,67 @@ test('AuthAccountModal — Pro pago mostra "Pedir reembolso"; teste grátis e Fr
 
 test('parseBillingCycle e billingCycleParam — ?ciclo= da landing chega ao paywall; valor estranho é ignorado', () => {
   assert.equal(parseBillingCycle('mensal'), 'monthly');
+  assert.equal(parseBillingCycle('semestral'), 'semiannual');
+  assert.equal(parseBillingCycle('semiannual'), 'semiannual');
   assert.equal(parseBillingCycle('anual'), 'annual');
   assert.equal(parseBillingCycle('monthly'), 'monthly');
   assert.equal(parseBillingCycle('semanal'), undefined);
   assert.equal(parseBillingCycle(null), undefined);
   assert.equal(parseBillingCycle(billingCycleParam('monthly')), 'monthly');
+  assert.equal(parseBillingCycle(billingCycleParam('semiannual')), 'semiannual');
   assert.equal(parseBillingCycle(billingCycleParam('annual')), 'annual');
+  assert.equal(planIdForCycle('monthly'), 'pro_monthly');
+  assert.equal(planIdForCycle('semiannual'), 'pro_semiannual');
+  assert.equal(planIdForCycle('annual'), 'pro_annual');
+  assert.equal(SEMIANNUAL_SAVINGS_FORMATTED, 'R$ 19,50');
   assert.equal(ANNUAL_SAVINGS_FORMATTED, 'R$ 60,00');
 });
 
-test('PaywallModal — anual mostra o total à vista antes da equivalência mensal; ciclo inicial respeitado', () => {
+test('PaywallModal — anual e semestral mostram o total à vista antes da equivalência mensal; ciclo inicial respeitado', () => {
   const annual = renderToString(h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {} }));
   assert.ok(annual.indexOf('R$ 178,80') < annual.indexOf('Equivale a R$ 14,90/mês'));
   assert.ok(annual.includes('à vista por 12 meses'));
   assert.ok(annual.includes('Assinar por R$ 178,80 no PIX'));
+  assert.ok(annual.includes('Plano Pro Semestral'));
+  assert.ok(annual.includes('R$ 99,90'));
+  assert.ok(annual.includes('Reta Final · 6 meses'));
+  const semiannual = renderToString(
+    h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {}, defaultCycle: 'semiannual' })
+  );
+  assert.ok(semiannual.includes('Assinar por R$ 99,90 no PIX'));
   const monthly = renderToString(
     h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {}, defaultCycle: 'monthly' })
   );
   assert.ok(monthly.includes('Assinar por R$ 19,90 no PIX'));
 });
 
-test('PRICING_PLANS — selo do anual mostra a economia em reais, igual à conta de 12 mensalidades', () => {
+test('PRICING_PLANS — selos e parcelas de anual (12x), semestral (6x) e mensal (1x)', () => {
   assert.equal(PRICING_PLANS.annual.badgeLabel, `Economize ${ANNUAL_SAVINGS_FORMATTED}`);
+  assert.equal(PRICING_PLANS.semiannual.badgeLabel, 'Reta Final · 6 meses');
+  assert.equal(PRICING_PLANS.semiannual.durationDays, 183);
+  assert.equal(PRICING_PLANS.semiannual.maxCardInstallments, 6);
+  assert.equal(PRICING_PLANS.semiannual.installments.length, 6);
   assert.equal(PRICING_PLANS.monthly.badgeLabel, undefined);
+});
+
+test('AuthAccountModal — renderiza pausa de renovação programada e oferta de autoatendimento no cartão', () => {
+  const pausedHtml = renderToString(
+    h(AuthAccountModal, {
+      open: true,
+      onClose: () => {},
+      userEmail: 'assinante@exemplo.com.br',
+      planTier: 'pro',
+      paymentMethod: 'card',
+      autoRenew: false,
+      cancelAtPeriodEnd: true,
+      subscriptionPausedUntil: '2027-01-05T00:00:00Z',
+      subscriptionPeriodEnd: '2026-12-20T00:00:00Z',
+      onChangePaymentMethod: () => {},
+      onCancelAutoRenew: async () => ({ ok: true }),
+      onPauseAutoRenew: async () => ({ ok: true }),
+    })
+  );
+  assert.ok(pausedHtml.includes('Renovação pausada até'));
+  assert.ok(pausedHtml.includes('Trocar método'));
+  assert.ok(!/\p{Extended_Pictographic}/u.test(pausedHtml));
 });

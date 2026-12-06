@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-450 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+454 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -111,6 +111,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/e2e/weekly-focus-visual.spec.js | browser | Visual | visual | 8.3 | journey, viewport | none |
 | tests/e2e/what-if-and-final-stretch.spec.js | browser | Aplicação | functional | — | journey, demo | none |
 | tests/unit/a11y-announcements.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/abacatepay-v2.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/abacatepay-webhook-logic.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/achievement-notice.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/achievement-progress-note.test.js | node | Aplicação | functional | — | contract | none |
@@ -186,6 +187,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/crypto-utils.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/csp-headers.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/cutoff-reference.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/cycle-handoff.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/daily-execution.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/daily-focus-mode.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/daily-plan-distribution.test.js | node | Planejamento | functional | — | contract | none |
@@ -265,6 +267,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/executive-summary.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/experience-cutoff-essay.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/export-reminder.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/fetch-all.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/filter-panel.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/final-stretch-policy.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/first-access-detector.test.js | node | Aplicação | functional | — | contract | none |
@@ -295,6 +298,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/help-topic-metadata.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/historical-adherence-integrity.test.js | node | Aderência | critical | — | contract | none |
 | tests/unit/history-lists-render.test.js | node | Aplicação | critical | — | contract | none |
+| tests/unit/hours-handoff.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/id-injection.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/idle-timer-guardian.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/import-exam-json.test.js | node | Inteligência da prova | critical | — | contract | none |

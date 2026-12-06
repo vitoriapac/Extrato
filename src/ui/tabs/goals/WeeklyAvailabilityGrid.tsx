@@ -1,4 +1,6 @@
 import type { JSX } from 'preact';
+import type { HoursHandoff } from '../../../domain/tools/hours-handoff.js';
+import { Button } from '../../primitives/button.js';
 import { InputField } from '../../primitives/input-field.js';
 
 export interface WeeklyAvailabilitySummary {
@@ -23,6 +25,14 @@ export interface WeeklyAvailabilityGridProps {
   days: DayGoalItem[];
   /** Falso enquanto as horas são só o padrão do app: o resumo não apresenta o padrão como escolha. */
   informed?: boolean;
+  hoursToolDraft?: HoursHandoff | null;
+  onApplyHoursDraft?: () => void;
+  onDiscardHoursDraft?: () => void;
+}
+
+function formatDateIsoBr(iso: string): string {
+  const parts = iso.split('-');
+  return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
 }
 
 export function WeeklyAvailabilityGrid({
@@ -32,10 +42,56 @@ export function WeeklyAvailabilityGrid({
   formattedToday,
   days,
   informed = true,
+  hoursToolDraft = null,
+  onApplyHoursDraft,
+  onDiscardHoursDraft,
 }: WeeklyAvailabilityGridProps): JSX.Element {
   const shown = (value: string | number) => (informed ? value : '—');
   return (
     <>
+      {hoursToolDraft && (
+        <div
+          data-hours-tool-draft="true"
+          tabIndex={-1}
+          role="region"
+          aria-label="Prévia importada da calculadora de horas até a prova"
+          class="mb-4 p-4 rounded-default border border-highlight-strong bg-surface-highlight flex flex-col gap-3"
+        >
+          <div class="flex flex-col gap-1">
+            <strong class="text-sm font-semibold text-content-primary">
+              Prévia da Calculadora de Horas até a Prova
+            </strong>
+            <p class="m-0 text-xs text-content-secondary leading-relaxed">
+              Prova em <strong>{formatDateIsoBr(hoursToolDraft.examDate)}</strong> ·{' '}
+              {hoursToolDraft.weeklyHours.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h/sem
+              realistas ({hoursToolDraft.netHours.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h
+              líquidas com margem de {hoursToolDraft.bufferPercent}%). Nada foi salvo ainda.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            {onApplyHoursDraft && (
+              <Button
+                variant="cta"
+                size="small"
+                onClick={onApplyHoursDraft}
+                className="rounded-full"
+              >
+                Aplicar ao meu plano
+              </Button>
+            )}
+            {onDiscardHoursDraft && (
+              <Button
+                variant="ghost"
+                size="small"
+                onClick={onDiscardHoursDraft}
+                className="rounded-full"
+              >
+                Descartar
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
       <div class="weekly-availability-summary">
         <div>
           <strong>{shown(formattedTotal)}</strong>

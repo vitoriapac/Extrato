@@ -24,6 +24,8 @@ export interface AuthAccountModalProps {
   cardBrand?: string | null;
   cardLast4?: string | null;
   autoRenew?: boolean;
+  cancelAtPeriodEnd?: boolean;
+  subscriptionPausedUntil?: string | null;
   isInGracePeriod?: boolean;
   /** Pro vindo do teste grátis de 7 dias (sem pagamento). */
   isTrial?: boolean;
@@ -39,7 +41,8 @@ export interface AuthAccountModalProps {
   onSyncNow?: () => void;
   onOpenUpgrade?: () => void;
   onChangePaymentMethod?: () => void;
-  onCancelAutoRenew?: () => void;
+  onCancelAutoRenew?: (reasonCode?: CancelReasonCode) => Promise<{ ok: boolean; error?: string }> | void;
+  onPauseAutoRenew?: (reasonCode?: CancelReasonCode) => Promise<{ ok: boolean; error?: string }> | void;
   onLogout?: () => void;
   onDeleteAccount?: () => Promise<{ ok: boolean; error?: string }>;
   onExportData?: () => Promise<{ ok: boolean; error?: string }>;
@@ -81,6 +84,8 @@ export function AuthAccountModal({
   cardBrand,
   cardLast4,
   autoRenew = false,
+  cancelAtPeriodEnd = false,
+  subscriptionPausedUntil = null,
   isInGracePeriod = false,
   lastSyncedAt,
   onRequestMagicLink,
@@ -95,6 +100,7 @@ export function AuthAccountModal({
   onOpenUpgrade,
   onChangePaymentMethod,
   onCancelAutoRenew,
+  onPauseAutoRenew,
   onLogout,
   onDeleteAccount,
   onExportData,
@@ -122,6 +128,29 @@ export function AuthAccountModal({
   const [refundError, setRefundError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [renewManageState, setRenewManageState] = useState<'idle' | 'choosing' | 'submitting' | 'done'>('idle');
+  const [renewReason, setRenewReason] = useState<CancelReasonCode | null>(null);
+  const [renewMessage, setRenewMessage] = useState<string | null>(null);
+  const [renewError, setRenewError] = useState<string | null>(null);
+
+  async function handleManageAutoRenew(mode: 'cancel' | 'pause') {
+    const handler = mode === 'pause' ? onPauseAutoRenew : onCancelAutoRenew;
+    if (!handler || renewManageState === 'submitting') return;
+    setRenewManageState('submitting');
+    setRenewError(null);
+    const res = await handler(renewReason ?? undefined);
+    if (!res || res.ok) {
+      setRenewManageState('done');
+      setRenewMessage(
+        mode === 'pause'
+          ? 'Renovação pausada por 30 dias. Seu acesso Pro segue ativo até o fim do período já pago.'
+          : 'Renovação automática cancelada. Seu acesso Pro continua normalmente até o fim do período atual.'
+      );
+    } else {
+      setRenewManageState('choosing');
+      setRenewError(res.error || 'Não foi possível atualizar a renovação agora.');
+    }
+  }
 
   async function handleConfirmRefund() {
     if (!onRequestRefund || !selectedRefundReason || refundState !== 'confirming') return;
@@ -367,14 +396,18 @@ export function AuthAccountModal({
                         : paymentMethod === 'card'
                           ? autoRenew
                             ? 'Renovação automática ativa'
-                            : 'Cancelamento programado para o final do período'
+                            : subscriptionPausedUntil
+                              ? `Renovação pausada até ${formatDateBR(subscriptionPausedUntil)}`
+                              : cancelAtPeriodEnd
+                                ? 'Cancelamento programado para o final do período'
+                                : 'Pagamento único no cartão (sem renovação automática)'
                           : 'Sem renovação automática — renovável a qualquer momento'}
                     </span>
                   </div>
                 </div>
 
-                <div class="flex items-center gap-2">
-                  {onChangePaymentMethod && (
+                <div class="flex flex-wrap items-center gap-2">
+                  {onChangePaymentMethod && (paymentMethod === 'card' || isInGracePeriod) && (
                     <Button
                       variant="secondary"
                       size="small"
@@ -384,11 +417,14 @@ export function AuthAccountModal({
                       Trocar método
                     </Button>
                   )}
-                  {autoRenew && onCancelAutoRenew && (
+                  {autoRenew && (onCancelAutoRenew || onPauseAutoRenew) && renewManageState === 'idle' && (
                     <Button
                       variant="ghost"
                       size="small"
-                      onClick={onCancelAutoRenew}
+                      onClick={() => {
+                        setRenewError(null);
+                        setRenewManageState('choosing');
+                      }}
                       className="rounded-full"
                     >
                       Cancelar renovação
@@ -396,6 +432,78 @@ export function AuthAccountModal({
                   )}
                 </div>
               </div>
+
+              {renewManageState === 'choosing' || renewManageState === 'submitting' ? (
+                <div
+                  role="group"
+                  aria-labelledby="renew-manage-label"
+                  class="p-3.5 rounded-xl border border-border-default bg-surface-subtle flex flex-col gap-2.5"
+                >
+                  <span id="renew-manage-label" class="text-xs font-medium text-content-primary">
+                    Quer pausar a próxima cobrança ou cancelar a renovação automática? Seu acesso atual segue até o vencimento.
+                  </span>
+                  <div class="flex flex-wrap gap-1.5">
+                    {CANCEL_REASONS.map(reason => (
+                      <Button
+                        key={reason.code}
+                        variant={renewReason === reason.code ? 'tonal' : 'secondary'}
+                        size="small"
+                        disabled={renewManageState === 'submitting'}
+                        onClick={() => setRenewReason(reason.code)}
+                        className="rounded-full"
+                      >
+                        {reason.label}
+                      </Button>
+                    ))}
+                  </div>
+                  <div class="flex flex-wrap gap-2 pt-1">
+                    {onPauseAutoRenew && (
+                      <Button
+                        variant="secondary"
+                        size="small"
+                        disabled={renewManageState === 'submitting'}
+                        onClick={() => void handleManageAutoRenew('pause')}
+                        className="rounded-full"
+                      >
+                        Pausar por 30 dias
+                      </Button>
+                    )}
+                    {onCancelAutoRenew && (
+                      <Button
+                        variant="danger"
+                        size="small"
+                        disabled={renewManageState === 'submitting'}
+                        onClick={() => void handleManageAutoRenew('cancel')}
+                        className="rounded-full"
+                      >
+                        {renewManageState === 'submitting' ? 'Salvando…' : 'Confirmar cancelamento'}
+                      </Button>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="small"
+                      disabled={renewManageState === 'submitting'}
+                      onClick={() => {
+                        setRenewReason(null);
+                        setRenewError(null);
+                        setRenewManageState('idle');
+                      }}
+                      className="rounded-full"
+                    >
+                      Voltar
+                    </Button>
+                  </div>
+                  {renewError && (
+                    <p role="alert" class="text-xs text-danger m-0">
+                      {renewError}
+                    </p>
+                  )}
+                </div>
+              ) : renewManageState === 'done' && renewMessage ? (
+                <p role="status" class="text-xs text-content-primary m-0">
+                  {renewMessage}
+                </p>
+              ) : null}
 
               {!isTrial && onRequestRefund && (
                 <div class="flex flex-col gap-2 border-t border-border-default pt-3">

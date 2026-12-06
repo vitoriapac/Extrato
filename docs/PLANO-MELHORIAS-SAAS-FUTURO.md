@@ -29,40 +29,26 @@ Este documento complementa o [PLANO-EVOLUCAO-SAAS.md](PLANO-EVOLUCAO-SAAS.md), r
 ## Roadmap Futuro Priorizado
 
 ### Ideia 1 — Cartão de Crédito com Recorrência Automática e Parcelamento em 12x
-- **Por quê:** Vender apenas no PIX cria duas fricções críticas no Brasil: churn involuntário alto no Mensal (por esquecimento manual de pagamento) e barreira de desembolso à vista no Anual (`R$ 178,80`).
-- **O que fazer:**
-  - Concluir aprovação de cartão na AbacatePay (ou integrar provedor secundário só para cartão recorrente se necessário) e ativar `CARD_PAYMENTS_ENABLED = true` em `src/domain/billing/entitlements.ts`.
-  - Garantir processamento de eventos `subscription.renewed`, `subscription.payment_failed` (`past_due` com carência de 3 dias) e cancelamento de `auto_renew` em `abacatepay-webhook`.
-  - Exibir na tela de Minha Conta opções explícitas de troca de cartão, pausa ou cancelamento da renovação automática sem atrito.
-- **Onde mexer:** `src/domain/billing/entitlements.ts`, `supabase/functions/abacatepay-checkout/index.ts`, `supabase/functions/abacatepay-webhook/index.ts`, `src/ui/components/AuthAccountModal.tsx`.
-- **Dependências:** Aprovação comercial da modalidade Cartão na AbacatePay ou chave de produção de gateway equivalente.
-- **Pronto quando:** Uma compra em 12x no Anual e uma assinatura recorrente Mensal ativam `payment_method = 'card'`, `auto_renew = true`, disparam renovação automática via webhook e entram na tolerância de 3 dias em caso de recusa simulada.
+- **Status em código (06/12/2026):** implementado no backend e frontend, aguardando apenas a aprovação comercial da modalidade Cartão na AbacatePay para ligar a flag (`CARD_PAYMENTS_ENABLED = true` em `src/domain/billing/entitlements.ts` e secret `CARD_PAYMENTS_ENABLED=true` no Supabase).
+  - `supabase/functions/_shared/abacatepay-v2.ts`: assinatura recorrente mensal via `/subscriptions/create`, cobrança parcelada no anual (12x) e semestral (6x), e `cancelProviderSubscription` via `/subscriptions/cancel`.
+  - `supabase/functions/subscription-manage/index.ts` + `supabase/migrations/20261206060000_semiannual_and_card_subscriptions.sql`: autoatendimento em `AuthAccountModal.tsx` / `SaaSAccountIsland.tsx` para trocar método, pausar renovação por 30 dias ou cancelar renovação automática sem atrito.
+  - `abacatepay-webhook` + `billing-guards.ts`: suporte a `subscriptionId`, `past_due` com 3 dias de carência e `intent: 'update_payment_method'`.
+- **Pendência restante:** aprovação comercial de Cartão na AbacatePay, flip das flags `CARD_PAYMENTS_ENABLED` e validação de compra/renovação em produção.
 
 ---
 
 ### Ideia 4 — Plano Intermediário ("Reta Final / Semestral" de 180 dias)
-- **Por quê:** Concurseiros costumam estudar em ciclos de edital de 3 a 6 meses. Quem tem prova marcada para daqui a 4 meses sente o Anual (`R$ 178,80`) longo e o Mensal trabalhoso no PIX. Um pacote intermediário aumenta conversão total e ancora o Anual como melhor custo por mês (*Good-Better-Best*).
-- **O que fazer:**
-  - Analisar primeiro 30 dias do funil Anual vs. Mensal no painel admin e PostHog (Evitar fragmentar a oferta antes de ter baseline).
-  - Modelar `pro_semiannual` (ex.: 183 dias, `R$ 99,90` à vista ou `6x` sem juros quando cartão estiver ativo) em `entitlements.ts`, `abacatepay-v2.ts` e `settle_billing_order`.
-  - Testar na landing e no `PaywallModal` mantendo o Anual com selo de melhor economia e o Semestral como opção intermediária clara.
-- **Onde mexer:** `src/domain/billing/entitlements.ts`, `supabase/functions/_shared/abacatepay-v2.ts`, `supabase/migrations/` (check constraint de `plan_id` e `durationDays` no `settle_billing_order`), `src/ui/components/PaywallModal.tsx`.
-- **Dependências:** Funil (Ideia 9) + baseline de vendas PIX estável.
-- **Pronto quando:** Teste controlado entre oferta com 2 planos vs. 3 planos demonstra ganho líquido de receita por visitante sem reduzir o share do Anual.
+- **Status em código (06/12/2026):** implementado como `pro_semiannual` (183 dias, `R$ 99,90` à vista no PIX ou até 6x de `R$ 16,65` no Cartão):
+  - Modelado em `src/domain/billing/entitlements.ts` (`PRICING_PLANS.semiannual`, `SEMIANNUAL_SAVINGS_FORMATTED`, `planIdForCycle`), `abacatepay-v2.ts`, `abacatepay-checkout`, `weekly-digest.ts` e `subscription-lifecycle-cron`.
+  - Migration `20261206060000_semiannual_and_card_subscriptions.sql` atualizando `billing_orders_plan_id_check` e os cálculos de 183 dias em `settle_billing_order`, `renew_billing_order` e `apply_order_refund`.
+  - Exibição *Good-Better-Best* em `PaywallModal.tsx`, `landing.tsx`, `SalesLandingPage.tsx`, JSON-LD em `landing.html` e métricas em `admin-metrics.ts` / `AdminDashboardView.tsx`.
+- **Pendência restante:** acompanhar os primeiros 30 dias de conversão no funil PostHog e painel admin; aplicar `npx supabase db push --remote` e redeployar as funções.
 
 ---
 
 ### Ideia 7 — Escala de `/editais/<concurso>` (30–50 Concursos) + Micro-ferramentas Gratuitas de SEO
-- **Por quê:** As páginas estáticas `/editais/<concurso>` capturam intenção de busca exata com CAC próximo de zero. Hoje apenas 5 presets locais geram página; expandir para os concursos do catálogo em nuvem e adicionar calculadoras gratuitas multiplica o topo do funil orgânico.
-- **O que fazer:**
-  - Unificar os blueprints dos editais em nuvem para permitir importação direta via `/app?edital=<slug>`, gerando páginas estáticas em `scripts/build-edital-pages.mjs` para os 30–50 concursos mais buscados (INSS, PF, PRF, Correios, Receita Federal, TRFs, TJs, OAB, ENEM), todas no `sitemap.xml` com JSON-LD estruturado (`Course` / `EducationalOccupationalProgram` / `FAQPage` onde aplicável).
-  - Criar 2 micro-ferramentas leves, indexáveis e sem login obrigatório:
-    1. **Calculadora de Horas Líquidas até a Prova** (`/ferramentas/horas-ate-a-prova`)
-    2. **Gerador de Ciclo de Estudos por Peso** (`/ferramentas/gerador-de-ciclo`)
-  - Ambas trazem CTA direto *"Abrir esse plano grátis no Extrato"* preenchendo `/app` via parâmetros seguros de URL/sessão.
-- **Onde mexer:** `scripts/build-edital-pages.mjs`, `src/application/subjects/cloud-catalog-service.ts`, novas rotas/entradas estáticas no build (`scripts/build-prod.mjs`) e `sitemap.xml`.
-- **Dependências:** Revisão curada das disciplinas, pesos e cargas de cada novo edital.
-- **Pronto quando:** Ao menos 30 páginas de editais e 2 micro-ferramentas passam no check de bundle/acessibilidade, estão no `sitemap.xml` submetido ao Search Console e enviam tráfego mensurado por `landing_cta_click` para o `/app`.
+- **Status em código (06/12/2026):** superado em escala com **226 editais estáticos** (incluindo `oab-exame-ordem` e `enem-matriz` via `scripts/editais/lotes/exames-nacionais.mjs`) e **8 micro-ferramentas gratuitas** em `/ferramentas/*`, ambas com handoff seguro para `/app` (`ciclo_gerador=1` e `horas_calc=1` sem mutar estado antes da confirmação).
+- **Pendência restante:** submissão/acompanhamento do `sitemap.xml` no Search Console e monitoramento da conversão por `landing_cta_click` no PostHog.
 
 ---
 
@@ -105,34 +91,21 @@ Este documento complementa o [PLANO-EVOLUCAO-SAAS.md](PLANO-EVOLUCAO-SAAS.md), r
 
 ## Roadmap Futuro de SEO (Itens 5, 7, 8 e Operação)
 
-### SEO #5 — Linkagem Cruzada entre Editais e Hubs por Carreira
-- **Por quê:** Cada página `/editais/<id>` atualmente só aponta para `/editais` e `/`. Links cruzados entre concursos afins distribuem autoridade interna, aumentam páginas/sessão e evitam páginas isoladas quando o catálogo passar de 20 editais.
-- **O que fazer:**
-  - Adicionar grupo/carreira ao catálogo (`bancario`, `tribunais`, `policial`, `fiscal`, `administrativa`) e renderizar um bloco *"Editais relacionados"* no rodapé de cada página `/editais/<id>`.
-  - Quando houver 20+ concursos, criar páginas de hub por carreira (`/editais/bancarios`, `/editais/policiais`, `/editais/tribunais`, `/editais/fiscais`) e destacar os 4 editais mais buscados diretamente na home (`/`) a até 2 cliques de distância.
-- **Onde mexer:** `src/domain/exams/edital-pages.ts`, `scripts/build-edital-pages.mjs`, `src/domain/seo/sitemap.ts`, `src/landing.tsx`.
-- **Pronto quando:** Nenhuma página `/editais/*` fica a mais de 2 cliques da home e cada página linka para 2–4 concursos da mesma área.
+### SEO #5 — Linkagem Cruzada entre Editais e Hubs por Carreira (Entregue)
+- **Entregue (05–06/12/2026):**
+  - 8 hubs por carreira em `src/domain/exams/edital-careers.ts` (`/editais/policiais`, `tribunais`, `bancarios`, `fiscais`, `cnu`, `petroleo-energia`, `administrativo-legislativo`, `exames-nacionais`) e bloco *"Editais relacionados e próximos passos"* em `src/domain/exams/edital-pages.ts`.
+  - Seção `#editais-populares` na home (`src/landing.tsx`) destacando os 4 editais mais buscados (`bb-escriturario`, `caixa-tbn`, `inss-tecnico`, `pf-agente-policia`) + atalhos para os hubs e link `/editais` no cabeçalho.
 
-### SEO #7 — Enriquecimento Editorial Automático em `/editais/<id>`
-- **Por quê:** Buscas de alto volume usam variações como *"edital verticalizado [concurso]"*, *"peso das matérias [concurso]"* e *"o que mais cai em [concurso]"*. Expor os tópicos principais abertos e resumir automaticamente onde focar reduz taxa de rejeição e melhora ranqueamento sem criar conteúdo repetitivo (*thin content*).
-- **O que fazer:**
-  - Inserir resumo calculado no topo (*"Onde concentrar o foco nesta prova"*) destacando automaticamente as 3 matérias que somam maior percentual da pontuação em `model.distribution`.
-  - Renderizar as 2–3 matérias de maior peso com `<details open>` para deixar os principais tópicos imediatamente visíveis e rastreáveis na carga inicial.
-  - Incorporar variações naturais no título/subtítulo (`"Edital verticalizado: matérias, pesos e plano de estudos"`).
-- **Onde mexer:** `src/domain/exams/edital-pages.ts` e `tests/unit/edital-pages.test.js`.
-- **Pronto quando:** Todas as páginas com distribuição oficial exibem o bloco calculado das top 3 matérias e suas 2 primeiras listas de tópicos vêm expandidas por padrão.
+### SEO #7 — Enriquecimento Editorial Automático em `/editais/<id>` (Entregue)
+- **Entregue (06/12/2026):**
+  - Bloco calculado `.edital-focus-summary` (*"Onde concentrar o foco nesta prova"*) exibindo as top 3 matérias de `model.distribution` e a soma percentual na nota objetiva.
+  - `selectPrioritySubjectIndices` abrindo por padrão (`<details open>`) as 2–3 matérias de maior peso e incorporação de `"Edital verticalizado: matérias, pesos e plano de estudos"` no título/subtítulo.
 
-### SEO #8 — Escala Programática (30–50 Concursos) e Micro-ferramentas Gratuitas (`/ferramentas/*`)
-- **Já entregue deste bloco:**
-  - **5 guias práticos e comparativos em `/guias` ([src/domain/seo/guide-pages.ts](../src/domain/seo/guide-pages.ts)):** `/guias/como-montar-ciclo-de-estudos`, `/guias/revisao-espacada-sm2-concursos`, `/guias/caderno-de-erros-pratico`, `/guias/planilha-de-estudos-vs-extrato` e `/guias/como-estudar-por-edital-verticalizado`, com Schema `Article`/`FAQPage`/`BreadcrumbList`, links para editais reais e inclusão automática no `sitemap.xml`.
-  - **Hub `/ferramentas` + 7 ferramentas gratuitas 100% client-side ([src/domain/seo/tool-pages.ts](../src/domain/seo/tool-pages.ts), [src/domain/tools/free-tools-calc.ts](../src/domain/tools/free-tools-calc.ts)):** `/ferramentas/horas-ate-a-prova`, `/ferramentas/ciclo-de-estudos`, `/ferramentas/nota-liquida-cebraspe`, `/ferramentas/calculadora-peso-edital`, `/ferramentas/meta-questoes-concurso`, `/ferramentas/diagnostico-plano-estudos` e `/ferramentas/modelo-caderno-de-erros` (A4 imprimível), todas com SSR + hidratação (`tools.bundle.js`), Schema `WebApplication`/`FAQPage` e inclusão no `sitemap.xml`.
-- **Por quê:** Multiplicar o topo de funil orgânico nas buscas perenes de concursos brasileiros com utilidades reais 100% client-side e converter intenção direta em uso sem cadastro.
-- **Próximas entregas do bloco (Micro-ferramentas Futuras & Escala de Editais):**
-  - Expandir o catálogo público de editais com foco em concursos de alta demanda ainda ausentes.
-  - **Backlog restante de micro-ferramentas:**
-    - `/ferramentas/simulador-revisao-espacada` — **Simulador de Carga de Revisão (SM-2 vs 24h/7d/30d)** ilustrando a curva de revisões acumuladas ao longo de 12 semanas.
-- **Onde mexer:** `scripts/build-edital-pages.mjs`, `src/application/subjects/cloud-catalog-service.ts`, novas rotas estáticas em `scripts/build-prod.mjs` e `src/domain/seo/sitemap.ts`.
-- **Pronto quando:** As ferramentas passam no check de acessibilidade/bundle, entram no `sitemap.xml` e medem cliques de conversão (`landing_cta_click`).
+### SEO #8 — Escala Programática e Micro-ferramentas Gratuitas (`/ferramentas/*`) (Entregue)
+- **Entregue (05–06/12/2026):**
+  - **5 guias práticos em `/guias`** (`src/domain/seo/guide-pages.ts`).
+  - **Hub `/ferramentas` + 8 ferramentas gratuitas client-side** (`src/domain/seo/tool-pages.ts`, `src/domain/tools/free-tools-calc.ts`), incluindo `/ferramentas/simulador-revisao-espacada` (SM-2 vs. 24h/7d/30d) e handoff direto para o `/app` em `ciclo-de-estudos` (`?ciclo_gerador=1`) e `horas-ate-a-prova` (`?horas_calc=1`).
+  - **226 editais estáticos em `/editais/*`**, incluindo `oab-exame-ordem` (80 questões FGV) e `enem-matriz` (180 questões INEP + Redação) via `scripts/editais/lotes/exames-nacionais.mjs`.
 
 ### Operação SEO, Search Console, Bing & Otimização WebP de Imagens
 - **O que fazer:**

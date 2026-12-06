@@ -133,13 +133,13 @@ test('parseBillingWebhookEvent: eventos da API v2 (checkout e assinatura)', () =
     'pix'
   );
 
-  // Renovação: mesmo checkout, pagamento novo por ciclo
+  // Renovação: mesmo checkout, pagamento novo por ciclo + id de assinatura preservado
   assert.deepEqual(
     parseBillingWebhookEvent({
       event: 'subscription.renewed',
       data: { subscription: { id: 'subs_1' }, checkout, payment: { id: 'card_ciclo2' } },
     }),
-    { type: 'renewed', billingId: 'bill_abc', paymentId: 'card_ciclo2' }
+    { type: 'renewed', billingId: 'bill_abc', paymentId: 'card_ciclo2', subscriptionId: 'subs_1' }
   );
   assert.equal(
     parseBillingWebhookEvent({ event: 'subscription.renewed', data: { checkout, payment: {} } }),

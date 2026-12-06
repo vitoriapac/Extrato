@@ -20,6 +20,10 @@ import {
   pendingSubjectId,
   type CycleHandoff,
 } from '../../../domain/tools/cycle-handoff.js';
+import {
+  buildHoursByDayFromHandoff,
+  type HoursHandoff,
+} from '../../../domain/tools/hours-handoff.js';
 import { render } from 'preact-render-to-string';
 import { mountPreact } from '../../preact-mount.js';
 import { SelectOptionsList } from '../../primitives/select-field.js';
@@ -126,6 +130,40 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
   const renderPeriodComparisonDetail =
     ctx.renderPeriodComparisonDetail || defaultRenderPeriodComparisonDetail;
 
+  let hoursToolDraft: HoursHandoff | null = null;
+
+  function applyHoursToolDraft(): void {
+    if (!hoursToolDraft) return;
+    const state = resolveState();
+    state.metas = state.metas || {};
+    state.metas.horasPorDia = buildHoursByDayFromHandoff(hoursToolDraft);
+    if (hoursToolDraft.examDate) {
+      state.examDate = hoursToolDraft.examDate;
+      if (state.examBlueprint && typeof state.examBlueprint === 'object') {
+        state.examBlueprint.examDate = hoursToolDraft.examDate;
+      }
+    }
+    hoursToolDraft = null;
+    ctx.persistAndRender?.();
+    ctx.showToast?.('Disponibilidade semanal e data da prova aplicadas ao seu plano.');
+  }
+
+  function discardHoursToolDraft(): void {
+    hoursToolDraft = null;
+    renderWeeklyHoursGoalsSection();
+  }
+
+  function loadHoursDraftFromTool(handoff: HoursHandoff): void {
+    hoursToolDraft = handoff;
+    ctx.activateTab?.('metas');
+    const doc = ctx.document || (typeof document !== 'undefined' ? document : null);
+    (doc?.getElementById('metasTab-semana') as HTMLElement | null)?.click?.();
+    renderWeeklyHoursGoalsSection();
+    const banner = doc?.querySelector('[data-hours-tool-draft]') as HTMLElement | null;
+    banner?.scrollIntoView?.({ block: 'center' });
+    banner?.focus?.({ preventScroll: true });
+  }
+
   function createWeeklyAvailabilityVNode() {
     const state = resolveState();
     const today = ctx.todayISO();
@@ -153,7 +191,10 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
       formattedAverage,
       formattedToday,
       days,
-      informed: isCapacityInformed(state),
+      informed: isCapacityInformed(state) || Boolean(hoursToolDraft),
+      hoursToolDraft,
+      onApplyHoursDraft: applyHoursToolDraft,
+      onDiscardHoursDraft: discardHoursToolDraft,
     });
   }
 
@@ -878,6 +919,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     renderPlanExecutionSection,
     openPlanningCycle,
     loadCycleFromTool,
+    loadHoursDraftFromTool,
     renderWeeklyHoursGoalsSection,
     renderMetasPorDisciplinaSection,
     renderRitmo,

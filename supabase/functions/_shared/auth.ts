@@ -10,6 +10,11 @@ export type RequestProfile = {
   subscriptionStatus: string;
   subscriptionPeriodEnd: string | null;
   paymentMethod: string | null;
+  autoRenew?: boolean;
+  cancelAtPeriodEnd?: boolean;
+  cardBrand?: string | null;
+  cardLast4?: string | null;
+  subscriptionPausedUntil?: string | null;
 };
 
 /**

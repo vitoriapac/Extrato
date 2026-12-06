@@ -48,19 +48,27 @@ serveWithAlerts('abacatepay-checkout', async (req: Request) => {
   } catch {
     return fail('Requisição inválida.', 400);
   }
-  const planKey = body?.planId === 'pro_monthly' ? 'pro_monthly' : 'pro_annual';
+  const planKey: 'pro_monthly' | 'pro_semiannual' | 'pro_annual' =
+    body?.planId === 'pro_monthly'
+      ? 'pro_monthly'
+      : body?.planId === 'pro_semiannual'
+        ? 'pro_semiannual'
+        : 'pro_annual';
   const plan = PRO_PRODUCTS[planKey];
   const paymentMethod: 'pix' | 'card' = body?.paymentMethod === 'card' ? 'card' : 'pix';
+  const intent = body?.intent === 'update_payment_method' ? 'update_payment_method' : 'subscribe';
 
   const eligibility = validateCheckoutEligibility({
     paymentMethod,
     cardPaymentsEnabled: parseCardPaymentsEnabled(Deno.env.get('CARD_PAYMENTS_ENABLED')),
     profile: auth.profile,
+    intent,
   });
   if (!eligibility.ok) return fail(eligibility.error, eligibility.status);
+  const maxInstallments = planKey === 'pro_annual' ? 12 : planKey === 'pro_semiannual' ? 6 : 1;
   const installments =
-    paymentMethod === 'card' && planKey === 'pro_annual'
-      ? Math.min(12, Math.max(1, Number(body?.installments) || 12))
+    paymentMethod === 'card' && maxInstallments > 1
+      ? Math.min(maxInstallments, Math.max(1, Number(body?.installments) || maxInstallments))
       : 1;
   const rawReferral = typeof body?.referralCode === 'string'
     ? body.referralCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
@@ -89,7 +97,7 @@ serveWithAlerts('abacatepay-checkout', async (req: Request) => {
   if (recent && recent.length > 0) return fail('Aguarde um minuto para gerar outro checkout.', 429);
 
   // A v2 não recebe dados do cliente no checkout: a página da AbacatePay os pede ao pagador.
-  let billingData: { id: string; url: string };
+  let billingData: { id: string; url: string; subscriptionId?: string };
   try {
     billingData = await createProCheckout({
       apiKey: abacateApiKey,
@@ -97,7 +105,7 @@ serveWithAlerts('abacatepay-checkout', async (req: Request) => {
       paymentMethod,
       installments,
       appBaseUrl,
-      metadata: { userId: user.id, planId: planKey, paymentMethod, installments },
+      metadata: { userId: user.id, planId: planKey, paymentMethod, installments, intent },
     });
   } catch (err) {
     console.error('checkout: AbacatePay v2 falhou', err instanceof Error ? err.message : err);
@@ -108,6 +116,7 @@ serveWithAlerts('abacatepay-checkout', async (req: Request) => {
   const { error: insertError } = await supabaseAdmin.from('billing_orders').insert({
     user_id: user.id,
     provider_billing_id: billingData.id,
+    ...(billingData.subscriptionId ? { provider_subscription_id: billingData.subscriptionId } : {}),
     plan_id: planKey,
     payment_method: paymentMethod,
     installments,

@@ -154,4 +154,21 @@ test('validateCheckoutEligibility: bloqueia cartão desabilitado e checkout dupl
     }),
     { ok: true }
   );
+
+  // Troca de método/cartão para assinante ativo com cartão permite checkout mesmo > 7d antes do vencimento.
+  assert.deepEqual(
+    validateCheckoutEligibility({
+      paymentMethod: 'card',
+      cardPaymentsEnabled: true,
+      intent: 'update_payment_method',
+      profile: {
+        planTier: 'pro',
+        subscriptionStatus: 'active',
+        paymentMethod: 'card',
+        subscriptionPeriodEnd: isoAt(RENEWAL_WINDOW_MS + 20 * 86_400_000),
+      },
+      nowMs: NOW_MS,
+    }),
+    { ok: true }
+  );
 });

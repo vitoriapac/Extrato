@@ -10,6 +10,7 @@ export interface SubscriptionGuardProfile {
   planTier: string;
   subscriptionStatus: string;
   subscriptionPeriodEnd?: string | null;
+  paymentMethod?: string | null;
 }
 
 export function parseCardPaymentsEnabled(envValue: string | undefined): boolean {
@@ -57,6 +58,7 @@ export function validateCheckoutEligibility(input: {
   paymentMethod: 'pix' | 'card';
   cardPaymentsEnabled: boolean;
   profile: SubscriptionGuardProfile;
+  intent?: 'subscribe' | 'update_payment_method';
   nowMs?: number;
 }): CheckoutEligibilityResult {
   const nowMs = input.nowMs ?? Date.now();
@@ -70,7 +72,12 @@ export function validateCheckoutEligibility(input: {
   }
 
   const { profile } = input;
+  const allowMethodUpdate =
+    input.intent === 'update_payment_method' &&
+    (profile.subscriptionStatus === 'past_due' || profile.paymentMethod === 'card');
+
   if (
+    !allowMethodUpdate &&
     (profile.planTier === 'pro' || profile.planTier === 'mentor') &&
     profile.subscriptionStatus === 'active'
   ) {

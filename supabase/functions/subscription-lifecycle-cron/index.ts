@@ -12,6 +12,7 @@ import { sendOpsAlert, serveWithAlerts } from '../_shared/ops-alert.ts';
 import { createClient } from '../_shared/supabase.ts';
 import { sendTransactionalEmail } from '../_shared/resend-mailer.ts';
 import { renderBrandedEmailHtml } from '../_shared/email-layout.ts';
+import { fetchAll } from '../_shared/fetch-all.ts';
 import {
   buildMonthlyToAnnualNudgeEmail,
   buildPixExpiredRecoveryEmail,
@@ -52,11 +53,18 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
 
   const now = new Date();
   const nowMs = now.getTime();
-  const { data: profiles } = await adminClient
-    .from('profiles')
-    .select('id, email, display_name, plan_tier, subscription_status, payment_method, subscription_period_end, card_last4')
-    .eq('plan_tier', 'pro')
-    .in('subscription_status', ['active', 'past_due']);
+  // PIX vencido fica pro/active para sempre: só quem vence a partir de D-4 recebe e-mail aqui
+  // (recuperação vai até D+3), então a lista não cresce com todo mundo que já pagou um dia.
+  const recentEndIso = new Date(nowMs - 4 * DAY_MS).toISOString();
+  const profiles = await fetchAll((from, to) =>
+    adminClient
+      .from('profiles')
+      .select('id, email, display_name, plan_tier, subscription_status, payment_method, subscription_period_end, card_last4')
+      .eq('plan_tier', 'pro')
+      .or(`subscription_status.eq.past_due,and(subscription_status.eq.active,subscription_period_end.gte.${recentEndIso})`)
+      .order('id')
+      .range(from, to)
+  );
 
   // email_logs guarda a chave: um aviso enviado não sai de novo (o Idempotency-Key do Resend dura só 24 h).
   const alreadySent = async (key: string): Promise<boolean> => {
@@ -72,7 +80,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
   let sentCount = 0;
   let failedCount = 0;
 
-  for (const profile of profiles || []) {
+  for (const profile of profiles) {
     if (!profile.email) continue;
 
     if (profile.subscription_status === 'past_due') {
@@ -126,7 +134,13 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
         .order('paid_at', { ascending: false })
         .limit(5);
 
-      const latestPlan = paidOrders?.[0]?.plan_id === 'pro_monthly' ? 'monthly' : 'annual';
+      const latestPlanId = paidOrders?.[0]?.plan_id;
+      const latestPlan =
+        latestPlanId === 'pro_monthly'
+          ? 'monthly'
+          : latestPlanId === 'pro_semiannual'
+            ? 'semiannual'
+            : 'annual';
       const monthlyCount = (paidOrders || []).filter(o => o.plan_id === 'pro_monthly').length;
 
       const pixKey = `pix-expiring-${profile.id}-${diffDays}d-${periodIsoDay}`;
@@ -222,14 +236,18 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
   }
 
   // Testes ativos: boas-vindas D+0 e avisos D-2/D-1.
-  const { data: trialProfiles } = await adminClient
-    .from('profiles')
-    .select('id, email, display_name, subscription_period_end, trial_used_at')
-    .eq('subscription_status', 'trialing')
-    .eq('email_verified', true)
-    .gte('subscription_period_end', now.toISOString());
+  const trialProfiles = await fetchAll((from, to) =>
+    adminClient
+      .from('profiles')
+      .select('id, email, display_name, subscription_period_end, trial_used_at')
+      .eq('subscription_status', 'trialing')
+      .eq('email_verified', true)
+      .gte('subscription_period_end', now.toISOString())
+      .order('id')
+      .range(from, to)
+  );
 
-  for (const profile of trialProfiles || []) {
+  for (const profile of trialProfiles) {
     if (!profile.email || !profile.subscription_period_end) continue;
     const endBr = formatDatePtBr(profile.subscription_period_end);
 
@@ -277,14 +295,18 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
   const todayBr = new Date(nowMs - 3 * 3_600_000);
   if (todayBr.getUTCDay() === 1) {
     const sendDate = todayBr.toISOString().slice(0, 10);
-    const { data: digestProfiles } = await adminClient
-      .from('profiles')
-      .select('id, email, display_name, weekly_digest_summary')
-      .eq('weekly_digest_opt_in', true)
-      .eq('email_verified', true)
-      .gte('weekly_digest_summary_at', new Date(nowMs - 8 * DAY_MS).toISOString());
+    const digestProfiles = await fetchAll((from, to) =>
+      adminClient
+        .from('profiles')
+        .select('id, email, display_name, weekly_digest_summary')
+        .eq('weekly_digest_opt_in', true)
+        .eq('email_verified', true)
+        .gte('weekly_digest_summary_at', new Date(nowMs - 8 * DAY_MS).toISOString())
+        .order('id')
+        .range(from, to)
+    );
 
-    for (const profile of digestProfiles || []) {
+    for (const profile of digestProfiles) {
       const summary = profile.weekly_digest_summary as Record<string, unknown> | null;
       const digestKey = `weekly-digest-${profile.id}-${sendDate}`;
       if (!profile.email || !summary || (await alreadySent(digestKey))) continue;
@@ -307,14 +329,18 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
 
   // Retenção: as datas vêm do app (set_weekly_digest); só quem ligou o resumo e confirmou o e-mail.
   const todayIso = todayBr.toISOString().slice(0, 10);
-  const { data: retentionProfiles } = await adminClient
-    .from('profiles')
-    .select('id, email, display_name, weekly_digest_summary')
-    .eq('weekly_digest_opt_in', true)
-    .eq('email_verified', true)
-    .not('weekly_digest_summary', 'is', null);
+  const retentionProfiles = await fetchAll((from, to) =>
+    adminClient
+      .from('profiles')
+      .select('id, email, display_name, weekly_digest_summary')
+      .eq('weekly_digest_opt_in', true)
+      .eq('email_verified', true)
+      .not('weekly_digest_summary', 'is', null)
+      .order('id')
+      .range(from, to)
+  );
 
-  for (const profile of retentionProfiles || []) {
+  for (const profile of retentionProfiles) {
     const summary = profile.weekly_digest_summary as Record<string, unknown> | null;
     if (!profile.email || !summary) continue;
     for (const nudge of retentionNudges(profile.id, summary, todayIso)) {

@@ -1119,6 +1119,16 @@
       "id": "pf-adm-comunicacao-social",
       "label": "PF — Técnico em Comunicação Social",
       "institution": "pf"
+    },
+    {
+      "id": "oab-exame-ordem",
+      "label": "OAB — Exame de Ordem Unificado (1ª Fase)",
+      "institution": "oab"
+    },
+    {
+      "id": "enem-matriz",
+      "label": "ENEM — Matriz Geral de Referência",
+      "institution": "inep"
     }
   ],
   "subjects": [
@@ -20683,6 +20693,131 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "enem25-generos-textuais-interpretacao-de-textos-verbais-e-nao-verbais",
+          "catalogId": "enem25-generos-textuais-interpretacao-de-textos-verbais-e-nao-verbais",
+          "name": "Gêneros textuais, interpretação de textos verbais e não verbais",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-variacao-linguistica-norma-culta-e-funcoes-da-linguagem",
+          "catalogId": "enem25-variacao-linguistica-norma-culta-e-funcoes-da-linguagem",
+          "name": "Variação linguística, norma culta e funções da linguagem",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-coesao-coerencia-e-argumentacao-em-textos-contemporaneos",
+          "catalogId": "enem25-coesao-coerencia-e-argumentacao-em-textos-contemporaneos",
+          "name": "Coesão, coerência e argumentação em textos contemporâneos",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-literatura-brasileira-escolas-literarias-modernismo-e-literatura",
+          "catalogId": "enem25-literatura-brasileira-escolas-literarias-modernismo-e-literatura",
+          "name": "Literatura brasileira: escolas literárias, modernismo e literatura contemporânea",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-redacao-enem-competencias-1-a-5-tese-e-proposta-de-intervencao",
+          "catalogId": "enem25-redacao-enem-competencias-1-a-5-tese-e-proposta-de-intervencao",
+          "name": "Redação ENEM: competências 1 a 5, tese e proposta de intervenção",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -22755,6 +22890,16 @@
           "officialDisciplineQuestions": 50,
           "officialDisciplineTotalPoints": 50,
           "official": true
+        },
+        "enem-matriz-2025": {
+          "officialDiscipline": "Linguagens, Códigos e suas Tecnologias",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 45,
+          "officialDisciplineTotalPoints": 45,
+          "official": true
         }
       }
     },
@@ -24673,6 +24818,31 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "enem25-leitura-e-interpretacao-de-textos-em-lingua-estrangeira-ingles-e",
+          "catalogId": "enem25-leitura-e-interpretacao-de-textos-em-lingua-estrangeira-ingles-e",
+          "name": "Leitura e interpretação de textos em língua estrangeira (Inglês/Espanhol)",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -25394,6 +25564,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 70,
           "officialDisciplineTotalPoints": 140,
+          "official": true
+        },
+        "enem-matriz-2025": {
+          "officialDiscipline": "Linguagens, Códigos e suas Tecnologias",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 45,
+          "officialDisciplineTotalPoints": 45,
           "official": true
         }
       }
@@ -31553,6 +31733,106 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "enem25-razao-proporcao-regra-de-tres-porcentagem-e-matematica-financeir",
+          "catalogId": "enem25-razao-proporcao-regra-de-tres-porcentagem-e-matematica-financeir",
+          "name": "Razão, proporção, regra de três, porcentagem e matemática financeira",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-funcoes-afim-quadratica-exponencial-e-logaritmica",
+          "catalogId": "enem25-funcoes-afim-quadratica-exponencial-e-logaritmica",
+          "name": "Funções afim, quadrática, exponencial e logarítmica",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-geometria-plana-espacial-e-trigonometria-no-triangulo-retangulo",
+          "catalogId": "enem25-geometria-plana-espacial-e-trigonometria-no-triangulo-retangulo",
+          "name": "Geometria plana, espacial e trigonometria no triângulo retângulo",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-analise-combinatoria-probabilidade-e-estatistica-media-mediana-d",
+          "catalogId": "enem25-analise-combinatoria-probabilidade-e-estatistica-media-mediana-d",
+          "name": "Análise combinatória, probabilidade e estatística (média, mediana, desvio)",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -32114,6 +32394,16 @@
           "totalPoints": 13,
           "officialDisciplineQuestions": 13,
           "officialDisciplineTotalPoints": 13,
+          "official": true
+        },
+        "enem-matriz-2025": {
+          "officialDiscipline": "Matemática e suas Tecnologias",
+          "mappingType": "direct",
+          "expectedQuestions": 45,
+          "questionWeight": 1,
+          "totalPoints": 45,
+          "officialDisciplineQuestions": 45,
+          "officialDisciplineTotalPoints": 45,
           "official": true
         }
       }
@@ -65234,6 +65524,131 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-aplicacao-da-lei-penal-e-teoria-geral-do-crime",
+          "catalogId": "oab25-aplicacao-da-lei-penal-e-teoria-geral-do-crime",
+          "name": "Aplicação da lei penal e teoria geral do crime",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-ilicitude-culpabilidade-e-concurso-de-pessoas",
+          "catalogId": "oab25-ilicitude-culpabilidade-e-concurso-de-pessoas",
+          "name": "Ilicitude, culpabilidade e concurso de pessoas",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-penas-concurso-de-crimes-e-extincao-da-punibilidade",
+          "catalogId": "oab25-penas-concurso-de-crimes-e-extincao-da-punibilidade",
+          "name": "Penas, concurso de crimes e extinção da punibilidade",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-crimes-contra-a-pessoa-e-contra-o-patrimonio",
+          "catalogId": "oab25-crimes-contra-a-pessoa-e-contra-o-patrimonio",
+          "name": "Crimes contra a pessoa e contra o patrimônio",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-crimes-contra-a-dignidade-sexual-e-contra-a-administracao-public",
+          "catalogId": "oab25-crimes-contra-a-dignidade-sexual-e-contra-a-administracao-public",
+          "name": "Crimes contra a dignidade sexual e contra a Administração Pública",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -65325,6 +65740,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 70,
           "officialDisciplineTotalPoints": 140,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Direito Penal",
+          "mappingType": "direct",
+          "expectedQuestions": 6,
+          "questionWeight": 1,
+          "totalPoints": 6,
+          "officialDisciplineQuestions": 6,
+          "officialDisciplineTotalPoints": 6,
           "official": true
         }
       }
@@ -67243,6 +67668,131 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-inquerito-policial-e-acao-penal",
+          "catalogId": "oab25-inquerito-policial-e-acao-penal",
+          "name": "Inquérito policial e ação penal",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-competencia-provas-e-nulidades-processuais",
+          "catalogId": "oab25-competencia-provas-e-nulidades-processuais",
+          "name": "Competência, provas e nulidades processuais",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-prisao-em-flagrante-preventiva-temporaria-e-medidas-cautelares",
+          "catalogId": "oab25-prisao-em-flagrante-preventiva-temporaria-e-medidas-cautelares",
+          "name": "Prisão em flagrante, preventiva, temporária e medidas cautelares",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-procedimento-comum-tribunal-do-juri-e-recursos-criminais",
+          "catalogId": "oab25-procedimento-comum-tribunal-do-juri-e-recursos-criminais",
+          "name": "Procedimento comum, Tribunal do Júri e recursos criminais",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-execucao-penal-e-juizados-especiais-criminais",
+          "catalogId": "oab25-execucao-penal-e-juizados-especiais-criminais",
+          "name": "Execução penal e juizados especiais criminais",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -67324,6 +67874,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 120,
           "officialDisciplineTotalPoints": 120,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Direito Processual Penal",
+          "mappingType": "direct",
+          "expectedQuestions": 6,
+          "questionWeight": 1,
+          "totalPoints": 6,
+          "officialDisciplineQuestions": 6,
+          "officialDisciplineTotalPoints": 6,
           "official": true
         }
       }
@@ -69939,6 +70499,131 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-normas-fundamentais-jurisdicao-competencia-e-partes",
+          "catalogId": "oab25-normas-fundamentais-jurisdicao-competencia-e-partes",
+          "name": "Normas fundamentais, jurisdição, competência e partes",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-tutelas-provisorias-urgencia-e-evidencia",
+          "catalogId": "oab25-tutelas-provisorias-urgencia-e-evidencia",
+          "name": "Tutelas provisórias: urgência e evidência",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-procedimento-comum-peticao-inicial-contestacao-provas-e-sentenca",
+          "catalogId": "oab25-procedimento-comum-peticao-inicial-contestacao-provas-e-sentenca",
+          "name": "Procedimento comum: petição inicial, contestação, provas e sentença",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-recursos-civeis-acao-rescisoria-e-precedentes",
+          "catalogId": "oab25-recursos-civeis-acao-rescisoria-e-precedentes",
+          "name": "Recursos cíveis, ação rescisória e precedentes",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-cumprimento-de-sentenca-e-processo-de-execucao",
+          "catalogId": "oab25-cumprimento-de-sentenca-e-processo-de-execucao",
+          "name": "Cumprimento de sentença e processo de execução",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -70000,6 +70685,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 30,
           "officialDisciplineTotalPoints": 60,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Direito Processual Civil",
+          "mappingType": "direct",
+          "expectedQuestions": 6,
+          "questionWeight": 1,
+          "totalPoints": 6,
+          "officialDisciplineQuestions": 6,
+          "officialDisciplineTotalPoints": 6,
           "official": true
         }
       }
@@ -75860,6 +76555,131 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-direitos-e-garantias-fundamentais-e-remedios-constitucionais",
+          "catalogId": "oab25-direitos-e-garantias-fundamentais-e-remedios-constitucionais",
+          "name": "Direitos e garantias fundamentais e remédios constitucionais",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-organizacao-do-estado-e-reparticao-de-competencias",
+          "catalogId": "oab25-organizacao-do-estado-e-reparticao-de-competencias",
+          "name": "Organização do Estado e repartição de competências",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-organizacao-dos-poderes-legislativo-executivo-e-judiciario",
+          "catalogId": "oab25-organizacao-dos-poderes-legislativo-executivo-e-judiciario",
+          "name": "Organização dos Poderes: Legislativo, Executivo e Judiciário",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-controle-de-constitucionalidade-difuso-e-concentrado",
+          "catalogId": "oab25-controle-de-constitucionalidade-difuso-e-concentrado",
+          "name": "Controle de constitucionalidade difuso e concentrado",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-processo-legislativo-e-emendas-a-constituicao",
+          "catalogId": "oab25-processo-legislativo-e-emendas-a-constituicao",
+          "name": "Processo legislativo e emendas à Constituição",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -76371,6 +77191,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 50,
           "officialDisciplineTotalPoints": 50,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Direito Constitucional",
+          "mappingType": "direct",
+          "expectedQuestions": 6,
+          "questionWeight": 1,
+          "totalPoints": 6,
+          "officialDisciplineQuestions": 6,
+          "officialDisciplineTotalPoints": 6,
           "official": true
         }
       }
@@ -86742,6 +87572,131 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-principios-atos-administrativos-e-poderes-da-administracao",
+          "catalogId": "oab25-principios-atos-administrativos-e-poderes-da-administracao",
+          "name": "Princípios, atos administrativos e poderes da Administração",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-licitacoes-e-contratos-administrativos-lei-n-14-133-2021",
+          "catalogId": "oab25-licitacoes-e-contratos-administrativos-lei-n-14-133-2021",
+          "name": "Licitações e contratos administrativos (Lei nº 14.133/2021)",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-servicos-publicos-concessoes-e-parcerias-publico-privadas",
+          "catalogId": "oab25-servicos-publicos-concessoes-e-parcerias-publico-privadas",
+          "name": "Serviços públicos, concessões e parcerias público-privadas",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-agentes-publicos-improbidade-administrativa-e-responsabilidade-c",
+          "catalogId": "oab25-agentes-publicos-improbidade-administrativa-e-responsabilidade-c",
+          "name": "Agentes públicos, improbidade administrativa e responsabilidade civil do Estado",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-intervencao-do-estado-na-propriedade-e-controle-da-administracao",
+          "catalogId": "oab25-intervencao-do-estado-na-propriedade-e-controle-da-administracao",
+          "name": "Intervenção do Estado na propriedade e controle da Administração",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -87453,6 +88408,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 50,
           "officialDisciplineTotalPoints": 50,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Direito Administrativo",
+          "mappingType": "direct",
+          "expectedQuestions": 5,
+          "questionWeight": 1,
+          "totalPoints": 5,
+          "officialDisciplineQuestions": 5,
+          "officialDisciplineTotalPoints": 5,
           "official": true
         }
       }
@@ -91086,6 +92051,131 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-parte-geral-pessoas-bens-e-negocios-juridicos",
+          "catalogId": "oab25-parte-geral-pessoas-bens-e-negocios-juridicos",
+          "name": "Parte Geral: pessoas, bens e negócios jurídicos",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-obrigacoes-adimplemento-e-responsabilidade-civil",
+          "catalogId": "oab25-obrigacoes-adimplemento-e-responsabilidade-civil",
+          "name": "Obrigações, adimplemento e responsabilidade civil",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-contratos-em-especie-e-teoria-geral-dos-contratos",
+          "catalogId": "oab25-contratos-em-especie-e-teoria-geral-dos-contratos",
+          "name": "Contratos em espécie e teoria geral dos contratos",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-direitos-reais-posse-propriedade-e-garantias",
+          "catalogId": "oab25-direitos-reais-posse-propriedade-e-garantias",
+          "name": "Direitos reais: posse, propriedade e garantias",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-direito-de-familia-e-direito-das-sucessoes",
+          "catalogId": "oab25-direito-de-familia-e-direito-das-sucessoes",
+          "name": "Direito de família e direito das sucessões",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -91147,6 +92237,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 30,
           "officialDisciplineTotalPoints": 60,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Direito Civil",
+          "mappingType": "direct",
+          "expectedQuestions": 6,
+          "questionWeight": 1,
+          "totalPoints": 6,
+          "officialDisciplineQuestions": 6,
+          "officialDisciplineTotalPoints": 6,
           "official": true
         }
       }
@@ -101035,6 +102135,56 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-teoria-geral-dos-direitos-humanos-e-sistemas-de-protecao-interna",
+          "catalogId": "oab25-teoria-geral-dos-direitos-humanos-e-sistemas-de-protecao-interna",
+          "name": "Teoria geral dos direitos humanos e sistemas de proteção internacional",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-pacto-de-sao-jose-da-costa-rica-e-jurisdicao-da-corte-interameri",
+          "catalogId": "oab25-pacto-de-sao-jose-da-costa-rica-e-jurisdicao-da-corte-interameri",
+          "name": "Pacto de São José da Costa Rica e jurisdição da Corte Interamericana",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -101506,6 +102656,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 50,
           "officialDisciplineTotalPoints": 50,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Disciplinas Complementares OAB",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 18,
+          "officialDisciplineTotalPoints": 18,
           "official": true
         }
       }
@@ -108974,6 +110134,81 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "enem25-ecologia-ciclos-biogeoquimicos-e-impactos-ambientais",
+          "catalogId": "enem25-ecologia-ciclos-biogeoquimicos-e-impactos-ambientais",
+          "name": "Ecologia, ciclos biogeoquímicos e impactos ambientais",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-citologia-metabolismo-energetico-genetica-e-evolucao",
+          "catalogId": "enem25-citologia-metabolismo-energetico-genetica-e-evolucao",
+          "name": "Citologia, metabolismo energético, genética e evolução",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-fisiologia-humana-imunologia-e-saude-publica",
+          "catalogId": "enem25-fisiologia-humana-imunologia-e-saude-publica",
+          "name": "Fisiologia humana, imunologia e saúde pública",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -108995,6 +110230,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 24,
           "officialDisciplineTotalPoints": 24,
+          "official": true
+        },
+        "enem-matriz-2025": {
+          "officialDiscipline": "Ciências da Natureza e suas Tecnologias",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 45,
+          "officialDisciplineTotalPoints": 45,
           "official": true
         }
       }
@@ -109549,6 +110794,81 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "enem25-mecanica-cinematica-leis-de-newton-trabalho-e-energia",
+          "catalogId": "enem25-mecanica-cinematica-leis-de-newton-trabalho-e-energia",
+          "name": "Mecânica: cinemática, leis de Newton, trabalho e energia",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-termologia-optica-ondulatoria-e-fenomenos-acusticos",
+          "catalogId": "enem25-termologia-optica-ondulatoria-e-fenomenos-acusticos",
+          "name": "Termologia, óptica, ondulatória e fenômenos acústicos",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-eletrodinamica-circuitos-eletricos-e-consumo-de-energia",
+          "catalogId": "enem25-eletrodinamica-circuitos-eletricos-e-consumo-de-energia",
+          "name": "Eletrodinâmica, circuitos elétricos e consumo de energia",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -109580,6 +110900,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 24,
           "officialDisciplineTotalPoints": 24,
+          "official": true
+        },
+        "enem-matriz-2025": {
+          "officialDiscipline": "Ciências da Natureza e suas Tecnologias",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 45,
+          "officialDisciplineTotalPoints": 45,
           "official": true
         }
       }
@@ -110239,6 +111569,81 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "enem25-estequiometria-solucoes-termoquimica-e-cinetica-quimica",
+          "catalogId": "enem25-estequiometria-solucoes-termoquimica-e-cinetica-quimica",
+          "name": "Estequiometria, soluções, termoquímica e cinética química",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-equilibrio-quimico-ph-eletroquimica-e-radioatividade",
+          "catalogId": "enem25-equilibrio-quimico-ph-eletroquimica-e-radioatividade",
+          "name": "Equilíbrio químico, pH, eletroquímica e radioatividade",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-quimica-organica-funcoes-organicas-isomeria-e-polimeros",
+          "catalogId": "enem25-quimica-organica-funcoes-organicas-isomeria-e-polimeros",
+          "name": "Química orgânica: funções orgânicas, isomeria e polímeros",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -110260,6 +111665,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 24,
           "officialDisciplineTotalPoints": 24,
+          "official": true
+        },
+        "enem-matriz-2025": {
+          "officialDiscipline": "Ciências da Natureza e suas Tecnologias",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 45,
+          "officialDisciplineTotalPoints": 45,
           "official": true
         }
       }
@@ -122947,6 +124362,106 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-teoria-geral-da-empresa-empresario-e-estabelecimento-empresarial",
+          "catalogId": "oab25-teoria-geral-da-empresa-empresario-e-estabelecimento-empresarial",
+          "name": "Teoria geral da empresa, empresário e estabelecimento empresarial",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-direito-societario-sociedade-limitada-e-sociedade-anonima",
+          "catalogId": "oab25-direito-societario-sociedade-limitada-e-sociedade-anonima",
+          "name": "Direito societário: sociedade limitada e sociedade anônima",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-titulos-de-credito-e-contratos-empresariais",
+          "catalogId": "oab25-titulos-de-credito-e-contratos-empresariais",
+          "name": "Títulos de crédito e contratos empresariais",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-recuperacao-judicial-extrajudicial-e-falencia-lei-n-11-101-2005",
+          "catalogId": "oab25-recuperacao-judicial-extrajudicial-e-falencia-lei-n-11-101-2005",
+          "name": "Recuperação judicial, extrajudicial e falência (Lei nº 11.101/2005)",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -122958,6 +124473,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 120,
           "officialDisciplineTotalPoints": 120,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Direito Empresarial",
+          "mappingType": "direct",
+          "expectedQuestions": 4,
+          "questionWeight": 1,
+          "totalPoints": 4,
+          "officialDisciplineQuestions": 4,
+          "officialDisciplineTotalPoints": 4,
           "official": true
         }
       }
@@ -124659,6 +126184,31 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-regime-geral-de-previdencia-social-segurados-carencia-e-benefici",
+          "catalogId": "oab25-regime-geral-de-previdencia-social-segurados-carencia-e-benefici",
+          "name": "Regime Geral de Previdência Social: segurados, carência e benefícios",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -124700,6 +126250,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 16,
           "officialDisciplineTotalPoints": 16,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Disciplinas Complementares OAB",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 18,
+          "officialDisciplineTotalPoints": 18,
           "official": true
         }
       }
@@ -124984,6 +126544,31 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-orcamento-publico-ppa-ldo-e-loa-receita-despesa-e-lei-de-respons",
+          "catalogId": "oab25-orcamento-publico-ppa-ldo-e-loa-receita-despesa-e-lei-de-respons",
+          "name": "Orçamento público (PPA, LDO e LOA), receita, despesa e Lei de Responsabilidade Fiscal",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -124995,6 +126580,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 120,
           "officialDisciplineTotalPoints": 120,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Disciplinas Complementares OAB",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 18,
+          "officialDisciplineTotalPoints": 18,
           "official": true
         }
       }
@@ -125279,6 +126874,31 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-principios-ambientais-licenciamento-unidades-de-conservacao-e-re",
+          "catalogId": "oab25-principios-ambientais-licenciamento-unidades-de-conservacao-e-re",
+          "name": "Princípios ambientais, licenciamento, unidades de conservação e responsabilidade ambiental",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -125290,6 +126910,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 120,
           "officialDisciplineTotalPoints": 120,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Disciplinas Complementares OAB",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 18,
+          "officialDisciplineTotalPoints": 18,
           "official": true
         }
       }
@@ -137687,6 +139317,131 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-sistema-tributario-nacional-principios-e-imunidades-tributarias",
+          "catalogId": "oab25-sistema-tributario-nacional-principios-e-imunidades-tributarias",
+          "name": "Sistema Tributário Nacional, princípios e imunidades tributárias",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-especies-tributarias-competencia-e-reparticao-de-receitas",
+          "catalogId": "oab25-especies-tributarias-competencia-e-reparticao-de-receitas",
+          "name": "Espécies tributárias, competência e repartição de receitas",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-obrigacao-tributaria-fato-gerador-e-responsabilidade-tributaria",
+          "catalogId": "oab25-obrigacao-tributaria-fato-gerador-e-responsabilidade-tributaria",
+          "name": "Obrigação tributária, fato gerador e responsabilidade tributária",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-credito-tributario-lancamento-suspensao-extincao-e-exclusao",
+          "catalogId": "oab25-credito-tributario-lancamento-suspensao-extincao-e-exclusao",
+          "name": "Crédito tributário: lançamento, suspensão, extinção e exclusão",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-impostos-em-especie-e-processo-judicial-tributario",
+          "catalogId": "oab25-impostos-em-especie-e-processo-judicial-tributario",
+          "name": "Impostos em espécie e processo judicial tributário",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -137708,6 +139463,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 16,
           "officialDisciplineTotalPoints": 16,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Direito Tributário",
+          "mappingType": "direct",
+          "expectedQuestions": 5,
+          "questionWeight": 1,
+          "totalPoints": 5,
+          "officialDisciplineQuestions": 5,
+          "officialDisciplineTotalPoints": 5,
           "official": true
         }
       }
@@ -139207,6 +140972,31 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-direitos-politicos-elegibilidade-inelegibilidades-e-propaganda-e",
+          "catalogId": "oab25-direitos-politicos-elegibilidade-inelegibilidades-e-propaganda-e",
+          "name": "Direitos políticos, elegibilidade, inelegibilidades e propaganda eleitoral",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -139248,6 +141038,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 70,
           "officialDisciplineTotalPoints": 140,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Disciplinas Complementares OAB",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 18,
+          "officialDisciplineTotalPoints": 18,
           "official": true
         }
       }
@@ -179685,6 +181485,131 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-relacao-de-emprego-contrato-individual-de-trabalho-e-alteracao-c",
+          "catalogId": "oab25-relacao-de-emprego-contrato-individual-de-trabalho-e-alteracao-c",
+          "name": "Relação de emprego, contrato individual de trabalho e alteração contratual",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-jornada-de-trabalho-intervalos-ferias-e-repouso-semanal",
+          "catalogId": "oab25-jornada-de-trabalho-intervalos-ferias-e-repouso-semanal",
+          "name": "Jornada de trabalho, intervalos, férias e repouso semanal",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-remuneracao-salario-equiparacao-salarial-e-adicionais",
+          "catalogId": "oab25-remuneracao-salario-equiparacao-salarial-e-adicionais",
+          "name": "Remuneração, salário, equiparação salarial e adicionais",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-suspensao-interrupcao-e-extincao-do-contrato-de-trabalho",
+          "catalogId": "oab25-suspensao-interrupcao-e-extincao-do-contrato-de-trabalho",
+          "name": "Suspensão, interrupção e extinção do contrato de trabalho",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-estabilidades-fgts-e-direito-coletivo-do-trabalho",
+          "catalogId": "oab25-estabilidades-fgts-e-direito-coletivo-do-trabalho",
+          "name": "Estabilidades, FGTS e direito coletivo do trabalho",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -179716,6 +181641,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 30,
           "officialDisciplineTotalPoints": 60,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Direito do Trabalho",
+          "mappingType": "direct",
+          "expectedQuestions": 5,
+          "questionWeight": 1,
+          "totalPoints": 5,
+          "officialDisciplineQuestions": 5,
+          "officialDisciplineTotalPoints": 5,
           "official": true
         }
       }
@@ -181235,6 +183170,131 @@
               "note": "O edital não fixa número de questões por tópico."
             }
           }
+        },
+        {
+          "id": "oab25-organizacao-e-competencia-da-justica-do-trabalho",
+          "catalogId": "oab25-organizacao-e-competencia-da-justica-do-trabalho",
+          "name": "Organização e competência da Justiça do Trabalho",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-atos-prazos-audiencia-trabalhista-provas-e-revelia",
+          "catalogId": "oab25-atos-prazos-audiencia-trabalhista-provas-e-revelia",
+          "name": "Atos, prazos, audiência trabalhista, provas e revelia",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-dissidios-individuais-rito-ordinario-sumarissimo-e-inquerito",
+          "catalogId": "oab25-dissidios-individuais-rito-ordinario-sumarissimo-e-inquerito",
+          "name": "Dissídios individuais: rito ordinário, sumaríssimo e inquérito",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-recursos-trabalhistas-e-pressupostos-de-admissibilidade",
+          "catalogId": "oab25-recursos-trabalhistas-e-pressupostos-de-admissibilidade",
+          "name": "Recursos trabalhistas e pressupostos de admissibilidade",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-execucao-trabalhista-e-embargos-de-terceiros",
+          "catalogId": "oab25-execucao-trabalhista-e-embargos-de-terceiros",
+          "name": "Execução trabalhista e embargos de terceiros",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
         }
       ],
       "examMetrics": {
@@ -181266,6 +183326,16 @@
           "totalPoints": null,
           "officialDisciplineQuestions": 30,
           "officialDisciplineTotalPoints": 60,
+          "official": true
+        },
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Direito Processual do Trabalho",
+          "mappingType": "direct",
+          "expectedQuestions": 5,
+          "questionWeight": 1,
+          "totalPoints": 5,
+          "officialDisciplineQuestions": 5,
+          "officialDisciplineTotalPoints": 5,
           "official": true
         }
       }
@@ -474321,6 +476391,571 @@
           "totalPoints": 70,
           "officialDisciplineQuestions": 70,
           "officialDisciplineTotalPoints": 70,
+          "official": true
+        }
+      }
+    },
+    {
+      "id": "etica-profissional-e-estatuto-da-advocacia",
+      "catalogId": "etica-profissional-e-estatuto-da-advocacia",
+      "name": "Ética Profissional e Estatuto da Advocacia",
+      "aliases": [],
+      "topics": [
+        {
+          "id": "oab25-direitos-e-prerrogativas-do-advogado-arts-6-e-7-do-eaoab",
+          "catalogId": "oab25-direitos-e-prerrogativas-do-advogado-arts-6-e-7-do-eaoab",
+          "name": "Direitos e prerrogativas do advogado (Arts. 6º e 7º do EAOAB)",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-inscricao-na-oab-incompatibilidades-e-impedimentos",
+          "catalogId": "oab25-inscricao-na-oab-incompatibilidades-e-impedimentos",
+          "name": "Inscrição na OAB, incompatibilidades e impedimentos",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-sociedade-de-advogados-advogado-empregado-e-honorarios-advocatic",
+          "catalogId": "oab25-sociedade-de-advogados-advogado-empregado-e-honorarios-advocatic",
+          "name": "Sociedade de advogados, advogado empregado e honorários advocatícios",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-infracoes-e-sancoes-disciplinares",
+          "catalogId": "oab25-infracoes-e-sancoes-disciplinares",
+          "name": "Infrações e sanções disciplinares",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-codigo-de-etica-e-disciplina-deveres-sigilo-e-publicidade-profis",
+          "catalogId": "oab25-codigo-de-etica-e-disciplina-deveres-sigilo-e-publicidade-profis",
+          "name": "Código de Ética e Disciplina: deveres, sigilo e publicidade profissional",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-estrutura-orgaos-da-oab-e-processo-disciplinar",
+          "catalogId": "oab25-estrutura-orgaos-da-oab-e-processo-disciplinar",
+          "name": "Estrutura, órgãos da OAB e processo disciplinar",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        }
+      ],
+      "examMetrics": {
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Ética Profissional e Estatuto da OAB",
+          "mappingType": "direct",
+          "expectedQuestions": 8,
+          "questionWeight": 1,
+          "totalPoints": 8,
+          "officialDisciplineQuestions": 8,
+          "officialDisciplineTotalPoints": 8,
+          "official": true
+        }
+      }
+    },
+    {
+      "id": "direito-do-consumidor",
+      "catalogId": "direito-do-consumidor",
+      "name": "Direito do Consumidor",
+      "aliases": [],
+      "topics": [
+        {
+          "id": "oab25-relacao-de-consumo-responsabilidade-pelo-fato-e-vicio-do-produto",
+          "catalogId": "oab25-relacao-de-consumo-responsabilidade-pelo-fato-e-vicio-do-produto",
+          "name": "Relação de consumo, responsabilidade pelo fato e vício do produto ou serviço",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "oab25-praticas-comerciais-abusivas-protecao-contratual-e-prescricao-no",
+          "catalogId": "oab25-praticas-comerciais-abusivas-protecao-contratual-e-prescricao-no",
+          "name": "Práticas comerciais abusivas, proteção contratual e prescrição no CDC",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        }
+      ],
+      "examMetrics": {
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Disciplinas Complementares OAB",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 18,
+          "officialDisciplineTotalPoints": 18,
+          "official": true
+        }
+      }
+    },
+    {
+      "id": "estatuto-da-crianca-e-do-adolescente",
+      "catalogId": "estatuto-da-crianca-e-do-adolescente",
+      "name": "Estatuto da Criança e do Adolescente",
+      "aliases": [],
+      "topics": [
+        {
+          "id": "oab25-direitos-fundamentais-guarda-tutela-adocao-e-medidas-socioeducat",
+          "catalogId": "oab25-direitos-fundamentais-guarda-tutela-adocao-e-medidas-socioeducat",
+          "name": "Direitos fundamentais, guarda, tutela, adoção e medidas socioeducativas",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        }
+      ],
+      "examMetrics": {
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Disciplinas Complementares OAB",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 18,
+          "officialDisciplineTotalPoints": 18,
+          "official": true
+        }
+      }
+    },
+    {
+      "id": "direito-internacional",
+      "catalogId": "direito-internacional",
+      "name": "Direito Internacional",
+      "aliases": [],
+      "topics": [
+        {
+          "id": "oab25-tratados-internacionais-nacionalidade-condicao-juridica-do-estra",
+          "catalogId": "oab25-tratados-internacionais-nacionalidade-condicao-juridica-do-estra",
+          "name": "Tratados internacionais, nacionalidade, condição jurídica do estrangeiro e LINDB",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        }
+      ],
+      "examMetrics": {
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Disciplinas Complementares OAB",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 18,
+          "officialDisciplineTotalPoints": 18,
+          "official": true
+        }
+      }
+    },
+    {
+      "id": "filosofia-do-direito",
+      "catalogId": "filosofia-do-direito",
+      "name": "Filosofia do Direito",
+      "aliases": [],
+      "topics": [
+        {
+          "id": "oab25-jusnaturalismo-positivismo-juridico-pos-positivismo-e-hermeneuti",
+          "catalogId": "oab25-jusnaturalismo-positivismo-juridico-pos-positivismo-e-hermeneuti",
+          "name": "Jusnaturalismo, positivismo jurídico, pós-positivismo e hermenêutica jurídica",
+          "examTags": [
+            "oab-exame-ordem"
+          ],
+          "institutions": [
+            "oab"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "oab-exame-ordem-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "oab-exame-ordem-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        }
+      ],
+      "examMetrics": {
+        "oab-exame-ordem-2025": {
+          "officialDiscipline": "Disciplinas Complementares OAB",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 18,
+          "officialDisciplineTotalPoints": 18,
+          "official": true
+        }
+      }
+    },
+    {
+      "id": "historia-e-geografia",
+      "catalogId": "historia-e-geografia",
+      "name": "História e Geografia",
+      "aliases": [],
+      "topics": [
+        {
+          "id": "enem25-brasil-colonia-imperio-e-republica-cidadania-trabalho-e-moviment",
+          "catalogId": "enem25-brasil-colonia-imperio-e-republica-cidadania-trabalho-e-moviment",
+          "name": "Brasil Colônia, Império e República: cidadania, trabalho e movimentos sociais",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-historia-contemporanea-guerras-mundiais-guerra-fria-e-globalizac",
+          "catalogId": "enem25-historia-contemporanea-guerras-mundiais-guerra-fria-e-globalizac",
+          "name": "História Contemporânea: guerras mundiais, Guerra Fria e globalização",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-geografia-fisica-clima-relevo-biomas-e-questoes-ambientais",
+          "catalogId": "enem25-geografia-fisica-clima-relevo-biomas-e-questoes-ambientais",
+          "name": "Geografia física: clima, relevo, biomas e questões ambientais",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-geografia-humana-e-geopolitica-urbanizacao-agronegocio-e-blocos",
+          "catalogId": "enem25-geografia-humana-e-geopolitica-urbanizacao-agronegocio-e-blocos",
+          "name": "Geografia humana e geopolítica: urbanização, agronegócio e blocos econômicos",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        }
+      ],
+      "examMetrics": {
+        "enem-matriz-2025": {
+          "officialDiscipline": "Ciências Humanas e suas Tecnologias",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 45,
+          "officialDisciplineTotalPoints": 45,
+          "official": true
+        }
+      }
+    },
+    {
+      "id": "filosofia-e-sociologia",
+      "catalogId": "filosofia-e-sociologia",
+      "name": "Filosofia e Sociologia",
+      "aliases": [],
+      "topics": [
+        {
+          "id": "enem25-teoria-do-conhecimento-etica-politica-classica-e-contemporanea",
+          "catalogId": "enem25-teoria-do-conhecimento-etica-politica-classica-e-contemporanea",
+          "name": "Teoria do conhecimento, ética, política clássica e contemporânea",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        },
+        {
+          "id": "enem25-cultura-industria-cultural-trabalho-e-estratificacao-social",
+          "catalogId": "enem25-cultura-industria-cultural-trabalho-e-estratificacao-social",
+          "name": "Cultura, indústria cultural, trabalho e estratificação social",
+          "examTags": [
+            "enem-matriz"
+          ],
+          "institutions": [
+            "inep"
+          ],
+          "aliases": [],
+          "sourceRefs": [
+            "enem-matriz-2025"
+          ],
+          "difficulty": null,
+          "incidence": null,
+          "examMetrics": {
+            "enem-matriz-2025": {
+              "questionWeight": 1,
+              "expectedQuestions": null,
+              "officialQuestionWeight": true,
+              "note": "O edital não fixa número de questões por tópico."
+            }
+          }
+        }
+      ],
+      "examMetrics": {
+        "enem-matriz-2025": {
+          "officialDiscipline": "Ciências Humanas e suas Tecnologias",
+          "mappingType": "subset",
+          "expectedQuestions": null,
+          "questionWeight": 1,
+          "totalPoints": null,
+          "officialDisciplineQuestions": 45,
+          "officialDisciplineTotalPoints": 45,
           "official": true
         }
       }

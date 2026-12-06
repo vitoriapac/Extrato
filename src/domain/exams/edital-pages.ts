@@ -127,6 +127,33 @@ function normalizeSearchIndexText(value: string): string {
     .toLowerCase();
 }
 
+/**
+ * Seleciona os índices das 2 a 3 matérias de maior peso no edital para virem expandidas (`<details open>`).
+ * Quando a distribuição usa blocos genéricos (ex.: "Conhecimentos Específicos"), cai nas 2 primeiras.
+ */
+export function selectPrioritySubjectIndices(model: EditalPageModel): Set<number> {
+  if (!model.distribution.length || !model.subjects.length) return new Set();
+  const topNames = model.distribution.slice(0, 3).map(row => normalizeSearchIndexText(row.name));
+  const indices = new Set<number>();
+
+  model.subjects.forEach((subject, idx) => {
+    const subNorm = normalizeSearchIndexText(subject.name);
+    const matches = topNames.some(
+      top =>
+        subNorm === top ||
+        (subNorm.length >= 5 && (top.includes(subNorm) || subNorm.includes(top)))
+    );
+    if (matches && indices.size < 3) indices.add(idx);
+  });
+
+  if (indices.size < Math.min(2, model.subjects.length)) {
+    for (let i = 0; i < Math.min(2, model.subjects.length); i++) {
+      indices.add(i);
+    }
+  }
+  return indices;
+}
+
 function pageHead(title: string, description: string, path: string, structuredData: unknown[]): string {
   return `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -163,10 +190,10 @@ export function renderEditalPageHtml(
   const importHref = `/app?edital=${model.id}`;
   const careerSlug = careerSlugForEditalId(model.id);
   const careerHub = getEditalCareerHub(careerSlug);
-  const title = `${model.title}: matérias, pesos e plano de estudos · Extrato de Estudos`;
+  const title = `${model.title} — Edital verticalizado: matérias, pesos e plano de estudos · Extrato de Estudos`;
   const description = model.totalQuestions
-    ? `${model.title}: ${model.totalQuestions} questões, peso de cada matéria, horas sugeridas por semana e ${model.topicsCount} tópicos. Importe o edital no Extrato e comece a estudar.`
-    : `${model.title}: ${model.subjects.length} matéria(s) e ${model.topicsCount} tópicos para estudar. Importe no Extrato e comece a estudar.`;
+    ? `${model.title} — Edital verticalizado: ${model.totalQuestions} questões, peso de cada matéria, horas sugeridas por semana e ${model.topicsCount} tópicos. Importe no Extrato e comece a estudar.`
+    : `${model.title} — Edital verticalizado: ${model.subjects.length} matéria(s) e ${model.topicsCount} tópicos para estudar. Importe no Extrato e comece a estudar.`;
   const structuredData = [
     {
       '@context': 'https://schema.org',
@@ -203,6 +230,27 @@ export function renderEditalPageHtml(
     },
   ];
 
+  const topDistribution = model.distribution.slice(0, 3);
+  const topShareSum = Math.min(
+    100,
+    Math.round(topDistribution.reduce((sum, row) => sum + row.sharePercent, 0) * 10) / 10
+  );
+  const focusSummary = topDistribution.length
+    ? `
+    <section class="edital-focus-summary" aria-labelledby="edital-foco-titulo">
+      <h2 id="edital-foco-titulo">Onde concentrar o foco nesta prova</h2>
+      <p class="note">As ${topDistribution.length} frentes de maior peso somam <strong>${formatNumber(topShareSum)}%</strong> da nota objetiva neste edital verticalizado:</p>
+      <ul class="edital-focus-list">
+${topDistribution
+  .map(
+    row =>
+      `        <li><strong>${escapeHtml(row.name)}</strong>: ${formatNumber(row.sharePercent)}% da prova (${row.questions} questões · sugestão de ${formatNumber(row.hoursPerWeek)} h/sem em uma rotina de ${REFERENCE_WEEKLY_HOURS} h)</li>`
+  )
+  .join('\n')}
+      </ul>
+    </section>`
+    : '';
+
   const distribution = model.distribution.length
     ? `
     <h2 id="distribuicao">Como a prova se divide</h2>
@@ -223,9 +271,10 @@ ${model.distribution
     : `
     <p class="note">Catálogo curado pelo Extrato de Estudos, não um edital oficial: não há distribuição de questões publicada.</p>`;
 
+  const priorityIndices = selectPrioritySubjectIndices(model);
   const subjects = model.subjects
     .map(
-      subject => `    <details>
+      (subject, index) => `    <details${priorityIndices.has(index) ? ' open' : ''}>
       <summary>${escapeHtml(subject.name)} <span class="tag">${subject.topics.length} tópico(s)</span></summary>
       <ul class="topics">
 ${subject.topics.map(topic => `        <li>${escapeHtml(topic.name)}${topic.incidence ? ` <span class="tag">incidência ${escapeHtml(topic.incidence.toLowerCase())}</span>` : ''}</li>`).join('\n')}
@@ -263,9 +312,9 @@ ${renderPublicHeader('editais')}
         <a class="cta-accent" href="${importHref}" data-edital-import="${model.id}">Importar no Extrato</a>
         <a class="cta-secondary" href="/editais/${careerHub.slug}">Mais em ${escapeHtml(careerHub.shortLabel)}</a>
       </div>
-      <p class="note">Grátis e sem cadastro: o app abre com as matérias deste edital prontas para revisar e montar o seu plano.</p>
+      <p class="note">Edital verticalizado: matérias, pesos e plano de estudos grátis e sem cadastro para começar no Extrato.</p>
     </div>
-${distribution}
+${focusSummary}${distribution}
 
     <h2 id="conteudo">Conteúdo: ${model.subjects.length} matéria(s), ${model.topicsCount} tópicos</h2>
 ${model.subjects.some(subject => subject.topics.some(topic => topic.incidence)) ? '    <p class="note">A incidência é uma estimativa do Extrato a partir de provas anteriores, não um dado da banca.</p>\n' : ''}${subjects}

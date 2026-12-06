@@ -262,7 +262,7 @@ export function AdminDashboardView({
                     {[
                       ['Assinaturas novas (30 dias)', kpis.newSubscriptions30d, 'Primeiro pagamento no período'],
                       ['Estornos (30 dias)', kpis.refunds30d, `${kpis.refundedOrdersCount} no total`],
-                      ['Anual / mensal', `${kpis.annualSubscribers} / ${kpis.monthlySubscribers}`, 'Pelo último pedido pago'],
+                      ['Anual / semestral / mensal', `${kpis.annualSubscribers} / ${kpis.semiannualSubscribers} / ${kpis.monthlySubscribers}`, 'Pelo último pedido pago'],
                       ['Em carência', kpis.inGracePeriod, 'Vencidos há até 3 dias, ainda com acesso'],
                       ['Testes grátis em andamento', kpis.trialsActive, 'Não entram no MRR'],
                       ['Pedidos pagos (total)', kpis.paidOrdersCount, `${formatCurrencyBRL(kpis.netRevenueCents)} líquido acumulado`],

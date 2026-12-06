@@ -114,6 +114,19 @@ export const EDITAL_CAREER_HUBS: readonly EditalCareerHub[] = [
     recommendedToolSlug: 'horas-ate-a-prova',
     recommendedToolLabel: 'Calculadora de Horas até a Prova',
   },
+  {
+    slug: 'exames-nacionais',
+    name: 'OAB e ENEM — Exames Nacionais',
+    shortLabel: 'OAB e ENEM',
+    seoTitle: 'Editais da OAB (1ª Fase) e ENEM (Matriz INEP) · Extrato de Estudos',
+    description:
+      'Estruturas verticalizadas do Exame de Ordem Unificado da OAB (80 questões FGV) e da Matriz Geral do ENEM (180 questões + Redação).',
+    lead: 'Matrizes completas da OAB 1ª Fase e do ENEM organizadas por área e peso para importar no seu ciclo de estudos.',
+    recommendedGuideSlug: 'como-montar-ciclo-de-estudos',
+    recommendedGuideLabel: 'Como montar um ciclo de estudos',
+    recommendedToolSlug: 'simulador-revisao-espacada',
+    recommendedToolLabel: 'Simulador de Revisão Espaçada',
+  },
 ];
 
 const HUB_BY_SLUG: Readonly<Record<EditalCareerSlug, EditalCareerHub>> = Object.freeze(
@@ -147,6 +160,9 @@ export function careerSlugForEditalId(id: EditalPageId | string): EditalCareerSl
     id.startsWith('correios-')
   ) {
     return 'administrativo-legislativo';
+  }
+  if (id.startsWith('oab-') || id.startsWith('enem-')) {
+    return 'exames-nacionais';
   }
   throw new Error(`Edital sem carreira mapeada em edital-careers.ts: ${id}`);
 }

@@ -122,6 +122,8 @@ test('buildProductionDist empacota privacidade.html, termos.html, sitemap.xml e 
     assert.match(policialHub, /Carreiras Policiais/);
     assert.match(searchScript, /editalIndexSearch/);
     assert.match(sitemap, /\/editais\/policiais<\/loc>/);
+    assert.match(sitemap, /\/editais\/exames-nacionais<\/loc>/);
+    assert.match(sitemap, /\/ferramentas\/simulador-revisao-espacada<\/loc>/);
     assert.match(sitemap, /\/privacidade/);
     assert.match(sitemap, /\/termos/);
     assert.match(sitemap, /\/guias<\/loc>/);
@@ -141,6 +143,11 @@ test('landing.html contém SSR pré-renderizado, tabela comparativa, preloads de
   assert.match(landingHtml, /<link rel="preload" href="\/fonts\/fraunces-latin-opsz-normal\.woff2"/);
   assert.match(landingHtml, /Seu estudo merece/);
   assert.match(landingHtml, /Comparativo Gratuito vs\. Pro/);
+  assert.match(landingHtml, /Comece direto por um concurso/);
+  assert.match(landingHtml, /href="\/editais\/bb-escriturario"/);
+  assert.match(landingHtml, /href="\/editais\/caixa-tbn"/);
+  assert.match(landingHtml, /href="\/editais\/inss-tecnico"/);
+  assert.match(landingHtml, /href="\/editais\/pf-agente-policia"/);
   assert.match(landingHtml, /fetchpriority="high"/);
   assert.match(landingHtml, /href="\/guias"/);
   assert.match(landingHtml, /href="\/privacidade"/);
@@ -153,7 +160,7 @@ test('landing.html contém SSR pré-renderizado, tabela comparativa, preloads de
     ld['@graph'].map(item => item['@type']),
     ['Organization', 'WebSite', 'SoftwareApplication', 'FAQPage']
   );
-  assert.equal(ld['@graph'][2].offers.length, 3);
+  assert.equal(ld['@graph'][2].offers.length, 4);
 });
 
 test('guias práticos (/guias e /guias/<slug>) têm SEO, JSON-LD válido, zero emojis e links válidos', () => {

@@ -107,14 +107,14 @@ test('catálogo grande permanece rápido e idempotente', () => {
   );
   assert.ok(performance.now() - started < 1000);
 });
-test('catálogo mestre contém 274 disciplinas e 15649 tópicos enriquecidos', () => {
+test('catálogo mestre contém 281 disciplinas e 15740 tópicos enriquecidos', () => {
   const validation = validateExamCatalog();
   assert.equal(CATALOG_VERSION, '2.2.0');
   assert.equal(validation.valid, true, validation.errors.join('\n'));
-  assert.equal(validation.subjects, 274);
-  assert.equal(validation.topics, 15649);
+  assert.equal(validation.subjects, 281);
+  assert.equal(validation.topics, 15740);
   assert.ok(getExamPreset('caixa-tbn-ti'));
-  assert.equal(EXAM_PRESETS.length, 226);
+  assert.equal(EXAM_PRESETS.length, 228);
   const combined = getExamPreset('bb-caixa'),
     pix = combined.subjects.flatMap(item => item.topics).filter(item => item.name === 'PIX');
   assert.equal(pix.length, 1);

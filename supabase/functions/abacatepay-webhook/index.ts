@@ -56,7 +56,7 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
 
   const { data: order, error: orderError } = await supabaseAdmin
     .from('billing_orders')
-    .select('id, user_id, status, amount_cents, plan_id')
+    .select('id, user_id, status, amount_cents, plan_id, provider_subscription_id')
     .eq('provider_billing_id', event.billingId)
     .maybeSingle();
 
@@ -73,11 +73,13 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
     }
 
     // Atualiza metadados do pagamento em billing_orders
+    const resolvedSubId = event.subscriptionId || order?.provider_subscription_id || null;
     const { error: metaError } = await supabaseAdmin
       .from('billing_orders')
       .update({
         fee_cents: event.feeCents || 0,
         payment_method: event.paymentMethod,
+        ...(resolvedSubId ? { provider_subscription_id: resolvedSubId } : {}),
       })
       .eq('id', order!.id);
     if (metaError) {
@@ -102,15 +104,19 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
       if (pixError) console.error('webhook: falha ao gravar PIX no perfil', pixError.message);
     }
 
-    // Se pago com cartão, grava marca e últimos 4 dígitos no perfil
+    // Se pago com cartão, grava marca, últimos 4 dígitos e se há recorrência mensal automática
     if (event.paymentMethod === 'card' && order?.user_id) {
+      const isRecurringCard = order.plan_id === 'pro_monthly';
       const { error: cardError } = await supabaseAdmin
         .from('profiles')
         .update({
           payment_method: 'card',
-          auto_renew: true,
+          auto_renew: isRecurringCard,
+          cancel_at_period_end: false,
+          subscription_paused_until: null,
           card_brand: event.cardBrand || null,
           card_last4: event.cardLast4 || null,
+          ...(resolvedSubId ? { provider_subscription_id: resolvedSubId } : {}),
           updated_at: new Date().toISOString(),
         })
         .eq('id', order.user_id);
@@ -171,8 +177,10 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
     return Response.json({ received: true, status: 'disputed' });
   }
 
-  if (event.type === 'refunded' && order?.user_id) {
-    const wasPaid = order.status === 'PAID';
+  // Conta excluída deixa o pedido sem dono (user_id nulo); o estorno ainda fecha o pedido.
+  if (event.type === 'refunded' && order) {
+    // O gatilho billing_orders_apply_refund (só em PAID -> REFUNDED) tira os dias do pedido e da
+    // indicação e volta ao Free se vencer. Pedido nunca pago não revoga nada.
     const { error: refundError } = await supabaseAdmin
       .from('billing_orders')
       .update({ status: 'REFUNDED' })
@@ -189,40 +197,7 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
       .eq('status', 'requested');
     if (requestError) console.error('webhook: falha ao fechar pedido de reembolso', requestError.message);
 
-    // Pedido que nunca foi pago não revoga nada (p.ex. Pro concedido pelo admin).
-    if (!wasPaid) return Response.json({ received: true, status: 'refunded_unpaid' });
-
-    // Outro pedido pago ainda cobre o período: reembolsar o antigo não tira o Pro atual.
-    const { data: otherPaid, error: otherError } = await supabaseAdmin
-      .from('billing_orders')
-      .select('id')
-      .eq('user_id', order.user_id)
-      .eq('status', 'PAID')
-      .neq('id', order.id)
-      .limit(1);
-    if (otherError) {
-      console.error('webhook: falha ao consultar outros pedidos', otherError.message);
-      return Response.json({ error: 'Falha interna.' }, { status: 500 });
-    }
-    if (otherPaid && otherPaid.length > 0) {
-      return Response.json({ received: true, status: 'refunded_kept_pro' });
-    }
-
-    const { error: revokeError } = await supabaseAdmin
-      .from('profiles')
-      .update({
-        plan_tier: 'free',
-        subscription_status: 'canceled',
-        auto_renew: false,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', order.user_id);
-    if (revokeError) {
-      console.error('webhook: falha ao revogar o Pro', revokeError.message);
-      return internalError();
-    }
-
-    return Response.json({ received: true, status: 'refunded' });
+    return Response.json({ received: true, status: order.status === 'PAID' ? 'refunded' : 'refunded_unpaid' });
   }
 
   if (event.type === 'canceled' && order?.user_id) {

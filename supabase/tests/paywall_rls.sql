@@ -1,5 +1,5 @@
 -- Teste manual do paywall (staging/local: psql -f ou SQL editor). Tudo em transação com ROLLBACK.
--- Falha com ASSERT se alguma regra quebrar. NÃO executado no CI.
+-- Falha com ASSERT se alguma regra quebrar. Roda no CI (job db-tests) sobre o Supabase local.
 BEGIN;
 
 INSERT INTO auth.users (id, email) VALUES
@@ -22,7 +22,7 @@ EXCEPTION WHEN OTHERS THEN
 END $$;
 
 -- O cliente não tem INSERT/UPDATE/SELECT direto em user_study_states: grava só por push_user_state.
-DO $
+DO $$
 DECLARE
   free_id uuid := '00000000-0000-0000-0000-0000000000a1';
   pro_id  uuid := '00000000-0000-0000-0000-0000000000b2';
@@ -35,7 +35,7 @@ BEGIN
   ASSERT (SELECT user_id FROM public.user_study_states WHERE user_id = pro_id) = pro_id, 'o RPC grava no titular do token';
   ASSERT pg_temp.try_as(free_id, format('UPDATE public.profiles SET plan_tier=''pro'' WHERE id=%L', free_id)) = 'denied', 'usuário não altera o próprio plano';
   ASSERT pg_temp.try_as(free_id, 'SELECT count(*) FROM public.user_study_states') = 'denied', 'cliente não lê a tabela direto';
-END $;
+END $$;
 
 -- Renovação: settle_billing_order soma sobre um Pro ativo e não herda vencimento de plano revogado.
 -- now() é fixo dentro da transação, então as datas esperadas são exatas.
@@ -196,7 +196,7 @@ BEGIN
 END $$;
 
 -- Teste grátis: um por conta, liga o Pro por 7 dias e vence sozinho pela data.
-DO $
+DO $$
 DECLARE
   trial_id uuid := public.profile_id_for_sub('user_2trialTeste');
   r jsonb;
@@ -222,6 +222,82 @@ BEGIN
   ASSERT NOT public.has_active_pro(trial_id), 'teste vencido perde o Pro';
   ASSERT pg_temp.try_as('00000000-0000-0000-0000-0000000000c3', 'SELECT public.start_pro_trial()') <> 'ok',
     'quem já é Pro não abre teste';
+END $$;
+
+-- Indicação: ao pagar, os dois ganham 30 dias; o estorno do pedido indicado devolve os dias.
+INSERT INTO auth.users (id, email) VALUES
+  ('00000000-0000-0000-0000-0000000001a1', 'indica@t.test'),
+  ('00000000-0000-0000-0000-0000000001b2', 'indicado@t.test');
+UPDATE public.profiles
+   SET referral_code = 'INDICA01', plan_tier = 'pro', subscription_status = 'active',
+       subscription_period_end = now() + interval '10 days'
+ WHERE id = '00000000-0000-0000-0000-0000000001a1';
+INSERT INTO public.billing_orders (id, user_id, provider_billing_id, plan_id, amount_cents, referred_by_code) VALUES
+  ('00000000-0000-0000-0000-00000000f1b2', '00000000-0000-0000-0000-0000000001b2', 'bill_indicado', 'pro_monthly', 1990, 'INDICA01');
+
+DO $$
+DECLARE
+  referrer uuid := '00000000-0000-0000-0000-0000000001a1';
+  referred uuid := '00000000-0000-0000-0000-0000000001b2';
+BEGIN
+  PERFORM public.settle_billing_order('00000000-0000-0000-0000-00000000f1b2');
+  ASSERT (SELECT subscription_period_end FROM public.profiles WHERE id = referrer) = now() + interval '40 days',
+    'quem indicou ganha 30 dias';
+  ASSERT (SELECT subscription_period_end FROM public.profiles WHERE id = referred) = now() + interval '61 days',
+    'o indicado ganha 31 + 30 dias';
+
+  UPDATE public.billing_orders SET status = 'REFUNDED' WHERE id = '00000000-0000-0000-0000-00000000f1b2';
+  ASSERT (SELECT status FROM public.referrals WHERE referred_id = referred) = 'revoked', 'estorno revoga a indicação';
+  ASSERT (SELECT subscription_period_end FROM public.profiles WHERE id = referrer) = now() + interval '10 days',
+    'estorno tira os 30 dias de quem indicou';
+  ASSERT (SELECT plan_tier FROM public.profiles WHERE id = referrer) = 'pro', 'quem indicou continua no próprio período';
+  ASSERT (SELECT subscription_period_end FROM public.profiles WHERE id = referred) = now(),
+    'estorno tira os 31 dias do pedido e os 30 da indicação';
+  ASSERT (SELECT plan_tier || '/' || subscription_status FROM public.profiles WHERE id = referred) = 'free/canceled',
+    'indicado sem período volta ao Free';
 END $;
+
+-- Estorno de renovação: ter um pedido pago mais antigo não deixa ficar com os dias estornados.
+INSERT INTO auth.users (id, email) VALUES ('00000000-0000-0000-0000-0000000001c9', 'reembolso@t.test');
+UPDATE public.profiles
+   SET plan_tier = 'pro', subscription_status = 'active', subscription_period_end = now() + interval '5 days'
+ WHERE id = '00000000-0000-0000-0000-0000000001c9';
+INSERT INTO public.billing_orders (id, user_id, provider_billing_id, plan_id, amount_cents, status, paid_at) VALUES
+  ('00000000-0000-0000-0000-00000000f1c8', '00000000-0000-0000-0000-0000000001c9', 'bill_antigo', 'pro_monthly', 1990, 'PAID', now() - interval '26 days');
+INSERT INTO public.billing_orders (id, user_id, provider_billing_id, plan_id, amount_cents) VALUES
+  ('00000000-0000-0000-0000-00000000f1c9', '00000000-0000-0000-0000-0000000001c9', 'bill_renovacao', 'pro_monthly', 1990);
+
+DO $
+DECLARE
+  uid uuid := '00000000-0000-0000-0000-0000000001c9';
+BEGIN
+  PERFORM public.settle_billing_order('00000000-0000-0000-0000-00000000f1c9');
+  ASSERT (SELECT subscription_period_end FROM public.profiles WHERE id = uid) = now() + interval '36 days',
+    'renovação soma 31 dias aos 5 que restavam';
+  UPDATE public.billing_orders SET status = 'REFUNDED' WHERE id = '00000000-0000-0000-0000-00000000f1c9';
+  ASSERT (SELECT subscription_period_end FROM public.profiles WHERE id = uid) = now() + interval '5 days',
+    'estorno da renovação tira os 31 dias mesmo com pedido antigo pago';
+  ASSERT (SELECT plan_tier FROM public.profiles WHERE id = uid) = 'pro', 'os 5 dias do pedido antigo continuam';
+  UPDATE public.billing_orders SET status = 'REFUNDED' WHERE id = '00000000-0000-0000-0000-00000000f1c8';
+  ASSERT (SELECT plan_tier || '/' || subscription_status FROM public.profiles WHERE id = uid) = 'free/canceled',
+    'estornar o último período volta ao Free';
+END $$;
+
+-- Plano semestral (183 dias): liquidação soma 183 dias e estorno remove 183 dias.
+INSERT INTO auth.users (id, email) VALUES ('00000000-0000-0000-0000-0000000001d1', 'semestral@t.test');
+INSERT INTO public.billing_orders (id, user_id, provider_billing_id, plan_id, amount_cents) VALUES
+  ('00000000-0000-0000-0000-00000000f1d1', '00000000-0000-0000-0000-0000000001d1', 'bill_semestral', 'pro_semiannual', 9990);
+
+DO $$
+DECLARE
+  uid uuid := '00000000-0000-0000-0000-0000000001d1';
+BEGIN
+  PERFORM public.settle_billing_order('00000000-0000-0000-0000-00000000f1d1');
+  ASSERT (SELECT subscription_period_end FROM public.profiles WHERE id = uid) = now() + interval '183 days',
+    'semestral soma 183 dias';
+  UPDATE public.billing_orders SET status = 'REFUNDED' WHERE id = '00000000-0000-0000-0000-00000000f1d1';
+  ASSERT (SELECT plan_tier || '/' || subscription_status FROM public.profiles WHERE id = uid) = 'free/canceled',
+    'estorno do semestral tira 183 dias e volta ao Free';
+END $$;
 
 ROLLBACK;

@@ -340,6 +340,48 @@ export const TOOL_PAGES: readonly ToolPageModel[] = [
       { href: '/ferramentas/meta-questoes-concurso', label: 'Calculadora de meta de questões até a prova' },
     ],
   },
+  {
+    slug: 'simulador-revisao-espacada',
+    title: 'Simulador de carga de revisão espaçada (SM-2 vs. 24h/7d/30d)',
+    seoTitle: 'Simulador de revisão espaçada SM-2 vs. 24h/7d/30d · Extrato de Estudos',
+    description:
+      'Compare semana a semana o volume acumulado de revisões entre intervalos fixos (24h/7d/30d) e o algoritmo adaptativo SM-2 ao longo do ciclo de estudos.',
+    category: 'Revisão',
+    howToInterpretTitle: 'Por que intervalos fixos travam a rotina depois da 4ª semana',
+    howToInterpretParagraphs: [
+      'No modelo fixo 24h/7d/30d, todos os tópicos recebem as mesmas revisões independentemente de você dominar ou errar o assunto. Conforme o edital avança, o acúmulo de revisões semanais consome quase todo o tempo de estudo novo.',
+      'O algoritmo SM-2 adapta o espaçamento conforme seu desempenho real: conteúdos firmes avançam para intervalos maiores enquanto os pontos frágeis voltam mais cedo, mantendo a retenção sem sobrecarregar a semana.',
+    ],
+    appConnectionTitle: 'Automatize sua fila de revisões SM-2 no Extrato',
+    appConnectionBody:
+      'No Extrato de Estudos, cada sessão e erro registrado no Caderno de Erros agenda automaticamente a próxima revisão no momento certo, sem planilhas nem contas manuais.',
+    appPrimaryLabel: 'Usar revisão SM-2 grátis no app',
+    appPrimaryHref: '/app',
+    appSecondaryLabel: 'Ler guia completo de SM-2',
+    appSecondaryHref: '/guias/revisao-espacada-sm2-concursos',
+    faqs: [
+      {
+        question: 'Qual é a diferença prática entre 24h/7d/30d e o algoritmo SM-2?',
+        answer:
+          'O método 24h/7d/30d repete os mesmos prazos para qualquer assunto. Já o SM-2 ajusta o multiplicador do próximo intervalo conforme a facilidade ou dificuldade que você demonstrou na revisão.',
+      },
+      {
+        question: 'Quantos tópicos novos por semana são sustentáveis junto com revisões?',
+        answer:
+          'Para quem estuda de 2 a 3 horas por dia, entre 4 e 8 tópicos novos por semana costumam manter a fila de revisões abaixo de 30% da carga semanal no SM-2.',
+      },
+      {
+        question: 'O que acontece quando erro um tópico difícil no SM-2?',
+        answer:
+          'O intervalo volta para o início (1 dia e depois 6 dias) para reforçar a memória, enquanto os tópicos já dominados continuam sendo espaçados para liberar tempo.',
+      },
+    ],
+    relatedLinks: [
+      { href: '/guias/revisao-espacada-sm2-concursos', label: 'Guia: Revisão espaçada SM-2 para concursos' },
+      { href: '/ferramentas/horas-ate-a-prova', label: 'Calculadora de horas líquidas até a prova' },
+      { href: '/ferramentas/modelo-caderno-de-erros', label: 'Modelo imprimível de caderno de erros' },
+    ],
+  },
 ];
 
 const TOOL_MAP = new Map<string, ToolPageModel>(TOOL_PAGES.map(tool => [tool.slug, tool]));

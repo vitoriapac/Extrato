@@ -680,11 +680,11 @@ export function SalesLandingPage({
                 </p>
               </div>
 
-              {/* Seletor de Ciclo Anual / Mensal */}
+              {/* Seletor de Ciclo Anual / Semestral / Mensal */}
               <div
                 role="group"
                 aria-label="Escolher periodicidade do Plano Pro"
-                class="inline-flex rounded border border-border-default bg-surface-subtle p-1 gap-1 self-start"
+                class="inline-flex flex-wrap rounded border border-border-default bg-surface-subtle p-1 gap-1 self-start"
               >
                 <button
                   type="button"
@@ -697,6 +697,18 @@ export function SalesLandingPage({
                   }`}
                 >
                   Anual (R$ 14,90/mês · -25%)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCycle('semiannual')}
+                  aria-pressed={selectedCycle === 'semiannual'}
+                  class={`min-h-touch sm:min-h-control inline-flex items-center justify-center px-3 py-1 rounded text-xs font-medium cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                    selectedCycle === 'semiannual'
+                      ? 'bg-surface-card text-text border border-border-default'
+                      : 'bg-transparent text-secondary hover:text-text border border-transparent'
+                  }`}
+                >
+                  Semestral (R$ 99,90 · 6m)
                 </button>
                 <button
                   type="button"

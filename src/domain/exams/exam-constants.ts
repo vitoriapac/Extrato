@@ -224,6 +224,8 @@ export const EXAM_TAGS = Object.freeze({
   PF_ADM_PSICOLOGO_ORGANIZACIONAL: 'pf-adm-psicologo-organizacional',
   PF_ADM_PEDAGOGIA: 'pf-adm-pedagogia',
   PF_ADM_COMUNICACAO_SOCIAL: 'pf-adm-comunicacao-social',
+  OAB_EXAME_ORDEM: 'oab-exame-ordem',
+  ENEM_MATRIZ: 'enem-matriz',
 });
 export const EXAM_TAG_LABELS: Readonly<Record<string, string>> = Object.freeze({
   [EXAM_TAGS.BB]: 'Banco do Brasil — Escriturário',
@@ -450,6 +452,8 @@ export const EXAM_TAG_LABELS: Readonly<Record<string, string>> = Object.freeze({
   'pf-adm-psicologo-organizacional': 'PF — Psicólogo Organizacional',
   'pf-adm-pedagogia': 'PF — Pedagogia',
   'pf-adm-comunicacao-social': 'PF — Técnico em Comunicação Social',
+  'oab-exame-ordem': 'OAB — Exame de Ordem 1ª Fase',
+  'enem-matriz': 'ENEM — Matriz de Referência',
 });
 export const INSTITUTIONS = Object.freeze({ BB: 'bb', CAIXA: 'caixa', TJSP: 'tjsp', PCSP: 'pcsp', PRF: 'prf', PF: 'pf' });
 export const EXAM_SOURCES = Object.freeze({
@@ -2020,6 +2024,20 @@ export const EXAM_SOURCES = Object.freeze({
     official: true,
     label: 'Edital nº 1/2025 — PF Administrativo (Cebraspe)',
   }),
+  'oab-exame-ordem-2025': Object.freeze({
+    institution: 'oab',
+    year: 2025,
+    role: 'Exame da Ordem — 1ª Fase Objetiva',
+    official: true,
+    label: 'Edital Exame de Ordem Unificado (FGV)',
+  }),
+  'enem-matriz-2025': Object.freeze({
+    institution: 'inep',
+    year: 2025,
+    role: 'Exame Nacional do Ensino Médio',
+    official: true,
+    label: 'Matriz de Referência do ENEM (INEP)',
+  }),
 });
 /** Sigla curta da instituição, usada nos selos dos tópicos. */
 export const INSTITUTION_BADGES: Readonly<Record<string, string>> = Object.freeze({
@@ -2037,6 +2055,8 @@ export const INSTITUTION_BADGES: Readonly<Record<string, string>> = Object.freez
   petrobras: 'Petrobras',
   transpetro: 'Transpetro',
   cnu: 'CNU',
+  oab: 'OAB',
+  inep: 'ENEM',
 });
 export function institutionForExamTag(tag: string) {
   if (tag === EXAM_TAGS.BB) return INSTITUTIONS.BB;

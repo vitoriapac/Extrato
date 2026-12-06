@@ -25,6 +25,7 @@ import {
   calculateWeightedExamScore,
   evaluateStudyPlanDiagnostic,
   generateWeightedStudyCycle,
+  simulateSpacedRepetitionLoad,
 } from '../../src/domain/tools/free-tools-calc.js';
 import { FreeToolApp } from '../../src/ui/tools/FreeToolApp.js';
 
@@ -187,8 +188,8 @@ test('calculateQuestionGoalPlan, evaluateStudyPlanDiagnostic e buildErrorNoteboo
   assert.equal(sheet.legendItems.length, 4);
 });
 
-test('páginas SSR de /ferramentas e todas as 7 ferramentas têm Schema válido, zero inline scripts e links válidos', () => {
-  assert.equal(TOOL_PAGES.length, 7);
+test('páginas SSR de /ferramentas e todas as 8 ferramentas têm Schema válido, zero inline scripts e links válidos', () => {
+  assert.equal(TOOL_PAGES.length, 8);
   assert.equal(getToolPageBySlug('nao-existe'), null);
 
   const hubHtml = renderToolIndexHtml();
@@ -248,7 +249,7 @@ test('páginas SSR de /ferramentas e todas as 7 ferramentas têm Schema válido,
   }
 });
 
-test('renderSitemapXml e buildProductionDist empacotam /ferramentas, os 7 HTMLs e tools.bundle.js', async () => {
+test('renderSitemapXml e buildProductionDist empacotam /ferramentas, os 8 HTMLs e tools.bundle.js', async () => {
   const xml = renderSitemapXml(['bb-escriturario'], '2026-12-05', ['como-montar-ciclo-de-estudos'], TOOL_PAGE_SLUGS);
   assert.match(xml, /<loc>https:\/\/extratoestudos\.com\.br\/ferramentas<\/loc>/);
   for (const slug of TOOL_PAGE_SLUGS) {
@@ -273,4 +274,31 @@ test('renderSitemapXml e buildProductionDist empacotam /ferramentas, os 7 HTMLs 
 
   assert.match(read('sitemap.xml'), /\/ferramentas<\/loc>/);
   assert.match(read('landing.html'), /href="\/ferramentas"/);
+});
+
+test('simulateSpacedRepetitionLoad compara modelo fixo vs SM-2 e HoursUntilExamTool expõe handoff para /app', () => {
+  const easy = simulateSpacedRepetitionLoad({
+    newTopicsPerWeek: 6,
+    minutesPerReview: 10,
+    weeks: 12,
+    difficulty: 'facil',
+  });
+  assert.equal(easy.weeks.length, 12);
+  assert.ok(easy.totalSm2Reviews < easy.totalFixedReviews);
+  assert.ok(easy.savedReviewsPercent > 0);
+
+  const hard = simulateSpacedRepetitionLoad({
+    newTopicsPerWeek: 6,
+    minutesPerReview: 10,
+    weeks: 12,
+    difficulty: 'dificil',
+  });
+  assert.ok(hard.totalSm2Reviews >= easy.totalSm2Reviews);
+
+  const simSsr = renderToString(h(FreeToolApp, { slug: 'simulador-revisao-espacada', examPresets: [] }));
+  assert.match(simSsr, /Simulador de carga de revisão espaçada/);
+  assert.match(simSsr, /Aplicar revisão SM-2 grátis no Extrato/);
+
+  const hoursSsr = renderToString(h(FreeToolApp, { slug: 'horas-ate-a-prova', examPresets: [] }));
+  assert.match(hoursSsr, /Abrir esse plano grátis no Extrato/);
 });

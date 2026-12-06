@@ -124,14 +124,20 @@ export function buildTrialExpiredEmail(displayName: string | null): LifecycleEma
   return { subject, text, html, ctaLabel, ctaUrl };
 }
 
+function cycleQueryParam(cycle: 'monthly' | 'semiannual' | 'annual'): 'mensal' | 'semestral' | 'anual' {
+  if (cycle === 'monthly') return 'mensal';
+  if (cycle === 'semiannual') return 'semestral';
+  return 'anual';
+}
+
 /** Lembrete D-7 ou D-1 de vencimento do Pro via PIX, com deep-link para o ciclo do assinante. */
 export function buildPixExpiringEmail(
   displayName: string | null,
   diffDays: number,
   endDateBr: string,
-  cycle: 'monthly' | 'annual' = 'annual'
+  cycle: 'monthly' | 'semiannual' | 'annual' = 'annual'
 ): LifecycleEmailContent {
-  const cicloParam = cycle === 'monthly' ? 'mensal' : 'anual';
+  const cicloParam = cycleQueryParam(cycle);
   const ctaUrl = `${APP_URL}?upgrade=pro&ciclo=${cicloParam}`;
   const ctaLabel = 'Renovar no PIX agora';
   const subject =
@@ -158,9 +164,9 @@ export function buildPixExpiringEmail(
 export function buildPixExpiredRecoveryEmail(
   displayName: string | null,
   endDateBr: string,
-  cycle: 'monthly' | 'annual' = 'annual'
+  cycle: 'monthly' | 'semiannual' | 'annual' = 'annual'
 ): LifecycleEmailContent {
-  const cicloParam = cycle === 'monthly' ? 'mensal' : 'anual';
+  const cicloParam = cycleQueryParam(cycle);
   const ctaUrl = `${APP_URL}?upgrade=pro&ciclo=${cicloParam}`;
   const ctaLabel = 'Reativar Extrato Pro no PIX';
   const subject = 'Sua assinatura PIX venceu — reative em 1 minuto';

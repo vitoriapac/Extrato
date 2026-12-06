@@ -7,6 +7,7 @@ export const EDITAL_CAREER_SLUGS = [
   'cnu',
   'petroleo-energia',
   'administrativo-legislativo',
+  'exames-nacionais',
 ] as const;
 
 export type EditalCareerSlug = (typeof EDITAL_CAREER_SLUGS)[number];

@@ -217,3 +217,29 @@ test('editais: hubs por carreira cobrem 100% dos editais sem colisão de slug', 
   assert.match(relatedPageHtml, /href="\/editais\/tjsp-oficial-justica"/);
   assert.doesNotMatch(relatedPageHtml, /<script(?! type="application\/ld\+json")/);
 });
+
+test('SEO #7 e exames nacionais (OAB e ENEM): foco nas top 3 matérias, <details open> e título verticalizado', () => {
+  const bb = buildEditalPageModel('bb-escriturario');
+  const bbHtml = renderEditalPageHtml(bb);
+  assert.match(bbHtml, /Edital verticalizado: matérias, pesos e plano de estudos/);
+  assert.match(bbHtml, /Onde concentrar o foco nesta prova/);
+  assert.ok((bbHtml.match(/<details open>/g) || []).length >= 2);
+
+  const oab = buildEditalPageModel('oab-exame-ordem');
+  assert.equal(oab.totalQuestions, 80);
+  assert.equal(oab.distribution.reduce((sum, r) => sum + r.questions, 0), 80);
+  assert.equal(careerSlugForEditalId('oab-exame-ordem'), 'exames-nacionais');
+  const oabHtml = renderEditalPageHtml(oab);
+  assert.match(oabHtml, /Onde concentrar o foco nesta prova/);
+  assert.ok((oabHtml.match(/<details open>/g) || []).length >= 2);
+
+  const enem = buildEditalPageModel('enem-matriz');
+  assert.equal(enem.totalQuestions, 180);
+  assert.equal(enem.distribution.reduce((sum, r) => sum + r.questions, 0), 180);
+  assert.equal(careerSlugForEditalId('enem-matriz'), 'exames-nacionais');
+
+  const curadoTi = buildEditalPageModel('caixa-tbn-ti');
+  const tiHtml = renderEditalPageHtml(curadoTi);
+  assert.doesNotMatch(tiHtml, /Onde concentrar o foco nesta prova/);
+  assert.doesNotMatch(tiHtml, /<details open>/);
+});

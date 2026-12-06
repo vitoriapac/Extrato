@@ -108,5 +108,22 @@ test('painel admin: normaliza linhas do banco (snake_case) e calcula a receita',
   const kpis = calculateAdminKpis(profiles, orders, NOW);
   assert.equal(kpis.mrrCents, 1490);
   assert.equal(kpis.annualSubscribers, 1);
+  assert.equal(kpis.semiannualSubscribers, 0);
   assert.equal(kpis.activePast7DaysCount, 1);
+});
+
+test('receita: plano semestral entra no MRR como R$ 16,65/mês e conta semiannualSubscribers', () => {
+  const profiles = [profile('semestral')];
+  const orders = [
+    order('o_sem', 'semestral', {
+      planId: 'pro_semiannual',
+      amountCents: 9990,
+      feeCents: 80,
+    }),
+  ];
+  const kpis = calculateAdminKpis(profiles, orders, NOW);
+  assert.equal(kpis.mrrCents, 1665);
+  assert.equal(kpis.semiannualSubscribers, 1);
+  assert.equal(kpis.annualSubscribers, 0);
+  assert.equal(kpis.monthlySubscribers, 0);
 });

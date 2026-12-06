@@ -224,5 +224,7 @@ export const EXAM_PRESET_OPTIONS = Object.freeze([
   Object.freeze({ id: 'pf-adm-psicologo-organizacional', name: 'PF — Psicólogo Organizacional' }),
   Object.freeze({ id: 'pf-adm-pedagogia', name: 'PF — Técnico em Assuntos Educacionais (Pedagogia)' }),
   Object.freeze({ id: 'pf-adm-comunicacao-social', name: 'PF — Técnico em Comunicação Social' }),
+  Object.freeze({ id: 'oab-exame-ordem', name: 'OAB — Exame de Ordem Unificado (1ª Fase)' }),
+  Object.freeze({ id: 'enem-matriz', name: 'ENEM — Matriz Geral de Referência' }),
   Object.freeze({ id: 'empty', name: 'Estrutura vazia' }),
 ]);

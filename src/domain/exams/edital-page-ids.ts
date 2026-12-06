@@ -224,6 +224,8 @@ export const EDITAL_PAGE_IDS = [
   'pf-adm-psicologo-organizacional',
   'pf-adm-pedagogia',
   'pf-adm-comunicacao-social',
+  'oab-exame-ordem',
+  'enem-matriz',
 ] as const;
 export type EditalPageId = (typeof EDITAL_PAGE_IDS)[number];
 

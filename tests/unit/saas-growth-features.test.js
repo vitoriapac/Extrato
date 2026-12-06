@@ -190,16 +190,20 @@ test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem d
   const welcome = buildTrialWelcomeEmail('Ana', '12/12/2026');
   const expired = buildTrialExpiredEmail('Ana');
   const pixD7 = buildPixExpiringEmail('Ana', 7, '12/12/2026', 'monthly');
+  const pixSemD1 = buildPixExpiringEmail('Ana', 1, '12/12/2026', 'semiannual');
   const pixRec = buildPixExpiredRecoveryEmail('Ana', '10/12/2026', 'annual');
+  const pixSemRec = buildPixExpiredRecoveryEmail('Ana', '10/12/2026', 'semiannual');
   const m2a = buildMonthlyToAnnualNudgeEmail('Ana');
 
   assert.match(welcome.ctaUrl, /\?conta=1/);
   assert.match(expired.ctaUrl, /\?upgrade=pro&ciclo=anual/);
   assert.match(pixD7.ctaUrl, /\?upgrade=pro&ciclo=mensal/);
+  assert.match(pixSemD1.ctaUrl, /\?upgrade=pro&ciclo=semestral/);
   assert.match(pixRec.ctaUrl, /\?upgrade=pro&ciclo=anual/);
+  assert.match(pixSemRec.ctaUrl, /\?upgrade=pro&ciclo=semestral/);
   assert.match(m2a.subject, /R\$ 60,00/);
 
-  for (const msg of [welcome, expired, pixD7, pixRec, m2a]) {
+  for (const msg of [welcome, expired, pixD7, pixSemD1, pixRec, pixSemRec, m2a]) {
     assert.equal(emojiRegex.test(msg.subject), false);
     assert.equal(emojiRegex.test(msg.text), false);
     assert.equal(emojiRegex.test(msg.html), false);

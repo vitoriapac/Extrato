@@ -163,6 +163,21 @@ jobs:
             playwright-report/
           if-no-files-found: ignore
           retention-days: 14
+  db-tests:
+    # Regras de cobrança em SQL (liquidação, indicação, estorno, paywall) contra as migrations.
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start local Postgres with migrations
+        run: supabase db start
+      - name: Run SQL tests
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/paywall_rls.sql
   experience:
     needs: changes
     if: needs.changes.outputs.experience == 'true' && needs.changes.outputs.docs_only != 'true'

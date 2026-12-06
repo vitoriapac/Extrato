@@ -4755,5 +4755,101 @@
         "totalPoints": 70
       }
     }
+  },
+  "oab-exame-ordem-2025": {
+    "label": "OAB — Exame de Ordem Unificado (1ª Fase) 2025",
+    "totalQuestions": 80,
+    "totalObjectivePoints": 80,
+    "scoringNote": "Prova objetiva com 80 questões de múltipla escolha (4 alternativas). É aprovado para a 2ª fase quem obtém ao menos 40 acertos (50%).",
+    "disciplines": {
+      "Ética Profissional e Estatuto da OAB": {
+        "questions": 8,
+        "questionWeight": 1,
+        "totalPoints": 8
+      },
+      "Direito Constitucional": {
+        "questions": 6,
+        "questionWeight": 1,
+        "totalPoints": 6
+      },
+      "Direito Civil": {
+        "questions": 6,
+        "questionWeight": 1,
+        "totalPoints": 6
+      },
+      "Direito Processual Civil": {
+        "questions": 6,
+        "questionWeight": 1,
+        "totalPoints": 6
+      },
+      "Direito Penal": {
+        "questions": 6,
+        "questionWeight": 1,
+        "totalPoints": 6
+      },
+      "Direito Processual Penal": {
+        "questions": 6,
+        "questionWeight": 1,
+        "totalPoints": 6
+      },
+      "Direito Administrativo": {
+        "questions": 5,
+        "questionWeight": 1,
+        "totalPoints": 5
+      },
+      "Direito do Trabalho": {
+        "questions": 5,
+        "questionWeight": 1,
+        "totalPoints": 5
+      },
+      "Direito Processual do Trabalho": {
+        "questions": 5,
+        "questionWeight": 1,
+        "totalPoints": 5
+      },
+      "Direito Tributário": {
+        "questions": 5,
+        "questionWeight": 1,
+        "totalPoints": 5
+      },
+      "Direito Empresarial": {
+        "questions": 4,
+        "questionWeight": 1,
+        "totalPoints": 4
+      },
+      "Disciplinas Complementares OAB": {
+        "questions": 18,
+        "questionWeight": 1,
+        "totalPoints": 18
+      }
+    }
+  },
+  "enem-matriz-2025": {
+    "label": "ENEM — Matriz Geral de Referência 2025",
+    "totalQuestions": 180,
+    "totalObjectivePoints": 180,
+    "scoringNote": "180 questões objetivas corrigidas pela Teoria de Resposta ao Item (TRI), divididas em 4 áreas de 45 itens, além de Redação dissertativo-argumentativa (até 1.000 pontos).",
+    "disciplines": {
+      "Linguagens, Códigos e suas Tecnologias": {
+        "questions": 45,
+        "questionWeight": 1,
+        "totalPoints": 45
+      },
+      "Ciências Humanas e suas Tecnologias": {
+        "questions": 45,
+        "questionWeight": 1,
+        "totalPoints": 45
+      },
+      "Ciências da Natureza e suas Tecnologias": {
+        "questions": 45,
+        "questionWeight": 1,
+        "totalPoints": 45
+      },
+      "Matemática e suas Tecnologias": {
+        "questions": 45,
+        "questionWeight": 1,
+        "totalPoints": 45
+      }
+    }
   }
 }

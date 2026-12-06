@@ -203,34 +203,6 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     publishedAt: '2025-04-25T00:00:00Z',
   },
   {
-    id: 'oab-exame-ordem',
-    slug: 'oab-exame-ordem',
-    title: 'OAB — Exame de Ordem Unificado (1ª Fase)',
-    organizerBanca: 'FGV',
-    examYear: 2024,
-    category: 'oab',
-    isPremium: true,
-    version: '2026-v1',
-    description: 'Exame de Ordem FGV (80 questões). Mapeamento das 17 disciplinas com peso em Ética e Estatuto da Advocacia.',
-    subjectsCount: 6,
-    topicsCount: 40,
-    publishedAt: '2024-01-20T00:00:00Z',
-  },
-  {
-    id: 'enem-matriz-2024',
-    slug: 'enem-matriz-2024',
-    title: 'ENEM — Matriz Geral de Referência',
-    organizerBanca: 'INEP',
-    examYear: 2024,
-    category: 'enem',
-    isPremium: true,
-    version: '2026-v1',
-    description: 'Matriz Oficial do Exame Nacional do Ensino Médio dividida pelas 4 áreas do conhecimento do INEP.',
-    subjectsCount: 4,
-    topicsCount: 32,
-    publishedAt: '2024-04-01T00:00:00Z',
-  },
-  {
     id: 'pf-delegado-2025',
     slug: 'pf-delegado-2025',
     title: 'PF — Delegado de Polícia Federal',
@@ -3212,6 +3184,34 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     topicsCount: 94,
     publishedAt: '2025-04-28T00:00:00Z',
   },
+  {
+    id: 'oab-exame-ordem-2025',
+    slug: 'oab-exame-ordem-2025',
+    title: 'OAB — Exame de Ordem Unificado (1ª Fase)',
+    organizerBanca: 'FGV',
+    examYear: 2025,
+    category: 'oab',
+    isPremium: false,
+    version: '2026-v2',
+    description: 'Estrutura oficial da 1ª Fase da OAB com 80 questões distribuídas nas 20 disciplinas do Exame de Ordem (Ética, Const., Civil, Penal, Trabalho, Tributário e complementares).',
+    subjectsCount: 20,
+    topicsCount: 66,
+    publishedAt: '2025-02-01T00:00:00Z',
+  },
+  {
+    id: 'enem-matriz-2025',
+    slug: 'enem-matriz-2025',
+    title: 'ENEM — Matriz Geral de Referência',
+    organizerBanca: 'INEP',
+    examYear: 2025,
+    category: 'enem',
+    isPremium: false,
+    version: '2026-v2',
+    description: 'Matriz completa do ENEM (180 questões objetivas em Linguagens, Humanas, Natureza e Matemática + Redação) pronta para planejar sua semana.',
+    subjectsCount: 8,
+    topicsCount: 25,
+    publishedAt: '2025-02-01T00:00:00Z',
+  },
 ];
 
 /**
@@ -3309,60 +3309,6 @@ export const BUILTIN_BLUEPRINTS: Record<string, ExamCatalogBlueprint> = {
         topics: [
           { id: 'vn-bb-1', name: 'Técnicas de vendas e atendimento ao cliente', importance: 2.0 },
           { id: 'vn-bb-2', name: 'Código de Defesa do Consumidor e Ouvidoria', importance: 1.8 },
-        ],
-      },
-    ],
-  },
-  'oab-exame-ordem': {
-    id: 'oab-exame-ordem',
-    name: 'OAB — Exame de Ordem 1ª Fase',
-    version: '2026-v1',
-    sources: ['oab-exame-ordem-2024'],
-    subjects: [
-      {
-        id: 'etica-oab',
-        name: 'Ética Profissional e Estatuto da Advocacia',
-        weight: 3.0,
-        importance: 2.8,
-        topics: [
-          { id: 'et-1', name: 'Direitos e prerrogativas do advogado (Art. 7º EAOAB)', importance: 2.5 },
-          { id: 'et-2', name: 'Infrações e sanções disciplinares', importance: 2.1 },
-        ],
-      },
-      {
-        id: 'dir-const-oab',
-        name: 'Direito Constitucional',
-        weight: 2.0,
-        importance: 1.9,
-        topics: [
-          { id: 'dco-1', name: 'Controle de constitucionalidade difuso e concentrado', importance: 2.0 },
-        ],
-      },
-    ],
-  },
-  'enem-matriz-2024': {
-    id: 'enem-matriz-2024',
-    name: 'ENEM — Matriz Geral de Referência',
-    version: '2026-v1',
-    sources: ['enem-inep-2024'],
-    subjects: [
-      {
-        id: 'mat-enem',
-        name: 'Matemática e suas Tecnologias',
-        weight: 1.5,
-        importance: 2.0,
-        topics: [
-          { id: 'mt-1', name: 'Razão, proporção, regra de três e porcentagem', importance: 2.2 },
-          { id: 'mt-2', name: 'Geometria plana e espacial (cálculo de áreas e volumes)', importance: 2.0 },
-        ],
-      },
-      {
-        id: 'cn-enem',
-        name: 'Ciências da Natureza e suas Tecnologias',
-        weight: 1.0,
-        importance: 1.5,
-        topics: [
-          { id: 'cn-1', name: 'Ecologia, ciclos biogeoquímicos e sustentabilidade', importance: 1.8 },
         ],
       },
     ],
@@ -3732,6 +3678,8 @@ const PRESET_BACKED_BLUEPRINTS: Record<string, string> = {
   'pf-adm-psicologo-organizacional-2025': 'pf-adm-psicologo-organizacional',
   'pf-adm-pedagogia-2025': 'pf-adm-pedagogia',
   'pf-adm-comunicacao-social-2025': 'pf-adm-comunicacao-social',
+  'oab-exame-ordem-2025': 'oab-exame-ordem',
+  'enem-matriz-2025': 'enem-matriz',
 };
 
 interface RawPresetLike {

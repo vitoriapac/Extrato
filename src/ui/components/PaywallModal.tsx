@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import {
   CARD_PAYMENTS_ENABLED,
   PRO_SALES_OPEN,
@@ -77,7 +77,18 @@ export function PaywallModal({
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>(defaultCycle);
   const [chosenMethod, setPaymentMethod] = useState<PaymentMethod>(defaultPaymentMethod);
   const paymentMethod: PaymentMethod = CARD_PAYMENTS_ENABLED ? chosenMethod : 'pix';
-  const [selectedInstallments, setSelectedInstallments] = useState<number>(12);
+  const [selectedInstallments, setSelectedInstallments] = useState<number>(
+    PRICING_PLANS[defaultCycle].maxCardInstallments
+  );
+
+  useEffect(() => {
+    setSelectedCycle(defaultCycle);
+    setSelectedInstallments(PRICING_PLANS[defaultCycle].maxCardInstallments);
+  }, [defaultCycle]);
+
+  useEffect(() => {
+    setPaymentMethod(defaultPaymentMethod);
+  }, [defaultPaymentMethod]);
   const [pixCopied, setPixCopied] = useState(false);
   const [pixCopyFailed, setPixCopyFailed] = useState(false);
   const [waitlistEmail, setWaitlistEmail] = useState(defaultEmail);
@@ -87,11 +98,16 @@ export function PaywallModal({
   const [trialError, setTrialError] = useState('');
 
   const selectedPlan = PRICING_PLANS[selectedCycle];
-  const isAnnual = selectedCycle === 'annual';
+  const hasInstallments = selectedPlan.maxCardInstallments > 1;
   const isCard = paymentMethod === 'card';
 
+  function handleCycleChange(nextCycle: BillingCycle) {
+    setSelectedCycle(nextCycle);
+    setSelectedInstallments(PRICING_PLANS[nextCycle].maxCardInstallments);
+  }
+
   const installmentOption =
-    isAnnual && isCard
+    hasInstallments && isCard
       ? selectedPlan.installments.find(opt => opt.installments === selectedInstallments) ||
         selectedPlan.installments[selectedPlan.installments.length - 1]
       : null;
@@ -100,7 +116,7 @@ export function PaywallModal({
     onSelectCheckout(
       selectedCycle,
       paymentMethod,
-      isAnnual && isCard ? selectedInstallments : 1
+      hasInstallments && isCard ? (installmentOption?.installments ?? selectedPlan.maxCardInstallments) : 1
     );
   }
 
@@ -142,7 +158,7 @@ export function PaywallModal({
                 ? 'Processando...'
                 : paymentMethod === 'pix'
                   ? `Assinar por ${selectedPlan.priceFormatted} no PIX`
-                  : isAnnual && installmentOption
+                  : hasInstallments && installmentOption
                     ? `Assinar em ${installmentOption.label}`
                     : `Assinar por ${selectedPlan.priceFormatted}/mês no Cartão`}
             </Button>
@@ -221,32 +237,42 @@ export function PaywallModal({
           </div>
         )}
 
-        {/* Seletor de Ciclo de Assinatura */}
+        {/* Seletor de Ciclo de Assinatura (Good-Better-Best) */}
         <div
           role="group"
           aria-label="Escolha a periodicidade da assinatura"
-          class="grid grid-cols-1 sm:grid-cols-2 gap-4"
+          class="grid grid-cols-1 sm:grid-cols-3 gap-3"
         >
-          {(['annual', 'monthly'] as const).map(cycle => {
+          {(['annual', 'semiannual', 'monthly'] as const).map(cycle => {
             const plan = PRICING_PLANS[cycle];
             const isSelected = selectedCycle === cycle;
+            const periodLabel =
+              cycle === 'annual'
+                ? 'à vista por 12 meses'
+                : cycle === 'semiannual'
+                  ? 'à vista por 6 meses'
+                  : '/mês';
             return (
               <button
                 key={plan.id}
                 type="button"
                 aria-pressed={isSelected}
-                onClick={() => setSelectedCycle(cycle)}
-                class={`text-left p-5 rounded-2xl border transition-colors cursor-pointer flex flex-col justify-start gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong ${
+                onClick={() => handleCycleChange(cycle)}
+                class={`text-left p-4 rounded-2xl border transition-colors cursor-pointer flex flex-col justify-start gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong ${
                   isSelected
                     ? 'border-2 border-highlight-strong bg-surface-highlight'
                     : 'border-border-default bg-surface-card hover:border-highlight-strong/50 hover:bg-surface-subtle/50'
                 }`}
               >
                 <div class="flex items-start justify-between gap-2 w-full min-h-[26px]">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-base font-semibold text-content-primary">{plan.name}</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-sm font-semibold text-content-primary">{plan.name}</span>
                     {plan.badgeLabel && (
-                      <Badge variant="highlight" icon="sparkles" className="rounded-full">
+                      <Badge
+                        variant={cycle === 'annual' ? 'highlight' : 'info'}
+                        icon={cycle === 'annual' ? 'sparkles' : false}
+                        className="rounded-full"
+                      >
                         {plan.badgeLabel}
                       </Badge>
                     )}
@@ -264,12 +290,10 @@ export function PaywallModal({
                 </div>
 
                 <div class="flex flex-wrap items-baseline gap-1.5">
-                  <span class="text-3xl font-semibold font-display leading-none text-heading">
+                  <span class="text-2xl sm:text-3xl font-semibold font-display leading-none text-heading">
                     {plan.priceFormatted}
                   </span>
-                  <span class="text-xs font-data text-content-secondary">
-                    {cycle === 'annual' ? 'à vista por 12 meses' : '/mês'}
-                  </span>
+                  <span class="text-xs font-data text-content-secondary">{periodLabel}</span>
                 </div>
 
                 <span
@@ -279,7 +303,7 @@ export function PaywallModal({
                       : 'font-data text-content-secondary'
                   }`}
                 >
-                  {cycle === 'annual' && !CARD_PAYMENTS_ENABLED
+                  {cycle !== 'monthly' && !CARD_PAYMENTS_ENABLED
                     ? `Equivale a ${plan.monthlyEquivalentFormatted}/mês · pagamento único`
                     : plan.billingNotice}
                 </span>
@@ -333,22 +357,21 @@ export function PaywallModal({
                 <div class="flex flex-col gap-1">
                   <span class="text-xs font-semibold text-content-primary">Cartão de Crédito</span>
                   <span class="text-xs text-content-secondary">
-                    {isAnnual
-                      ? 'Em até 12x sem juros (R$ 14,90/mês)'
-                      : 'Renovação mensal automática sem interrupção'}
+                    {selectedPlan.cardInstallmentNotice ||
+                      'Renovação mensal automática sem interrupção'}
                   </span>
                 </div>
               </button>
             </div>
 
-            {isCard && isAnnual && (
+            {isCard && hasInstallments && (
               <div class="pt-2 border-t border-border-default flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                 <SelectField
                   id="cardInstallmentsSelect"
                   label="Número de parcelas no cartão:"
                   inline
                   size="compact"
-                  value={String(selectedInstallments)}
+                  value={String(installmentOption?.installments ?? selectedPlan.maxCardInstallments)}
                   onChange={e =>
                     setSelectedInstallments(Number((e.target as HTMLSelectElement).value))
                   }

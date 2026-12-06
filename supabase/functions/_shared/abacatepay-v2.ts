@@ -13,6 +13,11 @@ export const PRO_PRODUCTS = {
     name: 'Extrato de Estudos Pro — Mensal (31 dias)',
     priceCents: 1990,
   },
+  pro_semiannual: {
+    externalId: 'extrato_pro_semiannual',
+    name: 'Extrato de Estudos Pro — Semestral (183 dias)',
+    priceCents: 9990,
+  },
   pro_annual: {
     externalId: 'extrato_pro_annual',
     name: 'Extrato de Estudos Pro — Anual (366 dias)',
@@ -21,6 +26,13 @@ export const PRO_PRODUCTS = {
 } as const;
 
 export type ProPlanKey = keyof typeof PRO_PRODUCTS;
+
+const MONTHLY_SUBSCRIPTION_PRODUCT = {
+  externalId: 'extrato_pro_monthly_sub',
+  name: 'Extrato de Estudos Pro — Assinatura Mensal',
+  priceCents: 1990,
+  frequency: { cycle: 'MONTHLY' as const },
+};
 
 type Fetch = typeof fetch;
 type Envelope<T> = { data?: T; error?: string | null; success?: boolean };
@@ -38,8 +50,14 @@ async function call<T>(fetchImpl: Fetch, apiKey: string, path: string, init: Req
 }
 
 /** Id `prod_…` do produto do plano. Recusa produto com preço diferente do catálogo. */
-export async function resolveProductId(planKey: ProPlanKey, apiKey: string, fetchImpl: Fetch = fetch): Promise<string> {
-  const plan = PRO_PRODUCTS[planKey];
+export async function resolveProductId(
+  planKey: ProPlanKey,
+  apiKey: string,
+  fetchImpl: Fetch = fetch,
+  recurring = false
+): Promise<string> {
+  const plan =
+    recurring && planKey === 'pro_monthly' ? MONTHLY_SUBSCRIPTION_PRODUCT : PRO_PRODUCTS[planKey];
   const cached = productIdCache.get(plan.externalId);
   if (cached) return cached;
 
@@ -68,6 +86,7 @@ export async function resolveProductId(planKey: ProPlanKey, apiKey: string, fetc
       name: plan.name,
       price: plan.priceCents,
       currency: 'BRL',
+      ...(recurring && planKey === 'pro_monthly' ? { frequency: MONTHLY_SUBSCRIPTION_PRODUCT.frequency } : {}),
     }),
   });
   if (!created.ok) throw new Error(`criar produto: HTTP ${created.status} ${created.body.error ?? ''}`);
@@ -83,19 +102,36 @@ export function buildCheckoutBody(params: {
   metadata: Record<string, unknown>;
 }) {
   const { productId, paymentMethod, installments, appBaseUrl, planKey, metadata } = params;
+  const maxAllowed = planKey === 'pro_annual' ? 12 : planKey === 'pro_semiannual' ? 6 : 1;
   return {
     items: [{ id: productId, quantity: 1 }],
-    // shortcut: cartão sai como cobrança única (parcelada no anual); o mensal recorrente no
-    // cartão exige /v2/subscriptions/create. Implementar quando a AbacatePay liberar o cartão.
     methods: paymentMethod === 'card' ? ['CARD'] : ['PIX'],
-    ...(paymentMethod === 'card' ? { card: { maxInstallments: Math.min(12, Math.max(1, installments)) } } : {}),
+    ...(paymentMethod === 'card'
+      ? { card: { maxInstallments: Math.min(maxAllowed, Math.max(1, installments)) } }
+      : {}),
     returnUrl: appBaseUrl,
     completionUrl: `${appBaseUrl}?checkout=success&plan=${planKey}&method=${paymentMethod}`,
     metadata,
   };
 }
 
-/** Cria o checkout e devolve `{ id: 'bill_…', url }`. */
+export function buildRecurringSubscriptionBody(params: {
+  productId: string;
+  appBaseUrl: string;
+  planKey: ProPlanKey;
+  metadata: Record<string, unknown>;
+}) {
+  const { productId, appBaseUrl, planKey, metadata } = params;
+  return {
+    items: [{ id: productId, quantity: 1 }],
+    methods: ['CARD'],
+    returnUrl: appBaseUrl,
+    completionUrl: `${appBaseUrl}?checkout=success&plan=${planKey}&method=card`,
+    metadata,
+  };
+}
+
+/** Cria o checkout (ou assinatura recorrente para mensal no cartão) e devolve `{ id, url, subscriptionId? }`. */
 export async function createProCheckout(params: {
   apiKey: string;
   planKey: ProPlanKey;
@@ -104,18 +140,62 @@ export async function createProCheckout(params: {
   appBaseUrl: string;
   metadata: Record<string, unknown>;
   fetchImpl?: Fetch;
-}): Promise<{ id: string; url: string }> {
+}): Promise<{ id: string; url: string; subscriptionId?: string }> {
   const fetchImpl = params.fetchImpl ?? fetch;
-  const productId = await resolveProductId(params.planKey, params.apiKey, fetchImpl);
-  const created = await call<{ id?: string; url?: string }>(fetchImpl, params.apiKey, '/checkouts/create', {
-    method: 'POST',
-    body: JSON.stringify(buildCheckoutBody({ ...params, productId })),
-  });
+  const isRecurringMonthlyCard = params.paymentMethod === 'card' && params.planKey === 'pro_monthly';
+  const productId = await resolveProductId(
+    params.planKey,
+    params.apiKey,
+    fetchImpl,
+    isRecurringMonthlyCard
+  );
+  const endpoint = isRecurringMonthlyCard ? '/subscriptions/create' : '/checkouts/create';
+  const body = isRecurringMonthlyCard
+    ? buildRecurringSubscriptionBody({ ...params, productId })
+    : buildCheckoutBody({ ...params, productId });
+
+  const created = await call<{ id?: string; url?: string; checkoutUrl?: string; subscriptionId?: string }>(
+    fetchImpl,
+    params.apiKey,
+    endpoint,
+    {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }
+  );
   const data = created.body.data;
-  if (!created.ok || !data?.id || !data?.url) {
+  const url = data?.url ?? data?.checkoutUrl;
+  if (!created.ok || !data?.id || !url) {
     throw new Error(`criar checkout: HTTP ${created.status} ${created.body.error ?? 'sem id/url'}`);
   }
-  return { id: data.id, url: data.url };
+  return {
+    id: data.id,
+    url,
+    ...(isRecurringMonthlyCard ? { subscriptionId: data.subscriptionId ?? data.id } : {}),
+  };
+}
+
+/** Cancela a renovação automática de uma assinatura recorrente na AbacatePay v2. */
+export async function cancelProviderSubscription(params: {
+  apiKey: string;
+  subscriptionId: string;
+  fetchImpl?: Fetch;
+}): Promise<{ ok: boolean; error?: string }> {
+  if (!params.apiKey || !params.subscriptionId) {
+    return { ok: false, error: 'Assinatura sem identificador externo.' };
+  }
+  const fetchImpl = params.fetchImpl ?? fetch;
+  const res = await call<Record<string, unknown>>(fetchImpl, params.apiKey, '/subscriptions/cancel', {
+    method: 'POST',
+    body: JSON.stringify({ id: params.subscriptionId }),
+  });
+  if (!res.ok) {
+    return {
+      ok: false,
+      error: `Cancelar assinatura: HTTP ${res.status} ${res.body.error ?? ''}`.trim(),
+    };
+  }
+  return { ok: true };
 }
 
 /** Só para testes: limpa o cache de produtos. */

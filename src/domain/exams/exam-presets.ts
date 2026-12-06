@@ -1592,6 +1592,20 @@ export const EXAM_PRESETS = Object.freeze([
     ['pf-adm-comunicacao-social-2025'],
     'Conteúdo do edital PF Administrativo nº 1/2025 (Cebraspe), cargo de Técnico em Comunicação Social: 50 itens básicos, 70 específicos e discursiva.'
   ),
+  preset(
+    'oab-exame-ordem',
+    'OAB — Exame de Ordem Unificado (1ª Fase)',
+    ['oab-exame-ordem'],
+    ['oab-exame-ordem-2025'],
+    'Conteúdo completo da 1ª Fase do Exame de Ordem (FGV): 80 questões distribuídas por disciplina e foco de incidência.'
+  ),
+  preset(
+    'enem-matriz',
+    'ENEM — Matriz Geral de Referência',
+    ['enem-matriz'],
+    ['enem-matriz-2025'],
+    'Matriz de Referência do ENEM (INEP): 180 questões divididas igualmente nas 4 áreas do conhecimento mais Redação.'
+  ),
   Object.freeze({
     id: 'empty',
     name: 'Estrutura vazia',

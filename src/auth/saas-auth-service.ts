@@ -8,12 +8,13 @@
  * 3. Integração com AbacatePay para checkout PIX.
  */
 
-import type {
-  BillingCycle,
-  CancelReasonCode,
-  PlanTier,
-  SubscriptionStatus,
-  UserSubscriptionProfile,
+import {
+  planIdForCycle,
+  type BillingCycle,
+  type CancelReasonCode,
+  type PlanTier,
+  type SubscriptionStatus,
+  type UserSubscriptionProfile,
 } from '../domain/billing/entitlements.js';
 import { loadCapturedReferralCode } from '../application/billing/referral-storage.js';
 import { loadClerkScript } from './clerk-script-loader.js';
@@ -30,6 +31,11 @@ export interface CachedUserProfile {
   subscriptionStatus: SubscriptionStatus;
   subscriptionPeriodEnd?: string | null;
   paymentMethod?: 'pix' | 'card' | null;
+  autoRenew?: boolean;
+  cancelAtPeriodEnd?: boolean;
+  cardBrand?: string | null;
+  cardLast4?: string | null;
+  subscriptionPausedUntil?: string | null;
   /** O teste grátis do Pro já foi usado nesta conta (um por perfil). */
   trialUsed?: boolean;
   referralCode?: string | null;
@@ -155,6 +161,10 @@ export interface SaaSAuthService {
   deleteAccount: () => Promise<{ ok: boolean; error?: string }>;
   exportAccountData: () => Promise<{ ok: boolean; data?: Record<string, unknown>; error?: string }>;
   requestRefund: (reasonCode?: CancelReasonCode) => Promise<{ ok: boolean; error?: string }>;
+  manageSubscription: (
+    action: 'cancel_auto_renew' | 'pause_auto_renew',
+    reasonCode?: CancelReasonCode
+  ) => Promise<{ ok: boolean; error?: string }>;
   getCachedProfile: () => CachedUserProfile | null;
   setCachedProfile: (profile: CachedUserProfile | null) => void;
   onAuthStateChanged: (listener: (profile: CachedUserProfile | null) => void) => () => void;
@@ -169,6 +179,7 @@ export interface SaaSAuthService {
     accessToken?: string;
     paymentMethod?: 'pix' | 'card';
     installments?: number;
+    intent?: 'subscribe' | 'update_payment_method';
     referralCode?: string | null;
   }) => Promise<AbacatePayCheckoutResult>;
   getSession: () => SaaSUserSession | null;
@@ -487,6 +498,11 @@ export function createSaaSAuthService({
         subscriptionStatus?: SubscriptionStatus;
         subscriptionPeriodEnd?: string | null;
         paymentMethod?: 'pix' | 'card' | null;
+        autoRenew?: boolean;
+        cancelAtPeriodEnd?: boolean;
+        cardBrand?: string | null;
+        cardLast4?: string | null;
+        subscriptionPausedUntil?: string | null;
         role?: string;
         trialUsed?: boolean;
         referralCode?: string | null;
@@ -499,6 +515,7 @@ export function createSaaSAuthService({
         planTier: row.planTier || 'free',
         subscriptionStatus: row.subscriptionStatus || 'inactive',
         subscriptionPeriodEnd: row.subscriptionPeriodEnd || null,
+        paymentMethod: row.paymentMethod || null,
       };
 
       if (cachedProfile) {
@@ -506,6 +523,11 @@ export function createSaaSAuthService({
           ...cachedProfile,
           ...server,
           paymentMethod: row.paymentMethod || null,
+          autoRenew: Boolean(row.autoRenew),
+          cancelAtPeriodEnd: Boolean(row.cancelAtPeriodEnd),
+          cardBrand: row.cardBrand ?? null,
+          cardLast4: row.cardLast4 ?? null,
+          subscriptionPausedUntil: row.subscriptionPausedUntil ?? null,
           trialUsed: row.trialUsed === true,
           referralCode: row.referralCode ?? cachedProfile.referralCode ?? null,
           referralConvertedCount:
@@ -551,6 +573,7 @@ export function createSaaSAuthService({
     accessToken?: string;
     paymentMethod?: 'pix' | 'card';
     installments?: number;
+    intent?: 'subscribe' | 'update_payment_method';
     referralCode?: string | null;
   }): Promise<AbacatePayCheckoutResult> {
     const endpoint =
@@ -584,9 +607,10 @@ export function createSaaSAuthService({
         headers: buildSupabaseHeaders(token),
         body: JSON.stringify({
           cycle: params.cycle,
-          planId: params.cycle === 'annual' ? 'pro_annual' : 'pro_monthly',
+          planId: planIdForCycle(params.cycle),
           paymentMethod: params.paymentMethod || 'pix',
           installments: params.installments || 1,
+          ...(params.intent ? { intent: params.intent } : {}),
           ...(referralCode ? { referralCode } : {}),
         }),
       });
@@ -743,6 +767,47 @@ export function createSaaSAuthService({
     }
   }
 
+  /** Autoatendimento de cartão recorrente: cancela ou pausa renovação automática sem perder dias pagos. */
+  async function manageSubscription(
+    action: 'cancel_auto_renew' | 'pause_auto_renew',
+    reasonCode?: CancelReasonCode
+  ): Promise<{ ok: boolean; error?: string }> {
+    const token = await getClerkToken();
+    if (!baseUrl || !token) {
+      return { ok: false, error: 'Entre na sua conta para gerenciar a renovação.' };
+    }
+    try {
+      const response = await fetchImpl(`${baseUrl}/functions/v1/subscription-manage`, {
+        method: 'POST',
+        headers: buildSupabaseHeaders(token),
+        body: JSON.stringify({ action, ...(reasonCode ? { reasonCode } : {}) }),
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        autoRenew?: boolean;
+        cancelAtPeriodEnd?: boolean;
+        subscriptionPausedUntil?: string | null;
+        error?: string;
+      };
+      if (!response.ok) {
+        return { ok: false, error: data.error || 'Não foi possível atualizar a renovação agora.' };
+      }
+      if (cachedProfile) {
+        cachedProfile = {
+          ...cachedProfile,
+          autoRenew: Boolean(data.autoRenew),
+          cancelAtPeriodEnd: Boolean(data.cancelAtPeriodEnd ?? true),
+          subscriptionPausedUntil: data.subscriptionPausedUntil ?? null,
+          cachedAt: new Date().toISOString(),
+        };
+        saveCachedProfile(cachedProfile, activeStorage);
+        notifyListeners();
+      }
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Sem conexão. Tente de novo em instantes.' };
+    }
+  }
+
   return Object.freeze({
     initializeClerk,
     joinProWaitlist,
@@ -751,6 +816,7 @@ export function createSaaSAuthService({
     deleteAccount,
     exportAccountData,
     requestRefund,
+    manageSubscription,
     isClerkLoaded,
     getClerkToken,
     openClerkSignIn,
