@@ -118,6 +118,7 @@ export function wirePlanningAndGoalsUi(deps: Record<string, any>) {
     activateTab: deps.activateTab,
     intelligenceCandidates: studyCandidateService.intelligenceCandidates,
     renderPlanoHoje,
+    createSubject: (name: string) => services.subjectService?.create(name) ?? null,
   });
   goalsTabController.bindEvents();
 

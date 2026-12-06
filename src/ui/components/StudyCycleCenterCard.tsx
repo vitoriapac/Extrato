@@ -2,6 +2,8 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { formatPlanMinutes } from '../../core/format-duration.js';
 import type { StudyCycleMode, StudyCycleQueue } from '../../domain/planning/study-cycle-engine.js';
+import { assignSubjectColors } from '../../domain/subjects/subject-color.js';
+import { PENDING_SUBJECT_PREFIX } from '../../domain/tools/cycle-handoff.js';
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Card } from '../primitives/card.js';
@@ -33,6 +35,7 @@ export interface StudyCycleCenterCardProps {
   onChangeCycleDraftConfig: (mode: StudyCycleMode, durationMinutes: number) => void;
   onMoveCycleDraftBlock: (fromIndex: number, toIndex: number) => void;
   onConfirmCycleDraft: () => void;
+  onDiscardToolDraft?: () => void;
   onGoToTodayCycle: () => void;
 }
 
@@ -66,6 +69,16 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
 
   const isManualMode = cycleDraft.mode === 'manual';
   const draftBlocks = cycleDraft.preview?.cycle.blocks || [];
+  const fromTool = cycleDraft.source === 'tool';
+  const pendingNames = cycleDraft.pendingSubjectNames || [];
+  // Disciplinas que o gerador vai criar ainda não existem: dá a cada uma a cor menos usada, como no save.
+  const pendingShareIds = subjectShares
+    .map(share => share.subjectId)
+    .filter(id => id.startsWith(PENDING_SUBJECT_PREFIX))
+    .sort((a, b) => Number(a.slice(PENDING_SUBJECT_PREFIX.length)) - Number(b.slice(PENDING_SUBJECT_PREFIX.length)));
+  const donutSubjects = pendingShareIds.length
+    ? assignSubjectColors<{ id?: string; color?: unknown }>([...subjects.map(s => ({ id: s.id, color: s.color })), ...pendingShareIds.map(id => ({ id }))])
+    : subjects;
 
   return (
     <Card
@@ -180,6 +193,30 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
 
       {cycleDraft.preview && (
         <div class="space-y-4 text-xs">
+          {fromTool && (
+            <div
+              class="space-y-2 rounded-default border border-border-subtle bg-surface-subtle p-3"
+              data-cycle-tool-draft="true"
+              tabIndex={-1}
+              role="status"
+            >
+              <p class="m-0 text-content-primary">
+                <strong>Ciclo trazido do gerador.</strong> Nada foi salvo ainda: confira a ordem e
+                confirme para usá-lo.
+              </p>
+              {pendingNames.length > 0 && (
+                <p class="m-0 text-content-secondary">
+                  Ao confirmar, {pendingNames.length === 1 ? 'esta disciplina nova será criada' : `estas ${pendingNames.length} disciplinas novas serão criadas`}:{' '}
+                  <strong class="text-content-primary">{pendingNames.join(', ')}</strong>.
+                </p>
+              )}
+              {props.onDiscardToolDraft && (
+                <Button variant="tertiary" size="small" onClick={props.onDiscardToolDraft}>
+                  Descartar prévia do gerador
+                </Button>
+              )}
+            </div>
+          )}
           <p class="m-0 text-content-secondary">
             Prévia não destrutiva:{' '}
             <strong class="text-content-primary font-data">
@@ -192,7 +229,7 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
           {subjectShares.length > 0 && (
             <StudyCycleDonut
               shares={subjectShares}
-              subjects={subjects}
+              subjects={donutSubjects}
               size={160}
               strokeWidth={18}
               centerLabel="por volta"

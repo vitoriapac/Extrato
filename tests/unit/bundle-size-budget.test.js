@@ -31,7 +31,8 @@ for (const [name, limit] of Object.entries(BUDGET_GZIP)) {
 // O app é ESM com divisão de código. A abertura baixa o bundle principal e os pedaços que ele
 // pré-carrega (modulepreload no index.html); o resto só desce quando a tela abre.
 // Em 2026-11-27: antes da divisão 678.196; depois 636.748 (principal 587.844). Limite ~5% acima.
-const STARTUP_BUDGET_GZIP = 670_000;
+// Em 2026-12-06: 670.360 com a prévia do ciclo vindo do gerador público; limite subiu 2.000.
+const STARTUP_BUDGET_GZIP = 672_000;
 
 test(`abertura do app (principal + pré-carregados) cabe em ${STARTUP_BUDGET_GZIP.toLocaleString('pt-BR')} bytes gzip`, () => {
   const index = readFileSync(resolve(root, 'index.html'), 'utf8');

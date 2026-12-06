@@ -103,6 +103,41 @@ test('calculateCebraspeNetScore calcula nota líquida, break-even 50% e projeç�
   assert.equal(negative.verdict, 'deixar_em_branco');
 });
 
+test('generateWeightedStudyCycle informa volta maior que a semana', () => {
+  const res = generateWeightedStudyCycle({
+    weeklyHours: 2,
+    blockMinutes: 60,
+    subjects: [
+      { name: 'A', weight: 1, difficulty: 2 },
+      { name: 'B', weight: 1, difficulty: 2 },
+      { name: 'C', weight: 1, difficulty: 2 },
+    ],
+  });
+  assert.equal(res.cycleHours, 3);
+  assert.equal(res.weeksPerCycle, 1.5);
+});
+
+test('calculateCebraspeNetScore limita dúvidas aos itens em branco', () => {
+  const full = calculateCebraspeNetScore({
+    totalItems: 100,
+    correct: 100,
+    wrong: 0,
+    doubtItems: 12,
+    estimatedDoubtAccuracy: 70,
+  });
+  assert.equal(full.doubtItems, 0);
+  assert.equal(full.projectedNetScore, 100);
+
+  const some = calculateCebraspeNetScore({
+    totalItems: 100,
+    correct: 80,
+    wrong: 15,
+    doubtItems: 12,
+    estimatedDoubtAccuracy: 70,
+  });
+  assert.equal(some.doubtItems, 5);
+});
+
 test('calculateWeightedExamScore identifica maior retorno marginal por +10 p.p.', () => {
   const res = calculateWeightedExamScore([
     { name: 'Básicos', questions: 30, questionWeight: 1, accuracyPercent: 80 },

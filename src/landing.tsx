@@ -407,6 +407,9 @@ export function LandingPage() {
               <a href="#como-funciona" class={navLink}>
                 Como funciona
               </a>
+              <a href="/ferramentas" class={navLink}>
+                Ferramentas
+              </a>
               <a href="#precos" class={navLink}>
                 Planos
               </a>

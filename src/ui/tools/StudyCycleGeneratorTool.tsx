@@ -1,8 +1,13 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import {
   type CycleSubjectInput,
   generateWeightedStudyCycle,
 } from '../../domain/tools/free-tools-calc.js';
+import {
+  CYCLE_HANDOFF_PARAM,
+  CYCLE_HANDOFF_STORAGE_KEY,
+  serializeCycleHandoff,
+} from '../../domain/tools/cycle-handoff.js';
 import { InputField } from '../primitives/input-field.js';
 import { SelectField } from '../primitives/select-field.js';
 
@@ -28,10 +33,36 @@ const DIFFICULTY_OPTIONS = [
   { value: '3', label: 'Alta (1,25x)' },
 ];
 
+const fmt = (n: number) => n.toLocaleString('pt-BR');
+
+function openCycleInApp(blockMinutes: number, sequence: readonly string[]) {
+  try {
+    localStorage.setItem(
+      CYCLE_HANDOFF_STORAGE_KEY,
+      serializeCycleHandoff(blockMinutes, sequence, Date.now())
+    );
+  } catch {
+    // Sem storage (modo privado restrito): o app abre e avisa que não encontrou o ciclo.
+  }
+  location.assign(`/app?${CYCLE_HANDOFF_PARAM}=1`);
+}
+
+function cycleDurationNote(cycleHours: number, weeksPerCycle: number, blockMinutes: number): string {
+  const base = `Volta de ${fmt(cycleHours)} h (blocos de ${blockMinutes} min)`;
+  if (weeksPerCycle <= 1) return `${base} · cabe na semana`;
+  return `${base} · fecha em ${fmt(weeksPerCycle)} semanas; reduza os blocos para caber em uma`;
+}
+
 export function StudyCycleGeneratorTool() {
   const [weeklyHours, setWeeklyHours] = useState(18);
   const [blockMinutes, setBlockMinutes] = useState(60);
   const [subjects, setSubjects] = useState<CycleSubjectInput[]>(DEFAULT_SUBJECTS);
+
+  // ?horas=15 vem do "Testar este exemplo" dos guias; lido após montar para não divergir do HTML pré-renderizado.
+  useEffect(() => {
+    const hours = Number(new URLSearchParams(location.search).get('horas'));
+    if (Number.isFinite(hours) && hours >= 1 && hours <= 80) setWeeklyHours(hours);
+  }, []);
 
   const cycle = useMemo(
     () => generateWeightedStudyCycle({ weeklyHours, blockMinutes, subjects }),
@@ -143,7 +174,9 @@ export function StudyCycleGeneratorTool() {
             <strong class="tool-kpi-value" data-testid="cycle-total-blocks">
               {cycle.totalBlocks} blocos
             </strong>
-            <span class="note">De {cycle.blockMinutes} min cada</span>
+            <span class="note" data-testid="cycle-duration">
+              {cycleDurationNote(cycle.cycleHours, cycle.weeksPerCycle, cycle.blockMinutes)}
+            </span>
           </div>
           <div class="tool-kpi">
             <span class="tool-kpi-label">Matérias no ciclo</span>
@@ -159,7 +192,7 @@ export function StudyCycleGeneratorTool() {
                 <th scope="col">Disciplina</th>
                 <th scope="col" class="num">% do ciclo</th>
                 <th scope="col" class="num">Blocos / volta</th>
-                <th scope="col" class="num">Horas / semana</th>
+                <th scope="col" class="num">Horas / volta</th>
               </tr>
             </thead>
             <tbody>
@@ -185,6 +218,22 @@ export function StudyCycleGeneratorTool() {
             ))}
           </ol>
         </div>
+
+        {cycle.sequence.length > 0 && (
+          <div class="tool-actions">
+            <button
+              type="button"
+              class="cta-accent"
+              data-testid="cycle-use-in-app"
+              onClick={() => openCycleInApp(cycle.blockMinutes, cycle.sequence)}
+            >
+              Usar este ciclo no meu plano
+            </button>
+            <span class="note">
+              Abre uma prévia no Extrato. Nada é salvo até você confirmar.
+            </span>
+          </div>
+        )}
       </div>
     </section>
   );

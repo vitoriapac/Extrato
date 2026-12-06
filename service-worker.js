@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studytrack-861b823d7e17';
+const CACHE_NAME = 'studytrack-9043d0185913';
 // Catálogo completo de editais (exam-catalog.bundle.js e chunks/exam-presets-*) é cacheado sob demanda via fetch ao abrir o importador.
 const APP_SHELL = [
   './',
@@ -11,11 +11,11 @@ const APP_SHELL = [
   './fonts/ibm-plex-sans-latin-600-normal.woff2',
   './fonts/ibm-plex-mono-latin-400-normal.woff2',
   './fonts/ibm-plex-mono-latin-600-normal.woff2',
-  './styles/tailwind.css?v=861b823d7e17',
-  './styles/app.css?v=861b823d7e17',
+  './styles/tailwind.css?v=9043d0185913',
+  './styles/app.css?v=9043d0185913',
   './styles/print.css',
   './src/theme-bootstrap.js',
-  './src/app.bundle.js?v=861b823d7e17',
+  './src/app.bundle.js?v=9043d0185913',
   './src/chunks/BatchQuestionEntryModal-LRKI72WZ.js',
   './src/chunks/CalendarActivityModal-ENQVNNF6.js',
   './src/chunks/CalendarDayDrawer-SIYCXT6H.js',
@@ -60,11 +60,11 @@ const APP_SHELL = [
   './src/chunks/chunk-ZPRX2PXK.js',
   './src/chunks/first-access-views-RTYEHXBJ.js',
   './src/chunks/pt-BR-GLWS3UCK.js',
-  './src/report.bundle.js?v=861b823d7e17',
-  './src/help.bundle.js?v=861b823d7e17',
-  './src/demo.bundle.js?v=861b823d7e17',
+  './src/report.bundle.js?v=9043d0185913',
+  './src/help.bundle.js?v=9043d0185913',
+  './src/demo.bundle.js?v=9043d0185913',
   './src/pwa.js',
-  './src/landing.bundle.js?v=861b823d7e17',
+  './src/landing.bundle.js?v=9043d0185913',
   './manifest.webmanifest',
   './icons/app-icon.svg',
   './icons/icon-192.png',

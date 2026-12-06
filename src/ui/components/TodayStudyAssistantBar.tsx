@@ -39,6 +39,10 @@ export interface CycleDraftState {
     blocksCount: number;
     totalDurationMinutes: number;
   } | null;
+  /** 'tool' quando a prévia veio do gerador público de ciclo e ainda não foi confirmada. */
+  source?: 'tool';
+  /** Disciplinas do gerador que não existem no app; são criadas só ao confirmar. */
+  pendingSubjectNames?: string[];
 }
 
 export interface JournalFormState {

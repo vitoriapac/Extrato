@@ -7,6 +7,13 @@
       "runtimeArgs": ["run", "serve"],
       "port": 4173,
       "url": "http://127.0.0.1:4173"
+    },
+    {
+      "name": "serve-dist",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/serve.mjs", "--dist"],
+      "port": 4173,
+      "url": "http://127.0.0.1:4173"
     }
   ]
 }

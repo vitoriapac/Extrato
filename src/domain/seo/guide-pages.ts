@@ -117,7 +117,7 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
         bullets: [
           '1. Defina sua carga conservadora: conte apenas as horas em que você realmente consegue sentar e estudar, deixando 1 dia mais leve para imprevistos ou simulado.',
           '2. Calcule o peso relativo de cada disciplina: divida os pontos possíveis da matéria pelo total da prova (use nossa página de editais para ver essa conta pronta).',
-          '3. Ajuste pelo nível de dificuldade: matérias em que seu acerto em questões está abaixo de 65% ganham um bloco extra frente às disciplinas em que você já passa de 80%.',
+          '3. Ajuste pelo nível de dificuldade: matérias em que seu acerto em questões está abaixo de 65% ganham um bloco extra frente às disciplinas em que você já passa de 80%. Esses cortes são um ponto de partida: ajuste-os ao nível da sua banca.',
           '4. Quebre em sessões de 50 a 90 minutos: blocos curtos demais fragmentam a leitura; blocos de 3 horas derrubam a atenção na segunda metade.',
         ],
       },
@@ -132,12 +132,13 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           headers: ['Disciplina', 'Peso na prova', 'Base atual', 'Blocos por volta', 'Horas / semana'],
           rows: [
             ['Língua Portuguesa', '25%', 'Intermediária (72%)', '4 blocos de 60 min', '4 h'],
-            ['Direito Constitucional', '20%', 'Boa (81%)', '3 blocos de 60 min', '3 h'],
+            ['Direito Constitucional', '20%', 'Boa (81%)', '2 blocos de 60 min', '2 h'],
             ['Direito Administrativo', '25%', 'Baixa (58%)', '4 blocos de 60 min', '4 h'],
-            ['Raciocínio Lógico', '15%', 'Baixa (55%)', '2 blocos de 60 min', '2 h'],
-            ['Informática / Específica', '15%', 'Intermediária (69%)', '2 blocos de 60 min', '2 h'],
+            ['Raciocínio Lógico', '15%', 'Baixa (55%)', '3 blocos de 60 min', '3 h'],
+            ['Informática', '15%', 'Intermediária (69%)', '2 blocos de 60 min', '2 h'],
           ],
         },
+        links: [{ href: '/ferramentas/ciclo-de-estudos?horas=15', label: 'Testar este exemplo no gerador de ciclo (editável, grátis)' }],
       },
       {
         id: 'quando-recalibrar',

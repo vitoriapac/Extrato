@@ -84,7 +84,7 @@ export function CebraspeScoreTool() {
           id="cebraspe-doubt"
           type="number"
           min={0}
-          max={500}
+          max={result.blank}
           label="Itens em dúvida para simular chute"
           value={String(doubtItems)}
           onInput={e => setDoubtItems(Number((e.currentTarget as HTMLInputElement).value) || 0)}
@@ -128,7 +128,9 @@ export function CebraspeScoreTool() {
               {result.expectedDoubtDelta.toLocaleString('pt-BR')} pts
             </strong>
             <span class="note">
-              Nota projetada: {result.projectedNetScore.toLocaleString('pt-BR')} pts
+              {result.blank === 0
+                ? 'Não há itens em branco para simular'
+                : `${result.doubtItems} em dúvida · nota projetada: ${result.projectedNetScore.toLocaleString('pt-BR')} pts`}
             </span>
           </div>
           <div class="tool-kpi">

@@ -15,6 +15,11 @@ import {
   type StudyCycleMode,
   type StudyCycleQueue,
 } from '../../../domain/planning/study-cycle-engine.js';
+import {
+  buildHandoffBlocks,
+  pendingSubjectId,
+  type CycleHandoff,
+} from '../../../domain/tools/cycle-handoff.js';
 import { render } from 'preact-render-to-string';
 import { mountPreact } from '../../preact-mount.js';
 import { SelectOptionsList } from '../../primitives/select-field.js';
@@ -94,6 +99,8 @@ export interface GoalsTabControllerContext {
   activateTab?: (tab: string) => void;
   intelligenceCandidates?: () => any[];
   renderPlanoHoje?: () => void;
+  /** Cria uma disciplina e devolve-a (usado ao confirmar ciclo vindo do gerador público). */
+  createSubject?: (name: string) => { id: string } | null;
 }
 
 export function createGoalsTabController(ctx: GoalsTabControllerContext) {
@@ -447,7 +454,69 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     preview: null,
   };
 
+  let toolHandoff: CycleHandoff | null = null;
+
+  function clearToolDraft(): void {
+    toolHandoff = null;
+    delete cycleDraftState.source;
+    delete cycleDraftState.pendingSubjectNames;
+  }
+
+  function buildToolDraft(): void {
+    if (!toolHandoff) return;
+    const state = resolveState() || {};
+    const activeSubs = (state.subjects || []).filter((s: any) => s && !s.archived);
+    const { blocks, newSubjectNames } = buildHandoffBlocks(toolHandoff, activeSubs);
+    cycleDraftState.mode = 'manual';
+    cycleDraftState.blockDurationMinutes = toolHandoff.blockMinutes;
+    cycleDraftState.source = 'tool';
+    cycleDraftState.pendingSubjectNames = newSubjectNames;
+    cycleDraftState.preview = buildStudyCyclePreview({
+      id: state.studyCycle?.id || 'default-cycle',
+      name: state.studyCycle?.name || 'Ciclo de Estudos Principal',
+      examId: state.examBlueprint?.activeExamTags?.[0] || null,
+      mode: 'manual',
+      subjects: activeSubs,
+      blockDurationMinutes: toolHandoff.blockMinutes,
+      customBlocks: blocks,
+      activeSubjectIds: [
+        ...activeSubs.map((s: any) => s.id),
+        ...newSubjectNames.map((_, i) => pendingSubjectId(i)),
+      ],
+      nowISO: ctx.nowISO ? ctx.nowISO() : new Date().toISOString(),
+    });
+  }
+
+  /** Abre o ciclo do gerador público como prévia na Central do Ciclo, sem salvar nada. */
+  function loadCycleFromTool(handoff: CycleHandoff): void {
+    toolHandoff = handoff;
+    buildToolDraft();
+    openPlanningCycle();
+    // Na abertura do app a rolagem suave de openPlanningCycle se perde até o load terminar.
+    const doc = ctx.document || (typeof document !== 'undefined' ? document : null);
+    const win = doc?.defaultView;
+    if (!doc || !win) return;
+    // setTimeout e não rAF: rAF não roda em aba aberta em segundo plano.
+    const showBanner = () =>
+      win.setTimeout(() => {
+        const banner = doc.querySelector('[data-cycle-tool-draft]') as HTMLElement | null;
+        banner?.scrollIntoView({ block: 'center' });
+        banner?.focus({ preventScroll: true });
+      }, 0);
+    if (doc.readyState === 'complete') showBanner();
+    else win.addEventListener('load', showBanner, { once: true });
+  }
+
+  function discardToolDraft(): void {
+    clearToolDraft();
+    lastCycleDraftSignature = '';
+    syncCycleDraftFromState(true);
+    renderStudyCycleCenterSection();
+  }
+
   function syncCycleDraftFromState(force = false): void {
+    // A prévia do gerador fica parada até confirmar, descartar ou mudar a configuração.
+    if (cycleDraftState.source === 'tool' && !force) return;
     const state = resolveState() || {};
     const activeSubs = (state.subjects || []).filter((s: any) => s && !s.archived);
     if (!lastCycleDraftSignature && state.studyCycle) {
@@ -509,15 +578,17 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
 
     const state = resolveState() || {};
     const activeSubs = (state.subjects || []).filter((s: any) => s && !s.archived);
+    const fromTool = cycleDraftState.source === 'tool';
     const hasPlanningContext = Boolean(
       forceVisible ||
+      fromTool ||
       state.examDate ||
       isCapacityInformed(state) ||
       (Array.isArray(state.studyPlans) && state.studyPlans.length > 0) ||
       (Array.isArray(state.studySessions) && state.studySessions.length > 0) ||
       state.studyCycle
     );
-    if (activeSubs.length === 0 || !hasPlanningContext) {
+    if ((activeSubs.length === 0 && !fromTool) || !hasPlanningContext) {
       mount.hidden = true;
       return;
     }
@@ -573,6 +644,14 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
           ctx.renderPlanoHoje?.();
         },
         onChangeCycleDraftConfig: (mode: StudyCycleMode, duration: number) => {
+          if (toolHandoff && mode === 'manual') {
+            // Mudar só a duração mantém a sequência do gerador.
+            toolHandoff = { ...toolHandoff, blockMinutes: duration };
+            buildToolDraft();
+            renderStudyCycleCenterSection();
+            return;
+          }
+          clearToolDraft();
           cycleDraftState.mode = mode;
           cycleDraftState.blockDurationMinutes = duration;
           syncCycleDraftFromState(true);
@@ -590,17 +669,42 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
         onConfirmCycleDraft: () => {
           if (!cycleDraftState.preview?.valid) return;
           const now = ctx.nowISO ? ctx.nowISO() : new Date().toISOString();
-          state.studyCycle = applyStudyCycleVersion(
-            state.studyCycle,
-            cycleDraftState.preview.cycle,
-            now
-          );
+          let draft = cycleDraftState.preview.cycle;
+          const pendingNames = cycleDraftState.pendingSubjectNames || [];
+          if (pendingNames.length > 0) {
+            if (!ctx.createSubject) return;
+            const realIdByPending = new Map<string, string>();
+            pendingNames.forEach((name, i) => {
+              const created = ctx.createSubject?.(name);
+              if (created?.id) realIdByPending.set(pendingSubjectId(i), created.id);
+            });
+            if (realIdByPending.size !== pendingNames.length) {
+              ctx.showToast?.('Não foi possível criar todas as disciplinas do ciclo. Tente de novo.');
+              return;
+            }
+            draft = {
+              ...draft,
+              blocks: draft.blocks.map(block => ({
+                ...block,
+                subjectId: realIdByPending.get(block.subjectId) || block.subjectId,
+              })),
+            };
+          }
+          state.studyCycle = applyStudyCycleVersion(state.studyCycle, draft, now);
           state.executionMode = 'sequence';
-          ctx.scheduleSave?.();
-          ctx.showToast?.('Nova versão do ciclo confirmada sem reescrever o histórico.');
+          const fromToolConfirm = cycleDraftState.source === 'tool';
+          clearToolDraft();
+          if (pendingNames.length > 0) ctx.persistAndRender?.();
+          else ctx.scheduleSave?.();
+          ctx.showToast?.(
+            fromToolConfirm
+              ? 'Ciclo do gerador salvo no seu plano. Ele aparece na aba Hoje.'
+              : 'Nova versão do ciclo confirmada sem reescrever o histórico.'
+          );
           renderStudyCycleCenterSection();
           ctx.renderPlanoHoje?.();
         },
+        onDiscardToolDraft: discardToolDraft,
         onGoToTodayCycle: () => {
           ctx.activateTab?.('hoje');
           (doc.getElementById('todayTab-hoje') as HTMLElement | null)?.click?.();
@@ -773,6 +877,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     renderMetasSection,
     renderPlanExecutionSection,
     openPlanningCycle,
+    loadCycleFromTool,
     renderWeeklyHoursGoalsSection,
     renderMetasPorDisciplinaSection,
     renderRitmo,

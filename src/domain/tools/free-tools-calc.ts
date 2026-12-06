@@ -116,6 +116,10 @@ export interface WeightedStudyCycleResult {
   weeklyHours: number;
   blockMinutes: number;
   totalBlocks: number;
+  /** Duração de uma volta completa; pode passar da carga semanal (mínimo 1 bloco por matéria). */
+  cycleHours: number;
+  /** Semanas necessárias para fechar uma volta com a carga informada. */
+  weeksPerCycle: number;
   allocations: CycleSubjectAllocation[];
   sequence: string[];
 }
@@ -150,6 +154,8 @@ export function generateWeightedStudyCycle(input: {
       weeklyHours,
       blockMinutes,
       totalBlocks: 0,
+      cycleHours: 0,
+      weeksPerCycle: 0,
       allocations: [],
       sequence: [],
     };
@@ -212,10 +218,13 @@ export function generateWeightedStudyCycle(input: {
     lastPicked = chosen.name;
   }
 
+  const cycleHours = round1((sequence.length * blockMinutes) / 60);
   return {
     weeklyHours,
     blockMinutes,
     totalBlocks: sequence.length,
+    cycleHours,
+    weeksPerCycle: round1(cycleHours / weeklyHours),
     allocations,
     sequence,
   };
@@ -235,6 +244,7 @@ export interface CebraspeScoreResult {
   correct: number;
   wrong: number;
   blank: number;
+  doubtItems: number;
   netScore: number;
   netPercent: number;
   breakEvenPercent: number;
@@ -258,7 +268,8 @@ export function calculateCebraspeNetScore(input: CebraspeScoreInput): CebraspeSc
   const netPercent = round1((netScore / totalItems) * 100);
   const breakEvenPercent = round1((penaltyRatio / (1 + penaltyRatio)) * 100);
 
-  const doubtItems = Math.min(blank > 0 ? blank : totalItems, Math.max(0, Math.round(input.doubtItems)));
+  // Dúvidas são itens ainda não respondidos: nunca passam do total em branco.
+  const doubtItems = Math.min(blank, Math.max(0, Math.round(input.doubtItems)));
   const p = clampNumber(input.estimatedDoubtAccuracy, 0, 100) / 100;
   const expectedPerItem = p * 1 - (1 - p) * penaltyRatio;
   const expectedDoubtDelta = round1(doubtItems * expectedPerItem);
@@ -276,6 +287,7 @@ export function calculateCebraspeNetScore(input: CebraspeScoreInput): CebraspeSc
     correct,
     wrong,
     blank,
+    doubtItems,
     netScore,
     netPercent,
     breakEvenPercent,

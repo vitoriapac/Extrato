@@ -56,6 +56,11 @@ import { RENDER_SCOPE_SECTIONS, buildRenderSections } from './bootstrap/render-s
 import { createTestBridgeConfig } from './bootstrap/create-test-bridge-api.js';
 import { editalPageIdFromSearch } from './domain/exams/edital-page-ids.js';
 import {
+  CYCLE_HANDOFF_PARAM,
+  CYCLE_HANDOFF_STORAGE_KEY,
+  parseCycleHandoff,
+} from './domain/tools/cycle-handoff.js';
+import {
   setupApplicationLifecycle,
   bootstrapAppRuntime,
   setupProgressiveNavigation,
@@ -430,6 +435,7 @@ const activateInitialTab = () => {
   uiControllers.tabRouter.activateInitialTab();
   uiControllers.firstAccessModalController?.checkAndTrigger();
   openEditalFromPublicPage();
+  openCycleFromFreeTool();
   scheduleAchievementCheck();
 };
 
@@ -449,6 +455,38 @@ function openEditalFromPublicPage() {
   );
   // Na demo a importação fica bloqueada; o edital vale para os dados reais.
   if (!IS_DEMO_MODE) void importControllers.examImportModalController.openExamImport(editalId, 'public_page');
+}
+
+// "Usar este ciclo no meu plano" do gerador público chega como ?ciclo_gerador=1 com o ciclo no
+// localStorage: abre como prévia em Planejamento (nada é salvo antes de confirmar) e limpa a URL.
+function openCycleFromFreeTool() {
+  const params = new URLSearchParams(location.search);
+  if (params.get(CYCLE_HANDOFF_PARAM) !== '1') return;
+  params.delete(CYCLE_HANDOFF_PARAM);
+  const query = params.toString();
+  history.replaceState(history.state, '', location.pathname + (query ? `?${query}` : '') + location.hash);
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(CYCLE_HANDOFF_STORAGE_KEY);
+    localStorage.removeItem(CYCLE_HANDOFF_STORAGE_KEY);
+  } catch {
+    raw = null;
+  }
+  const handoff = parseCycleHandoff(raw, Date.now());
+  document.dispatchEvent(
+    new CustomEvent('extrato:telemetry', {
+      detail: { event: 'landing_cta_click', properties: { featureKey: 'tool_cycle_handoff', found: Boolean(handoff) } },
+    })
+  );
+  if (IS_DEMO_MODE) {
+    showToast('Saia da demonstração para levar o ciclo do gerador ao seu plano.');
+    return;
+  }
+  if (!handoff) {
+    showToast('Não encontramos o ciclo do gerador. Gere de novo em Ferramentas.');
+    return;
+  }
+  uiControllers.goalsTabController?.loadCycleFromTool(handoff);
 }
 const pristineTestState = TEST_MODE ? structuredCloneSafe(state) : null;
 

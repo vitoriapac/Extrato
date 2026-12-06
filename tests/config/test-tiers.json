@@ -1257,6 +1257,11 @@
       "rationale": "Contrato Node determinístico das 7 ferramentas gratuitas, SSR e empacotamento em /ferramentas."
     },
     {
+      "file": "tests/unit/cycle-handoff.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato Node da passagem do ciclo do gerador público para a prévia do app (validação, validade e casamento de nomes)."
+    },
+    {
       "file": "tests/unit/goal-service.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
