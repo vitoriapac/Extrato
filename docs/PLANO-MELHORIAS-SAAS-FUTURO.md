@@ -53,14 +53,11 @@ Este documento complementa o [PLANO-EVOLUCAO-SAAS.md](PLANO-EVOLUCAO-SAAS.md), r
 ---
 
 ### Ideia 8 — Modo "Compartilhar com Mentor" (Link Somente-Leitura Revogável)
-- **Por quê:** O projeto já contempla `planTier: 'mentor'` em `entitlements.ts`. Antes de construir um portal B2B multi-aluno completo, um link somente-leitura do extrato permite que alunos pagantes compartilhem progresso semanal com professores/mentores, validando demanda real e transformando mentores em canal de aquisição.
-- **O que fazer:**
-  - Criar tabela `public.mentor_share_links` com token opaco hashado (`token_hash`), `user_id`, `expires_at`, `revoked_at` e snapshot sanitizado (apenas resumo semanal/disciplinas/acertos, sem anotações pessoais ou dados sensíveis).
-  - Edge Function pública `mentor-snapshot` (rate-limited por token) + visualização leve somente-leitura (`/mentor?token=...`) com chamada discreta *"Gerencie seus alunos no Extrato"*.
-  - Controle de criação e revogação instantânea em 1 clique dentro de `AuthAccountModal` para assinantes Pro.
-- **Onde mexer:** Nova migração SQL, `supabase/functions/mentor-snapshot/index.ts`, nova página/view enxuta de leitura e botão em `src/ui/components/AuthAccountModal.tsx`.
-- **Dependências:** Base ativa de usuários Pro e validação de privacidade dos campos expostos.
-- **Pronto quando:** Um aluno Pro gera o link, um mentor visualiza horas, acertos por disciplina e constância sem precisar de conta, e o aluno consegue revogar o link imediatamente.
+- **Status em código (06/12/2026):** implementado em produção de código:
+  - Migration `supabase/migrations/20261206070000_coupons_retention_and_mentor_links.sql` (`mentor_share_links`, `promo_coupons`, `cancellation_events` e auditoria de cupons no `settle_billing_order`).
+  - Domínio `src/domain/mentor/mentor-snapshot.ts` (`buildSanitizedMentorSnapshot`), Edge Function `supabase/functions/mentor-snapshot/index.ts`, página pública leve `mentor.html` + `src/mentor.tsx` (`/mentor?token=...`) e controle de criação/revogação instantânea `MentorShareCard.tsx` dentro de `AuthAccountModal.tsx`.
+  - Melhorias SaaS #2, #3, #4 e #5 entregues junto: handoffs não-destrutivos de ferramentas (`questoes_calc`, `pesos_calc`, `revisao_sim`), paywall contextual pela data da prova (`paywall-context.ts`) + cupons (`promo_coupons` + AbacatePay `/coupons`), retenção orientada ao motivo com oferta pessoal de **20% OFF** (`claim_retention_discount` -> `RET20...`), resumo semanal enriquecido com constância/sequência/pendências e mensagem pronta de indicação para WhatsApp em `ReferralCard.tsx`.
+- **Pendência restante:** aplicar `npx supabase db push --remote` e publicar as funções (`abacatepay-checkout`, `subscription-manage`, `mentor-snapshot`, `admin-api`, `subscription-lifecycle-cron`).
 
 ---
 
@@ -103,13 +100,20 @@ Este documento complementa o [PLANO-EVOLUCAO-SAAS.md](PLANO-EVOLUCAO-SAAS.md), r
 
 ### SEO #8 — Escala Programática e Micro-ferramentas Gratuitas (`/ferramentas/*`) (Entregue)
 - **Entregue (05–06/12/2026):**
-  - **5 guias práticos em `/guias`** (`src/domain/seo/guide-pages.ts`).
-  - **Hub `/ferramentas` + 8 ferramentas gratuitas client-side** (`src/domain/seo/tool-pages.ts`, `src/domain/tools/free-tools-calc.ts`), incluindo `/ferramentas/simulador-revisao-espacada` (SM-2 vs. 24h/7d/30d) e handoff direto para o `/app` em `ciclo-de-estudos` (`?ciclo_gerador=1`) e `horas-ate-a-prova` (`?horas_calc=1`).
-  - **226 editais estáticos em `/editais/*`**, incluindo `oab-exame-ordem` (80 questões FGV) e `enem-matriz` (180 questões INEP + Redação) via `scripts/editais/lotes/exames-nacionais.mjs`.
+  - **10 guias práticos e comparativos em `/guias`** (`src/domain/seo/guide-pages.ts`), incluindo comparativos BoFu (*Notion/Trello*, *Anki*, *Planilha*) e guias por banca (*Cebraspe*, *FGV*, *FCC*).
+  - **Hub `/ferramentas` + 8 ferramentas gratuitas client-side** (`src/domain/seo/tool-pages.ts`, `src/domain/tools/free-tools-calc.ts`), incluindo `/ferramentas/simulador-revisao-espacada`, pré-preenchimento `?edital=<id>` a partir das páginas de edital e handoff direto para `/app` (`?ciclo_gerador=1` e `?horas_calc=1`).
+  - **226 editais estáticos em `/editais/*`**, com FAQ determinístico (`FAQPage` + `.edital-faq`), links diretos para ferramentas com `?edital=<id>`, `oab-exame-ordem` (80 questões FGV) e `enem-matriz` (180 questões INEP + Redação).
 
-### Operação SEO, Search Console, Bing & Otimização WebP de Imagens
-- **O que fazer:**
+### SEO Técnico, AI SEO (`/llms.txt`), OG Dedicadas & WebP (Entregue em código)
+- **Entregue (06/12/2026):**
+  - Gerador de `/llms.txt` dinâmico no build (`src/domain/seo/llms-txt.ts`), referenciado em `robots.txt` e empacotado em `dist/`.
+  - Higiene de `sitemap.xml` (`src/domain/seo/sitemap.ts` excluindo `/app` e atualizando `PUBLIC_SEO_LASTMOD = '2026-12-06'`).
+  - Imagens OG dedicadas (`assets/og/og-editais.png`, `og-ferramentas.png`, `og-guias.png`) e prints da landing convertidos para WebP com `<picture>` (`scripts/generate-seo-assets.mjs` + `src/landing.tsx`), além da remoção de `assets/landing/mesa-editorial.png` (1,91 MB sem uso).
+  - Script `scripts/submit-indexnow.mjs` (`npm run seo:indexnow`) com dry-run e envio por lote (`--submit` com `INDEXNOW_KEY`).
+
+### Operação Externa Pendente (Search Console, Bing, IndexNow & Cloudflare)
+- **O que fazer manualmente em produção:**
   - Verificar propriedade e submeter `https://extratoestudos.com.br/sitemap.xml` no **Google Search Console** e no **Bing Webmaster Tools** (o índice do Bing alimenta diretamente a busca na web do ChatGPT).
+  - Publicar a chave de verificação IndexNow e executar `INDEXNOW_KEY=<chave> node scripts/submit-indexnow.mjs --submit` após deploys com novos editais ou guias.
   - Conferir no painel da Cloudflare (Security → Bots / WAF) se regras de *Bot Fight Mode* não estão desafiando `Googlebot`, `OAI-SearchBot`, `PerplexityBot` e `Claude-SearchBot`.
-  - Converter os prints PNG de `assets/landing/` (`demo-proxima-acao.png`, `demo-previa-recuperacao.png`, `demo-execucao-hoje.png`, `demo-desempenho.png`) para **WebP** com `<picture>` (mantendo fallback `.png` para `og:image` e redes sociais) quando um encoder (`cwebp`/Sharp) for usado na rotina de assets.
-- **Pronto quando:** Cobertura no Search Console e no Bing Webmaster Tools mostra `/`, `/editais/*`, `/ajuda`, `/privacidade` e `/termos` indexados sem erros de rastreamento.
+- **Pronto quando:** Cobertura no Search Console e no Bing Webmaster Tools mostra `/`, `/editais/*`, `/ferramentas/*`, `/guias/*`, `/ajuda`, `/privacidade`, `/termos` e `/llms.txt` indexados sem erros de rastreamento.

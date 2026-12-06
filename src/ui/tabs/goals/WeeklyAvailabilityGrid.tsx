@@ -1,5 +1,9 @@
 import type { JSX } from 'preact';
 import type { HoursHandoff } from '../../../domain/tools/hours-handoff.js';
+import type {
+  ExamWeightHandoff,
+  QuestionGoalHandoff,
+} from '../../../domain/tools/tool-handoffs.js';
 import { Button } from '../../primitives/button.js';
 import { InputField } from '../../primitives/input-field.js';
 
@@ -28,6 +32,12 @@ export interface WeeklyAvailabilityGridProps {
   hoursToolDraft?: HoursHandoff | null;
   onApplyHoursDraft?: () => void;
   onDiscardHoursDraft?: () => void;
+  questionGoalToolDraft?: QuestionGoalHandoff | null;
+  onApplyQuestionGoalDraft?: () => void;
+  onDiscardQuestionGoalDraft?: () => void;
+  examWeightsToolDraft?: ExamWeightHandoff | null;
+  onApplyExamWeightsDraft?: () => void;
+  onDiscardExamWeightsDraft?: () => void;
 }
 
 function formatDateIsoBr(iso: string): string {
@@ -45,6 +55,12 @@ export function WeeklyAvailabilityGrid({
   hoursToolDraft = null,
   onApplyHoursDraft,
   onDiscardHoursDraft,
+  questionGoalToolDraft = null,
+  onApplyQuestionGoalDraft,
+  onDiscardQuestionGoalDraft,
+  examWeightsToolDraft = null,
+  onApplyExamWeightsDraft,
+  onDiscardExamWeightsDraft,
 }: WeeklyAvailabilityGridProps): JSX.Element {
   const shown = (value: string | number) => (informed ? value : '—');
   return (
@@ -84,6 +100,94 @@ export function WeeklyAvailabilityGrid({
                 variant="ghost"
                 size="small"
                 onClick={onDiscardHoursDraft}
+                className="rounded-full"
+              >
+                Descartar
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+      {questionGoalToolDraft && (
+        <div
+          data-qgoal-tool-draft="true"
+          tabIndex={-1}
+          role="region"
+          aria-label="Prévia importada da calculadora de meta de questões"
+          class="mb-4 p-4 rounded-default border border-highlight-strong bg-surface-highlight flex flex-col gap-3"
+        >
+          <div class="flex flex-col gap-1">
+            <strong class="text-sm font-semibold text-content-primary">
+              Prévia da Meta de Questões até a Prova
+            </strong>
+            <p class="m-0 text-xs text-content-secondary leading-relaxed">
+              Sugestão de <strong>{questionGoalToolDraft.questionsPerWeek} questões/semana</strong> (~
+              {questionGoalToolDraft.questionsPerStudyDay}/dia em{' '}
+              {questionGoalToolDraft.studyDaysPerWeek} dias, total de{' '}
+              {questionGoalToolDraft.totalQuestions.toLocaleString('pt-BR')} questões). Nada foi salvo ainda.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            {onApplyQuestionGoalDraft && (
+              <Button
+                variant="cta"
+                size="small"
+                onClick={onApplyQuestionGoalDraft}
+                className="rounded-full"
+              >
+                Aplicar meta semanal
+              </Button>
+            )}
+            {onDiscardQuestionGoalDraft && (
+              <Button
+                variant="ghost"
+                size="small"
+                onClick={onDiscardQuestionGoalDraft}
+                className="rounded-full"
+              >
+                Descartar
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+      {examWeightsToolDraft && (
+        <div
+          data-weights-tool-draft="true"
+          tabIndex={-1}
+          role="region"
+          aria-label="Prévia importada de pesos por matéria"
+          class="mb-4 p-4 rounded-default border border-highlight-strong bg-surface-highlight flex flex-col gap-3"
+        >
+          <div class="flex flex-col gap-1">
+            <strong class="text-sm font-semibold text-content-primary">
+              Prévia de Pesos — {examWeightsToolDraft.examTitle}
+            </strong>
+            <p class="m-0 text-xs text-content-secondary leading-relaxed">
+              {examWeightsToolDraft.rows.length} bloco(s) simulado(s):{' '}
+              {examWeightsToolDraft.rows
+                .slice(0, 4)
+                .map(r => `${r.name} (${r.questions}q × ${r.questionWeight})`)
+                .join(' · ')}
+              {examWeightsToolDraft.rows.length > 4 ? '…' : ''}. Nada foi alterado até confirmar.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            {onApplyExamWeightsDraft && (
+              <Button
+                variant="cta"
+                size="small"
+                onClick={onApplyExamWeightsDraft}
+                className="rounded-full"
+              >
+                Aplicar pesos ao meu plano
+              </Button>
+            )}
+            {onDiscardExamWeightsDraft && (
+              <Button
+                variant="ghost"
+                size="small"
+                onClick={onDiscardExamWeightsDraft}
                 className="rounded-full"
               >
                 Descartar

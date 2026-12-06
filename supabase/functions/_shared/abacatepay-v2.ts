@@ -39,6 +39,7 @@ type Envelope<T> = { data?: T; error?: string | null; success?: boolean };
 type Product = { id?: string; price?: number; status?: string };
 
 const productIdCache = new Map<string, string>();
+const syncedCouponCache = new Set<string>();
 
 async function call<T>(fetchImpl: Fetch, apiKey: string, path: string, init: RequestInit = {}) {
   const response = await fetchImpl(`${ABACATEPAY_V2_URL}${path}`, {
@@ -100,8 +101,9 @@ export function buildCheckoutBody(params: {
   appBaseUrl: string;
   planKey: ProPlanKey;
   metadata: Record<string, unknown>;
+  couponCode?: string;
 }) {
-  const { productId, paymentMethod, installments, appBaseUrl, planKey, metadata } = params;
+  const { productId, paymentMethod, installments, appBaseUrl, planKey, metadata, couponCode } = params;
   const maxAllowed = planKey === 'pro_annual' ? 12 : planKey === 'pro_semiannual' ? 6 : 1;
   return {
     items: [{ id: productId, quantity: 1 }],
@@ -109,6 +111,7 @@ export function buildCheckoutBody(params: {
     ...(paymentMethod === 'card'
       ? { card: { maxInstallments: Math.min(maxAllowed, Math.max(1, installments)) } }
       : {}),
+    ...(couponCode ? { coupons: [couponCode] } : {}),
     returnUrl: appBaseUrl,
     completionUrl: `${appBaseUrl}?checkout=success&plan=${planKey}&method=${paymentMethod}`,
     metadata,
@@ -120,15 +123,58 @@ export function buildRecurringSubscriptionBody(params: {
   appBaseUrl: string;
   planKey: ProPlanKey;
   metadata: Record<string, unknown>;
+  couponCode?: string;
 }) {
-  const { productId, appBaseUrl, planKey, metadata } = params;
+  const { productId, appBaseUrl, planKey, metadata, couponCode } = params;
   return {
     items: [{ id: productId, quantity: 1 }],
     methods: ['CARD'],
+    ...(couponCode ? { coupons: [couponCode] } : {}),
     returnUrl: appBaseUrl,
     completionUrl: `${appBaseUrl}?checkout=success&plan=${planKey}&method=card`,
     metadata,
   };
+}
+
+/** Garante a existência do cupom na AbacatePay v2 antes do checkout. */
+export async function ensureProviderCoupon(params: {
+  apiKey: string;
+  code: string;
+  discountKind: 'PERCENTAGE' | 'FIXED';
+  discountValue: number;
+  maxRedeems?: number;
+  notes?: string;
+  fetchImpl?: Fetch;
+}): Promise<string> {
+  const fetchImpl = params.fetchImpl ?? fetch;
+  const code = params.code.trim().toUpperCase();
+  if (syncedCouponCache.has(code)) return code;
+
+  const existing = await call<{ id?: string; code?: string }>(
+    fetchImpl,
+    params.apiKey,
+    `/coupons/get?id=${encodeURIComponent(code)}`
+  );
+  if (existing.ok && existing.body.data) {
+    syncedCouponCache.add(code);
+    return code;
+  }
+
+  const created = await call<{ id?: string; code?: string }>(fetchImpl, params.apiKey, '/coupons/create', {
+    method: 'POST',
+    body: JSON.stringify({
+      code,
+      discountKind: params.discountKind,
+      discount: params.discountValue,
+      maxRedeems: typeof params.maxRedeems === 'number' ? params.maxRedeems : -1,
+      ...(params.notes ? { notes: params.notes } : {}),
+    }),
+  });
+  if (!created.ok) {
+    throw new Error(`criar cupom: HTTP ${created.status} ${created.body.error ?? ''}`.trim());
+  }
+  syncedCouponCache.add(code);
+  return code;
 }
 
 /** Cria o checkout (ou assinatura recorrente para mensal no cartão) e devolve `{ id, url, subscriptionId? }`. */
@@ -139,6 +185,7 @@ export async function createProCheckout(params: {
   installments: number;
   appBaseUrl: string;
   metadata: Record<string, unknown>;
+  couponCode?: string;
   fetchImpl?: Fetch;
 }): Promise<{ id: string; url: string; subscriptionId?: string }> {
   const fetchImpl = params.fetchImpl ?? fetch;
@@ -198,7 +245,8 @@ export async function cancelProviderSubscription(params: {
   return { ok: true };
 }
 
-/** Só para testes: limpa o cache de produtos. */
+/** Só para testes: limpa o cache de produtos e cupons. */
 export function resetProductCache(): void {
   productIdCache.clear();
+  syncedCouponCache.clear();
 }

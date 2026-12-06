@@ -8,6 +8,9 @@ import {
   type BillingCycle,
   type PaymentMethod,
 } from '../../domain/billing/entitlements.js';
+import { formatCentsBRL, normalizeCouponCode } from '../../domain/billing/coupons.js';
+import { recommendBillingCycleForExam } from '../../domain/billing/paywall-context.js';
+import type { CouponPreviewResult } from '../../auth/saas-auth-service.js';
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Dialog } from '../primitives/dialog.js';
@@ -28,7 +31,16 @@ export interface PaywallModalProps {
   featureDescription?: string;
   defaultCycle?: BillingCycle;
   defaultPaymentMethod?: PaymentMethod;
-  onSelectCheckout: (cycle: BillingCycle, paymentMethod?: PaymentMethod, installments?: number) => void;
+  examDateIso?: string | null;
+  todayIso?: string | null;
+  initialCouponCode?: string | null;
+  onValidateCoupon?: (code: string, cycle: BillingCycle) => Promise<CouponPreviewResult>;
+  onSelectCheckout: (
+    cycle: BillingCycle,
+    paymentMethod?: PaymentMethod,
+    installments?: number,
+    couponCode?: string | null
+  ) => void;
   onExploreDemo?: () => void;
   isSubmitting?: boolean;
   errorMessage?: string | null;
@@ -62,8 +74,12 @@ export function PaywallModal({
   onClose,
   featureTitle,
   featureDescription,
-  defaultCycle = 'annual',
+  defaultCycle,
   defaultPaymentMethod = 'pix',
+  examDateIso = null,
+  todayIso = null,
+  initialCouponCode = null,
+  onValidateCoupon,
   onSelectCheckout,
   onExploreDemo,
   isSubmitting = false,
@@ -74,21 +90,53 @@ export function PaywallModal({
   onStartTrial,
   salesOpen = PRO_SALES_OPEN,
 }: PaywallModalProps) {
-  const [selectedCycle, setSelectedCycle] = useState<BillingCycle>(defaultCycle);
+  const examRec = recommendBillingCycleForExam({ examDateIso, todayIso });
+  const resolvedDefaultCycle = defaultCycle ?? examRec.recommendedCycle;
+  const [selectedCycle, setSelectedCycle] = useState<BillingCycle>(resolvedDefaultCycle);
   const [chosenMethod, setPaymentMethod] = useState<PaymentMethod>(defaultPaymentMethod);
   const paymentMethod: PaymentMethod = CARD_PAYMENTS_ENABLED ? chosenMethod : 'pix';
   const [selectedInstallments, setSelectedInstallments] = useState<number>(
-    PRICING_PLANS[defaultCycle].maxCardInstallments
+    PRICING_PLANS[resolvedDefaultCycle].maxCardInstallments
   );
+  const [couponBoxOpen, setCouponBoxOpen] = useState<boolean>(Boolean(initialCouponCode));
+  const [couponInput, setCouponInput] = useState<string>(initialCouponCode || '');
+  const [couponValidating, setCouponValidating] = useState<boolean>(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [appliedCoupon, setAppliedCoupon] = useState<CouponPreviewResult | null>(null);
 
   useEffect(() => {
-    setSelectedCycle(defaultCycle);
-    setSelectedInstallments(PRICING_PLANS[defaultCycle].maxCardInstallments);
-  }, [defaultCycle]);
+    setSelectedCycle(resolvedDefaultCycle);
+    setSelectedInstallments(PRICING_PLANS[resolvedDefaultCycle].maxCardInstallments);
+  }, [resolvedDefaultCycle]);
 
   useEffect(() => {
     setPaymentMethod(defaultPaymentMethod);
   }, [defaultPaymentMethod]);
+
+  useEffect(() => {
+    if (!open || !initialCouponCode) return;
+    const normalized = normalizeCouponCode(initialCouponCode);
+    if (!normalized) return;
+    setCouponBoxOpen(true);
+    setCouponInput(normalized);
+    if (!onValidateCoupon) return;
+    let cancelled = false;
+    setCouponValidating(true);
+    setCouponError(null);
+    void onValidateCoupon(normalized, selectedCycle).then(res => {
+      if (cancelled) return;
+      setCouponValidating(false);
+      if (res.valid) {
+        setAppliedCoupon(res);
+      } else {
+        setAppliedCoupon(null);
+        setCouponError(res.error || 'Cupom indisponível para este ciclo.');
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, initialCouponCode]);
   const [pixCopied, setPixCopied] = useState(false);
   const [pixCopyFailed, setPixCopyFailed] = useState(false);
   const [waitlistEmail, setWaitlistEmail] = useState(defaultEmail);
@@ -100,10 +148,48 @@ export function PaywallModal({
   const selectedPlan = PRICING_PLANS[selectedCycle];
   const hasInstallments = selectedPlan.maxCardInstallments > 1;
   const isCard = paymentMethod === 'card';
+  const effectiveFinalCents =
+    appliedCoupon?.valid && typeof appliedCoupon.finalAmountCents === 'number'
+      ? appliedCoupon.finalAmountCents
+      : selectedPlan.priceCents;
+  const effectiveFinalFormatted = formatCentsBRL(effectiveFinalCents);
 
   function handleCycleChange(nextCycle: BillingCycle) {
     setSelectedCycle(nextCycle);
     setSelectedInstallments(PRICING_PLANS[nextCycle].maxCardInstallments);
+    if (appliedCoupon?.valid && appliedCoupon.couponCode && onValidateCoupon) {
+      setCouponValidating(true);
+      setCouponError(null);
+      void onValidateCoupon(appliedCoupon.couponCode, nextCycle).then(res => {
+        setCouponValidating(false);
+        if (res.valid) {
+          setAppliedCoupon(res);
+        } else {
+          setAppliedCoupon(null);
+          setCouponError(res.error || 'Cupom não aplicável a este ciclo.');
+        }
+      });
+    }
+  }
+
+  async function handleApplyCoupon() {
+    const code = normalizeCouponCode(couponInput);
+    if (!code) {
+      setCouponError('Digite um código de cupom válido.');
+      return;
+    }
+    if (!onValidateCoupon) return;
+    setCouponValidating(true);
+    setCouponError(null);
+    const res = await onValidateCoupon(code, selectedCycle);
+    setCouponValidating(false);
+    if (!res.valid) {
+      setAppliedCoupon(null);
+      setCouponError(res.error || 'Cupom inválido.');
+      return;
+    }
+    setCouponInput(res.couponCode || code);
+    setAppliedCoupon(res);
   }
 
   const installmentOption =
@@ -116,7 +202,8 @@ export function PaywallModal({
     onSelectCheckout(
       selectedCycle,
       paymentMethod,
-      hasInstallments && isCard ? (installmentOption?.installments ?? selectedPlan.maxCardInstallments) : 1
+      hasInstallments && isCard ? (installmentOption?.installments ?? selectedPlan.maxCardInstallments) : 1,
+      appliedCoupon?.valid ? appliedCoupon.couponCode || null : null
     );
   }
 
@@ -157,10 +244,12 @@ export function PaywallModal({
               {isSubmitting
                 ? 'Processando...'
                 : paymentMethod === 'pix'
-                  ? `Assinar por ${selectedPlan.priceFormatted} no PIX`
+                  ? `Assinar por ${effectiveFinalFormatted} no PIX`
                   : hasInstallments && installmentOption
-                    ? `Assinar em ${installmentOption.label}`
-                    : `Assinar por ${selectedPlan.priceFormatted}/mês no Cartão`}
+                    ? appliedCoupon?.valid
+                      ? `Assinar com cupom por ${effectiveFinalFormatted}`
+                      : `Assinar em ${installmentOption.label}`
+                    : `Assinar por ${effectiveFinalFormatted}/mês no Cartão`}
             </Button>
           )}
         </div>
@@ -237,6 +326,14 @@ export function PaywallModal({
           </div>
         )}
 
+        {/* Recomendação contextual pela data da prova */}
+        {examRec.reasonNote && (
+          <div class="rounded-xl border border-border-default bg-surface-subtle/70 px-3.5 py-2.5 flex items-center gap-2 text-xs text-content-primary">
+            <Icon name="calendar" size={15} class="text-accent shrink-0" />
+            <span>{examRec.reasonNote}</span>
+          </div>
+        )}
+
         {/* Seletor de Ciclo de Assinatura (Good-Better-Best) */}
         <div
           role="group"
@@ -246,6 +343,10 @@ export function PaywallModal({
           {(['annual', 'semiannual', 'monthly'] as const).map(cycle => {
             const plan = PRICING_PLANS[cycle];
             const isSelected = selectedCycle === cycle;
+            const contextBadge =
+              examRec.daysUntilExam !== null && examRec.recommendedCycle === cycle
+                ? examRec.reasonBadge
+                : plan.badgeLabel;
             const periodLabel =
               cycle === 'annual'
                 ? 'à vista por 12 meses'
@@ -267,13 +368,23 @@ export function PaywallModal({
                 <div class="flex items-start justify-between gap-2 w-full min-h-[26px]">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-sm font-semibold text-content-primary">{plan.name}</span>
-                    {plan.badgeLabel && (
+                    {contextBadge && (
                       <Badge
-                        variant={cycle === 'annual' ? 'highlight' : 'info'}
-                        icon={cycle === 'annual' ? 'sparkles' : false}
+                        variant={
+                          (examRec.daysUntilExam !== null && examRec.recommendedCycle === cycle) ||
+                          cycle === 'annual'
+                            ? 'highlight'
+                            : 'info'
+                        }
+                        icon={
+                          (examRec.daysUntilExam !== null && examRec.recommendedCycle === cycle) ||
+                          cycle === 'annual'
+                            ? 'sparkles'
+                            : false
+                        }
                         className="rounded-full"
                       >
-                        {plan.badgeLabel}
+                        {contextBadge}
                       </Badge>
                     )}
                   </div>
@@ -311,6 +422,78 @@ export function PaywallModal({
             );
           })}
         </div>
+
+        {/* Campo discreto de cupom promocional ou desconto de retenção */}
+        {salesOpen && onValidateCoupon && (
+          <div class="flex flex-col gap-2">
+            {!couponBoxOpen ? (
+              <button
+                type="button"
+                onClick={() => setCouponBoxOpen(true)}
+                class="self-start text-xs font-medium text-content-secondary hover:text-content-primary underline underline-offset-2 cursor-pointer bg-transparent border-0 p-0"
+              >
+                Tem um cupom de desconto?
+              </button>
+            ) : (
+              <div class="p-3.5 rounded-2xl border border-border-default bg-surface-subtle/60 flex flex-col gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <InputField
+                    id="paywall-coupon-input"
+                    label="Código do cupom"
+                    hideLabel
+                    size="compact"
+                    placeholder="Ex.: RET20ABCD"
+                    value={couponInput}
+                    className="flex-1 min-w-[160px]"
+                    onInput={(e: Event) => {
+                      setCouponInput((e.currentTarget as HTMLInputElement).value.toUpperCase());
+                      setCouponError(null);
+                    }}
+                  />
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    disabled={couponValidating}
+                    onClick={() => void handleApplyCoupon()}
+                    className="rounded-full px-4"
+                  >
+                    {couponValidating ? 'Validando…' : 'Aplicar'}
+                  </Button>
+                  {appliedCoupon?.valid && (
+                    <Button
+                      variant="ghost"
+                      size="small"
+                      onClick={() => {
+                        setAppliedCoupon(null);
+                        setCouponInput('');
+                        setCouponError(null);
+                      }}
+                      className="rounded-full"
+                    >
+                      Remover
+                    </Button>
+                  )}
+                </div>
+                {appliedCoupon?.valid && typeof appliedCoupon.discountCents === 'number' && (
+                  <p role="status" class="text-xs text-green m-0 flex items-center gap-1.5">
+                    <Icon name="circle-check" size={14} />
+                    <span>
+                      Cupom <strong>{appliedCoupon.couponCode}</strong> aplicado: de{' '}
+                      <s class="text-content-secondary">{selectedPlan.priceFormatted}</s> por{' '}
+                      <strong>{effectiveFinalFormatted}</strong> (economia de{' '}
+                      {formatCentsBRL(appliedCoupon.discountCents)}).
+                    </span>
+                  </p>
+                )}
+                {couponError && (
+                  <p role="alert" class="text-xs text-danger m-0">
+                    {couponError}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Seletor de Forma de Pagamento (exibido somente quando Cartão estiver ativo) */}
         {CARD_PAYMENTS_ENABLED && (

@@ -436,16 +436,21 @@ const activateInitialTab = () => {
   uiControllers.firstAccessModalController?.checkAndTrigger();
   openEditalFromPublicPage();
   openCycleFromFreeTool();
-  if (location.search.includes('horas_calc=1')) {
-    void import('./bootstrap/free-tool-handoff.js').then(({ consumeHoursHandoffFromLocation }) =>
-      consumeHoursHandoffFromLocation({
+  if (/(?:horas_calc|questoes_calc|pesos_calc|revisao_sim)=1/.test(location.search)) {
+    void import('./bootstrap/free-tool-handoff.js').then(({ consumeAnyFreeToolHandoffFromLocation }) =>
+      consumeAnyFreeToolHandoffFromLocation({
         location,
         history,
         localStorage,
         document,
         isDemoMode: IS_DEMO_MODE,
         showToast,
-        onLoadDraft: handoff => uiControllers.goalsTabController?.loadHoursDraftFromTool(handoff),
+        onLoadHoursDraft: handoff => uiControllers.goalsTabController?.loadHoursDraftFromTool(handoff),
+        onLoadQuestionGoalDraft: handoff =>
+          uiControllers.goalsTabController?.loadQuestionGoalDraftFromTool(handoff),
+        onLoadExamWeightsDraft: handoff =>
+          uiControllers.goalsTabController?.loadExamWeightsDraftFromTool(handoff),
+        onLoadSm2Preview: handoff => uiControllers.goalsTabController?.loadSm2PreviewFromTool(handoff),
       })
     );
   }

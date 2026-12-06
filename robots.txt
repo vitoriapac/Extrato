@@ -19,4 +19,5 @@ Allow: /
 Disallow: /analytics
 Disallow: /analytics.html
 
+# LLMs: https://extratoestudos.com.br/llms.txt
 Sitemap: https://extratoestudos.com.br/sitemap.xml

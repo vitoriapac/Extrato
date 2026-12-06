@@ -1277,6 +1277,16 @@
       "rationale": "Contrato Node da passagem segura das horas calculadas até a prova para a prévia em Planejamento."
     },
     {
+      "file": "tests/unit/coupons-and-retention.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato Node puro de paywall contextual pela data da prova, validação de cupons, ofertas de retenção 20% e resumo semanal."
+    },
+    {
+      "file": "tests/unit/mentor-snapshot.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato Node puro de sanitização somente-leitura para Modo Mentor e handoffs não-destrutivos das ferramentas."
+    },
+    {
       "file": "tests/unit/goal-service.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."

@@ -26,6 +26,10 @@ export function buildWeeklyDigest(
   const num = (key: string) => Math.max(0, Math.round(Number(summary[key]) || 0));
   const minutes = num('totalMinutes');
   const hours = `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')}`;
+  const activeDays = num('activeDaysCount');
+  const consistencyPct = Math.min(100, Math.round((activeDays / 7) * 100));
+  const streakDays = num('streakDays');
+  const dueReviewsCount = num('dueReviewsCount');
   const questions = num('questionsTotal');
   const accuracy = questions > 0 ? Math.round((num('questionsCorrect') / questions) * 100) : null;
   const period = String(summary.periodLabel || 'última semana');
@@ -33,17 +37,23 @@ export function buildWeeklyDigest(
   const lines = [
     greeting,
     `Resumo da semana (${period}):`,
-    `Tempo estudado: ${hours} em ${num('activeDaysCount')} dia(s), ${num('sessionsCount')} sessão(ões).`,
-    questions > 0 ? `Questões: ${questions} (${accuracy}% de acerto).` : 'Nenhuma questão registrada na semana.',
+    `Tempo estudado: ${hours} em ${activeDays}/7 dia(s) (${consistencyPct}% de constância), ${num('sessionsCount')} sessão(ões)${streakDays > 1 ? ` · sequência de ${streakDays} dias` : ''}.`,
+    questions > 0
+      ? `Questões: ${questions} (${accuracy}% de acerto).`
+      : 'Nenhuma questão registrada na semana.',
+    ...(dueReviewsCount > 0
+      ? [`Revisões para hoje na fila SM-2: ${dueReviewsCount} pendente(s).`]
+      : []),
     `Abrir seu plano da semana: ${APP_URL}`,
     'Para parar de receber, desligue o resumo semanal em Minha conta.',
   ];
+  const bodyParagraphs = lines.slice(0, dueReviewsCount > 0 ? 5 : 4);
   const subject = `Seu Extrato da Semana (${period}): ${hours} estudadas`;
   const ctaLabel = 'Abrir plano da semana';
   const html = renderBrandedEmailHtml({
     eyebrow: 'Resumo semanal',
     title: `Seu Extrato da Semana (${period})`,
-    paragraphs: lines.slice(0, 4),
+    paragraphs: bodyParagraphs,
     ctaLabel,
     ctaUrl: APP_URL,
     footerNote: 'Para parar de receber o resumo às segundas-feiras, desligue a opção em Minha conta.',

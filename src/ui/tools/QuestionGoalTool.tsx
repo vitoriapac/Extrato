@@ -1,5 +1,10 @@
 import { useMemo, useState } from 'preact/hooks';
 import { calculateQuestionGoalPlan } from '../../domain/tools/free-tools-calc.js';
+import {
+  QUESTION_GOAL_HANDOFF_PARAM,
+  QUESTION_GOAL_HANDOFF_STORAGE_KEY,
+  serializeQuestionGoalHandoff,
+} from '../../domain/tools/tool-handoffs.js';
 import { InputField } from '../primitives/input-field.js';
 import { SelectField } from '../primitives/select-field.js';
 
@@ -120,6 +125,37 @@ export function QuestionGoalTool() {
             </strong>
             <span class={paceBadge.className}>{paceBadge.label}</span>
           </div>
+        </div>
+
+        <div class="tool-actions">
+          <button
+            type="button"
+            class="cta-accent"
+            data-testid="qgoal-open-in-app"
+            onClick={() => {
+              try {
+                localStorage.setItem(
+                  QUESTION_GOAL_HANDOFF_STORAGE_KEY,
+                  serializeQuestionGoalHandoff({
+                    questionsPerWeek: result.questionsPerWeek,
+                    questionsPerStudyDay: result.questionsPerStudyDay,
+                    totalQuestions: result.totalQuestions,
+                    daysRemaining,
+                    studyDaysPerWeek,
+                    paceStatus: result.paceStatus,
+                  })
+                );
+              } catch {
+                // Storage indisponível: /app exibirá aviso seguro sem alterar dados.
+              }
+              location.assign(`/app?${QUESTION_GOAL_HANDOFF_PARAM}=1`);
+            }}
+          >
+            Abrir meta de questões grátis no Extrato
+          </button>
+          <span class="note">
+            Abre uma prévia na aba Metas. Nada é salvo até você confirmar.
+          </span>
         </div>
       </div>
     </section>

@@ -30,7 +30,7 @@ export {
 };
 
 export const SITE_URL = 'https://extratoestudos.com.br';
-const OG_IMAGE_URL = `${SITE_URL}/assets/landing/demo-desempenho.png`;
+const OG_IMAGE_URL = `${SITE_URL}/assets/og/og-editais.png`;
 /** Semana de referência para as horas sugeridas, proporcionais aos pontos da prova. */
 export const REFERENCE_WEEKLY_HOURS = 20;
 
@@ -120,6 +120,50 @@ const formatNumber = (value: number) => value.toLocaleString('pt-BR', { maximumF
 // JSON-LD dentro de <script>: "<" escapado impede fechar a tag por dentro do texto.
 const jsonLd = (value: unknown) => JSON.stringify(value).replaceAll('<', '\\u003c');
 
+const PRESET_ENABLED_TOOL_SLUGS = new Set([
+  'ciclo-de-estudos',
+  'calculadora-peso-edital',
+  'modelo-caderno-de-erros',
+]);
+
+export interface EditalFaqItem {
+  question: string;
+  answer: string;
+}
+
+/**
+ * Gera perguntas frequentes determinísticas e exclusivas para cada edital com base na estrutura real da prova.
+ */
+export function buildEditalFaqs(model: EditalPageModel): EditalFaqItem[] {
+  const countQuestion = `Quantas matérias e tópicos tem o edital verticalizado de ${model.title}?`;
+  const countAnswer = model.totalQuestions
+    ? `São ${model.subjects.length} matéria(s) e ${model.topicsCount} tópicos organizados neste edital verticalizado, cobrindo ${model.totalQuestions} questões na prova objetiva (${model.sourceLabel}).`
+    : `São ${model.subjects.length} matéria(s) e ${model.topicsCount} tópicos organizados neste catálogo curado pelo Extrato de Estudos para orientar revisões e simulados.`;
+
+  const top3 = model.distribution.slice(0, 3);
+  const topSum = Math.min(
+    100,
+    Math.round(top3.reduce((sum, row) => sum + row.sharePercent, 0) * 10) / 10
+  );
+  const weightQuestion = `Quais disciplinas concentram maior peso em ${model.title}?`;
+  const weightAnswer = top3.length
+    ? `As frentes de maior peso na nota objetiva são ${top3
+        .map(row => `${row.name} (${formatNumber(row.sharePercent)}%)`)
+        .join(', ')}, somando ${formatNumber(topSum)}% da prova.${model.scoringNote ? ` Regra de pontuação: ${model.scoringNote}.` : ''}`
+    : `Este catálogo não tem distribuição oficial de pontos publicada; vale repartir o tempo semanal equilibrando a dificuldade atual e a recorrência em provas anteriores.`;
+
+  const cycleQuestion = `Como montar um ciclo de estudos grátis para ${model.title}?`;
+  const cycleAnswer = model.distribution.length
+    ? `Clique em "Importar no Extrato" para abrir as ${model.subjects.length} matérias e ${model.topicsCount} tópicos no navegador sem cadastro, ou gere seu ciclo ponderado diretamente pelas ${model.distribution.length} frentes da prova considerando uma semana base de ${REFERENCE_WEEKLY_HOURS} h.`
+    : `Clique em "Importar no Extrato" para abrir todas as ${model.subjects.length} matérias e ${model.topicsCount} tópicos no navegador sem cadastro, e combine com a calculadora de horas até a prova.`;
+
+  return [
+    { question: countQuestion, answer: countAnswer },
+    { question: weightQuestion, answer: weightAnswer },
+    { question: cycleQuestion, answer: cycleAnswer },
+  ];
+}
+
 function normalizeSearchIndexText(value: string): string {
   return value
     .normalize('NFD')
@@ -194,6 +238,7 @@ export function renderEditalPageHtml(
   const description = model.totalQuestions
     ? `${model.title} — Edital verticalizado: ${model.totalQuestions} questões, peso de cada matéria, horas sugeridas por semana e ${model.topicsCount} tópicos. Importe no Extrato e comece a estudar.`
     : `${model.title} — Edital verticalizado: ${model.subjects.length} matéria(s) e ${model.topicsCount} tópicos para estudar. Importe no Extrato e comece a estudar.`;
+  const faqs = buildEditalFaqs(model);
   const structuredData = [
     {
       '@context': 'https://schema.org',
@@ -227,6 +272,15 @@ export function renderEditalPageHtml(
         },
         { '@type': 'ListItem', position: 4, name: model.title, item: `${SITE_URL}${path}` },
       ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map(faq => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+      })),
     },
   ];
 
@@ -283,6 +337,57 @@ ${subject.topics.map(topic => `        <li>${escapeHtml(topic.name)}${topic.inci
     )
     .join('\n');
 
+  const recommendedToolHref =
+    model.distribution.length > 0 && PRESET_ENABLED_TOOL_SLUGS.has(careerHub.recommendedToolSlug)
+      ? `/ferramentas/${careerHub.recommendedToolSlug}?edital=${model.id}`
+      : `/ferramentas/${careerHub.recommendedToolSlug}`;
+  const directTools = model.distribution.length
+    ? [
+        {
+          slug: 'ciclo-de-estudos',
+          href: `/ferramentas/ciclo-de-estudos?edital=${model.id}`,
+          label: 'Gerar ciclo para este edital',
+        },
+        {
+          slug: 'calculadora-peso-edital',
+          href: `/ferramentas/calculadora-peso-edital?edital=${model.id}`,
+          label: 'Simular nota ponderada deste edital',
+        },
+        {
+          slug: 'modelo-caderno-de-erros',
+          href: `/ferramentas/modelo-caderno-de-erros?edital=${model.id}`,
+          label: 'Caderno de erros A4 deste edital',
+        },
+      ]
+    : [
+        {
+          slug: 'ciclo-de-estudos',
+          href: '/ferramentas/ciclo-de-estudos',
+          label: 'Gerador de ciclo de estudos',
+        },
+        {
+          slug: 'horas-ate-a-prova',
+          href: '/ferramentas/horas-ate-a-prova',
+          label: 'Calculadora de horas até a prova',
+        },
+      ];
+  const extraToolLinks = directTools
+    .filter(item => item.slug !== careerHub.recommendedToolSlug)
+    .map(item => `        <a class="pub-tag" href="${item.href}">${escapeHtml(item.label)}</a>`)
+    .join('\n');
+
+  const faqSection = `    <section class="edital-faq" aria-labelledby="edital-faq-titulo">
+      <h2 id="edital-faq-titulo">Dúvidas sobre o edital de ${escapeHtml(model.title)}</h2>
+${faqs
+  .map(
+    faq => `      <details>
+        <summary>${escapeHtml(faq.question)}</summary>
+        <p>${escapeHtml(faq.answer)}</p>
+      </details>`
+  )
+  .join('\n')}
+    </section>\n`;
+
   const relatedEditais = allModels.length ? selectRelatedEditais(model.id, allModels, 6) : [];
   const relatedCards = relatedEditais.length
     ? `      <ul class="edital-related-grid">
@@ -323,12 +428,13 @@ ${model.subjects.some(subject => subject.topics.some(topic => topic.incidence)) 
       <a class="cta-accent" href="${importHref}" data-edital-import="${model.id}">Importar no Extrato</a>
     </div>
 
-    <section class="edital-related-section" aria-labelledby="edital-relacionados-titulo">
+${faqSection}    <section class="edital-related-section" aria-labelledby="edital-relacionados-titulo">
       <h2 id="edital-relacionados-titulo">Editais relacionados e próximos passos</h2>
       <div class="edital-hub-links">
         <a class="pub-tag" href="/editais/${careerHub.slug}">Hub: ${escapeHtml(careerHub.name)}</a>
         <a class="pub-tag" href="/guias/${careerHub.recommendedGuideSlug}">Guia: ${escapeHtml(careerHub.recommendedGuideLabel)}</a>
-        <a class="pub-tag" href="/ferramentas/${careerHub.recommendedToolSlug}">Ferramenta: ${escapeHtml(careerHub.recommendedToolLabel)}</a>
+        <a class="pub-tag" href="${recommendedToolHref}">Ferramenta: ${escapeHtml(careerHub.recommendedToolLabel)}</a>
+${extraToolLinks}
       </div>
 ${relatedCards}
     </section>

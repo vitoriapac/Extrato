@@ -12,9 +12,11 @@ const ROOT_FILES = [
   'service-worker.js',
   'robots.txt',
   'sitemap.xml',
+  'llms.txt',
   'ajuda.html',
   'privacidade.html',
   'termos.html',
+  'mentor.html',
 ];
 
 const SRC_RUNTIME_FILES = [
@@ -29,6 +31,7 @@ const SRC_RUNTIME_FILES = [
   'src/help.bundle.js',
   'src/demo.bundle.js',
   'src/tools.bundle.js',
+  'src/mentor.bundle.js',
   'src/status-check.js',
 ];
 
@@ -42,7 +45,7 @@ const STYLE_FILES = [
 ];
 
 // src/chunks: pedaços do app (ESM com divisão de código), nomes com hash.
-const STATIC_DIRECTORIES = ['icons', 'fonts', 'assets/landing', 'assets/achievements', 'src/chunks'];
+const STATIC_DIRECTORIES = ['icons', 'fonts', 'assets/landing', 'assets/og', 'assets/achievements', 'src/chunks'];
 
 const cloudflareHeaders = csp => `/*
   Content-Security-Policy: ${csp}; frame-ancestors 'none'

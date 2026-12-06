@@ -6,6 +6,7 @@ import {
   EDITAL_CAREER_SLUGS,
   EDITAL_PAGE_IDS,
   REFERENCE_WEEKLY_HOURS,
+  buildEditalFaqs,
   buildEditalPageModel,
   careerSlugForEditalId,
   editalPageIdFromSearch,
@@ -136,7 +137,7 @@ test('editais: HTML com canônico, JSON-LD válido, botão de importar e sem que
     assert.match(html, new RegExp(`<link rel="canonical" href="https://extratoestudos.com.br/editais/${id}">`));
     assert.match(html, new RegExp(`href="/app\\?edital=${id}"`));
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1]));
-    assert.deepEqual(blocks.map(block => block['@type']), ['Course', 'BreadcrumbList']);
+    assert.deepEqual(blocks.map(block => block['@type']), ['Course', 'BreadcrumbList', 'FAQPage']);
     assert.doesNotMatch(html, /<script(?! type="application\/ld\+json")/);
   }
   const index = renderEditalIndexHtml(EDITAL_PAGE_IDS.map(buildEditalPageModel));
@@ -242,4 +243,14 @@ test('SEO #7 e exames nacionais (OAB e ENEM): foco nas top 3 matérias, <details
   const tiHtml = renderEditalPageHtml(curadoTi);
   assert.doesNotMatch(tiHtml, /Onde concentrar o foco nesta prova/);
   assert.doesNotMatch(tiHtml, /<details open>/);
+  assert.match(tiHtml, /href="\/ferramentas\/ciclo-de-estudos"/);
+
+  // FAQ determinístico e links ?edital=<id> para ferramentas
+  const faqs = buildEditalFaqs(bb);
+  assert.equal(faqs.length, 3);
+  assert.match(faqs[0].answer, /70 questões/);
+  assert.match(bbHtml, /class="edital-faq"/);
+  assert.match(bbHtml, /href="\/ferramentas\/ciclo-de-estudos\?edital=bb-escriturario"/);
+  assert.match(bbHtml, /href="\/ferramentas\/calculadora-peso-edital\?edital=bb-escriturario"/);
+  assert.match(bbHtml, /href="\/ferramentas\/modelo-caderno-de-erros\?edital=bb-escriturario"/);
 });

@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { buildErrorNotebookSheetModel } from '../../domain/tools/free-tools-calc.js';
 import { InputField } from '../primitives/input-field.js';
 import { SelectField } from '../primitives/select-field.js';
-import type { ExamWeightPreset } from './tool-types.js';
+import { findEditalPresetFromSearch, type ExamWeightPreset } from './tool-types.js';
 
 const ROW_COUNT_OPTIONS = [
   { value: '8', label: '8 linhas por folha (espaço amplo)' },
@@ -54,6 +54,14 @@ export function ErrorNotebookSheetTool({ examPresets = [] }: ErrorNotebookSheetT
       setSubjectsText(found.distribution.map(item => item.name).join(', '));
     }
   }
+
+  useEffect(() => {
+    const found = findEditalPresetFromSearch(location.search, examPresets);
+    if (!found) return;
+    setSelectedPresetId(found.id);
+    setExamTitle(`Caderno de Erros — ${found.title}`);
+    setSubjectsText(found.distribution.map(item => item.name).join(', '));
+  }, [examPresets]);
 
   return (
     <section class="tool-panel" aria-label="Gerador de folha de caderno de erros para imprimir">

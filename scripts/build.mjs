@@ -14,6 +14,7 @@ const bundles = [
   { entry: 'src/ui/help/help-runtime.ts', output: 'src/help.bundle.js' },
   { entry: 'src/demo/demo-runtime.ts', output: 'src/demo.bundle.js' },
   { entry: 'src/tools.tsx', output: 'src/tools.bundle.js' },
+  { entry: 'src/mentor.tsx', output: 'src/mentor.bundle.js' },
 ];
 const generatedRootOutputs = new Set([
   ...bundles.map(bundle => bundle.output),
@@ -260,6 +261,7 @@ await writeOrCheck(
 await writeOrCheck('privacidade.html', seoOutputs.privacyHtml);
 await writeOrCheck('termos.html', seoOutputs.termsHtml);
 await writeOrCheck('sitemap.xml', seoOutputs.sitemapXml);
+await writeOrCheck('llms.txt', seoOutputs.llmsTxt);
 await writeOrCheck('analytics.html', normalizedAnalytics.replaceAll(versionPlaceholder, buildVersion));
 const catalogIndexJs = execFileSync(
   process.execPath,

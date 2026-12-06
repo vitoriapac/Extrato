@@ -1,9 +1,10 @@
 /**
  * Supabase Edge Function: subscription-manage
  *
- * Autoatendimento do assinante no cartão recorrente:
+ * Autoatendimento do assinante:
  * - cancel_auto_renew: desativa renovação automática mantendo o acesso até subscription_period_end
  * - pause_auto_renew: pausa a próxima renovação por 30 dias mantendo acesso até o fim do período atual
+ * - claim_retention_discount: gera cupom pessoal único de 20% de desconto (RET20...) válido por 7 dias
  */
 
 import { sendOpsAlert, serveWithAlerts } from '../_shared/ops-alert.ts';
@@ -12,8 +13,17 @@ import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from '../_shared/supabase.ts';
 import { cancelProviderSubscription } from '../_shared/abacatepay-v2.ts';
 
-const VALID_ACTIONS = new Set(['cancel_auto_renew', 'pause_auto_renew']);
+const VALID_ACTIONS = new Set(['cancel_auto_renew', 'pause_auto_renew', 'claim_retention_discount']);
 const VALID_REASONS = new Set(['price', 'not_using', 'missing_feature', 'passed_exam', 'other']);
+const RETENTION_COOLDOWN_MS = 180 * 86_400_000;
+const RETENTION_VALIDITY_MS = 7 * 86_400_000;
+
+function generateRetentionCouponCode(): string {
+  const bytes = new Uint8Array(4);
+  crypto.getRandomValues(bytes);
+  const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  return `RET20${hex}`;
+}
 
 serveWithAlerts('subscription-manage', async (req: Request) => {
   const CORS_HEADERS = corsFor(
@@ -63,10 +73,75 @@ serveWithAlerts('subscription-manage', async (req: Request) => {
     );
   }
 
-  if (
-    (profileRow.plan_tier !== 'pro' && profileRow.plan_tier !== 'mentor') ||
-    (!profileRow.auto_renew && profileRow.payment_method !== 'card')
-  ) {
+  const isPaidTier = profileRow.plan_tier === 'pro' || profileRow.plan_tier === 'mentor';
+  if (!isPaidTier) {
+    return Response.json(
+      { error: 'Nenhuma assinatura Pro ativa encontrada para esta conta.' },
+      { status: 409, headers: CORS_HEADERS }
+    );
+  }
+
+  const now = new Date();
+
+  // Resgate do desconto de retenção de 20% dependendo do motivo informado.
+  if (action === 'claim_retention_discount') {
+    const cooldownSince = new Date(now.getTime() - RETENTION_COOLDOWN_MS).toISOString();
+    const { data: recentClaims } = await admin
+      .from('cancellation_events')
+      .select('id, offer_coupon_code')
+      .eq('user_id', auth.profile.id)
+      .eq('action_taken', 'claim_retention_discount')
+      .gte('created_at', cooldownSince)
+      .limit(1);
+
+    if (recentClaims && recentClaims.length > 0) {
+      return Response.json(
+        { error: 'Um desconto de retenção já foi emitido recentemente para esta conta.' },
+        { status: 409, headers: CORS_HEADERS }
+      );
+    }
+
+    const couponCode = generateRetentionCouponCode();
+    const expiresAt = new Date(now.getTime() + RETENTION_VALIDITY_MS).toISOString();
+
+    const { error: couponErr } = await admin.from('promo_coupons').insert({
+      code: couponCode,
+      discount_kind: 'PERCENTAGE',
+      discount_value: 20,
+      max_redeems: 1,
+      restricted_user_id: auth.profile.id,
+      campaign_tag: 'retention_20',
+      active: true,
+      expires_at: expiresAt,
+    });
+    if (couponErr) {
+      console.error('subscription-manage: falha ao criar cupom de retenção', couponErr.message);
+      return Response.json(
+        { error: 'Não foi possível gerar seu cupom agora.' },
+        { status: 500, headers: CORS_HEADERS }
+      );
+    }
+
+    await admin.from('cancellation_events').insert({
+      user_id: auth.profile.id,
+      reason_code: reasonCode,
+      action_taken: 'claim_retention_discount',
+      offer_coupon_code: couponCode,
+    });
+
+    return Response.json(
+      {
+        ok: true,
+        action,
+        couponCode,
+        discountPercent: 20,
+        expiresAt,
+      },
+      { headers: CORS_HEADERS }
+    );
+  }
+
+  if (!profileRow.auto_renew && profileRow.payment_method !== 'card') {
     return Response.json(
       { error: 'Nenhuma renovação automática ativa encontrada para esta conta.' },
       { status: 409, headers: CORS_HEADERS }
@@ -89,7 +164,6 @@ serveWithAlerts('subscription-manage', async (req: Request) => {
     }
   }
 
-  const now = new Date();
   const pausedUntil =
     action === 'pause_auto_renew'
       ? new Date(now.getTime() + 30 * 86_400_000).toISOString()
@@ -112,6 +186,12 @@ serveWithAlerts('subscription-manage', async (req: Request) => {
       { status: 500, headers: CORS_HEADERS }
     );
   }
+
+  await admin.from('cancellation_events').insert({
+    user_id: auth.profile.id,
+    reason_code: reasonCode,
+    action_taken: action,
+  });
 
   return Response.json(
     {

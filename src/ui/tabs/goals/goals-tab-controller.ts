@@ -24,6 +24,11 @@ import {
   buildHoursByDayFromHandoff,
   type HoursHandoff,
 } from '../../../domain/tools/hours-handoff.js';
+import type {
+  ExamWeightHandoff,
+  QuestionGoalHandoff,
+  Sm2Handoff,
+} from '../../../domain/tools/tool-handoffs.js';
 import { render } from 'preact-render-to-string';
 import { mountPreact } from '../../preact-mount.js';
 import { SelectOptionsList } from '../../primitives/select-field.js';
@@ -131,6 +136,8 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     ctx.renderPeriodComparisonDetail || defaultRenderPeriodComparisonDetail;
 
   let hoursToolDraft: HoursHandoff | null = null;
+  let questionGoalToolDraft: QuestionGoalHandoff | null = null;
+  let examWeightsToolDraft: ExamWeightHandoff | null = null;
 
   function applyHoursToolDraft(): void {
     if (!hoursToolDraft) return;
@@ -153,15 +160,118 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     renderWeeklyHoursGoalsSection();
   }
 
-  function loadHoursDraftFromTool(handoff: HoursHandoff): void {
-    hoursToolDraft = handoff;
+  function applyQuestionGoalToolDraft(): void {
+    if (!questionGoalToolDraft) return;
+    const state = resolveState();
+    state.metas = state.metas || {};
+    state.metas.questoesSemanal = questionGoalToolDraft.questionsPerWeek;
+    questionGoalToolDraft = null;
+    ctx.persistAndRender?.();
+    ctx.showToast?.(`Meta de ${state.metas.questoesSemanal} questões/semana aplicada ao plano.`);
+  }
+
+  function discardQuestionGoalToolDraft(): void {
+    questionGoalToolDraft = null;
+    renderWeeklyHoursGoalsSection();
+  }
+
+  function applyExamWeightsToolDraft(): void {
+    if (!examWeightsToolDraft) return;
+    const state = resolveState();
+    state.subjects = Array.isArray(state.subjects) ? state.subjects : [];
+    state.examBlueprint = state.examBlueprint || {
+      examDate: state.examDate || null,
+      targetScore: 80,
+      masteryTarget: 80,
+      activeExamTags: [],
+      configuredAt: null,
+      subjects: [],
+    };
+    state.examBlueprint.subjects = Array.isArray(state.examBlueprint.subjects)
+      ? state.examBlueprint.subjects
+      : [];
+
+    const norm = (s: string) =>
+      s
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+
+    let activeCount = state.subjects.filter((s: any) => !s.archived).length;
+    for (const row of examWeightsToolDraft.rows) {
+      const targetNorm = norm(row.name);
+      let subj = state.subjects.find((s: any) => !s.archived && norm(String(s.name || '')) === targetNorm);
+      if (!subj && activeCount < 8) {
+        const baseId = targetNorm.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'materia';
+        subj = {
+          id: `tool-${baseId}-${Date.now().toString(36).slice(-4)}`,
+          name: row.name,
+          collapsed: false,
+          archived: false,
+          archivedAt: null,
+          createdAt: ctx.todayISO(),
+          topics: [],
+        };
+        state.subjects.push(subj);
+        activeCount++;
+      }
+      if (!subj) continue;
+      const existingIdx = state.examBlueprint.subjects.findIndex(
+        (item: any) => item.subjectId === subj.id
+      );
+      const entry = {
+        subjectId: subj.id,
+        expectedQuestions: row.questions,
+        questionWeight: row.questionWeight,
+        priority: row.questionWeight >= 2 ? 'alta' : 'normal',
+        masteryTarget: 80,
+        official: Boolean(examWeightsToolDraft.presetId),
+      };
+      if (existingIdx >= 0) state.examBlueprint.subjects[existingIdx] = entry;
+      else state.examBlueprint.subjects.push(entry);
+    }
+
+    examWeightsToolDraft = null;
+    ctx.persistAndRender?.();
+    ctx.showToast?.('Pesos por matéria aplicados ao seu planejamento.');
+  }
+
+  function discardExamWeightsToolDraft(): void {
+    examWeightsToolDraft = null;
+    renderWeeklyHoursGoalsSection();
+  }
+
+  function focusGoalsWeekDraft(selector: string): void {
     ctx.activateTab?.('metas');
     const doc = ctx.document || (typeof document !== 'undefined' ? document : null);
     (doc?.getElementById('metasTab-semana') as HTMLElement | null)?.click?.();
     renderWeeklyHoursGoalsSection();
-    const banner = doc?.querySelector('[data-hours-tool-draft]') as HTMLElement | null;
+    const banner = doc?.querySelector(selector) as HTMLElement | null;
     banner?.scrollIntoView?.({ block: 'center' });
     banner?.focus?.({ preventScroll: true });
+  }
+
+  function loadHoursDraftFromTool(handoff: HoursHandoff): void {
+    hoursToolDraft = handoff;
+    focusGoalsWeekDraft('[data-hours-tool-draft]');
+  }
+
+  function loadQuestionGoalDraftFromTool(handoff: QuestionGoalHandoff): void {
+    questionGoalToolDraft = handoff;
+    focusGoalsWeekDraft('[data-qgoal-tool-draft]');
+  }
+
+  function loadExamWeightsDraftFromTool(handoff: ExamWeightHandoff): void {
+    examWeightsToolDraft = handoff;
+    focusGoalsWeekDraft('[data-weights-tool-draft]');
+  }
+
+  function loadSm2PreviewFromTool(handoff: Sm2Handoff): void {
+    ctx.activateTab?.('hoje');
+    ctx.showToast?.(
+      `Simulação SM-2 carregada: pico de ${handoff.peakSm2Reviews} revisões/sem (${handoff.savedReviewsPercent >= 0 ? `${handoff.savedReviewsPercent}% menos carga` : 'foco em tópicos difíceis'}). Cadastre ou estude um tópico para gerar sua fila automática.`
+    );
   }
 
   function createWeeklyAvailabilityVNode() {
@@ -195,6 +305,12 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
       hoursToolDraft,
       onApplyHoursDraft: applyHoursToolDraft,
       onDiscardHoursDraft: discardHoursToolDraft,
+      questionGoalToolDraft,
+      onApplyQuestionGoalDraft: applyQuestionGoalToolDraft,
+      onDiscardQuestionGoalDraft: discardQuestionGoalToolDraft,
+      examWeightsToolDraft,
+      onApplyExamWeightsDraft: applyExamWeightsToolDraft,
+      onDiscardExamWeightsDraft: discardExamWeightsToolDraft,
     });
   }
 
@@ -920,6 +1036,9 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     openPlanningCycle,
     loadCycleFromTool,
     loadHoursDraftFromTool,
+    loadQuestionGoalDraftFromTool,
+    loadExamWeightsDraftFromTool,
+    loadSm2PreviewFromTool,
     renderWeeklyHoursGoalsSection,
     renderMetasPorDisciplinaSection,
     renderRitmo,

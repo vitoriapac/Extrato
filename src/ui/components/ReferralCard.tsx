@@ -1,5 +1,9 @@
 import { useState } from 'preact/hooks';
-import { buildReferralUrl, REFERRAL_BONUS_DAYS } from '../../domain/billing/referral.js';
+import {
+  buildReferralShareMessage,
+  buildReferralUrl,
+  REFERRAL_BONUS_DAYS,
+} from '../../domain/billing/referral.js';
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
@@ -20,20 +24,21 @@ export function ReferralCard({
   bonusDays = 0,
   onCopyReferral,
 }: ReferralCardProps) {
-  const [copied, setCopied] = useState(false);
+  const [copiedMode, setCopiedMode] = useState<'url' | 'whatsapp' | null>(null);
   const referralUrl = buildReferralUrl(referralCode);
   if (!referralUrl) return null;
 
-  async function handleCopy() {
+  async function handleCopy(mode: 'url' | 'whatsapp') {
+    const text = mode === 'whatsapp' ? buildReferralShareMessage(referralUrl!) : referralUrl!;
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(referralUrl!);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2500);
+        await navigator.clipboard.writeText(text);
+        setCopiedMode(mode);
+        setTimeout(() => setCopiedMode(null), 2500);
         onCopyReferral?.(referralUrl!);
       }
     } catch {
-      setCopied(false);
+      setCopiedMode(null);
     }
   }
 
@@ -54,26 +59,35 @@ export function ReferralCard({
             </span>
           </div>
         </div>
-        {convertedCount > 0 && (
-          <Badge variant="highlight" icon="sparkles" className="rounded-full">
-            {convertedCount} indicação(ões) · +{bonusDays}d ganhos
-          </Badge>
-        )}
+        <Badge variant="highlight" icon="sparkles" className="rounded-full">
+          {convertedCount} indicação(ões) · +{bonusDays}d ganhos
+        </Badge>
       </div>
 
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-        <code class="flex-1 px-3 py-2 rounded-xl border border-border-default bg-surface-card text-xs font-data text-content-primary truncate">
+      <div class="flex flex-col gap-2">
+        <code class="px-3 py-2 rounded-xl border border-border-default bg-surface-card text-xs font-data text-content-primary truncate">
           {referralUrl}
         </code>
-        <Button
-          variant="secondary"
-          size="small"
-          iconLeft={copied ? 'check' : 'copy'}
-          onClick={() => void handleCopy()}
-          className="rounded-full shrink-0 whitespace-nowrap"
-        >
-          {copied ? 'Link copiado' : 'Copiar link de indicação'}
-        </Button>
+        <div class="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            size="small"
+            iconLeft={copiedMode === 'url' ? 'check' : 'copy'}
+            onClick={() => void handleCopy('url')}
+            className="rounded-full shrink-0 whitespace-nowrap"
+          >
+            {copiedMode === 'url' ? 'Link copiado' : 'Copiar link'}
+          </Button>
+          <Button
+            variant="tonal"
+            size="small"
+            iconLeft={copiedMode === 'whatsapp' ? 'check' : 'share'}
+            onClick={() => void handleCopy('whatsapp')}
+            className="rounded-full shrink-0 whitespace-nowrap"
+          >
+            {copiedMode === 'whatsapp' ? 'Mensagem copiada' : 'Copiar p/ WhatsApp'}
+          </Button>
+        </div>
       </div>
     </div>
   );

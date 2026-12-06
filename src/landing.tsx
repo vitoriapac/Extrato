@@ -22,6 +22,7 @@ const situations = [
     title: 'Planeje e ajuste sua semana',
     text: 'Confira uma prévia de recuperação e escolha se deseja aplicar a mudança ao planejamento.',
     image: '/assets/landing/demo-previa-recuperacao.png',
+    webp: '/assets/landing/demo-previa-recuperacao.webp',
     width: 394,
     height: 876,
     alt: 'Prévia do plano de recuperação com mudanças e capacidade preservada',
@@ -30,6 +31,7 @@ const situations = [
     title: 'Saiba o que fazer hoje',
     text: 'Veja as atividades planejadas e inicie o estudo com o tempo previsto à mão.',
     image: '/assets/landing/demo-execucao-hoje.png',
+    webp: '/assets/landing/demo-execucao-hoje.webp',
     width: 375,
     height: 900,
     alt: 'Tela Hoje da demonstração com atividades planejadas e tempos previstos',
@@ -38,6 +40,7 @@ const situations = [
     title: 'Entenda sua evolução',
     text: 'Acompanhe o período, a evidência disponível e os limites das análises.',
     image: '/assets/landing/demo-desempenho.png',
+    webp: '/assets/landing/demo-desempenho.webp',
     width: 1216,
     height: 517,
     alt: 'Resumo de desempenho com evolução, prontidão e dados do período',
@@ -155,15 +158,18 @@ function StudyPreview() {
         class="block rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <span class="block overflow-hidden rounded">
-          <img
-            src="/assets/landing/demo-proxima-acao.png"
-            alt="Visão geral com próxima ação, tempo planejado e revisões"
-            width="1216"
-            height="689"
-            decoding="async"
-            fetchpriority="high"
-            class="block h-auto w-[180%] max-w-none sm:w-full"
-          />
+          <picture>
+            <source srcSet="/assets/landing/demo-proxima-acao.webp" type="image/webp" />
+            <img
+              src="/assets/landing/demo-proxima-acao.png"
+              alt="Visão geral com próxima ação, tempo planejado e revisões"
+              width="1216"
+              height="689"
+              decoding="async"
+              fetchpriority="high"
+              class="block h-auto w-[180%] max-w-none sm:w-full"
+            />
+          </picture>
         </span>
       </a>
       <p class="mt-2 mb-0 text-sm text-content-secondary">
@@ -193,7 +199,7 @@ function LandingPricing() {
           </p>
         </div>
         <div class="mx-auto mt-6 grid max-w-[920px] gap-4 sm:grid-cols-2">
-          <article class="landing-price-card flex flex-col border-2 border-brand bg-surface-card">
+          <article class="landing-price-card min-w-0 flex flex-col border-2 border-brand bg-surface-card">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="m-0 font-display text-2xl text-brand">Gratuito</h3>
               <Badge variant="info">Disponível agora</Badge>
@@ -232,7 +238,7 @@ function LandingPricing() {
               Começar no gratuito <Icon name="arrow-right" size={18} />
             </a>
           </article>
-          <article class="landing-price-card border border-border-default bg-surface-subtle">
+          <article class="landing-price-card min-w-0 border border-border-default bg-surface-subtle">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="m-0 font-display text-2xl text-brand">Pro</h3>
               {!PRO_SALES_OPEN && <Badge variant="info">Em preparação</Badge>}
@@ -246,7 +252,7 @@ function LandingPricing() {
             <div
               role="group"
               aria-label="Ciclo do plano Pro"
-              class="mt-6 inline-flex gap-1 rounded-default border border-border-default bg-surface-card p-1"
+              class="mt-6 inline-flex max-w-full flex-wrap gap-1 rounded-default border border-border-default bg-surface-card p-1"
             >
               {(['monthly', 'semiannual', 'annual'] as const).map(option => (
                 <Button
@@ -558,15 +564,18 @@ export function LandingPage() {
                     class="group landing-sit-card"
                   >
                     <div class="h-72 overflow-hidden bg-surface-subtle p-6 pb-0">
-                      <img
-                        src={item.image}
-                        alt={item.alt}
-                        width={item.width}
-                        height={item.height}
-                        loading="lazy"
-                        decoding="async"
-                        class="block h-auto w-full rounded-t-default border border-b-0 border-border-default shadow-xl transition-transform duration-500 group-hover:-translate-y-2 motion-reduce:transition-none"
-                      />
+                      <picture>
+                        <source srcSet={item.webp} type="image/webp" />
+                        <img
+                          src={item.image}
+                          alt={item.alt}
+                          width={item.width}
+                          height={item.height}
+                          loading="lazy"
+                          decoding="async"
+                          class="block h-auto w-full rounded-t-default border border-b-0 border-border-default shadow-xl transition-transform duration-500 group-hover:-translate-y-2 motion-reduce:transition-none"
+                        />
+                      </picture>
                     </div>
                     <div class="p-6 sm:p-8">
                       <span class="font-display text-sm text-highlight-text">

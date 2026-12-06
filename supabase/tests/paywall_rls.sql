@@ -300,4 +300,25 @@ BEGIN
     'estorno do semestral tira 183 dias e volta ao Free';
 END $$;
 
+-- Cupons, resgate atômico no settle_billing_order e RLS de promo_coupons / mentor_share_links.
+INSERT INTO auth.users (id, email) VALUES ('00000000-0000-0000-0000-0000000001e2', 'cupom@t.test');
+INSERT INTO public.promo_coupons (code, discount_kind, discount_value, max_redeems, restricted_user_id, campaign_tag)
+VALUES ('RET20SQL', 'PERCENTAGE', 20, 1, '00000000-0000-0000-0000-0000000001e2', 'retention_20');
+INSERT INTO public.billing_orders (id, user_id, provider_billing_id, plan_id, amount_cents, coupon_code, discount_cents, campaign_tag)
+VALUES ('00000000-0000-0000-0000-00000000f1e2', '00000000-0000-0000-0000-0000000001e2', 'bill_cupom', 'pro_annual', 14304, 'RET20SQL', 3576, 'retention_20');
+
+DO $$
+DECLARE
+  uid uuid := '00000000-0000-0000-0000-0000000001e2';
+BEGIN
+  ASSERT pg_temp.try_as(uid, 'SELECT count(*) FROM public.promo_coupons') = 'denied', 'cliente não lê promo_coupons direto';
+  ASSERT pg_temp.try_as(uid, 'SELECT count(*) FROM public.mentor_share_links') = 'denied', 'cliente não lê mentor_share_links direto';
+  PERFORM public.settle_billing_order('00000000-0000-0000-0000-00000000f1e2');
+  ASSERT (SELECT redeems_count FROM public.promo_coupons WHERE code = 'RET20SQL') = 1,
+    'settle_billing_order incrementa redeems_count uma única vez';
+  PERFORM public.settle_billing_order('00000000-0000-0000-0000-00000000f1e2');
+  ASSERT (SELECT redeems_count FROM public.promo_coupons WHERE code = 'RET20SQL') = 1,
+    'reexecução idempotente não soma redeems_count de novo';
+END $$;
+
 ROLLBACK;

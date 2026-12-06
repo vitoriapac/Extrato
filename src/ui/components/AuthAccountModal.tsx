@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { CANCEL_REASONS, type CancelReasonCode, type PlanTier } from '../../domain/billing/entitlements.js';
+import { resolveCancellationRetentionOffer } from '../../domain/billing/retention-offers.js';
 import type { SubscriptionBannerState } from '../../domain/billing/subscription-status-banner.js';
 import type { UserRole } from '../../auth/saas-auth-service.js';
 import { Badge } from '../primitives/badge.js';
@@ -8,6 +9,7 @@ import { Dialog } from '../primitives/dialog.js';
 import { Icon } from '../primitives/icon.js';
 import { InputField } from '../primitives/input-field.js';
 import { ConnectMobileCard } from './ConnectMobileCard.js';
+import { MentorShareCard, type MentorLinkSummary } from './MentorShareCard.js';
 import { ReferralCard } from './ReferralCard.js';
 import { SubscriptionStatusBanner } from './SubscriptionStatusBanner.js';
 
@@ -43,6 +45,9 @@ export interface AuthAccountModalProps {
   onChangePaymentMethod?: () => void;
   onCancelAutoRenew?: (reasonCode?: CancelReasonCode) => Promise<{ ok: boolean; error?: string }> | void;
   onPauseAutoRenew?: (reasonCode?: CancelReasonCode) => Promise<{ ok: boolean; error?: string }> | void;
+  onClaimRetentionDiscount?: (
+    reasonCode: CancelReasonCode
+  ) => Promise<{ ok: boolean; couponCode?: string; error?: string }>;
   onLogout?: () => void;
   onDeleteAccount?: () => Promise<{ ok: boolean; error?: string }>;
   onExportData?: () => Promise<{ ok: boolean; error?: string }>;
@@ -57,6 +62,10 @@ export interface AuthAccountModalProps {
   referralConvertedCount?: number;
   referralBonusDays?: number;
   onCopyReferral?: (url: string) => void;
+  mentorLinks?: readonly MentorLinkSummary[];
+  mentorLinksLoading?: boolean;
+  onCreateMentorLink?: (label?: string) => Promise<{ ok: boolean; shareUrl?: string; error?: string }>;
+  onRevokeMentorLink?: (linkId: string) => Promise<{ ok: boolean; error?: string }>;
 }
 
 function formatDateBR(isoString?: string | null): string {
@@ -101,6 +110,7 @@ export function AuthAccountModal({
   onChangePaymentMethod,
   onCancelAutoRenew,
   onPauseAutoRenew,
+  onClaimRetentionDiscount,
   onLogout,
   onDeleteAccount,
   onExportData,
@@ -114,6 +124,10 @@ export function AuthAccountModal({
   referralConvertedCount = 0,
   referralBonusDays = 0,
   onCopyReferral,
+  mentorLinks = [],
+  mentorLinksLoading = false,
+  onCreateMentorLink,
+  onRevokeMentorLink,
 }: AuthAccountModalProps) {
   const [emailInput, setEmailInput] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -132,6 +146,76 @@ export function AuthAccountModal({
   const [renewReason, setRenewReason] = useState<CancelReasonCode | null>(null);
   const [renewMessage, setRenewMessage] = useState<string | null>(null);
   const [renewError, setRenewError] = useState<string | null>(null);
+  const [claimingDiscount, setClaimingDiscount] = useState(false);
+  const [discountError, setDiscountError] = useState<string | null>(null);
+
+  async function handleClaimDiscount(reasonCode: CancelReasonCode) {
+    if (!onClaimRetentionDiscount || claimingDiscount) return;
+    setClaimingDiscount(true);
+    setDiscountError(null);
+    const res = await onClaimRetentionDiscount(reasonCode);
+    setClaimingDiscount(false);
+    if (!res.ok) {
+      setDiscountError(res.error || 'Não foi possível aplicar o desconto de 20% agora.');
+    }
+  }
+
+  function renderRetentionOfferCard(reason: CancelReasonCode | null) {
+    if (!reason) return null;
+    const offer = resolveCancellationRetentionOffer(reason, {
+      canPauseAutoRenew: Boolean(autoRenew && onPauseAutoRenew),
+    });
+    if (!offer) return null;
+    const hasDiscountPrimary = Boolean(offer.discountPercent && onClaimRetentionDiscount);
+    const hasDiscountSecondary = Boolean(offer.secondaryDiscountPercent && onClaimRetentionDiscount);
+    if (!offer.primaryCtaLabel && !hasDiscountSecondary) return null;
+
+    return (
+      <div class="p-3 rounded-xl border border-highlight-strong/60 bg-surface-highlight flex flex-col gap-2">
+        <span class="text-xs font-semibold text-content-primary">{offer.headline}</span>
+        <p class="text-xs text-content-secondary m-0 leading-relaxed">{offer.body}</p>
+        <div class="flex flex-wrap gap-2">
+          {hasDiscountPrimary ? (
+            <Button
+              variant="cta"
+              size="small"
+              disabled={claimingDiscount}
+              onClick={() => void handleClaimDiscount(reason)}
+              className="rounded-full"
+            >
+              {claimingDiscount ? 'Gerando 20% OFF…' : offer.primaryCtaLabel}
+            </Button>
+          ) : offer.offersPauseFallback && onPauseAutoRenew ? (
+            <Button
+              variant="secondary"
+              size="small"
+              disabled={renewManageState === 'submitting'}
+              onClick={() => void handleManageAutoRenew('pause')}
+              className="rounded-full"
+            >
+              {offer.primaryCtaLabel}
+            </Button>
+          ) : null}
+          {hasDiscountSecondary && (
+            <Button
+              variant="cta"
+              size="small"
+              disabled={claimingDiscount}
+              onClick={() => void handleClaimDiscount(reason)}
+              className="rounded-full"
+            >
+              {claimingDiscount ? 'Gerando 20% OFF…' : offer.secondaryDiscountLabel}
+            </Button>
+          )}
+        </div>
+        {discountError && (
+          <p role="alert" class="text-xs text-danger m-0">
+            {discountError}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   async function handleManageAutoRenew(mode: 'cancel' | 'pause') {
     const handler = mode === 'pause' ? onPauseAutoRenew : onCancelAutoRenew;
@@ -449,13 +533,17 @@ export function AuthAccountModal({
                         variant={renewReason === reason.code ? 'tonal' : 'secondary'}
                         size="small"
                         disabled={renewManageState === 'submitting'}
-                        onClick={() => setRenewReason(reason.code)}
+                        onClick={() => {
+                          setDiscountError(null);
+                          setRenewReason(reason.code);
+                        }}
                         className="rounded-full"
                       >
                         {reason.label}
                       </Button>
                     ))}
                   </div>
+                  {renderRetentionOfferCard(renewReason)}
                   <div class="flex flex-wrap gap-2 pt-1">
                     {onPauseAutoRenew && (
                       <Button
@@ -531,6 +619,7 @@ export function AuthAccountModal({
                       role="alert"
                       class="p-3 rounded-xl border border-amber/40 bg-amber-bg flex flex-col gap-2.5"
                     >
+                      {renderRetentionOfferCard(selectedRefundReason)}
                       <p class="text-xs text-amber m-0 leading-relaxed">
                         Pedir o reembolso integral deste pagamento? Quando o estorno for concluído,
                         sua conta volta ao plano Gratuito e os estudos neste navegador continuam
@@ -607,8 +696,16 @@ export function AuthAccountModal({
             </div>
           )}
 
-          {/* Conectar celular em 10s (QR Code) + Programa de indicação (+30 dias) */}
+          {/* Conectar celular em 10s (QR Code) + Mentor + Programa de indicação (+30 dias) */}
           {isPaid && <ConnectMobileCard />}
+          {isPaid && !isTrial && onCreateMentorLink && onRevokeMentorLink && (
+            <MentorShareCard
+              links={mentorLinks}
+              loading={mentorLinksLoading}
+              onCreateLink={onCreateMentorLink}
+              onRevokeLink={onRevokeMentorLink}
+            />
+          )}
           {referralCode && (
             <ReferralCard
               referralCode={referralCode}

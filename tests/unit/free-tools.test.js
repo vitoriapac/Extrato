@@ -222,6 +222,7 @@ test('páginas SSR de /ferramentas e todas as 8 ferramentas têm Schema válido,
       html,
       new RegExp(`<link rel="canonical" href="https://extratoestudos\\.com\\.br/ferramentas/${tool.slug}">`)
     );
+    assert.match(html, /property="og:image" content="https:\/\/extratoestudos\.com\.br\/assets\/og\/og-ferramentas\.png"/);
     assert.match(html, /<script src="\/src\/tools\.bundle\.js" defer><\/script>/);
     assert.doesNotMatch(
       html,
@@ -301,4 +302,19 @@ test('simulateSpacedRepetitionLoad compara modelo fixo vs SM-2 e HoursUntilExamT
 
   const hoursSsr = renderToString(h(FreeToolApp, { slug: 'horas-ate-a-prova', examPresets: [] }));
   assert.match(hoursSsr, /Abrir esse plano grátis no Extrato/);
+
+  const cycleTool = getToolPageBySlug('ciclo-de-estudos');
+  assert.equal(cycleTool?.usesExamPresets, true);
+  const cycleSsr = renderToString(
+    h(FreeToolApp, { slug: 'ciclo-de-estudos', examPresets: buildExamWeightPresets() })
+  );
+  assert.match(cycleSsr, /Carregar matérias de um edital/);
+
+  const qgoalSsr = renderToString(h(FreeToolApp, { slug: 'meta-questoes-concurso', examPresets: [] }));
+  assert.match(qgoalSsr, /Abrir meta de questões grátis no Extrato/);
+
+  const weightsSsr = renderToString(
+    h(FreeToolApp, { slug: 'calculadora-peso-edital', examPresets: buildExamWeightPresets() })
+  );
+  assert.match(weightsSsr, /Levar pesos simulados para o Extrato/);
 });

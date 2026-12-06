@@ -37,6 +37,7 @@
     "src/help.bundle.js",
     "src/demo.bundle.js",
     "src/tools.bundle.js",
+    "src/mentor.bundle.js",
     "src/theme-bootstrap.js",
     "src/pwa.js"
   ]

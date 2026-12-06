@@ -15,6 +15,8 @@ export type TelemetryEventName =
   | 'weekly_digest_opt_in_changed'
   | 'weekly_share_card_opened'
   | 'referral_link_copied'
+  | 'mentor_link_created'
+  | 'mentor_link_revoked'
   | 'pdf_preview_opened'
   | 'trial_banner_cta_clicked'
   | 'client_error';

@@ -12,7 +12,7 @@ import { PUBLIC_SEO_LASTMOD, SITE_URL } from './sitemap.js';
 
 export { TOOL_PAGE_SLUGS, type ToolPageSlug } from '../tools/tool-slugs.js';
 
-const OG_IMAGE_URL = `${SITE_URL}/assets/landing/demo-desempenho.png`;
+const OG_IMAGE_URL = `${SITE_URL}/assets/og/og-ferramentas.png`;
 
 interface ToolFaqItem {
   question: string;
@@ -93,6 +93,7 @@ export const TOOL_PAGES: readonly ToolPageModel[] = [
     description:
       'Gere seu ciclo de estudos ponderado pelo peso da prova e pela dificuldade em cada disciplina, com blocos intercalados para não repetir matérias em sequência.',
     category: 'Planejamento',
+    usesExamPresets: true,
     howToInterpretTitle: 'Como rodar a sequência do ciclo sem refazer toda semana',
     howToInterpretParagraphs: [
       'Ao contrário da tabela rígida por dia da semana, o ciclo funciona como uma fila circular. Sempre que você concluir um bloco da sequência, avance para o número seguinte na próxima sessão de estudo.',

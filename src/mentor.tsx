@@ -1,0 +1,208 @@
+import { render } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import { SAAS_PUBLIC_CONFIG } from './config/saas-public-config.js';
+import {
+  formatMentorDuration,
+  type SanitizedMentorSnapshot,
+} from './domain/mentor/mentor-snapshot.js';
+
+interface MentorPayload {
+  label?: string;
+  snapshot: SanitizedMentorSnapshot;
+  expiresAt?: string;
+}
+
+function formatDateBr(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (match) return `${match[3]}/${match[2]}/${match[1]}`;
+  return iso;
+}
+
+export function MentorSnapshotView() {
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [errorMsg, setErrorMsg] = useState<string>('');
+  const [payload, setPayload] = useState<MentorPayload | null>(null);
+
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.search).get('token')?.trim() || '';
+    const baseUrl = String(SAAS_PUBLIC_CONFIG.supabaseUrl || '').replace(/\/+$/, '');
+    if (!token || !baseUrl) {
+      setStatus('error');
+      setErrorMsg('Link de acompanhamento inválido ou incompleto.');
+      return;
+    }
+
+    let cancelled = false;
+    void fetch(`${baseUrl}/functions/v1/mentor-snapshot?token=${encodeURIComponent(token)}`, {
+      headers: SAAS_PUBLIC_CONFIG.supabaseAnonKey
+        ? { apikey: SAAS_PUBLIC_CONFIG.supabaseAnonKey }
+        : undefined,
+    })
+      .then(async res => {
+        const body = (await res.json().catch(() => ({}))) as {
+          error?: string;
+          label?: string;
+          snapshot?: SanitizedMentorSnapshot;
+          expiresAt?: string;
+        };
+        if (cancelled) return;
+        if (!res.ok || !body.snapshot) {
+          setStatus('error');
+          setErrorMsg(body.error || 'Este link foi revogado ou expirou.');
+          return;
+        }
+        setPayload({ label: body.label, snapshot: body.snapshot, expiresAt: body.expiresAt });
+        setStatus('ready');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setStatus('error');
+        setErrorMsg('Não foi possível carregar este acompanhamento agora.');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (status === 'loading') {
+    return (
+      <main class="pub-main">
+        <h1>Extrato semanal do aluno</h1>
+        <p class="lead">Carregando resumo compartilhado…</p>
+      </main>
+    );
+  }
+
+  if (status === 'error' || !payload) {
+    return (
+      <main class="pub-main">
+        <a class="pub-breadcrumb" href="/">
+          ← Conhecer o Extrato de Estudos
+        </a>
+        <h1>Acompanhamento indisponível</h1>
+        <p class="lead">{errorMsg}</p>
+        <div class="guide-cta-box">
+          <h2>Gerencie seus alunos no Extrato</h2>
+          <p>
+            Peça ao aluno que gere um novo link em Minha conta ou conheça a ferramenta gratuita
+            para organizar revisões, ciclos e simulados.
+          </p>
+          <div class="guide-actions">
+            <a class="cta-accent" href="/">
+              Conhecer o Extrato de Estudos
+            </a>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const { snapshot, label, expiresAt } = payload;
+
+  return (
+    <main class="pub-main pub-main--wide">
+      <div class="pub-hero">
+        <p class="pub-pill">
+          <span class="pub-pill-dot" aria-hidden="true" />
+          Modo Mentor · Somente leitura · {label || 'Acompanhamento semanal'}
+        </p>
+        <h1>Progresso de {snapshot.displayName}</h1>
+        <p class="lead">
+          {snapshot.examTitle ? `Objetivo: ${snapshot.examTitle} · ` : ''}
+          {snapshot.examDateIso ? `Prova em ${formatDateBr(snapshot.examDateIso)} · ` : ''}
+          Snapshot gerado em {formatDateBr(snapshot.generatedAtIso)}
+          {expiresAt ? ` · Link válido até ${formatDateBr(expiresAt)}` : ''}.
+        </p>
+      </div>
+
+      <section aria-label="Resumo de horas, questões e constância">
+        <div class="tool-kpis">
+          <div class="tool-kpi">
+            <span class="tool-kpi-label">Horas nos últimos 7 dias</span>
+            <strong class="tool-kpi-value">{formatMentorDuration(snapshot.last7dMinutes)}</strong>
+            <span class="note">{snapshot.activeDays7d}/7 dias ativos na semana</span>
+          </div>
+          <div class="tool-kpi">
+            <span class="tool-kpi-label">Horas nos últimos 30 dias</span>
+            <strong class="tool-kpi-value">{formatMentorDuration(snapshot.last30dMinutes)}</strong>
+            <span class="note">Sequência atual: {snapshot.streakDays} dia(s)</span>
+          </div>
+          <div class="tool-kpi">
+            <span class="tool-kpi-label">Questões (30 dias)</span>
+            <strong class="tool-kpi-value">{snapshot.questions30d} questões</strong>
+            <span class="note">
+              {snapshot.accuracyPercent30d !== null
+                ? `${snapshot.accuracyPercent30d}% de acerto geral`
+                : 'Sem questões registradas nos últimos 30 dias'}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <h2>Desempenho por disciplina (últimos 30 dias)</h2>
+      {snapshot.subjects.length > 0 ? (
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Disciplina</th>
+                <th scope="col" class="num">
+                  Tempo (30d)
+                </th>
+                <th scope="col" class="num">
+                  Questões
+                </th>
+                <th scope="col" class="num">
+                  Acerto
+                </th>
+                <th scope="col" class="num">
+                  Tópicos concluídos
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {snapshot.subjects.map(subj => (
+                <tr key={subj.name}>
+                  <th scope="row">{subj.name}</th>
+                  <td class="num">{formatMentorDuration(subj.minutes30d)}</td>
+                  <td class="num">{subj.questions30d}</td>
+                  <td class="num">
+                    {subj.accuracyPercent30d !== null ? `${subj.accuracyPercent30d}%` : '—'}
+                  </td>
+                  <td class="num">
+                    {subj.topicsCompleted} / {subj.topicsTotal}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p class="note">O aluno ainda não possui disciplinas registradas neste resumo.</p>
+      )}
+
+      <div class="guide-cta-box">
+        <h2>Gerencie seus alunos no Extrato</h2>
+        <p>
+          Ciclos ponderados, caderno de erros com revisão espaçada SM-2 e relatórios semanais sem
+          planilhas manuais.
+        </p>
+        <div class="guide-actions">
+          <a class="cta-accent" href="/">
+            Conhecer o Extrato de Estudos
+          </a>
+          <a class="cta-on-dark" href="/editais">
+            Explorar editais prontos
+          </a>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  const root = document.getElementById('mentor-root');
+  if (root) render(<MentorSnapshotView />, root);
+}

@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { EDITAL_CAREER_SLUGS } from '../../src/domain/exams/edital-careers.js';
 import { EDITAL_PAGE_IDS } from '../../src/domain/exams/edital-page-ids.js';
 import { buildEditalPageModel, renderEditalPageHtml } from '../../src/domain/exams/edital-pages.js';
 import {
@@ -13,11 +14,13 @@ import {
   renderGuideIndexHtml,
   renderGuidePageHtml,
 } from '../../src/domain/seo/guide-pages.js';
+import { renderLlmsTxt } from '../../src/domain/seo/llms-txt.js';
 import {
   renderPrivacyPageHtml,
   renderTermsPageHtml,
 } from '../../src/domain/seo/public-legal-pages.js';
 import { PUBLIC_SEO_LASTMOD, renderSitemapXml } from '../../src/domain/seo/sitemap.js';
+import { buildIndexNowPayload, extractSitemapUrls } from '../../scripts/submit-indexnow.mjs';
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const emojiRegex = /\p{Extended_Pictographic}/u;
@@ -37,6 +40,7 @@ test('renderSitemapXml gera todas as rotas públicas, guias e editais com lastmo
     /<loc>https:\/\/extratoestudos\.com\.br\/guias\/como-montar-ciclo-de-estudos<\/loc>/
   );
   assert.match(xml, /<loc>https:\/\/extratoestudos\.com\.br\/editais\/bb-escriturario<\/loc>/);
+  assert.doesNotMatch(xml, /<loc>https:\/\/extratoestudos\.com\.br\/app<\/loc>/);
   assert.match(xml, /<lastmod>2026-12-05<\/lastmod>/);
 });
 
@@ -64,9 +68,9 @@ test('páginas legais estáticas (/privacidade e /termos) têm canonical, OG, JS
   }
 });
 
-test('edital-pages inclui og:image, twitter card e offers gratuito preservando Course e BreadcrumbList', () => {
+test('edital-pages inclui og:image dedicado, twitter card, offers gratuito e FAQPage', () => {
   const html = renderEditalPageHtml(buildEditalPageModel(EDITAL_PAGE_IDS[0]));
-  assert.match(html, /property="og:image" content="https:\/\/extratoestudos\.com\.br\/assets\/landing\/demo-desempenho\.png"/);
+  assert.match(html, /property="og:image" content="https:\/\/extratoestudos\.com\.br\/assets\/og\/og-editais\.png"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /href="\/privacidade"/);
   assert.match(html, /href="\/termos"/);
@@ -74,7 +78,7 @@ test('edital-pages inclui og:image, twitter card e offers gratuito preservando C
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m =>
     JSON.parse(m[1])
   );
-  assert.deepEqual(blocks.map(b => b['@type']), ['Course', 'BreadcrumbList']);
+  assert.deepEqual(blocks.map(b => b['@type']), ['Course', 'BreadcrumbList', 'FAQPage']);
   assert.equal(blocks[0].dateModified, PUBLIC_SEO_LASTMOD);
   assert.equal(blocks[0].offers.price, 0);
   assert.equal(blocks[0].offers.priceCurrency, 'BRL');
@@ -114,13 +118,18 @@ test('buildProductionDist empacota privacidade.html, termos.html, sitemap.xml e 
     const terms = await readFile(join(out, 'termos.html'), 'utf8');
     const guidesHub = await readFile(join(out, 'guias.html'), 'utf8');
     const sitemap = await readFile(join(out, 'sitemap.xml'), 'utf8');
+    const llmsTxt = await readFile(join(out, 'llms.txt'), 'utf8');
+    const ogEditais = await readFile(join(out, 'assets', 'og', 'og-editais.png'));
     const policialHub = await readFile(join(out, 'editais', 'policiais.html'), 'utf8');
     const searchScript = await readFile(join(out, 'src', 'edital-index-search.js'), 'utf8');
     assert.match(priv, /Política de Privacidade/);
     assert.match(terms, /Termos e Condições de Uso/);
     assert.match(guidesHub, /Guias práticos e comparativos/);
     assert.match(policialHub, /Carreiras Policiais/);
+    assert.match(llmsTxt, /# Extrato de Estudos/);
+    assert.ok(ogEditais.length > 1000);
     assert.match(searchScript, /editalIndexSearch/);
+    assert.doesNotMatch(sitemap, /<loc>https:\/\/extratoestudos\.com\.br\/app<\/loc>/);
     assert.match(sitemap, /\/editais\/policiais<\/loc>/);
     assert.match(sitemap, /\/editais\/exames-nacionais<\/loc>/);
     assert.match(sitemap, /\/ferramentas\/simulador-revisao-espacada<\/loc>/);
@@ -149,6 +158,7 @@ test('landing.html contém SSR pré-renderizado, tabela comparativa, preloads de
   assert.match(landingHtml, /href="\/editais\/inss-tecnico"/);
   assert.match(landingHtml, /href="\/editais\/pf-agente-policia"/);
   assert.match(landingHtml, /fetchpriority="high"/);
+  assert.match(landingHtml, /\/assets\/landing\/demo-proxima-acao\.webp/);
   assert.match(landingHtml, /href="\/guias"/);
   assert.match(landingHtml, /href="\/privacidade"/);
   assert.match(landingHtml, /href="\/termos"/);
@@ -164,7 +174,7 @@ test('landing.html contém SSR pré-renderizado, tabela comparativa, preloads de
 });
 
 test('guias práticos (/guias e /guias/<slug>) têm SEO, JSON-LD válido, zero emojis e links válidos', () => {
-  assert.equal(GUIDE_PAGES.length, 5);
+  assert.equal(GUIDE_PAGES.length, 10);
   assert.equal(getGuidePageBySlug('inexistente'), null);
 
   const hubHtml = renderGuideIndexHtml();
@@ -197,9 +207,11 @@ test('guias práticos (/guias e /guias/<slug>) têm SEO, JSON-LD válido, zero e
     assert.match(html, /href="\/guias"/);
 
     for (const match of html.matchAll(/href="\/editais\/([a-z0-9-]+)"/g)) {
+      const target = match[1];
       assert.ok(
-        EDITAL_PAGE_IDS.includes(/** @type {any} */ (match[1])),
-        `Edital inexistente citado em ${guide.slug}: ${match[1]}`
+        EDITAL_PAGE_IDS.includes(/** @type {any} */ (target)) ||
+          EDITAL_CAREER_SLUGS.includes(/** @type {any} */ (target)),
+        `Edital ou hub inexistente citado em ${guide.slug}: ${target}`
       );
     }
     for (const match of html.matchAll(/href="\/guias\/([a-z0-9-]+)"/g)) {
@@ -235,4 +247,24 @@ test('sitemap.xml gerado no projeto e páginas públicas incluem /guias', () => 
     assert.match(sitemap, new RegExp(`<loc>https://extratoestudos\\.com\\.br/guias/${slug}</loc>`));
   }
   assert.match(read('ajuda.html'), /href="\/guias"/);
+  assert.match(read('robots.txt'), /llms\.txt/);
+});
+
+test('renderLlmsTxt e script IndexNow geram saída limpa, atualizada e sem emojis', () => {
+  const llms = renderLlmsTxt({ editalCount: EDITAL_PAGE_IDS.length });
+  assert.equal(emojiRegex.test(llms), false);
+  assert.match(llms, /Plano Pro Semestral: R\$ 99,90/);
+  assert.match(llms, /\/editais\/exames-nacionais/);
+  assert.match(llms, /\/ferramentas\/simulador-revisao-espacada/);
+  assert.match(llms, /\/guias\/como-estudar-banca-cebraspe/);
+
+  const xml = renderSitemapXml(['bb-escriturario'], PUBLIC_SEO_LASTMOD, GUIDE_PAGE_SLUGS);
+  const urls = extractSitemapUrls(xml);
+  assert.ok(urls.includes('https://extratoestudos.com.br/'));
+  assert.ok(urls.includes('https://extratoestudos.com.br/editais/bb-escriturario'));
+
+  const payload = buildIndexNowPayload({ key: 'chave-teste-123', urls });
+  assert.equal(payload.host, 'extratoestudos.com.br');
+  assert.equal(payload.keyLocation, 'https://extratoestudos.com.br/chave-teste-123.txt');
+  assert.equal(payload.urlList.length, urls.length);
 });

@@ -6,6 +6,8 @@ import {
   buildRecurringSubscriptionBody,
   cancelProviderSubscription,
   createProCheckout,
+  ensureProviderCoupon,
+  resetProductCache,
 } from '../../supabase/functions/_shared/abacatepay-v2.ts';
 
 test('PRO_PRODUCTS inclui mensal, semestral (183d) e anual (366d) com parcelas coerentes', () => {
@@ -101,4 +103,39 @@ test('cancelProviderSubscription envia POST para /subscriptions/cancel e valida 
   assert.equal(ok.ok, true);
   assert.ok(calledUrl.endsWith('/subscriptions/cancel'));
   assert.equal(calledBody, JSON.stringify({ id: 'sub_42' }));
+});
+
+test('ensureProviderCoupon cria cupom na AbacatePay e buildCheckoutBody inclui coupons quando informado', async () => {
+  resetProductCache();
+  const calls = [];
+  const code = await ensureProviderCoupon({
+    apiKey: 'key_test',
+    code: 'ret20test',
+    discountKind: 'PERCENTAGE',
+    discountValue: 20,
+    maxRedeems: 1,
+    notes: 'retention_20',
+    fetchImpl: /** @type {any} */ (async (url, init) => {
+      calls.push({ url: String(url), method: init?.method || 'GET', body: init?.body || null });
+      if (String(url).includes('/coupons/get')) {
+        return new Response(JSON.stringify({ success: false, error: 'not found' }), { status: 404 });
+      }
+      return new Response(JSON.stringify({ success: true, data: { id: 'RET20TEST', code: 'RET20TEST' } }), {
+        status: 200,
+      });
+    }),
+  });
+  assert.equal(code, 'RET20TEST');
+  assert.ok(calls.some(c => c.url.endsWith('/coupons/create')));
+
+  const withCoupon = buildCheckoutBody({
+    productId: 'prod_ann',
+    paymentMethod: 'pix',
+    installments: 1,
+    appBaseUrl: 'https://extratoestudos.com.br/app',
+    planKey: 'pro_annual',
+    metadata: {},
+    couponCode: 'RET20TEST',
+  });
+  assert.deepEqual(withCoupon.coupons, ['RET20TEST']);
 });

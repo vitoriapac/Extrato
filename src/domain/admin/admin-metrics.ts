@@ -38,6 +38,9 @@ export interface AdminBillingOrder {
   cardLast4: string | null;
   createdAt: string;
   settledAt: string | null;
+  couponCode?: string | null;
+  discountCents?: number;
+  campaignTag?: string | null;
 }
 
 export interface AdminAuditLog {
@@ -96,6 +99,7 @@ export interface AdminKpis {
   receivedThisMonthNetCents: number;
   receivedLastMonthCents: number;
   receivedLastMonthNetCents: number;
+  couponRedemptions: number;
 }
 
 export interface AdminUserFilter {
@@ -316,6 +320,7 @@ export function calculateAdminKpis(
   let receivedThisMonthNetCents = 0;
   let receivedLastMonthCents = 0;
   let receivedLastMonthNetCents = 0;
+  let couponRedemptions = 0;
   const thisMonth = brtMonth(nowTimestamp);
   const lastMonthDate = new Date(nowTimestamp - BRT_OFFSET_MS);
   lastMonthDate.setUTCDate(1);
@@ -333,6 +338,7 @@ export function calculateAdminKpis(
 
       if (order.paymentMethod === 'pix') pixOrdersPaid++;
       if (order.paymentMethod === 'card') cardOrdersPaid++;
+      if (order.couponCode) couponRedemptions++;
 
       const paidAt = new Date(order.settledAt || order.createdAt).getTime();
       const month = isNaN(paidAt) ? '' : brtMonth(paidAt);
@@ -390,6 +396,7 @@ export function calculateAdminKpis(
     receivedThisMonthNetCents,
     receivedLastMonthCents,
     receivedLastMonthNetCents,
+    couponRedemptions,
   };
 }
 

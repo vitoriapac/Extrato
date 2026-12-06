@@ -266,6 +266,7 @@ export function AdminDashboardView({
                       ['Em carência', kpis.inGracePeriod, 'Vencidos há até 3 dias, ainda com acesso'],
                       ['Testes grátis em andamento', kpis.trialsActive, 'Não entram no MRR'],
                       ['Pedidos pagos (total)', kpis.paidOrdersCount, `${formatCurrencyBRL(kpis.netRevenueCents)} líquido acumulado`],
+                      ['Cupons resgatados', kpis.couponRedemptions, 'Pedidos pagos com cupom promocional ou retenção'],
                     ].map(([label, value, hint]) => (
                       <div key={String(label)} class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1">
                         <dt class="font-medium text-secondary">{label}</dt>

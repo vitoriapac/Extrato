@@ -3,6 +3,11 @@ import {
   simulateSpacedRepetitionLoad,
   type SpacedDifficulty,
 } from '../../domain/tools/free-tools-calc.js';
+import {
+  SM2_HANDOFF_PARAM,
+  SM2_HANDOFF_STORAGE_KEY,
+  serializeSm2Handoff,
+} from '../../domain/tools/tool-handoffs.js';
 import { InputField } from '../primitives/input-field.js';
 import { SelectField } from '../primitives/select-field.js';
 
@@ -151,9 +156,32 @@ export function SpacedRepetitionSimulatorTool() {
         </div>
 
         <div class="tool-actions">
-          <a class="cta-accent" href="/app">
+          <button
+            type="button"
+            class="cta-accent"
+            data-testid="sm2-open-in-app"
+            onClick={() => {
+              try {
+                localStorage.setItem(
+                  SM2_HANDOFF_STORAGE_KEY,
+                  serializeSm2Handoff({
+                    newTopicsPerWeek,
+                    minutesPerReview,
+                    weeks,
+                    difficulty,
+                    peakSm2Reviews: simulation.peakSm2Reviews,
+                    savedReviewsPercent: simulation.savedReviewsPercent,
+                  })
+                );
+              } catch {
+                // Storage indisponível: app abre com mensagem neutra.
+              }
+              location.assign(`/app?${SM2_HANDOFF_PARAM}=1`);
+            }}
+          >
             Aplicar revisão SM-2 grátis no Extrato
-          </a>
+          </button>
+          <span class="note">Abre uma visão inicial no Extrato sem alterar dados salvos.</span>
         </div>
       </div>
     </section>

@@ -171,6 +171,7 @@ input[type="radio"],input[type="checkbox"],input[type="range"]{accent-color:var(
 .edital-focus-summary h2{margin:0;font-size:var(--text-lg)}
 .edital-focus-summary .note{margin:0}
 .edital-focus-list{margin:var(--space-1) 0 0;padding-left:1.2rem;display:grid;gap:var(--space-2);font-size:var(--text-sm);color:var(--text-primary)}
+.edital-faq{margin-top:var(--space-8)}
 .edital-related-section{margin-top:var(--space-10);padding-top:var(--space-6);border-top:1px solid var(--border-default);display:grid;gap:var(--space-4)}
 .edital-related-section h2{margin:0}
 .edital-hub-links{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}

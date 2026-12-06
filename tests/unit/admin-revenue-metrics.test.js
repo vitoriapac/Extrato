@@ -117,8 +117,10 @@ test('receita: plano semestral entra no MRR como R$ 16,65/mês e conta semiannua
   const orders = [
     order('o_sem', 'semestral', {
       planId: 'pro_semiannual',
-      amountCents: 9990,
+      amountCents: 7992,
       feeCents: 80,
+      couponCode: 'RET20TEST',
+      discountCents: 1998,
     }),
   ];
   const kpis = calculateAdminKpis(profiles, orders, NOW);
@@ -126,4 +128,5 @@ test('receita: plano semestral entra no MRR como R$ 16,65/mês e conta semiannua
   assert.equal(kpis.semiannualSubscribers, 1);
   assert.equal(kpis.annualSubscribers, 0);
   assert.equal(kpis.monthlySubscribers, 0);
+  assert.equal(kpis.couponRedemptions, 1);
 });

@@ -16,6 +16,7 @@ import {
   type SubscriptionStatus,
   type UserSubscriptionProfile,
 } from '../domain/billing/entitlements.js';
+import type { SanitizedMentorSnapshot } from '../domain/mentor/mentor-snapshot.js';
 import { loadCapturedReferralCode } from '../application/billing/referral-storage.js';
 import { loadClerkScript } from './clerk-script-loader.js';
 
@@ -146,6 +147,26 @@ export function clearCachedProfile(storage?: Storage): void {
   }
 }
 
+export interface CouponPreviewResult {
+  valid: boolean;
+  couponCode?: string;
+  discountKind?: 'PERCENTAGE' | 'FIXED';
+  discountValue?: number;
+  discountCents?: number;
+  finalAmountCents?: number;
+  campaignTag?: string | null;
+  error?: string;
+}
+
+export interface MentorLinkItem {
+  id: string;
+  label: string;
+  createdAt: string;
+  expiresAt: string;
+  viewCount: number;
+  lastViewedAt: string | null;
+}
+
 export interface SaaSAuthService {
   // Métodos Clerk & Sessão Offline-First
   initializeClerk: (opts?: { publishableKey?: string }) => Promise<boolean>;
@@ -165,6 +186,16 @@ export interface SaaSAuthService {
     action: 'cancel_auto_renew' | 'pause_auto_renew',
     reasonCode?: CancelReasonCode
   ) => Promise<{ ok: boolean; error?: string }>;
+  claimRetentionDiscount: (
+    reasonCode?: CancelReasonCode
+  ) => Promise<{ ok: boolean; couponCode?: string; discountPercent?: number; error?: string }>;
+  validateCoupon: (code: string, cycle: BillingCycle) => Promise<CouponPreviewResult>;
+  listMentorLinks: () => Promise<MentorLinkItem[]>;
+  createMentorLink: (
+    snapshot: SanitizedMentorSnapshot,
+    label?: string
+  ) => Promise<{ ok: boolean; shareUrl?: string; link?: MentorLinkItem; error?: string }>;
+  revokeMentorLink: (linkId: string) => Promise<{ ok: boolean; error?: string }>;
   getCachedProfile: () => CachedUserProfile | null;
   setCachedProfile: (profile: CachedUserProfile | null) => void;
   onAuthStateChanged: (listener: (profile: CachedUserProfile | null) => void) => () => void;
@@ -181,6 +212,7 @@ export interface SaaSAuthService {
     installments?: number;
     intent?: 'subscribe' | 'update_payment_method';
     referralCode?: string | null;
+    couponCode?: string | null;
   }) => Promise<AbacatePayCheckoutResult>;
   getSession: () => SaaSUserSession | null;
   setSession: (session: SaaSUserSession | null) => void;
@@ -575,6 +607,7 @@ export function createSaaSAuthService({
     installments?: number;
     intent?: 'subscribe' | 'update_payment_method';
     referralCode?: string | null;
+    couponCode?: string | null;
   }): Promise<AbacatePayCheckoutResult> {
     const endpoint =
       config.checkoutEndpoint ||
@@ -612,6 +645,7 @@ export function createSaaSAuthService({
           installments: params.installments || 1,
           ...(params.intent ? { intent: params.intent } : {}),
           ...(referralCode ? { referralCode } : {}),
+          ...(params.couponCode ? { couponCode: params.couponCode } : {}),
         }),
       });
 
@@ -808,6 +842,157 @@ export function createSaaSAuthService({
     }
   }
 
+  /** Resgata cupom pessoal de 20% de desconto na assinatura conforme o motivo informado no cancelamento. */
+  async function claimRetentionDiscount(
+    reasonCode?: CancelReasonCode
+  ): Promise<{ ok: boolean; couponCode?: string; discountPercent?: number; error?: string }> {
+    const token = await getClerkToken();
+    if (!baseUrl || !token) {
+      return { ok: false, error: 'Entre na sua conta para ativar o desconto.' };
+    }
+    try {
+      const response = await fetchImpl(`${baseUrl}/functions/v1/subscription-manage`, {
+        method: 'POST',
+        headers: buildSupabaseHeaders(token),
+        body: JSON.stringify({
+          action: 'claim_retention_discount',
+          ...(reasonCode ? { reasonCode } : {}),
+        }),
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        couponCode?: string;
+        discountPercent?: number;
+        error?: string;
+      };
+      if (!response.ok || !data.couponCode) {
+        return { ok: false, error: data.error || 'Não foi possível gerar o desconto agora.' };
+      }
+      return {
+        ok: true,
+        couponCode: data.couponCode,
+        discountPercent: data.discountPercent ?? 20,
+      };
+    } catch {
+      return { ok: false, error: 'Sem conexão. Tente de novo em instantes.' };
+    }
+  }
+
+  /** Valida um código de cupom antes do checkout sem alterar estado. */
+  async function validateCoupon(code: string, cycle: BillingCycle): Promise<CouponPreviewResult> {
+    const endpoint =
+      config.checkoutEndpoint ||
+      (baseUrl ? `${baseUrl}/functions/v1/abacatepay-checkout` : '');
+    const token = (await getClerkToken()) || currentSession?.accessToken;
+    if (!endpoint || !token) {
+      return { valid: false, error: 'Entre na sua conta para validar um cupom.' };
+    }
+    try {
+      const url = `${endpoint}?validateCoupon=${encodeURIComponent(code.trim())}&planId=${encodeURIComponent(planIdForCycle(cycle))}`;
+      const response = await fetchImpl(url, {
+        method: 'GET',
+        headers: buildSupabaseHeaders(token),
+      });
+      const data = (await response.json().catch(() => ({}))) as CouponPreviewResult;
+      if (!response.ok) {
+        return { valid: false, error: data.error || 'Não foi possível validar o cupom.' };
+      }
+      return data;
+    } catch {
+      return { valid: false, error: 'Sem conexão. Tente de novo em instantes.' };
+    }
+  }
+
+  /** Lista links de acompanhamento com mentor ainda ativos do estudante. */
+  async function listMentorLinks(): Promise<MentorLinkItem[]> {
+    const token = await getClerkToken();
+    if (!baseUrl || !token) return [];
+    try {
+      const response = await fetchImpl(`${baseUrl}/functions/v1/mentor-snapshot?mine=1`, {
+        method: 'GET',
+        headers: buildSupabaseHeaders(token),
+      });
+      if (!response.ok) return [];
+      const data = (await response.json().catch(() => ({}))) as {
+        links?: Array<Record<string, unknown>>;
+      };
+      return (data.links || []).map(row => ({
+        id: String(row.id || ''),
+        label: String(row.label || 'Acompanhamento semanal'),
+        createdAt: String(row.created_at || row.createdAt || ''),
+        expiresAt: String(row.expires_at || row.expiresAt || ''),
+        viewCount: Number(row.view_count ?? row.viewCount ?? 0),
+        lastViewedAt: (row.last_viewed_at ?? row.lastViewedAt ?? null) as string | null,
+      }));
+    } catch {
+      return [];
+    }
+  }
+
+  /** Cria novo link somente-leitura para compartilhamento com mentor/professor. */
+  async function createMentorLink(
+    snapshot: SanitizedMentorSnapshot,
+    label?: string
+  ): Promise<{ ok: boolean; shareUrl?: string; link?: MentorLinkItem; error?: string }> {
+    const token = await getClerkToken();
+    if (!baseUrl || !token) {
+      return { ok: false, error: 'Entre na sua conta para gerar o link.' };
+    }
+    try {
+      const response = await fetchImpl(`${baseUrl}/functions/v1/mentor-snapshot`, {
+        method: 'POST',
+        headers: buildSupabaseHeaders(token),
+        body: JSON.stringify({ action: 'create', snapshot, ...(label ? { label } : {}) }),
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        id?: string;
+        label?: string;
+        createdAt?: string;
+        expiresAt?: string;
+        shareUrl?: string;
+        error?: string;
+      };
+      if (!response.ok || !data.shareUrl || !data.id) {
+        return { ok: false, error: data.error || 'Não foi possível gerar o link agora.' };
+      }
+      return {
+        ok: true,
+        shareUrl: data.shareUrl,
+        link: {
+          id: data.id,
+          label: data.label || label || 'Acompanhamento semanal',
+          createdAt: data.createdAt || new Date().toISOString(),
+          expiresAt: data.expiresAt || '',
+          viewCount: 0,
+          lastViewedAt: null,
+        },
+      };
+    } catch {
+      return { ok: false, error: 'Sem conexão. Tente de novo em instantes.' };
+    }
+  }
+
+  /** Revoga imediatamente um link de acompanhamento com mentor. */
+  async function revokeMentorLink(linkId: string): Promise<{ ok: boolean; error?: string }> {
+    const token = await getClerkToken();
+    if (!baseUrl || !token) {
+      return { ok: false, error: 'Entre na sua conta para revogar o link.' };
+    }
+    try {
+      const response = await fetchImpl(`${baseUrl}/functions/v1/mentor-snapshot`, {
+        method: 'POST',
+        headers: buildSupabaseHeaders(token),
+        body: JSON.stringify({ action: 'revoke', linkId }),
+      });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        return { ok: false, error: data.error || 'Não foi possível revogar o link.' };
+      }
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Sem conexão. Tente de novo em instantes.' };
+    }
+  }
+
   return Object.freeze({
     initializeClerk,
     joinProWaitlist,
@@ -817,6 +1002,11 @@ export function createSaaSAuthService({
     exportAccountData,
     requestRefund,
     manageSubscription,
+    claimRetentionDiscount,
+    validateCoupon,
+    listMentorLinks,
+    createMentorLink,
+    revokeMentorLink,
     isClerkLoaded,
     getClerkToken,
     openClerkSignIn,

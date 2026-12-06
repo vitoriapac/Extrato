@@ -1,0 +1,51 @@
+# Extrato de Estudos
+
+> Aplicativo web gratuito e sem necessidade de cadastro para planejar ciclos semanais de estudo para concursos públicos, OAB e ENEM, controlar revisões espaçadas (SM-2), registrar sessões e manter um caderno de erros em flashcards.
+
+Atualizado em: 2026-12-06
+
+## Planos e Preços
+- Plano Gratuito (R$ 0, sem cadastro): até 8 disciplinas ativas, 1 concurso ativo, até 30 flashcards no caderno de erros, dados salvos localmente no navegador com backup JSON.
+- Plano Pro Mensal: R$ 19,90/mês (31 dias).
+- Plano Pro Semestral: R$ 99,90 por semestre (R$ 16,65/mês equivalente, 183 dias).
+- Plano Pro Anual: R$ 178,80/ano (R$ 14,90/mês equivalente, 366 dias).
+- Recursos do Plano Pro: sincronização automática na nuvem entre dispositivos, até 100 disciplinas ativas, 10 concursos, 5.000 flashcards, importação CSV, parser de edital PDF, simulador "E se?" completo e relatórios PDF A4.
+
+## Páginas Principais
+- [Página inicial e comparativo de planos](https://extratoestudos.com.br/): Visão geral do produto, comparação Gratuito vs. Pro e acesso rápido.
+- [Abrir aplicativo sem cadastro](https://extratoestudos.com.br/app): Experiência interativa com modo demonstração separado ou uso imediato local.
+- [Catálogo de 226 editais verticalizados](https://extratoestudos.com.br/editais): Índice pesquisável de concursos, OAB e ENEM.
+- [Central de ajuda](https://extratoestudos.com.br/ajuda): Perguntas frequentes sobre ciclo de estudos, SM-2, backup e conta.
+- [Privacidade](https://extratoestudos.com.br/privacidade) e [Termos de uso](https://extratoestudos.com.br/termos): Documentação legal completa.
+
+## Hubs de Editais por Carreira
+- [Carreiras Policiais](https://extratoestudos.com.br/editais/policiais): Editais verticalizados da Polícia Federal, PRF e Polícia Civil de São Paulo com pesos por disciplina e importação direta para o ciclo de estudos.
+- [Tribunais e Justiça Eleitoral](https://extratoestudos.com.br/editais/tribunais): Editais verticalizados do TJSP 2026, TRT-4 e TSE Unificado para cargos de Técnico e Analista Judiciário prontos para importar no Extrato.
+- [Carreiras Bancárias](https://extratoestudos.com.br/editais/bancarios): Editais verticalizados do Banco do Brasil (Escriturário e TI) e Caixa Econômica Federal (TBN e TI) com distribuição de questões e preparação combinada.
+- [Área Fiscal e Previdenciária](https://extratoestudos.com.br/editais/fiscais): Editais verticalizados de Auditor-Fiscal, Analista-Tributário da Receita Federal e Técnico do INSS com distribuição oficial e importação em 1 clique.
+- [CNU — Concurso Nacional Unificado](https://extratoestudos.com.br/editais/cnu): Todos os blocos temáticos do Concurso Nacional Unificado (CNU 2024 e CNU 2025) verticalizados para estudar por eixos e conhecimentos gerais.
+- [Petrobras e Transpetro](https://extratoestudos.com.br/editais/petroleo-energia): Ênfases de nível Técnico, Superior e Quadro de Mar da Petrobras e Transpetro prontas para verticalizar e acompanhar por tópico.
+- [Administrativo, Legislativo e Correios](https://extratoestudos.com.br/editais/administrativo-legislativo): Editais da Câmara dos Deputados, PF Administrativo (médio e superior) e Correios para organizar matérias comuns e específicas.
+- [OAB e ENEM — Exames Nacionais](https://extratoestudos.com.br/editais/exames-nacionais): Estruturas verticalizadas do Exame de Ordem Unificado da OAB (80 questões FGV) e da Matriz Geral do ENEM (180 questões + Redação).
+
+## Ferramentas Gratuitas (Sem Cadastro)
+- [Calculadora de horas líquidas até a prova](https://extratoestudos.com.br/ferramentas/horas-ate-a-prova): Calcule exatamente quantas horas líquidas reais você ainda tem entre hoje e a data da prova, considerando dias úteis, fins de semana e margem para imprevistos.
+- [Gerador de ciclo de estudos por peso](https://extratoestudos.com.br/ferramentas/ciclo-de-estudos): Gere seu ciclo de estudos ponderado pelo peso da prova e pela dificuldade em cada disciplina, com blocos intercalados para não repetir matérias em sequência.
+- [Calculadora de nota líquida Cebraspe ("Vale chutar?")](https://extratoestudos.com.br/ferramentas/nota-liquida-cebraspe): Calcule sua nota líquida no modelo Certo/Errado do Cebraspe, descubra o ponto de equilíbrio e veja se responder os itens em dúvida melhora ou piora seu saldo.
+- [Calculadora de nota ponderada por peso do edital](https://extratoestudos.com.br/ferramentas/calculadora-peso-edital): Simule sua pontuação considerando os pesos oficiais de cada bloco ou disciplina do edital e descubra onde +10 pontos percentuais de acerto geram mais pontos.
+- [Calculadora de meta de questões até a prova](https://extratoestudos.com.br/ferramentas/meta-questoes-concurso): Descubra quantas questões por dia de estudo você precisa resolver para cobrir seu edital até a prova, incluindo o tempo real de correção dos erros.
+- [Diagnóstico rápido do plano de estudos (Raio-X em 6 perguntas)](https://extratoestudos.com.br/ferramentas/diagnostico-plano-estudos): Avalie em 30 segundos se sua rotina tem gargalos de carga horária, revisão espaçada, caderno de erros ou priorização por peso, com plano prático de ajuste.
+- [Gerador de folha de caderno de erros para imprimir (A4)](https://extratoestudos.com.br/ferramentas/modelo-caderno-de-erros): Personalize sua folha A4 de caderno de erros com matérias do concurso e legenda de causas (teoria, leitura, pegadinha, desatenção) para imprimir ou salvar em PDF.
+- [Simulador de carga de revisão espaçada (SM-2 vs. 24h/7d/30d)](https://extratoestudos.com.br/ferramentas/simulador-revisao-espacada): Compare semana a semana o volume acumulado de revisões entre intervalos fixos (24h/7d/30d) e o algoritmo adaptativo SM-2 ao longo do ciclo de estudos.
+
+## Guias Práticos e Comparativos
+- [Como montar um ciclo de estudos para concursos (passo a passo)](https://extratoestudos.com.br/guias/como-montar-ciclo-de-estudos): Aprenda a montar um ciclo de estudos ponderado por peso e dificuldade, veja um exemplo calculado de 15 h/semana e evite acumular atrasos quando um dia falha.
+- [Revisão espaçada SM-2 para concursos: como funciona na prática](https://extratoestudos.com.br/guias/revisao-espacada-sm2-concursos): Entenda por que revisões fixas em 24h, 7d e 30d viram bola de neve e como o algoritmo SM-2 adapta intervalos conforme sua taxa de acerto em questões.
+- [Caderno de erros prático para concursos: o que anotar e como revisar](https://extratoestudos.com.br/guias/caderno-de-erros-pratico): Pare de copiar enunciados inteiros: aprenda a estrutura de 4 campos de um caderno de erros enxuto, classifique a causa do erro e faça reteste espaçado.
+- [Planilha de estudos vs. Extrato de Estudos: qual faz sentido para você](https://extratoestudos.com.br/guias/planilha-de-estudos-vs-extrato): Comparação direta e transparente entre usar planilhas (Excel/Google Sheets) e o Extrato de Estudos para ciclo, revisões SM-2, caderno de erros e edital.
+- [Edital verticalizado: como transformar o conteúdo programático em plano semanal](https://extratoestudos.com.br/guias/como-estudar-por-edital-verticalizado): Aprenda a ler o peso real das matérias no edital, evitar a ilusão de marcar tópicos no checklist e priorizar o que mais movimenta sua nota.
+- [Notion e Trello vs. Extrato de Estudos para concursos: qual usar](https://extratoestudos.com.br/guias/notion-trello-vs-extrato-concursos): Entenda quando quadros no Notion ou Trello funcionam para organizar notas de aula e quando um gerenciador dedicado economiza horas de manutenção semanal.
+- [Anki vs. revisão espaçada integrada no Extrato: qual escolher](https://extratoestudos.com.br/guias/anki-vs-revisao-espacada-extrato): Compare o Anki tradicional com a fila unificada de tópicos e caderno de erros do Extrato para decidir sem duplicar sua rotina de revisões.
+- [Como estudar para a banca Cebraspe (Cespe): Certo/Errado e nota líquida](https://extratoestudos.com.br/guias/como-estudar-banca-cebraspe): Entenda a matemática da penalidade na banca Cebraspe, quando vale deixar itens em branco e como montar seu ciclo para PF, PRF e INSS.
+- [Como estudar para a banca FGV: interpretação, casos longos e gestão de tempo](https://extratoestudos.com.br/guias/como-estudar-banca-fgv): Veja como treinar leitura ativa, casos práticos de Direito e Português da banca FGV sem estourar o relógio no dia da prova.
+- [Como estudar para a banca FCC: lei seca, ritmo e foco em tribunais](https://extratoestudos.com.br/guias/como-estudar-banca-fcc): Estratégia objetiva para provas da Fundação Carlos Chagas (FCC): peso da letra da lei, súmulas em blocos específicos e distribuição de revisões.

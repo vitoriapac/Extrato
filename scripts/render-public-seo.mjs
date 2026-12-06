@@ -9,6 +9,7 @@ import { renderToString } from 'preact-render-to-string';
 import { EDITAL_PAGE_IDS } from '../src/domain/exams/edital-page-ids.ts';
 import { EDITAL_CAREER_SLUGS } from '../src/domain/exams/edital-careers.ts';
 import { GUIDE_PAGE_SLUGS } from '../src/domain/seo/guide-pages.ts';
+import { renderLlmsTxt } from '../src/domain/seo/llms-txt.ts';
 import { TOOL_PAGE_SLUGS } from '../src/domain/tools/tool-slugs.ts';
 import {
   renderPrivacyPageHtml,
@@ -21,6 +22,7 @@ const payload = {
   landingSsrHtml: renderToString(h(LandingPage, {})),
   privacyHtml: renderPrivacyPageHtml(),
   termsHtml: renderTermsPageHtml(),
+  llmsTxt: renderLlmsTxt({ editalCount: EDITAL_PAGE_IDS.length }),
   sitemapXml: renderSitemapXml(
     EDITAL_PAGE_IDS,
     PUBLIC_SEO_LASTMOD,

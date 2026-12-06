@@ -1,5 +1,5 @@
 /**
- * Regras puras do programa de indicação (códigos, links e leitura da URL).
+ * Regras puras do programa de indicação (códigos, links, leitura da URL e mensagem compartilhável).
  */
 
 export const REFERRAL_BONUS_DAYS = 30;
@@ -39,4 +39,11 @@ export function extractReferralCodeFromSearch(search: string | null | undefined)
     normalizeReferralCode(params.get('ref')) ||
     normalizeReferralCode(params.get('indicacao'))
   );
+}
+
+/**
+ * Monta mensagem pronta para WhatsApp/Telegram divulgando o convite (+30 dias para ambos).
+ */
+export function buildReferralShareMessage(referralUrl: string): string {
+  return `Estou organizando meu ciclo semanal, revisões espaçadas SM-2 e caderno de erros no Extrato de Estudos. Se você testar e assinar pelo meu link, nós dois ganhamos +${REFERRAL_BONUS_DAYS} dias extras no Pro: ${referralUrl}`;
 }

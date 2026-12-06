@@ -12,7 +12,7 @@ import {
 import { renderPublicFooter, renderPublicHeader } from './public-chrome.js';
 import { PUBLIC_SEO_LASTMOD, SITE_URL } from './sitemap.js';
 
-const OG_IMAGE_URL = `${SITE_URL}/assets/landing/demo-desempenho.png`;
+const OG_IMAGE_URL = `${SITE_URL}/assets/og/og-guias.png`;
 
 export const GUIDE_PAGE_SLUGS = [
   'como-montar-ciclo-de-estudos',
@@ -20,6 +20,11 @@ export const GUIDE_PAGE_SLUGS = [
   'caderno-de-erros-pratico',
   'planilha-de-estudos-vs-extrato',
   'como-estudar-por-edital-verticalizado',
+  'notion-trello-vs-extrato-concursos',
+  'anki-vs-revisao-espacada-extrato',
+  'como-estudar-banca-cebraspe',
+  'como-estudar-banca-fgv',
+  'como-estudar-banca-fcc',
 ] as const;
 
 export type GuidePageSlug = (typeof GUIDE_PAGE_SLUGS)[number];
@@ -545,6 +550,359 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
       'revisao-espacada-sm2-concursos',
     ],
   },
+  {
+    slug: 'notion-trello-vs-extrato-concursos',
+    title: 'Notion e Trello vs. Extrato de Estudos para concursos: qual usar',
+    seoTitle: 'Notion e Trello vs. Extrato de Estudos para concursos · Extrato de Estudos',
+    description:
+      'Entenda quando quadros no Notion ou Trello funcionam para organizar notas de aula e quando um gerenciador dedicado economiza horas de manutenção semanal.',
+    category: 'Comparativos',
+    readingMinutes: 5,
+    tldr: 'Notion e Trello são ótimos repositórios de resumos e documentos, mas não recalculam revisões espaçadas, não balanceiam pesos de edital nem preservam aderência semanal automática. Você pode manter seus resumos no Notion e executar ciclo, cronômetro e revisões no Extrato.',
+    sections: [
+      {
+        id: 'onde-notion-brilha',
+        title: 'Onde Notion e Trello funcionam bem (e onde travam)',
+        paragraphs: [
+          'Montar um painel bonito no Notion traz sensação imediata de organização no início dos estudos. O problema aparece depois da quarta semana, quando cartões vencem e o estudante precisa arrastar dezenas de revisões manualmente toda segunda-feira.',
+          'Ferramentas genéricas também não calculam intervalo SM-2 por acerto nem cruzam o seu tempo líquido real com a carga prevista pelo peso de cada matéria na prova.',
+        ],
+        table: {
+          caption: 'Comparativo prático para rotina semanal de concursos',
+          headers: ['Critério', 'Notion / Trello (template)', 'Extrato de Estudos'],
+          rows: [
+            ['Ciclo ponderado por peso', 'Configuração manual', 'Calculado por peso e dificuldade'],
+            ['Agenda de revisões SM-2', 'Datas manuais ou fórmulas complexas', 'Fila automática por desempenho'],
+            ['Edital verticalizado', 'Copiar e colar tópico a tópico', '226 editais prontos em 1 clique'],
+            ['Caderno de erros', 'Base de dados avulsa', 'Flashcards integrados à revisão diária'],
+            ['Resumo de aulas e PDFs', 'Excelente para anotações longas', 'Foco em execução e métricas'],
+          ],
+        },
+      },
+      {
+        id: 'combinacao-pratica',
+        title: 'Como combinar os dois sem retrabalho',
+        paragraphs: [
+          'Se você já guarda mapas mentais ou anotações extensas no Notion, não precisa apagar nada. Deixe o Notion apenas como biblioteca de consulta e transfira a execução diária, o controle de tópicos do edital e as revisões para o Extrato.',
+        ],
+        links: [
+          { href: '/ferramentas/diagnostico-plano-estudos', label: 'Diagnosticar meu plano de estudos atual' },
+          { href: '/ferramentas/ciclo-de-estudos', label: 'Gerar ciclo ponderado grátis' },
+        ],
+      },
+    ],
+    appConnection: {
+      heading: 'Troque a manutenção de quadros pela execução guiada',
+      body: `No plano Gratuito você já gerencia até ${FREE_TIER_LIMITS.maxActiveSubjects} disciplinas e ${FREE_TIER_LIMITS.maxErrorFlashcards} flashcards sem cadastro. Se quiser sincronização automática e até ${PRO_TIER_LIMITS.maxActiveSubjects} matérias, o Plano Pro custa ${annualPrice}/ano (${PRICING_PLANS.annual.monthlyEquivalentFormatted}/mês equivalente).`,
+      primaryCtaLabel: 'Abrir no navegador grátis',
+      primaryCtaHref: '/app',
+      secondaryCtaLabel: 'Ver comparativo com planilhas',
+      secondaryCtaHref: '/guias/planilha-de-estudos-vs-extrato',
+    },
+    faqs: [
+      {
+        question: 'Posso continuar guardando meus resumos no Notion?',
+        answer:
+          'Sim. O papel do Extrato é organizar o ciclo semanal, cronometrar sessões, cobrar revisões no dia certo e registrar questões; seus materiais teóricos podem ficar onde preferir.',
+      },
+      {
+        question: 'Quanto tempo leva para migrar um cronograma simples?',
+        answer:
+          'Menos de dois minutos se você importar um dos editais verticalizados já prontos ou montar o ciclo inicial pela calculadora gratuita.',
+      },
+      {
+        question: 'Preciso assinar o Plano Pro para abandonar o Trello?',
+        answer:
+          'Não. O plano Gratuito já oferece ciclo semanal, cronômetro, revisões SM-2 e edital verticalizado localmente no navegador sem cadastro.',
+      },
+    ],
+    relatedSlugs: [
+      'planilha-de-estudos-vs-extrato',
+      'como-montar-ciclo-de-estudos',
+      'anki-vs-revisao-espacada-extrato',
+    ],
+  },
+  {
+    slug: 'anki-vs-revisao-espacada-extrato',
+    title: 'Anki vs. revisão espaçada integrada no Extrato: qual escolher',
+    seoTitle: 'Anki vs. revisão espaçada integrada no Extrato · Extrato de Estudos',
+    description:
+      'Compare o Anki tradicional com a fila unificada de tópicos e caderno de erros do Extrato para decidir sem duplicar sua rotina de revisões.',
+    category: 'Comparativos',
+    readingMinutes: 5,
+    tldr: 'O Anki é imbatível para baralhos massivos de decoreba pura (vocabulário ou milhares de prazos isolados), mas cria uma segunda fila desligada do seu edital e das horas estudadas. O Extrato aplica intervalos SM-2 direto nos tópicos do edital e nos erros de questões em uma única agenda.',
+    sections: [
+      {
+        id: 'duas-filas-problema',
+        title: 'O custo oculto de manter duas agendas de estudo',
+        paragraphs: [
+          'Muitos concurseiros abrem o Anki pela manhã, gastam 45 minutos zerando cartões atrasados e só depois percebem que o tempo para avançar em matéria nova e questões no edital acabou.',
+          'Como o Anki não enxerga suas metas semanais nem o peso de cada disciplina na prova, um baralho antigo pode roubar horas de matérias que valem o dobro de pontos no certame.',
+        ],
+        table: {
+          caption: 'Anki dedicado vs. revisão SM-2 integrada ao plano',
+          headers: ['Critério', 'Anki', 'Extrato de Estudos'],
+          rows: [
+            ['Algoritmo base', 'SM-2 / FSRS configurável', 'SM-2 calibrado para tópicos e erros'],
+            ['Visão do edital verticalizado', 'Não nativa (só por tags manuais)', 'Nativa por disciplina e tópico'],
+            ['Integração com metas semanais', 'Separada do cronograma', 'Revisões cabem dentro do tempo semanal'],
+            ['Milhares de cartões de idioma/mídia', 'Ponto mais forte do Anki', 'Focado em erros e pontos-chave'],
+          ],
+        },
+      },
+      {
+        id: 'simular-carga-revisoes',
+        title: 'Calcule quantas revisões você suporta antes de acumular',
+        paragraphs: [
+          'Antes de criar dezenas de cartões por dia, vale projetar a curva de revisões acumuladas em 8 a 16 semanas usando o simulador gratuito.',
+        ],
+        links: [
+          { href: '/ferramentas/simulador-revisao-espacada', label: 'Simular carga de revisões SM-2' },
+          { href: '/ferramentas/modelo-caderno-de-erros', label: 'Gerar folha A4 de caderno de erros' },
+        ],
+      },
+    ],
+    appConnection: {
+      heading: 'Unifique edital, questões e revisão SM-2 em uma fila só',
+      body: 'No Extrato, cada erro registrado vira flashcard dentro do próprio tópico do concurso, sem você precisar alternar entre aplicativo de baralho e planilha.',
+      primaryCtaLabel: 'Testar revisão integrada grátis',
+      primaryCtaHref: '/app',
+      secondaryCtaLabel: 'Ler guia de revisão SM-2',
+      secondaryCtaHref: '/guias/revisao-espacada-sm2-concursos',
+    },
+    faqs: [
+      {
+        question: 'Se eu já uso Anki para Inglês ou lei seca, preciso parar?',
+        answer:
+          'Não precisa parar se já está em dia. Você pode manter baralhos específicos no Anki e usar o Extrato para o caderno de erros de questões e controle de tópicos do edital.',
+      },
+      {
+        question: 'Quantos flashcards cabem no plano Gratuito do Extrato?',
+        answer: `Até ${FREE_TIER_LIMITS.maxErrorFlashcards} flashcards gratuitos. No Plano Pro (${monthlyPrice}/mês ou ${annualPrice}/ano), o limite sobe para ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} flashcards com nuvem.`,
+      },
+      {
+        question: 'Por que o SM-2 reduz o acúmulo comparado a revisar tudo em 24h/7d/30d?',
+        answer:
+          'Tópicos em que você acerta com facilidade ganham intervalos mais longos rapidamente, liberando espaço na agenda para revisar os erros reais.',
+      },
+    ],
+    relatedSlugs: [
+      'revisao-espacada-sm2-concursos',
+      'caderno-de-erros-pratico',
+      'notion-trello-vs-extrato-concursos',
+    ],
+  },
+  {
+    slug: 'como-estudar-banca-cebraspe',
+    title: 'Como estudar para a banca Cebraspe (Cespe): Certo/Errado e nota líquida',
+    seoTitle: 'Como estudar para a banca Cebraspe (Certo/Errado) e nota líquida · Extrato de Estudos',
+    description:
+      'Entenda a matemática da penalidade na banca Cebraspe, quando vale deixar itens em branco e como montar seu ciclo para PF, PRF e INSS.',
+    category: 'Bancas',
+    readingMinutes: 6,
+    tldr: 'No modelo padrão 1 errada anula 1 certa do Cebraspe, o ponto de equilíbrio matemático do chute é 50%: se sua chance real no item é menor que 50%, deixar em branco protege a nota líquida. Treinar marcação consciente em simulados vale tanto quanto ganhar conteúdo novo.',
+    sections: [
+      {
+        id: 'matematica-penalidade',
+        title: 'A matemática do Certo/Errado sem achismo',
+        paragraphs: [
+          'Quando uma resposta errada desconta 1 ponto (fator 1:1), cada chute com menos de 50% de probabilidade de acerto tem valor esperado negativo.',
+          'Em provas recentes da Polícia Federal, PRF e INSS, candidatos bem preparados perdem posições por forçar 15 a 25 itens chutados no escuro para tentar preencher o gabarito.',
+        ],
+        bullets: [
+          'Separe na prova os itens em três grupos: certeza (>80%), dúvida fundada (55% a 75%) e chute cego (<50%).',
+          'Registre nos simulados o seu percentual real de acerto especificamente nos itens marcados com dúvida.',
+          'Se seus itens de dúvida rendem abaixo de 52% de acerto, ajuste seu filtro antes de chegar ao dia da prova.',
+        ],
+        links: [
+          { href: '/ferramentas/nota-liquida-cebraspe', label: 'Abrir calculadora de nota líquida Cebraspe' },
+        ],
+      },
+      {
+        id: 'ciclo-banca-cebraspe',
+        title: 'Como ajustar o caderno de erros para o estilo Cebraspe',
+        paragraphs: [
+          'O Cebraspe costuma trocar exceções por regras gerais, inserir restrições absolutas ("sempre", "exclusivamente") e cobrar jurisprudência recente dentro de situações hipotéticas.',
+          'Ao anotar um erro, copie exatamente a expressão que tornou o item errado e crie um flashcard curto testando aquela exceção.',
+        ],
+        links: [
+          { href: '/editais/policiais', label: 'Explorar editais de Carreiras Policiais (PF, PRF)' },
+          { href: '/editais/pf-agente-policia', label: 'Edital verticalizado Polícia Federal — Agente' },
+          { href: '/editais/inss-tecnico', label: 'Edital verticalizado INSS — Técnico' },
+        ],
+      },
+    ],
+    appConnection: {
+      heading: 'Controle taxa líquida e erros de pegadinha em um só painel',
+      body: 'No Extrato você importa editais da PF, PRF e INSS prontos, acompanha a evolução semanal por disciplina e transforma cada pegadinha em revisão SM-2.',
+      primaryCtaLabel: 'Importar edital Cebraspe grátis',
+      primaryCtaHref: '/editais/policiais',
+      secondaryCtaLabel: 'Simular nota líquida agora',
+      secondaryCtaHref: '/ferramentas/nota-liquida-cebraspe',
+    },
+    faqs: [
+      {
+        question: 'Sempre vale deixar itens em branco na prova do Cebraspe?',
+        answer:
+          'Só quando a prova aplica fator de penalidade (1:1 ou 0,5:1) e sua taxa histórica de acerto nas dúvidas fica abaixo do ponto de equilíbrio (50% no 1:1).',
+      },
+      {
+        question: 'Quantos simulados devo fazer antes da prova Cebraspe?',
+        answer:
+          'O ideal é calibrar seu critério de chute em pelo menos 6 a 10 simulados cronometrados com marcação explícita de dúvida antes da prova oficial.',
+      },
+      {
+        question: 'O Cebraspe cobra só Certo ou Errado?',
+        answer:
+          'Não. Embora seja famoso pelos 120 itens de Certo/Errado, a banca também aplica múltipla escolha (A a E) sem penalidade em vários concursos; confira sempre o edital.',
+      },
+    ],
+    relatedSlugs: [
+      'caderno-de-erros-pratico',
+      'como-estudar-por-edital-verticalizado',
+      'como-estudar-banca-fgv',
+    ],
+  },
+  {
+    slug: 'como-estudar-banca-fgv',
+    title: 'Como estudar para a banca FGV: interpretação, casos longos e gestão de tempo',
+    seoTitle: 'Como estudar para a banca FGV em concursos e OAB · Extrato de Estudos',
+    description:
+      'Veja como treinar leitura ativa, casos práticos de Direito e Português da banca FGV sem estourar o relógio no dia da prova.',
+    category: 'Bancas',
+    readingMinutes: 5,
+    tldr: 'A FGV cobra menos decoreba literal e mais aplicação em casos práticos e enunciados longos, tanto em Língua Portuguesa quanto em Direito e Raciocínio Lógico. O maior inimigo na prova é o tempo por questão: treine baterias cronometradas e mapeie termos clássicos da banca.',
+    sections: [
+      {
+        id: 'caracteristicas-fgv',
+        title: 'O que muda no seu treino diário ao enfrentar a FGV',
+        paragraphs: [
+          'Mesmo quem domina a lei seca costuma cair no rendimento quando resolve questões da FGV pela primeira vez porque os enunciados trazem histórias contextualizadas com quatro ou cinco linhas antes da pergunta.',
+          'Em Língua Portuguesa, a banca prioriza semântica, reescrita, valor contextual de conectivos e interpretação fina em cima de frases curtas.',
+        ],
+        bullets: [
+          'Resolva blocos cronometrados de 20 a 30 questões da FGV medindo minutos médios por item.',
+          'Em Direito e Contabilidade, resolva sempre buscando identificar qual instituto ou súmula está escondido no caso narrado.',
+          'Registre no caderno de erros os padrões recorrentes de Português da FGV sem misturar com questões de outras bancas.',
+        ],
+        links: [
+          { href: '/ferramentas/meta-questoes-concurso', label: 'Calcular meta diária de questões até a prova' },
+        ],
+      },
+      {
+        id: 'editais-fgv',
+        title: 'Editais FGV prontos para organizar sua rotina',
+        paragraphs: [
+          'Você já encontra no catálogo do Extrato modelos de provas organizadas pela FGV para testar a divisão de pesos e montar o seu ciclo semanal.',
+        ],
+        links: [
+          { href: '/editais/oab-exame-ordem', label: 'Edital OAB — Exame de Ordem (FGV, 80 questões)' },
+          { href: '/editais/rfb-auditor-fiscal', label: 'Edital Receita Federal — Auditor-Fiscal' },
+          { href: '/editais/exames-nacionais', label: 'Ver hub de Exames Nacionais' },
+        ],
+      },
+    ],
+    appConnection: {
+      heading: 'Meça sua velocidade e acerto por banca dentro do Extrato',
+      body: 'Ao registrar questões no Extrato você enxerga acurácia ponderada e revisita no caderno de erros exatamente os enunciados FGV em que trocou a alternativa certa na reta final.',
+      primaryCtaLabel: 'Abrir plano para FGV grátis',
+      primaryCtaHref: '/app?edital=oab-exame-ordem',
+      secondaryCtaLabel: 'Ver edital OAB (FGV)',
+      secondaryCtaHref: '/editais/oab-exame-ordem',
+    },
+    faqs: [
+      {
+        question: 'Vale fazer questões de outras bancas ao estudar para FGV?',
+        answer:
+          'No início de um tópico novo pode ajudar a fixar o conceito básico, mas nos últimos 60% do treino em Português e Direito vale priorizar questões reais da FGV.',
+      },
+      {
+        question: 'Como não faltar tempo na prova da FGV?',
+        answer:
+          'Treine com cronômetro marcando um teto de 2,5 a 3 minutos por questão e pratique pular enunciados extensos na primeira passada para voltar depois.',
+      },
+      {
+        question: 'Preciso ler doutrina extensa para ir bem na FGV?',
+        answer:
+          'Na maioria das carreiras policiais, tribunais, fiscais e OAB, uma boa base de lei seca comentada somada a centenas de casos práticos da própria FGV traz retorno mais rápido.',
+      },
+    ],
+    relatedSlugs: [
+      'como-estudar-banca-cebraspe',
+      'como-estudar-banca-fcc',
+      'caderno-de-erros-pratico',
+    ],
+  },
+  {
+    slug: 'como-estudar-banca-fcc',
+    title: 'Como estudar para a banca FCC: lei seca, ritmo e foco em tribunais',
+    seoTitle: 'Como estudar para a banca FCC em tribunais e carreiras administrativas · Extrato de Estudos',
+    description:
+      'Estratégia objetiva para provas da Fundação Carlos Chagas (FCC): peso da letra da lei, súmulas em blocos específicos e distribuição de revisões.',
+    category: 'Bancas',
+    readingMinutes: 5,
+    tldr: 'A FCC combina cobrança rigorosa da literalidade legal em disciplinas específicas com enunciados objetivos e alternativas parecidas nos detalhes (prazos, exceções e quóruns). Revisões espaçadas curtas de lei seca e resolução intensa de provas de TRTs, TREs e TJs garantem regularidade acima de 80%.',
+    sections: [
+      {
+        id: 'perfil-fcc',
+        title: 'Onde estão os pontos decisivos nas provas da FCC',
+        paragraphs: [
+          'Em concursos de Tribunais e área Administrativa, a nota de corte costuma ser alta: não basta "entender a ideia" do artigo, porque a banca altera uma palavra do parágrafo ou troca o prazo de 10 por 15 dias entre as cinco alternativas.',
+          'Por isso, marcar os artigos que você errou por detalhe dentro do seu edital verticalizado evita reler o código inteiro sem direção.',
+        ],
+        bullets: [
+          'Alterne leitura dirigida de lei seca com baterias de 30 questões da FCC por bloco.',
+          'Marque cada prazo, competência privativa ou exceção errada em flashcards objetivos.',
+          'Respeite os pesos de Conhecimentos Específicos na hora de dividir as horas semanais.',
+        ],
+        links: [
+          { href: '/ferramentas/ciclo-de-estudos', label: 'Gerar ciclo semanal ponderado por peso' },
+          { href: '/ferramentas/calculadora-peso-edital', label: 'Simular nota ponderada em tribunais' },
+        ],
+      },
+      {
+        id: 'hub-tribunais-fcc',
+        title: 'Explore editais de tribunais com pesos mapeados',
+        paragraphs: [
+          'Compare a distribuição de pontos entre Português, Direito e blocos específicos nos principais editais de tribunais antes de travar sua carga semanal.',
+        ],
+        links: [
+          { href: '/editais/tribunais', label: 'Explorar hub de Tribunais e Justiça Eleitoral' },
+          { href: '/editais/tjsp-escrevente', label: 'Edital verticalizado TJSP — Escrevente' },
+        ],
+      },
+    ],
+    appConnection: {
+      heading: 'Transforme prazos e detalhes de lei seca em memória estável',
+      body: 'No Extrato, você distribui seu ciclo pelo peso real do edital de tribunal e usa o caderno de erros SM-2 para fixar cada detalhe cobrado em prova.',
+      primaryCtaLabel: 'Montar ciclo grátis no Extrato',
+      primaryCtaHref: '/app',
+      secondaryCtaLabel: 'Ver editais de tribunais',
+      secondaryCtaHref: '/editais/tribunais',
+    },
+    faqs: [
+      {
+        question: 'Na FCC compensa decorar prazos e competências?',
+        answer:
+          'Sim, especialmente nos artigos mais recorrentes em provas anteriores de TRTs, TREs e TJs, revisados em intervalos espaçados curtos em vez de releitura passiva.',
+      },
+      {
+        question: 'Qual a diferença prática entre estudar para FCC e FGV?',
+        answer:
+          'A FCC tende a premiar precisão literal e domínio direto da norma e súmulas clássicas; a FGV exige mais tempo de leitura interpretativa em situações hipotéticas.',
+      },
+      {
+        question: 'Como manter a regularidade em Português para a FCC?',
+        answer:
+          'Mantenha ao menos dois blocos curtos semanais focados em concordância, regência, pontuação e reescrita com questões da própria banca.',
+      },
+    ],
+    relatedSlugs: [
+      'como-estudar-banca-fgv',
+      'como-montar-ciclo-de-estudos',
+      'revisao-espacada-sm2-concursos',
+    ],
+  },
 ];
 
 const GUIDE_MAP = new Map<string, GuidePageModel>(GUIDE_PAGES.map(guide => [guide.slug, guide]));
@@ -626,7 +984,7 @@ ${paragraphs}${bullets}${table}${links}
 export function renderGuideIndexHtml(guides: readonly GuidePageModel[] = GUIDE_PAGES): string {
   const title = 'Guias práticos de estudo para concursos · Extrato de Estudos';
   const description =
-    'Guias diretos ao ponto sobre ciclo de estudos, revisão espaçada SM-2, caderno de erros, edital verticalizado e comparativo honesto com planilhas.';
+    'Guias diretos ao ponto sobre ciclo de estudos, revisão espaçada SM-2, caderno de erros, bancas (Cebraspe, FGV, FCC) e comparativos honestos.';
 
   const structuredData = {
     '@context': 'https://schema.org',

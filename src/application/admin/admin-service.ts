@@ -326,6 +326,9 @@ export function normalizeAdminDashboardPayload(payload: Row): Omit<AdminDashboar
       cardLast4: pick(row, 'cardLast4', 'card_last4') ?? null,
       createdAt: pick(row, 'createdAt', 'created_at') || '',
       settledAt: pick(row, 'settledAt', 'paid_at') ?? null,
+      couponCode: pick(row, 'couponCode', 'coupon_code') ?? null,
+      discountCents: Number(pick(row, 'discountCents', 'discount_cents')) || 0,
+      campaignTag: pick(row, 'campaignTag', 'campaign_tag') ?? null,
     };
   });
   const auditLogs: AdminAuditLog[] = (payload.auditLogs || []).map((row: Row) => ({

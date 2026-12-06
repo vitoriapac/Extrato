@@ -1,11 +1,16 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import {
   type WeightedDisciplineInput,
   calculateWeightedExamScore,
 } from '../../domain/tools/free-tools-calc.js';
+import {
+  EXAM_WEIGHT_HANDOFF_PARAM,
+  EXAM_WEIGHT_HANDOFF_STORAGE_KEY,
+  serializeExamWeightHandoff,
+} from '../../domain/tools/tool-handoffs.js';
 import { InputField } from '../primitives/input-field.js';
 import { SelectField } from '../primitives/select-field.js';
-import type { ExamWeightPreset } from './tool-types.js';
+import { findEditalPresetFromSearch, type ExamWeightPreset } from './tool-types.js';
 
 const CUSTOM_DISCIPLINES: WeightedDisciplineInput[] = [
   { name: 'Conhecimentos Básicos (Português / RLM)', questions: 30, questionWeight: 1, accuracyPercent: 72 },
@@ -43,6 +48,20 @@ export function ExamWeightCalculatorTool({ examPresets = [] }: ExamWeightCalcula
   );
 
   const result = useMemo(() => calculateWeightedExamScore(rows), [rows]);
+
+  useEffect(() => {
+    const found = findEditalPresetFromSearch(location.search, examPresets);
+    if (!found) return;
+    setSelectedPresetId(found.id);
+    setRows(
+      found.distribution.map(item => ({
+        name: item.name,
+        questions: item.questions,
+        questionWeight: item.questionWeight,
+        accuracyPercent: 70,
+      }))
+    );
+  }, [examPresets]);
 
   function handlePresetChange(nextId: string) {
     setSelectedPresetId(nextId);
@@ -189,13 +208,40 @@ export function ExamWeightCalculatorTool({ examPresets = [] }: ExamWeightCalcula
           </table>
         </div>
 
-        {activePreset ? (
-          <div class="tool-actions">
-            <a class="cta-accent" href={`/app?edital=${activePreset.id}`}>
+        <div class="tool-actions">
+          <button
+            type="button"
+            class="cta-accent"
+            data-testid="weights-open-in-app"
+            onClick={() => {
+              try {
+                localStorage.setItem(
+                  EXAM_WEIGHT_HANDOFF_STORAGE_KEY,
+                  serializeExamWeightHandoff({
+                    presetId: activePreset?.id || null,
+                    examTitle: activePreset?.title || 'Distribuição simulada',
+                    rows: rows.map(r => ({
+                      name: r.name,
+                      questions: r.questions,
+                      questionWeight: r.questionWeight,
+                    })),
+                  })
+                );
+              } catch {
+                // Storage indisponível: segue sem mutação.
+              }
+              location.assign(`/app?${EXAM_WEIGHT_HANDOFF_PARAM}=1`);
+            }}
+          >
+            Levar pesos simulados para o Extrato
+          </button>
+          {activePreset ? (
+            <a class="cta-secondary" href={`/app?edital=${activePreset.id}`}>
               Importar {activePreset.title} grátis no Extrato
             </a>
-          </div>
-        ) : null}
+          ) : null}
+          <span class="note">Abre uma prévia no app. Nada é salvo até você confirmar.</span>
+        </div>
       </div>
     </section>
   );

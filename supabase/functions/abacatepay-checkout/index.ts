@@ -1,9 +1,8 @@
 /**
  * Supabase Edge Function: abacatepay-checkout
  *
- * Gera um checkout na API v2 da AbacatePay (https://api.abacatepay.com/v2/checkouts/create)
- * para o Plano Pro Mensal (R$ 19,90 = 1990 centavos) ou Anual (R$ 178,80 = 17880 centavos).
- * A chave precisa ser v2 (chaves v1 recebem "API key version mismatch").
+ * Gera um checkout (ou assinatura recorrente mensal no cartão) na API v2 da AbacatePay
+ * e valida/aplica cupons promocionais ou de retenção (20% OFF).
  */
 
 import { serveWithAlerts } from '../_shared/ops-alert.ts';
@@ -12,17 +11,81 @@ import { MAX_CHECKOUT_BODY_BYTES } from '../_shared/request-validation.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { parseCardPaymentsEnabled, validateCheckoutEligibility } from '../_shared/billing-guards.ts';
 import { createClient } from '../_shared/supabase.ts';
-import { createProCheckout, PRO_PRODUCTS } from '../_shared/abacatepay-v2.ts';
+import {
+  createProCheckout,
+  ensureProviderCoupon,
+  PRO_PRODUCTS,
+  type ProPlanKey,
+} from '../_shared/abacatepay-v2.ts';
+import { normalizeCouponCode, validateCouponRecord } from '../_shared/coupons.ts';
+
+function resolvePlanKey(rawPlanId: unknown): ProPlanKey {
+  if (rawPlanId === 'pro_monthly') return 'pro_monthly';
+  if (rawPlanId === 'pro_semiannual') return 'pro_semiannual';
+  return 'pro_annual';
+}
 
 serveWithAlerts('abacatepay-checkout', async (req: Request) => {
-  const CORS_HEADERS = corsFor(req, 'POST, OPTIONS', 'authorization, x-client-info, apikey, content-type');
+  const CORS_HEADERS = corsFor(
+    req,
+    'GET, POST, OPTIONS',
+    'authorization, x-client-info, apikey, content-type'
+  );
   const fail = (error: string, status: number) => Response.json({ error }, { status, headers: CORS_HEADERS });
 
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: CORS_HEADERS });
   }
 
-  if (req.method !== 'POST') return fail('Método não permitido.', 405);
+  if (req.method !== 'GET' && req.method !== 'POST') return fail('Método não permitido.', 405);
+
+  const auth = await authenticateRequest(req);
+  if (!auth) return fail('Sessão inválida.', 401);
+  const user = { id: auth.profile.id };
+
+  const supabaseAdmin = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+  );
+
+  // Prévia autenticada do desconto antes de abrir o checkout.
+  if (req.method === 'GET') {
+    const url = new URL(req.url);
+    const code = normalizeCouponCode(url.searchParams.get('validateCoupon'));
+    if (!code) {
+      return Response.json({ valid: false, error: 'Informe um código de cupom válido.' }, { headers: CORS_HEADERS });
+    }
+    const planKey = resolvePlanKey(url.searchParams.get('planId'));
+    const plan = PRO_PRODUCTS[planKey];
+    const { data: couponRow } = await supabaseAdmin
+      .from('promo_coupons')
+      .select('code, discount_kind, discount_value, max_redeems, redeems_count, applicable_plans, restricted_user_id, campaign_tag, active, expires_at')
+      .eq('code', code)
+      .maybeSingle();
+
+    const validation = validateCouponRecord({
+      record: couponRow,
+      planId: planKey,
+      basePriceCents: plan.priceCents,
+      userId: user.id,
+    });
+    if (!validation.ok) {
+      return Response.json({ valid: false, error: validation.error }, { headers: CORS_HEADERS });
+    }
+    return Response.json(
+      {
+        valid: true,
+        couponCode: validation.code,
+        discountKind: validation.discountKind,
+        discountValue: validation.discountValue,
+        campaignTag: validation.campaignTag,
+        originalPriceCents: validation.pricing.originalPriceCents,
+        discountCents: validation.pricing.discountCents,
+        finalAmountCents: validation.pricing.finalAmountCents,
+      },
+      { headers: CORS_HEADERS }
+    );
+  }
 
   const abacateApiKey = Deno.env.get('ABACATEPAY_API_KEY');
   const appBaseUrl = Deno.env.get('APP_BASE_URL');
@@ -31,11 +94,6 @@ serveWithAlerts('abacatepay-checkout', async (req: Request) => {
     console.error('checkout: ABACATEPAY_API_KEY ou APP_BASE_URL ausente');
     return fail('Serviço indisponível.', 500);
   }
-
-  // Também garante o perfil, que billing_orders.user_id referencia.
-  const auth = await authenticateRequest(req);
-  if (!auth) return fail('Sessão inválida.', 401);
-  const user = { id: auth.profile.id };
 
   let body: Record<string, unknown> | null;
   try {
@@ -48,12 +106,7 @@ serveWithAlerts('abacatepay-checkout', async (req: Request) => {
   } catch {
     return fail('Requisição inválida.', 400);
   }
-  const planKey: 'pro_monthly' | 'pro_semiannual' | 'pro_annual' =
-    body?.planId === 'pro_monthly'
-      ? 'pro_monthly'
-      : body?.planId === 'pro_semiannual'
-        ? 'pro_semiannual'
-        : 'pro_annual';
+  const planKey = resolvePlanKey(body?.planId);
   const plan = PRO_PRODUCTS[planKey];
   const paymentMethod: 'pix' | 'card' = body?.paymentMethod === 'card' ? 'card' : 'pix';
   const intent = body?.intent === 'update_payment_method' ? 'update_payment_method' : 'subscribe';
@@ -75,11 +128,48 @@ serveWithAlerts('abacatepay-checkout', async (req: Request) => {
     : '';
   const referredByCode = /^[A-Z0-9]{6,12}$/.test(rawReferral) ? rawReferral : null;
 
+  const requestedCouponCode = body?.couponCode ? normalizeCouponCode(body.couponCode) : null;
+  if (body?.couponCode && !requestedCouponCode) {
+    return fail('Código de cupom inválido.', 400);
+  }
 
-  const supabaseAdmin = createClient(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-  );
+  let appliedCoupon: {
+    code: string;
+    discountKind: 'PERCENTAGE' | 'FIXED';
+    discountValue: number;
+    maxRedeems?: number | null;
+    campaignTag: string | null;
+    discountCents: number;
+    finalAmountCents: number;
+  } | null = null;
+
+  if (requestedCouponCode) {
+    const { data: couponRow, error: couponErr } = await supabaseAdmin
+      .from('promo_coupons')
+      .select('code, discount_kind, discount_value, max_redeems, redeems_count, applicable_plans, restricted_user_id, campaign_tag, active, expires_at')
+      .eq('code', requestedCouponCode)
+      .maybeSingle();
+    if (couponErr) {
+      console.error('checkout: falha ao consultar cupom', couponErr.message);
+      return fail('Falha interna.', 500);
+    }
+    const validation = validateCouponRecord({
+      record: couponRow,
+      planId: planKey,
+      basePriceCents: plan.priceCents,
+      userId: user.id,
+    });
+    if (!validation.ok) return fail(validation.error, 400);
+    appliedCoupon = {
+      code: validation.code,
+      discountKind: validation.discountKind,
+      discountValue: validation.discountValue,
+      maxRedeems: couponRow?.max_redeems ?? -1,
+      campaignTag: validation.campaignTag,
+      discountCents: validation.pricing.discountCents,
+      finalAmountCents: validation.pricing.finalAmountCents,
+    };
+  }
 
   // Rate limit: um pedido PENDING nos últimos 60 s bloqueia novo checkout.
   const since = new Date(Date.now() - 60_000).toISOString();
@@ -96,23 +186,41 @@ serveWithAlerts('abacatepay-checkout', async (req: Request) => {
   }
   if (recent && recent.length > 0) return fail('Aguarde um minuto para gerar outro checkout.', 429);
 
-  // A v2 não recebe dados do cliente no checkout: a página da AbacatePay os pede ao pagador.
   let billingData: { id: string; url: string; subscriptionId?: string };
   try {
+    if (appliedCoupon) {
+      await ensureProviderCoupon({
+        apiKey: abacateApiKey,
+        code: appliedCoupon.code,
+        discountKind: appliedCoupon.discountKind,
+        discountValue: appliedCoupon.discountValue,
+        maxRedeems: typeof appliedCoupon.maxRedeems === 'number' ? appliedCoupon.maxRedeems : -1,
+        notes: appliedCoupon.campaignTag || undefined,
+      });
+    }
     billingData = await createProCheckout({
       apiKey: abacateApiKey,
       planKey,
       paymentMethod,
       installments,
       appBaseUrl,
-      metadata: { userId: user.id, planId: planKey, paymentMethod, installments, intent },
+      ...(appliedCoupon ? { couponCode: appliedCoupon.code } : {}),
+      metadata: {
+        userId: user.id,
+        planId: planKey,
+        paymentMethod,
+        installments,
+        intent,
+        ...(appliedCoupon ? { couponCode: appliedCoupon.code, campaignTag: appliedCoupon.campaignTag } : {}),
+      },
     });
   } catch (err) {
     console.error('checkout: AbacatePay v2 falhou', err instanceof Error ? err.message : err);
     return fail('Falha ao criar a cobrança.', 502);
   }
 
-  // Sem pedido registrado o webhook não casa o pagamento: falha aqui, não devolve o checkout.
+  const orderAmountCents = appliedCoupon ? appliedCoupon.finalAmountCents : plan.priceCents;
+
   const { error: insertError } = await supabaseAdmin.from('billing_orders').insert({
     user_id: user.id,
     provider_billing_id: billingData.id,
@@ -120,7 +228,14 @@ serveWithAlerts('abacatepay-checkout', async (req: Request) => {
     plan_id: planKey,
     payment_method: paymentMethod,
     installments,
-    amount_cents: plan.priceCents,
+    amount_cents: orderAmountCents,
+    ...(appliedCoupon
+      ? {
+          coupon_code: appliedCoupon.code,
+          discount_cents: appliedCoupon.discountCents,
+          ...(appliedCoupon.campaignTag ? { campaign_tag: appliedCoupon.campaignTag } : {}),
+        }
+      : {}),
     status: 'PENDING',
     checkout_url: billingData.url,
     ...(referredByCode ? { referred_by_code: referredByCode } : {}),
@@ -136,6 +251,10 @@ serveWithAlerts('abacatepay-checkout', async (req: Request) => {
       checkoutUrl: billingData.url,
       paymentMethod,
       installments,
+      amountCents: orderAmountCents,
+      ...(appliedCoupon
+        ? { couponCode: appliedCoupon.code, discountCents: appliedCoupon.discountCents }
+        : {}),
     },
     { headers: CORS_HEADERS }
   );

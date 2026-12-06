@@ -68,7 +68,7 @@ serveWithAlerts('admin-api', async (req: Request) => {
   if (url.pathname.endsWith('/dashboard') && req.method === 'GET') {
     // Linhas cruas do banco (snake_case); o painel normaliza em admin-service. Lê todas as
     // páginas: o teto de 1.000 linhas cortava a receita em silêncio.
-    const [profiles, orders, { data: auditLogs }, refunds, syncRows] = await Promise.all([
+    const [profiles, orders, { data: auditLogs }, refunds, syncRows, cancelRows] = await Promise.all([
       fetchAll((from, to) =>
         adminClient.from('profiles').select('*').order('created_at', { ascending: false }).order('id').range(from, to)
       ),
@@ -82,13 +82,16 @@ serveWithAlerts('admin-api', async (req: Request) => {
       fetchAll((from, to) =>
         adminClient.from('user_study_states').select('user_id, server_updated_at').order('user_id').range(from, to)
       ),
+      fetchAll((from, to) =>
+        adminClient.from('cancellation_events').select('reason_code, action_taken').order('id').range(from, to)
+      ),
     ]);
     const lastSyncedAt: Record<string, string> = {};
     for (const row of syncRows) {
       if (row.server_updated_at) lastSyncedAt[row.user_id] = row.server_updated_at;
     }
     const cancelReasons: Record<string, number> = {};
-    for (const row of refunds) {
+    for (const row of [...refunds, ...cancelRows]) {
       const code = row.reason_code || 'not_informed';
       cancelReasons[code] = (cancelReasons[code] || 0) + 1;
     }
@@ -176,6 +179,54 @@ serveWithAlerts('admin-api', async (req: Request) => {
     }
 
     return Response.json({ ok: true, result }, { headers: CORS_HEADERS });
+  }
+
+  // 3b. Criação administrativa de cupom de campanha / parceria
+  if (url.pathname.endsWith('/create-coupon') && req.method === 'POST') {
+    const body = await readJsonObject(req);
+    if (!body) {
+      return Response.json({ error: 'JSON inválido.' }, { status: 400, headers: CORS_HEADERS });
+    }
+    const rawCode = String(body.code || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9_-]/g, '');
+    const discountKind = body.discountKind === 'FIXED' ? 'FIXED' : 'PERCENTAGE';
+    const discountValue = Math.round(Number(body.discountValue) || 0);
+    const maxRedeems = body.maxRedeems !== undefined ? Math.round(Number(body.maxRedeems)) : -1;
+    const campaignTag = body.campaignTag ? String(body.campaignTag).trim().slice(0, 80) : null;
+    const expiresAt = body.expiresAt ? String(body.expiresAt).trim() : null;
+
+    if (!/^[A-Z0-9_-]{3,32}$/.test(rawCode) || discountValue <= 0) {
+      return Response.json({ error: 'Código ou valor de desconto inválido.' }, { status: 400, headers: CORS_HEADERS });
+    }
+
+    const { data: created, error: insertError } = await adminClient
+      .from('promo_coupons')
+      .insert({
+        code: rawCode,
+        discount_kind: discountKind,
+        discount_value: discountValue,
+        max_redeems: Number.isFinite(maxRedeems) ? maxRedeems : -1,
+        campaign_tag: campaignTag,
+        expires_at: expiresAt,
+        active: true,
+      })
+      .select('*')
+      .single();
+
+    if (insertError) {
+      return Response.json({ error: insertError.message || 'Falha ao criar cupom.' }, { status: 400, headers: CORS_HEADERS });
+    }
+
+    await adminClient.from('admin_audit_logs').insert({
+      admin_user_id: user.id,
+      action: 'create_coupon',
+      reason: campaignTag || 'Campanha promocional',
+      metadata: { code: rawCode, discountKind, discountValue, maxRedeems },
+    });
+
+    return Response.json({ ok: true, coupon: created }, { headers: CORS_HEADERS });
   }
 
   // 4. Resumo de Analytics de Uso e Estudo Agregado (/analytics.html)

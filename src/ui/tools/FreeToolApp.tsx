@@ -19,7 +19,7 @@ export function FreeToolApp({ slug, examPresets = [] }: FreeToolAppProps) {
     case 'horas-ate-a-prova':
       return <HoursUntilExamTool />;
     case 'ciclo-de-estudos':
-      return <StudyCycleGeneratorTool />;
+      return <StudyCycleGeneratorTool examPresets={examPresets} />;
     case 'nota-liquida-cebraspe':
       return <CebraspeScoreTool />;
     case 'calculadora-peso-edital':

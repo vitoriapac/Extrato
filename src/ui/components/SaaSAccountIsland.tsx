@@ -9,6 +9,7 @@ import {
 import {
   createSaaSAuthService,
   type CachedUserProfile,
+  type MentorLinkItem,
 } from '../../auth/saas-auth-service.js';
 import type { TelemetryEventName } from '../../application/telemetry/posthog-client.js';
 import { setTelemetryTokenProvider } from '../../application/telemetry/telemetry-auth.js';
@@ -22,24 +23,25 @@ import {
   parseBillingCycle,
   resolveEntitlements,
   type BillingCycle,
+  type CancelReasonCode,
   type PaymentMethod,
 } from '../../domain/billing/entitlements.js';
+import { normalizeCouponCode } from '../../domain/billing/coupons.js';
 import { resolveSubscriptionBannerState } from '../../domain/billing/subscription-status-banner.js';
 import { createCloudSaaSProvider, type SyncStatus } from '../../storage/cloud-saas-provider.js';
-import { AuthAccountModal } from './AuthAccountModal.js';
+import type { AuthAccountModalProps } from './AuthAccountModal.js';
 import { ClerkUserAvatarButton } from './ClerkUserAvatarButton.js';
 import { Button } from '../primitives/button.js';
 import { CloudSyncBadge } from './CloudSyncBadge.js';
 import { CLOUD_PROVIDER_EVENT, CLOUD_SYNC_NOW_EVENT } from '../../bootstrap/wire-cloud-saas-sync.js';
-import { PaywallModal, type PixCheckoutData } from './PaywallModal.js';
-import {
-  PdfReportPreviewModal,
-  type PdfReportPreviewSummary,
-} from './PdfReportPreviewModal.js';
+import type { PaywallModalProps, PixCheckoutData } from './PaywallModal.js';
+import type { PdfReportPreviewModalProps, PdfReportPreviewSummary } from './PdfReportPreviewModal.js';
 import { SubscriptionStatusBanner } from './SubscriptionStatusBanner.js';
 import { TelemetryConsentBanner } from './TelemetryConsentBanner.js';
-import { WeeklyShareCardModal } from './WeeklyShareCardModal.js';
+import type { WeeklyShareCardModalProps } from './WeeklyShareCardModal.js';
 import { Icon } from '../primitives/icon.js';
+
+type LazyModal<P> = ((props: P) => preact.JSX.Element | null) | null;
 
 const PRO_WAITLIST_KEY = 'extrato_pro_waitlist_email_v1';
 /** Ciclo escolhido antes do login: o paywall reabre nele depois de entrar, sem cobrar sozinho. */
@@ -162,6 +164,26 @@ function track(event: TelemetryEventName, properties: Record<string, unknown> = 
   document.dispatchEvent(new CustomEvent('extrato:telemetry', { detail: { event, properties } }));
 }
 
+function countLocalDueReviews(todayIso: string): number {
+  try {
+    const raw = repositoryReadLocalState(STORAGE_KEY);
+    if (!raw) return 0;
+    const parsed = JSON.parse(raw) as {
+      reviewAgenda?: Array<{ scheduledDate?: string; completedAt?: string | null }>;
+      errorFlashcards?: Array<{ dueDate?: string; status?: string }>;
+    } | null;
+    const agendaDue = Array.isArray(parsed?.reviewAgenda)
+      ? parsed!.reviewAgenda.filter(r => !r?.completedAt && r?.scheduledDate && r.scheduledDate <= todayIso).length
+      : 0;
+    const cardsDue = Array.isArray(parsed?.errorFlashcards)
+      ? parsed!.errorFlashcards.filter(c => c?.status !== 'mastered' && c?.dueDate && c.dueDate <= todayIso).length
+      : 0;
+    return agendaDue + cardsDue;
+  } catch {
+    return 0;
+  }
+}
+
 function weeklyDigestSummary(displayName?: string | null) {
   const card = getWeeklyShareCardData({ displayName });
   return {
@@ -171,6 +193,8 @@ function weeklyDigestSummary(displayName?: string | null) {
     questionsCorrect: card.questionsCorrect,
     sessionsCount: card.sessionsCount,
     activeDaysCount: card.activeDaysCount,
+    streakDays: card.streakDays,
+    dueReviewsCount: countLocalDueReviews(card.periodEnd),
     ...getRetentionDates(),
   };
 }
@@ -227,7 +251,18 @@ export function SaaSAccountIsland() {
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [checkoutIntent, setCheckoutIntent] = useState<'subscribe' | 'update_payment_method'>('subscribe');
   const [preferredPaywallMethod, setPreferredPaywallMethod] = useState<PaymentMethod>('pix');
+  const [paywallCouponCode, setPaywallCouponCode] = useState<string | null>(() =>
+    typeof window !== 'undefined'
+      ? normalizeCouponCode(new URLSearchParams(window.location.search).get('cupom'))
+      : null
+  );
   const [pixCheckoutData, setPixCheckoutData] = useState<PixCheckoutData | null>(null);
+  const [mentorLinks, setMentorLinks] = useState<MentorLinkItem[]>([]);
+  const [mentorLinksLoading, setMentorLinksLoading] = useState(false);
+  const [AccountModalComp, setAccountModalComp] = useState<LazyModal<AuthAccountModalProps>>(null);
+  const [PaywallModalComp, setPaywallModalComp] = useState<LazyModal<PaywallModalProps>>(null);
+  const [ShareModalComp, setShareModalComp] = useState<LazyModal<WeeklyShareCardModalProps>>(null);
+  const [PdfModalComp, setPdfModalComp] = useState<LazyModal<PdfReportPreviewModalProps>>(null);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -432,10 +467,55 @@ export function SaaSAccountIsland() {
     };
   }, []);
 
+  useEffect(() => {
+    if (accountOpen && !AccountModalComp) {
+      void import('./AuthAccountModal.js').then(m => setAccountModalComp(() => m.AuthAccountModal));
+    }
+  }, [accountOpen, AccountModalComp]);
+
+  useEffect(() => {
+    if (paywallOpen && !PaywallModalComp) {
+      void import('./PaywallModal.js').then(m => setPaywallModalComp(() => m.PaywallModal));
+    }
+  }, [paywallOpen, PaywallModalComp]);
+
+  useEffect(() => {
+    if (shareCardOpen && !ShareModalComp) {
+      void import('./WeeklyShareCardModal.js').then(m =>
+        setShareModalComp(() => m.WeeklyShareCardModal)
+      );
+    }
+  }, [shareCardOpen, ShareModalComp]);
+
+  useEffect(() => {
+    if (pdfPreviewOpen && !PdfModalComp) {
+      void import('./PdfReportPreviewModal.js').then(m =>
+        setPdfModalComp(() => m.PdfReportPreviewModal)
+      );
+    }
+  }, [pdfPreviewOpen, PdfModalComp]);
+
+  useEffect(() => {
+    if (!accountOpen || !sessionReady || !hasPaidPlan || profile?.subscriptionStatus === 'trialing') {
+      return;
+    }
+    let cancelled = false;
+    setMentorLinksLoading(true);
+    void authService.listMentorLinks().then(list => {
+      if (cancelled) return;
+      setMentorLinks(list);
+      setMentorLinksLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [accountOpen, sessionReady, hasPaidPlan, profile?.subscriptionStatus, authService]);
+
   async function handleSelectCheckout(
     cycle: BillingCycle,
     paymentMethod: PaymentMethod = 'pix',
-    installments = 1
+    installments = 1,
+    couponCode?: string | null
   ) {
     setCheckoutError(null);
     setPixCheckoutData(null);
@@ -463,6 +543,7 @@ export function SaaSAccountIsland() {
         paymentMethod,
         installments,
         intent: checkoutIntent,
+        ...(couponCode ? { couponCode } : {}),
       });
 
       if (result.success && (result.pixCopyPaste || result.pixQrCodeBase64)) {
@@ -486,6 +567,51 @@ export function SaaSAccountIsland() {
     } finally {
       setCheckoutSubmitting(false);
     }
+  }
+
+  async function handleClaimRetentionDiscount(reasonCode: CancelReasonCode) {
+    track('pro_cancel_reason', { reason: reasonCode, offered: 'retention_20' });
+    const res = await authService.claimRetentionDiscount(reasonCode);
+    if (res.ok && res.couponCode) {
+      setPaywallCouponCode(res.couponCode);
+      setAccountOpen(false);
+      setCheckoutIntent('subscribe');
+      setCheckoutError(null);
+      setPixCheckoutData(null);
+      setPaywallOpen(true);
+    }
+    return res;
+  }
+
+  async function handleCreateMentorLink(label?: string) {
+    let localState: unknown = {};
+    try {
+      localState = JSON.parse(repositoryReadLocalState(STORAGE_KEY) || '{}');
+    } catch {
+      localState = {};
+    }
+    const { buildSanitizedMentorSnapshot } = await import('../../domain/mentor/mentor-snapshot.js');
+    const card = getWeeklyShareCardData({ displayName: profile?.displayName });
+    const snapshot = buildSanitizedMentorSnapshot(localState, {
+      displayName: profile?.displayName,
+      todayIso: card.periodEnd,
+      generatedAtIso: new Date().toISOString(),
+    });
+    const res = await authService.createMentorLink(snapshot, label);
+    if (res.ok && res.link) {
+      setMentorLinks(prev => [res.link!, ...prev]);
+      track('mentor_link_created', { featureKey: 'mentor_share' });
+    }
+    return res;
+  }
+
+  async function handleRevokeMentorLink(linkId: string) {
+    const res = await authService.revokeMentorLink(linkId);
+    if (res.ok) {
+      setMentorLinks(prev => prev.filter(item => item.id !== linkId));
+      track('mentor_link_revoked', { featureKey: 'mentor_share' });
+    }
+    return res;
   }
 
   async function handleStartTrial(): Promise<{ ok: boolean; error?: string }> {
@@ -657,106 +783,118 @@ export function SaaSAccountIsland() {
         />
       </div>
 
-      <AuthAccountModal
-        open={accountOpen}
-        onClose={() => setAccountOpen(false)}
-        userEmail={profile?.email || null}
-        displayName={profile?.displayName || null}
-        avatarUrl={profile?.avatarUrl || null}
-        role={profile?.role || 'user'}
-        planTier={resolveEntitlements(profile).tier}
-        isTrial={profile?.subscriptionStatus === 'trialing'}
-        subscriptionPeriodEnd={profile?.subscriptionPeriodEnd || null}
-        paymentMethod={profile?.paymentMethod || 'pix'}
-        cardBrand={profile?.cardBrand || null}
-        cardLast4={profile?.cardLast4 || null}
-        autoRenew={Boolean(profile?.autoRenew)}
-        cancelAtPeriodEnd={Boolean(profile?.cancelAtPeriodEnd)}
-        subscriptionPausedUntil={profile?.subscriptionPausedUntil || null}
-        isInGracePeriod={resolveEntitlements(profile).isInGracePeriod}
-        lastSyncedAt={lastSyncedAt}
-        weeklyDigestOptIn={weeklyDigestOptIn}
-        onToggleWeeklyDigest={handleToggleWeeklyDigest}
-        onOpenShareCard={handleOpenShareCard}
-        statusBanner={statusBanner}
-        activeSubjectsCount={localCounts.subjectsCount}
-        referralCode={profile?.referralCode || null}
-        referralConvertedCount={profile?.referralConvertedCount || 0}
-        referralBonusDays={profile?.referralBonusDays || 0}
-        onCopyReferral={() => track('referral_link_copied', { featureKey: 'referral' })}
-        onSyncNow={handleSyncNow}
-        showMagicLink={false}
-        clerkStatus={clerkStatus}
-        onRetryClerk={retryClerk}
-        onRequestMagicLink={email => authService.requestMagicLink(email)}
-        onClerkSignIn={
-          clerkStatus === 'ready'
-            ? () => {
-                setAccountOpen(false);
-                void authService.openClerkSignIn();
-              }
-            : undefined
-        }
-        onOpenUserProfile={
-          clerkStatus === 'ready' ? () => void authService.openClerkUserProfile() : undefined
-        }
-        onOpenAdminPanel={
-          profile?.role === 'admin'
-            ? () => {
-                window.location.assign('/analytics.html');
-              }
-            : undefined
-        }
-        onOpenUpgrade={() => {
-          setAccountOpen(false);
-          setCheckoutIntent('subscribe');
-          setPreferredPaywallMethod('pix');
-          setCheckoutError(null);
-          setPixCheckoutData(null);
-          setPaywallOpen(true);
-        }}
-        onChangePaymentMethod={() => {
-          setAccountOpen(false);
-          setCheckoutIntent('update_payment_method');
-          setPreferredPaywallMethod(profile?.paymentMethod === 'card' ? 'card' : 'pix');
-          setCheckoutError(null);
-          setPixCheckoutData(null);
-          setPaywallOpen(true);
-        }}
-        onCancelAutoRenew={reasonCode => {
-          if (reasonCode) track('pro_cancel_reason', { reason: reasonCode });
-          return authService.manageSubscription('cancel_auto_renew', reasonCode);
-        }}
-        onPauseAutoRenew={reasonCode => {
-          if (reasonCode) track('pro_cancel_reason', { reason: reasonCode });
-          return authService.manageSubscription('pause_auto_renew', reasonCode);
-        }}
-        onLogout={() => void handleLogout()}
-        onDeleteAccount={handleDeleteAccount}
-        onExportData={handleExportData}
-        onRequestRefund={reasonCode => {
-          track('pro_cancel_reason', { reason: reasonCode });
-          return authService.requestRefund(reasonCode);
-        }}
-      />
+      {AccountModalComp && (
+        <AccountModalComp
+          open={accountOpen}
+          onClose={() => setAccountOpen(false)}
+          userEmail={profile?.email || null}
+          displayName={profile?.displayName || null}
+          avatarUrl={profile?.avatarUrl || null}
+          role={profile?.role || 'user'}
+          planTier={resolveEntitlements(profile).tier}
+          isTrial={profile?.subscriptionStatus === 'trialing'}
+          subscriptionPeriodEnd={profile?.subscriptionPeriodEnd || null}
+          paymentMethod={profile?.paymentMethod || 'pix'}
+          cardBrand={profile?.cardBrand || null}
+          cardLast4={profile?.cardLast4 || null}
+          autoRenew={Boolean(profile?.autoRenew)}
+          cancelAtPeriodEnd={Boolean(profile?.cancelAtPeriodEnd)}
+          subscriptionPausedUntil={profile?.subscriptionPausedUntil || null}
+          isInGracePeriod={resolveEntitlements(profile).isInGracePeriod}
+          lastSyncedAt={lastSyncedAt}
+          weeklyDigestOptIn={weeklyDigestOptIn}
+          onToggleWeeklyDigest={handleToggleWeeklyDigest}
+          onOpenShareCard={handleOpenShareCard}
+          statusBanner={statusBanner}
+          activeSubjectsCount={localCounts.subjectsCount}
+          referralCode={profile?.referralCode || null}
+          referralConvertedCount={profile?.referralConvertedCount || 0}
+          referralBonusDays={profile?.referralBonusDays || 0}
+          onCopyReferral={() => track('referral_link_copied', { featureKey: 'referral' })}
+          mentorLinks={mentorLinks}
+          mentorLinksLoading={mentorLinksLoading}
+          onCreateMentorLink={handleCreateMentorLink}
+          onRevokeMentorLink={handleRevokeMentorLink}
+          onSyncNow={handleSyncNow}
+          showMagicLink={false}
+          clerkStatus={clerkStatus}
+          onRetryClerk={retryClerk}
+          onRequestMagicLink={email => authService.requestMagicLink(email)}
+          onClerkSignIn={
+            clerkStatus === 'ready'
+              ? () => {
+                  setAccountOpen(false);
+                  void authService.openClerkSignIn();
+                }
+              : undefined
+          }
+          onOpenUserProfile={
+            clerkStatus === 'ready' ? () => void authService.openClerkUserProfile() : undefined
+          }
+          onOpenAdminPanel={
+            profile?.role === 'admin'
+              ? () => {
+                  window.location.assign('/analytics.html');
+                }
+              : undefined
+          }
+          onOpenUpgrade={() => {
+            setAccountOpen(false);
+            setCheckoutIntent('subscribe');
+            setPreferredPaywallMethod('pix');
+            setCheckoutError(null);
+            setPixCheckoutData(null);
+            setPaywallOpen(true);
+          }}
+          onChangePaymentMethod={() => {
+            setAccountOpen(false);
+            setCheckoutIntent('update_payment_method');
+            setPreferredPaywallMethod(profile?.paymentMethod === 'card' ? 'card' : 'pix');
+            setCheckoutError(null);
+            setPixCheckoutData(null);
+            setPaywallOpen(true);
+          }}
+          onCancelAutoRenew={reasonCode => {
+            if (reasonCode) track('pro_cancel_reason', { reason: reasonCode });
+            return authService.manageSubscription('cancel_auto_renew', reasonCode);
+          }}
+          onPauseAutoRenew={reasonCode => {
+            if (reasonCode) track('pro_cancel_reason', { reason: reasonCode });
+            return authService.manageSubscription('pause_auto_renew', reasonCode);
+          }}
+          onClaimRetentionDiscount={handleClaimRetentionDiscount}
+          onLogout={() => void handleLogout()}
+          onDeleteAccount={handleDeleteAccount}
+          onExportData={handleExportData}
+          onRequestRefund={reasonCode => {
+            track('pro_cancel_reason', { reason: reasonCode });
+            return authService.requestRefund(reasonCode);
+          }}
+        />
+      )}
 
-      <PaywallModal
-        open={paywallOpen}
-        defaultCycle={initialCycleRef.current}
-        defaultPaymentMethod={preferredPaywallMethod}
-        onClose={() => setPaywallOpen(false)}
-        featureTitle={paywallFeatureTitle}
-        featureDescription={paywallFeatureDescription}
-        onSelectCheckout={(cycle, method, installments) =>
-          void handleSelectCheckout(cycle, method, installments)
-        }
-        isSubmitting={checkoutSubmitting}
-        errorMessage={checkoutError}
-        pixCheckoutData={pixCheckoutData}
-        defaultEmail={profile?.email || ''}
-        onJoinWaitlist={handleJoinWaitlist}
-        onStartTrial={!profile?.trialUsed && !hasPaidPlan ? handleStartTrial : undefined}
-      />
+      {PaywallModalComp && (
+        <PaywallModalComp
+          open={paywallOpen}
+          defaultCycle={initialCycleRef.current}
+          defaultPaymentMethod={preferredPaywallMethod}
+          examDateIso={getRetentionDates().examDate || null}
+          initialCouponCode={paywallCouponCode}
+          onValidateCoupon={(code, cycle) => authService.validateCoupon(code, cycle)}
+          onClose={() => setPaywallOpen(false)}
+          featureTitle={paywallFeatureTitle}
+          featureDescription={paywallFeatureDescription}
+          onSelectCheckout={(cycle, method, installments, couponCode) =>
+            void handleSelectCheckout(cycle, method, installments, couponCode)
+          }
+          isSubmitting={checkoutSubmitting}
+          errorMessage={checkoutError}
+          pixCheckoutData={pixCheckoutData}
+          defaultEmail={profile?.email || ''}
+          onJoinWaitlist={handleJoinWaitlist}
+          onStartTrial={!profile?.trialUsed && !hasPaidPlan ? handleStartTrial : undefined}
+        />
+      )}
 
       {checkoutReturn && (
         <CheckoutReturnNotice
@@ -773,22 +911,26 @@ export function SaaSAccountIsland() {
 
       <TelemetryConsentBanner />
 
-      <WeeklyShareCardModal
-        open={shareCardOpen}
-        onClose={() => setShareCardOpen(false)}
-        data={shareCardData}
-        referralCode={profile?.referralCode || null}
-      />
+      {ShareModalComp && (
+        <ShareModalComp
+          open={shareCardOpen}
+          onClose={() => setShareCardOpen(false)}
+          data={shareCardData}
+          referralCode={profile?.referralCode || null}
+        />
+      )}
 
-      <PdfReportPreviewModal
-        open={pdfPreviewOpen}
-        onClose={() => setPdfPreviewOpen(false)}
-        summary={pdfPreviewSummary}
-        onUnlockPro={() => {
-          setPdfPreviewOpen(false);
-          guardEntitlementLimit({ kind: 'pdf_export' });
-        }}
-      />
+      {PdfModalComp && (
+        <PdfModalComp
+          open={pdfPreviewOpen}
+          onClose={() => setPdfPreviewOpen(false)}
+          summary={pdfPreviewSummary}
+          onUnlockPro={() => {
+            setPdfPreviewOpen(false);
+            guardEntitlementLimit({ kind: 'pdf_export' });
+          }}
+        />
+      )}
     </>
   );
 }

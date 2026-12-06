@@ -10,6 +10,11 @@ import {
 } from '../../domain/tools/cycle-handoff.js';
 import { InputField } from '../primitives/input-field.js';
 import { SelectField } from '../primitives/select-field.js';
+import { findEditalPresetFromSearch, type ExamWeightPreset } from './tool-types.js';
+
+export interface StudyCycleGeneratorToolProps {
+  examPresets?: ExamWeightPreset[];
+}
 
 const DEFAULT_SUBJECTS: CycleSubjectInput[] = [
   { name: 'Língua Portuguesa', weight: 25, difficulty: 2 },
@@ -53,16 +58,52 @@ function cycleDurationNote(cycleHours: number, weeksPerCycle: number, blockMinut
   return `${base} · fecha em ${fmt(weeksPerCycle)} semanas; reduza os blocos para caber em uma`;
 }
 
-export function StudyCycleGeneratorTool() {
+export function StudyCycleGeneratorTool({ examPresets = [] }: StudyCycleGeneratorToolProps) {
   const [weeklyHours, setWeeklyHours] = useState(18);
   const [blockMinutes, setBlockMinutes] = useState(60);
+  const [selectedPresetId, setSelectedPresetId] = useState('custom');
   const [subjects, setSubjects] = useState<CycleSubjectInput[]>(DEFAULT_SUBJECTS);
 
-  // ?horas=15 vem do "Testar este exemplo" dos guias; lido após montar para não divergir do HTML pré-renderizado.
+  const presetOptions = useMemo(
+    () => [
+      { value: 'custom', label: 'Personalizado' },
+      ...examPresets.map(preset => ({
+        value: preset.id,
+        label: `${preset.title} (${preset.totalQuestions}q)`,
+      })),
+    ],
+    [examPresets]
+  );
+
+  function applyPreset(preset: ExamWeightPreset) {
+    setSelectedPresetId(preset.id);
+    setSubjects(
+      preset.distribution.map(row => ({
+        name: row.name,
+        weight: Math.max(1, Math.round(row.points || row.questions || 1)),
+        difficulty: 2,
+      }))
+    );
+  }
+
+  function handlePresetChange(nextId: string) {
+    setSelectedPresetId(nextId);
+    const found = examPresets.find(item => item.id === nextId);
+    if (found) {
+      applyPreset(found);
+    } else {
+      setSubjects(DEFAULT_SUBJECTS);
+    }
+  }
+
+  // ?horas=15 (guias) e ?edital=<id> (editais) lidos após montar para não divergir do HTML SSR.
   useEffect(() => {
-    const hours = Number(new URLSearchParams(location.search).get('horas'));
+    const params = new URLSearchParams(location.search);
+    const hours = Number(params.get('horas'));
     if (Number.isFinite(hours) && hours >= 1 && hours <= 80) setWeeklyHours(hours);
-  }, []);
+    const preset = findEditalPresetFromSearch(location.search, examPresets);
+    if (preset) applyPreset(preset);
+  }, [examPresets]);
 
   const cycle = useMemo(
     () => generateWeightedStudyCycle({ weeklyHours, blockMinutes, subjects }),
@@ -88,6 +129,15 @@ export function StudyCycleGeneratorTool() {
   return (
     <section class="tool-panel" aria-label="Gerador de ciclo de estudos por peso">
       <div class="tool-grid">
+        {examPresets.length > 0 && (
+          <SelectField
+            id="tool-cycle-preset"
+            label="Carregar matérias de um edital (opcional)"
+            options={presetOptions}
+            value={selectedPresetId}
+            onChange={e => handlePresetChange((e.currentTarget as HTMLSelectElement).value)}
+          />
+        )}
         <InputField
           id="tool-cycle-hours"
           type="number"
