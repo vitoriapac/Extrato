@@ -21,7 +21,7 @@ EXCEPTION WHEN OTHERS THEN
   RETURN 'denied';
 END $$;
 
--- O cliente não tem INSERT/UPDATE/SELECT direto em user_study_states: grava só por push_user_state.
+-- O cliente não tem INSERT/UPDATE/DELETE direto em user_study_states (grava só por push_user_state); SELECT é isolado por RLS ao titular.
 DO $$
 DECLARE
   free_id uuid := '00000000-0000-0000-0000-0000000000a1';
@@ -34,7 +34,14 @@ BEGIN
   ASSERT pg_temp.try_as(pro_id, push) = 'ok', 'pro grava pelo RPC';
   ASSERT (SELECT user_id FROM public.user_study_states WHERE user_id = pro_id) = pro_id, 'o RPC grava no titular do token';
   ASSERT pg_temp.try_as(free_id, format('UPDATE public.profiles SET plan_tier=''pro'' WHERE id=%L', free_id)) = 'denied', 'usuário não altera o próprio plano';
-  ASSERT pg_temp.try_as(free_id, 'SELECT count(*) FROM public.user_study_states') = 'denied', 'cliente não lê a tabela direto';
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', free_id, 'role', 'authenticated')::text, true);
+  SET LOCAL ROLE authenticated;
+  ASSERT (SELECT count(*) FROM public.user_study_states) = 0, 'free não lê estado de outro';
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', pro_id, 'role', 'authenticated')::text, true);
+  SET LOCAL ROLE authenticated;
+  ASSERT (SELECT count(*) FROM public.user_study_states) = 1, 'titular lê o próprio estado para /pull e /version';
+  RESET ROLE;
 END $$;
 
 -- Renovação: settle_billing_order soma sobre um Pro ativo e não herda vencimento de plano revogado.
@@ -255,7 +262,7 @@ BEGIN
     'estorno tira os 31 dias do pedido e os 30 da indicação';
   ASSERT (SELECT plan_tier || '/' || subscription_status FROM public.profiles WHERE id = referred) = 'free/canceled',
     'indicado sem período volta ao Free';
-END $;
+END $$;
 
 -- Estorno de renovação: ter um pedido pago mais antigo não deixa ficar com os dias estornados.
 INSERT INTO auth.users (id, email) VALUES ('00000000-0000-0000-0000-0000000001c9', 'reembolso@t.test');
@@ -267,7 +274,7 @@ INSERT INTO public.billing_orders (id, user_id, provider_billing_id, plan_id, am
 INSERT INTO public.billing_orders (id, user_id, provider_billing_id, plan_id, amount_cents) VALUES
   ('00000000-0000-0000-0000-00000000f1c9', '00000000-0000-0000-0000-0000000001c9', 'bill_renovacao', 'pro_monthly', 1990);
 
-DO $
+DO $$
 DECLARE
   uid uuid := '00000000-0000-0000-0000-0000000001c9';
 BEGIN
@@ -312,6 +319,7 @@ DECLARE
   uid uuid := '00000000-0000-0000-0000-0000000001e2';
 BEGIN
   ASSERT pg_temp.try_as(uid, 'SELECT count(*) FROM public.promo_coupons') = 'denied', 'cliente não lê promo_coupons direto';
+  ASSERT pg_temp.try_as(uid, 'SELECT count(*) FROM public.cancellation_events') = 'denied', 'cliente não lê cancellation_events direto';
   ASSERT pg_temp.try_as(uid, 'SELECT count(*) FROM public.mentor_share_links') = 'denied', 'cliente não lê mentor_share_links direto';
   PERFORM public.settle_billing_order('00000000-0000-0000-0000-00000000f1e2');
   ASSERT (SELECT redeems_count FROM public.promo_coupons WHERE code = 'RET20SQL') = 1,
