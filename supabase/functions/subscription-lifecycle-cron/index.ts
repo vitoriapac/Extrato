@@ -4,6 +4,7 @@
  * Job diário para:
  * - Lembretes de vencimento PIX (D-7, D-1), recuperação pós-vencimento (D+2) e convite Mensal -> Anual
  * - Alertas de cartão `past_due`
+ * - Boas-vindas ao cadastro (até 48 h depois de criado o perfil)
  * - Boas-vindas D+0, avisos D-2/D-1 e devolução pós-expiração D+7 do teste grátis
  * - Resumo semanal às segundas-feiras e nudges de retenção (7d inativo, 30d da prova)
  */
@@ -18,6 +19,7 @@ import {
   buildPixExpiredRecoveryEmail,
   buildPixExpiringEmail,
   buildRetentionEmail,
+  buildSignupWelcomeEmail,
   buildTrialEndingEmail,
   buildTrialExpiredEmail,
   buildTrialWelcomeEmail,
@@ -284,6 +286,36 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       html: msg.html,
       idempotencyKey: trialKey,
       templateId: 'pro_trial_ending',
+      userId: profile.id,
+      adminClient,
+    });
+    if (result.ok) sentCount++;
+    else failedCount++;
+  }
+
+  // Boas-vindas ao cadastro: janela de 48 h cobre o intervalo diário do cron; a chave impede repetição.
+  const signupProfiles = await fetchAll((from, to) =>
+    adminClient
+      .from('profiles')
+      .select('id, email, display_name')
+      .eq('email_verified', true)
+      .gte('created_at', new Date(nowMs - 2 * DAY_MS).toISOString())
+      .order('id')
+      .range(from, to)
+  );
+
+  for (const profile of signupProfiles) {
+    const welcomeKey = `signup-welcome-${profile.id}`;
+    if (!profile.email || (await alreadySent(welcomeKey))) continue;
+    const msg = buildSignupWelcomeEmail(profile.display_name);
+    const result = await sendTransactionalEmail({
+      apiKey: resendApiKey,
+      to: profile.email,
+      subject: msg.subject,
+      text: msg.text,
+      html: msg.html,
+      idempotencyKey: welcomeKey,
+      templateId: 'welcome_onboarding',
       userId: profile.id,
       adminClient,
     });

@@ -61,6 +61,27 @@ export function buildWeeklyDigest(
   return { subject, text: lines.join('\n'), html, ctaLabel, ctaUrl: APP_URL };
 }
 
+/** Boas-vindas ao cadastro: três primeiros passos no app. */
+export function buildSignupWelcomeEmail(displayName: string | null): LifecycleEmailContent {
+  const ctaLabel = 'Abrir meu painel de estudos';
+  const subject = 'Bem-vindo ao Extrato de Estudos: seus 3 primeiros passos';
+  const paragraphs = [
+    `Olá, ${displayName || 'Estudante'}.`,
+    'Sua conta no Extrato de Estudos está pronta. Para começar em menos de 2 minutos:',
+    '1) Escolha um edital no catálogo ou cadastre suas matérias. 2) Defina sua disponibilidade semanal e a data prevista da prova. 3) Inicie sua primeira sessão no cronômetro da aba Hoje.',
+    'Seus registros funcionam mesmo sem internet e sincronizam com a nuvem quando você estiver conectado.',
+  ];
+  const text = [...paragraphs, `${ctaLabel}: ${APP_URL}`].join('\n');
+  const html = renderBrandedEmailHtml({
+    eyebrow: 'Boas-vindas',
+    title: 'Sua conta está pronta',
+    paragraphs,
+    ctaLabel,
+    ctaUrl: APP_URL,
+  });
+  return { subject, text, html, ctaLabel, ctaUrl: APP_URL };
+}
+
 /** Aviso D+0 de boas-vindas ao teste grátis do Pro com checklist rápido de ativação. */
 export function buildTrialWelcomeEmail(
   displayName: string | null,

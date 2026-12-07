@@ -30,6 +30,7 @@ import {
   buildPixExpiredRecoveryEmail,
   buildPixExpiringEmail,
   buildTrialExpiredEmail,
+  buildSignupWelcomeEmail,
   buildTrialWelcomeEmail,
 } from '../../supabase/functions/_shared/weekly-digest.ts';
 import { ConnectMobileCard } from '../../src/ui/components/ConnectMobileCard.js';
@@ -196,6 +197,9 @@ test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem d
   const m2a = buildMonthlyToAnnualNudgeEmail('Ana');
 
   assert.match(welcome.ctaUrl, /\?conta=1/);
+  const signup = buildSignupWelcomeEmail(null);
+  assert.match(signup.text, /Olá, Estudante\./);
+  assert.match(signup.html, /extratoestudos\.com\.br\/app/);
   assert.match(expired.ctaUrl, /\?upgrade=pro&ciclo=anual/);
   assert.match(pixD7.ctaUrl, /\?upgrade=pro&ciclo=mensal/);
   assert.match(pixSemD1.ctaUrl, /\?upgrade=pro&ciclo=semestral/);
