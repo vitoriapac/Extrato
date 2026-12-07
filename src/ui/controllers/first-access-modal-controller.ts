@@ -347,6 +347,7 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
     const state = context.getState();
     const win = context.window || (typeof window !== 'undefined' ? window : null);
     let forceFirstAccess = false;
+    let startOnboarding = false;
     let forceLanding = false;
     let isAutomation = false;
     let isTest = context.isTestMode();
@@ -375,6 +376,9 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
         if (params.get('firstAccess') === '1' || params.get('welcome') === '1') {
           forceFirstAccess = true;
         }
+        if (params.get('start') === 'onboarding') {
+          startOnboarding = true;
+        }
         if (params.get('landing') === '1' || params.get('vendas') === '1') {
           forceLanding = true;
         }
@@ -395,6 +399,31 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
     if (!isTest && !isAutomation && forceLanding) {
       win?.location?.assign('/');
       return true;
+    }
+
+    if (startOnboarding) {
+      const canStartOnboarding = isFirstAccessSession(state, {
+        isDemoMode: context.isDemoMode(),
+        isTestMode: isTest,
+        isAutomation,
+        forceFirstAccess: true,
+        storage: context.storage,
+      });
+      try {
+        const cleanUrl = new URL(win.location.href);
+        cleanUrl.searchParams.delete('start');
+        win?.history?.replaceState?.(
+          win.history.state,
+          '',
+          cleanUrl.pathname + cleanUrl.search + cleanUrl.hash
+        );
+      } catch {
+        // Ignora falha caso history/URL não estejam disponíveis
+      }
+      if (canStartOnboarding) {
+        context.onStartGuidedPlan();
+        return true;
+      }
     }
 
     const shouldOpen = isFirstAccessSession(state, {

@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-456 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+457 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -221,6 +221,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/editable-collection-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/edital-pages.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/email-templates.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/email-unsubscribe.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/ensure-state-defaults-collapsed.test.js | node | Estado | critical | — | contract | none |
 | tests/unit/entitlements.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/error-analysis.test.js | node | Aplicação | functional | — | contract | none |

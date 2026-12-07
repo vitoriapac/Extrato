@@ -230,13 +230,18 @@ function readLocalSubjectsAndSessionsCount(): { subjectsCount: number; sessionsC
     if (!raw) return { subjectsCount: 0, sessionsCount: 0 };
     const parsed = JSON.parse(raw) as {
       subjects?: Array<{ archived?: boolean }>;
+      studySessions?: unknown[];
       estudos?: unknown[];
     } | null;
     const subjectsCount = Array.isArray(parsed?.subjects)
       ? parsed!.subjects.filter(s => !s?.archived).length
       : 0;
-    const sessionsCount = Array.isArray(parsed?.estudos) ? parsed!.estudos.length : 0;
-    return { subjectsCount, sessionsCount };
+    const sessionsList = Array.isArray(parsed?.studySessions)
+      ? parsed!.studySessions
+      : Array.isArray(parsed?.estudos)
+        ? parsed!.estudos
+        : [];
+    return { subjectsCount, sessionsCount: sessionsList.length };
   } catch {
     return { subjectsCount: 0, sessionsCount: 0 };
   }
@@ -890,6 +895,7 @@ export function SaaSAccountIsland() {
           onOpenShareCard={handleOpenShareCard}
           statusBanner={statusBanner}
           activeSubjectsCount={localCounts.subjectsCount}
+          hasLocalData={localCounts.subjectsCount > 0 || localCounts.sessionsCount > 0}
           referralCode={profile?.referralCode || null}
           referralConvertedCount={profile?.referralConvertedCount || 0}
           referralBonusDays={profile?.referralBonusDays || 0}
@@ -899,7 +905,7 @@ export function SaaSAccountIsland() {
           onCreateMentorLink={handleCreateMentorLink}
           onRevokeMentorLink={handleRevokeMentorLink}
           onSyncNow={handleSyncNow}
-          showMagicLink={false}
+          showMagicLink={clerkStatus === 'failed'}
           clerkStatus={clerkStatus}
           onRetryClerk={retryClerk}
           onRequestMagicLink={email => authService.requestMagicLink(email)}

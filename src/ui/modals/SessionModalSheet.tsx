@@ -361,46 +361,6 @@ export function SessionModalSheet({
 
           <section
             class="session-activity-fields"
-            data-session-fields="study"
-            hidden={!hasFieldGroup('study')}
-            aria-labelledby="sessionTheoryProgressTitle"
-          >
-            <h4 id="sessionTheoryProgressTitle">Avanço teórico (opcional)</h4>
-            <div class="session-question-fields">
-              <InputField
-                id="sessionModalPagesRead"
-                label="Páginas lidas"
-                size="compact"
-                fullWidth
-                inputClassName="session-detail-control"
-                type="number"
-                aria-label="Páginas lidas nesta sessão"
-                placeholder="Quantidade"
-                min={0}
-                inputMode="numeric"
-                value={pagesReadValue}
-                onInput={e => onPagesReadChange(e.currentTarget.value)}
-              />
-              <InputField
-                id="sessionModalVideoBlocks"
-                label="Blocos de aula"
-                size="compact"
-                fullWidth
-                inputClassName="session-detail-control"
-                type="number"
-                aria-label="Blocos de videoaula assistidos"
-                placeholder="Quantidade"
-                min={0}
-                inputMode="numeric"
-                value={videoBlocksValue}
-                onInput={e => onVideoBlocksChange(e.currentTarget.value)}
-              />
-            </div>
-            <small>Acompanhe seu avanço em leitura de PDFs e blocos de videoaula.</small>
-          </section>
-
-          <section
-            class="session-activity-fields"
             data-session-fields="study questions"
             hidden={!hasFieldGroup('study questions')}
             aria-labelledby="sessionDifficultyTitle"
@@ -532,7 +492,50 @@ export function SessionModalSheet({
             open={optionalOpen}
             onToggle={e => onOptionalToggle(e.currentTarget.open)}
           >
-            <summary>Mais detalhes (energia e foco)</summary>
+            <summary>
+              {hasFieldGroup('study')
+                ? 'Mais detalhes (páginas, aulas, energia e foco)'
+                : 'Mais detalhes (energia e foco)'}
+            </summary>
+            <section
+              class="session-activity-fields"
+              data-session-fields="study"
+              hidden={!hasFieldGroup('study')}
+              aria-labelledby="sessionTheoryProgressTitle"
+            >
+              <h4 id="sessionTheoryProgressTitle">Avanço teórico (opcional)</h4>
+              <div class="session-question-fields">
+                <InputField
+                  id="sessionModalPagesRead"
+                  label="Páginas lidas"
+                  size="compact"
+                  fullWidth
+                  inputClassName="session-detail-control"
+                  type="number"
+                  aria-label="Páginas lidas nesta sessão"
+                  placeholder="Quantidade"
+                  min={0}
+                  inputMode="numeric"
+                  value={pagesReadValue}
+                  onInput={e => onPagesReadChange(e.currentTarget.value)}
+                />
+                <InputField
+                  id="sessionModalVideoBlocks"
+                  label="Blocos de aula"
+                  size="compact"
+                  fullWidth
+                  inputClassName="session-detail-control"
+                  type="number"
+                  aria-label="Blocos de videoaula assistidos"
+                  placeholder="Quantidade"
+                  min={0}
+                  inputMode="numeric"
+                  value={videoBlocksValue}
+                  onInput={e => onVideoBlocksChange(e.currentTarget.value)}
+                />
+              </div>
+              <small>Acompanhe seu avanço em leitura de PDFs e blocos de videoaula.</small>
+            </section>
             <section
               class="session-activity-fields"
               data-session-fields="study questions review simulation"

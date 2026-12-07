@@ -418,6 +418,13 @@ test('onboardingModalController: quem ainda não informou horas chega à rotina 
       activeSubjects: () => [],
       scheduleSave: () => {},
       persistAndRender: () => {},
+      buildStudyPlanProposal: () => null,
+      calculateStudyPlanPreview: () => {},
+      getStudyPlanPreview: () => null,
+      confirmStudyPlan: () => {},
+      calculateDailyPlanPreview: () => {},
+      getDailyPlanPreview: () => null,
+      confirmDailyPlanPreview: () => {},
       updateMetaHoursDay: (day, value) => {
         updates[day] = Number(value);
       },
@@ -426,7 +433,7 @@ test('onboardingModalController: quem ainda não informou horas chega à rotina 
       syncModalShell: () => {},
     });
     const target = { closest: sel => (sel === '[data-guided-action]' ? { dataset: { guidedAction: 'availability' } } : null) };
-    controller.handleOverlayClick({ target });
+    controller.handleOverlayClick(/** @type {any} */ ({ target }));
     return updates;
   };
   const fresh = run({ horasPorDia: { ...defaultHours } });

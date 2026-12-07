@@ -238,7 +238,7 @@ function LandingPricing() {
               Seus dados ficam neste navegador. Exporte um backup para guardar uma cópia ou
               transferir seus registros.
             </p>
-            <a href="/app" class={`${primaryLink} self-start`}>
+            <a href="/app?start=onboarding" class={`${primaryLink} self-start`}>
               Começar no gratuito <Icon name="arrow-right" size={18} />
             </a>
           </article>
@@ -484,7 +484,7 @@ export function LandingPage() {
                 evolução crescer a cada sessão.
               </p>
               <div data-rv class="mt-8 flex flex-wrap justify-center gap-3">
-                <a href="/app" class={ctaLink}>
+                <a href="/app?start=onboarding" class={ctaLink}>
                   Começar grátis <Icon name="arrow-right" size={18} />
                 </a>
                 <a
@@ -503,7 +503,7 @@ export function LandingPage() {
               <StudyPreview />
               <div
                 aria-hidden="true"
-                class="landing-float landing-float-badge absolute -left-6 top-16 hidden lg:flex"
+                class="landing-float landing-float-badge absolute -left-6 -bottom-5 hidden lg:flex"
               >
                 <span class="grid size-10 place-items-center rounded-full bg-surface-subtle text-brand">
                   <Icon name="timer" size={20} />
@@ -839,7 +839,7 @@ export function LandingPage() {
                 <p class="mx-auto mt-4 mb-0 max-w-[44ch] text-lg opacity-90">
                   Comece no navegador, sem cadastro, e veja o que estudar já no primeiro dia.
                 </p>
-                <a href="/app" class={`${ctaLink} mt-8`}>
+                <a href="/app?start=onboarding" class={`${ctaLink} mt-8`}>
                   Começar grátis <Icon name="arrow-right" size={18} />
                 </a>
               </div>

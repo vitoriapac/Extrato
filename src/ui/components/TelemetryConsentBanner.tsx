@@ -50,7 +50,7 @@ export function TelemetryConsentBanner({ onConsentChange }: TelemetryConsentBann
     <aside
       role="region"
       aria-label="Preferências de telemetria e privacidade"
-      class="fixed bottom-4 right-4 z-50 max-w-sm rounded-default border border-border-default bg-surface-card p-4 shadow-md flex flex-col gap-3 text-xs"
+      class="fixed bottom-[calc(var(--bottom-nav-height,64px)+12px+env(safe-area-inset-bottom))] left-3 right-3 sm:left-auto sm:right-4 sm:bottom-4 z-[105] max-w-sm rounded-default border border-border-default bg-surface-card p-4 shadow-md flex flex-col gap-3 text-xs"
     >
       <div class="flex items-start gap-2">
         <Icon name="shield-check" size={16} class="text-accent shrink-0 mt-0.5" />

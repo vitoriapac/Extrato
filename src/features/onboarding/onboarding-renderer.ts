@@ -118,6 +118,48 @@ export function renderOnboardingHelp(
   return `<span class="onboarding-kicker">POR QUE ISSO IMPORTA?</span><h3>${escapeHtml(copy.why)}</h3><ul>${copy.benefits.map((item: any) => `<li><span aria-hidden="true">✓</span>${escapeHtml(item)}</li>`).join('')}</ul><div class="onboarding-tip"><strong>Dica</strong><p>${escapeHtml(copy.tip)}</p></div>`;
 }
 
+interface PresetOptionSummary {
+  id?: string;
+  name?: string;
+}
+
+function presetCategoryLabel(preset: PresetOptionSummary): string {
+  const id = String(preset.id || '').toLowerCase();
+  if (/^(bb|caixa)-/.test(id)) return 'Carreiras Bancárias';
+  if (/^(tjsp|tse|trf|trt|tre|tj)-/.test(id)) return 'Tribunais e Judiciário';
+  if (/^(pcsp|prf|pf|pm|pc)-/.test(id)) return 'Carreiras Policiais';
+  if (/^(rfb|sefaz|tcu|cgu)-/.test(id)) return 'Fiscal e Controle';
+  if (/^(inss|correios|cnu)-/.test(id)) return 'Administrativo e Previdenciário';
+  if (id.startsWith('petrobras-')) return 'Petrobras e Estatais';
+  return 'Outros concursos e exames';
+}
+
+function renderGroupedPresetOptions(
+  presets: PresetOptionSummary[],
+  selectedPresetId: unknown,
+  escapeHtml: (s: unknown) => string,
+  escapeAttr: (s: unknown) => string
+): string {
+  const groups = new Map<string, PresetOptionSummary[]>();
+  for (const item of presets || []) {
+    const label = presetCategoryLabel(item);
+    const list = groups.get(label) || [];
+    list.push(item);
+    groups.set(label, list);
+  }
+  return Array.from(groups.entries())
+    .map(
+      ([label, items]) =>
+        `<optgroup label="${escapeAttr(label)}">${items
+          .map(
+            item =>
+              `<option value="${escapeAttr(item.id)}" ${item.id === selectedPresetId ? 'selected' : ''}>${escapeHtml(String(item.name || '').replace('Tecnologia da Informação', 'TI'))}</option>`
+          )
+          .join('')}</optgroup>`
+    )
+    .join('');
+}
+
 export function renderOnboardingContent(
   model: Record<string, any>,
   {
@@ -160,7 +202,7 @@ export function renderOnboardingContent(
       )
       .join('');
     const bancaField = `<label for="guidedExamBanca">Banca examinadora (opcional)<select id="guidedExamBanca" aria-label="Banca examinadora"><option value="" ${!model.examBanca ? 'selected' : ''}>Não definida</option>${bancaOptions}</select></label>`;
-    return `<div class="guided-onboarding-panel"><h3>${copy.title}</h3><p>${copy.help}</p><label for="guidedExamPreset">Concurso ou exame<select id="guidedExamPreset" aria-label="Concurso do primeiro acesso"><option value="undecided" ${!model.presetId || model.presetId === 'undecided' ? 'selected' : ''}>Ainda não escolhi um concurso</option>${model.presets.map((item: any) => `<option value="${escapeAttr(item.id)}" ${item.id === model.presetId ? 'selected' : ''}>${escapeHtml(item.name.replace('Tecnologia da Informação', 'TI'))}</option>`).join('')}<option value="custom" ${model.presetId === 'custom' ? 'selected' : ''}>Outro concurso ou exame...</option></select></label>${customExamField}${examDateField}${bancaField}${profileField}</div>`;
+    return `<div class="guided-onboarding-panel"><h3>${copy.title}</h3><p>${copy.help}</p><label for="guidedExamPreset">Concurso ou exame<select id="guidedExamPreset" aria-label="Concurso do primeiro acesso"><option value="undecided" ${!model.presetId || model.presetId === 'undecided' ? 'selected' : ''}>Ainda não escolhi um concurso</option>${renderGroupedPresetOptions(model.presets, model.presetId, escapeHtml, escapeAttr)}<option value="custom" ${model.presetId === 'custom' ? 'selected' : ''}>Outro concurso ou exame...</option></select></label>${customExamField}${examDateField}${bancaField}${profileField}</div>`;
   }
   if (step.id === 'availability') {
     const presets = (model.availabilityPresets || [])
@@ -227,6 +269,9 @@ export function renderOnboardingContent(
   const feasibilityHtml = model.planFeasibility
     ? `<div class="guided-feasibility-card" data-feasibility="${escapeAttr(model.planFeasibility.status)}"><div class="guided-feasibility-header"><span class="status-badge ${model.planFeasibility.status === 'comfortable' || model.planFeasibility.status === 'balanced' ? 'status-badge--success' : 'status-badge--warning'}">${escapeHtml(model.planFeasibility.badgeText)}</span><p class="guided-feasibility-message">${escapeHtml(model.planFeasibility.verdictMessage)}</p></div></div>`
     : '';
+  const lightAllocationNote = model.hasLightStarterAllocation
+    ? `<p class="guided-flexibility-note text-xs text-content-secondary mt-2 leading-relaxed">${renderIconSvg('bulb', { size: 14, className: 'shrink-0 mt-0.5' })}<span class="min-w-0"><strong>Carga inicial leve:</strong> Com os tópicos atuais e um prazo longo, a semana começa enxuta. Adicione mais tópicos ou seu edital completo na aba <strong>Disciplinas</strong> quando quiser preencher o restante da sua disponibilidade.</span></p>`
+    : '';
   const flexibilityNote = `<p class="guided-flexibility-note text-xs text-content-secondary mt-3 leading-relaxed">${renderIconSvg('info-circle', { size: 14, className: 'shrink-0 mt-0.5' })}<span class="min-w-0"><strong>Total flexibilidade:</strong> Você poderá adicionar novas matérias, editar tópicos ou ajustar sua rotina semanal a qualquer momento na aba Disciplinas.</span></p>`;
   const title = model.hasGoal ? copy.title : 'Sua configuração está pronta para explorar';
   const help = model.hasGoal
@@ -242,7 +287,7 @@ export function renderOnboardingContent(
     .map((block: string) => `<span class="status-badge">${escapeHtml(block)}</span>`)
     .join(' ');
   const strategyHtml = `<section class="guided-feasibility-card" aria-labelledby="guidedStrategyMixTitle"><div class="guided-feasibility-header"><strong id="guidedStrategyMixTitle">Proporção sugerida (${escapeHtml(model.effectivePhase?.label || 'Construção')}${model.examBanca ? ` · ${escapeHtml(model.examBanca)}` : ''})</strong><p class="guided-feasibility-message">${escapeHtml(model.bancaStrategy?.focusNote || '')}</p>${blocksHtml ? `<div class="flex flex-wrap gap-1.5 mt-1">${blocksHtml}</div>` : ''}</div><div class="grid grid-cols-3 gap-2 mt-2"><label class="text-xs" for="guidedRatioTheory">Teoria (%)<input id="guidedRatioTheory" type="number" min="0" max="100" step="5" value="${tPct}" data-guided-ratio="theory" aria-label="Percentual de teoria"></label><label class="text-xs" for="guidedRatioQuestions">Questões (%)<input id="guidedRatioQuestions" type="number" min="0" max="100" step="5" value="${qPct}" data-guided-ratio="questions" aria-label="Percentual de questões"></label><label class="text-xs" for="guidedRatioReviews">Revisões (%)<input id="guidedRatioReviews" type="number" min="0" max="100" step="5" value="${rPct}" data-guided-ratio="reviews" aria-label="Percentual de revisões"></label></div></section>`;
-  return `<div class="guided-onboarding-panel"><h3>${title}</h3><p>${help}</p><p class="guided-plan-overview">Prova: <strong>${escapeHtml(examDate)}</strong> · Matérias: ${subjectNames || 'Nenhuma'}</p><div class="study-plan-summary onboarding-plan-summary"><div><strong>${formatMinutes(model.availableMinutes)}</strong><span>capacidade semanal</span></div><div><strong>${formatMinutes(model.weeklyPlannedMinutes || 0)}</strong><span>alocado na semana</span></div><div><strong>${model.topicCount}</strong><span>tópicos ativos</span></div><div><strong>${formatMinutes(model.estimatedNeedMinutes)}</strong><span>carga estimada</span></div><div><strong>${model.weeksUntilExam == null ? '—' : model.weeksUntilExam}</strong><span>semanas até a prova</span></div></div>${feasibilityHtml}${strategyHtml}${activities ? `<section class="onboarding-first-activities" aria-labelledby="onboardingFirstActivitiesTitle"><h4 id="onboardingFirstActivitiesTitle">Distribuição semanal por tópico</h4><ul>${activities}</ul></section>` : ''}${flexibilityNote}${
+  return `<div class="guided-onboarding-panel"><h3>${title}</h3><p>${help}</p><p class="guided-plan-overview">Prova: <strong>${escapeHtml(examDate)}</strong> · Matérias: ${subjectNames || 'Nenhuma'}</p><div class="study-plan-summary onboarding-plan-summary"><div><strong>${formatMinutes(model.availableMinutes)}</strong><span>capacidade semanal</span></div><div><strong>${formatMinutes(model.weeklyPlannedMinutes || 0)}</strong><span>alocado na semana</span></div><div><strong>${model.topicCount}</strong><span>tópicos ativos</span></div><div><strong>${formatMinutes(model.estimatedNeedMinutes)}</strong><span>carga estimada</span></div><div><strong>${model.weeksUntilExam == null ? '—' : model.weeksUntilExam}</strong><span>semanas até a prova</span></div></div>${feasibilityHtml}${lightAllocationNote}${strategyHtml}${activities ? `<section class="onboarding-first-activities" aria-labelledby="onboardingFirstActivitiesTitle"><h4 id="onboardingFirstActivitiesTitle">Distribuição semanal por tópico</h4><ul>${activities}</ul></section>` : ''}${flexibilityNote}${
     model.canCreatePlan
       ? '<p class="confidence-note">Os minutos acima são alocações semanais por tópico. A distribuição diária divide essa carga em atividades conforme a disponibilidade.</p>'
       : model.canConfigurePlan

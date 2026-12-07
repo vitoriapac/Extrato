@@ -330,6 +330,9 @@ export function buildDelegatedActionHandlers(
       c.today?.openAssistantPanel?.('journal', { sessionId }),
     openQuickStudyModal: () => c.today?.openAssistantPanel?.('quick'),
     openStudyCopilot: () => c.today?.openAssistantPanel?.('copilot'),
+    openAccountModal: () => {
+      deps.document?.dispatchEvent?.(new CustomEvent('extrato:open-account'));
+    },
   };
 
   return composeDelegatedActionHandlers(defaultHandlers, custom);

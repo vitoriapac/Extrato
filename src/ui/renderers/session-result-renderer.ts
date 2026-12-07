@@ -60,7 +60,7 @@ export function renderSessionResult(
     '<button class="btn ghost small" type="button" data-delegated-click="openNextSessionAction()">Voltar ao plano de hoje</button>';
   const chainQuestionsBtn =
     model.subjectId && model.rawType !== 'questions'
-      ? `<button class="btn tonal small chain-questions-btn" type="button" data-delegated-click="chainQuestionsForTopic('${escapeAttr(model.subjectId)}', '${escapeAttr(model.topicId || '')}')">${renderIconSvg('list-check', { size: 14, className: 'icon-inline' })}Registrar questões deste tópico →</button>`
+      ? `<button class="btn small chain-questions-btn" type="button" data-delegated-click="chainQuestionsForTopic('${escapeAttr(model.subjectId)}', '${escapeAttr(model.topicId || '')}')">${renderIconSvg('list-check', { size: 14, className: 'icon-inline' })}Registrar questões deste tópico →</button>`
       : '';
   const journalBtn = model.sessionId
     ? `<button class="btn ghost small session-journal-btn" type="button" data-delegated-click="openSessionJournalEntry('${escapeAttr(model.sessionId)}')">${renderIconSvg('book', { size: 14, className: 'icon-inline' })}Registrar o que aprendeu?</button>`
@@ -69,12 +69,16 @@ export function renderSessionResult(
     chainQuestionsBtn || journalBtn
       ? `<div class="session-result-actions">${chainQuestionsBtn}${journalBtn}${button}</div>`
       : button;
+  const accountInvite =
+    model.isFirstSession && !model.isAuthenticated
+      ? `<aside class="mt-3 p-3 rounded-default border border-border-subtle bg-surface-subtle flex flex-wrap items-center justify-between gap-2 text-xs" aria-label="Salvar progresso com conta gratuita"><span class="inline-flex items-center gap-2 text-content-secondary min-w-0">${renderIconSvg('inbox', { size: 15, className: 'shrink-0 text-accent' })}<span>Primeira sessão registrada! Crie sua conta grátis para receber o resumo semanal por e-mail.</span></span><button class="btn tonal small shrink-0" type="button" data-delegated-click="openAccountModal()">Criar conta grátis</button></aside>`
+      : '';
   const next = model.plan
-    ? `<p>Próxima atividade do plano: <strong>${escapeHtml(model.plan.label)}</strong></p>${model.plan.suggestion ? `<p>Depois do plano, o diagnóstico sugere: ${escapeHtml(model.plan.suggestion)}</p>` : ''}${actionCluster}`
+    ? `<p>Próxima atividade do plano: <strong>${escapeHtml(model.plan.label)}</strong></p>${model.plan.suggestion ? `<p>Depois do plano, o diagnóstico sugere: ${escapeHtml(model.plan.suggestion)}</p>` : ''}${actionCluster}${accountInvite}`
     : model.next
-      ? `<p>${model.next.changed ? 'Nova prioridade' : 'Sua prioridade principal continua sendo'}: <strong>${escapeHtml(model.next.label)}</strong></p>${actionCluster}`
+      ? `<p>${model.next.changed ? 'Nova prioridade' : 'Sua prioridade principal continua sendo'}: <strong>${escapeHtml(model.next.label)}</strong></p>${actionCluster}${accountInvite}`
       : model.simulation
         ? '<p>Complete os resultados do simulado para atualizar sua próxima prioridade.</p>'
-        : `<p>Consulte a Sugestão do diagnóstico para continuar.</p>${actionCluster}`;
+        : `<p>Consulte a Sugestão do diagnóstico para continuar.</p>${actionCluster}${accountInvite}`;
   return `<strong>Sessão registrada</strong><p>${escapeHtml(model.type)} · ${escapeHtml(model.subject)}${model.topic ? ` · ${escapeHtml(model.topic)}` : ''} · ${escapeHtml(model.duration)}${questionSummary}</p>${renderLedger(model.ledger)}${renderDayClosed(model.dayClosed)}${renderEffects(model.effects)}${renderAchievement(model.achievement, escapeHtml)}<small>Seus indicadores foram atualizados.</small>${next}`;
 }

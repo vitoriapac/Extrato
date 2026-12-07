@@ -662,6 +662,11 @@
       "rationale": "Testes unitários determinísticos dos templates de e-mail transacionais e de retenção."
     },
     {
+      "file": "tests/unit/email-unsubscribe.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Testes unitários de assinatura HMAC e fluxo List-Unsubscribe de descadastro."
+    },
+    {
       "file": "tests/unit/resend-mailer.test.js",
       "tier": "FAST_GATE",
       "rationale": "Testes unitários do cliente Resend com Idempotency-Key e registro em email_logs."

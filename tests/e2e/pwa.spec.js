@@ -16,7 +16,7 @@ test('landing apresenta recortes da demonstração e acesso ao aplicativo', asyn
     }
     await expect(page.getByRole('link', { name: /Começar grátis/ }).first()).toHaveAttribute(
       'href',
-      '/app'
+      '/app?start=onboarding'
     );
     await expect(page.getByText('Dados fictícios da demonstração').first()).toBeVisible();
     const journey = page.locator('#como-funciona');

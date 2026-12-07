@@ -518,6 +518,11 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     persistAndRender();
     renderGuidedOnboarding();
     showToast(`Pacote "${pack.name}" carregado com sucesso!`);
+    requestFrame(() => {
+      document
+        .querySelector('#guidedOnboardingContent .guided-levels')
+        ?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    });
   }
 
   function createGuidedInitialPlan() {

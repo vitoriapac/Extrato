@@ -258,13 +258,23 @@ export function buildOnboardingViewModel({
           : 'Médio';
     return { id: subject.id, name: subject.name, level };
   });
-  const firstActivities = (planPreview?.items || []).slice(0, 3).map((item: Row) => ({
+  const firstActivities = (planPreview?.items || []).slice(0, 5).map((item: Row) => ({
     subject: item.subjectName || 'Sem disciplina',
     topic: item.topicName || item.name || 'Tópico sem nome',
     minutes: Math.max(0, Number(item.minutes) || 0),
   }));
+  const weeklyPlannedMinutes = (planPreview?.items || []).reduce(
+    (sum: number, item: Row) => sum + Math.max(0, Number(item.minutes) || 0),
+    0
+  );
   const canConfigurePlan = hasGoal && hasAvailability && hasContent,
-    hasEligibleActivities = planPreview?.state !== 'insufficient' && firstActivities.length > 0;
+    hasEligibleActivities = planPreview?.state !== 'insufficient' && firstActivities.length > 0,
+    hasLightStarterAllocation =
+      canConfigurePlan &&
+      hasEligibleActivities &&
+      availableMinutes > 0 &&
+      weeklyPlannedMinutes > 0 &&
+      weeklyPlannedMinutes < Math.min(180, availableMinutes * 0.25);
   const planReasons = [...(planPreview?.reasons || [])];
   if (!hasEligibleActivities && canConfigurePlan) {
     if (planPreview?.reason) planReasons.push(planPreview.reason);
@@ -373,7 +383,8 @@ export function buildOnboardingViewModel({
       : CONTENT_PATHS.map(path => ({ ...path, primary: false })),
     packsFirst: !selectedPreset,
     firstActivities,
-    weeklyPlannedMinutes: (planPreview?.items || []).reduce((sum: number, item: Row) => sum + Math.max(0, Number(item.minutes) || 0), 0),
+    weeklyPlannedMinutes,
+    hasLightStarterAllocation,
     planPreviewState: planPreview?.state || null,
     planReasons,
     weekdays: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((label, day) => ({

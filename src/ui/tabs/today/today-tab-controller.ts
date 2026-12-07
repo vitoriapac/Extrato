@@ -710,9 +710,9 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
           <span class="inline-flex shrink-0 ${statusIconClass}">${renderIconSvg(statusIconName, { size: 13 })}</span>
           <span>${escapeHtml(item.statusLabel || planItemStatusLabel(item.status))}${Number.isFinite(Number(item.score)) ? ' · ' + Math.round(Number(item.score)) + '/100' : ''}</span>
         </div>
-        <div class="plano-item-title flex items-center gap-2 flex-wrap">
-          <span class="subject-color-swatch subject-color-${colorSlot} shrink-0" aria-hidden="true"></span>
-          <span>${escapeHtml(item.subjectName || getSubjectName(item.subjectId) || 'Disciplina')} — ${escapeHtml(item.topicName || getTopicName(item.topicId) || 'Tópico')}</span>
+        <div class="plano-item-title flex items-start gap-2">
+          <span class="subject-color-swatch subject-color-${colorSlot} shrink-0 mt-1" aria-hidden="true"></span>
+          <span class="min-w-0 flex-1">${escapeHtml(item.subjectName || getSubjectName(item.subjectId) || 'Disciplina')} — ${escapeHtml(item.topicName || getTopicName(item.topicId) || 'Tópico')}</span>
         </div>
         ${item.reason && item.reason !== WEEKLY_PLAN_ITEM_REASON ? `<div class="plano-item-reason">${escapeHtml(item.reason)}</div>` : ''}
         <div class="plano-item-reason">${[formatPlanMinutes(item.plannedMinutes), item.action && escapeHtml(item.action), item.recommendedQuestions && item.recommendedQuestions + ' questões'].filter(Boolean).join(' · ')}</div>

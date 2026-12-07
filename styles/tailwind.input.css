@@ -968,7 +968,11 @@
     text-align: left;
   }
 
-  /* Aviso de conquista desbloqueada: canto superior direito, separado do aviso central de salvamento. */
+  /* Aviso de conquista desbloqueada: canto superior direito abaixo do cabeçalho, separado do aviso central. */
+  .achievement-toast-viewport {
+    top: calc(var(--sticky-stack-height, 64px) + var(--space-3));
+  }
+
   .achievement-toast {
     align-items: center;
     animation: achievement-toast-in 220ms ease-out;
@@ -3199,10 +3203,10 @@
     }
 
     .ui-toast-viewport {
-      top: auto;
+      top: max(var(--space-3), env(safe-area-inset-top));
       right: var(--space-3);
       left: var(--space-3);
-      bottom: calc(var(--bottom-nav-height, 64px) + var(--space-2) + env(safe-area-inset-bottom));
+      bottom: auto;
       width: auto;
     }
 

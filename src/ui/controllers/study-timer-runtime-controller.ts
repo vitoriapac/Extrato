@@ -37,6 +37,7 @@ import {
 import { scrollBehavior } from '../accessibility.js';
 import { TIMER_TAB } from './timer-ui-controller.js';
 import { studySessionCompletedProperties } from '../../application/telemetry/first-session-timing.js';
+import { loadCachedProfile } from '../../auth/saas-auth-service.js';
 
 export interface StudyTimerRuntimeControllerOptions {
   document: Document;
@@ -615,6 +616,9 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
   ) {
     const result = document.getElementById('sessionResult');
     if (!result) return;
+    const state = getState();
+    const isFirstSession = (state.studySessions || []).length === 1;
+    const isAuthenticated = Boolean(loadCachedProfile()?.userId);
     mountPreact(
       h(HtmlSlot, {
         html: renderSessionResult(
@@ -627,6 +631,8 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
               planNext,
               outcome,
               formatDate: formatDateBR,
+              isFirstSession,
+              isAuthenticated,
             }),
             achievement: getAchievementNote(),
           },

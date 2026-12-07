@@ -60,6 +60,7 @@ export interface AuthAccountModalProps {
   onOpenShareCard?: () => void;
   statusBanner?: SubscriptionBannerState | null;
   activeSubjectsCount?: number;
+  hasLocalData?: boolean;
   referralCode?: string | null;
   referralConvertedCount?: number;
   referralBonusDays?: number;
@@ -124,6 +125,7 @@ export function AuthAccountModal({
   onOpenShareCard,
   statusBanner = null,
   activeSubjectsCount,
+  hasLocalData = true,
   referralCode = null,
   referralConvertedCount = 0,
   referralBonusDays = 0,
@@ -933,9 +935,9 @@ export function AuthAccountModal({
       ) : (
         <form onSubmit={handleSubmit} class="flex flex-col gap-5 text-content-primary">
           <p class="text-sm text-content-secondary leading-relaxed m-0">
-            Seus dados já estão salvos neste navegador. Com a conta grátis você recebe o resumo
-            semanal por e-mail. No Pro, seus estudos ganham backup automático na nuvem e
-            sincronizam entre computador e celular.
+            {hasLocalData
+              ? 'Seus dados já estão salvos neste navegador. Com a conta grátis você recebe o resumo semanal por e-mail. No Pro, seus estudos ganham backup automático na nuvem e sincronizam entre computador e celular.'
+              : 'Você pode começar agora sem conta — seus estudos ficam salvos neste navegador. Crie sua conta grátis para receber o resumo semanal por e-mail ou sincronizar na nuvem no Pro.'}
           </p>
 
           <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3 list-none m-0 p-0">
@@ -1000,6 +1002,9 @@ export function AuthAccountModal({
                 <span class="leading-relaxed">
                   Não foi possível carregar o serviço de login. Verifique sua conexão ou desative
                   bloqueadores de conteúdo para este site.
+                  {showMagicLink
+                    ? ' Você ainda pode entrar usando o link de acesso por e-mail logo abaixo.'
+                    : ''}
                 </span>
               </div>
               {onRetryClerk && (

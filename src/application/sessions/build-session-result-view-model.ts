@@ -12,6 +12,8 @@ export function buildSessionResultViewModel(
     planNext = null,
     outcome = null,
     formatDate = (iso: string) => iso,
+    isFirstSession = false,
+    isAuthenticated = false,
   }: any = {}
 ) {
   const typeLabels: Record<string, string> = {
@@ -110,6 +112,8 @@ export function buildSessionResultViewModel(
           }
         : null,
     simulation: session.type === 'simulation',
+    isFirstSession: Boolean(isFirstSession),
+    isAuthenticated: Boolean(isAuthenticated),
   };
 }
 

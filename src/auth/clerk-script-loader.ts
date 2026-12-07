@@ -22,6 +22,20 @@ export interface ClerkDocumentLike {
 
 export interface ClerkWindowLike {
   Clerk?: ClerkClient | ClerkConstructor | null;
+  location?: { hostname?: string } | null;
+}
+
+function isLocalHostname(hostname?: string | null): boolean {
+  if (!hostname) return false;
+  const normalized = hostname.trim().toLowerCase();
+  return (
+    normalized === 'localhost' ||
+    normalized === '127.0.0.1' ||
+    normalized === '::1' ||
+    normalized === '[::1]' ||
+    normalized === '0.0.0.0' ||
+    normalized.endsWith('.local')
+  );
 }
 
 export interface LoadClerkScriptOptions {
@@ -116,6 +130,14 @@ export function loadClerkScript({
   const existingInstance = resolveClerkInstance(windowRef.Clerk, publishableKey);
   if (existingInstance) {
     return Promise.resolve(existingInstance);
+  }
+
+  // Chaves de produção do Clerk (pk_live_) bloqueiam origens locais com HTTP 400; evita erros ruidosos em dev/preview.
+  if (
+    publishableKey.trim().startsWith('pk_live_') &&
+    isLocalHostname(windowRef.location?.hostname)
+  ) {
+    return Promise.resolve(null);
   }
 
   const host = clerkFrontendApiFromPublishableKey(publishableKey);

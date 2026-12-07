@@ -5070,7 +5070,7 @@
         "node:assert/strict",
         "../../src/application/planning/distribute-study-plan.js"
       ],
-      "staticTestDeclarations": 8,
+      "staticTestDeclarations": 9,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -6028,6 +6028,36 @@
       "removalDecision": "retain_pending_contract_review"
     },
     {
+      "file": "tests/unit/email-unsubscribe.test.js",
+      "layer": "node",
+      "area": "Aplicação",
+      "areaBasis": "filename_hint",
+      "criticality": "functional",
+      "roles": [
+        "contract"
+      ],
+      "imports": [
+        "node:assert/strict",
+        "node:test",
+        "../../supabase/functions/_shared/unsubscribe.ts"
+      ],
+      "staticTestDeclarations": 2,
+      "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
+      "measuredCases": 0,
+      "observedCaseSeconds": null,
+      "durationBasis": "not_measured_per_file",
+      "snapshotPlatform": "none",
+      "currentGates": [
+        "npm test",
+        "check",
+        "test:fast UTC/SP",
+        "test:regression UTC/SP",
+        "test:full UTC/SP"
+      ],
+      "stability": "not_assessed",
+      "removalDecision": "retain_pending_contract_review"
+    },
+    {
       "file": "tests/unit/ensure-state-defaults-collapsed.test.js",
       "layer": "node",
       "area": "Estado",
@@ -6885,7 +6915,7 @@
         "node:assert/strict",
         "../../src/features/exam-import/exam-import-renderer.js"
       ],
-      "staticTestDeclarations": 3,
+      "staticTestDeclarations": 4,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -9347,7 +9377,7 @@
         "node:assert/strict",
         "../../src/features/onboarding/onboarding-modal-controller.js"
       ],
-      "staticTestDeclarations": 4,
+      "staticTestDeclarations": 5,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -9380,7 +9410,7 @@
         "../../src/ui/controllers/onboarding-phase-controller.js",
         "../../src/ui/renderers/adaptive-planning-renderer.js"
       ],
-      "staticTestDeclarations": 11,
+      "staticTestDeclarations": 12,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -9526,7 +9556,7 @@
         "../../src/ui/tabs/calendar/CalendarViewSwitch.js",
         "../../src/ui/tabs/subjects/SubjectsTab.js"
       ],
-      "staticTestDeclarations": 9,
+      "staticTestDeclarations": 10,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -9723,7 +9753,7 @@
         "../../src/ui/components/PaywallModal.js",
         "../../src/ui/components/TelemetryConsentBanner.js"
       ],
-      "staticTestDeclarations": 10,
+      "staticTestDeclarations": 11,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -13016,6 +13046,7 @@
         "../../src/application/billing/paywall-triggers.js",
         "../../supabase/functions/_shared/email-layout.ts",
         "../../supabase/functions/_shared/weekly-digest.ts",
+        "../../src/application/notifications/engagement-emails.js",
         "../../src/ui/components/ConnectMobileCard.js",
         "../../src/ui/components/PdfReportPreviewModal.js",
         "../../src/ui/components/PlanLimitMeter.js",
