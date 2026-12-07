@@ -330,7 +330,7 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
     ],
     appConnection: {
       heading: 'Caderno de erros integrado em flashcards no Extrato',
-      body: `Dentro do próprio Extrato de Estudos, você transforma erros das suas sessões em flashcards com classificação por causa e agendamento automático. No plano Gratuito você testa sem cadastro com até ${FREE_TIER_LIMITS.maxErrorFlashcards} flashcards; no Pro (${monthlyPrice}/mês ou ${annualPrice}/ano no PIX) o limite sobe para ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} flashcards sincronizados em nuvem.`,
+      body: `Dentro do próprio Extrato de Estudos, você transforma erros das suas sessões em flashcards com classificação por causa e agendamento automático. No plano Gratuito você testa sem cadastro com até ${FREE_TIER_LIMITS.maxErrorFlashcards} flashcards; no Pro (${monthlyPrice}/mês ou ${annualPrice}/ano, no Pix ou no cartão) o limite sobe para ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} flashcards sincronizados em nuvem.`,
       primaryCtaLabel: 'Abrir caderno de erros grátis',
       primaryCtaHref: '/app',
       secondaryCtaLabel: 'Entender revisão SM-2',
@@ -440,9 +440,9 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
       {
         question: 'O pagamento do Pro cobra renovação automática no cartão?',
         answer:
-          'Atualmente a assinatura Pro é paga via PIX avulso (mensal ou anual com economia de ' +
+          'No Pix, o pagamento é avulso e não renova sozinho. No cartão, o plano mensal renova a cada mês e pode ser cancelado quando quiser; semestral e anual podem ser parcelados (o anual tem economia de ' +
           ANNUAL_SAVINGS_FORMATTED +
-          '), sem renovação automática surpresa, com garantia de arrependimento de 7 dias.',
+          '). Em todos há garantia de arrependimento de 7 dias.',
       },
     ],
     relatedSlugs: [

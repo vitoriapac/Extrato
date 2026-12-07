@@ -91,6 +91,10 @@ export function createSubjectsController(ctx: SubjectsControllerContext) {
       archivedSubjects: archived,
       searchQuery: query,
       subjectExamFilter: ctx.subjectExamFilter,
+      configuredExamTags: [
+        ...(ctx.state.examBlueprint?.activeExamTags || []),
+        ...(ctx.state.examProfiles || []).map((profile: { id: string }) => profile.id),
+      ],
       subjectProgressFn: ctx.subjectProgress,
       subjectColorFn: (subject: any) => subjectColorOf(subject, ctx.state.subjects || []),
       accuracyTrends: buildSubjectWeeklyAccuracy(

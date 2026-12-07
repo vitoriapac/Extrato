@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
-import { guardEntitlementLimit } from '../../src/application/billing/paywall-triggers.js';
+import {
+  catalogSubjectsBeyondLimit,
+  guardEntitlementLimit,
+} from '../../src/application/billing/paywall-triggers.js';
 import { PaywallModal } from '../../src/ui/components/PaywallModal.js';
 import { TelemetryConsentBanner } from '../../src/ui/components/TelemetryConsentBanner.js';
 
@@ -145,4 +148,26 @@ test('CheckoutReturnNotice — confirmando, Pro ativado e sem confirmação com 
   const pending = render('pending');
   assert.match(pending, /Ainda não recebemos a confirmação/);
   assert.match(pending, /Gerar novo PIX/);
+});
+
+test('catalogSubjectsBeyondLimit: ficam as de maior peso na prova, o resto sai na ordem do edital', () => {
+  const subject = (id, expectedQuestions, questionWeight = 1) => ({
+    id,
+    name: id,
+    examMetrics: { src: { expectedQuestions, questionWeight } },
+  });
+  const subjects = [
+    subject('portugues', 10),
+    subject('ingles', 5),
+    subject('parte-de-outra', null),
+    subject('vendas', 15),
+    subject('matematica', 5, 1.5),
+  ];
+  assert.deepEqual(catalogSubjectsBeyondLimit(subjects, 5), []);
+  assert.deepEqual(
+    catalogSubjectsBeyondLimit(subjects, 3).map(s => s.id),
+    ['ingles', 'parte-de-outra']
+  );
+  assert.deepEqual(catalogSubjectsBeyondLimit(subjects, 0).length, 5);
+  assert.deepEqual(catalogSubjectsBeyondLimit(subjects, -2).length, 5);
 });

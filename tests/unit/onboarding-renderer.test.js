@@ -7,6 +7,7 @@ import {
   renderOnboardingHelp,
   renderOnboardingActions,
   onboardingBlockedReason,
+  onboardingNextLabel,
 } from '../../src/features/onboarding/onboarding-renderer.js';
 import { buildOnboardingViewModel } from '../../src/application/onboarding/build-onboarding-view-model.js';
 
@@ -245,3 +246,10 @@ test('conteúdo destaca o edital escolhido ou, sem concurso, os pacotes', () => 
   assert.match(goal('bb'), /<option value="undecided" >/);
 });
 
+
+test('rótulo de avançar acompanha a data da prova e o passo', () => {
+  assert.equal(onboardingNextLabel({ current: { id: 'goal' }, hasGoal: false }), 'Continuar sem data');
+  assert.equal(onboardingNextLabel({ current: { id: 'goal' }, hasGoal: true }), 'Continuar');
+  assert.equal(onboardingNextLabel({ current: { id: 'availability' }, hasGoal: false }), 'Continuar');
+  assert.equal(onboardingNextLabel({ current: { id: 'content' }, hasGoal: true }), 'Ver prévia');
+});

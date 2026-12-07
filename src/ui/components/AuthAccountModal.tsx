@@ -315,7 +315,7 @@ export function AuthAccountModal({
       description={
         isAuthenticated
           ? 'Gerencie assinatura, sincronização e exportação dos seus registros.'
-          : 'Conecte seu e-mail para vincular seus estudos à nuvem com segurança.'
+          : 'Crie sua conta grátis ou entre para usar sua assinatura Pro.'
       }
       headerLeading={
         <span class="grid size-10 place-items-center rounded-full bg-highlight text-on-highlight shrink-0">
@@ -933,25 +933,26 @@ export function AuthAccountModal({
       ) : (
         <form onSubmit={handleSubmit} class="flex flex-col gap-5 text-content-primary">
           <p class="text-sm text-content-secondary leading-relaxed m-0">
-            Seus dados já estão salvos neste navegador. Conecte sua conta para vincular seus
-            estudos à nuvem, fazer backup automático e sincronizar entre computador e celular.
+            Seus dados já estão salvos neste navegador. Com a conta grátis você recebe o resumo
+            semanal por e-mail. No Pro, seus estudos ganham backup automático na nuvem e
+            sincronizam entre computador e celular.
           </p>
 
           <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3 list-none m-0 p-0">
             <li class="p-3 rounded-xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
               <span class="grid size-7 place-items-center rounded-full bg-info-bg text-accent shrink-0">
-                <Icon name="cloud" size={14} />
+                <Icon name="inbox" size={14} />
               </span>
               <span class="text-xs text-content-secondary leading-snug">
-                Backup automático na nuvem
+                Resumo semanal por e-mail
               </span>
             </li>
             <li class="p-3 rounded-xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
               <span class="grid size-7 place-items-center rounded-full bg-info-bg text-accent shrink-0">
-                <Icon name="devices" size={14} />
+                <Icon name="cloud" size={14} />
               </span>
               <span class="text-xs text-content-secondary leading-snug">
-                Sincronização entre aparelhos
+                Nuvem e sincronização no Pro
               </span>
             </li>
             <li class="p-3 rounded-xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">

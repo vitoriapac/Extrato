@@ -76,7 +76,7 @@ export interface SessionModalHideOptions {
 const ACTIVITY_HINTS: Record<string, string> = {
   study: 'Registre o que você estudou e atualize seus indicadores.',
   questions: 'Informe volume e acertos para atualizar seu desempenho.',
-  review: 'Registre como recuperou o conteúdo; esse sinal ajuda a acompanhar a retenção.',
+  review: 'Conte quanto você lembrou. Isso ajuda a marcar a próxima revisão no momento certo.',
   simulation: 'O tempo será salvo e, em seguida, você poderá registrar o resultado do simulado.',
 };
 

@@ -87,10 +87,10 @@ const DIFFICULTY_OPTIONS: SelectOption[] = [
 ];
 
 const RETENTION_OPTIONS: SelectOption[] = [
-  { value: '', label: 'Ainda não avaliada' },
+  { value: '', label: 'Prefiro não avaliar agora' },
   { value: 'easy', label: 'Lembrei com facilidade' },
   { value: 'effortful', label: 'Lembrei com esforço' },
-  { value: 'unable', label: 'Não consegui recuperar' },
+  { value: 'unable', label: 'Não consegui lembrar' },
 ];
 
 const BOOKMARK_RESOURCE_OPTIONS: SelectOption[] = [
@@ -183,7 +183,7 @@ export function SessionModalSheet({
       onClose={onDismiss}
       restoreFocusOnClose={restoreFocusOnClose}
       maxWidth="lg"
-      title="Confirmar depósito de estudo"
+      title="Registrar sessão de estudo"
       titleId="sessionModalTitle"
       description={activityHint}
       descriptionId="sessionModalActivityHint"
@@ -423,10 +423,10 @@ export function SessionModalSheet({
             hidden={!hasFieldGroup('review')}
             aria-labelledby="sessionReviewTitle"
           >
-            <h4 id="sessionReviewTitle">Como estava sua retenção?</h4>
+            <h4 id="sessionReviewTitle">Quanto você lembrou do conteúdo?</h4>
             <SelectField
               id="sessionModalRetention"
-              label="Percepção ao recuperar o conteúdo"
+              label="Sua percepção na revisão"
               aria-label="Retenção percebida na revisão"
               fullWidth
               options={RETENTION_OPTIONS}

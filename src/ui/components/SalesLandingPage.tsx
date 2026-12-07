@@ -227,9 +227,9 @@ const FAQ_ITEMS: ReadonlyArray<{ question: string; answer: string }> = [
       'Todo o histórico que você já registrou no navegador (sessões, questões, simulados e tópicos) é preservado integralmente e sincronizado com a sua conta na nuvem assim que você ativa o Plano Pro.',
   },
   {
-    question: 'Como funciona o pagamento via PIX e a liberação do Plano Pro?',
+    question: 'Como funciona o pagamento e a liberação do Plano Pro?',
     answer:
-      'O pagamento é processado instantaneamente via PIX pela AbacatePay. Assim que o PIX é confirmado (em poucos segundos), seu perfil é atualizado automaticamente para o Plano Pro pelo período contratado (31 dias no mensal ou 366 dias no anual).',
+      'O pagamento é feito pela AbacatePay, no Pix ou no cartão. Assim que ele é confirmado (no Pix, em poucos segundos), seu perfil passa para o Plano Pro pelo período contratado. No cartão, o mensal renova a cada mês e o semestral e o anual podem ser parcelados.',
   },
   {
     question: 'Se eu cancelar o Plano Pro no futuro, perco acesso ao meu histórico de estudos?',
@@ -379,7 +379,7 @@ export function SalesLandingPage({
                 </div>
                 <div class="col-span-2 sm:col-span-1">
                   <div class="font-display font-semibold text-lg text-text">R$ 178,80/ano</div>
-                  <div class="text-xs text-secondary">Plano Pro anual via PIX</div>
+                  <div class="text-xs text-secondary">Plano Pro anual, no Pix ou no cartão</div>
                 </div>
               </div>
             </div>
@@ -871,7 +871,7 @@ export function SalesLandingPage({
                   onClick={() => onSelectProPlan(selectedCycle)}
                   className="w-full"
                 >
-                  Assinar Extrato de Estudos Pro por {activeOffer.priceFormatted} no PIX
+                  Assinar Extrato de Estudos Pro por {activeOffer.priceFormatted}
                 </Button>
               </article>
             </div>

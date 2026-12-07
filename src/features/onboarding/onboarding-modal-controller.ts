@@ -6,6 +6,7 @@ import {
 } from '../../application/onboarding/build-onboarding-view-model.js';
 import { findStarterPackById, type StarterPack } from '../../domain/onboarding/starter-packs.js';
 import { applySundayRestDay } from '../../domain/onboarding/routine-sustainability.js';
+import { isCapacityInformed } from '../../application/goals/capacity-informed.js';
 import { normalizeCandidateProfile } from '../../domain/onboarding/candidate-profile.js';
 import { normalizeEditableRatios } from '../../domain/planning/banca-strategy-policy.js';
 import { syncOnboardingPhase } from '../../ui/controllers/onboarding-phase-controller.js';
@@ -22,6 +23,7 @@ import {
   renderOnboardingHelp,
   renderOnboardingActions,
   onboardingBlockedReason,
+  onboardingNextLabel,
 } from './onboarding-renderer.js';
 import { parseRawSyllabusText } from '../../application/subjects/raw-syllabus-parser.js';
 
@@ -197,6 +199,11 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       '[data-guided-action="next"]'
     ) as HTMLButtonElement | null;
     if (!next) return;
+    // Atalhos e o campo de data mudam o modelo sem re-render: o rótulo precisa acompanhar.
+    const label = onboardingNextLabel(effectiveModel);
+    if (next.firstChild?.nodeType === 3 /* Node.TEXT_NODE, sem depender do global em testes */)
+      next.firstChild.textContent = label;
+    next.classList?.toggle('ghost', label === 'Continuar sem data');
     const reason = onboardingBlockedReason(effectiveModel);
     next.disabled = Boolean(reason);
     let hint = actions!.querySelector('#guidedActionHint');
@@ -541,6 +548,24 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     requestFrame(() => document.querySelector<HTMLElement>('#planoHojeContent .btn')?.focus());
   }
 
+  function applyRestDayHours() {
+    const newHours = applySundayRestDay(getState().metas?.horasPorDia || {});
+    for (let day = 0; day <= 6; day++) {
+      const hours = newHours[String(day)] ?? 0;
+      deps.updateMetaHoursDay?.(String(day), String(hours), { refresh: false });
+      const input = document.querySelector<HTMLInputElement>(`[data-guided-day="${day}"]`);
+      if (input) input.value = String(hours);
+    }
+    syncGuidedNext(onboardingModel());
+    renderGuidedOnboarding();
+  }
+
+  /** Quem ainda não informou horas começa com uma folga semanal, sem perder horas na semana. */
+  function suggestRestDayOnFirstVisit() {
+    if (getUiState().onboarding.currentStep === 'availability' && !isCapacityInformed(getState()))
+      applyRestDayHours();
+  }
+
   function handleOverlayClick(event: MouseEvent) {
     const target = event.target as HTMLElement | null;
     if (!target) return;
@@ -652,20 +677,10 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
         scheduleSave();
       }
       moveOnboarding(1);
+      suggestRestDayOnFirstVisit();
     }
     if (action === 'rest-sunday') {
-      const state = getState();
-      const currentHours = state.metas?.horasPorDia || {};
-      const newHours = applySundayRestDay(currentHours);
-      for (let day = 0; day <= 6; day++) {
-        const h = newHours[String(day)] ?? 0;
-        deps.updateMetaHoursDay?.(String(day), String(h), { refresh: false });
-        const input = document.querySelector<HTMLInputElement>(`[data-guided-day="${day}"]`);
-        if (input) input.value = String(h);
-      }
-      const model = onboardingModel();
-      syncGuidedNext(model);
-      renderGuidedOnboarding();
+      applyRestDayHours();
       showToast('Domingo definido como dia de folga.');
       return;
     }
@@ -736,6 +751,7 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     if (action === 'availability') {
       getUiState().onboarding.currentStep = 'availability';
       renderGuidedOnboarding();
+      suggestRestDayOnFirstVisit();
     }
     if (action === 'create-plan') createGuidedInitialPlan();
     if (action === 'explore-no-plan') {

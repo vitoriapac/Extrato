@@ -10,6 +10,8 @@ export interface SubjectsTabProps {
   archivedSubjects: any[];
   searchQuery?: string;
   subjectExamFilter?: string;
+  /** Concursos que a pessoa configurou; tags de outros editais no catálogo não viram filtro. */
+  configuredExamTags?: readonly string[];
   subjectProgressFn: (subject: any) => number;
   accuracyTrends?: Map<string, Array<number | null>>;
   accuracy30?: Map<string, number | null>;
@@ -35,6 +37,7 @@ export function SubjectsTab({
   archivedSubjects,
   searchQuery = '',
   subjectExamFilter = 'all',
+  configuredExamTags = [],
   subjectProgressFn,
   accuracyTrends,
   accuracy30,
@@ -90,11 +93,14 @@ export function SubjectsTab({
     caixa: 'Caixa',
     'caixa-ti': 'Caixa TI',
   };
+  const configured = new Set(configuredExamTags);
   const presentExamTags = Array.from(
     new Set([
       ...subjects.flatMap((subject: any) =>
         (subject.topics || []).flatMap((topic: any) =>
-          Array.isArray(topic.examTags) ? topic.examTags : []
+          Array.isArray(topic.examTags)
+            ? topic.examTags.filter((tag: string) => !configured.size || configured.has(tag))
+            : []
         )
       ),
       ...(subjectExamFilter !== 'all' && subjectExamFilter !== 'common'
@@ -111,8 +117,8 @@ export function SubjectsTab({
     { value: 'common', label: 'Comuns' },
   ];
 
-  // Filtros por concurso só fazem sentido quando há conteúdo marcado para algum concurso.
-  const showExamFilter = subjectExamFilter !== 'all' || presentExamTags.length > 0;
+  // Filtrar por concurso só ajuda com dois ou mais concursos no conteúdo.
+  const showExamFilter = subjectExamFilter !== 'all' || presentExamTags.length > 1;
   const anyExpanded = subjects.some((s: any) => !s.collapsed);
 
   return (

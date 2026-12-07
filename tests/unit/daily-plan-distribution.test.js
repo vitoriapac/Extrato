@@ -211,3 +211,15 @@ test('um plano de 720 min com 6 revisões na agenda cabe nos 7 dias de 120 min c
   });
   assert.equal(result.unallocatedMinutes, 0);
 });
+
+test('no dia, cada tópico vem na ordem teoria, questões e revisão', () => {
+  const result = buildDailyPlanProposal({
+    studyPlan,
+    reserveRatio: 0,
+    days: [{ date: '2026-11-06', availableMinutes: 240 }],
+  });
+  assert.deepEqual(
+    result.days[0].items.map(item => item.type),
+    ['study', 'questions', 'review']
+  );
+});

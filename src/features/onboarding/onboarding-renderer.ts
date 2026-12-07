@@ -3,14 +3,14 @@ import { renderIconSvg } from '../../ui/primitives/icon.js';
 const stepCopy: Record<string, any> = {
   goal: {
     title: 'Qual é o seu objetivo?',
-    help: 'Defina a data se já souber. Você também pode continuar sem ela e informar depois.',
+    help: 'Informe a data da prova ou um prazo estimado. É com ela que o edital vira um plano semanal.',
     why: 'A data da prova permite distribuir a carga sem concentrar tudo nas últimas semanas.',
     benefits: [
       'calcular o ritmo necessário',
       'medir a urgência de cada tópico',
       'priorizar o que mais impacta a prova',
     ],
-    tip: 'Sem uma data, você ainda pode explorar o app. Para criar o primeiro plano, será preciso informar um prazo.',
+    tip: 'Sem data, você pode explorar o app, mas o plano semanal só é criado quando houver um prazo. Dá para trocar a data depois.',
   },
   availability: {
     title: 'Quanto tempo cabe na sua semana?',
@@ -136,9 +136,10 @@ export function renderOnboardingContent(
       })
       .join('');
     const shortcutsGroup = shortcuts
-      ? `<div class="guided-date-shortcuts" role="group" aria-label="Atalhos de data da prova"><span class="guided-shortcut-title">Sem edital publicado? Escolha um prazo estimado para começar:</span><div class="guided-shortcut-chips">${shortcuts}</div></div>`
+      ? `<div class="guided-date-shortcuts" role="group" aria-label="Atalhos de data da prova"><span class="guided-shortcut-title">Ainda sem data? Escolha um prazo estimado:</span><div class="guided-shortcut-chips">${shortcuts}</div></div>`
       : '';
-    const optionalDate = `<details class="grid gap-3"${model.examDate ? ' open' : ''}><summary class="btn ghost small justify-self-start list-none inline-flex items-center gap-1.5">${renderIconSvg('plus', { size: 14, className: 'icon-inline icon-inline--start shrink-0' })}<span>Data da prova (opcional)</span></summary><label for="guidedExamDate">Data da prova<input id="guidedExamDate" type="date" min="${escapeAttr(model.today)}" value="${escapeAttr(model.examDate || '')}"></label>${shortcutsGroup}</details>`;
+    // Data à vista: sem ela não há plano semanal, então o campo e os atalhos não ficam recolhidos.
+    const examDateField = `<div class="grid gap-3"><label for="guidedExamDate">Data da prova<input id="guidedExamDate" type="date" min="${escapeAttr(model.today)}" value="${escapeAttr(model.examDate || '')}"></label>${shortcutsGroup}</div>`;
     const customExamField =
       model.presetId === 'custom'
         ? `<label for="guidedCustomExamName">Nome do concurso ou exame<input id="guidedCustomExamName" type="text" placeholder="Ex: OAB, Residência Médica, Vestibular..." value="${escapeAttr(model.customExamName || '')}"></label>`
@@ -159,7 +160,7 @@ export function renderOnboardingContent(
       )
       .join('');
     const bancaField = `<label for="guidedExamBanca">Banca examinadora (opcional)<select id="guidedExamBanca" aria-label="Banca examinadora"><option value="" ${!model.examBanca ? 'selected' : ''}>Não definida</option>${bancaOptions}</select></label>`;
-    return `<div class="guided-onboarding-panel"><h3>${copy.title}</h3><p>${copy.help}</p><label for="guidedExamPreset">Concurso ou exame<select id="guidedExamPreset" aria-label="Concurso do primeiro acesso"><option value="undecided" ${!model.presetId || model.presetId === 'undecided' ? 'selected' : ''}>Ainda não escolhi um concurso</option>${model.presets.map((item: any) => `<option value="${escapeAttr(item.id)}" ${item.id === model.presetId ? 'selected' : ''}>${escapeHtml(item.name.replace('Tecnologia da Informação', 'TI'))}</option>`).join('')}<option value="custom" ${model.presetId === 'custom' ? 'selected' : ''}>Outro concurso ou exame...</option></select></label>${customExamField}${bancaField}${profileField}${optionalDate}</div>`;
+    return `<div class="guided-onboarding-panel"><h3>${copy.title}</h3><p>${copy.help}</p><label for="guidedExamPreset">Concurso ou exame<select id="guidedExamPreset" aria-label="Concurso do primeiro acesso"><option value="undecided" ${!model.presetId || model.presetId === 'undecided' ? 'selected' : ''}>Ainda não escolhi um concurso</option>${model.presets.map((item: any) => `<option value="${escapeAttr(item.id)}" ${item.id === model.presetId ? 'selected' : ''}>${escapeHtml(item.name.replace('Tecnologia da Informação', 'TI'))}</option>`).join('')}<option value="custom" ${model.presetId === 'custom' ? 'selected' : ''}>Outro concurso ou exame...</option></select></label>${customExamField}${examDateField}${bancaField}${profileField}</div>`;
   }
   if (step.id === 'availability') {
     const presets = (model.availabilityPresets || [])
@@ -278,6 +279,12 @@ export function onboardingBlockedReason(model: Record<string, any>) {
           : model.canAdvance;
   return id === 'content' && model.manualDraftError ? model.manualDraftError : ready ? '' : BLOCKED_REASONS[id] || '';
 }
+/** Rótulo do botão de avançar; o controller o reaplica quando a data muda sem re-render. */
+export function onboardingNextLabel(model: Record<string, any>) {
+  const id = model.current?.id || 'goal';
+  if (id === 'content') return 'Ver prévia';
+  return id === 'goal' && !model.hasGoal ? 'Continuar sem data' : 'Continuar';
+}
 export function renderOnboardingActions(model: Record<string, any>) {
   const reason = onboardingBlockedReason(model),
     hint = reason ? `<p class="guided-action-hint" id="guidedActionHint">${reason}</p>` : '',
@@ -291,13 +298,12 @@ function renderOnboardingButtons(model: Record<string, any>) {
         ? '<button class="btn ghost" data-guided-action="back">← Voltar</button>'
         : '<button class="btn ghost" data-guided-action="cancel">Cancelar</button>';
   if (id === 'content')
-    return `${previous}<button class="btn" data-guided-action="next" ${model.hasContent ? '' : 'disabled'}>Ver prévia${renderIconSvg('arrow-right', { size: 14, className: 'icon-inline icon-inline--end' })}</button>`;
+    return `${previous}<button class="btn" data-guided-action="next" ${model.hasContent ? '' : 'disabled'}>${onboardingNextLabel(model)}${renderIconSvg('arrow-right', { size: 14, className: 'icon-inline icon-inline--end' })}</button>`;
   if (id === 'plan' && model.canExploreWithoutPlan)
     return `${previous}<button class="btn" data-guided-action="explore-no-plan">Explorar o app sem criar plano</button>`;
   if (id === 'plan')
     return `${previous}<button class="btn" data-guided-action="create-plan" ${model.canCreatePlan ? '' : 'disabled'}>Confirmar e criar meu plano</button>`;
-  const nextLabel = id === 'goal' && !model.hasGoal ? 'Continuar sem data' : 'Continuar';
-  return `${previous}<button class="btn" data-guided-action="next" ${model.canAdvance ? '' : 'disabled'}>${nextLabel}${renderIconSvg('arrow-right', { size: 14, className: 'icon-inline icon-inline--end' })}</button>`;
+  return `${previous}<button class="btn${onboardingNextLabel(model) === 'Continuar sem data' ? ' ghost' : ''}" data-guided-action="next" ${model.canAdvance ? '' : 'disabled'}>${onboardingNextLabel(model)}${renderIconSvg('arrow-right', { size: 14, className: 'icon-inline icon-inline--end' })}</button>`;
 }
 
 

@@ -28,7 +28,14 @@ export function renderPreviewStep(
   const preview = model.preview || {},
     total = (preview.addedTopics || 0) + (preview.existingTopics || 0);
   const subjects = (preview.addedSubjects || 0) + (preview.existingSubjects || 0);
-  return `<p>Confira as alterações do catálogo ${escapeHtml(preview.catalogVersion || '')}. IDs, progresso, sessões e revisões serão preservados.</p><div class="exam-import-summary"><div><strong>${subjects}</strong><br>${subjects === 1 ? 'disciplina selecionada' : 'disciplinas selecionadas'}</div><div><strong>${total}</strong><br>${total === 1 ? 'tópico selecionado' : 'tópicos selecionados'}</div><div><strong>${preview.addedSubjects || 0}</strong><br>${preview.addedSubjects === 1 ? 'disciplina nova' : 'disciplinas novas'}</div><div><strong>${preview.addedTopics || 0}</strong><br>${preview.addedTopics === 1 ? 'tópico novo' : 'tópicos novos'}</div><div><strong>${preview.existingTopics || 0}</strong><br>${preview.existingTopics === 1 ? 'tópico preservado' : 'tópicos preservados'}</div><div><strong>${preview.metadataUpdates || 0}</strong><br>${preview.metadataUpdates === 1 ? 'vínculo atualizado' : 'vínculos atualizados'}</div></div><p class="form-hint">Preservação: IDs, progresso, sessões, revisões e escolhas personalizadas.</p>${preview.sources?.length ? `<p class="form-hint">Fontes: ${preview.sources.map((source: any) => escapeHtml(sourceLabel(source))).join(' · ')}</p>` : ''}${(preview.warnings || []).map((item: any) => `<p class="form-hint">${escapeHtml(item)}</p>`).join('')}`;
+  const beyondLimit: string[] = preview.beyondLimit || [];
+  const limitNotice = beyondLimit.length
+    ? `<div class="exam-import-limit" role="status"><strong>Seu plano acompanha até ${preview.subjectLimit} disciplinas.</strong><p>Entram as de maior peso na prova. ${beyondLimit.length === 1 ? 'Fica' : 'Ficam'} para o Pro: ${beyondLimit.map(name => escapeHtml(name)).join(', ')}.</p><p>Para escolher outras, volte e desmarque as que você não quer agora.</p></div>`
+    : '';
+  const card = (count: number, one: string, many: string) =>
+    `<div><strong>${count}</strong><br>${count === 1 ? one : many}</div>`;
+  const existing = preview.existingTopics || 0;
+  return `${limitNotice}<p>Confira o que entra no seu estudo.</p><div class="exam-import-summary">${card(subjects, 'disciplina', 'disciplinas')}${card(total, 'tópico', 'tópicos')}${card(preview.addedSubjects || 0, 'disciplina nova', 'disciplinas novas')}${card(preview.addedTopics || 0, 'tópico novo', 'tópicos novos')}${existing ? card(existing, 'tópico que você já tinha', 'tópicos que você já tinha') : ''}</div><p class="form-hint">Seu progresso, suas sessões e revisões continuam como estão.</p>${preview.sources?.length ? `<p class="form-hint">Fonte: ${preview.sources.map((source: any) => escapeHtml(sourceLabel(source))).join(' · ')}</p>` : ''}${(preview.warnings || []).map((item: any) => `<p class="form-hint">${escapeHtml(item)}</p>`).join('')}`;
 }
 export function renderExamImport(model: Record<string, any>, options: any = {}) {
   if (model.step === 1) return renderPresetStep(model, options);

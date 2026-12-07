@@ -1,6 +1,8 @@
 import { freezePlanExecution } from '../../domain/planning/plan-execution-snapshot.js';
 import { PLAN_RESERVE_RATIO } from './plan-reserve.js';
 const ACTIVE_STATUSES = new Set(['planned', 'in_progress', 'partial', 'completed', 'deferred']);
+/** Motivo padrão de um bloco do plano semanal; a interface não o repete sob o rótulo "Plano semanal". */
+export const WEEKLY_PLAN_ITEM_REASON = 'Distribuição confirmada do plano semanal';
 const clampMinutes = (value: unknown) => Math.max(0, Math.round(Number(value) || 0));
 
 function existingSourceKeys(plans: any[] | null | undefined, studyPlanId: string) {
@@ -82,10 +84,11 @@ export function buildDailyPlanProposal({
   studyPlan.items
     .filter((item: any) => allowed(item.topicId || item.id) && !existingKeys.has(item.id))
     .forEach((item: any) => {
+      // Ordem de execução no dia: teoria antes de questões, revisão por último.
       const mixes = [
-        ['review', item.activityMix?.reviews],
-        ['questions', item.activityMix?.questions],
         ['study', item.activityMix?.theory],
+        ['questions', item.activityMix?.questions],
+        ['review', item.activityMix?.reviews],
       ].filter(([, minutes]) => clampMinutes(minutes) > 0);
       (mixes.length ? mixes : [['study', item.minutes]]).forEach(([type, minutes]) =>
         candidates.push({
@@ -228,7 +231,7 @@ export function applyDailyPlanProposal({
         reason:
           source.origin === 'review'
             ? 'Revisão prevista para o período'
-            : 'Distribuição confirmada do plano semanal',
+            : WEEKLY_PLAN_ITEM_REASON,
         action:
           source.type === 'questions'
             ? 'Resolver questões'

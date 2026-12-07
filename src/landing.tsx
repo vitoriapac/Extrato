@@ -11,6 +11,7 @@ import {
   billingCycleParam,
   PRO_SALES_OPEN,
   PRO_TIER_LIMITS,
+  CARD_PAYMENTS_ENABLED,
   type BillingCycle,
 } from './domain/billing/entitlements.js';
 import { Badge } from './ui/primitives/badge.js';
@@ -118,13 +119,16 @@ const eyebrow = 'landing-eyebrow';
 const navLink = 'landing-nav-link';
 const footLink = 'landing-nav-link px-0! min-w-touch justify-start';
 const sectionTitle = 'landing-section-title';
+const PAY_WITH = CARD_PAYMENTS_ENABLED ? 'no Pix ou no cartão' : 'no Pix';
+const payUpfront = (installments: number) =>
+  CARD_PAYMENTS_ENABLED ? `À vista no Pix ou em até ${installments}x no cartão` : 'No Pix';
 const comparisonRows = [
   ['Disciplinas ativas', `Até ${FREE_TIER_LIMITS.maxActiveSubjects}`, `Até ${PRO_TIER_LIMITS.maxActiveSubjects}`],
   ['Concursos ativos', String(FREE_TIER_LIMITS.maxActiveExams), `Até ${PRO_TIER_LIMITS.maxActiveExams}`],
   ['Caderno de erros', `Até ${FREE_TIER_LIMITS.maxErrorFlashcards} flashcards`, `Até ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} flashcards`],
   ['Onde ficam os dados', 'Neste navegador + backup JSON', 'Sincronização automática na nuvem'],
   ['Simulador "E se?" e PDF A4', 'Prévia limitada', 'Simulador completo e PDF A4'],
-  ['Valor no PIX', 'R$ 0 (sem cadastro)', 'R$ 19,90/mês, R$ 99,90/semestre ou R$ 178,80/ano'],
+  [CARD_PAYMENTS_ENABLED ? 'Valor (Pix ou cartão)' : 'Valor no Pix', 'R$ 0 (sem cadastro)', 'R$ 19,90/mês, R$ 99,90/semestre ou R$ 178,80/ano'],
 ];
 
 const featuredEditais = [
@@ -246,7 +250,7 @@ function LandingPricing() {
             <p class="mt-2 mb-0 text-content-secondary">
               Para editais maiores e análises avançadas.
               {PRO_SALES_OPEN
-                ? ' Assine no PIX, com reembolso integral em 7 dias.'
+                ? ` Assine ${PAY_WITH}, com reembolso integral em 7 dias.`
                 : ' Ainda não disponível para contratação.'}
             </p>
             <div
@@ -284,10 +288,10 @@ function LandingPricing() {
               </p>
               <p class="mt-2 mb-0 text-sm text-content-secondary">
                 {cycle === 'annual'
-                  ? `No Pix. Equivale a ${offer.monthlyEquivalentFormatted}/mês, economia de ${ANNUAL_SAVINGS_FORMATTED} no ano.`
+                  ? `${payUpfront(12)}. Equivale a ${offer.monthlyEquivalentFormatted}/mês, economia de ${ANNUAL_SAVINGS_FORMATTED} no ano.`
                   : cycle === 'semiannual'
-                    ? `No Pix. Equivale a ${offer.monthlyEquivalentFormatted}/mês, economia de ${SEMIANNUAL_SAVINGS_FORMATTED} no semestre.`
-                    : 'Cobrança mensal via Pix'}
+                    ? `${payUpfront(6)}. Equivale a ${offer.monthlyEquivalentFormatted}/mês, economia de ${SEMIANNUAL_SAVINGS_FORMATTED} no semestre.`
+                    : `Cobrança mensal ${PAY_WITH}`}
               </p>
             </div>
             <ul

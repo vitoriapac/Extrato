@@ -225,6 +225,15 @@ test('ExamImportModalController - entrada via página pública (?edital=) hidrat
   assert.equal(controller.state.step, 2);
   assert.equal(controller.state.topicIds.has('sub-1:top-1'), true);
 
+  // Assistente com concurso escolhido no passo 1 também pula a escolha.
+  await controller.openExamImport('bb-preset', 'onboarding');
+  assert.equal(controller.state.step, 2);
+  assert.equal(controller.state.topicIds.has('sub-1:top-1'), true);
+
+  // Sem concurso escolhido, o assistente abre na lista.
+  await controller.openExamImport('undecided', 'onboarding');
+  assert.equal(controller.state.step, 1);
+
   // Abertura padrão sem origin public_page mantém passo 1 e 0 tópicos marcados.
   await controller.openExamImport('bb-preset');
   assert.equal(controller.state.step, 1);

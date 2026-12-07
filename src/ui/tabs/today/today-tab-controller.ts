@@ -31,6 +31,7 @@ import { createTodayJournalController } from './today-journal-controller.js';
 import { createTodayAssistantController } from './today-assistant-controller.js';
 import { createTodayBannersController } from './today-banners-controller.js';
 import { createDailyFocusController } from '../../controllers/preferences-controller.js';
+import { WEEKLY_PLAN_ITEM_REASON } from '../../../application/planning/distribute-study-plan.js';
 
 const PRIORITY_TIER_EMOJI: Record<string, string> = {
   Alta: 'alert-circle',
@@ -713,7 +714,7 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
           <span class="subject-color-swatch subject-color-${colorSlot} shrink-0" aria-hidden="true"></span>
           <span>${escapeHtml(item.subjectName || getSubjectName(item.subjectId) || 'Disciplina')} — ${escapeHtml(item.topicName || getTopicName(item.topicId) || 'Tópico')}</span>
         </div>
-        <div class="plano-item-reason">${escapeHtml(item.reason)}</div>
+        ${item.reason && item.reason !== WEEKLY_PLAN_ITEM_REASON ? `<div class="plano-item-reason">${escapeHtml(item.reason)}</div>` : ''}
         <div class="plano-item-reason">${[formatPlanMinutes(item.plannedMinutes), item.action && escapeHtml(item.action), item.recommendedQuestions && item.recommendedQuestions + ' questões'].filter(Boolean).join(' · ')}</div>
         ${achievementMark && achievementMark.itemId === item.id ? `<div class="plano-item-achievement" data-achievement-mark="${escapeAttr(achievementMark.achievementId)}">${renderIconSvg('award', { size: 13, className: 'icon-inline' })}<span>${escapeHtml(achievementMark.text)}</span></div>` : ''}
         <div class="plano-item-progress" title="${progress}% executado"><span style="width:${progress}%"></span></div>

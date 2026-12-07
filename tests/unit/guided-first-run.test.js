@@ -175,7 +175,7 @@ test('calculatePlanFeasibility avalia viabilidade e ritmo pedagógico', () => {
   });
   assert.ok(comfortable);
   assert.equal(comfortable.status, 'comfortable');
-  assert.equal(comfortable.badgeText, 'Excelente');
+  assert.equal(comfortable.badgeText, 'Com folga');
   assert.equal(comfortable.coverageRatio, 2.0);
 
   // Cenário 2: Equilibrado (1.0 <= coverageRatio < 1.25)

@@ -12,6 +12,10 @@ import {
 import { createEditalImportFacade } from '../../application/subjects/edital-import-facade.js';
 import { createExamImportController } from './exam-import-controller.js';
 import {
+  catalogSubjectsBeyondLimit,
+  remainingSubjectSlots,
+} from '../../application/billing/paywall-triggers.js';
+import {
   ensureCatalogExamProfiles,
   upsertExamProfile,
 } from '../../application/exams/exam-profiles-sync.js';
@@ -179,6 +183,20 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
     ensureCatalogExamProfiles(state, tags, today);
   }
 
+  /** Seleção que cabe no plano: disciplinas novas além do limite ficam fora da prévia e da importação. */
+  function selectionWithinLimit() {
+    const full = editalImportFacade.preview(examImportState.subjectIds, examImportState.topicIds);
+    const activeCount = (ctx.state.subjects || []).filter((s: { archived?: boolean }) => !s?.archived).length;
+    const entries: Array<{ existing?: unknown; subject: { id: string; name: string } }> =
+      full?.selection || [];
+    const newSubjects = entries.filter(entry => !entry.existing).map(entry => entry.subject);
+    const remaining = remainingSubjectSlots(activeCount);
+    const beyondLimit = catalogSubjectsBeyondLimit(newSubjects, remaining);
+    const subjectIds = new Set(examImportState.subjectIds);
+    beyondLimit.forEach(subject => subjectIds.delete(subject.id));
+    return { subjectIds, beyondLimit, maxSubjects: activeCount + remaining };
+  }
+
   function syncExamSubjectCheckboxes() {
     syncExamSubjectCheckboxesView(ctx.document, examImportState, selectedExamPreset());
   }
@@ -188,10 +206,14 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
     const back = ctx.document.getElementById('examImportBackBtn');
     const next = ctx.document.getElementById('examImportNextBtn') as HTMLButtonElement | null;
     const preset = selectedExamPreset();
-    const preview =
-      examImportState.step === 3
-        ? editalImportFacade.preview(examImportState.subjectIds, examImportState.topicIds)
-        : null;
+    const limited = examImportState.step === 3 ? selectionWithinLimit() : null;
+    const preview = limited
+      ? {
+          ...editalImportFacade.preview(limited.subjectIds, examImportState.topicIds),
+          beyondLimit: limited.beyondLimit.map(subject => subject.name),
+          subjectLimit: limited.maxSubjects,
+        }
+      : null;
     const model = buildExamImportViewModel({
       state: examImportState,
       preset,
@@ -236,7 +258,10 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
       await ctx.ensureExamCatalog();
       const requestedId = typeof initialPreset === 'string' ? initialPreset : initialPreset?.id;
       const preset = ctx.EXAM_PRESETS.find(item => item.id === requestedId) || ctx.EXAM_PRESETS[0];
-      if (origin === 'public_page' && requestedId && preset?.id === requestedId && ctx.ensureExamPreset) {
+      // Concurso já escolhido (página pública ou passo 1 do assistente): não pedir de novo.
+      const chosenPreset =
+        (origin === 'public_page' || origin === 'onboarding') && Boolean(requestedId) && preset?.id === requestedId;
+      if (chosenPreset && ctx.ensureExamPreset) {
         await ctx.ensureExamPreset(preset.id);
       }
       examImportOrigin = origin;
@@ -246,9 +271,7 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
         ctx.document.activeElement as HTMLElement | null
       );
       if (
-        origin === 'public_page' &&
-        requestedId &&
-        preset?.id === requestedId &&
+        chosenPreset &&
         Array.isArray(preset.subjects) &&
         preset.subjects.length > 0
       ) {
@@ -337,7 +360,7 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
       const fromPublicPage = examImportOrigin === 'public_page';
       const preset = selectedExamPreset();
       const result = editalImportFacade.confirm(
-        examImportState.subjectIds,
+        selectionWithinLimit().subjectIds,
         examImportState.topicIds
       );
       applyPresetBlueprintDefaults(preset);
@@ -350,7 +373,7 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
         ctx.activateTab('dashboard');
       }
       ctx.showToast(
-        `${ctx.pluralize(result.addedSubjects, 'disciplina')}, ${ctx.pluralize(result.addedTopics, 'tópico')} e ${ctx.pluralize(result.metadataUpdates, 'vínculo')} atualizados.`
+        `Edital carregado: ${ctx.pluralize(result.addedSubjects, 'disciplina nova', 'disciplinas novas')} e ${ctx.pluralize(result.addedTopics, 'tópico novo', 'tópicos novos')}.`
       );
     },
   });

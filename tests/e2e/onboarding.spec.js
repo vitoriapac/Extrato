@@ -119,7 +119,6 @@ test('primeiro acesso sem dados salvos mostra boas-vindas, 0 etapas e pacotes', 
   await expect(overlay.locator('[aria-current="step"]')).toContainText('Concurso e prova');
   await expect(overlay.locator('.is-complete')).toHaveCount(0);
   await expect(overlay.locator('#guidedExamPreset')).toHaveValue('undecided');
-  await overlay.locator('#guidedOnboardingContent summary').filter({ hasText: 'Data da prova (opcional)' }).click();
   await overlay.locator('#guidedExamDate').fill('2027-03-14');
   await overlay.locator('[data-guided-action="next"]').click();
   await overlay.locator('[data-guided-action="next"]').click();
@@ -180,7 +179,6 @@ test('primeiro uso preserva escolhas e chega à prévia do plano', async ({ page
   await page.locator(OPEN_GUIDED).first().click();
   await expect(overlay).toBeVisible();
   await expect(overlay).toContainText(/Por que isso importa\?/i);
-  await overlay.locator('#guidedOnboardingContent summary').filter({ hasText: 'Data da prova (opcional)' }).click();
   await page.locator('#guidedExamDate').fill('2027-03-14');
   await clickButton('Continuar');
   await expect(overlay).toContainText('Quanto tempo cabe na sua semana?');
@@ -331,7 +329,6 @@ for (const theme of ['light', 'dark'])
       expect(
         await goalControl.evaluate(input => input.getBoundingClientRect().height)
       ).toBeGreaterThanOrEqual(44);
-      await overlay.locator('#guidedOnboardingContent summary').filter({ hasText: 'Data da prova (opcional)' }).click();
       await page.locator('#guidedExamDate').fill('2027-03-14');
       await next().click();
       await assertLayering(1);
@@ -347,7 +344,6 @@ test('cancelar edital devolve foco e escolhas ao onboarding sem diálogos concor
   page,
 }) => {
   await page.locator(OPEN_GUIDED).first().click();
-  await page.locator('#guidedOnboardingContent summary').filter({ hasText: 'Data da prova (opcional)' }).click();
   await page.locator('#guidedExamDate').fill('2027-03-14');
   await page.locator('#guidedOnboardingOverlay [data-guided-action="next"]').click();
   await page.locator('[data-guided-day="1"]').fill('2');
@@ -371,7 +367,6 @@ test('cancelar edital devolve foco e escolhas ao onboarding sem diálogos concor
 
 test('importação CSV retorna à prévia do onboarding sem sobrepor diálogos', async ({ page }) => {
   await page.locator(OPEN_GUIDED).first().click();
-  await page.locator('#guidedOnboardingContent summary').filter({ hasText: 'Data da prova (opcional)' }).click();
   await page.locator('#guidedExamDate').fill('2027-03-14');
   await page.locator('#guidedOnboardingOverlay [data-guided-action="next"]').click();
   await page.locator('[data-guided-day="1"]').fill('2');
@@ -406,7 +401,6 @@ test('cadastro manual preserva rascunhos e adiciona matérias ao continuar', asy
     api.renderAll();
   });
   await page.locator(OPEN_GUIDED).first().click();
-  await page.locator('#guidedOnboardingContent summary').filter({ hasText: 'Data da prova (opcional)' }).click();
   await page.locator('#guidedExamDate').fill('2027-03-14');
   await page.locator('#guidedOnboardingOverlay [data-guided-action="next"]').click();
   await page.locator('#guidedOnboardingOverlay [data-guided-action="next"]').click();
@@ -450,7 +444,6 @@ test('prazo longo mantém coerência entre prévia semanal e atividade diária',
   });
   const overlay = page.locator('#guidedOnboardingOverlay');
   await page.locator(OPEN_GUIDED).first().click();
-  await overlay.locator('#guidedOnboardingContent summary').filter({ hasText: 'Data da prova (opcional)' }).click();
   await overlay.locator('#guidedExamDate').fill('2027-05-07');
   await overlay.locator('[data-guided-action="next"]').click();
   await overlay.locator('[data-guided-availability-preset="work_study"]').click();
@@ -508,7 +501,6 @@ test('campos da configuração possuem nomes acessíveis e retorno por teclado',
   await page.keyboard.press('Enter');
   const overlay = page.locator('#guidedOnboardingOverlay');
   await expect(page.getByRole('combobox', { name: 'Concurso do primeiro acesso' })).toBeVisible();
-  await overlay.locator('summary').filter({ hasText: 'Data da prova (opcional)' }).click();
   await expect(overlay.getByLabel('Data da prova', { exact: true })).toBeVisible();
   await overlay.getByLabel('Data da prova', { exact: true }).fill('2027-03-14');
   await overlay.locator('[data-guided-action="next"]').click();
@@ -531,7 +523,6 @@ test('atalhos no wizard inicial agilizam data e rotina', async ({ page }) => {
   await open.click();
   const overlay = page.locator('#guidedOnboardingOverlay');
   await expect(overlay).toBeVisible();
-  await overlay.locator('#guidedOnboardingContent summary').filter({ hasText: 'Data da prova (opcional)' }).click();
 
   // 1. Clicar no atalho de 6 meses (pré-edital)
   const shortcut6m = overlay.locator('[data-guided-date-offset="180"]');

@@ -289,7 +289,7 @@ test('Governança Onda 3 — zero emojis, zero hex solto, zero innerHTML/style e
     assert.ok(!/\bstyle=/.test(src), `Style inline proibido em ${file}`);
     const checkTitleSrc =
       file === 'src/ui/modals/SessionModalSheet.tsx'
-        ? src.replace('title="Confirmar depósito de estudo"', '')
+        ? src.replace('title="Registrar sessão de estudo"', '')
         : src;
     assert.ok(!/\btitle=/.test(checkTitleSrc), `Atributo title= proibido em ${file}`);
   }
@@ -302,4 +302,35 @@ test('Governança Onda 3 — zero emojis, zero hex solto, zero innerHTML/style e
   assert.ok(indexHtml.includes('id="calendarViewSwitchMount"'));
   assert.ok(indexHtml.includes('id="metasSubtabsMount"'));
   assert.ok(!indexHtml.includes('id="metasTab-semana"'));
+});
+
+test('Disciplinas: filtro por concurso só lista concursos configurados e some com um só', () => {
+  const props = configuredExamTags => ({
+    subjects: [
+      {
+        id: 's1',
+        name: 'Português',
+        collapsed: true,
+        archived: false,
+        topics: [{ id: 't1', name: 'Crase', status: 'Não iniciado', examTags: ['bb', 'tjsp', 'pc-sp'] }],
+      },
+    ],
+    archivedSubjects: [],
+    configuredExamTags,
+    subjectProgressFn: () => 0,
+    subjectTopicFilters: new Map(),
+    subjectTopicPages: new Map(),
+    openNotesIds: new Set(),
+    statusOptions: ['Não iniciado'],
+    statusClasses: {},
+    difficultyOptions: [],
+    difficultyClasses: {},
+    topicMatchesExamFn: () => true,
+    matchesSearchFn: () => true,
+    pluralizeFn: (c, s) => `${c} ${s}`,
+  });
+  assert.doesNotMatch(render(h(SubjectsTab, props(['bb']))), /exam-scope-filter/);
+  const two = render(h(SubjectsTab, props(['bb', 'tjsp'])));
+  assert.match(two, /data-exam-filter="tjsp"/);
+  assert.doesNotMatch(two, /data-exam-filter="pc-sp"/);
 });

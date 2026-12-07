@@ -6,6 +6,22 @@ import { ProgressBar } from '../primitives/progress-bar.js';
 import { Badge } from '../primitives/badge.js';
 import { Icon } from '../primitives/icon.js';
 
+// O título acompanha o próximo passo pendente, para não pedir "comece" a quem já estudou.
+const MISSION_COPY: Record<'plan' | 'session' | 'questions', { title: string; text: string }> = {
+  plan: {
+    title: 'Monte seu plano de estudos',
+    text: 'Com objetivo, rotina e matérias, o Extrato mostra o que estudar a cada dia.',
+  },
+  session: {
+    title: 'Comece a estudar hoje',
+    text: 'Seu plano semanal está pronto. Inicie a primeira atividade no cronômetro.',
+  },
+  questions: {
+    title: 'Falta um passo: registre questões',
+    text: 'Sua primeira sessão já conta. Com questões registradas, o diagnóstico passa a medir seu acerto.',
+  },
+};
+
 export interface FirstStepsMissionProps {
   model: FirstStepsMissionModel;
   onDismiss?: () => void;
@@ -92,11 +108,10 @@ export function FirstStepsMission({
         {/* Título e Barra de Progresso */}
         <div className="flex flex-col gap-1">
           <h3 id="firstStepsMissionTitle" className="text-base font-semibold text-primary m-0">
-            Comece a estudar hoje
+            {MISSION_COPY[model.activeMission?.id || 'session'].title}
           </h3>
           <p className="text-xs text-secondary m-0">
-            Seu plano semanal está pronto. Realize suas primeiras atividades práticas para alimentar
-            os diagnósticos de prontidão e retenção.
+            {MISSION_COPY[model.activeMission?.id || 'session'].text}
           </p>
           <div className="mt-1">
             <ProgressBar

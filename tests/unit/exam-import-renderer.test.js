@@ -64,3 +64,13 @@ test('passo 1 busca concurso por nome ou descrição, sem acento', async () => {
   const empty = buildExamImportViewModel({ state: { ...state, presetQuery: 'xyz' }, presets });
   assert.match(renderPresetStep(empty, { escapeHtml: esc }), /Nenhum concurso encontrado/);
 });
+
+test('prévia avisa quais disciplinas ficam para o Pro quando o edital passa do limite', () => {
+  const withLimit = renderPreviewStep({
+    preview: { addedSubjects: 8, beyondLimit: ['Redação', 'Inglês <b>'], subjectLimit: 8 },
+  });
+  assert.match(withLimit, /class="exam-import-limit"/);
+  assert.match(withLimit, /até 8 disciplinas/);
+  assert.match(withLimit, /Ficam para o Pro: Redação, Inglês &lt;b&gt;\./);
+  assert.doesNotMatch(renderPreviewStep({ preview: { addedSubjects: 3 } }), /exam-import-limit/);
+});

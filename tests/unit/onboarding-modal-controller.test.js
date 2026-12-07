@@ -392,3 +392,45 @@ test('onboardingModalController: fechamento restaura foco em fallback visível q
   controller.closeGuidedOnboarding();
   assert.equal(dashboardTab.isFocused, true);
 });
+
+test('onboardingModalController: quem ainda não informou horas chega à rotina com folga no domingo', () => {
+  const { document } = createMockDom();
+  const defaultHours = { 0: 2.5, 1: 2.5, 2: 2.5, 3: 2.5, 4: 2.5, 5: 2.5, 6: 2.5 };
+  const run = metas => {
+    const state = { examDate: null, metas, subjects: [], studySessions: [], studyPlans: [], dailyPlans: [] };
+    const updates = {};
+    const uiState = { onboarding: { open: true, currentStep: 'goal' } };
+    const controller = createOnboardingModalController({
+      document,
+      getState: () => state,
+      getUiState: () => uiState,
+      isDemoMode: () => false,
+      ensureExamCatalog: async () => {},
+      showToast: () => {},
+      escapeHtml: s => s,
+      escapeAttr: s => s,
+      formatPlanMinutes: m => `${m}m`,
+      todayISO: () => '2026-10-28',
+      examPresets: [],
+      difficultyOptions: ['Fácil', 'Médio', 'Difícil'],
+      subjectService: { updateTopic: () => {} },
+      getSubjectById: () => null,
+      activeSubjects: () => [],
+      scheduleSave: () => {},
+      persistAndRender: () => {},
+      updateMetaHoursDay: (day, value) => {
+        updates[day] = Number(value);
+      },
+      render: () => {},
+      activateTab: () => {},
+      syncModalShell: () => {},
+    });
+    const target = { closest: sel => (sel === '[data-guided-action]' ? { dataset: { guidedAction: 'availability' } } : null) };
+    controller.handleOverlayClick({ target });
+    return updates;
+  };
+  const fresh = run({ horasPorDia: { ...defaultHours } });
+  assert.equal(fresh['0'], 0);
+  assert.equal(Object.values(fresh).reduce((a, b) => a + b, 0), 17.5);
+  assert.deepEqual(run({ horasPorDia: { ...defaultHours }, horasInformadas: true }), {});
+});

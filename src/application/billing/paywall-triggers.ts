@@ -92,6 +92,49 @@ export function isEntitlementAllowed({
   return entitlements.canExportStrategicPdf;
 }
 
+/** Vagas de disciplina que ainda cabem no plano atual (Gratuito, Pro ou demonstração). */
+export function remainingSubjectSlots(
+  activeCount: number,
+  profile: UserSubscriptionProfile | null = loadCachedProfile(),
+  isDemoMode = readAppMode(globalThis.sessionStorage) === APP_MODES.DEMO
+): number {
+  return checkSubjectLimit(activeCount, resolveEntitlements(profile, Date.now(), { isDemoMode }))
+    .remaining;
+}
+
+type CatalogSubject = {
+  id: string;
+  name: string;
+  examMetrics?: Record<string, { expectedQuestions?: number | null; questionWeight?: number | null }>;
+};
+
+/** Peso na prova: questões × peso da maior fonte. Disciplina que é só parte de outra fica com 0. */
+const catalogSubjectScore = (subject: CatalogSubject) =>
+  Math.max(
+    0,
+    ...Object.values(subject.examMetrics || {}).map(
+      metric => (Number(metric?.expectedQuestions) || 0) * (Number(metric?.questionWeight) || 1)
+    )
+  );
+
+/**
+ * Disciplinas novas de um edital que não cabem nas vagas restantes.
+ * Ficam as de maior peso na prova; empate mantém a ordem do edital.
+ */
+export function catalogSubjectsBeyondLimit<T extends CatalogSubject>(
+  newSubjects: readonly T[],
+  remaining: number
+): T[] {
+  const slots = Math.max(0, Math.floor(remaining));
+  if (newSubjects.length <= slots) return [];
+  return newSubjects
+    .map((subject, index) => ({ subject, index, score: catalogSubjectScore(subject) }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(slots)
+    .sort((a, b) => a.index - b.index)
+    .map(entry => entry.subject);
+}
+
 export interface FreePlanUsageMeter {
   kind: 'subject' | 'flashcard';
   current: number;

@@ -102,8 +102,9 @@ export function calculatePlanFeasibility({
       totalAvailableHours,
       totalNeededHours,
       coverageRatio: Math.round(coverageRatio * 100) / 100,
-      badgeText: 'Excelente',
-      verdictMessage: 'Ritmo sustentável com margem folgada para revisões e imprevistos.',
+      badgeText: 'Com folga',
+      verdictMessage:
+        'O prazo cobre o edital com folga. Por isso a semana não usa toda a sua disponibilidade: sobra tempo para revisões e imprevistos.',
     };
   }
   if (coverageRatio >= 1.0) {
