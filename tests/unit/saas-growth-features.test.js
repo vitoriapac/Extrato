@@ -295,7 +295,7 @@ test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem d
   };
   const renewal = buildRenewalStatementEmail({ ...renewalBase, autoRenew: true, stats });
   assert.match(renewal.subject, /Pro Mensal renovado/);
-  assert.match(renewal.text, /40h00 em 30 sessão/);
+  assert.match(renewal.text, /40h00 em 30 sessões/);
   assert.match(renewal.text, /sequência de 12 dias/);
   assert.match(renewal.text, /R\$ 0,50 por hora estudada/);
   assert.match(renewal.text, /Próxima cobrança automática: 07\/01\/2027, R\$ 19,90 no cartão/);

@@ -148,10 +148,13 @@ test('resumo semanal enriquecido e mensagem pronta de indicação para WhatsApp 
     streakDays: 5,
     dueReviewsCount: 6,
   });
-  assert.match(email.text, /5\/7 dia\(s\) \(71% de constância\)/);
+  assert.match(email.text, /5 de 7 dias \(71% de constância\)/);
   assert.match(email.text, /sequência de 5 dias/);
-  assert.match(email.text, /6 pendente\(s\)/);
+  assert.match(email.text, /6 pendentes\./);
   assert.equal(emojiRegex.test(email.text + email.html), false);
+  const single = buildWeeklyDigest('Maria', { totalMinutes: 30, activeDaysCount: 1, sessionsCount: 1, dueReviewsCount: 1 });
+  assert.match(single.text, /1 sessão\./);
+  assert.match(single.text, /1 pendente\./);
 
   const msg = buildReferralShareMessage('https://extratoestudos.com.br/app?ref=MARIAB12');
   assert.match(msg, /\+30 dias extras no Pro/);

@@ -13,7 +13,7 @@ import { corsFor } from '../_shared/cors.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from '../_shared/supabase.ts';
 import { sendTransactionalEmail } from '../_shared/resend-mailer.ts';
-import { escapeHtml } from '../_shared/resend-webhook-logic.ts';
+import { renderBrandedEmailHtml } from '../_shared/email-layout.ts';
 
 /** O PostgREST já validou a assinatura em authenticateRequest; aqui só se lê o `sub`. */
 function tokenSubject(authHeader: string): string | null {
@@ -88,7 +88,16 @@ serveWithAlerts('account-delete', async (req: Request) => {
       to: email,
       subject: 'Sua conta no Extrato de Estudos foi excluída',
       text,
-      html: `<p>${escapeHtml(text)}</p>`,
+      html: renderBrandedEmailHtml({
+        eyebrow: 'Exclusão de conta',
+        title: 'Sua conta foi excluída',
+        paragraphs: [
+          `Sua conta no Extrato de Estudos foi excluída em ${deletedAt}.`,
+          'Perfil, assinatura e dados salvos na nuvem foram apagados.',
+          'Os estudos guardados no seu navegador continuam só no seu aparelho.',
+        ],
+        footerNote: 'Este é o último e-mail sobre esta conta. Dúvidas: privacidade@extratoestudos.com.br',
+      }),
       idempotencyKey: `account-deleted-${id}`,
       templateId: 'lgpd_account_deleted',
     });

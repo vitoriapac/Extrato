@@ -14,6 +14,7 @@ import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from '../_shared/supabase.ts';
 import { sendTransactionalEmail } from '../_shared/resend-mailer.ts';
 import { escapeHtml } from '../_shared/resend-webhook-logic.ts';
+import { renderBrandedEmailHtml } from '../_shared/email-layout.ts';
 
 const REFUND_WINDOW_MS = 7 * 86_400_000;
 
@@ -114,18 +115,24 @@ serveWithAlerts('refund-request', async (req: Request) => {
   }
 
   if (email && emailVerified) {
-    const text = [
+    const paragraphs = [
       `Olá, ${displayName || 'Estudante'}.`,
       `Recebemos seu pedido de reembolso de R$ ${amount}. A devolução é integral e sai pelo mesmo meio do pagamento (PIX para a chave pagadora).`,
       'Quando o estorno for concluído, sua conta volta ao plano Gratuito. Os estudos guardados no seu aparelho continuam lá.',
       'Dúvidas: suporte@extratoestudos.com.br',
-    ].join('\n');
+    ];
     await sendTransactionalEmail({
       apiKey,
       to: email,
       subject: 'Recebemos seu pedido de reembolso',
-      text,
-      html: toHtml(text),
+      text: paragraphs.join('\n'),
+      html: renderBrandedEmailHtml({
+        eyebrow: 'Reembolso',
+        title: 'Recebemos seu pedido de reembolso',
+        paragraphs,
+        ctaLabel: 'Abrir Minha conta',
+        ctaUrl: 'https://extratoestudos.com.br/app?conta=1',
+      }),
       idempotencyKey: `refund-request-user-${order.id}`,
       templateId: 'refund_requested',
       userId: id,

@@ -14,6 +14,10 @@ const APP_URL = 'https://extratoestudos.com.br/app';
 const ACCOUNT_LINK = 'https://extratoestudos.com.br/app?conta=1';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
 function daysBetween(fromIso: string, toIso: string): number {
   return Math.round((Date.parse(`${toIso}T00:00:00Z`) - Date.parse(`${fromIso}T00:00:00Z`)) / 86_400_000);
 }
@@ -38,12 +42,12 @@ export function buildWeeklyDigest(
   const lines = [
     greeting,
     `Resumo da semana (${period}):`,
-    `Tempo estudado: ${hours} em ${activeDays}/7 dia(s) (${consistencyPct}% de constância), ${num('sessionsCount')} sessão(ões)${streakDays > 1 ? ` · sequência de ${streakDays} dias` : ''}.`,
+    `Tempo estudado: ${hours} em ${activeDays} de 7 dias (${consistencyPct}% de constância), ${plural(num('sessionsCount'), 'sessão', 'sessões')}${streakDays > 1 ? ` · sequência de ${streakDays} dias` : ''}.`,
     questions > 0
       ? `Questões: ${questions} (${accuracy}% de acerto).`
       : 'Nenhuma questão registrada na semana.',
     ...(dueReviewsCount > 0
-      ? [`Revisões para hoje na fila SM-2: ${dueReviewsCount} pendente(s).`]
+      ? [`Revisões para hoje na fila SM-2: ${plural(dueReviewsCount, 'pendente', 'pendentes')}.`]
       : []),
     `Abrir seu plano da semana: ${APP_URL}`,
     'Para parar de receber, desligue o resumo semanal em Minha conta.',
@@ -158,7 +162,7 @@ export function buildRenewalStatementEmail(params: {
     ? 'Ligue "E-mails de acompanhamento" em Minha conta para ver aqui, na próxima renovação, quanto você estudou no período.'
     : stats.minutes === 0
       ? 'No período que terminou, nenhuma sessão chegou ao seu extrato. Uma sessão curta hoje já recoloca o plano em movimento.'
-      : `No período que terminou você estudou ${hoursLabel} em ${stats.sessions} sessão(ões)${stats.streakDays > 1 ? `, e está numa sequência de ${stats.streakDays} dias` : ''}.`;
+      : `No período que terminou você estudou ${hoursLabel} em ${plural(stats.sessions, 'sessão', 'sessões')}${stats.streakDays > 1 ? `, e está numa sequência de ${stats.streakDays} dias` : ''}.`;
   const costParagraph =
     stats && hours >= 1
       ? `Na prática, seu Pro saiu a ${formatBrl(params.amountCents / hours)} por hora estudada.`
@@ -474,7 +478,7 @@ export function buildTrialExpiredEmail(displayName: string | null): LifecycleEma
   const text = [...paragraphs, `${ctaLabel}: ${ctaUrl}`].join('\n');
   const html = renderBrandedEmailHtml({
     eyebrow: 'Resumo do seu teste',
-    title: 'Seu teste Pro terminou — seus estudos seguem salvos',
+    title: 'Seu teste Pro terminou, e seus estudos seguem salvos',
     paragraphs,
     ctaLabel,
     ctaUrl,
@@ -500,12 +504,12 @@ export function buildPixExpiringEmail(
   const ctaLabel = 'Renovar no PIX agora';
   const subject =
     diffDays <= 1
-      ? 'Seu Extrato Pro vence amanhã — renove sem perder a sincronização'
+      ? 'Seu Extrato Pro vence amanhã: renove sem perder a sincronização'
       : `Seu Extrato Pro vence em ${diffDays} dias (${endDateBr})`;
   const paragraphs = [
     `Olá, ${displayName || 'Estudante'}.`,
     `Seu período do Extrato Pro via PIX vence em ${endDateBr}.`,
-    'Como o PIX não cobra sozinho, basta gerar o novo código em menos de 1 minuto — os dias restantes são somados automaticamente se você renovar antes do vencimento.',
+    'Como o PIX não cobra sozinho, basta gerar o novo código em menos de 1 minuto. Os dias restantes são somados automaticamente se você renovar antes do vencimento.',
   ];
   const text = [...paragraphs, `${ctaLabel}: ${ctaUrl}`].join('\n');
   const html = renderBrandedEmailHtml({
@@ -527,7 +531,7 @@ export function buildPixExpiredRecoveryEmail(
   const cicloParam = cycleQueryParam(cycle);
   const ctaUrl = `${APP_URL}?upgrade=pro&ciclo=${cicloParam}`;
   const ctaLabel = 'Reativar Extrato Pro no PIX';
-  const subject = 'Sua assinatura PIX venceu — reative em 1 minuto';
+  const subject = 'Sua assinatura PIX venceu: reative em 1 minuto';
   const paragraphs = [
     `Olá, ${displayName || 'Estudante'}.`,
     `O período do seu Extrato Pro venceu em ${endDateBr}. Seus registros locais e na nuvem continuam preservados.`,
@@ -551,7 +555,7 @@ export function buildMonthlyToAnnualNudgeEmail(displayName: string | null): Life
   const subject = 'Economize R$ 60,00 trocando seu Pro Mensal pelo Anual';
   const paragraphs = [
     `Olá, ${displayName || 'Estudante'}.`,
-    'Você já renovou seu Extrato Pro Mensal no PIX nos últimos meses. No Plano Anual (R$ 178,80 à vista por 12 meses), você paga o equivalente a R$ 14,90/mês — uma economia de R$ 60,00 no ano.',
+    'Você já renovou seu Extrato Pro Mensal no PIX nos últimos meses. No Plano Anual (R$ 178,80 à vista por 12 meses), você paga o equivalente a R$ 14,90/mês, uma economia de R$ 60,00 no ano.',
     'Além disso, seus dias restantes do ciclo atual são somados ao novo período e você resolve 1 ano inteiro em um único PIX.',
   ];
   const text = [...paragraphs, `${ctaLabel}: ${ctaUrl}`].join('\n');
