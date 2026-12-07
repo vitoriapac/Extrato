@@ -4,7 +4,7 @@
  * Módulo puramente algorítmico e determinístico em TypeScript, sem dependências de UI/DOM.
  */
 
-export const CURRENT_LEGAL_VERSION = '2026-12-v2';
+export const CURRENT_LEGAL_VERSION = '2026-12-v3';
 
 export interface LegalMetadata {
   version: string;
@@ -146,7 +146,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         'Execução de Contrato (Art. 7º, V): nome, e-mail, identificador de autenticação Clerk (sub), foto/avatar opcional e estado de estudo sincronizado para entrega do serviço.',
         'Cumprimento de Obrigação Legal e Regulatória (Art. 7º, II): CPF/CNPJ (taxId), telefone e registros fiscais de pagamento exigidos pelas autoridades tributárias, bem como registros de acesso à aplicação mantidos pelo prazo legal de 6 meses (Art. 15 da Lei nº 12.965/2014 - Marco Civil da Internet).',
         'Legítimo Interesse e Prevenção à Fraude (Art. 7º, IX e Art. 11, II, "g"): identificador de dispositivo técnico (device_id), hashes de integridade (checksum_sha256) e limites de requisições por segundo para proteção da infraestrutura.',
-        'Legítimo Interesse (Art. 7º, IX): para os e-mails de acompanhamento (dica de primeira sessão, aviso de revisões acumuladas, marcos de estudo e aviso de indicação convertida), o app envia ao abrir só contagens calculadas no seu aparelho: horas e sessões totais, sequência de dias, revisões vencidas e a data do último estudo. Nada de matérias, anotações ou questões. A opção vem ligada e pode ser desligada em Minha conta; desligar apaga essas contagens.',
+        'Legítimo Interesse (Art. 7º, IX): para os e-mails de acompanhamento (parabéns pela primeira sessão, aviso de revisões acumuladas, marcos de estudo, retomada após 7 dias sem estudar e aviso de 30 dias para a prova), o app envia ao abrir só contagens calculadas no seu aparelho: horas e sessões totais, sequência de dias, revisões vencidas, a data do último estudo e a data da prova. Nada de matérias, anotações ou questões. A opção vem ligada e pode ser desligada em Minha conta ou pelo link "Descadastrar" no rodapé de cada um desses e-mails; desligar apaga essas contagens. O aviso de indicação convertida e os e-mails de pagamento são avisos da conta e não dependem dessa opção.',
         'Consentimento (Art. 7º, I): métricas de uso do produto (telas abertas, sessões concluídas, cliques em planos), enviadas ao PostHog e à nossa base no Supabase só depois que você aceita no aviso de telemetria. Você pode revogar a qualquer momento, e os dois canais deixam de receber dados.',
         'Consentimento (Art. 7º, I): e-mail informado na pré-reserva do plano Pro, usado só para avisar sobre o lançamento; e, se você ligar o resumo semanal, os totais da semana (minutos, sessões, dias ativos e questões) calculados no seu aparelho, usados só para montar o e-mail. Desligar o resumo apaga esses totais.',
       ],

@@ -17,6 +17,7 @@ const ROOT_FILES = [
   'privacidade.html',
   'termos.html',
   'mentor.html',
+  'descadastrar.html',
 ];
 
 const SRC_RUNTIME_FILES = [
@@ -32,6 +33,7 @@ const SRC_RUNTIME_FILES = [
   'src/demo.bundle.js',
   'src/tools.bundle.js',
   'src/mentor.bundle.js',
+  'src/descadastrar.js',
   'src/status-check.js',
 ];
 

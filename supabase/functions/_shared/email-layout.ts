@@ -12,6 +12,8 @@ export interface BrandedEmailOptions {
   ctaLabel?: string;
   ctaUrl?: string;
   footerNote?: string;
+  /** Link "Descadastrar" no rodapé (só https). */
+  unsubscribeUrl?: string;
 }
 
 const BRAND_MOSS = '#1E3F35';
@@ -61,6 +63,11 @@ export function renderBrandedEmailHtml(options: BrandedEmailOptions): string {
     options.footerNote ||
     'Você está recebendo este aviso sobre sua conta no Extrato de Estudos. Gerencie suas preferências em Minha conta.';
 
+  const unsubscribeHref = sanitizeHref(options.unsubscribeUrl);
+  const unsubscribeHtml = unsubscribeHref
+    ? ` <a href="${escapeHtml(unsubscribeHref)}" target="_blank" rel="noopener noreferrer" style="color:${BRAND_MUTED};text-decoration:underline;">Descadastrar destes e-mails</a>`
+    : '';
+
   return `<!doctype html>
 <html lang="pt-BR">
 <body style="margin:0;padding:0;background-color:${BRAND_PAGE};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:${BRAND_TEXT};">
@@ -85,7 +92,7 @@ export function renderBrandedEmailHtml(options: BrandedEmailOptions): string {
           </tr>
           <tr>
             <td style="padding:16px 28px 22px;border-top:1px solid ${BRAND_BORDER};font-size:12px;line-height:1.5;color:${BRAND_MUTED};">
-              ${escapeHtml(footerText)}
+              ${escapeHtml(footerText)}${unsubscribeHtml}
             </td>
           </tr>
         </table>

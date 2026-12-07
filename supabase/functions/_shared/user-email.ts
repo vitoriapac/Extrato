@@ -20,7 +20,7 @@ export async function sendUserEmailOnce(
   admin: any,
   userId: string,
   templateId: string,
-  build: (profile: EmailProfile) => { key: string; content: LifecycleEmailContent }
+  build: (profile: EmailProfile) => { key: string; content: LifecycleEmailContent; headers?: Record<string, string> }
 ): Promise<void> {
   try {
     const apiKey = Deno.env.get('RESEND_API_KEY') ?? '';
@@ -32,7 +32,7 @@ export async function sendUserEmailOnce(
       .maybeSingle();
     if (!profile?.email || !profile.email_verified) return;
 
-    const { key, content } = build(profile as EmailProfile);
+    const { key, content, headers } = build(profile as EmailProfile);
     const { data: sent } = await admin
       .from('email_logs')
       .select('id')
@@ -49,6 +49,7 @@ export async function sendUserEmailOnce(
       html: content.html,
       idempotencyKey: key,
       templateId,
+      headers,
       userId,
       adminClient: admin,
     });

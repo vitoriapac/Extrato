@@ -4,11 +4,11 @@
  * Job diário para:
  * - Lembretes de vencimento PIX (D-7, D-1), recuperação pós-vencimento (D+2) e convite Mensal -> Anual
  * - Alertas de cartão `past_due`
- * - Boas-vindas ao cadastro (até 48 h depois de criado o perfil)
  * - PIX gerado no checkout e não pago (1 h a 26 h depois do pedido)
- * - Acompanhamento (opção ligada por padrão): primeira sessão D+2, revisões acumuladas, marcos de horas e sequência
+ * - Acompanhamento (opção ligada por padrão, com link de descadastro): retomada 7 dias, 30 dias para a prova,
+ *   revisões acumuladas, marcos de horas e sequência (boas-vindas e primeira sessão saem na hora: account-email)
  * - Boas-vindas D+0, avisos D-2/D-1 e devolução pós-expiração D+7 do teste grátis
- * - Resumo semanal às segundas-feiras e nudges de retenção (7d inativo, 30d da prova)
+ * - Resumo semanal às segundas-feiras
  */
 
 import { sendOpsAlert, serveWithAlerts } from '../_shared/ops-alert.ts';
@@ -16,8 +16,8 @@ import { createClient } from '../_shared/supabase.ts';
 import { sendTransactionalEmail } from '../_shared/resend-mailer.ts';
 import { renderBrandedEmailHtml } from '../_shared/email-layout.ts';
 import { fetchAll } from '../_shared/fetch-all.ts';
+import { buildUnsubscribeLinks } from '../_shared/unsubscribe.ts';
 import {
-  buildFirstSessionNudgeEmail,
   buildMilestoneEmail,
   buildReviewsDueEmail,
   highestMilestone,
@@ -28,7 +28,6 @@ import {
   buildPixExpiringEmail,
   buildPixPendingEmail,
   buildRetentionEmail,
-  buildSignupWelcomeEmail,
   buildTrialEndingEmail,
   buildTrialExpiredEmail,
   buildTrialWelcomeEmail,
@@ -350,44 +349,21 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
     else failedCount++;
   }
 
-  // Boas-vindas ao cadastro: janela de 48 h cobre o intervalo diário do cron; a chave impede repetição.
-  const signupProfiles = await fetchAll((from, to) =>
-    adminClient
-      .from('profiles')
-      .select('id, email, display_name')
-      .eq('email_verified', true)
-      .gte('created_at', new Date(nowMs - 2 * DAY_MS).toISOString())
-      .order('id')
-      .range(from, to)
-  );
-
-  for (const profile of signupProfiles) {
-    const welcomeKey = `signup-welcome-${profile.id}`;
-    if (!profile.email || (await alreadySent(welcomeKey))) continue;
-    const msg = buildSignupWelcomeEmail(profile.display_name);
-    const result = await sendTransactionalEmail({
-      apiKey: resendApiKey,
-      to: profile.email,
-      subject: msg.subject,
-      text: msg.text,
-      html: msg.html,
-      idempotencyKey: welcomeKey,
-      templateId: 'welcome_onboarding',
-      userId: profile.id,
-      adminClient,
-    });
-    if (result.ok) sentCount++;
-    else failedCount++;
-  }
+  // Link de descadastro assinado (página do site + cabeçalho de um clique).
+  const unsubscribeSecret = Deno.env.get('EMAIL_UNSUBSCRIBE_SECRET') ?? '';
+  const linksFor = (userId: string, list: 'engagement' | 'digest') =>
+    buildUnsubscribeLinks(userId, list, unsubscribeSecret, supabaseUrl);
 
   // E-mails de acompanhamento: ligados por padrão (engagement_emails_opt_in), retrato vem do app.
   const sendEngagement = async (
     profile: { id: string; email: string },
     key: string,
     templateId: string,
-    msg: { subject: string; text: string; html: string }
+    build: (unsubscribeUrl?: string) => { subject: string; text: string; html: string }
   ) => {
     if (await alreadySent(key)) return;
+    const links = await linksFor(profile.id, 'engagement');
+    const msg = build(links?.pageUrl);
     const result = await sendTransactionalEmail({
       apiKey: resendApiKey,
       to: profile.email,
@@ -396,6 +372,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       html: msg.html,
       idempotencyKey: key,
       templateId,
+      headers: links?.headers,
       userId: profile.id,
       adminClient,
     });
@@ -403,25 +380,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
     else failedCount++;
   };
 
-  // Primeira sessão: D+2 do cadastro, se o retrato não mostra nenhuma sessão.
-  const activationProfiles = await fetchAll((from, to) =>
-    adminClient
-      .from('profiles')
-      .select('id, email, display_name, study_snapshot')
-      .eq('email_verified', true)
-      .eq('engagement_emails_opt_in', true)
-      .gte('created_at', new Date(nowMs - 3 * DAY_MS).toISOString())
-      .lt('created_at', new Date(nowMs - 2 * DAY_MS).toISOString())
-      .order('id')
-      .range(from, to)
-  );
-  for (const profile of activationProfiles) {
-    const snapshot = (profile.study_snapshot ?? {}) as Record<string, unknown>;
-    if (!profile.email || Number(snapshot.sessionsCountAllTime) > 0) continue;
-    await sendEngagement(profile, `first-session-d2-${profile.id}`, 'first_session_nudge', buildFirstSessionNudgeEmail(profile.display_name));
-  }
-
-  // Revisões acumuladas e marcos: só com retrato recente (até 14 dias).
+  // Retrato de até 30 dias: retenção (7 dias parado, 30 dias para a prova), revisões e marcos.
   const todayIsoBr = new Date(nowMs - 3 * 3_600_000).toISOString().slice(0, 10);
   const snapshotProfiles = await fetchAll((from, to) =>
     adminClient
@@ -429,7 +388,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       .select('id, email, display_name, study_snapshot, study_snapshot_at')
       .eq('email_verified', true)
       .eq('engagement_emails_opt_in', true)
-      .gte('study_snapshot_at', new Date(nowMs - 14 * DAY_MS).toISOString())
+      .gte('study_snapshot_at', new Date(nowMs - 30 * DAY_MS).toISOString())
       .order('id')
       .range(from, to)
   );
@@ -440,14 +399,23 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
     const daysSinceStudy = lastStudyOn ? Math.round((Date.parse(todayIsoBr) - Date.parse(lastStudyOn)) / DAY_MS) : null;
     const snapshotAgeDays = (nowMs - Date.parse(profile.study_snapshot_at)) / DAY_MS;
 
-    // Revisões: 10 ou mais vencidas e sem estudar há 3 dias; no máximo um a cada 14 dias.
+    for (const nudge of retentionNudges(profile.id, snapshot, todayIsoBr)) {
+      await sendEngagement(
+        profile,
+        nudge.key,
+        nudge.kind === 'inactive_7d' ? 'reactivation_7d' : 'exam_30d',
+        url => buildRetentionEmail(profile.display_name, nudge, url)
+      );
+    }
+
+    // Revisões: 10 ou mais vencidas e sem estudar há 3 dias; retrato de até 14 dias; um a cada 14 dias.
     const dueReviews = Number(snapshot.dueReviewsCount) || 0;
-    if (dueReviews >= 10 && daysSinceStudy !== null && daysSinceStudy >= 3) {
+    if (snapshotAgeDays <= 14 && dueReviews >= 10 && daysSinceStudy !== null && daysSinceStudy >= 3) {
       await sendEngagement(
         profile,
         `reviews-due-${profile.id}-${Math.floor(nowMs / (14 * DAY_MS))}`,
         'reviews_due',
-        buildReviewsDueEmail(profile.display_name, dueReviews)
+        url => buildReviewsDueEmail(profile.display_name, dueReviews, url)
       );
     }
 
@@ -456,22 +424,16 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
     const hours = highestMilestone((Number(snapshot.totalMinutesAllTime) || 0) / 60, HOUR_MILESTONES);
     const streak = highestMilestone(Number(snapshot.streakDays) || 0, STREAK_MILESTONES);
     if (hours !== null && !(await alreadySent(`milestone-hours-${profile.id}-${hours}`))) {
-      await sendEngagement(
-        profile,
-        `milestone-hours-${profile.id}-${hours}`,
-        'milestone_hours',
-        buildMilestoneEmail(profile.display_name, { kind: 'hours', value: hours })
+      await sendEngagement(profile, `milestone-hours-${profile.id}-${hours}`, 'milestone_hours', url =>
+        buildMilestoneEmail(profile.display_name, { kind: 'hours', value: hours }, url)
       );
     } else if (streak !== null && lastStudyOn && daysSinceStudy !== null && daysSinceStudy <= 1) {
       // A chave leva o início da sequência: uma sequência nova pode ganhar o marco de novo.
       const streakStart = new Date(Date.parse(lastStudyOn) - (Number(snapshot.streakDays) - 1) * DAY_MS)
         .toISOString()
         .slice(0, 10);
-      await sendEngagement(
-        profile,
-        `milestone-streak-${profile.id}-${streak}-${streakStart}`,
-        'milestone_streak',
-        buildMilestoneEmail(profile.display_name, { kind: 'streak', value: streak })
+      await sendEngagement(profile, `milestone-streak-${profile.id}-${streak}-${streakStart}`, 'milestone_streak', url =>
+        buildMilestoneEmail(profile.display_name, { kind: 'streak', value: streak }, url)
       );
     }
   }
@@ -495,7 +457,8 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       const summary = profile.weekly_digest_summary as Record<string, unknown> | null;
       const digestKey = `weekly-digest-${profile.id}-${sendDate}`;
       if (!profile.email || !summary || (await alreadySent(digestKey))) continue;
-      const msg = buildWeeklyDigest(profile.display_name, summary);
+      const links = await linksFor(profile.id, 'digest');
+      const msg = buildWeeklyDigest(profile.display_name, summary, links?.pageUrl);
       const result = await sendTransactionalEmail({
         apiKey: resendApiKey,
         to: profile.email,
@@ -504,41 +467,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
         html: msg.html,
         idempotencyKey: digestKey,
         templateId: 'weekly_study_digest',
-        userId: profile.id,
-        adminClient,
-      });
-      if (result.ok) sentCount++;
-      else failedCount++;
-    }
-  }
-
-  // Retenção: as datas vêm do app (set_weekly_digest); só quem ligou o resumo e confirmou o e-mail.
-  const todayIso = todayBr.toISOString().slice(0, 10);
-  const retentionProfiles = await fetchAll((from, to) =>
-    adminClient
-      .from('profiles')
-      .select('id, email, display_name, weekly_digest_summary')
-      .eq('weekly_digest_opt_in', true)
-      .eq('email_verified', true)
-      .not('weekly_digest_summary', 'is', null)
-      .order('id')
-      .range(from, to)
-  );
-
-  for (const profile of retentionProfiles) {
-    const summary = profile.weekly_digest_summary as Record<string, unknown> | null;
-    if (!profile.email || !summary) continue;
-    for (const nudge of retentionNudges(profile.id, summary, todayIso)) {
-      if (await alreadySent(nudge.key)) continue;
-      const msg = buildRetentionEmail(profile.display_name, nudge);
-      const result = await sendTransactionalEmail({
-        apiKey: resendApiKey,
-        to: profile.email,
-        subject: msg.subject,
-        text: msg.text,
-        html: msg.html,
-        idempotencyKey: nudge.key,
-        templateId: nudge.kind === 'inactive_7d' ? 'reactivation_7d' : 'exam_30d',
+        headers: links?.headers,
         userId: profile.id,
         adminClient,
       });

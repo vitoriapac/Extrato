@@ -12,7 +12,8 @@ import { corsFor } from '../_shared/cors.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from '../_shared/supabase.ts';
 import { cancelProviderSubscription } from '../_shared/abacatepay-v2.ts';
-import { sendRenewalCanceledEmail } from '../_shared/user-email.ts';
+import { sendRenewalCanceledEmail, sendUserEmailOnce } from '../_shared/user-email.ts';
+import { buildRenewalPausedEmail } from '../_shared/weekly-digest.ts';
 
 const VALID_ACTIONS = new Set(['cancel_auto_renew', 'pause_auto_renew', 'claim_retention_discount']);
 const VALID_REASONS = new Set(['price', 'not_using', 'missing_feature', 'passed_exam', 'other']);
@@ -194,6 +195,12 @@ serveWithAlerts('subscription-manage', async (req: Request) => {
     action_taken: action,
   });
   if (action === 'cancel_auto_renew') await sendRenewalCanceledEmail(admin, auth.profile.id);
+  if (action === 'pause_auto_renew') {
+    await sendUserEmailOnce(admin, auth.profile.id, 'subscription_paused', profile => ({
+      key: `renewal-paused-${auth.profile.id}-${(pausedUntil ?? '').slice(0, 10)}`,
+      content: buildRenewalPausedEmail(profile.display_name, profile.subscription_period_end, pausedUntil),
+    }));
+  }
 
   return Response.json(
     {

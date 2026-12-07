@@ -218,9 +218,11 @@ function studySnapshot() {
     ...summarizeAllTimeSessions(sessions),
     streakDays: card.streakDays,
     dueReviewsCount: countLocalDueReviews(card.periodEnd),
-    lastStudyOn: getRetentionDates().lastStudyOn,
+    ...getRetentionDates(),
   };
 }
+
+const WELCOME_EMAIL_FLAG = 'extrato_welcome_email_v1';
 
 function readLocalSubjectsAndSessionsCount(): { subjectsCount: number; sessionsCount: number } {
   try {
@@ -370,6 +372,38 @@ export function SaaSAccountIsland() {
   useEffect(() => {
     if (!sessionReady || !profile?.userId || !weeklyDigestOptIn) return;
     void authService.saveWeeklyDigest(true, weeklyDigestSummary(profile.displayName));
+  }, [authService, sessionReady, profile?.userId]);
+
+  // Boas-vindas na hora do cadastro: uma chamada por conta neste aparelho (o servidor também deduplica).
+  useEffect(() => {
+    if (!sessionReady || !profile?.userId) return;
+    const flagKey = `${WELCOME_EMAIL_FLAG}:${profile.userId}`;
+    try {
+      if (localStorage.getItem(flagKey)) return;
+    } catch {
+      return;
+    }
+    void authService.sendAccountEmail('welcome').then(ok => {
+      if (!ok) return;
+      try {
+        localStorage.setItem(flagKey, '1');
+      } catch {
+        // Ignora falhas de storage
+      }
+    });
+  }, [authService, sessionReady, profile?.userId]);
+
+  // Primeira sessão concluída: e-mail de parabéns (só a primeira do histórico deste aparelho).
+  useEffect(() => {
+    if (!sessionReady || !profile?.userId) return;
+    const onTelemetry = (event: Event) => {
+      const name = (event as CustomEvent<{ event?: string }>).detail?.event;
+      if (name !== 'study_session_completed') return;
+      if (studySnapshot().sessionsCountAllTime > 1) return;
+      void authService.sendAccountEmail('first_session');
+    };
+    document.addEventListener('extrato:telemetry', onTelemetry);
+    return () => document.removeEventListener('extrato:telemetry', onTelemetry);
   }, [authService, sessionReady, profile?.userId]);
 
   // Retrato de estudo para os e-mails de acompanhamento; o servidor diz se a opção está ligada.

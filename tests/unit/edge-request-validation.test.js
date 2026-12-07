@@ -148,6 +148,9 @@ test('retenção: aviso a 7 dias sem estudo e a 30 dias da prova, uma vez por da
   const email = buildRetentionEmail(null, exam[0]);
   assert.match(email.subject, /30 dias/);
   assert.match(email.text, /09\/01\/2027/);
-  assert.match(email.text, /app\?conta=1/);
+  assert.match(email.text, /E-mails de acompanhamento/);
+  const withLink = buildRetentionEmail(null, exam[0], 'https://extratoestudos.com.br/descadastrar.html?u=p1&l=engagement&t=x');
+  assert.match(withLink.text, /Descadastrar: https:\/\/extratoestudos\.com\.br\/descadastrar\.html/);
+  assert.match(withLink.html, /Descadastrar destes e-mails/);
   assert.match(buildRetentionEmail('Ana', inactive[0]).text, /há 7 dias/);
 });

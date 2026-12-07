@@ -29,3 +29,9 @@ verify_jwt = false
 
 [functions.refund-request]
 verify_jwt = false
+
+[functions.email-unsubscribe]
+verify_jwt = false
+
+[functions.account-email]
+verify_jwt = false

@@ -8,7 +8,7 @@
  * - subscription.canceled: Marca 'canceled'
  * - billing.refunded: Marca REFUNDED e revoga o Pro se o pedido estava pago, salvo se houver outro pedido pago
  * - charge.dispute.created: só registra aviso (não revoga)
- * E-mails (uma vez por chave, falha não afeta a resposta): recibo no paid (e aviso a quem indicou), reembolso concluído, renovação cancelada.
+ * E-mails (uma vez por chave, falha não afeta a resposta): recibo no paid (e aviso a quem indicou) e em cada renovação, reembolso concluído, renovação cancelada.
  */
 
 import { serveWithAlerts } from '../_shared/ops-alert.ts';
@@ -20,6 +20,7 @@ import {
   safeEqual,
 } from '../_shared/webhook-logic.ts';
 import { sendRenewalCanceledEmail, sendUserEmailOnce } from '../_shared/user-email.ts';
+import { PRO_PRODUCTS, type ProPlanKey } from '../_shared/abacatepay-v2.ts';
 import {
   buildProReceiptEmail,
   buildReferralRewardEmail,
@@ -176,6 +177,21 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
     if (renewError) {
       console.error('webhook: falha ao renovar', renewError.message);
       return internalError();
+    }
+    // Recibo de cada renovação (a chave leva o pagamento: um por cobrança).
+    if (renewed && order.user_id) {
+      const planId = order.plan_id as ProPlanKey;
+      await sendUserEmailOnce(supabaseAdmin, order.user_id, 'pro_renewal_receipt', profile => ({
+        key: `pro-receipt-${order.id}-${event.paymentId}`,
+        content: buildProReceiptEmail({
+          displayName: profile.display_name,
+          planId: order.plan_id,
+          amountCents: PRO_PRODUCTS[planId]?.priceCents ?? order.amount_cents,
+          paymentMethod: 'card',
+          periodEndIso: profile.subscription_period_end,
+          renewal: true,
+        }),
+      }));
     }
     return Response.json({ received: true, status: renewed ? 'renewed' : 'renewal_ignored' });
   }

@@ -7,6 +7,8 @@ export interface SendTransactionalEmailParams {
   html: string;
   idempotencyKey: string;
   templateId: string;
+  /** Cabeçalhos extras do e-mail (ex.: List-Unsubscribe). */
+  headers?: Record<string, string>;
   userId?: string | null;
   adminClient?: {
     from: (table: string) => {
@@ -36,6 +38,7 @@ export async function sendTransactionalEmail({
   html,
   idempotencyKey,
   templateId,
+  headers,
   userId = null,
   adminClient = null,
   fetchImpl = globalThis.fetch,
@@ -65,6 +68,7 @@ export async function sendTransactionalEmail({
         subject,
         text,
         html,
+        ...(headers ? { headers } : {}),
       }),
     });
 

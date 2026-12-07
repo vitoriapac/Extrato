@@ -30,8 +30,9 @@ import {
   buildPixExpiredRecoveryEmail,
   buildPixExpiringEmail,
   buildTrialExpiredEmail,
-  buildFirstSessionNudgeEmail,
+  buildFirstSessionDoneEmail,
   buildMilestoneEmail,
+  buildRenewalPausedEmail,
   buildPixPendingEmail,
   buildProReceiptEmail,
   buildReferralRewardEmail,
@@ -241,7 +242,7 @@ test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem d
 
   // E-mails de acompanhamento: rodapé de desligar em todos; indicação é aviso de conta, sem rodapé.
   const engagement = [
-    buildFirstSessionNudgeEmail(null),
+    buildFirstSessionDoneEmail(null),
     buildReviewsDueEmail('Ana', 12.4),
     buildMilestoneEmail('Ana', { kind: 'hours', value: 50 }),
     buildMilestoneEmail('Ana', { kind: 'streak', value: 7 }),
@@ -271,6 +272,23 @@ test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem d
   assert.equal(getEngagementEmailsOptIn(prefStorage), true);
   setEngagementEmailsOptIn(false, prefStorage);
   assert.equal(getEngagementEmailsOptIn(prefStorage), false);
+
+  const renewal = buildProReceiptEmail({
+    displayName: 'Ana',
+    planId: 'pro_monthly',
+    amountCents: 1990,
+    paymentMethod: 'card',
+    periodEndIso: '2027-01-07T00:00:00Z',
+    renewal: true,
+  });
+  assert.match(renewal.subject, /^Renovação confirmada: Extrato Pro Mensal \(R\$ 19,90\)/);
+  assert.doesNotMatch(renewal.text, /art\. 49/);
+  const paused = buildRenewalPausedEmail('Ana', '2027-01-07T00:00:00Z', '2027-02-06T00:00:00Z');
+  assert.match(paused.text, /até 06\/02\/2027/);
+  assert.match(paused.text, /continua até 07\/01\/2027/);
+  const withUnsub = buildMilestoneEmail('Ana', { kind: 'hours', value: 10 }, 'https://extratoestudos.com.br/descadastrar.html?x=1');
+  assert.match(withUnsub.html, /href="https:\/\/extratoestudos\.com\.br\/descadastrar\.html\?x=1"/);
+  assert.doesNotMatch(buildMilestoneEmail('Ana', { kind: 'hours', value: 10 }, 'javascript:alert(1)').html, /javascript:/);
   assert.match(expired.ctaUrl, /\?upgrade=pro&ciclo=anual/);
   assert.match(pixD7.ctaUrl, /\?upgrade=pro&ciclo=mensal/);
   assert.match(pixSemD1.ctaUrl, /\?upgrade=pro&ciclo=semestral/);

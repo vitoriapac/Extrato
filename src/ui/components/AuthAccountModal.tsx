@@ -762,8 +762,9 @@ export function AuthAccountModal({
                   E-mails de acompanhamento
                 </span>
                 <span class="text-xs text-content-secondary">
-                  Dicas para começar, aviso de revisões acumuladas e marcos de estudo. Para isso, o app envia
-                  só contagens (horas, sessões, sequência e revisões pendentes).
+                  Primeira sessão, revisões acumuladas, marcos, retomada após 7 dias parado e reta final da prova.
+                  Para isso, o app envia só contagens (horas, sessões, sequência, revisões) e as datas do último
+                  estudo e da prova.
                 </span>
               </div>
               <button

@@ -21,7 +21,8 @@ function daysBetween(fromIso: string, toIso: string): number {
 /** Texto e HTML do resumo semanal a partir dos totais gravados por set_weekly_digest. */
 export function buildWeeklyDigest(
   displayName: string | null,
-  summary: Record<string, unknown>
+  summary: Record<string, unknown>,
+  unsubscribeUrl?: string
 ): LifecycleEmailContent {
   const num = (key: string) => Math.max(0, Math.round(Number(summary[key]) || 0));
   const minutes = num('totalMinutes');
@@ -46,6 +47,7 @@ export function buildWeeklyDigest(
       : []),
     `Abrir seu plano da semana: ${APP_URL}`,
     'Para parar de receber, desligue o resumo semanal em Minha conta.',
+    ...(unsubscribeUrl ? [`Descadastrar: ${unsubscribeUrl}`] : []),
   ];
   const bodyParagraphs = lines.slice(0, dueReviewsCount > 0 ? 5 : 4);
   const subject = `Seu Extrato da Semana (${period}): ${hours} estudadas`;
@@ -57,6 +59,7 @@ export function buildWeeklyDigest(
     ctaLabel,
     ctaUrl: APP_URL,
     footerNote: 'Para parar de receber o resumo às segundas-feiras, desligue a opção em Minha conta.',
+    unsubscribeUrl,
   });
   return { subject, text: lines.join('\n'), html, ctaLabel, ctaUrl: APP_URL };
 }
@@ -102,11 +105,26 @@ export function buildProReceiptEmail(params: {
   amountCents: number;
   paymentMethod: 'pix' | 'card' | string | null;
   periodEndIso: string | null;
+  renewal?: boolean;
 }): LifecycleEmailContent {
   const plan = planLabel(params.planId);
   const amount = formatBrl(params.amountCents);
   const method = params.paymentMethod === 'card' ? 'Cartão de crédito' : params.paymentMethod === 'pix' ? 'PIX' : 'Pagamento online';
   const endBr = formatDateBr(params.periodEndIso);
+  if (params.renewal) {
+    return lifecycleEmail(
+      `Renovação confirmada: Extrato ${plan} (${amount})`,
+      'Recibo de renovação',
+      'Sua assinatura foi renovada',
+      [
+        `Olá, ${params.displayName || 'Estudante'}.`,
+        `A renovação automática do seu Extrato ${plan} foi cobrada. Valor: ${amount}. Forma de pagamento: ${method}.${endBr ? ` Seu Pro segue até ${endBr}.` : ''}`,
+        'Para parar as próximas cobranças, cancele ou pause a renovação em Minha conta. O acesso já pago continua até o fim do período.',
+      ],
+      'Abrir Minha conta',
+      ACCOUNT_LINK
+    );
+  }
   return lifecycleEmail(
     `Pagamento confirmado: Extrato ${plan} (${amount})`,
     'Recibo',
@@ -132,6 +150,28 @@ export function buildRenewalCanceledEmail(displayName: string | null, periodEndI
       `Olá, ${displayName || 'Estudante'}.`,
       `Cancelamos a renovação automática do seu Extrato Pro. Nenhuma nova cobrança será feita.${endBr ? ` Seu acesso Pro continua até ${endBr}.` : ''}`,
       'Depois disso a conta volta ao plano Free, sem perder seus registros. Se mudar de ideia, é só assinar de novo em Minha conta.',
+    ],
+    'Abrir Minha conta',
+    ACCOUNT_LINK
+  );
+}
+
+/** Renovação pausada por 30 dias: o acesso pago continua, a próxima cobrança fica suspensa. */
+export function buildRenewalPausedEmail(
+  displayName: string | null,
+  periodEndIso: string | null,
+  pausedUntilIso: string | null
+): LifecycleEmailContent {
+  const endBr = formatDateBr(periodEndIso);
+  const pausedBr = formatDateBr(pausedUntilIso);
+  return lifecycleEmail(
+    'Renovação automática pausada',
+    'Assinatura',
+    'Sua renovação está pausada',
+    [
+      `Olá, ${displayName || 'Estudante'}.`,
+      `Pausamos a renovação automática do seu Extrato Pro${pausedBr ? ` até ${pausedBr}` : ''}. Nenhuma cobrança será feita nesse período.${endBr ? ` Seu acesso Pro continua até ${endBr}.` : ''}`,
+      'Quando quiser voltar a renovar, é só reativar em Minha conta. Seus registros ficam guardados.',
     ],
     'Abrir Minha conta',
     ACCOUNT_LINK
@@ -186,31 +226,50 @@ function engagementEmail(
   title: string,
   paragraphs: string[],
   ctaLabel: string,
-  ctaUrl: string
+  ctaUrl: string,
+  unsubscribeUrl?: string
 ): LifecycleEmailContent {
-  const text = [...paragraphs, `${ctaLabel}: ${ctaUrl}`, ENGAGEMENT_FOOTER].join('\n');
-  const html = renderBrandedEmailHtml({ eyebrow, title, paragraphs, ctaLabel, ctaUrl, footerNote: ENGAGEMENT_FOOTER });
+  const text = [
+    ...paragraphs,
+    `${ctaLabel}: ${ctaUrl}`,
+    ENGAGEMENT_FOOTER,
+    ...(unsubscribeUrl ? [`Descadastrar: ${unsubscribeUrl}`] : []),
+  ].join('\n');
+  const html = renderBrandedEmailHtml({
+    eyebrow,
+    title,
+    paragraphs,
+    ctaLabel,
+    ctaUrl,
+    footerNote: ENGAGEMENT_FOOTER,
+    unsubscribeUrl,
+  });
   return { subject, text, html, ctaLabel, ctaUrl };
 }
 
-/** D+2 do cadastro, para quem ainda não registrou sessão (ou de quem não temos o retrato). */
-export function buildFirstSessionNudgeEmail(displayName: string | null): LifecycleEmailContent {
+/** Primeira sessão concluída: parabéns e os próximos passos. */
+export function buildFirstSessionDoneEmail(displayName: string | null, unsubscribeUrl?: string): LifecycleEmailContent {
   return engagementEmail(
-    'Sua primeira sessão leva 2 minutos',
+    'Primeira sessão registrada',
     'Primeiros passos',
-    'Comece pelo cronômetro',
+    'Sua primeira sessão está no extrato',
     [
       `Olá, ${displayName || 'Estudante'}.`,
-      'Se ainda não registrou sua primeira sessão, o caminho mais curto é: abra a aba Hoje, escolha a matéria e aperte iniciar no cronômetro. Ao parar, a sessão entra no seu extrato.',
-      'Com algumas sessões registradas, o app já mostra seu ritmo, as revisões do dia e quanto falta para a meta da semana.',
+      'Você registrou sua primeira sessão de estudo. A partir de agora, cada sessão entra no seu extrato e o app passa a mostrar seu ritmo.',
+      'Próximos passos: defina a meta da semana e a data da prova no Planejamento, e volte amanhã para manter a sequência. As revisões aparecem sozinhas na aba Hoje.',
     ],
-    'Iniciar minha primeira sessão',
-    APP_URL
+    'Definir minha meta da semana',
+    APP_URL,
+    unsubscribeUrl
   );
 }
 
 /** Revisões que passaram da data e ainda não foram feitas. */
-export function buildReviewsDueEmail(displayName: string | null, dueReviewsCount: number): LifecycleEmailContent {
+export function buildReviewsDueEmail(
+  displayName: string | null,
+  dueReviewsCount: number,
+  unsubscribeUrl?: string
+): LifecycleEmailContent {
   const count = Math.max(0, Math.round(dueReviewsCount));
   return engagementEmail(
     `${count} revisões esperando por você`,
@@ -222,7 +281,8 @@ export function buildReviewsDueEmail(displayName: string | null, dueReviewsCount
       'Dica: faça 15 minutos hoje começando pelas mais antigas. Não precisa zerar tudo de uma vez.',
     ],
     'Abrir minhas revisões',
-    APP_URL
+    APP_URL,
+    unsubscribeUrl
   );
 }
 
@@ -238,7 +298,8 @@ export function highestMilestone(value: number, milestones: ReadonlyArray<number
 
 export function buildMilestoneEmail(
   displayName: string | null,
-  milestone: { kind: 'hours' | 'streak'; value: number }
+  milestone: { kind: 'hours' | 'streak'; value: number },
+  unsubscribeUrl?: string
 ): LifecycleEmailContent {
   const isHours = milestone.kind === 'hours';
   const headline = isHours
@@ -256,7 +317,8 @@ export function buildMilestoneEmail(
       'Abra o app para ver sua evolução e o que vem a seguir no plano.',
     ],
     'Ver minha evolução',
-    APP_URL
+    APP_URL,
+    unsubscribeUrl
   );
 }
 
@@ -481,54 +543,40 @@ export function retentionNudges(profileId: string, summary: Record<string, unkno
   return nudges;
 }
 
-export function buildRetentionEmail(displayName: string | null, nudge: RetentionNudge): LifecycleEmailContent {
+export function buildRetentionEmail(
+  displayName: string | null,
+  nudge: RetentionNudge,
+  unsubscribeUrl?: string
+): LifecycleEmailContent {
   const hello = `Olá, ${displayName || 'Estudante'}.`;
-  const footer = `Para parar de receber estes avisos, desligue o resumo semanal em Minha conta: ${ACCOUNT_LINK}`;
   if (nudge.kind === 'inactive_7d') {
-    const subject = 'Faz uma semana que você não registra estudo';
-    const ctaLabel = 'Abrir o plano de hoje';
-    const paragraphs = [
-      hello,
-      `Seu último estudo registrado foi há ${nudge.days} dias.`,
-      'Uma sessão curta hoje já recoloca o plano em dia, e o app mostra por onde começar.',
-    ];
-    const html = renderBrandedEmailHtml({
-      eyebrow: 'Retomada de ritmo',
-      title: subject,
-      paragraphs,
-      ctaLabel,
-      ctaUrl: APP_URL,
-      footerNote: 'Para parar de receber estes lembretes, desligue o resumo semanal em Minha conta.',
-    });
-    return {
-      subject,
-      text: [...paragraphs, `${ctaLabel}: ${APP_URL}`, footer].join('\n'),
-      html,
-      ctaLabel,
-      ctaUrl: APP_URL,
-    };
+    return engagementEmail(
+      'Faz uma semana que você não registra estudo',
+      'Retomada de ritmo',
+      'Faz uma semana que você não registra estudo',
+      [
+        hello,
+        `Seu último estudo registrado foi há ${nudge.days} dias.`,
+        'Uma sessão curta hoje já recoloca o plano em dia, e o app mostra por onde começar.',
+      ],
+      'Abrir o plano de hoje',
+      APP_URL,
+      unsubscribeUrl
+    );
   }
   const [year, month, day] = nudge.examDate.split('-');
   const subject = `Faltam ${nudge.days} dias para a sua prova`;
-  const ctaLabel = 'Ver a reta final';
-  const paragraphs = [
-    hello,
-    `Sua prova está marcada para ${day}/${month}/${year}, daqui a ${nudge.days} dias.`,
-    'É uma boa hora para priorizar revisões e simulados. O app mostra as disciplinas que mais pesam e onde você está errando.',
-  ];
-  const html = renderBrandedEmailHtml({
-    eyebrow: 'Reta final da prova',
-    title: subject,
-    paragraphs,
-    ctaLabel,
-    ctaUrl: APP_URL,
-    footerNote: 'Para parar de receber estes lembretes, desligue o resumo semanal em Minha conta.',
-  });
-  return {
+  return engagementEmail(
     subject,
-    text: [...paragraphs, `${ctaLabel}: ${APP_URL}`, footer].join('\n'),
-    html,
-    ctaLabel,
-    ctaUrl: APP_URL,
-  };
+    'Reta final da prova',
+    subject,
+    [
+      hello,
+      `Sua prova está marcada para ${day}/${month}/${year}, daqui a ${nudge.days} dias.`,
+      'É uma boa hora para priorizar revisões e simulados. O app mostra as disciplinas que mais pesam e onde você está errando.',
+    ],
+    'Ver a reta final',
+    APP_URL,
+    unsubscribeUrl
+  );
 }

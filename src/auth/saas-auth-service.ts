@@ -180,6 +180,7 @@ export interface SaaSAuthService {
   saveWeeklyDigest: (optIn: boolean, summary?: Record<string, unknown> | null) => Promise<boolean>;
   saveEngagementEmails: (optIn: boolean) => Promise<boolean>;
   saveStudySnapshot: (snapshot: Record<string, unknown>) => Promise<boolean | null>;
+  sendAccountEmail: (event: 'welcome' | 'first_session') => Promise<boolean>;
   startProTrial: () => Promise<{ ok: boolean; error?: string }>;
   deleteAccount: () => Promise<{ ok: boolean; error?: string }>;
   exportAccountData: () => Promise<{ ok: boolean; data?: Record<string, unknown>; error?: string }>;
@@ -705,6 +706,22 @@ export function createSaaSAuthService({
   /** E-mails de acompanhamento (ligados por padrão no servidor); desligar apaga o retrato de estudo. */
   const saveEngagementEmails = (optIn: boolean) => callRpc('set_engagement_emails', { p_opt_in: optIn }, true);
 
+  /** Pede ao servidor um e-mail de evento da conta (cada um sai uma vez só; o servidor confere). */
+  async function sendAccountEmail(event: 'welcome' | 'first_session'): Promise<boolean> {
+    const token = await getClerkToken();
+    if (!baseUrl || !token) return false;
+    try {
+      const response = await fetchImpl(`${baseUrl}/functions/v1/account-email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ event }),
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+
   /** Envia o retrato de estudo; devolve a opção de e-mails de acompanhamento do servidor (null se falhar). */
   async function saveStudySnapshot(snapshot: Record<string, unknown>): Promise<boolean | null> {
     const token = await getClerkToken();
@@ -1021,6 +1038,7 @@ export function createSaaSAuthService({
     saveWeeklyDigest,
     saveEngagementEmails,
     saveStudySnapshot,
+    sendAccountEmail,
     startProTrial,
     deleteAccount,
     exportAccountData,
