@@ -61,6 +61,123 @@ export function buildWeeklyDigest(
   return { subject, text: lines.join('\n'), html, ctaLabel, ctaUrl: APP_URL };
 }
 
+const PLAN_LABELS: Record<string, string> = {
+  pro_monthly: 'Pro Mensal',
+  pro_semiannual: 'Pro Semestral',
+  pro_annual: 'Pro Anual',
+};
+
+export function planLabel(planId: string | null | undefined): string {
+  return PLAN_LABELS[planId ?? ''] ?? 'Pro';
+}
+
+export function formatBrl(cents: number): string {
+  const value = Math.max(0, Math.round(Number(cents) || 0));
+  return `R$ ${Math.floor(value / 100).toLocaleString('pt-BR')},${String(value % 100).padStart(2, '0')}`;
+}
+
+export function formatDateBr(iso: string | null | undefined): string {
+  const date = new Date(iso ?? '');
+  if (Number.isNaN(date.getTime())) return '';
+  return `${String(date.getUTCDate()).padStart(2, '0')}/${String(date.getUTCMonth() + 1).padStart(2, '0')}/${date.getUTCFullYear()}`;
+}
+
+function lifecycleEmail(
+  subject: string,
+  eyebrow: string,
+  title: string,
+  paragraphs: string[],
+  ctaLabel: string,
+  ctaUrl: string
+): LifecycleEmailContent {
+  const text = [...paragraphs, `${ctaLabel}: ${ctaUrl}`].join('\n');
+  const html = renderBrandedEmailHtml({ eyebrow, title, paragraphs, ctaLabel, ctaUrl });
+  return { subject, text, html, ctaLabel, ctaUrl };
+}
+
+/** Recibo do primeiro pagamento confirmado, com o direito de arrependimento (art. 49 do CDC). */
+export function buildProReceiptEmail(params: {
+  displayName: string | null;
+  planId: string | null;
+  amountCents: number;
+  paymentMethod: 'pix' | 'card' | string | null;
+  periodEndIso: string | null;
+}): LifecycleEmailContent {
+  const plan = planLabel(params.planId);
+  const amount = formatBrl(params.amountCents);
+  const method = params.paymentMethod === 'card' ? 'Cartão de crédito' : params.paymentMethod === 'pix' ? 'PIX' : 'Pagamento online';
+  const endBr = formatDateBr(params.periodEndIso);
+  return lifecycleEmail(
+    `Pagamento confirmado: Extrato ${plan} (${amount})`,
+    'Recibo',
+    'Seu Extrato Pro está ativo',
+    [
+      `Olá, ${params.displayName || 'Estudante'}.`,
+      `Recebemos seu pagamento e o acesso Pro já está liberado. Plano: ${plan}. Valor: ${amount}. Forma de pagamento: ${method}.${endBr ? ` Válido até ${endBr}.` : ''}`,
+      'Direito de arrependimento (art. 49 do CDC): você pode pedir o reembolso integral em até 7 dias corridos, em Minha conta.',
+    ],
+    'Continuar estudando',
+    APP_URL
+  );
+}
+
+/** Confirmação de que a renovação automática foi cancelada e o acesso segue até o fim do período. */
+export function buildRenewalCanceledEmail(displayName: string | null, periodEndIso: string | null): LifecycleEmailContent {
+  const endBr = formatDateBr(periodEndIso);
+  return lifecycleEmail(
+    'Renovação automática cancelada',
+    'Assinatura',
+    'Sua renovação foi cancelada',
+    [
+      `Olá, ${displayName || 'Estudante'}.`,
+      `Cancelamos a renovação automática do seu Extrato Pro. Nenhuma nova cobrança será feita.${endBr ? ` Seu acesso Pro continua até ${endBr}.` : ''}`,
+      'Depois disso a conta volta ao plano Free, sem perder seus registros. Se mudar de ideia, é só assinar de novo em Minha conta.',
+    ],
+    'Abrir Minha conta',
+    ACCOUNT_LINK
+  );
+}
+
+/** Confirmação de reembolso processado pelo provedor de pagamento. */
+export function buildRefundCompletedEmail(displayName: string | null, amountCents: number): LifecycleEmailContent {
+  const amount = formatBrl(amountCents);
+  return lifecycleEmail(
+    `Reembolso concluído (${amount})`,
+    'Reembolso',
+    'Seu reembolso foi concluído',
+    [
+      `Olá, ${displayName || 'Estudante'}.`,
+      `O reembolso de ${amount} foi processado. No PIX o valor volta na hora; no cartão, pode levar até duas faturas para aparecer, conforme o banco.`,
+      'Sua conta segue no plano Free com todos os seus registros.',
+    ],
+    'Abrir o app',
+    APP_URL
+  );
+}
+
+/** Lembrete para quem gerou um PIX no checkout e não pagou. */
+export function buildPixPendingEmail(params: {
+  displayName: string | null;
+  planId: string | null;
+  amountCents: number;
+  checkoutUrl: string | null;
+}): LifecycleEmailContent {
+  const plan = planLabel(params.planId);
+  const amount = formatBrl(params.amountCents);
+  return lifecycleEmail(
+    `Seu PIX do Extrato ${plan} está esperando`,
+    'PIX pendente',
+    'Falta só o pagamento',
+    [
+      `Olá, ${params.displayName || 'Estudante'}.`,
+      `Seu pedido do Extrato ${plan} (${amount}) ainda está aguardando o PIX. Assim que o banco confirmar, o Pro é liberado sozinho.`,
+      `Se o código tiver expirado, gere um novo em ${APP_URL}?upgrade=pro.`,
+    ],
+    'Pagar com PIX',
+    params.checkoutUrl || `${APP_URL}?upgrade=pro`
+  );
+}
+
 /** Boas-vindas ao cadastro: três primeiros passos no app. */
 export function buildSignupWelcomeEmail(displayName: string | null): LifecycleEmailContent {
   const ctaLabel = 'Abrir meu painel de estudos';

@@ -30,8 +30,13 @@ import {
   buildPixExpiredRecoveryEmail,
   buildPixExpiringEmail,
   buildTrialExpiredEmail,
+  buildPixPendingEmail,
+  buildProReceiptEmail,
+  buildRefundCompletedEmail,
+  buildRenewalCanceledEmail,
   buildSignupWelcomeEmail,
   buildTrialWelcomeEmail,
+  formatBrl,
 } from '../../supabase/functions/_shared/weekly-digest.ts';
 import { ConnectMobileCard } from '../../src/ui/components/ConnectMobileCard.js';
 import { PdfReportPreviewModal } from '../../src/ui/components/PdfReportPreviewModal.js';
@@ -200,6 +205,27 @@ test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem d
   const signup = buildSignupWelcomeEmail(null);
   assert.match(signup.text, /Olá, Estudante\./);
   assert.match(signup.html, /extratoestudos\.com\.br\/app/);
+
+  assert.equal(formatBrl(1234567), 'R$ 12.345,67');
+  assert.equal(formatBrl(990), 'R$ 9,90');
+  const receipt = buildProReceiptEmail({
+    displayName: 'Ana',
+    planId: 'pro_semiannual',
+    amountCents: 9990,
+    paymentMethod: 'card',
+    periodEndIso: '2027-06-07T12:00:00Z',
+  });
+  assert.match(receipt.subject, /Pro Semestral \(R\$ 99,90\)/);
+  assert.match(receipt.text, /Cartão de crédito.*07\/06\/2027/);
+  assert.match(receipt.text, /art\. 49/);
+  assert.match(buildRefundCompletedEmail(null, 2990).subject, /R\$ 29,90/);
+  assert.match(buildRenewalCanceledEmail('Ana', '2027-01-10T00:00:00Z').text, /continua até 10\/01\/2027/);
+  assert.doesNotMatch(buildRenewalCanceledEmail('Ana', null).text, /continua até/);
+  const pixWithUrl = buildPixPendingEmail({ displayName: 'Ana', planId: 'pro_annual', amountCents: 19990, checkoutUrl: 'https://pay.example/abc' });
+  assert.equal(pixWithUrl.ctaUrl, 'https://pay.example/abc');
+  const pixNoUrl = buildPixPendingEmail({ displayName: 'Ana', planId: 'pro_annual', amountCents: 19990, checkoutUrl: null });
+  assert.match(pixNoUrl.ctaUrl, /\?upgrade=pro$/);
+  for (const mail of [receipt, pixWithUrl]) assert.doesNotMatch(mail.subject + mail.text, emojiRegex);
   assert.match(expired.ctaUrl, /\?upgrade=pro&ciclo=anual/);
   assert.match(pixD7.ctaUrl, /\?upgrade=pro&ciclo=mensal/);
   assert.match(pixSemD1.ctaUrl, /\?upgrade=pro&ciclo=semestral/);

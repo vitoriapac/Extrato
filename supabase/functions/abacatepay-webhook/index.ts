@@ -8,6 +8,7 @@
  * - subscription.canceled: Marca 'canceled'
  * - billing.refunded: Marca REFUNDED e revoga o Pro se o pedido estava pago, salvo se houver outro pedido pago
  * - charge.dispute.created: só registra aviso (não revoga)
+ * E-mails (uma vez por chave, falha não afeta a resposta): recibo no paid, reembolso concluído, renovação cancelada.
  */
 
 import { serveWithAlerts } from '../_shared/ops-alert.ts';
@@ -18,6 +19,8 @@ import {
   parseBillingWebhookEvent,
   safeEqual,
 } from '../_shared/webhook-logic.ts';
+import { sendRenewalCanceledEmail, sendUserEmailOnce } from '../_shared/user-email.ts';
+import { buildProReceiptEmail, buildRefundCompletedEmail } from '../_shared/weekly-digest.ts';
 
 const internalError = () => Response.json({ error: 'Falha interna.' }, { status: 500 });
 
@@ -126,6 +129,20 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
       }
     }
 
+    // Recibo depois de liquidar: o perfil já traz o novo fim do período.
+    if (order?.user_id) {
+      await sendUserEmailOnce(supabaseAdmin, order.user_id, 'pro_activated_receipt', profile => ({
+        key: `pro-receipt-${order.id}`,
+        content: buildProReceiptEmail({
+          displayName: profile.display_name,
+          planId: order.plan_id,
+          amountCents: order.amount_cents,
+          paymentMethod: event.paymentMethod,
+          periodEndIso: profile.subscription_period_end,
+        }),
+      }));
+    }
+
     return Response.json({ received: true });
   }
 
@@ -197,6 +214,13 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
       .eq('status', 'requested');
     if (requestError) console.error('webhook: falha ao fechar pedido de reembolso', requestError.message);
 
+    if (order.status === 'PAID' && order.user_id) {
+      await sendUserEmailOnce(supabaseAdmin, order.user_id, 'subscription_refunded', profile => ({
+        key: `refund-completed-${order.id}`,
+        content: buildRefundCompletedEmail(profile.display_name, order.amount_cents),
+      }));
+    }
+
     return Response.json({ received: true, status: order.status === 'PAID' ? 'refunded' : 'refunded_unpaid' });
   }
 
@@ -213,6 +237,7 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
       console.error('webhook: falha ao registrar cancelamento', cancelError.message);
       return internalError();
     }
+    await sendRenewalCanceledEmail(supabaseAdmin, order.user_id);
 
     return Response.json({ received: true, status: 'canceled' });
   }

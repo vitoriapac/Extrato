@@ -12,6 +12,7 @@ import { corsFor } from '../_shared/cors.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { createClient } from '../_shared/supabase.ts';
 import { cancelProviderSubscription } from '../_shared/abacatepay-v2.ts';
+import { sendRenewalCanceledEmail } from '../_shared/user-email.ts';
 
 const VALID_ACTIONS = new Set(['cancel_auto_renew', 'pause_auto_renew', 'claim_retention_discount']);
 const VALID_REASONS = new Set(['price', 'not_using', 'missing_feature', 'passed_exam', 'other']);
@@ -192,6 +193,7 @@ serveWithAlerts('subscription-manage', async (req: Request) => {
     reason_code: reasonCode,
     action_taken: action,
   });
+  if (action === 'cancel_auto_renew') await sendRenewalCanceledEmail(admin, auth.profile.id);
 
   return Response.json(
     {

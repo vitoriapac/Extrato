@@ -5,6 +5,7 @@
  * - Lembretes de vencimento PIX (D-7, D-1), recuperação pós-vencimento (D+2) e convite Mensal -> Anual
  * - Alertas de cartão `past_due`
  * - Boas-vindas ao cadastro (até 48 h depois de criado o perfil)
+ * - PIX gerado no checkout e não pago (1 h a 26 h depois do pedido)
  * - Boas-vindas D+0, avisos D-2/D-1 e devolução pós-expiração D+7 do teste grátis
  * - Resumo semanal às segundas-feiras e nudges de retenção (7d inativo, 30d da prova)
  */
@@ -18,6 +19,7 @@ import {
   buildMonthlyToAnnualNudgeEmail,
   buildPixExpiredRecoveryEmail,
   buildPixExpiringEmail,
+  buildPixPendingEmail,
   buildRetentionEmail,
   buildSignupWelcomeEmail,
   buildTrialEndingEmail,
@@ -287,6 +289,54 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       idempotencyKey: trialKey,
       templateId: 'pro_trial_ending',
       userId: profile.id,
+      adminClient,
+    });
+    if (result.ok) sentCount++;
+    else failedCount++;
+  }
+
+  // PIX gerado e não pago: pedidos de 1 h a 26 h atrás (o cron é diário); um e-mail por pessoa.
+  const pendingPix = await fetchAll((from, to) =>
+    adminClient
+      .from('billing_orders')
+      .select('id, user_id, plan_id, amount_cents, checkout_url, created_at')
+      .eq('status', 'PENDING')
+      .eq('payment_method', 'pix')
+      .gte('created_at', new Date(nowMs - 26 * 3_600_000).toISOString())
+      .lte('created_at', new Date(nowMs - 3_600_000).toISOString())
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to)
+  );
+  const pixPendingUsers = new Set<string>();
+  for (const order of pendingPix) {
+    if (!order.user_id || pixPendingUsers.has(order.user_id)) continue;
+    pixPendingUsers.add(order.user_id);
+    const { data: profile } = await adminClient
+      .from('profiles')
+      .select('email, display_name, email_verified, plan_tier, subscription_period_end')
+      .eq('id', order.user_id)
+      .maybeSingle();
+    if (!profile?.email || !profile.email_verified) continue;
+    // Já é Pro com dias pagos (pagou outro pedido): nada a cobrar.
+    if (profile.plan_tier === 'pro' && profile.subscription_period_end && Date.parse(profile.subscription_period_end) > nowMs) continue;
+    const pixKey = `pix-pending-${order.id}`;
+    if (await alreadySent(pixKey)) continue;
+    const msg = buildPixPendingEmail({
+      displayName: profile.display_name,
+      planId: order.plan_id,
+      amountCents: order.amount_cents,
+      checkoutUrl: order.checkout_url,
+    });
+    const result = await sendTransactionalEmail({
+      apiKey: resendApiKey,
+      to: profile.email,
+      subject: msg.subject,
+      text: msg.text,
+      html: msg.html,
+      idempotencyKey: pixKey,
+      templateId: 'pix_pending_recovery',
+      userId: order.user_id,
       adminClient,
     });
     if (result.ok) sentCount++;
