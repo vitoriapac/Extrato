@@ -435,7 +435,9 @@ test('parseBillingCycle e billingCycleParam — ?ciclo= da landing chega ao payw
 
 test('PaywallModal — anual e semestral mostram o total à vista antes da equivalência mensal; ciclo inicial respeitado', () => {
   const annual = renderToString(h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {} }));
-  assert.ok(annual.indexOf('R$ 178,80') < annual.indexOf('Equivale a R$ 14,90/mês'));
+  const monthlyHint = CARD_PAYMENTS_ENABLED ? 'até 12x de R$ 14,90 no Cartão' : 'Equivale a R$ 14,90/mês';
+  assert.ok(annual.includes(monthlyHint));
+  assert.ok(annual.indexOf('R$ 178,80') < annual.indexOf(monthlyHint));
   assert.ok(annual.includes('à vista por 12 meses'));
   assert.ok(annual.includes('Assinar por R$ 178,80 no PIX'));
   assert.ok(annual.includes('Plano Pro Semestral'));

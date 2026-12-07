@@ -20,10 +20,10 @@ export const GRACE_PERIOD_DAYS = 3;
 export const GRACE_PERIOD_MS = GRACE_PERIOD_DAYS * 24 * 60 * 60 * 1000;
 
 /**
- * A conta da AbacatePay foi aprovada só para PIX. Mude para true quando o cartão for liberado:
- * o paywall volta a oferecer cartão e parcelamento, e os avisos de cobrança voltam a citá-lo.
+ * Cartão liberado na AbacatePay (dez/2026). Com false, o paywall volta a ser só PIX;
+ * o secret CARD_PAYMENTS_ENABLED da edge function abacatepay-checkout precisa acompanhar.
  */
-export const CARD_PAYMENTS_ENABLED = false;
+export const CARD_PAYMENTS_ENABLED = true;
 
 /**
  * Interruptor único das vendas do Pro, lido pela landing e pelo paywall.
