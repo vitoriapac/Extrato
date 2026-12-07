@@ -34,7 +34,9 @@ import {
   buildMilestoneEmail,
   buildRenewalPausedEmail,
   buildPixPendingEmail,
-  buildProReceiptEmail,
+  buildProActivationEmail,
+  buildRenewalStatementEmail,
+  periodStudyStats,
   buildReferralRewardEmail,
   buildReviewsDueEmail,
   highestMilestone,
@@ -221,16 +223,18 @@ test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem d
 
   assert.equal(formatBrl(1234567), 'R$ 12.345,67');
   assert.equal(formatBrl(990), 'R$ 9,90');
-  const receipt = buildProReceiptEmail({
+  // 1º pagamento: ativação, sem repetir o comprovante da AbacatePay.
+  const receipt = buildProActivationEmail({
     displayName: 'Ana',
     planId: 'pro_semiannual',
-    amountCents: 9990,
-    paymentMethod: 'card',
     periodEndIso: '2027-06-07T12:00:00Z',
   });
-  assert.match(receipt.subject, /Pro Semestral \(R\$ 99,90\)/);
-  assert.match(receipt.text, /Cartão de crédito.*07\/06\/2027/);
+  assert.match(receipt.subject, /Pro Semestral está ativo/);
+  assert.match(receipt.text, /até 07\/06\/2027/);
+  assert.match(receipt.text, /Simulador "E se\?"/);
+  assert.match(receipt.text, /relatório em PDF/);
   assert.match(receipt.text, /art\. 49/);
+  assert.doesNotMatch(receipt.text, /R\$/);
   assert.match(buildRefundCompletedEmail(null, 2990).subject, /R\$ 29,90/);
   assert.match(buildRenewalCanceledEmail('Ana', '2027-01-10T00:00:00Z').text, /continua até 10\/01\/2027/);
   assert.doesNotMatch(buildRenewalCanceledEmail('Ana', null).text, /continua até/);
@@ -273,16 +277,42 @@ test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem d
   setEngagementEmailsOptIn(false, prefStorage);
   assert.equal(getEngagementEmailsOptIn(prefStorage), false);
 
-  const renewal = buildProReceiptEmail({
+  // Renovação: extrato do período, custo por hora e próxima cobrança.
+  const stats = periodStudyStats(
+    { totalMinutesAllTime: 3200, sessionsCountAllTime: 70, streakDays: 12 },
+    { totalMinutesAllTime: 800, sessionsCountAllTime: 40 }
+  );
+  assert.deepEqual(stats, { minutes: 2400, sessions: 30, streakDays: 12 });
+  assert.equal(periodStudyStats(null, { totalMinutesAllTime: 1 }), null);
+  assert.equal(periodStudyStats({ totalMinutesAllTime: 10 }, null), null);
+  assert.deepEqual(periodStudyStats({ totalMinutesAllTime: 5 }, { totalMinutesAllTime: 50 }).minutes, 0);
+  const renewalBase = {
     displayName: 'Ana',
     planId: 'pro_monthly',
     amountCents: 1990,
     paymentMethod: 'card',
     periodEndIso: '2027-01-07T00:00:00Z',
-    renewal: true,
-  });
-  assert.match(renewal.subject, /^Renovação confirmada: Extrato Pro Mensal \(R\$ 19,90\)/);
+  };
+  const renewal = buildRenewalStatementEmail({ ...renewalBase, autoRenew: true, stats });
+  assert.match(renewal.subject, /Pro Mensal renovado/);
+  assert.match(renewal.text, /40h00 em 30 sessão/);
+  assert.match(renewal.text, /sequência de 12 dias/);
+  assert.match(renewal.text, /R\$ 0,50 por hora estudada/);
+  assert.match(renewal.text, /Próxima cobrança automática: 07\/01\/2027, R\$ 19,90 no cartão/);
   assert.doesNotMatch(renewal.text, /art\. 49/);
+  const pixRenewal = buildRenewalStatementEmail({
+    ...renewalBase,
+    planId: 'pro_annual',
+    amountCents: 17880,
+    paymentMethod: 'pix',
+    autoRenew: false,
+    stats: { minutes: 30, sessions: 1, streakDays: 1 },
+  });
+  assert.match(pixRenewal.text, /Não há cobrança automática/);
+  assert.doesNotMatch(pixRenewal.text, /por hora estudada/);
+  const noStats = buildRenewalStatementEmail({ ...renewalBase, autoRenew: true, stats: null });
+  assert.match(noStats.text, /Ligue "E-mails de acompanhamento"/);
+  assert.doesNotMatch(noStats.subject + noStats.text, emojiRegex);
   const paused = buildRenewalPausedEmail('Ana', '2027-01-07T00:00:00Z', '2027-02-06T00:00:00Z');
   assert.match(paused.text, /até 06\/02\/2027/);
   assert.match(paused.text, /continua até 07\/01\/2027/);

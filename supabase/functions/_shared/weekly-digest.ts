@@ -98,43 +98,87 @@ function lifecycleEmail(
   return { subject, text, html, ctaLabel, ctaUrl };
 }
 
-/** Recibo do primeiro pagamento confirmado, com o direito de arrependimento (art. 49 do CDC). */
-export function buildProReceiptEmail(params: {
+/** Primeiro pagamento: "ativação" (o que o Pro liberou e 3 passos para as primeiras 24 h) + art. 49 do CDC. */
+export function buildProActivationEmail(params: {
+  displayName: string | null;
+  planId: string | null;
+  periodEndIso: string | null;
+}): LifecycleEmailContent {
+  const plan = planLabel(params.planId);
+  const endBr = formatDateBr(params.periodEndIso);
+  return lifecycleEmail(
+    `Seu Extrato ${plan} está ativo: 3 passos para hoje`,
+    'Ativação',
+    'Seu Pro está liberado',
+    [
+      `Olá, ${params.displayName || 'Estudante'}.`,
+      `O pagamento foi confirmado e o Extrato ${plan} está ativo${endBr ? ` até ${endBr}` : ''}. O comprovante financeiro chega pela AbacatePay; aqui vai o que muda no seu estudo.`,
+      'Liberado agora: sincronização na nuvem entre computador e celular, o Simulador "E se?" para testar metas e prazos e o relatório em PDF da sua evolução.',
+      'Para as próximas 24 h: 1) conecte o celular pelo QR Code em Minha conta; 2) abra o Simulador "E se?" e teste sua meta até a prova; 3) gere o primeiro relatório em PDF para ter o ponto de partida.',
+      'Direito de arrependimento (art. 49 do CDC): se desistir, peça o reembolso integral em até 7 dias corridos, em Minha conta.',
+    ],
+    'Conectar meu celular',
+    ACCOUNT_LINK
+  );
+}
+
+/** Estudo feito entre dois pagamentos: diferença das contagens do retrato. Null sem retrato ou sem base. */
+export function periodStudyStats(
+  snapshot: Record<string, unknown> | null | undefined,
+  baseline: Record<string, unknown> | null | undefined
+): { minutes: number; sessions: number; streakDays: number } | null {
+  if (!snapshot || !baseline) return null;
+  const num = (source: Record<string, unknown>, key: string) => Math.max(0, Math.round(Number(source[key]) || 0));
+  return {
+    minutes: Math.max(0, num(snapshot, 'totalMinutesAllTime') - num(baseline, 'totalMinutesAllTime')),
+    sessions: Math.max(0, num(snapshot, 'sessionsCountAllTime') - num(baseline, 'sessionsCountAllTime')),
+    streakDays: num(snapshot, 'streakDays'),
+  };
+}
+
+/** Renovação (cartão automático ou novo PIX): extrato do período pago, custo por hora e próxima cobrança. */
+export function buildRenewalStatementEmail(params: {
   displayName: string | null;
   planId: string | null;
   amountCents: number;
   paymentMethod: 'pix' | 'card' | string | null;
   periodEndIso: string | null;
-  renewal?: boolean;
+  autoRenew: boolean;
+  stats: { minutes: number; sessions: number; streakDays: number } | null;
 }): LifecycleEmailContent {
   const plan = planLabel(params.planId);
   const amount = formatBrl(params.amountCents);
-  const method = params.paymentMethod === 'card' ? 'Cartão de crédito' : params.paymentMethod === 'pix' ? 'PIX' : 'Pagamento online';
   const endBr = formatDateBr(params.periodEndIso);
-  if (params.renewal) {
-    return lifecycleEmail(
-      `Renovação confirmada: Extrato ${plan} (${amount})`,
-      'Recibo de renovação',
-      'Sua assinatura foi renovada',
-      [
-        `Olá, ${params.displayName || 'Estudante'}.`,
-        `A renovação automática do seu Extrato ${plan} foi cobrada. Valor: ${amount}. Forma de pagamento: ${method}.${endBr ? ` Seu Pro segue até ${endBr}.` : ''}`,
-        'Para parar as próximas cobranças, cancele ou pause a renovação em Minha conta. O acesso já pago continua até o fim do período.',
-      ],
-      'Abrir Minha conta',
-      ACCOUNT_LINK
-    );
-  }
+  const method = params.paymentMethod === 'card' ? 'cartão' : params.paymentMethod === 'pix' ? 'PIX' : 'pagamento online';
+  const stats = params.stats;
+  const hours = stats ? stats.minutes / 60 : 0;
+  const hoursLabel = stats ? `${Math.floor(stats.minutes / 60)}h${String(stats.minutes % 60).padStart(2, '0')}` : '';
+
+  const studyParagraph = !stats
+    ? 'Ligue "E-mails de acompanhamento" em Minha conta para ver aqui, na próxima renovação, quanto você estudou no período.'
+    : stats.minutes === 0
+      ? 'No período que terminou, nenhuma sessão chegou ao seu extrato. Uma sessão curta hoje já recoloca o plano em movimento.'
+      : `No período que terminou você estudou ${hoursLabel} em ${stats.sessions} sessão(ões)${stats.streakDays > 1 ? `, e está numa sequência de ${stats.streakDays} dias` : ''}.`;
+  const costParagraph =
+    stats && hours >= 1
+      ? `Na prática, seu Pro saiu a ${formatBrl(params.amountCents / hours)} por hora estudada.`
+      : '';
+  const nextParagraph = params.autoRenew
+    ? `Próxima cobrança automática: ${endBr || 'no fim do período'}, ${amount} no ${method}. Para pausar ou cancelar, use Minha conta; o acesso já pago continua.`
+    : `Seu Pro vale até ${endBr || 'o fim do período'}. Não há cobrança automática: para continuar, renove pelo app antes dessa data (${amount} no ${plan}).`;
+
   return lifecycleEmail(
-    `Pagamento confirmado: Extrato ${plan} (${amount})`,
-    'Recibo',
-    'Seu Extrato Pro está ativo',
+    `Seu extrato do período: Extrato ${plan} renovado`,
+    'Extrato do período',
+    stats && stats.minutes > 0 ? `${hoursLabel} estudadas no período` : 'Assinatura renovada',
     [
       `Olá, ${params.displayName || 'Estudante'}.`,
-      `Recebemos seu pagamento e o acesso Pro já está liberado. Plano: ${plan}. Valor: ${amount}. Forma de pagamento: ${method}.${endBr ? ` Válido até ${endBr}.` : ''}`,
-      'Direito de arrependimento (art. 49 do CDC): você pode pedir o reembolso integral em até 7 dias corridos, em Minha conta.',
-    ],
-    'Continuar estudando',
+      `Recebemos a renovação do Extrato ${plan} (${amount}, ${method}). O comprovante financeiro chega pela AbacatePay.`,
+      studyParagraph,
+      costParagraph,
+      nextParagraph,
+    ].filter(Boolean),
+    'Ver minha evolução',
     APP_URL
   );
 }

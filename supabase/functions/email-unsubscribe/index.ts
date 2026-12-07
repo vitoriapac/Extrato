@@ -3,7 +3,7 @@
  *
  * Descadastro sem login, por link assinado (u = perfil, l = lista, t = HMAC; ver _shared/unsubscribe.ts).
  * - POST do botão da página descadastrar.html (JSON ou query) ou do cliente de e-mail (RFC 8058, um clique).
- * - engagement: desliga os e-mails de acompanhamento e apaga o retrato de estudo.
+ * - engagement: desliga os e-mails de acompanhamento e apaga o retrato de estudo (e as contagens do último pagamento).
  * - digest: desliga o resumo semanal e apaga os totais da semana.
  * Segredo: EMAIL_UNSUBSCRIBE_SECRET.
  */
@@ -43,7 +43,13 @@ serveWithAlerts('email-unsubscribe', async (req: Request) => {
   const update =
     list === 'digest'
       ? { weekly_digest_opt_in: false, weekly_digest_summary: null, weekly_digest_summary_at: null, updated_at: now }
-      : { engagement_emails_opt_in: false, study_snapshot: null, study_snapshot_at: null, updated_at: now };
+      : {
+          engagement_emails_opt_in: false,
+          study_snapshot: null,
+          study_snapshot_at: null,
+          study_totals_at_payment: null,
+          updated_at: now,
+        };
   const { error } = await admin.from('profiles').update(update).eq('id', userId);
   if (error) {
     console.error('email-unsubscribe: falha ao atualizar perfil', error.message);
