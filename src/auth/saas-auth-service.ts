@@ -178,6 +178,8 @@ export interface SaaSAuthService {
   clerkSignOut: () => Promise<void>;
   joinProWaitlist: (email: string) => Promise<boolean>;
   saveWeeklyDigest: (optIn: boolean, summary?: Record<string, unknown> | null) => Promise<boolean>;
+  saveEngagementEmails: (optIn: boolean) => Promise<boolean>;
+  saveStudySnapshot: (snapshot: Record<string, unknown>) => Promise<boolean | null>;
   startProTrial: () => Promise<{ ok: boolean; error?: string }>;
   deleteAccount: () => Promise<{ ok: boolean; error?: string }>;
   exportAccountData: () => Promise<{ ok: boolean; data?: Record<string, unknown>; error?: string }>;
@@ -700,6 +702,26 @@ export function createSaaSAuthService({
   const saveWeeklyDigest = (optIn: boolean, summary?: Record<string, unknown> | null) =>
     callRpc('set_weekly_digest', { p_opt_in: optIn, p_summary: optIn ? summary || null : null }, true);
 
+  /** E-mails de acompanhamento (ligados por padrão no servidor); desligar apaga o retrato de estudo. */
+  const saveEngagementEmails = (optIn: boolean) => callRpc('set_engagement_emails', { p_opt_in: optIn }, true);
+
+  /** Envia o retrato de estudo; devolve a opção de e-mails de acompanhamento do servidor (null se falhar). */
+  async function saveStudySnapshot(snapshot: Record<string, unknown>): Promise<boolean | null> {
+    const token = await getClerkToken();
+    if (!baseUrl || !token) return null;
+    try {
+      const response = await fetchImpl(`${baseUrl}/rest/v1/rpc/set_study_snapshot`, {
+        method: 'POST',
+        headers: buildSupabaseHeaders(token),
+        body: JSON.stringify({ p_snapshot: snapshot }),
+      });
+      if (!response.ok) return null;
+      return (await response.json()) === true;
+    } catch {
+      return null;
+    }
+  }
+
   /** Teste grátis do Pro por 7 dias (RPC start_pro_trial): um por conta, sem cartão. */
   async function startProTrial(): Promise<{ ok: boolean; error?: string }> {
     const token = await getClerkToken();
@@ -997,6 +1019,8 @@ export function createSaaSAuthService({
     initializeClerk,
     joinProWaitlist,
     saveWeeklyDigest,
+    saveEngagementEmails,
+    saveStudySnapshot,
     startProTrial,
     deleteAccount,
     exportAccountData,

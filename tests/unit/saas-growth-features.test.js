@@ -30,14 +30,26 @@ import {
   buildPixExpiredRecoveryEmail,
   buildPixExpiringEmail,
   buildTrialExpiredEmail,
+  buildFirstSessionNudgeEmail,
+  buildMilestoneEmail,
   buildPixPendingEmail,
   buildProReceiptEmail,
+  buildReferralRewardEmail,
+  buildReviewsDueEmail,
+  highestMilestone,
+  HOUR_MILESTONES,
+  STREAK_MILESTONES,
   buildRefundCompletedEmail,
   buildRenewalCanceledEmail,
   buildSignupWelcomeEmail,
   buildTrialWelcomeEmail,
   formatBrl,
 } from '../../supabase/functions/_shared/weekly-digest.ts';
+import {
+  getEngagementEmailsOptIn,
+  setEngagementEmailsOptIn,
+  summarizeAllTimeSessions,
+} from '../../src/application/notifications/engagement-emails.js';
 import { ConnectMobileCard } from '../../src/ui/components/ConnectMobileCard.js';
 import { PdfReportPreviewModal } from '../../src/ui/components/PdfReportPreviewModal.js';
 import { PlanLimitMeter } from '../../src/ui/components/PlanLimitMeter.js';
@@ -226,6 +238,39 @@ test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem d
   const pixNoUrl = buildPixPendingEmail({ displayName: 'Ana', planId: 'pro_annual', amountCents: 19990, checkoutUrl: null });
   assert.match(pixNoUrl.ctaUrl, /\?upgrade=pro$/);
   for (const mail of [receipt, pixWithUrl]) assert.doesNotMatch(mail.subject + mail.text, emojiRegex);
+
+  // E-mails de acompanhamento: rodapé de desligar em todos; indicação é aviso de conta, sem rodapé.
+  const engagement = [
+    buildFirstSessionNudgeEmail(null),
+    buildReviewsDueEmail('Ana', 12.4),
+    buildMilestoneEmail('Ana', { kind: 'hours', value: 50 }),
+    buildMilestoneEmail('Ana', { kind: 'streak', value: 7 }),
+  ];
+  for (const mail of engagement) {
+    assert.match(mail.text, /E-mails de acompanhamento/);
+    assert.match(mail.html, /E-mails de acompanhamento/);
+    assert.doesNotMatch(mail.subject + mail.text, emojiRegex);
+  }
+  assert.match(engagement[1].subject, /^12 revisões/);
+  assert.match(engagement[2].subject, /50 horas/);
+  assert.match(engagement[3].subject, /7 dias seguidos/);
+  const referralMail = buildReferralRewardEmail('Ana', 30, '2027-02-01T00:00:00Z');
+  assert.match(referralMail.subject, /\+30 dias/);
+  assert.match(referralMail.text, /01\/02\/2027/);
+  assert.doesNotMatch(referralMail.text, /E-mails de acompanhamento/);
+
+  assert.equal(highestMilestone(9.9, HOUR_MILESTONES), null);
+  assert.equal(highestMilestone(120, HOUR_MILESTONES), 100);
+  assert.equal(highestMilestone(30, STREAK_MILESTONES), 30);
+
+  assert.deepEqual(
+    summarizeAllTimeSessions([{ durationMinutes: 50 }, { minutes: 25.4 }, { durationMinutes: -5 }, {}]),
+    { totalMinutesAllTime: 75, sessionsCountAllTime: 4 }
+  );
+  const prefStorage = createMemoryStorage();
+  assert.equal(getEngagementEmailsOptIn(prefStorage), true);
+  setEngagementEmailsOptIn(false, prefStorage);
+  assert.equal(getEngagementEmailsOptIn(prefStorage), false);
   assert.match(expired.ctaUrl, /\?upgrade=pro&ciclo=anual/);
   assert.match(pixD7.ctaUrl, /\?upgrade=pro&ciclo=mensal/);
   assert.match(pixSemD1.ctaUrl, /\?upgrade=pro&ciclo=semestral/);

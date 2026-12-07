@@ -178,6 +178,110 @@ export function buildPixPendingEmail(params: {
   );
 }
 
+const ENGAGEMENT_FOOTER = 'Para não receber estes e-mails, desligue "E-mails de acompanhamento" em Minha conta.';
+
+function engagementEmail(
+  subject: string,
+  eyebrow: string,
+  title: string,
+  paragraphs: string[],
+  ctaLabel: string,
+  ctaUrl: string
+): LifecycleEmailContent {
+  const text = [...paragraphs, `${ctaLabel}: ${ctaUrl}`, ENGAGEMENT_FOOTER].join('\n');
+  const html = renderBrandedEmailHtml({ eyebrow, title, paragraphs, ctaLabel, ctaUrl, footerNote: ENGAGEMENT_FOOTER });
+  return { subject, text, html, ctaLabel, ctaUrl };
+}
+
+/** D+2 do cadastro, para quem ainda não registrou sessão (ou de quem não temos o retrato). */
+export function buildFirstSessionNudgeEmail(displayName: string | null): LifecycleEmailContent {
+  return engagementEmail(
+    'Sua primeira sessão leva 2 minutos',
+    'Primeiros passos',
+    'Comece pelo cronômetro',
+    [
+      `Olá, ${displayName || 'Estudante'}.`,
+      'Se ainda não registrou sua primeira sessão, o caminho mais curto é: abra a aba Hoje, escolha a matéria e aperte iniciar no cronômetro. Ao parar, a sessão entra no seu extrato.',
+      'Com algumas sessões registradas, o app já mostra seu ritmo, as revisões do dia e quanto falta para a meta da semana.',
+    ],
+    'Iniciar minha primeira sessão',
+    APP_URL
+  );
+}
+
+/** Revisões que passaram da data e ainda não foram feitas. */
+export function buildReviewsDueEmail(displayName: string | null, dueReviewsCount: number): LifecycleEmailContent {
+  const count = Math.max(0, Math.round(dueReviewsCount));
+  return engagementEmail(
+    `${count} revisões esperando por você`,
+    'Revisões',
+    `${count} revisões acumuladas`,
+    [
+      `Olá, ${displayName || 'Estudante'}.`,
+      `Na última vez que você abriu o app, havia ${count} revisões com a data vencida. Revisar no prazo é o que segura o conteúdo na memória.`,
+      'Dica: faça 15 minutos hoje começando pelas mais antigas. Não precisa zerar tudo de uma vez.',
+    ],
+    'Abrir minhas revisões',
+    APP_URL
+  );
+}
+
+export const HOUR_MILESTONES = [10, 50, 100, 250, 500] as const;
+export const STREAK_MILESTONES = [7, 30, 100] as const;
+
+/** Maior marco alcançado da lista (ou null). */
+export function highestMilestone(value: number, milestones: ReadonlyArray<number>): number | null {
+  let reached: number | null = null;
+  for (const milestone of milestones) if (value >= milestone) reached = milestone;
+  return reached;
+}
+
+export function buildMilestoneEmail(
+  displayName: string | null,
+  milestone: { kind: 'hours' | 'streak'; value: number }
+): LifecycleEmailContent {
+  const isHours = milestone.kind === 'hours';
+  const headline = isHours
+    ? `Você passou de ${milestone.value} horas estudadas`
+    : `${milestone.value} dias seguidos de estudo`;
+  return engagementEmail(
+    headline,
+    'Marco',
+    headline,
+    [
+      `Olá, ${displayName || 'Estudante'}.`,
+      isHours
+        ? `Seu extrato já soma mais de ${milestone.value} horas líquidas de estudo. Cada uma delas está registrada e conta para a sua preparação.`
+        : `Você estudou ${milestone.value} dias seguidos. Constância pesa mais do que maratona.`,
+      'Abra o app para ver sua evolução e o que vem a seguir no plano.',
+    ],
+    'Ver minha evolução',
+    APP_URL
+  );
+}
+
+/** Indicação convertida: o amigo assinou e quem indicou ganhou dias de Pro. */
+export function buildReferralRewardEmail(
+  displayName: string | null,
+  rewardDays: number,
+  periodEndIso: string | null
+): LifecycleEmailContent {
+  const days = Math.max(0, Math.round(rewardDays));
+  const endBr = formatDateBr(periodEndIso);
+  return lifecycleEmail(
+    `Sua indicação assinou: +${days} dias de Pro`,
+    'Indicação',
+    `Você ganhou ${days} dias de Pro`,
+    [
+      `Olá, ${displayName || 'Estudante'}.`,
+      `Uma pessoa que você indicou assinou o Extrato Pro, e ${days} dias foram somados ao seu plano.${endBr ? ` Seu Pro agora vale até ${endBr}.` : ''}`,
+      'Continue compartilhando seu link em Minha conta: cada assinatura indicada soma mais dias.',
+    ],
+    'Ver meu link de indicação',
+    ACCOUNT_LINK
+  );
+}
+
 /** Boas-vindas ao cadastro: três primeiros passos no app. */
 export function buildSignupWelcomeEmail(displayName: string | null): LifecycleEmailContent {
   const ctaLabel = 'Abrir meu painel de estudos';

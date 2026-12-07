@@ -8,7 +8,7 @@
  * - subscription.canceled: Marca 'canceled'
  * - billing.refunded: Marca REFUNDED e revoga o Pro se o pedido estava pago, salvo se houver outro pedido pago
  * - charge.dispute.created: só registra aviso (não revoga)
- * E-mails (uma vez por chave, falha não afeta a resposta): recibo no paid, reembolso concluído, renovação cancelada.
+ * E-mails (uma vez por chave, falha não afeta a resposta): recibo no paid (e aviso a quem indicou), reembolso concluído, renovação cancelada.
  */
 
 import { serveWithAlerts } from '../_shared/ops-alert.ts';
@@ -20,7 +20,11 @@ import {
   safeEqual,
 } from '../_shared/webhook-logic.ts';
 import { sendRenewalCanceledEmail, sendUserEmailOnce } from '../_shared/user-email.ts';
-import { buildProReceiptEmail, buildRefundCompletedEmail } from '../_shared/weekly-digest.ts';
+import {
+  buildProReceiptEmail,
+  buildReferralRewardEmail,
+  buildRefundCompletedEmail,
+} from '../_shared/weekly-digest.ts';
 
 const internalError = () => Response.json({ error: 'Falha interna.' }, { status: 500 });
 
@@ -141,6 +145,20 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
           periodEndIso: profile.subscription_period_end,
         }),
       }));
+
+      // settle_billing_order cria a indicação e soma os dias a quem indicou: avisa essa pessoa.
+      const { data: referral } = await supabaseAdmin
+        .from('referrals')
+        .select('id, referrer_id, reward_days')
+        .eq('trigger_order_id', order.id)
+        .eq('status', 'rewarded')
+        .maybeSingle();
+      if (referral?.referrer_id) {
+        await sendUserEmailOnce(supabaseAdmin, referral.referrer_id, 'referral_rewarded', profile => ({
+          key: `referral-reward-${referral.id}`,
+          content: buildReferralRewardEmail(profile.display_name, referral.reward_days, profile.subscription_period_end),
+        }));
+      }
     }
 
     return Response.json({ received: true });

@@ -11,6 +11,11 @@ import {
   type CachedUserProfile,
   type MentorLinkItem,
 } from '../../auth/saas-auth-service.js';
+import {
+  getEngagementEmailsOptIn,
+  setEngagementEmailsOptIn,
+  summarizeAllTimeSessions,
+} from '../../application/notifications/engagement-emails.js';
 import type { TelemetryEventName } from '../../application/telemetry/posthog-client.js';
 import { setTelemetryTokenProvider } from '../../application/telemetry/telemetry-auth.js';
 import { SAAS_PUBLIC_CONFIG } from '../../config/saas-public-config.js';
@@ -199,6 +204,24 @@ function weeklyDigestSummary(displayName?: string | null) {
   };
 }
 
+/** Retrato para os e-mails de acompanhamento: só contagens e a data do último estudo. */
+function studySnapshot() {
+  const card = getWeeklyShareCardData();
+  let sessions: WeeklyShareSessionInput[] = [];
+  try {
+    const parsed = JSON.parse(repositoryReadLocalState(STORAGE_KEY) || 'null') as { studySessions?: unknown } | null;
+    if (Array.isArray(parsed?.studySessions)) sessions = parsed.studySessions as WeeklyShareSessionInput[];
+  } catch {
+    sessions = [];
+  }
+  return {
+    ...summarizeAllTimeSessions(sessions),
+    streakDays: card.streakDays,
+    dueReviewsCount: countLocalDueReviews(card.periodEnd),
+    lastStudyOn: getRetentionDates().lastStudyOn,
+  };
+}
+
 function readLocalSubjectsAndSessionsCount(): { subjectsCount: number; sessionsCount: number } {
   try {
     const raw = repositoryReadLocalState(STORAGE_KEY);
@@ -268,6 +291,9 @@ export function SaaSAccountIsland() {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [weeklyDigestOptIn, setWeeklyDigestOptInState] = useState<boolean>(() =>
     getWeeklyDigestOptIn()
+  );
+  const [engagementEmailsOptIn, setEngagementEmailsOptInState] = useState<boolean>(() =>
+    getEngagementEmailsOptIn()
   );
   const [shareCardOpen, setShareCardOpen] = useState(false);
   const [shareCardData, setShareCardData] = useState<WeeklyShareCardData>(() =>
@@ -344,6 +370,16 @@ export function SaaSAccountIsland() {
   useEffect(() => {
     if (!sessionReady || !profile?.userId || !weeklyDigestOptIn) return;
     void authService.saveWeeklyDigest(true, weeklyDigestSummary(profile.displayName));
+  }, [authService, sessionReady, profile?.userId]);
+
+  // Retrato de estudo para os e-mails de acompanhamento; o servidor diz se a opção está ligada.
+  useEffect(() => {
+    if (!sessionReady || !profile?.userId) return;
+    void authService.saveStudySnapshot(studySnapshot()).then(serverOptIn => {
+      if (serverOptIn === null) return;
+      setEngagementEmailsOptIn(serverOptIn);
+      setEngagementEmailsOptInState(serverOptIn);
+    });
   }, [authService, sessionReady, profile?.userId]);
 
   const cloudProvider = useMemo(() => {
@@ -700,6 +736,17 @@ export function SaaSAccountIsland() {
     track('weekly_digest_opt_in_changed', { enabled, featureKey: 'weekly_digest' });
   }
 
+  async function handleToggleEngagementEmails(enabled: boolean) {
+    setEngagementEmailsOptInState(enabled);
+    const saved = await authService.saveEngagementEmails(enabled);
+    if (!saved) {
+      setEngagementEmailsOptInState(!enabled);
+      return;
+    }
+    setEngagementEmailsOptIn(enabled);
+    if (enabled) void authService.saveStudySnapshot(studySnapshot());
+  }
+
   function handleOpenShareCard() {
     setShareCardData(getWeeklyShareCardData({ displayName: profile?.displayName }));
     setAccountOpen(false);
@@ -804,6 +851,8 @@ export function SaaSAccountIsland() {
           lastSyncedAt={lastSyncedAt}
           weeklyDigestOptIn={weeklyDigestOptIn}
           onToggleWeeklyDigest={handleToggleWeeklyDigest}
+          engagementEmailsOptIn={engagementEmailsOptIn}
+          onToggleEngagementEmails={handleToggleEngagementEmails}
           onOpenShareCard={handleOpenShareCard}
           statusBanner={statusBanner}
           activeSubjectsCount={localCounts.subjectsCount}

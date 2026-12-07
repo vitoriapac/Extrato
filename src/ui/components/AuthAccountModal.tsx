@@ -55,6 +55,8 @@ export interface AuthAccountModalProps {
   onRequestRefund?: (reasonCode: CancelReasonCode) => Promise<{ ok: boolean; error?: string }>;
   weeklyDigestOptIn?: boolean;
   onToggleWeeklyDigest?: (enabled: boolean) => void;
+  engagementEmailsOptIn?: boolean;
+  onToggleEngagementEmails?: (enabled: boolean) => void;
   onOpenShareCard?: () => void;
   statusBanner?: SubscriptionBannerState | null;
   activeSubjectsCount?: number;
@@ -117,6 +119,8 @@ export function AuthAccountModal({
   onRequestRefund,
   weeklyDigestOptIn = false,
   onToggleWeeklyDigest,
+  engagementEmailsOptIn = true,
+  onToggleEngagementEmails,
   onOpenShareCard,
   statusBanner = null,
   activeSubjectsCount,
@@ -742,6 +746,41 @@ export function AuthAccountModal({
                 <span
                   class={`inline-block h-4 w-4 transform rounded-full transition-transform ${
                     weeklyDigestOptIn
+                      ? 'translate-x-5 bg-on-highlight'
+                      : 'translate-x-1 bg-content-secondary'
+                  }`}
+                />
+              </button>
+            </div>
+          )}
+
+          {/* E-mails de acompanhamento (ligados por padrão) */}
+          {onToggleEngagementEmails && (
+            <div class="p-4 rounded-2xl border border-border-default bg-surface-subtle/70 flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <span class="text-sm font-semibold text-content-primary">
+                  E-mails de acompanhamento
+                </span>
+                <span class="text-xs text-content-secondary">
+                  Dicas para começar, aviso de revisões acumuladas e marcos de estudo. Para isso, o app envia
+                  só contagens (horas, sessões, sequência e revisões pendentes).
+                </span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={engagementEmailsOptIn}
+                aria-label="Receber e-mails de acompanhamento dos estudos"
+                onClick={() => onToggleEngagementEmails(!engagementEmailsOptIn)}
+                class={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong ${
+                  engagementEmailsOptIn
+                    ? 'bg-highlight border-highlight-strong'
+                    : 'bg-surface-card border-border-control'
+                }`}
+              >
+                <span
+                  class={`inline-block h-4 w-4 transform rounded-full transition-transform ${
+                    engagementEmailsOptIn
                       ? 'translate-x-5 bg-on-highlight'
                       : 'translate-x-1 bg-content-secondary'
                   }`}
