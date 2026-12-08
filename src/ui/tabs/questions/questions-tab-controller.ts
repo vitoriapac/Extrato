@@ -4,6 +4,7 @@ import { createQuestionController } from '../../../application/questions/questio
 import { createEditableCollectionController } from '../../controllers/editable-collection-controller.js';
 import { buildQuestionViewModel } from '../../view-models/question-view-model.js';
 import { createQuestionsController } from './questions-controller.js';
+import type { QuestionItem } from './QuestionLogTable.js';
 import { PlateauDetectorCard } from './PlateauDetectorCard.js';
 import { buildPlateauDetectorViewModel } from '../../../application/analytics/build-plateau-detector-view-model.js';
 import { runUndoable } from '../../undoable.js';
@@ -24,6 +25,14 @@ import {
   QuickQuestionEntryBar,
   type QuickQuestionEntryPayload,
 } from '../../components/QuickQuestionEntryBar.js';
+import {
+  DEFAULT_QUESTION_LOG_FILTERS,
+  collectQuestionLogBancas,
+  filterQuestionLog,
+  type QuestionLogFilters,
+} from '../../../domain/questions/question-log-filter.js';
+import { QuestionLogFilterBar } from './QuestionLogFilterBar.js';
+import { wireQuestionsSectionNav } from './questions-section-nav.js';
 
 export function calcAcertoPct(correct: number, resolved: number): number {
   const r = Number(resolved) || 0;
@@ -72,6 +81,8 @@ export interface QuestionsTabControllerContext {
 
 export function createQuestionsTabController(ctx: QuestionsTabControllerContext) {
   const openQuestionErrorIds = new Set<string>();
+  let questionFilters: QuestionLogFilters = { ...DEFAULT_QUESTION_LOG_FILTERS };
+  let questionPageSize = DEFAULT_PAGE_SIZE;
 
   const uid =
     ctx.uid ||
@@ -232,8 +243,46 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
       return;
     }
 
+    const allQuestions = (ctx.state.questoes || []) as QuestionItem[];
+    const filteredQuestions = filterQuestionLog(allQuestions, questionFilters, todayISO());
+
+    const filterMount = ctx.document.getElementById('questionsFilterBarMount');
+    if (filterMount) {
+      const filterSubjects = (
+        ctx.subjectsForSelection ? ctx.subjectsForSelection() : ctx.activeSubjects()
+      ).map((s: any) => ({ id: s.id, name: s.name }));
+      mountPreact(
+        h(QuestionLogFilterBar, {
+          filters: questionFilters,
+          pageSize: questionPageSize,
+          totalCount: allQuestions.length,
+          filteredCount: filteredQuestions.length,
+          subjects: filterSubjects,
+          bancas: collectQuestionLogBancas(allQuestions),
+          onChangeFilters: next => {
+            questionFilters = next;
+            ctx.listViewState.questionsPage = 1;
+            renderQuestoes();
+          },
+          onChangePageSize: nextSize => {
+            questionPageSize = nextSize;
+            ctx.listViewState.questionsPage = 1;
+            renderQuestoes();
+          },
+          onClearFilters: () => {
+            questionFilters = { ...DEFAULT_QUESTION_LOG_FILTERS };
+            ctx.listViewState.questionsPage = 1;
+            renderQuestoes();
+          },
+        }),
+        filterMount
+      );
+    }
+
     const controller = createQuestionsController({
       state: ctx.state,
+      filteredQuestions,
+      pageSize: questionPageSize,
       listViewState: ctx.listViewState,
       questionEditController,
       simulationEditController: ctx.simulationEditController || {
@@ -413,11 +462,12 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
       createdAt: nowISO(),
     };
     questionCrudController.create(question);
+    questionFilters = { ...DEFAULT_QUESTION_LOG_FILTERS };
     // A linha nova entra em edição na página em que a ordenação por data a colocar.
     const index = [...(ctx.state.questoes || [])]
       .sort((a: any, b: any) => (b.date || '').localeCompare(a.date || ''))
       .findIndex((item: any) => item.id === question.id);
-    ctx.listViewState.questionsPage = Math.floor(Math.max(0, index) / DEFAULT_PAGE_SIZE) + 1;
+    ctx.listViewState.questionsPage = Math.floor(Math.max(0, index) / questionPageSize) + 1;
     questionEditController.begin(question.id, { isNew: true });
     return question;
   }
@@ -447,6 +497,12 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
   }
 
   function bindEvents(): void {
+    wireQuestionsSectionNav(ctx.document, () => {
+      if (ctx.errorNotebookController?.isActive?.()) {
+        ctx.errorNotebookController.setActive(false);
+        renderQuestoes();
+      }
+    });
     ctx.document
       .getElementById('addQuestaoRowBtn')
       ?.addEventListener('click', () => addQuestaoRow());

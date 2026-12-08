@@ -39,6 +39,7 @@ test('A prova hoje: nota projetada × meta, mínimo no último simulado e pendê
     high: null,
     confidenceLabel: null,
     simulations: 0,
+    comparabilityNote: null,
     questionAccuracy: null,
   });
   assert.deepEqual(model.minimum.names, ['Específicos']);
@@ -122,4 +123,35 @@ test('A prova hoje sem projeção nem mínimos diz o que falta, sem números inv
   assert.match(html, /Registre simulados comparáveis para projetar/);
   assert.match(html, /Defina os mínimos eliminatórios nas Metas/);
   assert.match(html, /Revisões e tarefas em dia/);
+});
+
+test('A prova hoje explica quantos simulados do histórico ficaram fora da comparação', () => {
+  const sims = Array.from({ length: 14 }, (_, i) => ({
+    id: `s${i + 1}`,
+    date: `2026-08-${String(i + 1).padStart(2, '0')}`,
+    breakdown: [{ subjectId: 'esp', correct: 35, total: 50 }],
+  }));
+  const model = buildExamTodaySignals({
+    calibration: {
+      available: true,
+      central: 78,
+      low: 66,
+      high: 90,
+      target: 80,
+      confidenceLabel: 'Baixa',
+      observations: [{}, {}, {}],
+      evidence: { outsideWindowCount: 8, excludedCount: 3, windowDays: 90 },
+    },
+    simulations: sims,
+    blueprint: { targetScore: 80, activeExamTags: [], subjects: [] },
+  });
+  assert.equal(
+    model.score.comparabilityNote,
+    'de 14 no histórico (8 fora de 90 dias, 3 de outra composição)'
+  );
+  const html = renderExamTodaySignals(model);
+  assert.match(
+    html,
+    /3 simulados comparáveis de 14 no histórico \(8 fora de 90 dias, 3 de outra composição\)/
+  );
 });

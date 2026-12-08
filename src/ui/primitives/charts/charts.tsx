@@ -238,6 +238,7 @@ export function ColumnChart({ columns, label, max, target, height = 48, classNam
     <svg
       class={`chart-columns${className ? ` ${className}` : ''}`}
       viewBox={`0 0 ${geometry.width} ${height}`}
+      height={height}
       preserveAspectRatio="none"
       role="img"
       aria-label={label}

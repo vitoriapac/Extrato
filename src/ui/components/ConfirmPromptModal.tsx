@@ -54,28 +54,32 @@ export function ConfirmPromptModal({
           {message}
         </p>
 
-        <div id="modalPromptGroup" hidden={!hasPrompt} class="flex flex-col gap-2 mt-4">
-          <InputField
-            id="modalPromptInput"
-            label={promptLabel}
-            type="text"
-            maxLength={80}
-            autoComplete="off"
-            value={promptValue}
-            placeholder={promptPlaceholder}
-            aria-describedby="modalPromptError"
-            aria-invalid={promptError ? 'true' : undefined}
-            onInput={event => onPromptChange?.((event.currentTarget as HTMLInputElement).value)}
-            onKeyDown={event => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                onConfirm();
-              }
-            }}
-          />
-          <span id="modalPromptError" role="alert" class="block min-h-4 text-red text-xs">
-            {promptError}
-          </span>
+        <div id="modalPromptGroup" hidden={!hasPrompt} class={hasPrompt ? 'flex flex-col gap-2 mt-4' : 'hidden'}>
+          {hasPrompt && (
+            <>
+              <InputField
+                id="modalPromptInput"
+                label={promptLabel}
+                type="text"
+                maxLength={80}
+                autoComplete="off"
+                value={promptValue}
+                placeholder={promptPlaceholder}
+                aria-describedby="modalPromptError"
+                aria-invalid={promptError ? 'true' : undefined}
+                onInput={event => onPromptChange?.((event.currentTarget as HTMLInputElement).value)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    onConfirm();
+                  }
+                }}
+              />
+              <span id="modalPromptError" role="alert" class="block min-h-4 text-red text-xs">
+                {promptError}
+              </span>
+            </>
+          )}
         </div>
 
         <div class="flex flex-wrap justify-end gap-3 mt-6">

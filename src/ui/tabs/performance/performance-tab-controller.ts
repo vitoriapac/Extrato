@@ -80,6 +80,7 @@ export interface PerformanceTabControllerDeps {
   activateTab?: (tab: string) => void;
   activeSubjects?: () => any[];
   subjectRadarModel?: (subject: any) => any;
+  isDemoMode?: () => boolean;
 }
 
 export function createPerformanceTabController(deps: PerformanceTabControllerDeps) {
@@ -302,6 +303,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
             ? deps.intelligenceCandidates()
             : [],
         dailyPlans: performanceScopedPlans(scope),
+        isDemoMode: deps.isDemoMode ? Boolean(deps.isDemoMode()) : false,
         executionSource: {
           dailyPlans: state.dailyPlans || [],
           sessions: state.studySessions || [],

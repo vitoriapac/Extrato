@@ -156,6 +156,14 @@ test('leitura da preparação: retrato fictício da demo é declarado; o real n�
     }).howAmI.readiness.detail;
   assert.match(read('demo-readiness-3'), /fechamentos são fictícios/);
   assert.doesNotMatch(read('readiness-3'), /fictícios/);
+
+  const readExplicit = (id, isDemoMode) =>
+    buildPreparationReading({
+      model: { readiness, readinessDelta: 1, readinessPair: pairWith(id) },
+      isDemoMode,
+    }).howAmI.readiness.detail;
+  assert.doesNotMatch(readExplicit('demo-readiness-3', false), /fictícios/);
+  assert.match(readExplicit('readiness-3', true), /fechamentos são fictícios/);
 });
 
 const gap = (id, over = {}) => ({

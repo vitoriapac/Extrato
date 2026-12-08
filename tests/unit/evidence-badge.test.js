@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   coverageEvidence,
+  subjectComparisonEvidence,
   renderEvidenceBadge,
   EVIDENCE_LABELS,
 } from '../../src/ui/performance/evidence-badge.js';
@@ -54,4 +55,15 @@ test('comparação e mapa de estabilidade declaram a cobertura de amostra no cab
     { escapeHtml: escape, escapeAttr: escape }
   );
   assert.match(stability, /data-evidence="insufficient"/);
+});
+
+test('subjectComparisonEvidence: diferencia cobertura parcial com volume alto de amostra realmente pequena', () => {
+  assert.deepEqual(subjectComparisonEvidence(13, 16, 497), {
+    state: 'low',
+    label: 'cobertura parcial',
+    variant: 'partial',
+  });
+  assert.deepEqual(subjectComparisonEvidence(3, 16, 45), { state: 'small' });
+  assert.deepEqual(subjectComparisonEvidence(0, 16, 0), { state: 'insufficient' });
+  assert.equal(subjectComparisonEvidence(16, 16, 497), null);
 });

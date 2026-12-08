@@ -1,6 +1,7 @@
 import { subjectsBelowMinimum } from '../../domain/exams/simulation-score.js';
 import { isSimulationInExamScope } from '../../domain/exams/exam-scope.js';
 import { cutoffPercent } from '../../domain/analytics/cutoff-reference.js';
+import { PROJECTION_EVIDENCE_POLICY } from '../../domain/forecasts/projection-evidence-policy.js';
 import { addLocalDays } from '../../core/date-utils.js';
 
 type Row = Record<string, any>;
@@ -23,6 +24,8 @@ export interface ExamTodaySignals {
     confidenceLabel: string | null;
     /** Simulados comparáveis por trás da faixa. */
     simulations: number;
+    /** Explica quantos simulados do histórico ficaram fora da comparação e o motivo. */
+    comparabilityNote: string | null;
     /** Acerto em questões novas dos últimos 30 dias com amostra suficiente; null na prova certo/errado. */
     questionAccuracy: number | null;
   };
@@ -102,6 +105,33 @@ export function buildExamTodaySignals({
         )
       : [];
 
+  const comparableCount = available ? (calibration!.observations || []).length : 0;
+  const scopedSimulations = simulations.filter(sim =>
+    isSimulationInExamScope(sim, blueprint.activeExamTags || [])
+  );
+  let comparabilityNote: string | null = null;
+  if (available && comparableCount > 0 && scopedSimulations.length > comparableCount) {
+    const windowDays = Number(calibration!.evidence?.windowDays) || PROJECTION_EVIDENCE_POLICY.windowDays;
+    const windowCutoff = today ? addLocalDays(today, 1 - windowDays) : null;
+    const computedOutsideWindow = windowCutoff
+      ? scopedSimulations.filter(sim => {
+          const date = String(sim?.date || '');
+          return date > '' && date < windowCutoff && Number(sim?.total) > 0;
+        }).length
+      : 0;
+    const outsideWindow =
+      calibration!.evidence?.outsideWindowCount != null
+        ? Math.max(0, Number(calibration!.evidence.outsideWindowCount) || 0)
+        : computedOutsideWindow;
+    const otherComposition = Math.max(0, Number(calibration!.evidence?.excludedCount) || 0);
+    const reasons: string[] = [];
+    if (outsideWindow > 0) reasons.push(`${outsideWindow} fora de ${windowDays} dias`);
+    if (otherComposition > 0) reasons.push(`${otherComposition} de outra composição`);
+    comparabilityNote = reasons.length
+      ? `de ${scopedSimulations.length} no histórico (${reasons.join(', ')})`
+      : `de ${scopedSimulations.length} no histórico (fora de ${windowDays} dias ou outra composição)`;
+  }
+
   return {
     score: {
       available,
@@ -115,7 +145,8 @@ export function buildExamTodaySignals({
       low: range ? Math.round(Number(calibration!.low)) : null,
       high: range ? Math.round(Number(calibration!.high)) : null,
       confidenceLabel: available ? calibration!.confidenceLabel || null : null,
-      simulations: available ? (calibration!.observations || []).length : 0,
+      simulations: comparableCount,
+      comparabilityNote,
       questionAccuracy,
     },
     minimum: {

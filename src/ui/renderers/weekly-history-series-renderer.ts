@@ -81,7 +81,8 @@ export function renderWeeklyHistorySeries({
     },
   ]);
   const chart = hasClosed
-    ? renderColumnChart({
+    ? `<div class="weekly-history-series__scroll" style="--weeks:${weeks.length}">` +
+      renderColumnChart({
         label: `Agendado e estudado por semana: ${weeks
           .map(
             week =>
@@ -89,7 +90,7 @@ export function renderWeeklyHistorySeries({
           )
           .join('; ')}.`,
         className: 'weekly-history-series__chart',
-        height: 72,
+        height: 88,
         columns,
       }) +
       `<ol class="weekly-history-series__marks" style="--weeks:${weeks.length}" aria-hidden="true">${weeks
@@ -97,7 +98,7 @@ export function renderWeeklyHistorySeries({
           week =>
             `<li class="${week.current ? 'is-current' : ''}"><span>${escapeHtml(week.short)}</span><b>${escapeHtml(marks(week))}</b></li>`
         )
-        .join('')}</ol>`
+        .join('')}</ol></div>`
     : '';
   const rows = weeks
     .map(

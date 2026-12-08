@@ -280,6 +280,18 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
     getDueTodayMount: () => document.getElementById('errorNotebookDueToday'),
     getDailyGoalMinutes: () =>
       Math.round((Number(analytics.goalsBlueprintService?.metaHoursToday?.()) || 0) * 60),
+    getTodayPlannedMinutes: () => {
+      const state = getState();
+      const today = todayISO();
+      const plan = (state.dailyPlans || []).find((item: { date?: string }) => item.date === today);
+      return (plan?.items || []).reduce(
+        (sum: number, item: { status?: string; plannedMinutes?: number }) => {
+          if (item.status === 'skipped' || item.status === 'replaced') return sum;
+          return sum + Math.max(0, Number(item.plannedMinutes) || 0);
+        },
+        0
+      );
+    },
     todayISO,
     nowISO,
     persistAndRender,

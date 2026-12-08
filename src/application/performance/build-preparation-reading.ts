@@ -76,6 +76,7 @@ export function buildPreparationReading({
   diagnosisOrder = [],
   subjectAccuracy = {},
   accuracyTarget = 80,
+  isDemoMode,
 }: {
   range?: Row;
   model?: Row;
@@ -90,6 +91,8 @@ export function buildPreparationReading({
   subjectAccuracy?: Record<string, { accuracy: number | null; resolved: number }>;
   /** Meta de precisão (%) para contar as disciplinas que já estão nela. */
   accuracyTarget?: number;
+  /** Quando explicitado em runtime, impede que fechamentos importados exibam aviso de demonstração. */
+  isDemoMode?: boolean;
 } = {}): PreparationReading {
   const evidence: string[] = [];
 
@@ -101,7 +104,10 @@ export function buildPreparationReading({
     readinessValue != null && pair?.current && Number(pair.current.score) !== readinessValue;
   const formatSignedPoints = (n: number) =>
     `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(Math.round(n))} ${Math.abs(Math.round(n)) === 1 ? 'ponto' : 'pontos'}`;
-  const demoClosing = String(pair?.current?.id || '').startsWith('demo-readiness-');
+  const demoClosing =
+    isDemoMode !== undefined
+      ? Boolean(isDemoMode)
+      : String(pair?.current?.id || '').startsWith('demo-readiness-');
   const closingNote = closingDiffers
     ? ` Hoje: ${formatSignedPoints(readinessValue! - Number(pair!.current.score))} frente a esse fechamento.${demoClosing ? ' Na demonstração, os fechamentos são fictícios.' : ''}`
     : '';

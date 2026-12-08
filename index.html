@@ -24,8 +24,8 @@
 <link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/tailwind.css?v=8f3cb367ce93">
-<link rel="stylesheet" href="styles/app.css?v=8f3cb367ce93">
+<link rel="stylesheet" href="styles/tailwind.css?v=ee58125f2e5e">
+<link rel="stylesheet" href="styles/app.css?v=ee58125f2e5e">
 <link rel="stylesheet" href="styles/print.css" media="print">
 </head>
 <body>
@@ -658,10 +658,10 @@
       <button class="btn ghost small" type="button" data-performance-jump="questions">Ver evolução de precisão e erros<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-arrow-right icon-inline--end icon-inline" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
     </div>
     <nav class="overview-nav mb-4" aria-label="Seções de Questões e Simulados">
-      <div class="overview-nav-links">
-        <a href="#questoesSectionHeading">Questões</a>
-        <a href="#simuladosSectionHeading">Simulados</a>
-        <a href="#topicPerformanceCard">Análises</a>
+      <div class="overview-nav-links" id="questionsSectionTablist" role="tablist" aria-label="Seções de Questões e Simulados">
+        <button type="button" role="tab" id="questionsSubtab-questoes" class="active" aria-selected="true" tabindex="0" data-questions-section="questoes">Questões</button>
+        <button type="button" role="tab" id="questionsSubtab-simulados" aria-selected="false" tabindex="-1" data-questions-section="simulados">Simulados</button>
+        <button type="button" role="tab" id="questionsSubtab-analises" aria-selected="false" tabindex="-1" data-questions-section="analises">Análises</button>
       </div>
     </nav>
     <div id="errorNotebookMount" hidden></div>
@@ -670,6 +670,7 @@
     <div id="cebraspeRiskStripMount" class="mb-3" hidden></div>
     <div class="kpi-grid mb-4" id="kpiGrid"></div>
     <div id="weakTopicsMount"></div>
+    <div id="questionsFilterBarMount" class="mb-3"></div>
     <div class="log-table-wrap">
       <table class="log responsive-history-table">
         <caption class="sr-only">Histórico de questões resolvidas</caption>
@@ -859,7 +860,7 @@
   <link rel="modulepreload" href="src/chunks/chunk-U5YUZG5I.js">
   <link rel="modulepreload" href="src/chunks/chunk-U6Q36HBW.js">
   <link rel="modulepreload" href="src/chunks/chunk-VB7OWGNH.js">
-  <script type="module" src="src/app.bundle.js?v=8f3cb367ce93"></script>
+  <script type="module" src="src/app.bundle.js?v=ee58125f2e5e"></script>
   <script src="src/pwa.js"></script>
 </body>
 </html>

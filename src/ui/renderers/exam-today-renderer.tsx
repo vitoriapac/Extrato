@@ -21,6 +21,7 @@ function SignalCell({ id, tab, tone, value, label, detail }: SignalCellProps): J
       class={`overview-signal overview-signal--${tone}`}
       id={id}
       data-signal-tab={tab}
+      title={detail}
     >
       <strong class="overview-signal__value">{value}</strong>
       <span class="overview-signal__label">{label}</span>
@@ -77,11 +78,12 @@ function buildRangeCellProps(score: ExamTodaySignals['score']): SignalCellProps 
       : low < ref.value || questionsNote
         ? 'warning'
         : 'success';
+  const simulationsText = score.simulations
+    ? `${score.simulations} ${score.simulations === 1 ? 'simulado comparável' : 'simulados comparáveis'}${score.comparabilityNote ? ` ${score.comparabilityNote}` : ''}`
+    : null;
   const evidence = [
     score.confidenceLabel ? `confiança ${score.confidenceLabel.toLowerCase()}` : null,
-    score.simulations
-      ? `${score.simulations} ${score.simulations === 1 ? 'simulado comparável' : 'simulados comparáveis'}`
-      : null,
+    simulationsText,
   ]
     .filter(Boolean)
     .join(', ');

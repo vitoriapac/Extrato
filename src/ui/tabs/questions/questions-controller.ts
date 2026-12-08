@@ -17,6 +17,8 @@ export interface QuestionsControllerOptions {
     subjects?: any[];
     examBlueprint?: { scoringMode?: string | null } | null;
   };
+  filteredQuestions?: QuestionItem[];
+  pageSize?: number;
   listViewState: {
     questionsPage: number;
     simulationsPage: number;
@@ -49,7 +51,8 @@ export function createQuestionsController(opts: QuestionsControllerOptions) {
   const openBreakdownIds = opts.openBreakdownIds || new Set<string>();
 
   function getSortedQuestions(): QuestionItem[] {
-    return [...(opts.state.questoes || [])].sort((a, b) =>
+    const source = opts.filteredQuestions ?? opts.state.questoes ?? [];
+    return [...source].sort((a, b) =>
       (b.date || '').localeCompare(a.date || '')
     );
   }
@@ -60,13 +63,20 @@ export function createQuestionsController(opts: QuestionsControllerOptions) {
     );
   }
 
-  // Página da lista (10 por vez) e rodapé. Grava a página já limitada: apagar o último
+  // Página da lista e rodapé. Grava a página já limitada: apagar o último
   // item da última página cai na anterior.
-  function pageOf<T>(items: T[], key: 'questions' | 'simulations', colspan: number, label: string) {
+  function pageOf<T>(
+    items: T[],
+    key: 'questions' | 'simulations',
+    colspan: number,
+    label: string,
+    pageSize = 10
+  ) {
     const stateKey = `${key}Page` as const;
     const list = createProgressiveList({
       items,
       mode: 'pages',
+      pageSize,
       page: opts.listViewState[stateKey],
     });
     opts.listViewState[stateKey] = list.page;
@@ -86,7 +96,8 @@ export function createQuestionsController(opts: QuestionsControllerOptions) {
       getSortedQuestions(),
       'questions',
       8,
-      'registros'
+      'registros',
+      opts.pageSize || 10
     );
     const editingId = opts.questionEditController.state.editingId;
     const draft = opts.questionEditController.state.draft;

@@ -433,6 +433,6 @@ Veja também a [jornada do produto](docs/arquivo/product-journey.md), com cenár
 - Sustentabilidade do planejamento com semanas comparáveis, prioridades congeladas e prévia de revisão de capacidade. Veja o [contrato e a validação](docs/PLANNING-SUSTAINABILITY.md).
 - Registro de sessão enxuto, com detalhes adicionais recolhidos.
 
-Para validar a área alterada, use `npm run test:affected -- --dry-run` antes da execução. O [mapa de impacto e as métricas](docs/TEST-IMPACT-SELECTION.md) explicam o fallback Full e a política está em [AGENTS.md](AGENTS.md).
+Para validar a área alterada, use `npm run test:affected -- --dry-run` antes da execução. O [mapa de impacto e as métricas](docs/TEST-IMPACT-SELECTION.md) explicam o fallback Full e a política está em [AGENTS.md](AGENTS.md). Para gerar e importar um histórico realista de 6+ meses para testes analíticos e visuais, execute `npm run seed:6m` e consulte [a documentação do seed de 6 meses](docs/SEED-6-MESES.md).
 
 O [contrato da experiência de decisão](docs/DECISION-EXPERIENCE-CONTRACT.md) explica como as superfícies compartilham evidências e preservam o controle do usuário. O [fechamento do ciclo](docs/arquivo/DECISION-EXPERIENCE-CLOSURE.md) registra validações e limitações.

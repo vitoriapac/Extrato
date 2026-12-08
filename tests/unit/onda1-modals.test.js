@@ -96,6 +96,8 @@ test('ConfirmPromptModal — preserva contratos de confirmação e prompt acess�
   assert.ok(confirmHtml.includes('id="modalCancelBtn"'));
   assert.ok(confirmHtml.includes('id="modalConfirmBtn"'));
   assert.ok(confirmHtml.includes('aria-labelledby="modalMessage"'));
+  assert.ok(!confirmHtml.includes('id="modalPromptInput"'));
+  assert.ok(!confirmHtml.includes('Nome'));
 
   const promptHtml = render(
     h(ConfirmPromptModal, {

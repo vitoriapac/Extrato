@@ -51,6 +51,8 @@ import {
   renderWeeklySignals,
 } from '../../ui/renderers/weekly-close-trend-renderer.js';
 import { renderWeeklyCloseRecord } from '../../ui/renderers/weekly-close-record-renderer.js';
+import { renderLastWeeklyCloseBanner } from '../../ui/renderers/last-weekly-close-banner.js';
+import { selectPlanningSubtab } from '../../ui/planning-subtabs.js';
 import { openSectionFor } from '../../ui/remembered-sections.js';
 import { buildPlanExecution } from '../../application/goals/build-plan-execution.js';
 import { isCapacityInformed } from '../../application/goals/capacity-informed.js';
@@ -503,7 +505,15 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
       const analysisOpen = Boolean(
         (close.querySelector?.('.weekly-close-brief') as HTMLDetailsElement | null)?.open
       );
+      const lastCloseBannerHtml = renderLastWeeklyCloseBanner({
+        snapshots: state.weeklyCloseSnapshots || [],
+        readinessSnapshots: state.readinessSnapshots || [],
+        currentPeriodStart: candidate?.period?.start || null,
+        formatMinutes: formatPlanMinutes,
+        escapeHtml,
+      });
       close.innerHTML =
+        lastCloseBannerHtml +
         '<section class="weekly-close-act" aria-labelledby="weeklyWeekTitle"><h4 class="weekly-close-act__title" id="weeklyWeekTitle">A semana</h4>' +
         renderWeeklyCloseKpis(model.weeklyClose, {
           ...options,
@@ -790,6 +800,10 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
     priorityHistoryPage = page;
   };
 
+  function openPlanningHistory() {
+    if (doc) selectPlanningSubtab('historico', { doc, focus: true, updateHash: true });
+  }
+
   function getCurrentStudyTrackModel() {
     return currentStudyTrackModel;
   }
@@ -805,6 +819,7 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
     openWeeklyCloseRecord,
     closeWeeklyCloseRecord,
     goToWeeklyDecision,
+    openPlanningHistory,
     openWeeklyClose,
     setStrategicTimelineFilter,
     setStrategicTimelineGroup,

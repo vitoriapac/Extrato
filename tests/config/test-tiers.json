@@ -2820,6 +2820,16 @@
       "file": "tests/unit/acquisition-context.test.js",
       "tier": "FAST_GATE",
       "rationale": "Classificação pura sem PII de origens orgânicas (/editais, /guias, /ferramentas, hubs, UTMs) e persistência de primeiro toque no PostHog."
+    },
+    {
+      "file": "tests/unit/question-log-filter.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regras puras de filtro do histórico de questões por período civil local, disciplina e banca."
+    },
+    {
+      "file": "tests/unit/last-weekly-close-banner.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Renderer do resumo do último fechamento semanal concluído e atalho para o Histórico."
     }
   ]
 }

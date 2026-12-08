@@ -41,6 +41,7 @@ export interface ErrorNotebookControllerContext {
   getDueAgendaMount: () => HTMLElement | null;
   getDueTodayMount: () => HTMLElement | null;
   getDailyGoalMinutes?: () => number;
+  getTodayPlannedMinutes?: () => number;
   todayISO: () => string;
   nowISO: () => string;
   persistAndRender: () => void;
@@ -221,6 +222,7 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
             budgetPct: state.metas?.orcamentoRevisaoPct ?? null,
             finalStretchSweep: isFinalStretchSweepActive(state),
           }),
+          plannedMinutes: context.getTodayPlannedMinutes?.() ?? 0,
           formatMinutes: formatPlanMinutes,
           onFlashcards: open,
           onTopics: () => context.activateTab?.('agenda'),

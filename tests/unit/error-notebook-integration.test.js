@@ -149,8 +149,30 @@ test('TodayReviewQueueCard some sem revisões e soma tópicos e flashcards em mi
   assert.ok(html.includes('7 flashcards'));
   assert.ok(html.includes('Revisar agora'));
   assert.ok(html.includes('Hoje cabem'), 'acima do teto diz quanto cabe hoje');
+  assert.ok(!html.includes('data-testid="today-combined-load"'));
   // O resgate mora só no card de replanejamento; aqui não se repete.
   assert.ok(!html.includes('data-action="open-recovery-mission"'));
+
+  const withPlan = render(
+    h(TodayReviewQueueCard, {
+      ...props,
+      plannedMinutes: 80,
+      load: {
+        ...base,
+        topicCount: 2,
+        overdueTopics: 1,
+        topicMinutes: 30,
+        flashcardCount: 7,
+        flashcardMinutes: 7,
+        totalMinutes: 37,
+        overCap: true,
+      },
+    })
+  );
+  assert.ok(withPlan.includes('data-testid="today-combined-load"'));
+  assert.ok(withPlan.includes('Carga combinada hoje:'));
+  assert.ok(withPlan.includes('110 min'));
+  assert.ok(withPlan.includes('80 min plano + 30 min revisão'));
 });
 
 test('resumo mantém revisões de tópico e flashcards separados sem alterar os dados', () => {

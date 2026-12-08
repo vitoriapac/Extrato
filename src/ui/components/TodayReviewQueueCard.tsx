@@ -6,16 +6,22 @@ type Load = ReturnType<typeof buildTodayReviewLoad>;
 /** One review queue on Today: topic reviews and flashcards in minutes, against a daily cap. */
 export function TodayReviewQueueCard({
   load,
+  plannedMinutes = 0,
   formatMinutes,
   onTopics,
   onFlashcards,
 }: {
   load: Load;
+  plannedMinutes?: number;
   formatMinutes: (minutes: number) => string;
   onTopics: () => void;
   onFlashcards: () => void;
 }) {
   if (!load.topicCount && !load.flashcardCount) return null;
+  const reviewMinutesToday =
+    load.overCap && load.capMinutes != null ? load.capMinutes : load.totalMinutes;
+  const cleanPlannedMinutes = Math.max(0, Math.round(Number(plannedMinutes) || 0));
+  const combinedMinutes = cleanPlannedMinutes + reviewMinutesToday;
   return (
     <section
       aria-label="Revisão de hoje"
@@ -70,6 +76,14 @@ export function TodayReviewQueueCard({
         <p class="text-content-secondary m-0" role="status">
           Hoje cabem {formatMinutes(load.capMinutes!)} de revisão. Comece pelas de maior peso; o
           resto entra nos próximos dias.
+        </p>
+      )}
+      {cleanPlannedMinutes > 0 && (
+        <p
+          class="text-content-secondary m-0 pt-2 border-t border-border-subtle"
+          data-testid="today-combined-load"
+        >
+          Carga combinada hoje: <strong class="text-content-primary">{formatMinutes(combinedMinutes)}</strong> ({formatMinutes(cleanPlannedMinutes)} plano + {formatMinutes(reviewMinutesToday)} revisão)
         </p>
       )}
     </section>

@@ -11,10 +11,19 @@ export const EVIDENCE_LABELS: Record<EvidenceState, string> = {
   insufficient: 'sem evidência',
 };
 
-export function renderEvidenceBadge(state: EvidenceState | null | undefined, title = ''): string {
+export const PARTIAL_COVERAGE_LABEL = 'cobertura parcial';
+
+export function renderEvidenceBadge(
+  state: EvidenceState | null | undefined,
+  title = '',
+  customLabel = '',
+  variant?: string
+): string {
   if (!state) return '';
   const attr = title ? ` title="${escapePresentationText(title)}"` : '';
-  return `<span class="performance-evidence" data-evidence="${state}"${attr}>${EVIDENCE_LABELS[state]}</span>`;
+  const label = customLabel ? escapePresentationText(customLabel) : EVIDENCE_LABELS[state];
+  const badgeVariant = variant || state;
+  return `<span class="performance-evidence" data-evidence="${badgeVariant}"${attr}>${label}</span>`;
 }
 
 /** Versão declarativa Preact com Tooltip acessível quando há descrição detalhada. */
@@ -52,4 +61,19 @@ export function coverageEvidence(measured: number, total: number): EvidenceState
   if (!total) return null;
   if (!measured) return 'insufficient';
   return measured < total ? 'small' : null;
+}
+
+/** Evidência para comparação entre disciplinas: distingue maioria já coberta com bom volume de amostra realmente pequena. */
+export function subjectComparisonEvidence(
+  measured: number,
+  total: number,
+  questionCount: number
+): { state: EvidenceState; label?: string; variant?: string } | null {
+  if (!total) return null;
+  if (!measured) return { state: 'insufficient' };
+  if (measured >= total) return null;
+  if (measured / total >= 0.7 && questionCount >= 100) {
+    return { state: 'low', label: PARTIAL_COVERAGE_LABEL, variant: 'partial' };
+  }
+  return { state: 'small' };
 }

@@ -411,6 +411,7 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
     activateTab,
     activeSubjects,
     subjectRadarModel: approvalReadinessService.subjectRadarModel,
+    isDemoMode: () => (typeof isDemoMode === 'function' ? Boolean(isDemoMode()) : Boolean(isDemoMode)),
   });
   performanceTabController.registerController();
 

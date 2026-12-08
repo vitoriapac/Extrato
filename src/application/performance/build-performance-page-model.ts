@@ -93,6 +93,7 @@ export function buildPerformancePageModel({
   topicMetricsFor,
   topicProfileFor,
   topicHistoryFor,
+  isDemoMode,
 }: any = {}): Record<string, any> {
   const section = viewState.section;
   if (section === 'history') return { section };
@@ -159,6 +160,7 @@ export function buildPerformancePageModel({
         candidates,
         diagnosisOrder,
         accuracyTarget: Number(globalTarget) || 80,
+        isDemoMode,
         subjectAccuracy: (() => {
           const totals: Record<string, { resolved: number; correct: number }> = {};
           for (const q of scope.questions?.included || []) {

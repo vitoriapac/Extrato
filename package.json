@@ -16,6 +16,7 @@
     "check:types": "tsc -p tsconfig.json --noEmit",
     "check:types:tests": "tsc -p tsconfig.tests.json --noEmit",
     "serve": "node scripts/serve.mjs",
+    "seed:6m": "node scripts/seed-6-months.mjs",
     "check:bundle": "node scripts/build.mjs --check",
     "report:bundle": "node scripts/report-bundle-size.mjs",
     "seo:indexnow": "node scripts/submit-indexnow.mjs",

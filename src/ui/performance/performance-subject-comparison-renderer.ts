@@ -1,4 +1,4 @@
-import { coverageEvidence, renderEvidenceBadge } from './evidence-badge.js';
+import { subjectComparisonEvidence, renderEvidenceBadge } from './evidence-badge.js';
 import { formatDecimal, formatPercent, formatPoints } from '../../core/format-number.js';
 import { formatStudyMinutes } from '../format-study-time.js';
 import { renderBulletBar } from '../primitives/charts/charts.js';
@@ -36,7 +36,7 @@ export function renderPerformanceSubjectComparison(
     rows
       .map(
         (item: any) =>
-          `<tr><th scope="row"><button type="button" class="performance-topic-link" data-performance-compare-subject="${escapeAttr(item.subjectId)}">${escapeHtml(item.name)}</button></th><td>${item.state === 'insufficient' ? '<span class="performance-sample-note">Amostra insuficiente</span>' : value(item.accuracy, '%')}</td><td>${signed(item.gap)}</td><td>${signed(item.evolution)}</td><td>${item.questions}</td><td>${minutes(item.plannedMinutes)}</td><td>${minutes(item.executedMinutes)}</td><td>${balance(item.balanceMinutes)}</td><td>${item.suggestion ? escapeHtml(item.suggestion) : '—'}</td></tr>`
+          `<tr><th scope="row"><button type="button" class="performance-topic-link" data-performance-compare-subject="${escapeAttr(item.subjectId)}">${escapeHtml(item.name)}</button></th><td class="performance-num-cell">${item.state === 'insufficient' ? '<span class="performance-sample-note">Amostra insuficiente</span>' : value(item.accuracy, '%')}</td><td class="performance-num-cell">${signed(item.gap)}</td><td class="performance-num-cell">${signed(item.evolution)}</td><td class="performance-num-cell">${item.questions}</td><td class="performance-num-cell">${minutes(item.plannedMinutes)}</td><td class="performance-num-cell">${minutes(item.executedMinutes)}</td><td class="performance-num-cell">${balance(item.balanceMinutes)}</td><td>${item.suggestion ? escapeHtml(item.suggestion) : '—'}</td></tr>`
       )
       .join('');
   const head =
@@ -79,5 +79,8 @@ export function renderPerformanceSubjectComparison(
     ? `<ul class="performance-subject-previews">${previews}</ul>`
     : // Celular: a tabela de 9 colunas esconde a Sugestão atrás de rolagem; os cartões trazem o essencial.
       `${table(model.rows, 'Disciplinas no concurso ativo')}<ul class="performance-subject-compact">${model.rows.map(compact).join('')}</ul>`;
-  return `<section class="performance-block performance-subject-comparison" id="bloco-comparacao"><div class="performance-comparison-heading"><div><h3>Comparação entre disciplinas</h3>${renderEvidenceBadge(coverageEvidence(model.measured, model.rows.length), `${model.measured} de ${model.rows.length} disciplinas com 10 questões ou mais no período`)}</div><label>Ordenar por <select class="select-control ui-select-field__control" data-performance-subject-sort>${options.map(([key, label]) => `<option value="${key}" ${model.sort === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div><p class="performance-comparison-summary"><strong>${model.measured} de ${model.rows.length}</strong> disciplinas com amostra · <strong>${questionCount}</strong> questões · <strong>${belowGoal}</strong> abaixo da meta com dados suficientes.</p>${viewNav}${body}</section>`;
+  const missingSubjects = Math.max(0, model.rows.length - model.measured);
+  const evidence = subjectComparisonEvidence(model.measured, model.rows.length, questionCount);
+  const evidenceTitle = `${model.measured} de ${model.rows.length} disciplinas com 10+ questões no período${missingSubjects ? ` (${missingSubjects} abaixo do mínimo de 10 questões)` : ''}`;
+  return `<section class="performance-block performance-subject-comparison" id="bloco-comparacao"><div class="performance-comparison-heading"><div><h3>Comparação entre disciplinas</h3>${renderEvidenceBadge(evidence?.state, evidenceTitle, evidence?.label, evidence?.variant)}</div><label>Ordenar por <select class="select-control ui-select-field__control" data-performance-subject-sort>${options.map(([key, label]) => `<option value="${key}" ${model.sort === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div><p class="performance-comparison-summary"><strong>${model.measured} de ${model.rows.length}</strong> disciplinas com amostra · <strong>${questionCount}</strong> questões · <strong>${belowGoal}</strong> abaixo da meta com dados suficientes.</p>${viewNav}${body}</section>`;
 }
