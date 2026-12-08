@@ -527,8 +527,16 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
               0
             )
         : 0;
+      const bannerMount =
+        typeof close.ownerDocument?.getElementById === 'function'
+          ? close.ownerDocument.getElementById('weeklyLastCloseBanner')
+          : typeof document !== 'undefined' && typeof document.getElementById === 'function'
+            ? document.getElementById('weeklyLastCloseBanner')
+            : null;
+      if (bannerMount) {
+        bannerMount.innerHTML = lastCloseBannerHtml;
+      }
       close.innerHTML =
-        lastCloseBannerHtml +
         '<section class="weekly-close-act" aria-labelledby="weeklyWeekTitle"><h4 class="weekly-close-act__title" id="weeklyWeekTitle">A semana</h4>' +
         renderWeeklyCloseKpis(model.weeklyClose, {
           ...options,

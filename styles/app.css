@@ -41,7 +41,7 @@
 @layer legacy {
 *{box-sizing:border-box;}
   /* Evita que <button> e <fieldset> sem utilitários herdem ButtonFace/cinza #6B6B6B no modo escuro. */
-  :where(button){background-color:transparent;border:0;color:inherit;font:inherit}
+  :where(button){background-color:transparent;border:0;color:inherit}
   :where(fieldset){border-color:var(--border-default)}
   body{
     margin:0;
