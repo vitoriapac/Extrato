@@ -158,9 +158,13 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
     const mount = context.getMount();
     const mainContainer = context.getMainContainer();
     const toggleBtn = context.getToggleBtn();
+    const subtabsNav = (mount || mainContainer || toggleBtn)?.ownerDocument?.querySelector(
+      '#panel-questoes .overview-nav'
+    ) as HTMLElement | null;
 
     if (active && mount) {
       if (mainContainer) mainContainer.hidden = true;
+      if (subtabsNav) subtabsNav.hidden = true;
       mount.hidden = false;
       if (toggleBtn) {
         toggleBtn.textContent = 'Visão de questões';
@@ -176,6 +180,7 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
       mount.hidden = true;
     }
     if (mainContainer) mainContainer.hidden = false;
+    if (subtabsNav) subtabsNav.hidden = false;
     if (toggleBtn) {
       toggleBtn.textContent = 'Caderno de Erros (Flashcards)';
       toggleBtn.setAttribute?.('aria-pressed', 'false');

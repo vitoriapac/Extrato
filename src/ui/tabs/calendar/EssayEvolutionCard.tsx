@@ -49,7 +49,7 @@ export function EssayEvolutionCard({
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 id="essayEvolutionHeading" class="m-0 flex items-center gap-2">
-            <Icon name="file-text" size={16} class="text-brand" />
+            <Icon name="file-text" size={16} class="text-brand dark:text-accent shrink-0" />
             <span>Redação e discursiva</span>
           </h3>
           <p class="text-xs font-mono tabular-nums text-content-secondary m-0 mt-0.5">
@@ -103,40 +103,44 @@ export function EssayEvolutionCard({
                     }`
                   : null;
               return (
-                <li key={entry.id} class="flex flex-wrap items-center gap-2">
-                  <span class="upcoming-date">{formatDatePt(entry.date)}</span>
-                  <span class="min-w-0 flex-1">
-                    <strong>{entry.title}</strong>
-                    {entry.essayKind && ESSAY_KIND_LABEL[entry.essayKind] && (
-                      <span class="ml-1.5 text-xs text-content-secondary">
-                        · {ESSAY_KIND_LABEL[entry.essayKind]}
-                      </span>
-                    )}
-                    {entry.essayScoringMode === 'cebraspe_linhas' && entry.errorsPerLine !== null && (
-                      <span class="ml-1.5 text-xs text-content-secondary">
-                        (Cebraspe · {entry.errorsPerLine} erros/linha)
-                      </span>
-                    )}
-                    {entry.essayTheme && (
-                      <span class="block text-xs text-content-secondary truncate">
-                        Tema: {entry.essayTheme}
-                      </span>
-                    )}
-                  </span>
-                  <Badge variant={badge.variant}>{badge.label}</Badge>
-                  {scoreText && (
-                    <span class="font-mono tabular-nums text-xs font-semibold text-content-primary">
-                      {scoreText}
+                <li key={entry.id} class="flex flex-col sm:flex-row sm:items-center gap-2 py-2.5">
+                  <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0 flex-1">
+                    <span class="upcoming-date shrink-0">{formatDatePt(entry.date)}</span>
+                    <span class="min-w-0 flex-1 break-words">
+                      <strong>{entry.title}</strong>
+                      {entry.essayKind && ESSAY_KIND_LABEL[entry.essayKind] && (
+                        <span class="ml-1.5 text-xs text-content-secondary">
+                          · {ESSAY_KIND_LABEL[entry.essayKind]}
+                        </span>
+                      )}
+                      {entry.essayScoringMode === 'cebraspe_linhas' && entry.errorsPerLine !== null && (
+                        <span class="ml-1.5 text-xs text-content-secondary">
+                          (Cebraspe · {entry.errorsPerLine} erros/linha)
+                        </span>
+                      )}
+                      {entry.essayTheme && (
+                        <span class="block text-xs text-content-secondary line-clamp-2 sm:truncate">
+                          Tema: {entry.essayTheme}
+                        </span>
+                      )}
                     </span>
-                  )}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="small"
-                    onClick={() => onEditEssay(entry.id)}
-                  >
-                    {entry.essayScore !== null ? 'Editar' : 'Lançar nota'}
-                  </Button>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 sm:ml-auto shrink-0">
+                    <Badge variant={badge.variant}>{badge.label}</Badge>
+                    {scoreText && (
+                      <span class="font-mono tabular-nums text-xs font-semibold text-content-primary">
+                        {scoreText}
+                      </span>
+                    )}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="small"
+                      onClick={() => onEditEssay(entry.id)}
+                    >
+                      {entry.essayScore !== null ? 'Editar' : 'Lançar nota'}
+                    </Button>
+                  </div>
                 </li>
               );
             })}

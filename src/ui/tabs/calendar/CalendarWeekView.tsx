@@ -100,14 +100,14 @@ export function CalendarWeekView({
             <div
               key={date}
               data-calendar-drop-date={date}
-              class={`rounded-lg border p-2.5 flex flex-col gap-2 min-h-[140px] transition-colors ${
+              class={`rounded-default border p-2.5 flex flex-col gap-2 min-h-[140px] transition-colors ${
                 isDropTarget
-                  ? 'border-brand bg-surface-card'
+                  ? 'border-accent bg-surface-card'
                   : isSelected
-                    ? 'border-brand bg-surface-card'
+                    ? 'border-accent bg-surface-card'
                     : isToday
                       ? 'border-accent bg-surface-card'
-                      : 'border-border-default bg-surface-paper'
+                      : 'border-border-default bg-surface-subtle'
               }`}
               onDragOver={e => {
                 e.preventDefault();
@@ -129,7 +129,7 @@ export function CalendarWeekView({
                 <button
                   type="button"
                   onClick={() => onSelectDate(date)}
-                  class="inline-flex items-center gap-1.5 text-left text-xs font-semibold text-content-primary hover:underline"
+                  class="inline-flex items-center gap-1.5 bg-transparent border-0 p-0 cursor-pointer text-left text-xs font-semibold text-content-primary hover:underline focus-visible:outline-2 focus-visible:outline-accent rounded"
                 >
                   <span class="text-content-secondary">{weekday}</span>
                   <span class="font-mono tabular-nums">{dayNum}</span>
@@ -142,7 +142,7 @@ export function CalendarWeekView({
                 <button
                   type="button"
                   aria-label={`Adicionar atividade em ${date.split('-').reverse().join('/')}`}
-                  class="inline-flex items-center justify-center rounded-md min-h-[36px] min-w-[36px] max-md:min-h-[44px] max-md:min-w-[44px] text-content-secondary hover:bg-surface-subtle hover:text-content-primary"
+                  class="inline-flex items-center justify-center rounded bg-transparent border border-border-default cursor-pointer min-h-[36px] min-w-[36px] max-md:min-h-[44px] max-md:min-w-[44px] text-content-secondary hover:bg-surface-card hover:text-content-primary hover:border-border-emphasis focus-visible:outline-2 focus-visible:outline-accent"
                   onClick={() => onAddForDate(date)}
                 >
                   <Icon name="plus" size={14} />

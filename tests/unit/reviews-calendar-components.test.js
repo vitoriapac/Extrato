@@ -211,3 +211,25 @@ test('ReviewsTable — Hoje e Atrasadas também em páginas de 10, cada grupo co
     ]
   );
 });
+
+test('ReviewsTable — não aninha tbody nem tr quando renderReadRow/renderGroupHeader retornam <tr>...</tr>', () => {
+  const html = render(
+    h(ReviewsTable, {
+      groups: {
+        today: [{ id: 'r1', status: 'Pendente' }],
+        overdue: [],
+        upcoming: [],
+        completed: [],
+      },
+      totalCount: 1,
+      renderReadRow: item => `<tr class="history-read-row" data-id="${item.id}"><td>${item.id}</td></tr>`,
+      renderEditRow: () => '',
+      renderGroupHeader: ({ title }) => `<tr class="review-group-row"><td colspan="8">${title}</td></tr>`,
+      renderFooter: () => '<tr class="list-view-footer"><td colspan="8">paginação</td></tr>',
+    })
+  );
+  assert.doesNotMatch(html, /<tbody/i);
+  assert.doesNotMatch(html, /<tr[^>]*>\s*<tr/i);
+  assert.match(html, /class="review-group-row"/);
+  assert.match(html, /class="history-read-row" data-id="r1"/);
+});

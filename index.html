@@ -24,8 +24,8 @@
 <link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/tailwind.css?v=ee58125f2e5e">
-<link rel="stylesheet" href="styles/app.css?v=ee58125f2e5e">
+<link rel="stylesheet" href="styles/tailwind.css?v=e79346337a54">
+<link rel="stylesheet" href="styles/app.css?v=e79346337a54">
 <link rel="stylesheet" href="styles/print.css" media="print">
 </head>
 <body>
@@ -116,7 +116,7 @@
         <button class="theme-toggle-btn" id="essentialToggleBtn" type="button" aria-pressed="false" aria-label="Só o essencial" title="Todas as análises ficam à vista"><span class="theme-toggle-label">Só o essencial</span></button>
         <button class="theme-toggle-btn" id="densityToggleBtn" type="button" aria-pressed="false" aria-label="Densidade compacta" title="Densidade confortável (ativa)"><span class="theme-toggle-label">Densidade</span></button>
         <button class="theme-toggle-btn" id="reviewReminderToggleBtn" type="button" aria-pressed="false" aria-label="Lembrete diário de revisão"><span class="theme-toggle-label">Lembrete</span></button>
-        <button class="theme-toggle-btn" id="optionalModulesBtn" type="button" aria-haspopup="dialog"><span class="theme-toggle-label">Módulos</span></button>
+        <button class="theme-toggle-btn" id="optionalModulesBtn" type="button" aria-haspopup="dialog" aria-label="Módulos opcionais"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-layout-grid" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg><span class="theme-toggle-label">Módulos</span><span class="pref-state" id="optionalModulesState">Configurar</span></button>
       </div>
     </div>
     <a class="theme-toggle-btn" id="openHelpMenuLink" href="#instrucoes" aria-label="Instruções e ajuda" title="Instruções e ajuda"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-help-circle" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg><span class="theme-toggle-label">Instruções</span></a>
@@ -176,7 +176,10 @@
             <span id="overviewWeeklyPeriod" class="text-xs text-content-secondary font-medium" hidden></span>
           </div>
           <p id="overviewClosingNote" class="text-sm text-content-primary leading-relaxed" hidden></p>
-          <button class="btn ghost small" id="overviewOpenPerformance" type="button">Abrir Desempenho</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button class="btn ghost small" id="overviewOpenPerformance" type="button">Abrir Desempenho</button>
+            <button class="btn ghost small" id="overviewOpenCopilot" type="button">Abrir Leitura do Extrato</button>
+          </div>
         </section>
         <div id="overviewWeekCompare" hidden></div>
         </div>
@@ -324,7 +327,7 @@
     <div id="todaySubtabsMount"></div>
 
     <div id="todaySub-hoje" data-today-subpanel="hoje" role="tabpanel" aria-labelledby="todayTab-hoje">
-    <p id="todayFocusModeNotice" class="text-xs text-content-secondary mt-0 mb-3" role="status" hidden>Foco na fila ativo · exibindo apenas a próxima atividade. Desative 'Foco na fila' para ver o resumo completo.</p>
+    <p id="todayFocusModeNotice" class="text-xs text-content-secondary mt-0 mb-3" role="status" hidden>Foco na fila ativo · exibindo a fila do dia sem resumo, alertas ou metas extras. Desative 'Foco na fila' para ver o painel completo.</p>
     <div class="today-layout-grid grid grid-cols-1 lg:grid-cols-12 items-start">
       <!-- COLUNA PRINCIPAL DE EXECUÇÃO (8 cols) -->
       <div class="today-layout-grid__col today-layout-grid__main lg:col-span-8">
@@ -365,7 +368,7 @@
             <div class="timer-target" id="studyTimerTarget" hidden></div>
             <div id="guidedStrategy" class="guided-strategy" hidden></div>
             <div class="timer-actions action-group" role="group" aria-label="Ações do cronômetro">
-              <button class="btn" id="timerStartBtn" aria-keyshortcuts="Alt+P" title="Iniciar ou retomar cronômetro (Alt+P)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-player-play icon-inline" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg>Iniciar</button>
+              <button class="btn" id="timerStartBtn" aria-keyshortcuts="Alt+P" title="Iniciar ou retomar cronômetro (Alt+P)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-player-play icon-inline" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg><span class="timer-start-label">Iniciar</span></button>
               <button class="btn" id="timerPauseBtn" style="display:none;" aria-keyshortcuts="Alt+P" title="Pausar cronômetro (Alt+P)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-player-pause icon-inline" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"></rect><rect x="5" y="3" width="5" height="18" rx="1"></rect></svg>Pausar</button>
               <button class="btn tonal timer-finish-btn" id="timerFinishBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-square-check icon-inline" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="m16 9-5.5 5.5L8 12"></path></svg>Finalizar sessão</button>
               <div class="timer-actions__secondary" role="group" aria-label="Opções secundárias do cronômetro">
@@ -477,7 +480,7 @@
       <div class="page-header__actions">
         <details class="relative" id="agendaMoreActions">
           <summary class="btn ghost list-none cursor-pointer" aria-haspopup="menu" aria-expanded="false">Mais ações</summary>
-          <div class="absolute right-0 mt-1 z-20 flex flex-col gap-1 rounded-lg border border-border bg-surface p-1.5 shadow-[0_10px_24px_var(--shadow-color)] min-w-[220px]" role="menu" aria-label="Mais ações da agenda">
+          <div class="absolute right-0 mt-1 z-[88] flex flex-col gap-1 rounded-lg border border-border bg-surface p-1.5 shadow-[0_10px_24px_var(--shadow-color)] min-w-[220px]" role="menu" aria-label="Mais ações da agenda">
             <button class="btn ghost small justify-start" id="autoGenBtn" type="button" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-refresh icon-inline" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>Gerar revisões espaçadas dos concluídos</button>
             <button class="btn ghost small justify-start" id="exportCalendarIcsBtn" type="button" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-calendar icon-inline" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>Exportar .ics</button>
           </div>
@@ -518,7 +521,7 @@
       </select>
       <details class="relative" id="agendaMoreFilters">
         <summary class="btn ghost small list-none cursor-pointer" aria-haspopup="true" aria-expanded="false">Mais filtros</summary>
-        <div class="absolute right-0 mt-1 z-20 flex flex-col gap-2 rounded-lg border border-border bg-surface p-2.5 shadow-[0_10px_24px_var(--shadow-color)] min-w-[240px]">
+        <div class="absolute right-0 mt-1 z-[88] flex flex-col gap-2 rounded-lg border border-border bg-surface p-2.5 shadow-[0_10px_24px_var(--shadow-color)] min-w-[240px]">
           <label for="agendaFilterMes" class="sr-only">Filtrar por mês</label>
           <select class="select-control ui-select-field__control" id="agendaFilterMes" aria-label="Filtrar por mês"><option value="">Todos os meses</option></select>
           <label for="agendaFilterTipo" class="sr-only">Filtrar revisões por tipo</label>
@@ -860,7 +863,7 @@
   <link rel="modulepreload" href="src/chunks/chunk-U5YUZG5I.js">
   <link rel="modulepreload" href="src/chunks/chunk-U6Q36HBW.js">
   <link rel="modulepreload" href="src/chunks/chunk-VB7OWGNH.js">
-  <script type="module" src="src/app.bundle.js?v=ee58125f2e5e"></script>
+  <script type="module" src="src/app.bundle.js?v=e79346337a54"></script>
   <script src="src/pwa.js"></script>
 </body>
 </html>

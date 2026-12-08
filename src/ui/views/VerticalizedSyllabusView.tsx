@@ -75,6 +75,7 @@ export function VerticalizedSyllabusView({
 }: VerticalizedSyllabusViewProps) {
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [expandedSubjectIds, setExpandedSubjectIds] = useState<Set<string> | null>(null);
   const [importModalOpen, setImportModalOpen] = useState<boolean>(false);
   const [postEditalOpen, setPostEditalOpen] = useState<boolean>(false);
   const [rawText, setRawText] = useState<string>('');
@@ -111,6 +112,27 @@ export function VerticalizedSyllabusView({
         .filter(subject => subject.topics.length > 0);
 
   const totalTopics = subjects.reduce((sum, s) => sum + s.topics.length, 0);
+  const isFiltered = selectedSubjectId !== 'all' || normalizedQuery.length > 0;
+  const effectiveExpandedIds =
+    expandedSubjectIds ?? new Set<string>(subjects[0]?.id ? [subjects[0].id] : []);
+  const allFilteredExpanded =
+    filteredSubjects.length > 0 && filteredSubjects.every(s => effectiveExpandedIds.has(s.id));
+
+  function toggleSubjectExpanded(subjectId: string) {
+    setExpandedSubjectIds(prev => {
+      const base = prev ?? new Set<string>(subjects[0]?.id ? [subjects[0].id] : []);
+      const next = new Set(base);
+      if (next.has(subjectId)) next.delete(subjectId);
+      else next.add(subjectId);
+      return next;
+    });
+  }
+
+  function toggleAllExpanded() {
+    setExpandedSubjectIds(() =>
+      allFilteredExpanded ? new Set<string>() : new Set<string>(filteredSubjects.map(s => s.id))
+    );
+  }
 
   function handleParseText() {
     const result = parseRawSyllabusText(rawText);
@@ -136,8 +158,8 @@ export function VerticalizedSyllabusView({
             <span>Edital verticalizado interativo</span>
           </h3>
           <p class="text-xs text-content-secondary mt-1">
-            Acompanhe cada etapa de estudo (Teoria, Resumo, Lei Seca e Questões) por tópico do
-            edital.
+            Acompanhe cada etapa opcional (Teoria, Resumo, Lei Seca e Questões). O status do
+            tópico (Concluído/Em andamento) é independente do checklist.
           </p>
         </div>
 
@@ -172,10 +194,24 @@ export function VerticalizedSyllabusView({
             ]}
           />
 
+          {!isFiltered && filteredSubjects.length > 1 && (
+            <Button
+              variant="secondary"
+              size="small"
+              className="shrink-0 inline-flex items-center gap-1.5"
+              aria-pressed={allFilteredExpanded}
+              onClick={toggleAllExpanded}
+            >
+              <Icon name={allFilteredExpanded ? 'chevron-up' : 'chevron-down'} size={14} class="shrink-0" />
+              <span>{allFilteredExpanded ? 'Recolher todas' : 'Expandir todas'}</span>
+            </Button>
+          )}
+
           {/* Botão de Importar do PDF */}
           <Button
             variant="tonal"
-            className="text-xs shrink-0 inline-flex items-center gap-2"
+            size="small"
+            className="shrink-0 inline-flex items-center gap-2"
             onClick={() => {
               setImportModalOpen(true);
               setParsedPreview(null);
@@ -187,8 +223,9 @@ export function VerticalizedSyllabusView({
           <Button
             id="openPostEditalDiffBtn"
             data-testid="open-post-edital-diff"
-            variant="ghost"
-            className="text-xs shrink-0 inline-flex items-center gap-2"
+            variant="secondary"
+            size="small"
+            className="shrink-0 inline-flex items-center gap-2"
             onClick={() => setPostEditalOpen(true)}
           >
             <Icon name="search" size={14} class="shrink-0" />
@@ -207,23 +244,47 @@ export function VerticalizedSyllabusView({
           </p>
         </div>
       ) : (
-        filteredSubjects.map(subject => (
+        filteredSubjects.map(subject => {
+          const isExpanded = isFiltered || effectiveExpandedIds.has(subject.id);
+          const doneCount = subject.topics.filter(topic => topic.status === 'Concluído').length;
+          const panelId = `verticalized-subject-panel-${subject.id}`;
+          return (
           <div
             key={subject.id}
             class="rounded-default border border-border-default bg-surface-card overflow-hidden"
           >
             {/* Cabeçalho da Disciplina */}
-            <div class="bg-surface-subtle px-4 py-3 border-b border-border-subtle flex justify-between items-center">
-              <h4 class="font-semibold text-sm text-primary">{subject.name}</h4>
-              <span class="text-xs text-secondary font-medium">
-                {subject.topics.length} tópicos
+            <button
+              type="button"
+              class={`w-full text-left bg-surface-subtle px-4 py-3 flex justify-between items-center gap-3 cursor-pointer border-0 transition-colors hover:bg-surface-elevated ${isExpanded ? 'border-b border-border-subtle' : ''}`}
+              aria-expanded={isExpanded}
+              aria-controls={panelId}
+              onClick={() => toggleSubjectExpanded(subject.id)}
+            >
+              <span class="flex items-center gap-2 min-w-0">
+                <Icon
+                  name={isExpanded ? 'chevron-down' : 'chevron-right'}
+                  size={16}
+                  class="text-content-secondary shrink-0"
+                />
+                <span class="font-semibold text-sm text-primary truncate">{subject.name}</span>
               </span>
-            </div>
+              <span class="text-xs text-secondary font-medium shrink-0 font-data">
+                {doneCount}/{subject.topics.length} concluídos · {subject.topics.length} tópicos
+              </span>
+            </button>
 
-            {/* Lista Vertical de Tópicos */}
-            <div class="divide-y divide-border-subtle">
+            {/* Lista Vertical de Tópicos (montada somente quando expandida) */}
+            {isExpanded && (
+            <div id={panelId} class="divide-y divide-border-subtle">
               {subject.topics.map((topic, index) => {
                 const checklist = topic.stageChecklist || {};
+                const checkedCount = [
+                  checklist.theoryDone,
+                  checklist.summaryDone,
+                  checklist.lawOrNotesDone,
+                  checklist.questionsDone,
+                ].filter(Boolean).length;
                 const customUrl =
                   topic.customPracticeUrl ||
                   topic.bookmark?.customPracticeUrl ||
@@ -312,13 +373,7 @@ export function VerticalizedSyllabusView({
                       <Collapsible
                         className="md:hidden w-full"
                         density="compact"
-                        keepMounted
-                        title={`Etapas (${[
-                          checklist.theoryDone,
-                          checklist.summaryDone,
-                          checklist.lawOrNotesDone,
-                          checklist.questionsDone,
-                        ].filter(Boolean).length}/4)`}
+                        title={`Etapas (${checkedCount}/4)${topic.status === 'Concluído' && checkedCount === 0 ? ' · opcionais' : ''}`}
                       >
                         <div class="flex flex-wrap gap-3 pt-2 pb-1">
                           {(
@@ -352,6 +407,14 @@ export function VerticalizedSyllabusView({
                       </Collapsible>
 
                       <div class="hidden md:flex items-center gap-4">
+                        {topic.status === 'Concluído' && checkedCount === 0 && (
+                          <span
+                            class="text-xs text-content-secondary italic"
+                            title="Tópico já marcado como Concluído; o checklist das etapas abaixo é opcional."
+                          >
+                            etapas opcionais:
+                          </span>
+                        )}
                         {(
                           [
                             ['theoryDone', 'Teoria'],
@@ -394,7 +457,7 @@ export function VerticalizedSyllabusView({
                         )}
 
                         <details class="verticalized-more-actions relative">
-                          <summary class="btn ghost small text-xs cursor-pointer select-none">
+                          <summary class="btn ghost small text-xs cursor-pointer select-none border-border-default text-content-secondary hover:text-heading">
                             Recursos
                           </summary>
                           <div class="absolute right-0 mt-1 z-20 flex flex-wrap items-center gap-1.5 rounded-lg border border-border-default bg-surface-card p-2 shadow-[0_10px_24px_var(--shadow-color)] min-w-[200px]">
@@ -463,8 +526,10 @@ export function VerticalizedSyllabusView({
                 );
               })}
             </div>
+            )}
           </div>
-        ))
+          );
+        })
       )}
 
       {/* Modal de Importação de Edital Bruto (PDF/Texto) */}

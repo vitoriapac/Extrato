@@ -15,7 +15,7 @@ export function buildDecisionHistory(
     resolveTopicName = (_id?: string): string | null => null,
   }: Record<string, any> = {}
 ) {
-  const items = (Array.isArray(feedback) ? feedback : [])
+  const mapped = (Array.isArray(feedback) ? feedback : [])
     .map(item => {
       const snapshot = item.snapshot || {},
         subjectId = item.subjectId || snapshot.subjectId || null,
@@ -52,6 +52,17 @@ export function buildDecisionHistory(
       };
     })
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  const seenKeys = new Map<string, (typeof mapped)[number]>();
+  for (const row of mapped) {
+    const key = row.recommendationId
+      ? `rec:${row.recommendationId}`
+      : `sig:${row.subjectId || ''}|${row.topicId || ''}|${String(row.createdAt || '').slice(0, 10)}|${row.priorityScore ?? ''}|${row.strategyLabel}`;
+    const existing = seenKeys.get(key);
+    if (!existing || (!existing.outcome && row.outcome)) {
+      seenKeys.set(key, row);
+    }
+  }
+  const items = [...seenKeys.values()];
   return {
     algorithmVersion: DECISION_HISTORY_VERSION,
     total: items.length,

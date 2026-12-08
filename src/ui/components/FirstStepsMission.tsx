@@ -146,7 +146,7 @@ export function FirstStepsMission({
                   <span
                     className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-semibold shrink-0 ${
                       isDone
-                        ? 'bg-green text-white'
+                        ? 'bg-green text-primary-contrast'
                         : isActive
                           ? 'bg-amber text-brand'
                           : 'bg-surface-subtle text-secondary border border-border-default'

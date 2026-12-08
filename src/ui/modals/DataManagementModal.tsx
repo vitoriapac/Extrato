@@ -107,77 +107,81 @@ export function DataManagementModal({ open, onClose }: DataManagementModalProps)
           <p class="backup-export-status" id="backupExportStatus" role="status" />
         </div>
 
-        <div class="backup-actions">
-          <SelectField
-            id="reportPeriodSelect"
-            label="Período do relatório"
-            size="compact"
-            className="backup-period"
-            aria-label="Período do relatório"
-            defaultValue="30"
-            options={[
-              { value: '7', label: 'Últimos 7 dias' },
-              { value: '30', label: 'Últimos 30 dias' },
-              { value: '60', label: 'Últimos 60 dias' },
-              { value: '90', label: 'Últimos 90 dias' },
-              { value: 'custom', label: 'Período personalizado' },
-            ]}
-          />
-          <InputField
-            inputRef={periodStartRef}
-            type="date"
-            id="reportPeriodStart"
-            label="Início do período do relatório"
-            hideLabel
-            size="compact"
-            aria-label="Início do período do relatório"
-          />
-          <InputField
-            inputRef={periodEndRef}
-            type="date"
-            id="reportPeriodEnd"
-            label="Fim do período do relatório"
-            hideLabel
-            size="compact"
-            aria-label="Fim do período do relatório"
-          />
-          <Button variant="ghost" size="small" id="exportReportBtn" iconLeft="file-type-pdf">
-            Exportar relatório PDF
-          </Button>
-          <Button
-            variant="ghost"
-            size="small"
-            id="exportBackupBtn"
-            iconLeft="file-export"
-            data-demo-protected
-          >
-            Exportar backup
-          </Button>
-          <Button
-            variant="ghost"
-            size="small"
-            id="exportAutomaticBackupBtn"
-            iconLeft="download"
-            data-demo-protected
-          >
-            Baixar recuperação
-          </Button>
-          <Button
-            variant="ghost"
-            size="small"
-            id="importBackupBtn"
-            iconLeft="file-import"
-            data-demo-protected
-          >
-            Importar backup
-          </Button>
-          <input
-            type="file"
-            id="importBackupFile"
-            aria-label="Selecionar arquivo de backup"
-            accept="application/json"
-            class="hidden"
-          />
+        <div class="backup-actions flex flex-col gap-3 w-full">
+          <div class="flex flex-wrap items-end gap-2 w-full">
+            <SelectField
+              id="reportPeriodSelect"
+              label="Período do relatório"
+              size="compact"
+              className="backup-period"
+              aria-label="Período do relatório"
+              defaultValue="30"
+              options={[
+                { value: '7', label: 'Últimos 7 dias' },
+                { value: '30', label: 'Últimos 30 dias' },
+                { value: '60', label: 'Últimos 60 dias' },
+                { value: '90', label: 'Últimos 90 dias' },
+                { value: 'custom', label: 'Período personalizado' },
+              ]}
+            />
+            <InputField
+              inputRef={periodStartRef}
+              type="date"
+              id="reportPeriodStart"
+              label="Início do período do relatório"
+              hideLabel
+              size="compact"
+              aria-label="Início do período do relatório"
+            />
+            <InputField
+              inputRef={periodEndRef}
+              type="date"
+              id="reportPeriodEnd"
+              label="Fim do período do relatório"
+              hideLabel
+              size="compact"
+              aria-label="Fim do período do relatório"
+            />
+            <Button variant="secondary" size="small" id="exportReportBtn" iconLeft="file-type-pdf">
+              Exportar relatório PDF
+            </Button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full">
+            <Button
+              variant="secondary"
+              size="small"
+              id="exportBackupBtn"
+              iconLeft="file-export"
+              data-demo-protected
+            >
+              Exportar backup
+            </Button>
+            <Button
+              variant="secondary"
+              size="small"
+              id="exportAutomaticBackupBtn"
+              iconLeft="download"
+              data-demo-protected
+            >
+              Baixar recuperação
+            </Button>
+            <Button
+              variant="secondary"
+              size="small"
+              id="importBackupBtn"
+              iconLeft="file-import"
+              data-demo-protected
+            >
+              Importar backup
+            </Button>
+            <input
+              type="file"
+              id="importBackupFile"
+              aria-label="Selecionar arquivo de backup"
+              accept="application/json"
+              class="hidden"
+            />
+          </div>
         </div>
 
         <section class="backup-danger-zone" aria-labelledby="dangerZoneTitle">

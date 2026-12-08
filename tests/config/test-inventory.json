@@ -7690,7 +7690,7 @@
         "node:assert/strict",
         "../../src/ui/controllers/first-access-modal-controller.js"
       ],
-      "staticTestDeclarations": 8,
+      "staticTestDeclarations": 9,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -12766,7 +12766,7 @@
         "../../src/ui/tabs/calendar/CalendarTable.js",
         "../../src/ui/tabs/calendar/calendar-tab-controller.js"
       ],
-      "staticTestDeclarations": 7,
+      "staticTestDeclarations": 8,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -16168,7 +16168,7 @@
         "preact-render-to-string",
         "../../src/ui/views/VerticalizedSyllabusView.js"
       ],
-      "staticTestDeclarations": 3,
+      "staticTestDeclarations": 4,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -16777,7 +16777,7 @@
         "node:assert/strict",
         "../../src/ui/renderers/weekly-history-series-renderer.ts"
       ],
-      "staticTestDeclarations": 4,
+      "staticTestDeclarations": 5,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

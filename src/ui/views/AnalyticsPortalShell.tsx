@@ -136,11 +136,11 @@ export function AnalyticsPortalShell({ authService, backendConfig }: AnalyticsPo
   const { session } = resolution;
 
   return (
-    <div className="min-h-screen bg-surface-base text-primary">
+    <div className="min-h-screen bg-surface-page text-primary">
       <header className="border-b border-border-default bg-surface-card">
         <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-2 font-bold text-heading">
+            <span className="inline-flex items-center gap-2 font-semibold text-heading">
               <Icon name="trending-up" size={20} />
               Portal de Analytics
             </span>

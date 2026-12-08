@@ -344,7 +344,7 @@ export function Dialog({
                   aria-label={closeButtonAriaLabel}
                   class={
                     variant === 'saas'
-                      ? 'ui-dialog__close inline-flex items-center justify-center rounded-full text-[var(--footer-text)] border border-white/25 bg-white/10 cursor-pointer transition-colors hover:bg-highlight/30 hover:border-highlight hover:text-[var(--footer-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong'
+                      ? 'ui-dialog__close inline-flex items-center justify-center rounded text-[var(--footer-text)] border border-white/25 bg-white/10 cursor-pointer transition-colors hover:bg-highlight/30 hover:border-highlight hover:text-[var(--footer-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong'
                       : 'btn ui-btn btn-ghost ghost btn-small text-xs inline-flex items-center justify-center gap-2 font-medium font-body rounded cursor-pointer transition-colors border-transparent bg-transparent text-secondary hover:text-text hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ui-dialog__close'
                   }
                   onMouseDown={e => e.preventDefault()}

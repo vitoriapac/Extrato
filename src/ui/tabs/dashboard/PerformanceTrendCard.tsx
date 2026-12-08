@@ -227,7 +227,7 @@ export function PerformanceTrendCard({
                   key={`lbl-${i}`}
                   x={xFor(i)}
                   y={height - 8}
-                  text-anchor="middle"
+                  text-anchor={i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'}
                   class="fill-content-secondary text-xs font-data"
                 >
                   {p.label}

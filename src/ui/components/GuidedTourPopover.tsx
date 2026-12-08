@@ -201,10 +201,10 @@ export function GuidedTourPopover({
               </div>
 
               <Button
-                variant="secondary"
+                variant="primary"
                 size="small"
                 onClick={onNext}
-                className="bg-accent text-primary-contrast font-semibold hover:bg-brand-secondary border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-on-header"
+                className="guided-tour-next-btn font-semibold border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-on-header"
                 data-guided-tour-next="true"
                 aria-label={isLast ? 'Concluir tour guiado' : 'Próxima parada'}
                 iconRight={isLast ? 'check' : 'arrow-right'}

@@ -181,6 +181,65 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     escapeAttr,
   });
 
+  let selectedConsistencyDate: string | null = null;
+
+  function renderConsistencyBlock(state: Record<string, unknown>, today: string): void {
+    const consistencyMount = doc?.getElementById('overviewConsistency');
+    if (!consistencyMount) return;
+    const strip = buildConsistencyStrip({
+      sessions: (state.studySessions as Array<Record<string, unknown>>) || [],
+      questions: (state.questoes as Array<Record<string, unknown>>) || [],
+      today,
+    });
+    const selectedSummary =
+      selectedConsistencyDate && deps.getDailyStudySummary
+        ? deps.getDailyStudySummary(selectedConsistencyDate)
+        : null;
+    const selectedDetail = selectedSummary
+      ? heatmapTooltip(selectedSummary)
+      : selectedConsistencyDate
+        ? formatDatePt(selectedConsistencyDate)
+        : '';
+    mountPreact(
+      h(HtmlSlot, {
+        html: renderConsistencyStrip(strip, {
+          formatDate: formatDatePt,
+          interactive: true,
+          selectedDate: selectedConsistencyDate,
+          selectedDetail,
+        }),
+      }),
+      consistencyMount
+    );
+    if (!consistencyMount.dataset.wired) {
+      consistencyMount.dataset.wired = 'true';
+      consistencyMount.addEventListener('click', (event: Event) => {
+        const target = event.target as HTMLElement | null;
+        const dayBtn = target?.closest?.('[data-consistency-date]');
+        if (dayBtn) {
+          const clickedDate = dayBtn.getAttribute('data-consistency-date');
+          if (clickedDate) {
+            selectedConsistencyDate = selectedConsistencyDate === clickedDate ? null : clickedDate;
+            renderConsistencyBlock(deps.getState ? deps.getState() : {}, todayISO());
+          }
+          return;
+        }
+        const sessionsBtn = target?.closest?.('[data-consistency-sessions]');
+        if (sessionsBtn) {
+          const date = sessionsBtn.getAttribute('data-consistency-sessions');
+          if (date) deps.selectSessionHistoryDate?.(date);
+          return;
+        }
+        const fullBtn = target?.closest?.('[data-consistency-open-full]');
+        if (fullBtn) {
+          const date = fullBtn.getAttribute('data-consistency-open-full');
+          if (date) selectHeatmapDay(date);
+          goToPerformance('heatmapContainer');
+        }
+      });
+    }
+  }
+
   function renderNextActionCardHtml(props: NextActionCardProps): string {
     return render(h(NextActionCard, props));
   }
@@ -426,21 +485,18 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
 
     // O mural histórico mora em Desempenho > Consistência; a Visão geral mostra só as últimas 4 semanas.
     renderHeatmap();
-    const consistencyMount = doc.getElementById('overviewConsistency');
-    if (consistencyMount)
-      mountPreact(
-        h(HtmlSlot, {
-          html: renderConsistencyStrip(
-            buildConsistencyStrip({
-              sessions: state.studySessions || [],
-              questions: state.questoes || [],
-              today,
-            }),
-            { formatDate: formatDatePt }
-          ),
-        }),
-        consistencyMount
-      );
+    renderConsistencyBlock(state, today);
+
+    const openCopilotBtn = doc.getElementById('overviewOpenCopilot') as HTMLElement | null;
+    if (openCopilotBtn) {
+      openCopilotBtn.hidden = !hasConfigured;
+      if (!openCopilotBtn.dataset.wired) {
+        openCopilotBtn.dataset.wired = 'true';
+        openCopilotBtn.addEventListener('click', () => {
+          deps.openAssistantPanel?.('copilot');
+        });
+      }
+    }
 
     // 1. Balanço de Alocação de Tempo vs. Peso no Edital
     const allocMount = doc.getElementById('cockpitAllocationMount');

@@ -62,6 +62,7 @@
   --chart-series-target:color-mix(in srgb,var(--ink-soft) 55%,transparent);
   --chart-grid:color-mix(in srgb,var(--paper-line) 65%,var(--ink-soft));
   --wizard-disabled-bg:#2A3833;--wizard-disabled-text:#8FA097;
+  --footer-bg:#0E1915;--footer-surface:#14231D;--footer-kbd-bg:#0A120F;--footer-text:#E3EAE4;--footer-text-muted:#9DADA4;--footer-border:color-mix(in srgb,#8CC5A2 20%,transparent);--footer-border-subtle:color-mix(in srgb,#8CC5A2 12%,transparent);
   color-scheme:dark;
 }
 /* Phones read body copy at 15px; labels and metadata keep their own sizes. */

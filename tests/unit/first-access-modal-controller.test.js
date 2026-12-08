@@ -240,3 +240,40 @@ test('first-access-modal-controller — ao fechar, devolve o foco a quem abriu (
   await tick();
   assert.equal(focused, 1);
 });
+
+test('first-access-modal-controller — ?landing=1 e #openSalesLandingBtn abrem apresentação do produto', () => {
+  const listeners = {};
+  const mockContainer = { _preactRoot: null };
+  const landingBtn = {
+    addEventListener: (event, handler) => {
+      listeners[`btn:${event}`] = handler;
+    },
+  };
+  const mockWindow = {
+    location: { search: '?landing=1', pathname: '/', href: 'http://localhost/?landing=1' },
+    history: { replaceState: () => {} },
+    document: {
+      getElementById: id => (id === 'openSalesLandingBtn' ? landingBtn : null),
+    },
+    addEventListener: () => {},
+  };
+
+  const controller = createFirstAccessModalController({
+    getContainer: () => mockContainer,
+    getState: () => ({ subjects: [] }),
+    isDemoMode: () => false,
+    isTestMode: () => false,
+    window: mockWindow,
+    onStartGuidedPlan: () => {},
+    onStartDemo: () => {},
+  });
+
+  const triggered = controller.checkAndTrigger();
+  assert.equal(triggered, true);
+  assert.equal(controller.getActiveView(), 'landing');
+
+  controller.close();
+  assert.equal(controller.isOpen(), false);
+  listeners['btn:click']();
+  assert.equal(controller.getActiveView(), 'landing');
+});

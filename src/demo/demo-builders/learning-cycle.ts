@@ -11,6 +11,7 @@ import { buildWeeklyStrategicFocus } from '../../application/analytics/build-wee
 import { buildGapMap } from '../../domain/analytics/gap-map.js';
 import { buildDecisionHistory } from '../../domain/recommendations/decision-history.js';
 import { createWeeklyCloseSnapshot } from '../../application/analytics/weekly-close-snapshot.js';
+import { captureTopicPriorityProfile } from '../../domain/recommendations/topic-priority-profile.js';
 import { EXAM_TAGS } from '../../domain/exams/exam-constants.js';
 import { resolveExamPhase } from '../../domain/planning/adaptive-planning.js';
 import { buildWeeklyCloseAdherence } from '../../application/adherence/build-weekly-close-adherence.js';
@@ -60,6 +61,7 @@ export function buildDemoRecommendations(
           )
         : pickBelowTarget(index);
     if (!item) continue;
+    usedTopics.add(item.topic.id);
     const records = questions
       .filter((row: any) => row.topicId === item.topic.id)
       .sort((a: any, b: any) => a.date.localeCompare(b.date));
@@ -96,6 +98,19 @@ export function buildDemoRecommendations(
       questionVolume: before.resolved,
       measuredAt: stamp(before.date),
     });
+    const examImpactScore = Math.round((item.topic.examImportance || 0) * 100);
+    const dominantFactor =
+      beforeScore < 65
+        ? 'Precisão abaixo da meta'
+        : examImpactScore >= 60
+          ? 'Alto impacto na prova'
+          : 'Consolidação e retenção';
+    const strategy =
+      index % 3 === 0
+        ? { id: 'practice_batch', label: 'Bateria direcionada de questões' }
+        : index % 3 === 1
+          ? { id: 'error_review', label: 'Revisão ativa + caderno de erros' }
+          : { id: 'theory_practice', label: 'Reforço teórico + prática' };
     const recommendation = {
       recommendationId: id,
       subjectId: item.subject.id,
@@ -104,8 +119,14 @@ export function buildDemoRecommendations(
       estimatedMinutes: 35,
       score,
       reasons,
+      dominantFactor,
+      contributions: {
+        masteryGap: Math.max(0, 80 - beforeScore),
+        examImpact: examImpactScore,
+      },
+      strategy,
       algorithmVersion: 1,
-      examImpact: Math.round((item.topic.examImportance || 0) * 100),
+      examImpact: examImpactScore,
       evidence: {
         questionIds: [before.id],
         resolved: before.resolved,
@@ -302,11 +323,39 @@ export function buildDemoWeeklyCloses(
         historyWeeks: 4,
       }),
     });
+    const topicPriorities = candidates
+      .filter((c: { mastery?: number | null; coverage?: number }) => c.mastery != null || (c.coverage || 0) > 0)
+      .slice(0, 60)
+      .map((c: {
+        topicId?: string;
+        subjectId?: string;
+        topicName?: string;
+        subjectName?: string;
+        examImpact?: number;
+        mastery?: number | null;
+        evidenceStrength?: number;
+        retention?: number | null;
+        coverage?: number;
+      }) =>
+        captureTopicPriorityProfile(
+          {
+            ...c,
+            algorithmVersion: 1,
+            score: Math.round((c.examImpact || 50) * (1 - ((c.mastery ?? 40) / 100))),
+            reasons:
+              c.mastery != null
+                ? [`Domínio histórico de ${c.mastery}/100`]
+                : ['Cobertura inicial do tópico'],
+          },
+          { capturedAt: end, activeExamTags: [EXAM_TAGS.BB] }
+        )
+      );
     const model = {
       period: { start, end },
       activeExamTags: [EXAM_TAGS.BB],
       weeklyClose,
       gapMap: buildGapMap(candidates),
+      topicPriorities,
       decisionHistory: buildDecisionHistory(feedback, {
         limit: 5,
         resolveSubjectName: (id: string) => bySubject.get(id),

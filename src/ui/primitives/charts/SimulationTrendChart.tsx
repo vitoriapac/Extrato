@@ -18,6 +18,7 @@ export function SimulationTrendChart({
 }: SimulationTrendChartProps): JSX.Element {
   const {
     simulations,
+    totalCount,
     targetScore,
     averageScore,
     bestScore,
@@ -25,6 +26,7 @@ export function SimulationTrendChart({
     scoreDelta,
     onTargetCount,
   } = visual;
+  const effectiveTotal = totalCount ?? simulations.length;
 
   if (!simulations || simulations.length === 0) {
     return (
@@ -97,10 +99,17 @@ export function SimulationTrendChart({
             Na Meta (≥ {targetScore}%)
           </span>
           <div class="text-base font-semibold font-data text-amber">
-            {onTargetCount} de {simulations.length}
+            {onTargetCount} de {effectiveTotal}
           </div>
         </div>
       </div>
+
+      {effectiveTotal > simulations.length && (
+        <p class="text-xs text-content-secondary m-0">
+          O gráfico exibe os últimos {simulations.length} de {effectiveTotal} simulados; os
+          indicadores acima consideram todos os {effectiveTotal}.
+        </p>
+      )}
 
       {/* Gráfico SVG de Notas vs Meta */}
       {/* Largura mínima = viewBox: o texto do eixo nunca renderiza abaixo de 12px; row-reverse abre a rolagem no dado mais recente. */}

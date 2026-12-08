@@ -161,7 +161,13 @@ export function createQuestionAnalyticsController(opts: QuestionAnalyticsControl
     if (summary) {
       mountPreact(
         h(HtmlFragment, {
-          html: renderQuestionAnalyticsSummary({ resolved, accuracy, coverage, trend }),
+          html: renderQuestionAnalyticsSummary({
+            resolved,
+            accuracy,
+            coverage,
+            trend,
+            subjectName: subjects.find(subject => subject.id === currentSubjectId)?.name || '',
+          }),
         }),
         summary
       );

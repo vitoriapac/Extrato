@@ -27,6 +27,7 @@ export function renderWeeklyHistorySeries({
   execution,
   goalWeeks = [],
   metas = {},
+  selectedWeeks,
   formatMinutes,
   formatDate,
   escapeHtml,
@@ -34,6 +35,7 @@ export function renderWeeklyHistorySeries({
   execution: { history?: any[]; days?: any[]; plannedMinutes?: number; studiedMinutes?: number };
   goalWeeks?: GoalWeek[];
   metas?: Record<string, any>;
+  selectedWeeks?: number;
   formatMinutes: (minutes: number) => string;
   formatDate: (iso: string) => string;
   escapeHtml: (value: unknown) => string;
@@ -80,8 +82,21 @@ export function renderWeeklyHistorySeries({
       dashed: week.current,
     },
   ]);
+  const rangeSelectorHtml =
+    typeof selectedWeeks === 'number'
+      ? `<div class="flex flex-wrap items-center gap-1.5 mb-3" role="group" aria-label="Janela do histórico semanal">${[
+          [8, '8 sem'],
+          [16, '16 sem'],
+          [26, '6 meses'],
+        ]
+          .map(
+            ([w, label]) =>
+              `<button type="button" class="btn small ${selectedWeeks === w ? '' : 'ghost'}" data-weekly-history-weeks="${w}" aria-pressed="${selectedWeeks === w ? 'true' : 'false'}">${label}</button>`
+          )
+          .join('')}</div>`
+      : '';
   const chart = hasClosed
-    ? `<div class="weekly-history-series__scroll" style="--weeks:${weeks.length}">` +
+    ? `${rangeSelectorHtml}<div class="weekly-history-series__scroll" style="--weeks:${weeks.length}">` +
       renderColumnChart({
         label: `Agendado e estudado por semana: ${weeks
           .map(
@@ -99,7 +114,7 @@ export function renderWeeklyHistorySeries({
             `<li class="${week.current ? 'is-current' : ''}"><span>${escapeHtml(week.short)}</span><b>${escapeHtml(marks(week))}</b></li>`
         )
         .join('')}</ol></div>`
-    : '';
+    : rangeSelectorHtml;
   const rows = weeks
     .map(
       week =>

@@ -36,6 +36,7 @@ export interface WeeklyCloseRecordView {
   previewOpen: boolean;
   savedNow: boolean;
   overlap?: { start: string; end: string } | null;
+  unlinkedQuestionsCount?: number;
   formatMinutes: (minutes: number) => string;
   escapeHtml: (value: unknown) => string;
 }
@@ -50,9 +51,14 @@ export function renderWeeklyCloseRecord({
   previewOpen,
   savedNow,
   overlap = null,
+  unlinkedQuestionsCount = 0,
   formatMinutes,
   escapeHtml,
 }: WeeklyCloseRecordView): string {
+  const unlinkedNote =
+    unlinkedQuestionsCount > 0
+      ? `<p class="analytics-note mt-2">Escopo do retrato (concurso ativo): ${unlinkedQuestionsCount} ${unlinkedQuestionsCount === 1 ? 'questão registrada' : 'questões registradas'} nesta semana sem tópico vinculado ou de outra prova ${unlinkedQuestionsCount === 1 ? 'fica' : 'ficam'} de fora do retrato, mas ${unlinkedQuestionsCount === 1 ? 'entra' : 'entram'} no Ritual abaixo.</p>`
+      : '';
   if (!close || close.state === 'insufficient' || !candidate || !plan) {
     return section(
       `<div class="empty-state empty-state--compact" role="status"><strong>O retrato desta semana ainda não pode ser salvo</strong><p>Falta ao menos um registro no período: minutos planejados, uma sessão estudada ou questões resolvidas.</p><div class="weekly-record-actions"><button class="btn ghost small" type="button" data-delegated-click="navigateKpi('hoje')">Estudar hoje</button><button class="btn ghost small" type="button" data-delegated-click="navigateKpi('questoes')">Registrar questões</button></div></div>`
@@ -94,7 +100,7 @@ export function renderWeeklyCloseRecord({
       ? ` Já existe a revisão ${Number(previous.revision) || 1}; salvar cria a revisão ${plan.revision} e mantém a anterior.`
       : '';
     return section(
-      `<p>Período ${escapeHtml(period)}. A revisão mostra exatamente o que será guardado; nada é salvo antes de você confirmar.${revisionNote}</p><button class="btn small" type="button" data-delegated-click="openWeeklyCloseRecord()">Revisar o retrato da semana</button>`
+      `<p>Período ${escapeHtml(period)}. A revisão mostra exatamente o que será guardado; nada é salvo antes de você confirmar.${revisionNote}</p>${unlinkedNote}<button class="btn small" type="button" data-delegated-click="openWeeklyCloseRecord()">Revisar o retrato da semana</button>`
     );
   }
 
@@ -132,6 +138,6 @@ export function renderWeeklyCloseRecord({
   }
 
   return section(
-    `<div class="weekly-record-preview" id="weeklyRecordPreview" tabindex="-1" aria-labelledby="weeklyRecordPreviewTitle"><strong id="weeklyRecordPreviewTitle">Será registrado assim${previous ? ` · revisão ${plan.revision}` : ''}</strong><dl>${list}</dl>${overlap ? `<p class="context-note context-note--attention">Este período cruza o retrato de ${escapeHtml(formatPeriodBR(overlap.start, overlap.end))}. A variação entre os dois vai misturar os mesmos dias.</p>` : ''}${changes}<div class="weekly-record-actions"><button class="btn small" type="button" data-delegated-click="saveWeeklyCloseSnapshot()">Salvar fechamento desta semana</button><button class="btn ghost small" type="button" data-delegated-click="closeWeeklyCloseRecord()">Voltar</button></div></div>`
+    `<div class="weekly-record-preview" id="weeklyRecordPreview" tabindex="-1" aria-labelledby="weeklyRecordPreviewTitle"><strong id="weeklyRecordPreviewTitle">Será registrado assim${previous ? ` · revisão ${plan.revision}` : ''}</strong><dl>${list}</dl>${unlinkedNote}${overlap ? `<p class="context-note context-note--attention">Este período cruza o retrato de ${escapeHtml(formatPeriodBR(overlap.start, overlap.end))}. A variação entre os dois vai misturar os mesmos dias.</p>` : ''}${changes}<div class="weekly-record-actions"><button class="btn small" type="button" data-delegated-click="saveWeeklyCloseSnapshot()">Salvar fechamento desta semana</button><button class="btn ghost small" type="button" data-delegated-click="closeWeeklyCloseRecord()">Voltar</button></div></div>`
   );
 }

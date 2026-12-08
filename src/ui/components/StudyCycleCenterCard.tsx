@@ -109,6 +109,11 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
             variant={executionMode === 'sequence' ? 'tonal' : 'secondary'}
             size="small"
             aria-pressed={executionMode === 'sequence'}
+            className={
+              executionMode === 'sequence'
+                ? 'border border-accent font-semibold'
+                : 'border-border-default text-content-secondary hover:text-heading'
+            }
             onClick={() => props.onSetExecutionMode('sequence')}
           >
             <span>Ciclo de estudos</span>
@@ -117,6 +122,11 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
             variant={executionMode === 'agenda' ? 'tonal' : 'secondary'}
             size="small"
             aria-pressed={executionMode === 'agenda'}
+            className={
+              executionMode === 'agenda'
+                ? 'border border-accent font-semibold'
+                : 'border-border-default text-content-secondary hover:text-heading'
+            }
             onClick={() => props.onSetExecutionMode('agenda')}
           >
             <span>Agenda do dia</span>

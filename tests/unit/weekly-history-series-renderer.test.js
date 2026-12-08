@@ -67,3 +67,18 @@ test('tabela fica numa única dobra "Ver dados"; sem semanas encerradas só há 
   assert.doesNotMatch(empty, /<details/);
   assert.match(empty, /aparecem aqui/);
 });
+
+test('renderiza seletor de janela (8 sem, 16 sem, 6 meses) quando selectedWeeks é informado', () => {
+  const html = renderWeeklyHistorySeries({
+    execution,
+    goalWeeks,
+    metas,
+    selectedWeeks: 26,
+    formatMinutes,
+    formatDate,
+    escapeHtml: esc,
+  });
+  assert.match(html, /data-weekly-history-weeks="8"/);
+  assert.match(html, /data-weekly-history-weeks="16"/);
+  assert.match(html, /data-weekly-history-weeks="26" aria-pressed="true"/);
+});

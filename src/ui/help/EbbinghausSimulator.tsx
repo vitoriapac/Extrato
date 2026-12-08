@@ -11,10 +11,10 @@ export function EbbinghausSimulator(): JSX.Element {
 
   const barColor =
     simulation.decayStage === 'consolidated'
-      ? 'bg-green text-white'
+      ? 'bg-green text-primary-contrast'
       : simulation.decayStage === 'declining'
-        ? 'bg-amber text-white'
-        : 'bg-red text-white';
+        ? 'bg-amber text-brand'
+        : 'bg-red text-primary-contrast';
 
   return (
     <div

@@ -1,5 +1,5 @@
 import { formatInteger } from '../../core/format-number.js';
-import { renderChartFrame, renderChartTooltip } from '../chart-components.js';
+import { renderChartEmptyState, renderChartFrame, renderChartTooltip } from '../chart-components.js';
 import { formatPercent } from '../../core/format-number.js';
 import { chartSize } from '../primitives/charts/chart-size.js';
 type FormatDate = (date: string) => string;
@@ -10,7 +10,11 @@ const label = (bucket: Record<string, any>, monthly: boolean, formatDate: Format
 
 export function renderQuestionEvolution(
   model: Record<string, any>,
-  { formatDate, targetPercent = null }: { formatDate: FormatDate; targetPercent?: number | null }
+  {
+    formatDate,
+    targetPercent = null,
+    expandActionHtml = '',
+  }: { formatDate: FormatDate; targetPercent?: number | null; expandActionHtml?: string }
 ) {
   if (model.state === 'empty')
     return renderChartFrame({
@@ -94,7 +98,12 @@ export function renderQuestionEvolution(
   const chart =
     model.state === 'ready'
       ? `<div class="question-evolution-scroll"><svg aria-hidden="true" focusable="false" viewBox="0 0 ${width} ${height}" style="width:100%;min-width:${width}px;max-width:${model.buckets.filter((item: { movingAccuracy: number | null }) => item.movingAccuracy !== null).length < 4 ? `${width * 1.5}px` : 'none'};height:auto">${thin}${axis}${goalLine}${segments.join('')}${points}${labels}</svg></div>`
-      : '<p class="analytics-note">A linha aparece após dois períodos com média móvel sustentada por pelo menos 30 questões.</p>';
+      : expandActionHtml
+        ? `${renderChartEmptyState(
+            'São necessários dois períodos com média móvel sustentada por pelo menos 30 questões.',
+            undefined
+          )}<div class="mt-2">${expandActionHtml}</div>`
+        : '<p class="analytics-note">A linha aparece após dois períodos com média móvel sustentada por pelo menos 30 questões.</p>';
   const rows = model.buckets
     .map((item: any) => {
       const correctWidth = (item.correct / item.resolved) * 100;
@@ -116,7 +125,7 @@ export function renderQuestionEvolution(
       ...(goal === null ? [] : [{ label: `Meta de precisão (${goal}%)`, tone: 'target' }]),
       ...(model.buckets.some((item: any) => item.movingAccuracy === null) ? [{ label: 'Amostra pequena (menos de 30 questões)', tone: 'muted' }] : []),
     ],
-    chart: model.state === 'ready' ? chart : '',
+    chart: model.state === 'ready' ? chart : expandActionHtml ? chart : '',
     emptyMessage:
       'São necessários dois períodos com média móvel sustentada por pelo menos 30 questões.',
     records: renderChartFrame({

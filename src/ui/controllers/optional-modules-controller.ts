@@ -74,8 +74,13 @@ export function createOptionalModulesController({
 
   function apply() {
     const modules = resolveModules(getState(), read());
-    for (const [key, on] of Object.entries(modules))
+    let activeCount = 0;
+    for (const [key, on] of Object.entries(modules)) {
       document.documentElement.setAttribute(`data-module-${key}`, on ? 'on' : 'off');
+      if (on) activeCount++;
+    }
+    const stateEl = document.getElementById('optionalModulesState');
+    if (stateEl) stateEl.textContent = `${activeCount}/${OPTIONAL_MODULES.length}`;
     // A hidden subtab must not leave Hoje blank.
     if (
       !modules.achievements &&

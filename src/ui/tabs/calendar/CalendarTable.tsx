@@ -57,6 +57,22 @@ export interface CalendarTableProps {
   renderFooter?: (opts: any) => string;
 }
 
+function renderHtmlTableRow(html: string, key: string): JSX.Element | null {
+  const trimmed = String(html || '').trim();
+  if (!trimmed) return null;
+  const match = trimmed.match(/^<tr([^>]*)>([\s\S]*)<\/tr>$/i);
+  if (!match) {
+    return <tr key={key} dangerouslySetInnerHTML={{ __html: trimmed }} />;
+  }
+  const attrs: Record<string, string> = {};
+  const attrRe = /([a-zA-Z_:][\w:.-]*)\s*=\s*"([^"]*)"/g;
+  let found: RegExpExecArray | null;
+  while ((found = attrRe.exec(match[1] || ''))) {
+    attrs[found[1]] = found[2];
+  }
+  return <tr key={key} {...attrs} dangerouslySetInnerHTML={{ __html: match[2] || '' }} />;
+}
+
 export function CalendarTable({
   rows,
   page = 1,
@@ -386,7 +402,7 @@ export function CalendarTable({
     <>
       {visibleRows.map(item => {
         const html = editingId === item.id ? renderEditRow(item) : renderReadRow(item);
-        return <tbody key={item.id} dangerouslySetInnerHTML={{ __html: html }} />;
+        return renderHtmlTableRow(html, `cal-row-${item.id}`);
       })}
 
       {footer}

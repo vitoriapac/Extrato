@@ -271,6 +271,16 @@ export function createPerformanceController({
           });
           return;
         }
+        const setPeriod = event.target.closest('[data-performance-set-period]') as HTMLElement | null;
+        if (setPeriod) {
+          const nextPeriod = setPeriod.dataset.performanceSetPeriod;
+          if (nextPeriod) {
+            update({ period: nextPeriod });
+            telemetry.track('chart_filter_interaction', currentFeature());
+            render();
+          }
+          return;
+        }
         const open = event.target.closest('[data-performance-open]');
         if (open) {
           if (open.closest?.('.performance-reading__todo')) {

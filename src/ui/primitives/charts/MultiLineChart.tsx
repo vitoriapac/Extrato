@@ -31,6 +31,7 @@ export function MultiLineChart({
   };
 
   return (
+    <>
     <div
       class={`chart-multiline-wrap ${className}`}
       tabIndex={0}
@@ -40,6 +41,7 @@ export function MultiLineChart({
       <svg
         class="chart-multiline"
         viewBox={`0 0 ${geom.width} ${geom.height}`}
+        style={{ minWidth: `${geom.width}px` }}
         role="img"
         aria-label={label}
       >
@@ -107,5 +109,11 @@ export function MultiLineChart({
         })}
       </svg>
     </div>
+    {periodLabels.length === 1 && (
+      <p class="m-0 mt-2 text-xs text-content-secondary">
+        Apenas 1 período no recorte atual — amplie a janela (ex.: 90 dias) para ver a curva de evolução.
+      </p>
+    )}
+    </>
   );
 }

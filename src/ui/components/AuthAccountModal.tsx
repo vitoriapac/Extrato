@@ -177,7 +177,7 @@ export function AuthAccountModal({
     if (!offer.primaryCtaLabel && !hasDiscountSecondary) return null;
 
     return (
-      <div class="p-3 rounded-xl border border-highlight-strong/60 bg-surface-highlight flex flex-col gap-2">
+      <div class="p-3 rounded-default border border-highlight-strong/60 bg-surface-highlight flex flex-col gap-2">
         <span class="text-xs font-semibold text-content-primary">{offer.headline}</span>
         <p class="text-xs text-content-secondary m-0 leading-relaxed">{offer.body}</p>
         <div class="flex flex-wrap gap-2">
@@ -187,7 +187,7 @@ export function AuthAccountModal({
               size="small"
               disabled={claimingDiscount}
               onClick={() => void handleClaimDiscount(reason)}
-              className="rounded-full"
+              className="rounded"
             >
               {claimingDiscount ? 'Gerando 20% OFF…' : offer.primaryCtaLabel}
             </Button>
@@ -197,7 +197,7 @@ export function AuthAccountModal({
               size="small"
               disabled={renewManageState === 'submitting'}
               onClick={() => void handleManageAutoRenew('pause')}
-              className="rounded-full"
+              className="rounded"
             >
               {offer.primaryCtaLabel}
             </Button>
@@ -208,7 +208,7 @@ export function AuthAccountModal({
               size="small"
               disabled={claimingDiscount}
               onClick={() => void handleClaimDiscount(reason)}
-              className="rounded-full"
+              className="rounded"
             >
               {claimingDiscount ? 'Gerando 20% OFF…' : offer.secondaryDiscountLabel}
             </Button>
@@ -330,7 +330,7 @@ export function AuthAccountModal({
       {isAuthenticated ? (
         <div class="flex flex-col gap-5 text-content-primary">
           {/* Card Principal do Usuário */}
-          <div class="p-4 rounded-2xl border border-border-default bg-surface-subtle/70 flex flex-wrap items-center justify-between gap-3">
+          <div class="p-4 rounded-default border border-border-default bg-surface-subtle/70 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
               <div
                 class={`w-12 h-12 rounded-full overflow-hidden bg-surface-card border border-border-default flex items-center justify-center shrink-0 ${
@@ -370,12 +370,12 @@ export function AuthAccountModal({
               <Badge
                 variant={isPaid ? 'highlight' : 'default'}
                 icon={isPaid ? 'crown' : false}
-                className="rounded-full"
+                className="rounded"
               >
                 {isPaid ? (isTrial ? 'Teste grátis do Pro' : 'Plano Pro Ativo') : 'Plano Gratuito'}
               </Badge>
               {isAdmin && (
-                <Badge variant="warning" icon="shield-check" className="rounded-full">
+                <Badge variant="warning" icon="shield-check" className="rounded">
                   Administrador
                 </Badge>
               )}
@@ -394,7 +394,7 @@ export function AuthAccountModal({
 
           {/* Convite dedicado ao Plano Pro quando no Gratuito (oculto se o banner pós-teste já exibe o CTA) */}
           {!isPaid && onOpenUpgrade && statusBanner?.kind !== 'trial_expired' && (
-            <div class="p-4 rounded-2xl border-2 border-highlight-strong/50 bg-surface-highlight flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="p-4 rounded-default border-2 border-highlight-strong/50 bg-surface-highlight flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-start gap-3">
                 <span class="grid size-8 place-items-center rounded-full bg-highlight text-on-highlight shrink-0 mt-0.5">
                   <Icon name="crown" size={16} />
@@ -413,7 +413,7 @@ export function AuthAccountModal({
                 size="default"
                 iconRight="arrow-right"
                 onClick={onOpenUpgrade}
-                className="shrink-0 whitespace-nowrap rounded-full px-5"
+                className="shrink-0 whitespace-nowrap rounded px-5"
               >
                 Conhecer o Plano Pro
               </Button>
@@ -424,7 +424,7 @@ export function AuthAccountModal({
           {isInGracePeriod && (
             <div
               role="alert"
-              class="p-4 rounded-2xl border border-amber/45 bg-amber-bg text-amber flex items-start gap-3 text-xs"
+              class="p-4 rounded-default border border-amber/45 bg-amber-bg text-amber flex items-start gap-3 text-xs"
             >
               <span class="inline-flex h-4 items-center shrink-0 mt-0.5">
                 <Icon name="alert-triangle" size={18} class="shrink-0" />
@@ -451,7 +451,7 @@ export function AuthAccountModal({
 
           {/* Painel de Autoatendimento da Assinatura Pro */}
           {isPaid && (
-            <div class="p-4 rounded-2xl border border-border-default bg-surface-card flex flex-col gap-3">
+            <div class="p-4 rounded-default border border-border-default bg-surface-card flex flex-col gap-3">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-default pb-2.5">
                 <span class="text-xs font-semibold uppercase tracking-wide text-content-secondary">
                   Detalhes do Plano Pro
@@ -502,7 +502,7 @@ export function AuthAccountModal({
                       variant="secondary"
                       size="small"
                       onClick={onChangePaymentMethod}
-                      className="rounded-full"
+                      className="rounded"
                     >
                       Trocar método
                     </Button>
@@ -515,7 +515,7 @@ export function AuthAccountModal({
                         setRenewError(null);
                         setRenewManageState('choosing');
                       }}
-                      className="rounded-full"
+                      className="rounded"
                     >
                       Cancelar renovação
                     </Button>
@@ -527,7 +527,7 @@ export function AuthAccountModal({
                 <div
                   role="group"
                   aria-labelledby="renew-manage-label"
-                  class="p-3.5 rounded-xl border border-border-default bg-surface-subtle flex flex-col gap-2.5"
+                  class="p-3.5 rounded-default border border-border-default bg-surface-subtle flex flex-col gap-2.5"
                 >
                   <span id="renew-manage-label" class="text-xs font-medium text-content-primary">
                     Quer pausar a próxima cobrança ou cancelar a renovação automática? Seu acesso atual segue até o vencimento.
@@ -543,7 +543,7 @@ export function AuthAccountModal({
                           setDiscountError(null);
                           setRenewReason(reason.code);
                         }}
-                        className="rounded-full"
+                        className="rounded"
                       >
                         {reason.label}
                       </Button>
@@ -557,7 +557,7 @@ export function AuthAccountModal({
                         size="small"
                         disabled={renewManageState === 'submitting'}
                         onClick={() => void handleManageAutoRenew('pause')}
-                        className="rounded-full"
+                        className="rounded"
                       >
                         Pausar por 30 dias
                       </Button>
@@ -568,7 +568,7 @@ export function AuthAccountModal({
                         size="small"
                         disabled={renewManageState === 'submitting'}
                         onClick={() => void handleManageAutoRenew('cancel')}
-                        className="rounded-full"
+                        className="rounded"
                       >
                         {renewManageState === 'submitting' ? 'Salvando…' : 'Confirmar cancelamento'}
                       </Button>
@@ -582,7 +582,7 @@ export function AuthAccountModal({
                         setRenewError(null);
                         setRenewManageState('idle');
                       }}
-                      className="rounded-full"
+                      className="rounded"
                     >
                       Voltar
                     </Button>
@@ -615,7 +615,7 @@ export function AuthAccountModal({
                         variant="ghost"
                         size="small"
                         onClick={() => setRefundState('choosing')}
-                        className="rounded-full self-start sm:self-auto"
+                        className="rounded self-start sm:self-auto"
                       >
                         Pedir reembolso
                       </Button>
@@ -623,7 +623,7 @@ export function AuthAccountModal({
                   ) : refundState === 'confirming' ? (
                     <div
                       role="alert"
-                      class="p-3 rounded-xl border border-amber/40 bg-amber-bg flex flex-col gap-2.5"
+                      class="p-3 rounded-default border border-amber/40 bg-amber-bg flex flex-col gap-2.5"
                     >
                       {renderRetentionOfferCard(selectedRefundReason)}
                       <p class="text-xs text-amber m-0 leading-relaxed">
@@ -636,7 +636,7 @@ export function AuthAccountModal({
                           variant="danger"
                           size="small"
                           onClick={() => void handleConfirmRefund()}
-                          className="rounded-full"
+                          className="rounded"
                         >
                           Confirmar reembolso
                         </Button>
@@ -647,7 +647,7 @@ export function AuthAccountModal({
                             setSelectedRefundReason(null);
                             setRefundState('choosing');
                           }}
-                          className="rounded-full"
+                          className="rounded"
                         >
                           Voltar
                         </Button>
@@ -675,7 +675,7 @@ export function AuthAccountModal({
                               setSelectedRefundReason(reason.code);
                               setRefundState('confirming');
                             }}
-                            className="rounded-full"
+                            className="rounded"
                           >
                             {reason.label}
                           </Button>
@@ -685,7 +685,7 @@ export function AuthAccountModal({
                           size="small"
                           disabled={refundState === 'sending'}
                           onClick={() => setRefundState('idle')}
-                          className="rounded-full"
+                          className="rounded"
                         >
                           Voltar
                         </Button>
@@ -723,7 +723,7 @@ export function AuthAccountModal({
 
           {/* Preferência de Resumo Semanal */}
           {onToggleWeeklyDigest && (
-            <div class="p-4 rounded-2xl border border-border-default bg-surface-subtle/70 flex items-center justify-between gap-3">
+            <div class="p-4 rounded-default border border-border-default bg-surface-subtle/70 flex items-center justify-between gap-3">
               <div class="flex flex-col gap-0.5">
                 <span class="text-sm font-semibold text-content-primary">
                   Resumo semanal por e-mail
@@ -758,7 +758,7 @@ export function AuthAccountModal({
 
           {/* E-mails de acompanhamento (ligados por padrão) */}
           {onToggleEngagementEmails && (
-            <div class="p-4 rounded-2xl border border-border-default bg-surface-subtle/70 flex items-center justify-between gap-3">
+            <div class="p-4 rounded-default border border-border-default bg-surface-subtle/70 flex items-center justify-between gap-3">
               <div class="flex flex-col gap-0.5">
                 <span class="text-sm font-semibold text-content-primary">
                   E-mails de acompanhamento
@@ -801,7 +801,7 @@ export function AuthAccountModal({
                   size="small"
                   iconLeft="photo"
                   onClick={onOpenUserProfile}
-                  className="rounded-full"
+                  className="rounded"
                 >
                   Perfil e foto
                 </Button>
@@ -812,7 +812,7 @@ export function AuthAccountModal({
                   size="small"
                   iconLeft="download"
                   onClick={onOpenShareCard}
-                  className="rounded-full"
+                  className="rounded"
                 >
                   Extrato da Semana (PNG)
                 </Button>
@@ -823,7 +823,7 @@ export function AuthAccountModal({
                   size="small"
                   iconLeft="refresh"
                   onClick={onSyncNow}
-                  className="rounded-full"
+                  className="rounded"
                 >
                   Sincronizar agora
                 </Button>
@@ -834,7 +834,7 @@ export function AuthAccountModal({
                   size="small"
                   iconLeft="shield"
                   onClick={onOpenAdminPanel}
-                  className="rounded-full"
+                  className="rounded"
                 >
                   Painel Admin
                 </Button>
@@ -846,7 +846,7 @@ export function AuthAccountModal({
                   iconLeft="download"
                   onClick={() => void handleExportData()}
                   disabled={exporting}
-                  className="rounded-full"
+                  className="rounded"
                 >
                   {exporting ? 'Reunindo seus dados…' : 'Baixar meus dados'}
                 </Button>
@@ -857,7 +857,7 @@ export function AuthAccountModal({
                   size="small"
                   iconLeft="logout"
                   onClick={onLogout}
-                  className="rounded-full"
+                  className="rounded"
                 >
                   Sair da conta
                 </Button>
@@ -886,7 +886,7 @@ export function AuthAccountModal({
                   size="small"
                   onClick={() => setDeleteConfirmOpen(true)}
                   disabled={deleting}
-                  className="rounded-full text-red hover:bg-red-bg hover:text-red"
+                  className="rounded text-red hover:bg-red-bg hover:text-red"
                 >
                   Excluir conta e dados na nuvem
                 </Button>
@@ -896,7 +896,7 @@ export function AuthAccountModal({
             {onDeleteAccount && deleteConfirmOpen && (
               <div
                 role="alert"
-                class="p-3.5 rounded-xl border border-red/40 bg-red-bg flex flex-col gap-2.5"
+                class="p-3.5 rounded-default border border-red/40 bg-red-bg flex flex-col gap-2.5"
               >
                 <p class="text-xs text-red m-0 leading-relaxed">
                   Excluir sua conta apaga o perfil, a assinatura e os dados salvos na nuvem. Os
@@ -908,7 +908,7 @@ export function AuthAccountModal({
                     size="small"
                     disabled={deleting}
                     onClick={() => void handleConfirmDeleteAccount()}
-                    className="rounded-full"
+                    className="rounded"
                   >
                     {deleting ? 'Excluindo conta…' : 'Confirmar exclusão da conta'}
                   </Button>
@@ -917,7 +917,7 @@ export function AuthAccountModal({
                     size="small"
                     disabled={deleting}
                     onClick={() => setDeleteConfirmOpen(false)}
-                    className="rounded-full"
+                    className="rounded"
                   >
                     Cancelar
                   </Button>
@@ -941,7 +941,7 @@ export function AuthAccountModal({
           </p>
 
           <ul class="grid grid-cols-1 sm:grid-cols-3 gap-3 list-none m-0 p-0">
-            <li class="p-3 rounded-xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
+            <li class="p-3 rounded-default border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
               <span class="grid size-7 place-items-center rounded-full bg-info-bg text-accent shrink-0">
                 <Icon name="inbox" size={14} />
               </span>
@@ -949,7 +949,7 @@ export function AuthAccountModal({
                 Resumo semanal por e-mail
               </span>
             </li>
-            <li class="p-3 rounded-xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
+            <li class="p-3 rounded-default border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
               <span class="grid size-7 place-items-center rounded-full bg-info-bg text-accent shrink-0">
                 <Icon name="cloud" size={14} />
               </span>
@@ -957,7 +957,7 @@ export function AuthAccountModal({
                 Nuvem e sincronização no Pro
               </span>
             </li>
-            <li class="p-3 rounded-xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
+            <li class="p-3 rounded-default border border-border-default bg-surface-subtle/60 flex items-center gap-2.5">
               <span class="grid size-7 place-items-center rounded-full bg-info-bg text-accent shrink-0">
                 <Icon name="shield-check" size={14} />
               </span>
@@ -968,7 +968,7 @@ export function AuthAccountModal({
           </ul>
 
           {onClerkSignIn ? (
-            <div class="p-4 rounded-2xl border border-highlight-strong/40 bg-surface-highlight flex flex-col gap-3">
+            <div class="p-4 rounded-default border border-highlight-strong/40 bg-surface-highlight flex flex-col gap-3">
               <span class="text-xs font-semibold text-content-primary">
                 Acesso Rápido e Seguro
               </span>
@@ -977,7 +977,7 @@ export function AuthAccountModal({
                 size="touch"
                 onClick={onClerkSignIn}
                 iconLeft="login"
-                className="w-full rounded-full"
+                className="w-full rounded"
               >
                 Entrar ou criar conta (Google, e-mail e senha)
               </Button>
@@ -985,7 +985,7 @@ export function AuthAccountModal({
           ) : clerkStatus === 'loading' ? (
             <div
               role="status"
-              class="min-h-[76px] p-4 rounded-2xl border border-border-default bg-surface-subtle/60 flex items-center gap-2.5 text-xs text-content-secondary"
+              class="min-h-[76px] p-4 rounded-default border border-border-default bg-surface-subtle/60 flex items-center gap-2.5 text-xs text-content-secondary"
             >
               <Icon name="loader-2" size={16} class="animate-spin text-accent shrink-0" />
               <span>Carregando login seguro…</span>
@@ -993,7 +993,7 @@ export function AuthAccountModal({
           ) : clerkStatus === 'failed' ? (
             <div
               role="alert"
-              class="p-4 rounded-2xl border border-red/40 bg-red-bg text-red text-xs flex flex-col gap-3"
+              class="p-4 rounded-default border border-red/40 bg-red-bg text-red text-xs flex flex-col gap-3"
             >
               <div class="flex items-start gap-2.5">
                 <span class="inline-flex h-4 items-center shrink-0 mt-0.5">
@@ -1014,7 +1014,7 @@ export function AuthAccountModal({
                     size="small"
                     iconLeft="refresh"
                     onClick={onRetryClerk}
-                    className="rounded-full"
+                    className="rounded"
                   >
                     Tentar novamente
                   </Button>
@@ -1047,7 +1047,7 @@ export function AuthAccountModal({
               {statusMessage && (
                 <div
                   role="status"
-                  class="p-3.5 rounded-xl border border-green/35 bg-green-bg text-green text-xs flex items-start gap-2"
+                  class="p-3.5 rounded-default border border-green/35 bg-green-bg text-green text-xs flex items-start gap-2"
                 >
                   <span class="inline-flex h-4 items-center shrink-0">
                     <Icon name="circle-check" size={16} class="shrink-0" />
@@ -1059,7 +1059,7 @@ export function AuthAccountModal({
               {errorMessage && (
                 <div
                   role="alert"
-                  class="p-3.5 rounded-xl border border-red/40 bg-red-bg text-red text-xs flex items-start gap-2"
+                  class="p-3.5 rounded-default border border-red/40 bg-red-bg text-red text-xs flex items-start gap-2"
                 >
                   <span class="inline-flex h-4 items-center shrink-0">
                     <Icon name="alert-circle" size={16} class="shrink-0" />
@@ -1104,7 +1104,7 @@ export function AuthAccountModal({
                 <Button
                   variant="secondary"
                   onClick={onGoogleLogin}
-                  className="w-full sm:w-auto rounded-full"
+                  className="w-full sm:w-auto rounded"
                 >
                   Continuar com Google
                 </Button>
@@ -1113,7 +1113,7 @@ export function AuthAccountModal({
                 type="submit"
                 variant="cta"
                 disabled={isSending}
-                className="w-full sm:w-auto rounded-full px-6"
+                className="w-full sm:w-auto rounded px-6"
               >
                 {isSending ? 'Enviando link...' : 'Receber link de acesso'}
               </Button>

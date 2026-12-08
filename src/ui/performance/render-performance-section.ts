@@ -37,6 +37,7 @@ export function renderPerformanceSection(
         recommendationFollowup: pageModel.recommendationFollowup,
         comparisonModel: pageModel.comparisonModel,
         readinessChange: pageModel.readinessChange,
+        excludedQuestionsCount: pageModel.excludedQuestionsCount,
         achievementProjection: pageModel.achievementProjection,
         achievementHistory: pageModel.achievementHistory,
         achievementCapacityMinutes: pageModel.achievementCapacityMinutes,

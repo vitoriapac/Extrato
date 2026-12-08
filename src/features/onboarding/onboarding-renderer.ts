@@ -202,7 +202,7 @@ export function renderOnboardingContent(
       )
       .join('');
     const bancaField = `<label for="guidedExamBanca">Banca examinadora (opcional)<select id="guidedExamBanca" aria-label="Banca examinadora"><option value="" ${!model.examBanca ? 'selected' : ''}>Não definida</option>${bancaOptions}</select></label>`;
-    return `<div class="guided-onboarding-panel"><h3>${copy.title}</h3><p>${copy.help}</p><label for="guidedExamPreset">Concurso ou exame<select id="guidedExamPreset" aria-label="Concurso do primeiro acesso"><option value="undecided" ${!model.presetId || model.presetId === 'undecided' ? 'selected' : ''}>Ainda não escolhi um concurso</option>${renderGroupedPresetOptions(model.presets, model.presetId, escapeHtml, escapeAttr)}<option value="custom" ${model.presetId === 'custom' ? 'selected' : ''}>Outro concurso ou exame...</option></select></label>${customExamField}${examDateField}${bancaField}${profileField}</div>`;
+    return `<div class="guided-onboarding-panel"><h3>${copy.title}</h3><p>${copy.help}</p><label for="guidedExamSearch">Filtrar concurso ou área (opcional)<input id="guidedExamSearch" type="search" placeholder="Ex.: Banco do Brasil, PF, INSS, TJ..." aria-label="Filtrar lista de concursos"></label><label for="guidedExamPreset">Concurso ou exame<select id="guidedExamPreset" aria-label="Concurso do primeiro acesso"><option value="undecided" ${!model.presetId || model.presetId === 'undecided' ? 'selected' : ''}>Ainda não escolhi um concurso</option>${renderGroupedPresetOptions(model.presets, model.presetId, escapeHtml, escapeAttr)}<option value="custom" ${model.presetId === 'custom' ? 'selected' : ''}>Outro concurso ou exame...</option></select></label>${customExamField}${examDateField}${bancaField}${profileField}</div>`;
   }
   if (step.id === 'availability') {
     const presets = (model.availabilityPresets || [])
@@ -272,7 +272,11 @@ export function renderOnboardingContent(
   const lightAllocationNote = model.hasLightStarterAllocation
     ? `<p class="guided-flexibility-note text-xs text-content-secondary mt-2 leading-relaxed">${renderIconSvg('bulb', { size: 14, className: 'shrink-0 mt-0.5' })}<span class="min-w-0"><strong>Carga inicial leve:</strong> Com os tópicos atuais e um prazo longo, a semana começa enxuta. Adicione mais tópicos ou seu edital completo na aba <strong>Disciplinas</strong> quando quiser preencher o restante da sua disponibilidade.</span></p>`
     : '';
-  const flexibilityNote = `<p class="guided-flexibility-note text-xs text-content-secondary mt-3 leading-relaxed">${renderIconSvg('info-circle', { size: 14, className: 'shrink-0 mt-0.5' })}<span class="min-w-0"><strong>Total flexibilidade:</strong> Você poderá adicionar novas matérias, editar tópicos ou ajustar sua rotina semanal a qualquer momento na aba Disciplinas.</span></p>`;
+  const atFreeSubjectLimit = (model.subjects || []).length >= 8;
+  const flexibilityCopy = atFreeSubjectLimit
+    ? 'Você poderá editar tópicos, reorganizar matérias ou ajustar sua rotina semanal a qualquer momento na aba Disciplinas.'
+    : 'Você poderá adicionar novas matérias, editar tópicos ou ajustar sua rotina semanal a qualquer momento na aba Disciplinas.';
+  const flexibilityNote = `<p class="guided-flexibility-note text-xs text-content-secondary mt-3 leading-relaxed">${renderIconSvg('info-circle', { size: 14, className: 'shrink-0 mt-0.5' })}<span class="min-w-0"><strong>Total flexibilidade:</strong> ${flexibilityCopy}</span></p>`;
   const title = model.hasGoal ? copy.title : 'Sua configuração está pronta para explorar';
   const help = model.hasGoal
     ? copy.help

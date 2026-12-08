@@ -325,7 +325,13 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
     plansBtn?.addEventListener?.('click', () => openPaywall('annual'));
 
     const landingBtn = win.document.getElementById?.('openSalesLandingBtn');
-    landingBtn?.addEventListener?.('click', () => win.location.assign('/'));
+    landingBtn?.addEventListener?.('click', () => {
+      if (win.location?.pathname === '/app') {
+        win.location.assign?.('/');
+        return;
+      }
+      openSalesLanding();
+    });
 
     win.addEventListener?.('open-admin-panel', () => openAdmin());
     win.addEventListener?.('open-legal-terms', () => openLegal('terms'));
@@ -396,8 +402,20 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
       // Falha silenciosa caso location ou navigator não estejam acessíveis
     }
 
-    if (!isTest && !isAutomation && forceLanding) {
-      win?.location?.assign('/');
+    if (forceLanding) {
+      try {
+        const cleanUrl = new URL(win.location.href);
+        cleanUrl.searchParams.delete('landing');
+        cleanUrl.searchParams.delete('vendas');
+        win?.history?.replaceState?.(
+          win.history.state,
+          '',
+          cleanUrl.pathname + cleanUrl.search + cleanUrl.hash
+        );
+      } catch {
+        // Ignora falha caso history/URL não estejam disponíveis
+      }
+      openSalesLanding();
       return true;
     }
 

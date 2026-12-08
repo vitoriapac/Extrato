@@ -145,7 +145,7 @@ export function QuickQuestionEntryBar({
           id="quickQuestionTopic"
           label="Tópico (opcional)"
           size="compact"
-          className="min-w-[160px] flex-1"
+          className="min-w-[180px] flex-1"
           aria-label="Tópico do registro expresso"
           value={topicId}
           onChange={e => setTopicId(e.currentTarget.value)}

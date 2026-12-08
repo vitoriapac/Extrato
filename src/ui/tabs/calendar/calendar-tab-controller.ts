@@ -829,10 +829,15 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
 
   function exportCalendarIcs() {
     const doc = getDoc();
-    const items = getUnifiedCalendarItems({ includeRecurring: false }).filter(
-      item => item.origem === 'Calendário'
-    );
+    const unified = getUnifiedCalendarItems({ includeRecurring: false });
+    const calendarOnly = unified.filter(item => item.origem === 'Calendário');
+    const items = calendarOnly.length > 0 ? calendarOnly : unified;
     const ics = buildCalendarIcs(items);
+    const moreActions = doc?.getElementById?.('agendaMoreActions') as HTMLDetailsElement | null;
+    if (moreActions?.open) {
+      moreActions.open = false;
+      moreActions.querySelector?.('summary')?.setAttribute?.('aria-expanded', 'false');
+    }
     if (
       typeof Blob === 'undefined' ||
       typeof URL === 'undefined' ||
@@ -846,10 +851,16 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
     const link = doc.createElement('a');
     link.href = url;
     link.download = 'extrato-agenda.ics';
+    link.rel = 'noopener';
+    if (link.style) link.style.display = 'none';
     doc.body?.appendChild?.(link);
     link.click?.();
     link.remove?.();
-    URL.revokeObjectURL?.(url);
+    if (typeof setTimeout === 'function') {
+      setTimeout(() => URL.revokeObjectURL?.(url), 1000);
+    } else {
+      URL.revokeObjectURL?.(url);
+    }
     showToast('Arquivo .ics da Agenda exportado.');
     return ics;
   }

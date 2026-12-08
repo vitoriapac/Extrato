@@ -31,6 +31,16 @@ test('constância: 28 dias terminando hoje, faixas de intensidade e total em tex
   const html = renderConsistencyStrip(strip);
   assert.match(html, /<strong>4 de 28 dias<\/strong>/);
   assert.match(html, /role="img" aria-label="Consistência: 4 de 28 dias com estudo"/);
+
+  const interactiveHtml = renderConsistencyStrip(strip, {
+    interactive: true,
+    selectedDate: '2026-10-28',
+    selectedDetail: '28/10/2026 · 100 min',
+  });
+  assert.match(interactiveHtml, /role="group"/);
+  assert.match(interactiveHtml, /data-consistency-date="2026-10-28" aria-pressed="true"/);
+  assert.match(interactiveHtml, /data-consistency-sessions="2026-10-28"/);
+  assert.match(interactiveHtml, /Ver histórico completo/);
 });
 
 test('cabeçalho fixo: sequência com chama só aparece a partir de 1 dia', () => {

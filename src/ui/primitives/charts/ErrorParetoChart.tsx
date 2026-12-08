@@ -94,7 +94,7 @@ export function ErrorParetoChart({
                   <span class="font-mono font-semibold text-content-primary">
                     {item.count}
                   </span>
-                  <span class="text-content-secondary font-mono text-xs">
+                  <span class="text-content-secondary font-mono text-xs whitespace-nowrap shrink-0">
                     ({formatPercent(item.share)})
                   </span>
                   {hasPrevious && item.delta !== null && (
@@ -116,10 +116,10 @@ export function ErrorParetoChart({
               </div>
 
               {/* Barra de progresso individual + acumulada */}
-              <div class="relative h-2 w-full bg-surface-sunken rounded-full overflow-hidden flex">
+              <div class="relative h-2 w-full bg-surface-sunken rounded-[2px] overflow-hidden flex">
                 <div
-                  class={`h-full rounded-full transition-all duration-300 ${
-                    item.isVital ? 'bg-warning-emphasis' : 'bg-content-secondary/40'
+                  class={`h-full rounded-[2px] transition-all duration-300 ${
+                    item.isVital ? 'bg-warning-emphasis' : 'bg-accent/35'
                   }`}
                   style={{ width: `${barWidthPct}%` }}
                   title={`${item.label}: ${item.count} erros (${item.share}%)`}

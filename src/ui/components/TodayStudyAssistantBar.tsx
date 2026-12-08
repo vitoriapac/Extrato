@@ -348,6 +348,11 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
           size="small"
           aria-expanded={activePanel === 'quick'}
           aria-controls="todayQuickStudyPanel"
+          className={
+            activePanel === 'quick'
+              ? 'border border-accent font-semibold'
+              : 'border-border-default text-content-secondary hover:text-heading'
+          }
           onClick={() => props.onTogglePanel(activePanel === 'quick' ? 'none' : 'quick')}
         >
           <Icon name="clock" size={14} class="icon-inline shrink-0" />
@@ -359,6 +364,11 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
           size="small"
           aria-expanded={activePanel === 'copilot'}
           aria-controls="todayCopilotPanel"
+          className={
+            activePanel === 'copilot'
+              ? 'border border-accent font-semibold'
+              : 'border-border-default text-content-secondary hover:text-heading'
+          }
           onClick={() => props.onTogglePanel(activePanel === 'copilot' ? 'none' : 'copilot')}
         >
           <Icon name="compass" size={14} class="icon-inline shrink-0" />
@@ -368,6 +378,7 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
         <Button
           variant="secondary"
           size="small"
+          className="border-border-default text-content-secondary hover:text-heading"
           data-module="journal"
           onClick={() => {
             if (props.onOpenJournalSidebar) {
@@ -423,6 +434,11 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
                     size="small"
                     aria-pressed={selected}
                     aria-label={`Estudo rápido de ${mins} minutos`}
+                    className={
+                      selected
+                        ? 'border border-accent font-semibold'
+                        : 'border-border-default text-content-secondary hover:text-heading'
+                    }
                     onClick={() => props.onChangeQuickConfig(mins, quickFocus)}
                   >
                     <span class="font-data">{mins} min</span>
@@ -459,6 +475,11 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
                     variant={selected ? 'tonal' : 'secondary'}
                     size="small"
                     aria-pressed={selected}
+                    className={
+                      selected
+                        ? 'border border-accent font-semibold'
+                        : 'border-border-default text-content-secondary hover:text-heading'
+                    }
                     onClick={() => props.onChangeQuickConfig(quickMinutes, opt.key)}
                   >
                     {opt.label}
@@ -535,6 +556,11 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
                   variant={selected ? 'tonal' : 'secondary'}
                   size="small"
                   aria-pressed={selected}
+                  className={
+                    selected
+                      ? 'border border-accent font-semibold'
+                      : 'border-border-default text-content-secondary hover:text-heading'
+                  }
                   onClick={() => props.onSelectCopilotQuestion(item.key)}
                 >
                   {item.question}

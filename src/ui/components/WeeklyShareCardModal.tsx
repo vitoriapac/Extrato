@@ -307,7 +307,7 @@ export function WeeklyShareCardModal({
             variant="secondary"
             iconLeft={copied ? 'check' : 'copy'}
             onClick={() => void handleCopyCaption()}
-            className="rounded-full"
+            className="rounded"
           >
             {copied ? 'Legenda copiada' : 'Copiar legenda'}
           </Button>
@@ -315,7 +315,7 @@ export function WeeklyShareCardModal({
             variant="cta"
             iconLeft="download"
             onClick={handleDownloadPng}
-            className="rounded-full px-5"
+            className="rounded px-5"
           >
             Baixar cartão PNG
           </Button>
@@ -340,7 +340,7 @@ export function WeeklyShareCardModal({
 
         {/* Prévia visual do cartão PNG */}
         <div
-          class={`rounded-2xl overflow-hidden border border-border-default bg-surface-card transition-all ${
+          class={`rounded-default overflow-hidden border border-border-default bg-surface-card transition-all ${
             format === 'story' ? 'max-w-[320px] mx-auto w-full' : 'w-full'
           }`}
         >
@@ -353,7 +353,7 @@ export function WeeklyShareCardModal({
                 {data.displayName}
               </h3>
             </div>
-            <Badge variant="highlight" icon="clock" className="rounded-full">
+            <Badge variant="highlight" icon="clock" className="rounded">
               {data.periodLabel}
             </Badge>
           </div>
@@ -364,7 +364,7 @@ export function WeeklyShareCardModal({
                 format === 'story' ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-3'
               }`}
             >
-              <div class="p-3.5 rounded-xl border border-border-default bg-surface-subtle/70 flex flex-col gap-1">
+              <div class="p-3.5 rounded-default border border-border-default bg-surface-subtle/70 flex flex-col gap-1">
                 <span class="text-xs font-semibold uppercase tracking-wide text-highlight-text flex items-center gap-1.5">
                   <Icon name="clock" size={14} class="text-highlight-text" />
                   Horas líquidas
@@ -377,7 +377,7 @@ export function WeeklyShareCardModal({
                 </span>
               </div>
 
-              <div class="p-3.5 rounded-xl border border-border-default bg-surface-subtle/70 flex flex-col gap-1">
+              <div class="p-3.5 rounded-default border border-border-default bg-surface-subtle/70 flex flex-col gap-1">
                 <span class="text-xs font-semibold uppercase tracking-wide text-highlight-text flex items-center gap-1.5">
                   <Icon name="flame" size={14} class="text-highlight-text" />
                   Sequência atual
@@ -390,7 +390,7 @@ export function WeeklyShareCardModal({
                 </span>
               </div>
 
-              <div class="p-3.5 rounded-xl border border-border-default bg-surface-subtle/70 flex flex-col gap-1">
+              <div class="p-3.5 rounded-default border border-border-default bg-surface-subtle/70 flex flex-col gap-1">
                 <span class="text-xs font-semibold uppercase tracking-wide text-highlight-text flex items-center gap-1.5">
                   <Icon name="circle-check" size={14} class="text-highlight-text" />
                   Taxa de acerto
@@ -420,7 +420,7 @@ export function WeeklyShareCardModal({
         {copyError && (
           <div
             role="alert"
-            class="px-3.5 py-2.5 rounded-xl border border-red/35 bg-red-bg text-red text-xs font-medium"
+            class="px-3.5 py-2.5 rounded-default border border-red/35 bg-red-bg text-red text-xs font-medium"
           >
             {copyError}
           </div>
@@ -429,7 +429,7 @@ export function WeeklyShareCardModal({
         {downloadStatus && (
           <div
             role="status"
-            class="px-3.5 py-2.5 rounded-xl border border-green/35 bg-green-bg text-green text-xs font-medium"
+            class="px-3.5 py-2.5 rounded-default border border-green/35 bg-green-bg text-green text-xs font-medium"
           >
             {downloadStatus}
           </div>

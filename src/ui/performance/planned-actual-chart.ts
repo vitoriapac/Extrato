@@ -93,7 +93,7 @@ export function renderPlannedVsActualChart(
 
       return `<g class="chart-week-group" tabindex="0" role="group" aria-label="${escapeHtml(tooltip)}">
         <title>${escapeHtml(tooltip)}</title>
-        <rect x="${plannedX.toFixed(1)}" y="${plannedY.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${plannedH.toFixed(1)}" rx="2" class="chart-bar-planned" fill="currentColor" fill-opacity="0.25">
+        <rect x="${plannedX.toFixed(1)}" y="${plannedY.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${plannedH.toFixed(1)}" rx="2" class="chart-bar-planned" fill="var(--accent)" fill-opacity="0.28">
           <title>Planejado: ${formatStudyMinutes(week.plannedMinutes)}</title>
         </rect>
         <rect x="${actualX.toFixed(1)}" y="${actualY.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${actualH.toFixed(1)}" rx="2" class="${actualToneClass}" fill="${actualFill}">
@@ -106,13 +106,13 @@ export function renderPlannedVsActualChart(
 
   return `<div class="planned-actual-chart" role="region" aria-label="Gráfico semanal de planejado e realizado">
     <div class="planned-actual-chart__legend flex items-center justify-end gap-4 text-xs text-content-secondary mb-2" aria-hidden="true">
-      <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-xs bg-content-primary/25"></span> Planejado</span>
+      <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-xs bg-accent/30"></span> Planejado</span>
       <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-xs bg-primary"></span> Realizado (na meta)</span>
       <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-xs bg-warning-emphasis"></span> Em curso / abaixo</span>${capacity === null ? '' : `
       <span class="inline-flex items-center gap-2"><span class="chart-capacity-key"></span> Capacidade do plano (${formatStudyMinutes(capacity)}/sem)</span>`}
     </div>
     <div class="planned-actual-chart__canvas overflow-x-auto">
-      <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[540px] max-w-full" role="img" aria-label="Comparação semanal entre carga planejada e realizada">
+      <svg viewBox="0 0 ${width} ${height}" style="min-width:${width}px" class="w-full h-auto" role="img" aria-label="Comparação semanal entre carga planejada e realizada">
         ${gridHtml}
         ${barsHtml}
         ${capacityHtml}

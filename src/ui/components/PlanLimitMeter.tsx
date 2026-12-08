@@ -31,7 +31,7 @@ export function PlanLimitMeter({
 
   return (
     <div
-      class={`p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${toneBorder} ${className}`.trim()}
+      class={`p-3 rounded-default border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${toneBorder} ${className}`.trim()}
     >
       <div class="flex flex-col gap-1.5 flex-1 min-w-0">
         <div class="flex items-center justify-between gap-2 text-xs">
@@ -53,7 +53,7 @@ export function PlanLimitMeter({
           aria-valuenow={meter.current}
           aria-valuemin={0}
           aria-valuemax={meter.limit}
-          class="h-1.5 w-full rounded-full bg-surface-card overflow-hidden border border-border-subtle"
+          class="h-1.5 w-full rounded-[2px] bg-surface-card overflow-hidden border border-border-subtle"
         >
           <div class={`h-full transition-all ${toneBar}`} style={`width: ${meter.percent}%`} />
         </div>
@@ -64,7 +64,7 @@ export function PlanLimitMeter({
         size="small"
         iconLeft="crown"
         onClick={onOpenUpgrade}
-        className="rounded-full shrink-0 whitespace-nowrap"
+        className="rounded shrink-0 whitespace-nowrap"
       >
         Liberar até {meter.kind === 'subject' ? '100' : '5.000'} no Pro
       </Button>

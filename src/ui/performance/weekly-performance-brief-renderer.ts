@@ -45,11 +45,11 @@ export function renderMiniComparisonChart(
         </div>
         <div class="flex items-center gap-3">
           <svg viewBox="0 0 150 28" class="h-7 min-w-0 flex-1 overflow-visible" role="img" aria-label="${escapeHtml(`Gráfico de barras de ${metric.label}: atual ${metric.currentFormatted}, semana passada ${metric.previousFormatted}`)}">
-            <rect x="0" y="2" width="150" height="10" rx="2" fill="currentColor" fill-opacity="0.08"></rect>
+            <rect x="0" y="2" width="150" height="10" rx="2" fill="var(--surface-card-muted)"></rect>
             <rect x="0" y="2" width="${((currentWidth / 100) * 150).toFixed(1)}" height="10" rx="2" fill="${currentBarFill}"></rect>
             ${prevWidth > 0 ? `<line x1="${prevMarkerX}" y1="0.5" x2="${prevMarkerX}" y2="13.5" stroke="var(--chart-series-secondary)" stroke-width="1.5"/>` : ''}
-            <rect x="0" y="16" width="150" height="8" rx="2" fill="currentColor" fill-opacity="0.08"></rect>
-            <rect x="0" y="16" width="${prevMarkerX}" height="8" rx="2" fill="currentColor" fill-opacity="0.32"></rect>
+            <rect x="0" y="16" width="150" height="8" rx="2" fill="var(--surface-card-muted)"></rect>
+            <rect x="0" y="16" width="${prevMarkerX}" height="8" rx="2" fill="var(--accent)" fill-opacity="0.34"></rect>
           </svg>
           <div class="shrink-0 text-xs font-data leading-tight text-right">
             <div class="font-semibold text-content-primary">${escapeHtml(metric.currentFormatted)}</div>
@@ -70,7 +70,7 @@ export function renderMiniComparisonChart(
       <div class="flex items-center gap-2 text-xs text-content-secondary" aria-hidden="true">
         <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-primary"></span>Atual</span>
         <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-warning-emphasis"></span>Atual, abaixo do anterior</span>
-        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-content-primary/25"></span>Anterior</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-accent/35"></span>Anterior</span>
       </div>
     </div>
     <div class="space-y-3">

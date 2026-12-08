@@ -55,8 +55,8 @@ export function RemoteSyncModal({
   }, [open]);
 
   const statusClass = statusError
-    ? 'rounded-xl border border-red/40 bg-red-bg text-red px-3.5 py-3 text-sm leading-relaxed'
-    : 'rounded-xl border border-border-emphasis bg-info-bg text-text-primary px-3.5 py-3 text-sm leading-relaxed';
+    ? 'rounded-default border border-red/40 bg-red-bg text-red px-3.5 py-3 text-sm leading-relaxed'
+    : 'rounded-default border border-border-emphasis bg-info-bg text-text-primary px-3.5 py-3 text-sm leading-relaxed';
 
   return (
     <Dialog
@@ -76,14 +76,14 @@ export function RemoteSyncModal({
       aria-describedby="remoteSyncDescription"
       footer={
         <div class="w-full flex flex-wrap justify-end gap-2">
-          <Button variant="ghost" id="closeRemoteSyncBtn" onClick={onClose} className="rounded-full">
+          <Button variant="ghost" id="closeRemoteSyncBtn" onClick={onClose} className="rounded">
             Fechar
           </Button>
           <Button
             variant="primary"
             id="saveRemoteSyncConfigBtn"
             onClick={onSaveConfig}
-            className="rounded-full px-5"
+            className="rounded px-5"
           >
             Salvar URL e usuário
           </Button>

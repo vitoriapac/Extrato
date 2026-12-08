@@ -42,7 +42,7 @@ export function PhaseRoadmapTimeline({
 
   return (
     <div
-      class={`chart-phase-roadmap p-4 rounded-default bg-surface-elevated border border-border-default space-y-4 ${className}`}
+      class={`chart-phase-roadmap pt-4 mt-2 border-t border-border-default space-y-4 ${className}`}
       role="region"
       aria-label={label}
     >
@@ -83,9 +83,9 @@ export function PhaseRoadmapTimeline({
 
       {/* Régua de Progresso Visual */}
       <div class="space-y-2 pt-1">
-        <div class="relative w-full h-3 bg-surface-sunken rounded-full overflow-hidden flex">
+        <div class="relative w-full h-3 bg-surface-sunken rounded-[2px] overflow-hidden flex">
           <div
-            class="h-full bg-accent-emphasis rounded-full transition-all duration-500"
+            class="h-full bg-accent-emphasis rounded-[2px] transition-all duration-500"
             style={{ width: `${progressPercentage}%` }}
           />
         </div>

@@ -125,7 +125,8 @@ export function buildErrorParetoVisual({
   hasPrevious = false,
 }: {
   items: Array<{
-    id: string;
+    id?: string;
+    key?: string;
     label: string;
     icon?: string;
     value?: number;
@@ -164,7 +165,7 @@ export function buildErrorParetoVisual({
     if (isVital) vitalCount++;
 
     return {
-      id: it.id,
+      id: it.id || it.key || String(idx),
       label: it.label,
       icon: it.icon || 'alert-circle',
       count,
@@ -197,6 +198,7 @@ export interface SimulationTrendPointVisual {
 
 export interface SimulationTrendVisualModel {
   simulations: SimulationTrendPointVisual[];
+  totalCount?: number;
   targetScore: number;
   averageScore: number | null;
   bestScore: number | null;
@@ -227,14 +229,14 @@ export function buildSimulationTrendVisual({
   targetScore?: number;
   maxPoints?: number;
 }): SimulationTrendVisualModel {
-  const validSims = [...simulations]
+  const allValidSims = [...simulations]
     .filter(s => (Number(s.total) || 0) > 0)
-    .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
-    .slice(-maxPoints);
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
-  if (!validSims.length) {
+  if (!allValidSims.length) {
     return {
       simulations: [],
+      totalCount: 0,
       targetScore,
       averageScore: null,
       bestScore: null,
@@ -248,7 +250,7 @@ export function buildSimulationTrendVisual({
   let bestScore = 0;
   let onTargetCount = 0;
 
-  const points: SimulationTrendPointVisual[] = validSims.map((sim, index) => {
+  const allPoints: SimulationTrendPointVisual[] = allValidSims.map((sim, index) => {
     const correct = Math.max(0, Number(sim.correct) || 0);
     const total = Math.max(1, Number(sim.total) || 1);
     const score = Math.round((Number(sim.score) || scorePercent(sim, sim.scoring)) * 10) / 10;
@@ -269,14 +271,16 @@ export function buildSimulationTrendVisual({
     };
   });
 
-  const averageScore = Math.round((totalScoreSum / points.length) * 10) / 10;
-  const latestScore = points[points.length - 1].score;
-  const previousScore = points.length > 1 ? points[points.length - 2].score : null;
+  const points = allPoints.slice(-maxPoints);
+  const averageScore = Math.round((totalScoreSum / allPoints.length) * 10) / 10;
+  const latestScore = allPoints[allPoints.length - 1].score;
+  const previousScore = allPoints.length > 1 ? allPoints[allPoints.length - 2].score : null;
   const scoreDelta =
     previousScore !== null ? Math.round((latestScore - previousScore) * 10) / 10 : null;
 
   return {
     simulations: points,
+    totalCount: allPoints.length,
     targetScore,
     averageScore,
     bestScore,

@@ -103,7 +103,7 @@ function buildSixMonthScenario(baseScenario) {
   return scenario;
 }
 
-function enrichAnalyticalState(state, today) {
+function enrichAnalyticalState(state, today, scenario) {
   const subjects = state.subjects || [];
   const sessions = state.studySessions || [];
 
@@ -154,10 +154,14 @@ function enrichAnalyticalState(state, today) {
   });
 
   // 4. Caderno de Lei Seca e Jurisprudência com itens reais para revisão.
-  const findSubject = needle =>
-    subjects.find(s => String(s.name || '').toLowerCase().includes(needle)) || subjects[0];
-  const sLaw = findSubject('consumidor') || findSubject('banc') || subjects[0];
-  const sPort = findSubject('portugu');
+  const findSubject = (...needles) =>
+    needles
+      .map(needle => subjects.find(s => String(s.name || '').toLowerCase().includes(needle)))
+      .find(Boolean) || null;
+  const sLaw =
+    findSubject('compliance', 'legisla', 'ética', 'etica', 'banc', 'consumidor', 'direito') ||
+    subjects[0];
+  const sTech = findSubject('inform', 'dados', 'tecnologia', 'ti') || sLaw;
 
   state.lawNotebook = [
     {
@@ -181,11 +185,11 @@ function enrichAnalyticalState(state, today) {
     {
       id: 'seed-law-3',
       name: 'LGPD (Lei 13.709/2018)',
-      subjectId: (findSubject('inform') || sPort)?.id || null,
+      subjectId: sTech?.id || null,
       startArticle: 1,
       endArticle: 22,
       hotArticles: 'Arts. 5º, 7º, 11 e 46',
-      topicIds: [],
+      topicIds: sTech?.topics?.slice(0, 1).map(t => t.id) || [],
     },
   ];
 
@@ -220,13 +224,60 @@ function enrichAnalyticalState(state, today) {
       code: 'Info 1120 STF',
       title: 'Direito à proteção de dados pessoais como garantia autônoma',
       thesisSummary: 'A proteção de dados pessoais exige base legal específica e observância dos princípios da finalidade e necessidade.',
-      subjectId: sLaw?.id || null,
-      topicId: null,
+      subjectId: sTech?.id || null,
+      topicId: sTech?.topics?.[0]?.id || null,
       laps: 0,
       lastReadAt: addLocalDays(today, -20),
       nextReviewDate: addLocalDays(today, -3),
     },
   ];
+
+  // 5. Redações discursivas estruturadas na Agenda (alimenta EssayEvolutionCard).
+  const sEssay = findSubject('redaç', 'redac', 'discurs') || sLaw;
+  const essayThemes = [
+    'Open Finance e inclusão financeira no Brasil',
+    'Segurança cibernética e proteção de dados no setor bancário',
+    'ESG e crédito sustentável em bancos públicos',
+    'Educação financeira como política de redução do superendividamento',
+    'Inovação no sistema de pagamentos instantâneos (PIX)',
+    'Compliance, prevenção à lavagem de dinheiro e ética corporativa',
+    'Inteligência artificial no atendimento e concessão de crédito',
+    'Papel dos bancos públicos no desenvolvimento regional',
+    'Fraudes digitais e responsabilidade objetiva das instituições',
+    'Digitalização de serviços e acessibilidade para idosos',
+    'Finanças verdes e descarbonização da economia',
+    'Cibersegurança e confiança institucional no sistema financeiro',
+  ];
+  const essayItems = (scenario?.essays?.dayOffsets || []).map((offset, idx) => {
+    const date = addLocalDays(today, offset);
+    const score = scenario.essays.scores[idx] ?? 75;
+    const grammarErrors = Math.max(1, Math.round((100 - score) / 5));
+    return {
+      id: `seed-essay-cal-${idx + 1}`,
+      date,
+      kind: 'essay',
+      title: `Redação ${idx + 1}`,
+      reviewType: '—',
+      subjectId: sEssay?.id || null,
+      topicId: sEssay?.topics?.[idx % Math.max(1, sEssay?.topics?.length || 1)]?.id || null,
+      status: 'Concluído',
+      startTime: '09:00',
+      estimatedMinutes: 60,
+      essayTheme: essayThemes[idx % essayThemes.length],
+      essayKind: 'redacao',
+      essayScoringMode: 'padrao',
+      essayStatus: 'graded',
+      essayScore: score,
+      essayMaxScore: 100,
+      essayLinesWritten: 28 + (idx % 3),
+      essayGrammarErrors: grammarErrors,
+      essayContent: Math.min(100, score + 2),
+      essayStructure: Math.max(50, score - 1),
+      essayLanguage: Math.max(50, score - 2),
+      createdAt: `${date}T09:00:00.000Z`,
+    };
+  });
+  state.calendar = [...(state.calendar || []), ...essayItems];
 
   state.readinessSnapshots = (state.readinessSnapshots || []).map((item, index) => ({
     ...item,
@@ -251,7 +302,7 @@ async function main() {
     today,
     demoScenario: scenario6m,
   });
-  enrichAnalyticalState(generated, today);
+  enrichAnalyticalState(generated, today, scenario6m);
 
   const validation = validateBackupData(generated);
   if (!validation.valid) {

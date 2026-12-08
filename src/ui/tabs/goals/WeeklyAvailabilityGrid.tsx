@@ -90,7 +90,7 @@ export function WeeklyAvailabilityGrid({
                 variant="cta"
                 size="small"
                 onClick={onApplyHoursDraft}
-                className="rounded-full"
+                className="rounded"
               >
                 Aplicar ao meu plano
               </Button>
@@ -100,7 +100,7 @@ export function WeeklyAvailabilityGrid({
                 variant="ghost"
                 size="small"
                 onClick={onDiscardHoursDraft}
-                className="rounded-full"
+                className="rounded"
               >
                 Descartar
               </Button>
@@ -133,7 +133,7 @@ export function WeeklyAvailabilityGrid({
                 variant="cta"
                 size="small"
                 onClick={onApplyQuestionGoalDraft}
-                className="rounded-full"
+                className="rounded"
               >
                 Aplicar meta semanal
               </Button>
@@ -143,7 +143,7 @@ export function WeeklyAvailabilityGrid({
                 variant="ghost"
                 size="small"
                 onClick={onDiscardQuestionGoalDraft}
-                className="rounded-full"
+                className="rounded"
               >
                 Descartar
               </Button>
@@ -178,7 +178,7 @@ export function WeeklyAvailabilityGrid({
                 variant="cta"
                 size="small"
                 onClick={onApplyExamWeightsDraft}
-                className="rounded-full"
+                className="rounded"
               >
                 Aplicar pesos ao meu plano
               </Button>
@@ -188,7 +188,7 @@ export function WeeklyAvailabilityGrid({
                 variant="ghost"
                 size="small"
                 onClick={onDiscardExamWeightsDraft}
-                className="rounded-full"
+                className="rounded"
               >
                 Descartar
               </Button>

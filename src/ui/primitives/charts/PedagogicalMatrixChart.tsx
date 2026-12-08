@@ -30,14 +30,39 @@ export function PedagogicalMatrixChart({
     zoom: true,
   });
 
-  // Com muitas disciplinas as siglas se sobrepõem: só as 5 de menor domínio recebem rótulo; as demais seguem no tooltip.
-  const labeled = new Set(
-    [...geom.bubbles]
-      .sort((a, b) => a.mastery - b.mastery)
-      .slice(0, 5)
-      .map(b => b.id)
-  );
+  // Com muitas disciplinas, só prioriza as de menor domínio e posiciona sem colidir entre si.
+  const orderedForLabels = [...geom.bubbles].sort((a, b) => a.mastery - b.mastery);
   const abbreviations = matrixAbbreviations(items.map(item => item.name));
+  const placedLabels: Array<{ id: string; x: number; y: number }> = [];
+  const labelPositions = new Map<string, { x: number; y: number }>();
+
+  for (const b of orderedForLabels) {
+    if (placedLabels.length >= 6) break;
+    const minX = geom.padLeft + 18;
+    const maxX = geom.width - geom.padRight - 18;
+    const minY = geom.padTop + 14;
+    const maxY = geom.height - geom.padBottom - 8;
+    const candidates: Array<[number, number]> = [
+      [b.cx, b.cy + 4],
+      [b.cx, b.cy - b.r - 6],
+      [b.cx, b.cy + b.r + 13],
+      [b.cx + b.r + 18, b.cy + 4],
+      [b.cx - b.r - 18, b.cy + 4],
+    ];
+    for (const [cx, cy] of candidates) {
+      const clampedX = Math.max(minX, Math.min(maxX, cx));
+      const clampedY = Math.max(minY, Math.min(maxY, cy));
+      const collides = placedLabels.some(
+        pos => Math.abs(pos.x - clampedX) < 34 && Math.abs(pos.y - clampedY) < 15
+      );
+      if (!collides) {
+        const entry = { id: b.id, x: clampedX, y: clampedY };
+        placedLabels.push(entry);
+        labelPositions.set(b.id, { x: clampedX, y: clampedY });
+        break;
+      }
+    }
+  }
   const drawOrder = [...geom.bubbles].sort((a, b) => b.r - a.r);
 
   return (
@@ -194,8 +219,14 @@ export function PedagogicalMatrixChart({
             >
               <title>{`${b.name} · Domínio: ${formatDecimal(b.mastery)}/100 · Retenção: ${formatDecimal(b.retention)}/100 · Estudo: ${formatDecimal(b.studyMinutes / 60)}h`}</title>
             </circle>
-            {labeled.has(b.id) && (
-              <text class="chart-matrix__bubble-text" x={b.cx} y={b.cy + 3} text-anchor="middle" aria-hidden="true">
+            {labelPositions.has(b.id) && (
+              <text
+                class="chart-matrix__bubble-text"
+                x={labelPositions.get(b.id)!.x}
+                y={labelPositions.get(b.id)!.y}
+                text-anchor="middle"
+                aria-hidden="true"
+              >
                 {abbreviations.get(b.name) ?? b.name.slice(0, 3).toUpperCase()}
               </text>
             )}

@@ -101,16 +101,16 @@ export function GroupedBarChart({
 
         {/* Par de barras horizontais */}
         <div class="space-y-1">
-          <div class="h-2 w-full bg-surface-sunken rounded-full overflow-hidden flex">
+          <div class="h-2 w-full bg-surface-sunken rounded-[2px] overflow-hidden flex">
             <div
-              class="h-full bg-content-secondary/30 rounded-full transition-all duration-300"
+              class="h-full bg-accent/30 rounded-[2px] transition-all duration-300"
               style={{ width: `${plannedPct}%` }}
               title={`Planejado: ${formatMinutes(row.plannedMinutes)} (${row.plannedShare}%)`}
             />
           </div>
-          <div class="h-2 w-full bg-surface-sunken rounded-full overflow-hidden flex">
+          <div class="h-2 w-full bg-surface-sunken rounded-[2px] overflow-hidden flex">
             <div
-              class={`h-full subject-bg-${row.colorSlot} rounded-full transition-all duration-300`}
+              class={`h-full subject-bg-${row.colorSlot} rounded-[2px] transition-all duration-300`}
               style={{ width: `${studiedPct}%` }}
               title={`Realizado: ${formatMinutes(row.studiedMinutes)} (${row.studiedShare}%)`}
             />

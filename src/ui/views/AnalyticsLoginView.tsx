@@ -68,7 +68,7 @@ export function AnalyticsLoginView({
               </span>
               <Badge variant="default">Acesso Restrito</Badge>
             </div>
-            <h1 className="text-xl font-bold text-heading">Portal de Analytics</h1>
+            <h1 className="text-xl font-semibold text-heading">Portal de Analytics</h1>
             <p className="text-sm text-secondary">
               Entre com sua conta administrativa para acessar métricas de uso do app, estudos e
               backoffice SaaS.

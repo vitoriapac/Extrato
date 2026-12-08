@@ -11,9 +11,10 @@ export type WeekReconciliation = {
   studiedMin: number;
   multiple: number | null;
   periodLabel: string;
-  remainingCapacityMin: number | null;
+  remainingCapacityMin?: number | null;
   pendingPlannedMin: number;
   recoverability: WeekRecoverability | null;
+  hasScheduleLag?: boolean;
 };
 
 const clean = (n: number): number => Math.max(0, Number(n) || 0);
@@ -52,6 +53,7 @@ export function buildWeekReconciliation(input: {
   studiedMin: number;
   periodLabel: string;
   remainingCapacityMin?: number | null;
+  hasScheduleLag?: boolean;
   links?: {
     studiedMinutes: number;
     linkedMinutes: number;
@@ -90,6 +92,7 @@ export function buildWeekReconciliation(input: {
     remainingCapacityMin,
     pendingPlannedMin,
     recoverability,
+    hasScheduleLag: input.hasScheduleLag,
   };
 }
 
@@ -100,32 +103,45 @@ export function buildWeekReconciliationFromExecution(
 ): WeekReconciliation {
   const range = (start: string, end: string) =>
     `${formatDate(start).slice(0, 5)} a ${formatDate(end).slice(0, 5)}`;
-  const days = Array.isArray(model.days) ? model.days : [];
+  const days: Array<{
+    date: string;
+    future?: boolean;
+    capacityMinutes?: number;
+    studiedMinutes?: number;
+    plannedMinutes?: number;
+  }> = Array.isArray(model.days) ? model.days : [];
   let remainingCapacityMin: number | null = null;
-  if (model.capacityInformed !== false && days.length > 0) {
-    const todayIndex = days.reduce(
-      (last: number, item: any, idx: number) => (item.future ? last : idx),
-      -1
-    );
-    const todayRemaining =
-      todayIndex >= 0
-        ? Math.max(
-            0,
-            (Number(days[todayIndex].capacityMinutes) || 0) -
-              (Number(days[todayIndex].studiedMinutes) || 0)
-          )
-        : 0;
-    const futureRemaining = days
-      .filter((day: any) => day.future)
-      .reduce((sum: number, day: any) => sum + Math.max(0, Number(day.capacityMinutes) || 0), 0);
-    remainingCapacityMin = todayRemaining + futureRemaining;
+  let hasScheduleLag: boolean | undefined;
+  if (days.length > 0) {
+    const todayIndex = days.reduce((last, item, idx) => (item.future ? last : idx), -1);
+    if (todayIndex >= 0) {
+      const pastPlannedMin = days
+        .slice(0, todayIndex)
+        .reduce((sum, day) => sum + Math.max(0, Number(day.plannedMinutes) || 0), 0);
+      hasScheduleLag = pastPlannedMin > (Number(model.studiedMinutes) || 0);
+    }
+    if (model.capacityInformed !== false) {
+      const todayRemaining =
+        todayIndex >= 0
+          ? Math.max(
+              0,
+              (Number(days[todayIndex].capacityMinutes) || 0) -
+                (Number(days[todayIndex].studiedMinutes) || 0)
+            )
+          : 0;
+      const futureRemaining = days
+        .filter(day => day.future)
+        .reduce((sum, day) => sum + Math.max(0, Number(day.capacityMinutes) || 0), 0);
+      remainingCapacityMin = todayRemaining + futureRemaining;
+    }
   }
   return buildWeekReconciliation({
     capacityMin: model.capacityInformed === false ? 0 : model.capacityMinutes,
     plannedMin: model.plannedMinutes,
     studiedMin: model.studiedMinutes,
     remainingCapacityMin,
+    hasScheduleLag,
     links: model.strategic?.reconciliation,
-    periodLabel: days.length ? range(days[0].date, days.at(-1).date) : 'esta semana',
+    periodLabel: days.length ? range(days[0].date, days.at(-1)!.date) : 'esta semana',
   });
 }

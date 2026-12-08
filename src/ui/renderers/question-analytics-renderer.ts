@@ -1,8 +1,26 @@
 import { formatDecimal, formatPercent } from '../../core/format-number.js';
+import { escapeHtml as defaultEscapeHtml } from '../../core/utils.js';
 import { buildSubjectWeeklyTrendVisual } from '../../domain/practice/practice-visual-models.js';
 import { renderWeeklyTrendChart } from '../primitives/charts/charts.js';
+import { renderIconSvg } from '../primitives/icon.js';
 
-export function renderQuestionAnalyticsSummary({ resolved, accuracy, coverage, trend }: any) {
+function renderStatusIcon(icon: unknown): string {
+  const name = typeof icon === 'string' ? icon.trim() : '';
+  if (!name || name === '—') return name ? defaultEscapeHtml(name) : '';
+  if (/^[a-z0-9-]+$/i.test(name)) {
+    return renderIconSvg(name, { size: 14, className: 'icon-inline' });
+  }
+  return defaultEscapeHtml(name);
+}
+
+export function renderQuestionAnalyticsSummary({
+  resolved,
+  accuracy,
+  coverage,
+  trend,
+  subjectName,
+}: any) {
+  const scopeLabel = subjectName ? `Disciplina: ${defaultEscapeHtml(subjectName)} · ` : '';
   return (
     [
       ['Precisão', accuracy === null ? '—' : `${formatPercent(accuracy)}`],
@@ -14,7 +32,7 @@ export function renderQuestionAnalyticsSummary({ resolved, accuracy, coverage, t
           `<div class="question-analysis-metric"><strong>${value}</strong><span>${label}</span></div>`
       )
       .join('') +
-    `<p class="question-analysis-trend">Tendência: ${trend.icon} ${trend.label}. A comparação exige pelo menos 30 questões em cada janela.</p>`
+    `<p class="question-analysis-trend">${scopeLabel}Tendência: ${renderStatusIcon(trend?.icon)} ${defaultEscapeHtml(trend?.label || 'Amostra insuficiente')}. A comparação exige pelo menos 30 questões em cada janela.</p>`
   );
 }
 
@@ -37,7 +55,7 @@ export function renderTopicQuestionPerformance({
       const mastery = masteryForTopic(topic.id),
         width = topic.accuracy === null ? 0 : topic.accuracy;
       const fillClass = colorSlot ? `subject-bg-${colorSlot}` : `performance-fill ${topic.classification.key}`;
-      return `<div class="performance-row"><div class="performance-name">${escapeHtml(topic.name)}<div class="performance-meta">${formatDecimal(topic.resolved)} questões · ${topic.confidence.label} · domínio ${mastery.value == null ? 'aguardando dados' : mastery.value + '/100'}</div></div><div class="performance-track"><div class="${fillClass} rounded-full" style="width:${width}%"></div></div><div class="performance-value">${topic.classification.icon} ${topic.accuracy === null ? '—' : formatDecimal(topic.accuracy) + '%'}</div></div>`;
+      return `<div class="performance-row"><div class="performance-name">${escapeHtml(topic.name)}<div class="performance-meta">${formatDecimal(topic.resolved)} questões · ${topic.confidence.label} · domínio ${mastery.value == null ? 'aguardando dados' : mastery.value + '/100'}</div></div><div class="performance-track"><div class="${fillClass} rounded-full" style="width:${width}%"></div></div><div class="performance-value">${renderStatusIcon(topic.classification?.icon)} ${topic.accuracy === null ? '—' : formatDecimal(topic.accuracy) + '%'}</div></div>`;
     })
     .join('');
   return tabs + `<div id="questionPerformanceRecords">${rows}</div>`;

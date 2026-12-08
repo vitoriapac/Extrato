@@ -549,7 +549,8 @@
     gap: var(--space-2);
   }
 
-  .ui-select-field--inline .ui-select-field__label {
+  .ui-select-field--inline .ui-select-field__label,
+  [data-testid="quick-question-entry-bar"] .ui-select-field__label {
     white-space: nowrap;
   }
 
@@ -921,6 +922,7 @@
   }
 
   .ui-toast-viewport--centered {
+    top: calc(var(--sticky-stack-height, 112px) + var(--space-2));
     right: auto;
     left: 50%;
     transform: translateX(-50%);
@@ -970,7 +972,7 @@
 
   /* Aviso de conquista desbloqueada: canto superior direito abaixo do cabeçalho, separado do aviso central. */
   .achievement-toast-viewport {
-    top: calc(var(--sticky-stack-height, 64px) + var(--space-3));
+    top: calc(var(--sticky-stack-height, 112px) + var(--space-2));
   }
 
   .achievement-toast {
@@ -1231,9 +1233,9 @@
     margin-top: 0;
   }
 
-  /* Variante SaaS inspirada na landing: cabeçalho musgo sólido, faixa laranja e cantos mais amplos */
+  /* Variante SaaS inspirada na landing: cabeçalho musgo sólido, faixa laranja e cantos do sistema */
   .ui-dialog--saas {
-    border-radius: 1.25rem;
+    border-radius: var(--radius-card);
     border: 1px solid color-mix(in srgb, var(--secondary-strong) 35%, var(--border-default));
     box-shadow: 0 28px 64px -16px var(--shadow-color), 0 12px 24px -12px var(--shadow-color);
   }
@@ -1280,7 +1282,7 @@
   }
 
   .ui-dialog--saas .ui-dialog__close {
-    border-radius: 9999px;
+    border-radius: var(--radius-control);
     color: var(--footer-text);
     border: 1px solid color-mix(in srgb, var(--footer-text) 28%, transparent);
     background-color: color-mix(in srgb, var(--footer-text) 12%, transparent);
@@ -1734,10 +1736,12 @@
   }
 
   .ui-dialog__inner.exam-import-box {
+    display: flex;
+    flex-direction: column;
     width: auto;
     max-width: none;
-    max-height: 88vh;
-    overflow: auto;
+    max-height: 88dvh;
+    overflow: hidden;
     padding: var(--space-6);
     box-shadow: none;
   }
@@ -1750,9 +1754,28 @@
   }
 
   .ui-dialog__body.exam-import-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
     padding: 0;
-    overflow: visible;
+    overflow: hidden;
     max-height: none;
+  }
+
+  #examImportContent {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: var(--space-1);
+  }
+
+  .ui-dialog__inner.exam-import-box .modal-actions {
+    flex-shrink: 0;
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-subtle);
   }
 
   .ui-dialog--bare {

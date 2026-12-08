@@ -32,7 +32,7 @@ export function QrCodeSvg({
 
   return (
     <div
-      class={`inline-flex p-2 rounded-xl border border-border-default bg-surface-card text-heading ${className}`.trim()}
+      class={`inline-flex p-2 rounded-default border border-border-default bg-surface-card text-heading ${className}`.trim()}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

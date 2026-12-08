@@ -93,9 +93,9 @@ export function SimulationBreakdownBarChart({
               </div>
 
               {/* Barra horizontal com linha de corte da média da prova */}
-              <div class="relative h-2 w-full bg-surface-sunken rounded-full overflow-hidden flex">
+              <div class="relative h-2 w-full bg-surface-sunken rounded-[2px] overflow-hidden flex">
                 <div
-                  class={`h-full subject-bg-${row.colorSlot} rounded-full transition-all duration-300`}
+                  class={`h-full subject-bg-${row.colorSlot} rounded-[2px] transition-all duration-300`}
                   style={{ width: `${widthPct}%` }}
                   title={`${row.subjectName}: ${row.score}%`}
                 />

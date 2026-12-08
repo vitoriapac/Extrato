@@ -88,7 +88,7 @@ export function MentorShareCard({
   }
 
   return (
-    <div class="p-4 rounded-2xl border border-border-default bg-surface-subtle/60 flex flex-col gap-3">
+    <div class="p-4 rounded-default border border-border-default bg-surface-subtle/60 flex flex-col gap-3">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div class="flex items-start gap-2.5">
           <span class="grid size-8 place-items-center rounded-full bg-highlight-bg text-highlight-text shrink-0 mt-0.5">
@@ -105,7 +105,7 @@ export function MentorShareCard({
           </div>
         </div>
         {links.length > 0 && (
-          <Badge variant="info" className="rounded-full">
+          <Badge variant="info" className="rounded">
             {links.length} ativo(s)
           </Badge>
         )}
@@ -118,21 +118,21 @@ export function MentorShareCard({
           iconLeft="plus"
           disabled={creating || loading}
           onClick={() => void handleCreate()}
-          className="rounded-full"
+          className="rounded"
         >
           {creating ? 'Gerando link…' : 'Gerar link para mentor'}
         </Button>
       </div>
 
       {createdUrl && (
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-xl border border-border-default bg-surface-card">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-default border border-border-default bg-surface-card">
           <code class="flex-1 text-xs font-data text-content-primary truncate">{createdUrl}</code>
           <Button
             variant="tonal"
             size="small"
             iconLeft={copied ? 'check' : 'copy'}
             onClick={() => void handleCopy()}
-            className="rounded-full shrink-0"
+            className="rounded shrink-0"
           >
             {copied ? 'Link copiado' : 'Copiar link'}
           </Button>
@@ -144,7 +144,7 @@ export function MentorShareCard({
           {links.map(link => (
             <li
               key={link.id}
-              class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-border-default bg-surface-card text-xs"
+              class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-default border border-border-default bg-surface-card text-xs"
             >
               <div class="flex flex-col">
                 <span class="font-medium text-content-primary">{link.label}</span>
@@ -157,7 +157,7 @@ export function MentorShareCard({
                 size="small"
                 disabled={revokingId === link.id}
                 onClick={() => void handleRevoke(link.id)}
-                className="rounded-full text-danger"
+                className="rounded text-danger"
               >
                 {revokingId === link.id ? 'Revogando…' : 'Revogar'}
               </Button>

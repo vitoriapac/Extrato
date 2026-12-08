@@ -28,6 +28,8 @@ export function renderPerformanceQuestions({
   escapeAttr = escapeHtml,
   targetScore = null,
   selectedQuestionSubjects = [],
+  excludedQuestionsCount = 0,
+  period = '',
 }: any = {}) {
   if (!analysis.questionCount)
     return '<div class="empty-state empty-state--compact" role="status"><strong>Sem questões neste período</strong><p>Registre questões pessoais vinculadas a tópicos do concurso ativo para acompanhar precisão, volume e erros.</p><button type="button" class="btn ghost small" data-performance-open="questoes">Registrar questões</button></div>';
@@ -77,6 +79,10 @@ export function renderPerformanceQuestions({
     analysis.accuracy == null
       ? 'Ainda não há precisão calculável.'
       : `Precisão de ${formatPercent(analysis.accuracy)} em ${formatInteger(analysis.questionCount)} questões respondidas.`;
+  const scopeNoteHtml =
+    excludedQuestionsCount > 0
+      ? `<p class="analytics-note">Recorte do concurso ativo: ${formatInteger(excludedQuestionsCount)} ${excludedQuestionsCount === 1 ? 'questão registrada' : 'questões registradas'} no período sem tópico vinculado (ou de outra prova) não ${excludedQuestionsCount === 1 ? 'entra' : 'entram'} neste recorte.</p>`
+      : '';
 
   const msp = multiSubjectPerformance;
   let multiLineSection = '';
@@ -141,5 +147,12 @@ export function renderPerformanceQuestions({
     </section>`;
   }
 
-  return `${renderPerformanceSummary(renderPerformanceStory({ title: 'Resultado das questões', summary }), kpis)}${multiLineSection}<section class="performance-block" aria-label="Evolução da precisão">${renderQuestionEvolution(evolution, { formatDate, targetPercent: targetScore == null || targetScore === '' ? null : Number(targetScore) })}</section>${errors}${renderPerformanceDetails('Volume e tópicos', volume + topics)}`;
+  const activePeriod = String(period || range?.period || '');
+  const expandActionHtml =
+    evolution.state !== 'ready' && activePeriod !== 'all'
+      ? activePeriod === '90'
+        ? '<button type="button" class="btn ghost small" data-performance-set-period="all">Ver todo o período</button>'
+        : '<button type="button" class="btn ghost small" data-performance-set-period="90">Ver últimos 90 dias</button>'
+      : '';
+  return `${renderPerformanceSummary(renderPerformanceStory({ title: 'Resultado das questões', summary }), kpis, scopeNoteHtml)}${multiLineSection}<section class="performance-block" aria-label="Evolução da precisão">${renderQuestionEvolution(evolution, { formatDate, targetPercent: targetScore == null || targetScore === '' ? null : Number(targetScore), expandActionHtml })}</section>${errors}${renderPerformanceDetails('Volume e tópicos', volume + topics)}`;
 }

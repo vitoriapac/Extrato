@@ -53,7 +53,7 @@ export function AccountMergeConflictModal({
           lugares.
         </p>
 
-        <div class="p-4 rounded-2xl border-2 border-highlight-strong bg-surface-highlight flex flex-col gap-3">
+        <div class="p-4 rounded-default border-2 border-highlight-strong bg-surface-highlight flex flex-col gap-3">
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div class="flex items-start gap-3">
               <span class="grid size-8 place-items-center rounded-full bg-highlight text-on-highlight shrink-0 mt-0.5">
@@ -77,7 +77,7 @@ export function AccountMergeConflictModal({
                 onDownloadBackup();
                 setBackupDownloaded(true);
               }}
-              className="shrink-0 whitespace-nowrap rounded-full px-4"
+              className="shrink-0 whitespace-nowrap rounded px-4"
             >
               Baixar backup JSON
             </Button>
@@ -96,7 +96,7 @@ export function AccountMergeConflictModal({
         {/* Comparativo de Versões */}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Card Este Dispositivo */}
-          <div class="p-4 rounded-2xl border border-border-default bg-surface-card flex flex-col gap-3">
+          <div class="p-4 rounded-default border border-border-default bg-surface-card flex flex-col gap-3">
             <div class="flex items-center gap-2.5">
               <span class="grid size-8 place-items-center rounded-full bg-surface-subtle text-content-secondary shrink-0">
                 <Icon name="device-laptop" size={16} />
@@ -119,7 +119,7 @@ export function AccountMergeConflictModal({
                 variant="secondary"
                 size="small"
                 onClick={() => setPendingChoice('local')}
-                className="w-full rounded-full"
+                className="w-full rounded"
               >
                 Substituir nuvem por este dispositivo
               </Button>
@@ -127,7 +127,7 @@ export function AccountMergeConflictModal({
           </div>
 
           {/* Card Nuvem */}
-          <div class="p-4 rounded-2xl border border-border-default bg-surface-card flex flex-col gap-3">
+          <div class="p-4 rounded-default border border-border-default bg-surface-card flex flex-col gap-3">
             <div class="flex items-center gap-2.5">
               <span class="grid size-8 place-items-center rounded-full bg-highlight-bg text-highlight-text shrink-0">
                 <Icon name="cloud" size={16} />
@@ -148,7 +148,7 @@ export function AccountMergeConflictModal({
                 variant="tonal"
                 size="small"
                 onClick={() => setPendingChoice('remote')}
-                className="w-full rounded-full"
+                className="w-full rounded"
               >
                 Manter dados da nuvem
               </Button>
@@ -159,7 +159,7 @@ export function AccountMergeConflictModal({
         {pendingChoice && (
           <div
             role="alert"
-            class="p-4 rounded-2xl border border-red/40 bg-red-bg flex flex-col gap-3"
+            class="p-4 rounded-default border border-red/40 bg-red-bg flex flex-col gap-3"
           >
             <div class="flex items-start gap-2.5 text-xs text-red">
               <Icon name="alert-triangle" size={16} class="shrink-0 mt-0.5" />
@@ -177,7 +177,7 @@ export function AccountMergeConflictModal({
                 variant="ghost"
                 size="small"
                 onClick={() => setPendingChoice(null)}
-                className="rounded-full"
+                className="rounded"
               >
                 Cancelar
               </Button>
@@ -193,7 +193,7 @@ export function AccountMergeConflictModal({
                     onChooseRemote();
                   }
                 }}
-                className="rounded-full px-5"
+                className="rounded px-5"
               >
                 Confirmar substituição
               </Button>

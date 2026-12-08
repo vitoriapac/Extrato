@@ -65,7 +65,7 @@ export function WeekReconciliationSummary({ data }: { data: WeekReconciliation }
   const hasBalance = data.capacityMin > 0 || data.plannedMin > 0 || data.studiedMin > 0;
   return (
     <section class="week-reconciliation" aria-label={`Conciliação da semana, ${data.periodLabel}`}>
-      <p class="week-reconciliation__period">{data.periodLabel}</p>
+      <p class="week-reconciliation__period">Semana civil (seg–dom): {data.periodLabel}</p>
       {sentence && (
         <p class="week-reconciliation__sentence">
           {sentence.before}
@@ -89,7 +89,7 @@ export function WeekReconciliationSummary({ data }: { data: WeekReconciliation }
       />
       <LedgerLine
         label="Estudado até hoje"
-        hint="Todas as provas"
+        hint="Semana civil atual · todas as provas"
         value={fmt(data.studiedMin)}
         total
       />
@@ -166,8 +166,17 @@ export function WeekReconciliationSummary({ data }: { data: WeekReconciliation }
         data.pendingPlannedMin > 0 &&
         data.remainingCapacityMin !== null && (
           <p class="week-reconciliation__note" data-week-recoverability="recoverable">
-            Faltam {fmt(data.pendingPlannedMin)} das tarefas marcadas desta semana e restam{' '}
-            {fmt(data.remainingCapacityMin)} de capacidade até o fim da semana: atraso recuperável.
+            {data.hasScheduleLag === false ? (
+              <>
+                Faltam {fmt(data.pendingPlannedMin)} das tarefas marcadas para o restante da semana
+                {' '}(capacidade restante: {fmt(data.remainingCapacityMin)}): ritmo em dia.
+              </>
+            ) : (
+              <>
+                Faltam {fmt(data.pendingPlannedMin)} das tarefas marcadas desta semana e restam{' '}
+                {fmt(data.remainingCapacityMin)} de capacidade até o fim da semana: atraso recuperável.
+              </>
+            )}
           </p>
         )}
       {data.recoverability === 'needs_replan' &&

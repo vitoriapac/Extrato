@@ -422,4 +422,19 @@ test('WeekReconciliationSummary exibe avisos de atraso recuperável e replanejam
   assert.match(needsReplan, /data-week-recoverability="needs_replan"/);
   assert.match(needsReplan, /exige replanejamento/);
   assert.match(needsReplan, /data-delegated-click="calculateReplanPreview\(\)"/);
+
+  const onTrackFirstDay = render(
+    h(WeekReconciliationSummary, {
+      data: buildWeekReconciliation({
+        capacityMin: 840,
+        plannedMin: 463,
+        studiedMin: 37,
+        remainingCapacityMin: 803,
+        hasScheduleLag: false,
+        periodLabel: '07/12 a 13/12',
+      }),
+    })
+  );
+  assert.match(onTrackFirstDay, /ritmo em dia/);
+  assert.doesNotMatch(onTrackFirstDay, /atraso recuperável/);
 });

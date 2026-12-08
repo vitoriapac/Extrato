@@ -69,7 +69,7 @@ export function TopicIntelligenceModal({
         </div>
 
         {/* Continuidade: ponto de parada + última sessão */}
-        <section class="rounded-lg border border-border bg-surface-elevated p-3 space-y-2">
+        <section class="rounded-default border border-border bg-surface-elevated p-3 space-y-2">
           <h4 class="text-xs font-semibold uppercase tracking-[0.08em] text-content-secondary m-0 flex items-center gap-1.5">
             <Icon name="bookmark" size={14} />
             <span>Continuidade do estudo</span>
@@ -111,7 +111,7 @@ export function TopicIntelligenceModal({
 
         {/* Progresso, Desempenho e Erros */}
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="rounded-lg border border-border bg-surface p-3 space-y-1.5">
+          <div class="rounded-default border border-border bg-surface p-3 space-y-1.5">
             <div class="text-xs font-semibold uppercase tracking-[0.08em] text-content-secondary">
               Etapas do tópico
             </div>
@@ -129,7 +129,7 @@ export function TopicIntelligenceModal({
             </ul>
           </div>
 
-          <div class="rounded-lg border border-border bg-surface p-3 space-y-1">
+          <div class="rounded-default border border-border bg-surface p-3 space-y-1">
             <div class="text-xs font-semibold uppercase tracking-[0.08em] text-content-secondary">
               Questões e acertos
             </div>
@@ -145,7 +145,7 @@ export function TopicIntelligenceModal({
             </div>
           </div>
 
-          <div class="rounded-lg border border-border bg-surface p-3 space-y-1">
+          <div class="rounded-default border border-border bg-surface p-3 space-y-1">
             <div class="text-xs font-semibold uppercase tracking-[0.08em] text-content-secondary">
               Retenção e revisões
             </div>
@@ -164,7 +164,7 @@ export function TopicIntelligenceModal({
 
         {/* Motivos da prioridade */}
         {snapshot.priority.reasons.length > 0 && (
-          <section class="rounded-lg border border-border bg-surface p-3 space-y-1">
+          <section class="rounded-default border border-border bg-surface p-3 space-y-1">
             <div class="text-xs font-semibold uppercase tracking-[0.08em] text-content-secondary">
               Por que este tópico importa agora
             </div>
@@ -185,7 +185,7 @@ export function TopicIntelligenceModal({
                 href={snapshot.practiceLinks.tecUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-brand hover:underline"
+                class="text-brand dark:text-accent hover:underline"
               >
                 TEC Concursos
               </a>
@@ -193,7 +193,7 @@ export function TopicIntelligenceModal({
                 href={snapshot.practiceLinks.qcUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-brand hover:underline"
+                class="text-brand dark:text-accent hover:underline"
               >
                 QConcursos
               </a>
@@ -202,7 +202,7 @@ export function TopicIntelligenceModal({
                   href={snapshot.practiceLinks.customUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-brand hover:underline"
+                  class="text-brand dark:text-accent hover:underline"
                 >
                   Material do tópico
                 </a>

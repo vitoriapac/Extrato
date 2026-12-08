@@ -22,6 +22,7 @@ export function renderReadinessHistory(
     today = null,
     activeExamTags = items[0]?.activeExamTags || [],
     showComparisonDetails = true,
+    maxPoints = 12,
   }: any = {}
 ) {
   const model = buildReadinessEvolution({
@@ -50,7 +51,7 @@ export function renderReadinessHistory(
   const weeklyFactors = model.weeklyPeriod
     ? `<details class="readiness-history-explanation"><summary>Fatores da variação entre os dois últimos fechamentos</summary>${factors(weekly)}</details>`
     : '';
-  const rows = model.history.slice(-12),
+  const rows = model.history.slice(-Math.max(1, Number(maxPoints) || 12)),
     { width, height } = chartSize(640, 180),
     left = 32,
     right = 16,

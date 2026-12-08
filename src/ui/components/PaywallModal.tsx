@@ -227,7 +227,7 @@ export function PaywallModal({
               variant="ghost"
               size="default"
               onClick={onExploreDemo}
-              className="rounded-full whitespace-nowrap"
+              className="rounded whitespace-nowrap"
             >
               Explorar demo com dados fictícios
             </Button>
@@ -239,7 +239,7 @@ export function PaywallModal({
               iconRight="arrow-right"
               disabled={isSubmitting}
               onClick={handleCheckout}
-              className="w-full sm:w-auto rounded-full px-6 shrink-0 whitespace-nowrap"
+              className="w-full sm:w-auto rounded px-6 shrink-0 whitespace-nowrap"
             >
               {isSubmitting
                 ? 'Processando...'
@@ -306,14 +306,14 @@ export function PaywallModal({
     >
       <div class="flex flex-col gap-5 text-content-primary">
         {featureTitle && (
-          <div class="rounded-2xl border border-highlight-strong/45 bg-surface-highlight px-4 py-3 flex items-start gap-3">
+          <div class="rounded-default border border-highlight-strong/45 bg-surface-highlight px-4 py-3 flex items-start gap-3">
             <span class="grid size-8 place-items-center rounded-full bg-highlight text-on-highlight shrink-0 mt-0.5">
               <Icon name="bolt" size={16} />
             </span>
             <div class="flex flex-col gap-1 min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <p class="text-sm font-semibold text-content-primary m-0">{featureTitle}</p>
-                <Badge variant="highlight" icon="crown" className="rounded-full">
+                <Badge variant="highlight" icon="crown" className="rounded">
                   Plano Pro
                 </Badge>
               </div>
@@ -328,7 +328,7 @@ export function PaywallModal({
 
         {/* Recomendação contextual pela data da prova */}
         {examRec.reasonNote && (
-          <div class="rounded-xl border border-border-default bg-surface-subtle/70 px-3.5 py-2.5 flex items-center gap-2 text-xs text-content-primary">
+          <div class="rounded-default border border-border-default bg-surface-subtle/70 px-3.5 py-2.5 flex items-center gap-2 text-xs text-content-primary">
             <Icon name="calendar" size={15} class="text-accent shrink-0" />
             <span>{examRec.reasonNote}</span>
           </div>
@@ -359,7 +359,7 @@ export function PaywallModal({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => handleCycleChange(cycle)}
-                class={`text-left p-4 rounded-2xl border transition-colors cursor-pointer flex flex-col justify-start gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong ${
+                class={`text-left p-4 rounded-default border transition-colors cursor-pointer flex flex-col justify-start gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong ${
                   isSelected
                     ? 'border-2 border-highlight-strong bg-surface-highlight'
                     : 'border-border-default bg-surface-card hover:border-highlight-strong/50 hover:bg-surface-subtle/50'
@@ -382,7 +382,7 @@ export function PaywallModal({
                             ? 'sparkles'
                             : false
                         }
-                        className="rounded-full"
+                        className="rounded"
                       >
                         {contextBadge}
                       </Badge>
@@ -435,7 +435,7 @@ export function PaywallModal({
                 Tem um cupom de desconto?
               </button>
             ) : (
-              <div class="p-3.5 rounded-2xl border border-border-default bg-surface-subtle/60 flex flex-col gap-2">
+              <div class="p-3.5 rounded-default border border-border-default bg-surface-subtle/60 flex flex-col gap-2">
                 <div class="flex flex-wrap items-center gap-2">
                   <InputField
                     id="paywall-coupon-input"
@@ -455,7 +455,7 @@ export function PaywallModal({
                     size="small"
                     disabled={couponValidating}
                     onClick={() => void handleApplyCoupon()}
-                    className="rounded-full px-4"
+                    className="rounded px-4"
                   >
                     {couponValidating ? 'Validando…' : 'Aplicar'}
                   </Button>
@@ -468,7 +468,7 @@ export function PaywallModal({
                         setCouponInput('');
                         setCouponError(null);
                       }}
-                      className="rounded-full"
+                      className="rounded"
                     >
                       Remover
                     </Button>
@@ -497,7 +497,7 @@ export function PaywallModal({
 
         {/* Seletor de Forma de Pagamento (exibido somente quando Cartão estiver ativo) */}
         {CARD_PAYMENTS_ENABLED && (
-          <div class="p-4 rounded-2xl border border-border-default bg-surface-card flex flex-col gap-3">
+          <div class="p-4 rounded-default border border-border-default bg-surface-card flex flex-col gap-3">
             <span class="text-xs font-semibold uppercase tracking-wide text-content-secondary">
               Forma de Pagamento
             </span>
@@ -507,7 +507,7 @@ export function PaywallModal({
                 type="button"
                 aria-pressed={paymentMethod === 'pix'}
                 onClick={() => setPaymentMethod('pix')}
-                class={`text-left p-3.5 rounded-xl border cursor-pointer transition-colors flex items-start gap-3 focus-visible:outline-2 focus-visible:outline-highlight-strong ${
+                class={`text-left p-3.5 rounded-default border cursor-pointer transition-colors flex items-start gap-3 focus-visible:outline-2 focus-visible:outline-highlight-strong ${
                   paymentMethod === 'pix'
                     ? 'border-2 border-highlight-strong bg-surface-highlight'
                     : 'border-border-default bg-surface-subtle hover:bg-surface-page'
@@ -528,7 +528,7 @@ export function PaywallModal({
                 type="button"
                 aria-pressed={paymentMethod === 'card'}
                 onClick={() => setPaymentMethod('card')}
-                class={`text-left p-3.5 rounded-xl border cursor-pointer transition-colors flex items-start gap-3 focus-visible:outline-2 focus-visible:outline-highlight-strong ${
+                class={`text-left p-3.5 rounded-default border cursor-pointer transition-colors flex items-start gap-3 focus-visible:outline-2 focus-visible:outline-highlight-strong ${
                   paymentMethod === 'card'
                     ? 'border-2 border-highlight-strong bg-surface-highlight'
                     : 'border-border-default bg-surface-subtle hover:bg-surface-page'
@@ -569,7 +569,7 @@ export function PaywallModal({
         )}
 
         {/* Destaques do Plano Pro */}
-        <div class="rounded-2xl border border-border-default bg-surface-subtle/60 p-4 sm:p-5 flex flex-col gap-3">
+        <div class="rounded-default border border-border-default bg-surface-subtle/60 p-4 sm:p-5 flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-sm font-semibold text-content-primary">
               O que você desbloqueia no Plano Pro
@@ -596,7 +596,7 @@ export function PaywallModal({
 
         {/* Faixa secundária limpa para Teste Grátis de 7 dias */}
         {onStartTrial && (
-          <div class="rounded-2xl border border-border-default bg-surface-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="rounded-default border border-border-default bg-surface-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-start gap-3">
               <span class="grid size-8 place-items-center rounded-full bg-surface-subtle text-accent shrink-0 mt-0.5">
                 <Icon name="clock" size={16} />
@@ -620,7 +620,7 @@ export function PaywallModal({
               variant="secondary"
               size="default"
               disabled={trialSubmitting}
-              className="shrink-0 whitespace-nowrap rounded-full px-5"
+              className="shrink-0 whitespace-nowrap rounded px-5"
               onClick={async () => {
                 setTrialError('');
                 setTrialSubmitting(true);
@@ -638,10 +638,10 @@ export function PaywallModal({
         )}
 
         {pixCheckoutData && (pixCheckoutData.pixCopyPaste || pixCheckoutData.pixQrCodeBase64) && (
-          <div class="rounded-2xl border-2 border-highlight-strong/50 bg-surface-highlight p-4 flex flex-col gap-3">
+          <div class="rounded-default border-2 border-highlight-strong/50 bg-surface-highlight p-4 flex flex-col gap-3">
             <div class="flex items-center justify-between gap-2">
               <strong class="text-sm font-semibold text-heading">Pagamento PIX gerado</strong>
-              <Badge variant="highlight" icon="bolt" className="rounded-full">
+              <Badge variant="highlight" icon="bolt" className="rounded">
                 Aguardando pagamento
               </Badge>
             </div>
@@ -653,12 +653,12 @@ export function PaywallModal({
                     : `data:image/png;base64,${pixCheckoutData.pixQrCodeBase64}`
                 }
                 alt="QR Code PIX para assinatura Pro"
-                class="order-last sm:order-none w-40 h-40 mx-auto rounded-xl border border-border-default bg-surface-card p-1.5"
+                class="order-last sm:order-none w-40 h-40 mx-auto rounded-default border border-border-default bg-surface-card p-1.5"
               />
             )}
             {pixCheckoutData.pixCopyPaste && (
               <div class="flex flex-col gap-2">
-                <pre class="m-0 p-3 rounded-xl border border-border-default bg-surface-card text-xs font-data break-all whitespace-pre-wrap">
+                <pre class="m-0 p-3 rounded-default border border-border-default bg-surface-card text-xs font-data break-all whitespace-pre-wrap">
                   {pixCheckoutData.pixCopyPaste}
                 </pre>
                 <div class="flex flex-wrap items-center gap-3">
@@ -666,7 +666,7 @@ export function PaywallModal({
                     variant="cta"
                     size="small"
                     iconLeft={pixCopied ? 'check' : 'copy'}
-                    className="rounded-full px-4"
+                    className="rounded px-4"
                     onClick={async () => {
                       // "Copiado" só depois que a cópia deu certo; no celular o código vem antes do QR.
                       setPixCopyFailed(false);
@@ -705,7 +705,7 @@ export function PaywallModal({
         {errorMessage && (
           <div
             role="alert"
-            class="p-3.5 rounded-xl border border-red/40 bg-red-bg text-red text-xs flex flex-col gap-2"
+            class="p-3.5 rounded-default border border-red/40 bg-red-bg text-red text-xs flex flex-col gap-2"
           >
             <div class="flex items-start gap-2">
               <span class="inline-flex h-4 items-center shrink-0">
@@ -722,7 +722,7 @@ export function PaywallModal({
         )}
 
         {!salesOpen && onJoinWaitlist && (
-          <div class="p-4 rounded-2xl border border-border-default bg-surface-subtle flex flex-col gap-2 text-content-primary">
+          <div class="p-4 rounded-default border border-border-default bg-surface-subtle flex flex-col gap-2 text-content-primary">
             {waitlistJoined ? (
               <span class="text-xs font-medium text-highlight-text">
                 Pronto: avisamos por e-mail quando o Pro abrir.
@@ -744,7 +744,7 @@ export function PaywallModal({
                 <Button
                   variant="cta"
                   size="small"
-                  className="rounded-full px-4"
+                  className="rounded px-4"
                   onClick={async () => {
                     setWaitlistError('');
                     const res = await onJoinWaitlist(waitlistEmail.trim());

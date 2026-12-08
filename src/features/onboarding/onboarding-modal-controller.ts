@@ -792,6 +792,34 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       if (!mountNode) {
         overlay.addEventListener('keydown', handleOverlayKeydown);
       }
+      overlay.addEventListener('input', (event: Event) => {
+        const target = event.target as HTMLInputElement | null;
+        if (target?.id !== 'guidedExamSearch') return;
+        const select = document.getElementById('guidedExamPreset') as HTMLSelectElement | null;
+        if (!select) return;
+        const normalize = (value: string) =>
+          value
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+        const query = normalize(target.value || '');
+        const selected = select.value;
+        select.querySelectorAll('optgroup').forEach(group => {
+          let visibleInGroup = 0;
+          const groupMatch = query ? normalize(group.label || '').includes(query) : false;
+          group.querySelectorAll('option').forEach(option => {
+            const keep =
+              !query ||
+              groupMatch ||
+              option.value === selected ||
+              normalize(option.textContent || '').includes(query);
+            option.hidden = !keep;
+            if (keep) visibleInGroup++;
+          });
+          group.hidden = visibleInGroup === 0;
+        });
+      });
       overlay.addEventListener('change', (event: any) => {
         const target = event.target as HTMLElement;
         if (target?.id === 'guidedExamPreset') {

@@ -126,7 +126,7 @@ export function CheckoutReturnNotice({
     <div
       role="status"
       aria-live="polite"
-      class={`fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 p-4 rounded-2xl border shadow-xl flex flex-col gap-3 text-content-primary ${toneClass}`}
+      class={`fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 p-4 rounded-default border shadow-xl flex flex-col gap-3 text-content-primary ${toneClass}`}
     >
       <div class="flex items-start gap-3">
         <span class={`grid size-8 place-items-center rounded-full shrink-0 ${iconBoxClass}`}>
@@ -143,12 +143,12 @@ export function CheckoutReturnNotice({
       </div>
       <div class="flex justify-end gap-2">
         {state === 'pending' && (
-          <Button variant="cta" size="small" onClick={onRetry} className="rounded-full px-4">
+          <Button variant="cta" size="small" onClick={onRetry} className="rounded px-4">
             Gerar novo PIX
           </Button>
         )}
         {state !== 'confirming' && (
-          <Button variant="ghost" size="small" onClick={onClose} className="rounded-full">
+          <Button variant="ghost" size="small" onClick={onClose} className="rounded">
             Fechar
           </Button>
         )}

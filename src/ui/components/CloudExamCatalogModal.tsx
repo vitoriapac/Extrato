@@ -146,7 +146,7 @@ export function CloudExamCatalogModal({
             <Icon name="shield-check" size={14} class="text-highlight-text shrink-0" />
             <span>Importação não altera sessões de estudo anteriores.</span>
           </span>
-          <Button variant="ghost" size="small" onClick={onClose} className="rounded-full">
+          <Button variant="ghost" size="small" onClick={onClose} className="rounded">
             Fechar
           </Button>
         </div>
@@ -193,7 +193,7 @@ export function CloudExamCatalogModal({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedCategory(tab.id)}
-                  class={`inline-flex items-center gap-2 px-3.5 py-2 min-h-control rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong ${
+                  class={`inline-flex items-center gap-2 px-3.5 py-2 min-h-control rounded text-xs font-medium whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong ${
                     active
                       ? 'bg-highlight text-on-highlight font-semibold border border-transparent'
                       : 'bg-surface-subtle text-content-secondary hover:text-content-primary hover:bg-surface-card border border-border-default'
@@ -211,14 +211,14 @@ export function CloudExamCatalogModal({
         {error && (
           <div
             role="alert"
-            class="flex items-center gap-2 p-3.5 rounded-xl bg-red-bg text-red text-xs border border-red/30"
+            class="flex items-center gap-2 p-3.5 rounded-default bg-red-bg text-red text-xs border border-red/30"
           >
             <Icon name="alert-circle" size={16} />
             <span class="flex-1">{error}</span>
             <Button
               variant="ghost"
               size="small"
-              className="rounded-full"
+              className="rounded"
               onClick={() => {
                 setError(null);
                 setLoading(true);
@@ -262,13 +262,13 @@ export function CloudExamCatalogModal({
                 return (
                   <article
                     key={item.slug}
-                    class="flex flex-col justify-between p-4 rounded-2xl border border-border-default bg-surface-card hover:border-highlight-strong/60 transition-colors"
+                    class="flex flex-col justify-between p-4 rounded-default border border-border-default bg-surface-card hover:border-highlight-strong/60 transition-colors"
                   >
                     <div>
                       {/* Metadados Superiores */}
                       <div class="flex items-center justify-between gap-2 mb-2.5">
                         <div class="flex items-center gap-2 flex-wrap">
-                          <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-subtle text-content-secondary border border-border-subtle capitalize">
+                          <span class="px-2.5 py-0.5 rounded text-xs font-medium bg-surface-subtle text-content-secondary border border-border-subtle capitalize">
                             {item.category}
                           </span>
                           <span class="text-xs font-data text-content-secondary">
@@ -276,7 +276,7 @@ export function CloudExamCatalogModal({
                           </span>
                         </div>
                         {item.isPremium && (
-                          <Badge variant="highlight" icon="crown" className="rounded-full">
+                          <Badge variant="highlight" icon="crown" className="rounded">
                             PRO
                           </Badge>
                         )}
@@ -312,7 +312,7 @@ export function CloudExamCatalogModal({
                           variant="secondary"
                           size="small"
                           iconLeft="crown"
-                          className="rounded-full px-4 border-highlight-strong/45 bg-highlight-bg text-highlight-text hover:bg-highlight hover:text-on-highlight hover:border-highlight"
+                          className="rounded px-4 border-highlight-strong/45 bg-highlight-bg text-highlight-text hover:bg-highlight hover:text-on-highlight hover:border-highlight"
                           onClick={() => onUpgradeRequired && onUpgradeRequired(item)}
                         >
                           Desbloquear no Pro
@@ -323,7 +323,7 @@ export function CloudExamCatalogModal({
                           size="small"
                           iconLeft={isImporting ? 'loader-2' : 'file-import'}
                           disabled={isImporting}
-                          className="rounded-full px-4"
+                          className="rounded px-4"
                           onClick={() => void handleImport(item)}
                         >
                           {isImporting ? 'Baixando...' : 'Importar Edital'}

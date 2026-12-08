@@ -29,7 +29,7 @@ export function ConnectMobileCard({
   }
 
   return (
-    <div class="p-4 rounded-2xl border border-border-default bg-surface-subtle/60 flex flex-col gap-3">
+    <div class="p-4 rounded-default border border-border-default bg-surface-subtle/60 flex flex-col gap-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-start gap-2.5">
           <span class="grid size-8 place-items-center rounded-full bg-info-bg text-accent shrink-0 mt-0.5">
@@ -49,7 +49,7 @@ export function ConnectMobileCard({
           size="small"
           onClick={() => setExpanded(prev => !prev)}
           aria-expanded={expanded}
-          className="rounded-full shrink-0"
+          className="rounded shrink-0"
         >
           {expanded ? 'Ocultar QR Code' : 'Mostrar QR Code'}
         </Button>
@@ -75,7 +75,7 @@ export function ConnectMobileCard({
                 size="small"
                 iconLeft={copied ? 'check' : 'copy'}
                 onClick={() => void handleCopy()}
-                className="rounded-full"
+                className="rounded"
               >
                 {copied ? 'Link copiado' : 'Copiar link para o celular'}
               </Button>

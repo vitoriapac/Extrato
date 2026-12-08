@@ -49,7 +49,7 @@ export function SubscriptionStatusBanner({
 
     return (
       <div
-        class={`hidden sm:inline-flex items-center gap-1 rounded-full border pl-2.5 pr-1 py-0.5 text-xs ${
+        class={`hidden sm:inline-flex items-center gap-1 rounded border pl-2.5 pr-1 py-0.5 text-xs ${
           isUrgent
             ? 'border-highlight-strong/50 bg-highlight-bg text-highlight-text'
             : 'border-border-default bg-surface-subtle text-content-primary'
@@ -58,7 +58,7 @@ export function SubscriptionStatusBanner({
         <button
           type="button"
           onClick={onAction}
-          class="inline-flex items-center gap-1.5 font-medium cursor-pointer bg-transparent border-0 text-inherit py-0.5 pr-1 focus-visible:outline-2 focus-visible:outline-highlight-strong rounded-full"
+          class="inline-flex items-center gap-1.5 font-medium cursor-pointer bg-transparent border-0 text-inherit py-0.5 pr-1 focus-visible:outline-2 focus-visible:outline-highlight-strong rounded"
         >
           <Icon name={iconName} size={13} />
           <span>{label}</span>
@@ -114,7 +114,7 @@ export function SubscriptionStatusBanner({
   return (
     <div
       role="status"
-      class="p-4 rounded-2xl border border-highlight-strong/45 bg-surface-highlight flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      class="p-4 rounded-default border border-highlight-strong/45 bg-surface-highlight flex flex-col sm:flex-row sm:items-center justify-between gap-3"
     >
       <div class="flex items-start gap-3">
         <span class="grid size-8 place-items-center rounded-full bg-highlight-bg text-highlight-text shrink-0 mt-0.5">
@@ -130,7 +130,7 @@ export function SubscriptionStatusBanner({
         size="small"
         iconRight="arrow-right"
         onClick={onAction}
-        className="rounded-full px-4 shrink-0 whitespace-nowrap"
+        className="rounded px-4 shrink-0 whitespace-nowrap"
       >
         {ctaLabel}
       </Button>

@@ -40,6 +40,22 @@ export interface ReviewsTableProps {
   renderFooter?: (opts: any) => string;
 }
 
+function renderHtmlTableRow(html: string, key: string): JSX.Element | null {
+  const trimmed = String(html || '').trim();
+  if (!trimmed) return null;
+  const match = trimmed.match(/^<tr([^>]*)>([\s\S]*)<\/tr>$/i);
+  if (!match) {
+    return <tr key={key} dangerouslySetInnerHTML={{ __html: trimmed }} />;
+  }
+  const attrs: Record<string, string> = {};
+  const attrRe = /([a-zA-Z_:][\w:.-]*)\s*=\s*"([^"]*)"/g;
+  let found: RegExpExecArray | null;
+  while ((found = attrRe.exec(match[1] || ''))) {
+    attrs[found[1]] = found[2];
+  }
+  return <tr key={key} {...attrs} dangerouslySetInnerHTML={{ __html: match[2] || '' }} />;
+}
+
 export function ReviewsTable({
   groups,
   totalCount,
@@ -109,30 +125,27 @@ export function ReviewsTable({
 
   const renderRow = (item: ReviewItem) => {
     const html = editingId === item.id ? renderEditRow(item) : renderReadRow(item);
-    return <tbody key={item.id} dangerouslySetInnerHTML={{ __html: html }} />;
+    return renderHtmlTableRow(html, `row-${item.id}`);
   };
 
   return (
     <>
       {groups.today.length > 0 && (
         <>
-          <tr
-            dangerouslySetInnerHTML={{
-              __html: renderGroupHeader({
-                title: 'Hoje',
-                count: groups.today.length,
-                tone: 'today',
-              }),
-            }}
-          />
-          {today.visibleItems.map(renderRow)}
-          {renderFooter && (
-            <tr
-              dangerouslySetInnerHTML={{
-                __html: renderFooter(pagesFooter('agendaToday', today, 'revisões de hoje')),
-              }}
-            />
+          {renderHtmlTableRow(
+            renderGroupHeader({
+              title: 'Hoje',
+              count: groups.today.length,
+              tone: 'today',
+            }),
+            'group-today'
           )}
+          {today.visibleItems.map(renderRow)}
+          {renderFooter &&
+            renderHtmlTableRow(
+              renderFooter(pagesFooter('agendaToday', today, 'revisões de hoje')),
+              'footer-today'
+            )}
         </>
       )}
       {groups.today.length === 0 && (
@@ -145,73 +158,62 @@ export function ReviewsTable({
 
       {groups.overdue.length > 0 && (
         <>
-          <tr
-            dangerouslySetInnerHTML={{
-              __html: renderGroupHeader({
-                title: 'Atrasadas',
-                count: groups.overdue.length,
-                tone: 'overdue',
-              }),
-            }}
-          />
-          {overdue.visibleItems.map(renderRow)}
-          {renderFooter && (
-            <tr
-              dangerouslySetInnerHTML={{
-                __html: renderFooter(pagesFooter('agendaOverdue', overdue, 'revisões atrasadas')),
-              }}
-            />
+          {renderHtmlTableRow(
+            renderGroupHeader({
+              title: 'Atrasadas',
+              count: groups.overdue.length,
+              tone: 'overdue',
+            }),
+            'group-overdue'
           )}
+          {overdue.visibleItems.map(renderRow)}
+          {renderFooter &&
+            renderHtmlTableRow(
+              renderFooter(pagesFooter('agendaOverdue', overdue, 'revisões atrasadas')),
+              'footer-overdue'
+            )}
         </>
       )}
 
       {groups.upcoming.length > 0 && (
         <>
-          <tr
-            dangerouslySetInnerHTML={{
-              __html: renderGroupHeader({
-                title: 'Próximas revisões',
-                count: groups.upcoming.length,
-                tone: 'upcoming',
-              }),
-            }}
-          />
-          {upcoming.visibleItems.map(renderRow)}
-          {renderFooter && (
-            <tr
-              dangerouslySetInnerHTML={{
-                __html: renderFooter(pagesFooter('agendaUpcoming', upcoming, 'revisões')),
-              }}
-            />
+          {renderHtmlTableRow(
+            renderGroupHeader({
+              title: 'Próximas revisões',
+              count: groups.upcoming.length,
+              tone: 'upcoming',
+            }),
+            'group-upcoming'
           )}
+          {upcoming.visibleItems.map(renderRow)}
+          {renderFooter &&
+            renderHtmlTableRow(
+              renderFooter(pagesFooter('agendaUpcoming', upcoming, 'revisões')),
+              'footer-upcoming'
+            )}
         </>
       )}
 
       {groups.completed.length > 0 && (
         <>
-          <tr
-            dangerouslySetInnerHTML={{
-              __html: renderGroupHeader({
-                title: 'Histórico de revisões concluídas',
-                count: groups.completed.length,
-                tone: 'completed',
-                expanded: completedExpanded,
-                toggleAction: 'toggleCompletedReviews()',
-              }),
-            }}
-          />
+          {renderHtmlTableRow(
+            renderGroupHeader({
+              title: 'Histórico de revisões concluídas',
+              count: groups.completed.length,
+              tone: 'completed',
+              expanded: completedExpanded,
+              toggleAction: 'toggleCompletedReviews()',
+            }),
+            'group-completed'
+          )}
           {completedExpanded && (
             <>
               {completed.visibleItems.map(renderRow)}
-              {renderFooter && (
-                <tr
-                  dangerouslySetInnerHTML={{
-                    __html: renderFooter(
-                      pagesFooter('agendaCompleted', completed, 'revisões concluídas')
-                    ),
-                  }}
-                />
-              )}
+              {renderFooter &&
+                renderHtmlTableRow(
+                  renderFooter(pagesFooter('agendaCompleted', completed, 'revisões concluídas')),
+                  'footer-completed'
+                )}
             </>
           )}
         </>

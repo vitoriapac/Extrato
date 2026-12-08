@@ -195,6 +195,7 @@ export function buildPerformanceOverview({
     readinessClosingDelta,
     readinessPair: { previous: previousClosing, current: latestClosing },
     history,
+    allHistory: closings,
     weekly,
     trend: buildKpiTrend(today, questions, sessions),
     strategic,

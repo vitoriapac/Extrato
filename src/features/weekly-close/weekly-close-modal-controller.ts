@@ -131,6 +131,7 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
   let strategicTimelineGroup = 'none';
   let priorityHistorySubject = '';
   let priorityHistoryPage = 1;
+  let weeklyHistoryWeeks = 8;
   const expandedPriorityTopics = new Set<string>();
 
   function recordedExamPhase() {
@@ -512,6 +513,20 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
         formatMinutes: formatPlanMinutes,
         escapeHtml,
       });
+      const unlinkedWeekQuestions = candidate?.period?.start
+        ? (scope.questions?.excluded || [])
+            .filter(
+              (item: { date?: string; resolved?: number }) =>
+                item?.date &&
+                item.date >= candidate.period.start &&
+                item.date <= (candidate.period.end || todayISO())
+            )
+            .reduce(
+              (sum: number, item: { resolved?: number }) =>
+                sum + Math.max(0, Number(item?.resolved) || 0),
+              0
+            )
+        : 0;
       close.innerHTML =
         lastCloseBannerHtml +
         '<section class="weekly-close-act" aria-labelledby="weeklyWeekTitle"><h4 class="weekly-close-act__title" id="weeklyWeekTitle">A semana</h4>' +
@@ -541,6 +556,7 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
             ? planWeeklyCloseRevision(state.weeklyCloseSnapshots || [], candidate)
             : null,
           previewOpen: recordPreviewOpen,
+          unlinkedQuestionsCount: unlinkedWeekQuestions,
           // Um retrato que cruza outro período salvo distorce a comparação entre os dois.
           overlap:
             candidate &&
@@ -604,7 +620,7 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
           return (
             '<section class="weekly-close-act" data-weekly-ritual-summary="true" aria-labelledby="weeklyRitualTitle">' +
             '<h4 class="weekly-close-act__title" id="weeklyRitualTitle">Ritual de fechamento inteligente (3 passos · ~3 min)</h4>' +
-            `<p class="m-0 text-xs text-content-secondary"><strong>${escapeHtml(ritual.window.windowLabel)}</strong> · <span class="font-data">${escapeHtml(ritual.window.periodLabel)}</span> · ${escapeHtml(ritual.confidence.label)} · <span class="font-data">${escapeHtml(formatPlanMinutes(ritual.metrics.studiedMinutes))} em ${ritual.metrics.sessionsCount} sessões · ${ritual.metrics.resolved} questões</span></p>` +
+            `<p class="m-0 text-xs text-content-secondary"><strong>${escapeHtml(ritual.window.windowLabel)}</strong> · <span class="font-data">${escapeHtml(ritual.window.periodLabel)}</span> · ${escapeHtml(ritual.confidence.label)} · <span class="font-data">${escapeHtml(formatPlanMinutes(ritual.metrics.studiedMinutes))} em ${ritual.metrics.sessionsCount} sessões · ${ritual.metrics.resolved} questões (todas as disciplinas)</span></p>` +
             (ritual.comparisonWarning
               ? `<p class="m-0 text-xs text-content-secondary">${escapeHtml(ritual.comparisonWarning)}</p>`
               : '') +
@@ -629,16 +645,29 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
             subjectId: deps.entitySubjectId ? deps.entitySubjectId(item) : item.subjectId,
           })),
           hoursByDay: state.metas?.horasPorDia,
+          historyWeeks: weeklyHistoryWeeks,
           subjects: state.subjects,
           activeExamTags: state.examBlueprint?.activeExamTags || [],
           planScopeTags: planTags,
         }),
-        goalWeeks: deps.computeWeeklyHistory ? deps.computeWeeklyHistory(8) : [],
+        goalWeeks: deps.computeWeeklyHistory ? deps.computeWeeklyHistory(weeklyHistoryWeeks) : [],
         metas: state.metas || {},
+        selectedWeeks: weeklyHistoryWeeks,
         formatMinutes: formatPlanMinutes,
         formatDate: formatDateBR,
         escapeHtml,
       });
+      if (!series.dataset?.weeksWired) {
+        if (series.dataset) series.dataset.weeksWired = 'true';
+        series.addEventListener?.('click', (event: Event) => {
+          const btn = (event.target as HTMLElement | null)?.closest?.('[data-weekly-history-weeks]');
+          const next = Number(btn?.getAttribute('data-weekly-history-weeks'));
+          if ([8, 16, 26].includes(next) && next !== weeklyHistoryWeeks) {
+            weeklyHistoryWeeks = next;
+            renderStudyTrack32Insights();
+          }
+        });
+      }
     }
     // A análise longa da semana encerrada mora no Histórico; o Fechamento só mostra a tendência e os sinais.
     const fullAnalysis = doc.getElementById('weeklyCloseFullAnalysis');

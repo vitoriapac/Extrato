@@ -44,6 +44,7 @@ export function renderPerformanceOverview(
     recommendationFollowup = [],
     comparisonModel = null,
     readinessChange = null,
+    excludedQuestionsCount = 0,
     nothingYet = false,
   }: any = {}
 ) {
@@ -57,16 +58,20 @@ export function renderPerformanceOverview(
     ${renderMetricCard({ label: 'Tempo estudado', trend: kpiTrend(trend.map((row: any) => Math.round((row.studiedMinutes / 60) * 10) / 10), 'Tempo estudado por semana completa', 'h'), value: formatStudyMinutes(current.studiedMinutes), detail: `${pluralize(current.sessionCount || 0, 'sessão', 'sessões')}${previous ? ' · ' + formatStudyMinuteDelta(current.studiedMinutes - previous.studiedMinutes) : ''}` })}
     ${card('Questões respondidas', current.resolved ?? 0, '', 'No período selecionado', '', kpiTrend(trend.map((row: any) => row.resolved), 'Questões por semana completa', 'questões'))}
     ${card('Precisão em questões', current.accuracy, '%', `${formatInteger(current.resolved || 0)} questões${current.resolved > 0 && current.resolved < 30 ? ' · amostra pequena' : ''}${previous && previous.resolved >= 30 && current.resolved >= 30 && previous.accuracy != null && current.accuracy != null ? ' · ' + change(current.accuracy - previous.accuracy) + ' p.p.' : ''}`, '', kpiTrend(trend.map((row: any) => row.accuracy), 'Precisão por semana completa (10 questões ou mais)', '%'))}
-    ${current.pagesRead > 0 ? card('Páginas lidas', current.pagesRead, 'pág.', `${current.videoBlocksCompleted ? current.videoBlocksCompleted + ' aulas · ' : ''}Material teórico`) : ''}
+    ${current.pagesRead > 0 ? card('Páginas lidas', current.pagesRead, ' pág.', `${current.videoBlocksCompleted ? current.videoBlocksCompleted + ' aulas · ' : ''}Material teórico`) : ''}
   </section>`;
-  const history = renderReadinessHistory(model.history, {
-    formatDate,
-    escapeHtml,
-    current: model.readiness,
-    today,
-    activeExamTags,
-    showComparisonDetails: false,
-  });
+  const history = renderReadinessHistory(
+    Array.isArray(model.allHistory) && model.allHistory.length ? model.allHistory : model.history,
+    {
+      formatDate,
+      escapeHtml,
+      current: model.readiness,
+      today,
+      activeExamTags,
+      showComparisonDetails: false,
+      maxPoints: 26,
+    }
+  );
   const changes = model.changes.length
     ? `<ul class="performance-changes">${model.changes.map((item: any) => `<li><strong>${escapeHtml(item.label)}</strong><span>${item.unit === 'min' ? formatStudyMinuteDelta(item.delta) : (item.unit === 'p.p.' ? formatPoints(item.delta) : `${item.delta > 0 ? '+' : item.delta < 0 ? '−' : ''}${shown(Math.abs(item.delta))} ${escapeHtml(item.unit)}`)}</span></li>`).join('')}</ul>`
     : '<p class="empty-state empty-state--compact">Ainda não há mudanças mensuráveis com base comparável neste período.</p>';
@@ -75,7 +80,11 @@ export function renderPerformanceOverview(
   const summary = range.comparePrevious
     ? 'Cada indicador mostra a mudança frente ao período anterior.'
     : 'Indicadores do período escolhido.';
-  const method = `<p class="performance-method-note">${comparisonLabel}. Precisão usa apenas questões respondidas por você. O índice atual não é uma probabilidade de aprovação.</p>`;
+  const scopeNote =
+    excludedQuestionsCount > 0
+      ? ` Recorte do concurso ativo: ${formatInteger(excludedQuestionsCount)} ${excludedQuestionsCount === 1 ? 'questão registrada' : 'questões registradas'} sem tópico vinculado (ou de outra prova) no período ficam fora destes números.`
+      : '';
+  const method = `<p class="performance-method-note">${comparisonLabel}. Precisão usa apenas questões respondidas por você no concurso ativo.${scopeNote} O índice atual não é uma probabilidade de aprovação.</p>`;
   const readingHtml = renderWeekSummary(weekSummary, { escapeHtml });
   const preparationHtml = renderPreparationReading(preparationReading);
   const followupHtml = renderRecommendationFollowupSummary(recommendationFollowup, { escapeHtml });

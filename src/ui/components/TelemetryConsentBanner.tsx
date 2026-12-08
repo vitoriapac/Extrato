@@ -50,19 +50,20 @@ export function TelemetryConsentBanner({ onConsentChange }: TelemetryConsentBann
     <aside
       role="region"
       aria-label="Preferências de telemetria e privacidade"
-      class="fixed bottom-[calc(var(--bottom-nav-height,64px)+12px+env(safe-area-inset-bottom))] left-3 right-3 sm:left-auto sm:right-4 sm:bottom-4 z-[105] max-w-sm rounded-default border border-border-default bg-surface-card p-4 shadow-md flex flex-col gap-3 text-xs"
+      data-telemetry-banner="open"
+      class="fixed bottom-[calc(var(--bottom-nav-height,64px)+8px+env(safe-area-inset-bottom))] left-2 right-2 sm:left-4 sm:right-auto sm:bottom-4 z-[105] max-w-none sm:max-w-sm rounded-default border border-border-default bg-surface-card px-3 py-2 sm:p-4 shadow-md flex flex-row sm:flex-col items-center sm:items-stretch justify-between gap-2 sm:gap-3 text-xs"
     >
-      <div class="flex items-start gap-2">
-        <Icon name="shield-check" size={16} class="text-accent shrink-0 mt-0.5" />
-        <p class="m-0 text-secondary leading-relaxed">
-          Usamos métricas anônimas de uso (PostHog) para melhorar o Extrato. Seus dados de estudo
-          nunca são compartilhados.{' '}
-          <a href="/privacidade" class="underline text-primary hover:text-brand">
+      <div class="flex items-center sm:items-start gap-2 min-w-0">
+        <Icon name="shield-check" size={16} class="text-accent shrink-0 sm:mt-0.5" />
+        <p class="m-0 text-secondary leading-snug sm:leading-relaxed">
+          <span class="sm:hidden">Métricas anônimas de uso. </span>
+          <span class="hidden sm:inline">Usamos métricas anônimas de uso (PostHog) para melhorar o Extrato. Seus dados de estudo nunca são compartilhados. </span>
+          <a href="/privacidade" class="underline text-primary hover:text-accent">
             Privacidade
           </a>
         </p>
       </div>
-      <div class="flex items-center justify-end gap-2">
+      <div class="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
         <Button variant="ghost" size="small" onClick={() => choose(false)}>
           Recusar
         </Button>

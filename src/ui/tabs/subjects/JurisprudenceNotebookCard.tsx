@@ -286,7 +286,7 @@ export function JurisprudenceNotebookCard({
                 <div class="law-row__actions">
                   <Button
                     type="button"
-                    variant="secondary"
+                    variant="tonal"
                     size="small"
                     data-testid={`juris-review-${item.id}`}
                     onClick={() => onReview(item.id)}

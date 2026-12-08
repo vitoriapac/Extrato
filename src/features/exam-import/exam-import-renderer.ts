@@ -35,7 +35,11 @@ export function renderPreviewStep(
   const card = (count: number, one: string, many: string) =>
     `<div><strong>${count}</strong><br>${count === 1 ? one : many}</div>`;
   const existing = preview.existingTopics || 0;
-  return `${limitNotice}<p>Confira o que entra no seu estudo.</p><div class="exam-import-summary">${card(subjects, 'disciplina', 'disciplinas')}${card(total, 'tópico', 'tópicos')}${card(preview.addedSubjects || 0, 'disciplina nova', 'disciplinas novas')}${card(preview.addedTopics || 0, 'tópico novo', 'tópicos novos')}${existing ? card(existing, 'tópico que você já tinha', 'tópicos que você já tinha') : ''}</div><p class="form-hint">Seu progresso, suas sessões e revisões continuam como estão.</p>${preview.sources?.length ? `<p class="form-hint">Fonte: ${preview.sources.map((source: any) => escapeHtml(sourceLabel(source))).join(' · ')}</p>` : ''}${(preview.warnings || []).map((item: any) => `<p class="form-hint">${escapeHtml(item)}</p>`).join('')}`;
+  const hasExisting = existing > 0 || (preview.existingSubjects || 0) > 0;
+  const summaryCards = hasExisting
+    ? `${card(subjects, 'disciplina', 'disciplinas')}${card(total, 'tópico', 'tópicos')}${card(preview.addedSubjects || 0, 'disciplina nova', 'disciplinas novas')}${card(preview.addedTopics || 0, 'tópico novo', 'tópicos novos')}${existing ? card(existing, 'tópico que você já tinha', 'tópicos que você já tinha') : ''}`
+    : `${card(preview.addedSubjects || 0, 'disciplina nova', 'disciplinas novas')}${card(preview.addedTopics || 0, 'tópico novo', 'tópicos novos')}`;
+  return `${limitNotice}<p>Confira o que entra no seu estudo.</p><div class="exam-import-summary">${summaryCards}</div><p class="form-hint">Seu progresso, suas sessões e revisões continuam como estão.</p>${preview.sources?.length ? `<p class="form-hint">Fonte: ${preview.sources.map((source: any) => escapeHtml(sourceLabel(source))).join(' · ')}</p>` : ''}${(preview.warnings || []).map((item: any) => `<p class="form-hint">${escapeHtml(item)}</p>`).join('')}`;
 }
 export function renderExamImport(model: Record<string, any>, options: any = {}) {
   if (model.step === 1) return renderPresetStep(model, options);

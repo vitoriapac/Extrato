@@ -313,7 +313,11 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
       const simulations = ctx.state?.simulados || [];
       const targetScore = Number(ctx.state?.metas?.metaAprovacao) || 80;
       const trendVisual = buildSimulationTrendVisual({
-        simulations,
+        simulations: simulations.map((sim: Record<string, unknown>) => ({
+          ...(sim as Record<string, unknown>),
+          id: String(sim.id || ''),
+          score: Number(sim.total) > 0 ? simuladoNota(sim) : undefined,
+        })),
         targetScore,
       });
 

@@ -30,7 +30,7 @@ export function Button({
       'btn-secondary ghost bg-transparent text-heading border border-action-outline hover:bg-brand-primary hover:text-primary-contrast',
     cta: 'btn-cta landing-action',
     tonal:
-      'btn-tonal tonal bg-action-tonal-bg text-action-tonal-text border-0 hover:bg-action-tonal-hover',
+      'btn-tonal tonal bg-action-tonal-bg text-action-tonal-text border border-accent/45 hover:bg-action-tonal-hover',
     tertiary:
       'btn-tertiary tertiary inline-flex items-center gap-1 bg-transparent text-heading border-0 px-1 underline underline-offset-3 hover:decoration-2',
     ghost:

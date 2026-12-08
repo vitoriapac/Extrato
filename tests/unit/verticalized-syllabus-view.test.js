@@ -82,3 +82,35 @@ test('VerticalizedSyllabusView — renderiza estado vazio quando não há tópic
 
   assert.match(html, /Nenhum tópico encontrado no edital/);
 });
+
+test('VerticalizedSyllabusView — recolhe disciplinas secundárias por padrão e sinaliza etapas opcionais em tópico concluído', () => {
+  const subjects = [
+    {
+      id: 's1',
+      name: 'Português',
+      topics: [
+        { id: 't1', name: 'Ortografia Oficial', status: 'Concluído', stageChecklist: {} },
+      ],
+    },
+    {
+      id: 's2',
+      name: 'Matemática Financeira',
+      topics: [
+        { id: 't2', name: 'Sistema PRICE', status: 'Não iniciado', stageChecklist: {} },
+      ],
+    },
+  ];
+
+  const html = render(
+    h(VerticalizedSyllabusView, {
+      subjects,
+    })
+  );
+
+  assert.match(html, /Expandir todas/);
+  assert.match(html, /Ortografia Oficial/);
+  assert.match(html, /etapas opcionais/);
+  // Segunda disciplina começa recolhida (não renderiza seus tópicos no DOM inicial)
+  assert.match(html, /Matemática Financeira/);
+  assert.doesNotMatch(html, /Sistema PRICE/);
+});

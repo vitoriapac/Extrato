@@ -75,7 +75,7 @@ export function renderExamBlueprintConfigView({
           )
           .join(
             ''
-          )}</ul>${outsideTopics.length > 1 ? `<button type="button" class="btn small" data-delegated-click="includeTopicInExam('*')">Trazer os ${outsideTopics.length}</button>` : ''}</section>`;
+          )}</ul>${outsideTopics.length > 1 ? `<div class="mt-2"><button type="button" class="btn tonal small" data-delegated-click="includeTopicInExam('*')">Trazer os ${outsideTopics.length}</button></div>` : ''}</section>`;
       })()
     : '';
 

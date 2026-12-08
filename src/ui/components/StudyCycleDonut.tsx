@@ -58,12 +58,12 @@ export function StudyCycleDonut({
     <div
       class={
         compact
-          ? 'grid grid-cols-1 sm:grid-cols-[auto_1fr] items-center gap-4'
-          : 'grid grid-cols-1 md:grid-cols-[auto_1fr] items-center gap-6'
+          ? 'grid grid-cols-1 sm:grid-cols-[auto_1fr] items-start gap-4'
+          : 'grid grid-cols-1 md:grid-cols-[auto_1fr] items-start gap-6'
       }
       data-study-cycle-donut="true"
     >
-      <div class="flex justify-center shrink-0">
+      <div class="flex justify-center shrink-0 self-start md:sticky md:top-24">
         <DonutChart
           slices={slices}
           totalSeconds={totalSeconds}

@@ -104,9 +104,17 @@ export function buildPerformanceComparison(
   }
   if (!insights.length) {
     const comparable = rows.filter(row => row.state !== 'insufficient');
+    const hasPreviousActivity =
+      (previous.sessionCount || 0) > 0 ||
+      (previous.studiedMinutes || 0) > 0 ||
+      (previous.resolved || 0) > 0;
     if (!comparable.length)
       insights.push(
         'Ainda faltam registros comparáveis nos dois períodos para interpretar a evolução.'
+      );
+    else if (!hasPreviousActivity)
+      insights.push(
+        'Primeiro período com atividade registrada. Continue estudando para liberar comparações com o período anterior.'
       );
     else if (comparable.every(row => row.state === 'stable'))
       insights.push(

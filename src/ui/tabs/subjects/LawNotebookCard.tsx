@@ -124,6 +124,7 @@ function LawRow({
           min={range.isRange ? range.start : 1}
           max={range.end ?? undefined}
           inputMode="numeric"
+          placeholder="Ex: 15"
           value={article}
           onInput={event => setArticle((event.target as HTMLInputElement).value)}
         />

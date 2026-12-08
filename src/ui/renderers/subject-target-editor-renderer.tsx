@@ -332,13 +332,13 @@ export function renderSubjectTargetEditor({
                           target={Number(effectiveGoal)}
                           label={`Acerto atual de ${row.name}`}
                         />
-                        <small class="metadata-text">
+                        <small class="metadata-text whitespace-nowrap block">
                           {signed(row.gap)} · {trend(row.evolution)}
                         </small>
                       </>
                     )}
                   </td>
-                  <td data-label="Questões por semana">
+                  <td data-label="Questões por semana" class="min-w-[8.5rem]">
                     <InputField
                       label={`Meta semanal de questões de ${row.name}`}
                       hideLabel
@@ -352,7 +352,7 @@ export function renderSubjectTargetEditor({
                       aria-label={`Meta semanal de questões de ${row.name}`}
                     />
                     {weeklyMeta > 0 && (
-                      <small class="metadata-text">
+                      <small class="metadata-text whitespace-nowrap block">
                         {weeklySolved}/{weeklyMeta} nesta semana
                       </small>
                     )}

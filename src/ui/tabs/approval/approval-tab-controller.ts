@@ -249,6 +249,7 @@ export function createApprovalTabController(opts: ApprovalTabControllerOptions) 
             current: readiness,
             today: todayISO(),
             activeExamTags: state.examBlueprint?.activeExamTags || [],
+            maxPoints: 26,
           }),
         }),
         readinessHistory

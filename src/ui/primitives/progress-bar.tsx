@@ -23,7 +23,7 @@ export function ProgressBar({
   const percentage = Math.round((clampedValue / safeMax) * 100);
 
   const fillColors: Record<string, string> = {
-    default: 'bg-brand',
+    default: 'bg-brand dark:bg-accent',
     success: 'bg-green',
     warning: 'bg-amber',
     danger: 'bg-red',
@@ -43,7 +43,7 @@ export function ProgressBar({
         </div>
       )}
       <div
-        class="bar-track w-full h-2 bg-surface-subtle border border-border-default rounded overflow-hidden"
+        class="bar-track w-full h-2 bg-surface-subtle border border-border-default rounded-[2px] overflow-hidden"
         role="progressbar"
         aria-valuenow={clampedValue}
         aria-valuemin={0}

@@ -23,21 +23,67 @@ import { buildPedagogicalMatrixModel } from '../../domain/analytics/pedagogical-
 function buildSubjectsMatrix({ eligibleSubjects, scope, topicMetricsFor, subjectIdFor }: any) {
   return buildPedagogicalMatrixModel({
     subjects: eligibleSubjects.map((sub: any) => {
-      const topicMetrics = (sub.topics || []).map((t: any) => topicMetricsFor(sub.id, t.id));
-      const validMastery = topicMetrics
-        .map((m: any) => m?.mastery)
-        .filter((val: any) => Number.isFinite(val));
-      const avgMastery = validMastery.length
-        ? Math.round(validMastery.reduce((a: number, b: number) => a + b, 0) / validMastery.length)
-        : 50;
-      const validRetention = topicMetrics
-        .map((m: any) => m?.retention)
-        .filter((val: any) => Number.isFinite(val));
-      const avgRetention = validRetention.length
+      const subQuestions = (scope.questions?.included || []).filter(
+        (q: { resolved?: number; correct?: number }) => subjectIdFor(q) === sub.id
+      );
+      const questionsResolved = subQuestions.reduce(
+        (sum: number, q: { resolved?: number }) => sum + Math.max(0, Number(q.resolved) || 0),
+        0
+      );
+      const questionsCorrect = subQuestions.reduce(
+        (sum: number, q: { correct?: number }) => sum + Math.max(0, Number(q.correct) || 0),
+        0
+      );
+      const subjectAccuracy =
+        questionsResolved > 0 ? Math.round((questionsCorrect / questionsResolved) * 100) : null;
+
+      const topicMetrics = (sub.topics || []).map((t: { id: string }) =>
+        topicMetricsFor(sub.id, t.id)
+      );
+      const validMastery = topicMetrics.filter(
+        (m: { mastery?: number | null; evidence?: number } | null): m is { mastery: number; evidence?: number } =>
+          Number.isFinite(m?.mastery)
+      );
+      const masteryWeightTotal = validMastery.reduce(
+        (sum: number, m: { evidence?: number }) => sum + Math.max(0.15, Number(m.evidence) || 0),
+        0
+      );
+      const weightedMastery = validMastery.length
         ? Math.round(
-            validRetention.reduce((a: number, b: number) => a + b, 0) / validRetention.length
+            validMastery.reduce(
+              (sum: number, m: { mastery: number; evidence?: number }) =>
+                sum + m.mastery * Math.max(0.15, Number(m.evidence) || 0),
+              0
+            ) / masteryWeightTotal
           )
-        : 50;
+        : null;
+      const avgMastery =
+        questionsResolved >= 30 && subjectAccuracy != null && weightedMastery != null
+          ? Math.round(weightedMastery * 0.45 + subjectAccuracy * 0.55)
+          : (weightedMastery ?? subjectAccuracy ?? 50);
+
+      const validRetention = topicMetrics.filter(
+        (m: { retention?: number | null; evidence?: number } | null): m is { retention: number; evidence?: number } =>
+          Number.isFinite(m?.retention)
+      );
+      const retentionWeightTotal = validRetention.reduce(
+        (sum: number, m: { evidence?: number }) => sum + Math.max(0.15, Number(m.evidence) || 0),
+        0
+      );
+      const weightedRetention = validRetention.length
+        ? Math.round(
+            validRetention.reduce(
+              (sum: number, m: { retention: number; evidence?: number }) =>
+                sum + m.retention * Math.max(0.15, Number(m.evidence) || 0),
+              0
+            ) / retentionWeightTotal
+          )
+        : null;
+      const avgRetention =
+        weightedRetention ??
+        (questionsResolved >= 30 && subjectAccuracy != null
+          ? Math.round(Math.min(95, Math.max(35, subjectAccuracy * 0.85)))
+          : 50);
 
       const subSessions = scope.sessions.included.filter(
         (sess: any) => subjectIdFor(sess) === sub.id
@@ -56,9 +102,26 @@ function buildSubjectsMatrix({ eligibleSubjects, scope, topicMetricsFor, subject
         mastery: avgMastery,
         retention: avgRetention,
         studyMinutes,
+        questionsResolved,
       };
     }),
   });
+}
+
+function countExcludedQuestionsInRange(
+  scope: { questions?: { excluded?: Array<{ date?: string; resolved?: number }> } } | undefined,
+  range: { start?: string | null; end?: string | null } | undefined,
+  today: string
+): number {
+  const excluded = scope?.questions?.excluded || [];
+  const end = range?.end || today;
+  const start = range?.start || null;
+  let total = 0;
+  for (const item of excluded) {
+    if (start && (!item.date || item.date < start || item.date > end)) continue;
+    total += Math.max(0, Number(item.resolved) || 0);
+  }
+  return total;
 }
 
 export function buildPerformancePageModel({
@@ -192,6 +255,7 @@ export function buildPerformancePageModel({
         comparePrevious: range.comparePrevious,
       }),
       readinessChange,
+      excludedQuestionsCount: countExcludedQuestionsInRange(scope, range, today),
     };
   }
   if (section === 'questions') {
@@ -226,7 +290,15 @@ export function buildPerformancePageModel({
       today,
       period: viewState.period,
     });
-    return { section, evolution, analysis, previousAccuracy, multiSubjectPerformance };
+    return {
+      section,
+      evolution,
+      analysis,
+      previousAccuracy,
+      multiSubjectPerformance,
+      period: viewState.period,
+      excludedQuestionsCount: countExcludedQuestionsInRange(scope, range, today),
+    };
   }
   if (section === 'simulations') {
     const normalized = simulations.map((item: any) => ({

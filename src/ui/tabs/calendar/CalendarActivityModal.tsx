@@ -500,7 +500,7 @@ export function CalendarActivityModal({
         <div class="border-t border-border pt-3">
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 text-xs font-medium text-content-secondary hover:text-content-primary"
+            class="inline-flex items-center gap-1.5 bg-transparent border-0 px-1 py-1.5 rounded cursor-pointer text-xs font-medium text-content-secondary hover:text-content-primary hover:underline focus-visible:outline-2 focus-visible:outline-accent"
             aria-expanded={showAdvanced}
             onClick={() => setShowAdvanced(prev => !prev)}
           >
@@ -656,7 +656,12 @@ export function CalendarActivityModal({
             <Button type="button" variant="ghost" size="small" onClick={onClose}>
               Cancelar
             </Button>
-            <Button type="submit" size="small" className="inline-flex items-center gap-1.5">
+            <Button
+              type="submit"
+              variant="primary"
+              size="small"
+              className="inline-flex items-center gap-1.5"
+            >
               <Icon name="check" size={14} />
               <span>{isNew ? 'Adicionar atividade' : 'Salvar alterações'}</span>
             </Button>

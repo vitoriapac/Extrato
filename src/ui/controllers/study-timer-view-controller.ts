@@ -219,7 +219,11 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
   function updateTimerControls(timerSeconds: number, isRunning: boolean) {
     const hasTime = timerSeconds > 0;
     const startBtn = document.getElementById('timerStartBtn');
-    if (startBtn) startBtn.style.display = isRunning ? 'none' : 'inline-block';
+    if (startBtn) {
+      startBtn.style.display = isRunning ? 'none' : 'inline-block';
+      const labelEl = startBtn.querySelector?.('.timer-start-label');
+      if (labelEl) labelEl.textContent = hasTime && !isRunning ? 'Retomar' : 'Iniciar';
+    }
 
     const pauseBtn = document.getElementById('timerPauseBtn');
     if (pauseBtn) pauseBtn.style.display = isRunning ? 'inline-block' : 'none';

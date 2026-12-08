@@ -230,10 +230,30 @@ async function loadClerkPtBR(): Promise<unknown> {
   }
 }
 
-/** Cores da marca nos componentes do Clerk (botões, links e estados de erro). */
-const CLERK_APPEARANCE = Object.freeze({
-  variables: { colorPrimary: '#1E3F35', colorDanger: '#B42318', borderRadius: '0.5rem' },
-});
+/** Cores da marca nos componentes do Clerk (botões, links e estados de erro) conforme tema ativo. */
+function getClerkAppearance() {
+  const isDark =
+    typeof document !== 'undefined' &&
+    document.documentElement.getAttribute('data-theme') === 'dark';
+  return {
+    variables: isDark
+      ? {
+          colorPrimary: '#A8D3B8',
+          colorDanger: '#E58A78',
+          colorBackground: '#16211D',
+          colorText: '#E3EAE4',
+          colorTextSecondary: '#9DADA4',
+          colorInputBackground: '#0F1714',
+          colorInputText: '#E3EAE4',
+          borderRadius: '0.5rem',
+        }
+      : {
+          colorPrimary: '#1E3F35',
+          colorDanger: '#A23B2A',
+          borderRadius: '0.5rem',
+        },
+  };
+}
 
 export function createSaaSAuthService({
   config,
@@ -393,7 +413,7 @@ export function createSaaSAuthService({
           await activeClerk.load({
             publishableKey: key,
             localization: await loadClerkPtBR(),
-            appearance: CLERK_APPEARANCE,
+            appearance: getClerkAppearance(),
             ...(ClerkUI ? { ui: { ClerkUI } } : {}),
           });
         }

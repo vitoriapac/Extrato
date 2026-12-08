@@ -49,6 +49,7 @@ export function StackedColumnChart({
       <svg
         class="chart-stacked-columns"
         viewBox={`0 0 ${geom.width} ${geom.height}`}
+        style={{ minWidth: `${geom.width}px` }}
         role="img"
         aria-label={label}
       >
