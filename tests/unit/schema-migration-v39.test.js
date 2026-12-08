@@ -36,13 +36,13 @@ function v37(tags) {
   };
 }
 
-test('schema atual é 39', () => {
-  assert.equal(CURRENT_SCHEMA_VERSION, 39);
+test('schema atual inclui v39', () => {
+  assert.ok(CURRENT_SCHEMA_VERSION >= 39);
 });
 
 test('v37 com tags vira um perfil por tag, o primeiro principal', () => {
   const out = migrateState(v37(['bb-escriturario', 'caixa-tbn']));
-  assert.equal(out.schemaVersion, 39);
+  assert.equal(out.schemaVersion, CURRENT_SCHEMA_VERSION);
   assert.deepEqual(
     out.examProfiles.map(p => [p.id, p.name, p.interest, p.status]),
     [

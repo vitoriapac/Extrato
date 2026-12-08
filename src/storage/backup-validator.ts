@@ -967,6 +967,61 @@ function validateErrorFlashcards(cards: unknown): string {
       return `O flashcard "${card.id}" possui data de criação inválida.`;
     if (!isOptionalTimestamp(card.lastReviewedAt))
       return `O flashcard "${card.id}" possui data da última revisão inválida.`;
+    if (
+      card.questionType !== undefined &&
+      !['open', 'multiple_choice', 'true_false'].includes(card.questionType)
+    )
+      return `O flashcard "${card.id}" possui tipo de questão inválido.`;
+    if (card.alternatives !== undefined) {
+      if (
+        !Array.isArray(card.alternatives) ||
+        card.alternatives.length > 5 ||
+        card.alternatives.some((alt: unknown) => !text(alt, 2000))
+      )
+        return `O flashcard "${card.id}" possui lista de alternativas inválida.`;
+    }
+    if (
+      (card.correctOption != null && !text(card.correctOption, 10)) ||
+      (card.markedOption != null && !text(card.markedOption, 10))
+    )
+      return `O flashcard "${card.id}" possui alternativa de gabarito ou marcação inválida.`;
+    if (card.difficulty !== undefined && !['easy', 'medium', 'hard'].includes(card.difficulty))
+      return `O flashcard "${card.id}" possui dificuldade inválida.`;
+    if (card.tags !== undefined) {
+      if (
+        !Array.isArray(card.tags) ||
+        card.tags.length > 20 ||
+        card.tags.some((tag: unknown) => !text(tag, 60))
+      )
+        return `O flashcard "${card.id}" possui lista de tags inválida.`;
+    }
+    if (card.errorDate != null && !isISODate(card.errorDate))
+      return `O flashcard "${card.id}" possui data do erro inválida.`;
+    if (card.reviewHistory !== undefined) {
+      if (
+        !Array.isArray(card.reviewHistory) ||
+        card.reviewHistory.length > 5000 ||
+        card.reviewHistory.some(
+          (entry: any) =>
+            !isPlainObject(entry) ||
+            !isISODate(entry.date) ||
+            !['again', 'hard', 'good', 'easy'].includes(entry.rating) ||
+            typeof entry.correct !== 'boolean' ||
+            (entry.pickedOption != null && !text(entry.pickedOption, 10)) ||
+            (entry.wasGuess !== undefined && typeof entry.wasGuess !== 'boolean')
+        )
+      )
+        return `O flashcard "${card.id}" possui histórico de revisões inválido.`;
+    }
+    if (card.imageId != null && !isSafeId(card.imageId))
+      return `O flashcard "${card.id}" possui identificador de imagem inválido.`;
+    if (
+      (card.imageWidth != null &&
+        (!isFiniteNonNegative(card.imageWidth) || Number(card.imageWidth) > 10000)) ||
+      (card.imageHeight != null &&
+        (!isFiniteNonNegative(card.imageHeight) || Number(card.imageHeight) > 10000))
+    )
+      return `O flashcard "${card.id}" possui dimensões de imagem inválidas.`;
   }
   return '';
 }

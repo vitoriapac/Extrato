@@ -104,6 +104,16 @@ export interface QuestionRecord {
 
 export type ErrorFlashcardStatus = 'pending' | 'reviewing' | 'mastered';
 export type FlashcardRating = 'again' | 'hard' | 'good' | 'easy';
+export type ErrorFlashcardQuestionType = 'open' | 'multiple_choice' | 'true_false';
+export type ErrorFlashcardDifficulty = 'easy' | 'medium' | 'hard';
+
+export interface ErrorFlashcardReviewEntry {
+  date: string;
+  rating: FlashcardRating;
+  correct: boolean;
+  pickedOption?: string | null;
+  wasGuess?: boolean;
+}
 
 export interface ErrorFlashcard {
   id: string;
@@ -118,6 +128,17 @@ export interface ErrorFlashcard {
   reference?: string | null;
   /** Banca examinadora associada ao erro (para aquecimento pré-prova). */
   banca?: string | null;
+  questionType?: ErrorFlashcardQuestionType;
+  alternatives?: string[];
+  correctOption?: string | null;
+  markedOption?: string | null;
+  difficulty?: ErrorFlashcardDifficulty;
+  tags?: string[];
+  errorDate?: string | null;
+  reviewHistory?: ErrorFlashcardReviewEntry[];
+  imageId?: string | null;
+  imageWidth?: number | null;
+  imageHeight?: number | null;
   status: ErrorFlashcardStatus;
   reviewCount: number;
   consecutiveSuccesses: number;

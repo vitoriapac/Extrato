@@ -2,10 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createErrorFlashcard,
+  updateErrorFlashcard,
   reviewErrorFlashcard,
   getDueFlashcards,
   calculateFlashcardDeckStats,
   filterFlashcards,
+  FINAL_STRETCH_NOTEBOOK_FILTER,
+  getTopicRecurrenceMap,
+  getCardRecurrenceCount,
+  getAllFlashcardTags,
+  getFlashcardAccuracyRate,
+  shuffleFlashcards,
 } from '../../src/domain/notebook/error-notebook-engine.js';
 
 test('createErrorFlashcard — inicializa card com valores padrão e status pending', () => {
@@ -182,4 +189,141 @@ test('filterFlashcards — filtra por banca e motivo do erro', () => {
   assert.equal(filterFlashcards([c1, c2], { banca: 'cebraspe' }).length, 1);
   assert.equal(filterFlashcards([c1, c2], { errorCategory: 'leiSeca' })[0].id, c1.id);
   assert.equal(filterFlashcards([c1, c2], { banca: 'FGV', errorCategory: 'leiSeca' }).length, 0);
+});
+
+test('updateErrorFlashcard edita campos sem perder progresso SM-2 nem histórico de revisões', () => {
+  const created = createErrorFlashcard({
+    id: 'c_edit',
+    subjectId: 's1',
+    topicId: 't1',
+    statementSummary: 'Original',
+    correctConcept: 'Regra A',
+    tags: ['#exceção', 'Lei Seca', 'exceção'],
+    difficulty: 'hard',
+    todayDate: '2026-11-01',
+  });
+  assert.deepEqual(created.tags, ['exceção', 'Lei Seca']);
+
+  const reviewed = reviewErrorFlashcard(created, 'good', {
+    todayDate: '2026-11-02',
+    pickedOption: 'D',
+  });
+  const updatedList = updateErrorFlashcard([reviewed], 'c_edit', {
+    statementSummary: 'Enunciado revisado',
+    questionType: 'multiple_choice',
+    alternatives: ['A', 'B', 'C', 'D', 'E'],
+    correctOption: 'D',
+    markedOption: 'C',
+    tags: ['revisada'],
+  });
+
+  const updated = updatedList[0];
+  assert.equal(updated.statementSummary, 'Enunciado revisado');
+  assert.equal(updated.questionType, 'multiple_choice');
+  assert.equal(updated.correctOption, 'D');
+  assert.equal(updated.markedOption, 'C');
+  assert.deepEqual(updated.tags, ['revisada']);
+  assert.equal(updated.intervalDays, reviewed.intervalDays);
+  assert.equal(updated.reviewCount, 1);
+  assert.equal(updated.reviewHistory?.length, 1);
+});
+
+test('reviewErrorFlashcard registra reviewHistory e wasGuess força rating again', () => {
+  const card = createErrorFlashcard({
+    subjectId: 's1',
+    topicId: 't1',
+    statementSummary: 'Crase antes de pronome',
+    correctConcept: 'Proibida antes de pronome pessoal.',
+    questionType: 'multiple_choice',
+    correctOption: 'D',
+    markedOption: 'C',
+    todayDate: '2026-12-01',
+  });
+
+  const revGood = reviewErrorFlashcard(card, 'good', {
+    todayDate: '2026-12-02',
+    pickedOption: 'D',
+  });
+  assert.equal(revGood.consecutiveSuccesses, 1);
+  assert.equal(getFlashcardAccuracyRate(revGood), 1);
+
+  const revGuess = reviewErrorFlashcard(revGood, 'good', {
+    todayDate: '2026-12-04',
+    pickedOption: 'D',
+    wasGuess: true,
+  });
+  assert.equal(revGuess.consecutiveSuccesses, 0);
+  assert.equal(revGuess.intervalDays, 1);
+  assert.equal(revGuess.reviewHistory?.length, 2);
+  assert.equal(revGuess.reviewHistory?.[1].rating, 'again');
+  assert.equal(revGuess.reviewHistory?.[1].wasGuess, true);
+  assert.equal(getFlashcardAccuracyRate(revGuess), 0.5);
+});
+
+test('recorrência, tags, ordenação, Caderno de Véspera e embaralhamento determinístico', () => {
+  const c1 = createErrorFlashcard({
+    id: 'c1',
+    subjectId: 's1',
+    topicId: 't1',
+    statementSummary: 'Erro antigo difícil',
+    correctConcept: 'Conceito 1',
+    difficulty: 'hard',
+    tags: ['exceção'],
+    errorDate: '2026-11-15',
+    todayDate: '2026-11-15',
+  });
+  const c2 = createErrorFlashcard({
+    id: 'c2',
+    subjectId: 's1',
+    topicId: 't1',
+    statementSummary: 'Erro recente fácil',
+    correctConcept: 'Conceito 2',
+    difficulty: 'easy',
+    tags: ['básico'],
+    errorDate: '2026-12-05',
+    todayDate: '2026-12-05',
+  });
+  const c3 = createErrorFlashcard({
+    id: 'c3',
+    subjectId: 's2',
+    topicId: 't2',
+    statementSummary: 'Erro antigo fora dos 30 dias',
+    correctConcept: 'Conceito 3',
+    difficulty: 'hard',
+    errorDate: '2026-10-01',
+    todayDate: '2026-10-01',
+  });
+
+  const cards = [c1, c2, c3];
+  const recMap = getTopicRecurrenceMap(cards);
+  assert.equal(getCardRecurrenceCount(c1, recMap), 2);
+  assert.equal(getCardRecurrenceCount(c3, recMap), 1);
+  assert.deepEqual(getAllFlashcardTags(cards), ['básico', 'exceção']);
+
+  const recurringOnly = filterFlashcards(cards, { onlyRecurring: true });
+  assert.deepEqual(
+    recurringOnly.map(c => c.id),
+    ['c1', 'c2']
+  );
+
+  const vesp = filterFlashcards(cards, {
+    ...FINAL_STRETCH_NOTEBOOK_FILTER,
+    todayDate: '2026-12-08',
+  });
+  assert.deepEqual(
+    vesp.map(c => c.id),
+    ['c1']
+  );
+
+  const byTag = filterFlashcards(cards, { tag: 'exceção' });
+  assert.deepEqual(
+    byTag.map(c => c.id),
+    ['c1']
+  );
+
+  const shuffled = shuffleFlashcards(cards, () => 0);
+  assert.deepEqual(
+    shuffled.map(c => c.id),
+    ['c2', 'c3', 'c1']
+  );
 });

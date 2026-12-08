@@ -1,8 +1,8 @@
 /**
  * Controlador de Interface para o Caderno de Erros e Flashcards (src/ui/controllers/error-notebook-controller.ts)
  *
- * Responsável por orquestrar a exibição da tela declarativa Preact, a sincronização do toggle de visão
- * na aba de Questões e os avisos de revisões pendentes nas abas Agenda e Hoje.
+ * Orquestra a exibição declarativa Preact, edição/revisão ativa, exportação (CSV, Markdown, A4),
+ * armazenamento isolado de imagens em IndexedDB e avisos de revisões pendentes nas abas Agenda e Hoje.
  */
 
 import { h } from 'preact';
@@ -18,11 +18,28 @@ import { parseLocalDate } from '../../core/date-utils.js';
 import { isFinalStretchActive } from '../../domain/planning/final-stretch-policy.js';
 import {
   addErrorFlashcard,
-  reviewErrorFlashcard,
   findQuestionsAwaitingFlashcard,
+  getTopicRecurrenceMap,
+  reviewErrorFlashcard,
+  updateErrorFlashcard,
   type CreateFlashcardInput,
+  type UpdateFlashcardInput,
 } from '../../domain/notebook/error-notebook-engine.js';
-import type { AppState, FlashcardRating } from '../../core/types.js';
+import {
+  buildErrorNotebookPrintModel,
+  exportFlashcardsToCsv,
+  exportFlashcardsToMarkdown,
+} from '../../domain/notebook/error-notebook-export.js';
+import { ErrorNotebookPrintSheet } from '../components/error-notebook/ErrorNotebookPrintSheet.js';
+import { ERROR_CATEGORY_LABELS } from '../components/error-notebook/error-notebook-constants.js';
+import {
+  compressQuestionImage,
+  createErrorCardImageId,
+  createErrorCardImageStore,
+  type ErrorCardImageStore,
+} from '../../storage/error-card-image-store.js';
+import { hasUndoConfigured, runUndoable } from '../undoable.js';
+import type { AppState, ErrorFlashcard, FlashcardRating } from '../../core/types.js';
 import {
   getFreePlanUsageMeter,
   guardEntitlementLimit,
@@ -49,11 +66,35 @@ export interface ErrorNotebookControllerContext {
   activateTab: (tabName: string) => void;
   mount?: (component: any, container: HTMLElement) => void;
   unmount?: (container: HTMLElement) => void;
+  imageStore?: ErrorCardImageStore;
+}
+
+function triggerFileDownload(filename: string, content: string, mimeType: string): boolean {
+  if (
+    typeof document === 'undefined' ||
+    typeof Blob === 'undefined' ||
+    typeof URL === 'undefined' ||
+    typeof URL.createObjectURL !== 'function'
+  ) {
+    return false;
+  }
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.style.display = 'none';
+  document.body?.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
 }
 
 export function createErrorNotebookController(context: ErrorNotebookControllerContext) {
   const mountComponent = context.mount || mountPreact;
   const unmountComponent = context.unmount || unmountPreact;
+  const imageStore = context.imageStore || createErrorCardImageStore();
   let active = false;
 
   function isActive(): boolean {
@@ -81,6 +122,20 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
     if (!todayObj || !examObj) return false;
     const days = Math.ceil((examObj.getTime() - todayObj.getTime()) / 86400000);
     return isFinalStretchActive(days);
+  }
+
+  function buildExportResolvers(state: AppState) {
+    const subjects = state.subjects || [];
+    return {
+      resolveSubjectName: (subjectId: string) =>
+        subjects.find(s => s.id === subjectId)?.name || 'Disciplina',
+      resolveTopicName: (subjectId: string, topicId: string) => {
+        const subject = subjects.find(s => s.id === subjectId);
+        return subject?.topics?.find(t => t.id === topicId)?.name || 'Tópico';
+      },
+      resolveCategoryLabel: (categoryKey?: string) =>
+        (categoryKey && ERROR_CATEGORY_LABELS[categoryKey]) || categoryKey || '',
+    };
   }
 
   function renderView(): void {
@@ -128,14 +183,29 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
           context.persistAndRender();
           context.showToast('Card de erro salvo no caderno.');
         },
-        onReviewFlashcard: (cardId: string, rating: FlashcardRating) => {
+        onUpdateFlashcard: (cardId: string, patch: UpdateFlashcardInput) => {
+          if (!Array.isArray(state.errorFlashcards)) return;
+          state.errorFlashcards = updateErrorFlashcard(state.errorFlashcards, cardId, patch);
+          context.persistAndRender();
+          context.showToast('Card de erro atualizado.');
+        },
+        onReviewFlashcard: (
+          cardId: string,
+          rating: FlashcardRating,
+          options?: { pickedOption?: string | null; wasGuess?: boolean }
+        ) => {
           if (!Array.isArray(state.errorFlashcards)) return;
           const index = state.errorFlashcards.findIndex(c => c.id === cardId);
           if (index >= 0) {
             state.errorFlashcards[index] = reviewErrorFlashcard(
               state.errorFlashcards[index],
               rating,
-              { todayDate: context.todayISO(), nowISO: context.nowISO() }
+              {
+                todayDate: context.todayISO(),
+                nowISO: context.nowISO(),
+                pickedOption: options?.pickedOption,
+                wasGuess: options?.wasGuess,
+              }
             );
             context.persistAndRender();
           }
@@ -143,11 +213,93 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
         onDeleteFlashcard: (cardId: string) => {
           if (!Array.isArray(state.errorFlashcards)) return;
           const index = state.errorFlashcards.findIndex(c => c.id === cardId);
-          if (index >= 0) {
+          if (index < 0) return;
+          if (hasUndoConfigured()) {
+            runUndoable(
+              'Card de erro removido.',
+              () => {
+                const live = context.getState();
+                if (!Array.isArray(live.errorFlashcards)) return;
+                const liveIndex = live.errorFlashcards.findIndex(c => c.id === cardId);
+                if (liveIndex >= 0) live.errorFlashcards.splice(liveIndex, 1);
+              },
+              'Exclusão do card desfeita.'
+            );
+          } else {
             state.errorFlashcards.splice(index, 1);
             context.persistAndRender();
             context.showToast('Card de erro removido.');
           }
+        },
+        onExportCsv: (cards: ErrorFlashcard[]) => {
+          if (!cards.length) return;
+          const resolvers = buildExportResolvers(context.getState());
+          const csv = exportFlashcardsToCsv(cards, resolvers, {
+            recurrenceMap: getTopicRecurrenceMap(context.getState().errorFlashcards || cards),
+          });
+          const ok = triggerFileDownload(
+            `caderno-erros-${context.todayISO()}.csv`,
+            csv,
+            'text/csv;charset=utf-8'
+          );
+          if (ok) context.showToast('CSV do Caderno de Erros exportado.');
+        },
+        onExportMarkdown: (cards: ErrorFlashcard[], filterSummary: string, title: string) => {
+          if (!cards.length) return;
+          const current = context.getState();
+          const md = exportFlashcardsToMarkdown(cards, buildExportResolvers(current), {
+            title,
+            filterSummary,
+            generatedDate: context.todayISO(),
+            recurrenceMap: getTopicRecurrenceMap(current.errorFlashcards || cards),
+          });
+          const baseName = title.toLowerCase().includes('véspera')
+            ? 'caderno-vespera'
+            : 'caderno-erros';
+          const ok = triggerFileDownload(
+            `${baseName}-${context.todayISO()}.md`,
+            md,
+            'text/markdown;charset=utf-8'
+          );
+          if (ok) context.showToast('Markdown do Caderno de Erros exportado.');
+        },
+        onPrintNotebook: (cards: ErrorFlashcard[], filterSummary: string, title: string) => {
+          if (!cards.length || typeof document === 'undefined' || typeof window === 'undefined') {
+            return;
+          }
+          const container = document.getElementById('strategicPrintReport');
+          if (!container || typeof window.print !== 'function') {
+            context.showToast('Ambiente de impressão indisponível.');
+            return;
+          }
+          const current = context.getState();
+          const model = buildErrorNotebookPrintModel(cards, buildExportResolvers(current), {
+            title,
+            filterSummary,
+            generatedDate: context.todayISO(),
+            recurrenceMap: getTopicRecurrenceMap(current.errorFlashcards || cards),
+          });
+          mountComponent(h(ErrorNotebookPrintSheet, { model }), container);
+          container.dataset.ready = 'true';
+          const cleanup = () => {
+            unmountComponent(container);
+            delete container.dataset.ready;
+          };
+          window.addEventListener?.('afterprint', cleanup, { once: true });
+          window.requestAnimationFrame(() => window.print());
+        },
+        onSaveCardImage: async (blob: Blob) => {
+          const compressed = await compressQuestionImage(blob);
+          const targetBlob = compressed?.blob || blob;
+          const width = compressed?.width || 0;
+          const height = compressed?.height || 0;
+          const imageId = createErrorCardImageId();
+          const ok = await imageStore.saveImage(imageId, targetBlob);
+          return ok ? { imageId, width, height } : null;
+        },
+        onLoadCardImage: (imageId: string) => imageStore.loadImage(imageId),
+        onDeleteCardImage: async (imageId: string) => {
+          await imageStore.deleteImage(imageId);
         },
       }),
       mount

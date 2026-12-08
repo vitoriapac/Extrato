@@ -52,3 +52,45 @@ test('ErrorNotebookView — renderiza card ativo com enunciado e botão de revel
   assert.ok(html.includes('Remédios Constitucionais'));
   assert.ok(html.includes('Revelar pegadinha'));
 });
+
+test('ErrorNotebookView — renderiza alternativas clicáveis, tags e badge recorrente ×2 no deck ativo', () => {
+  const baseCard = {
+    topicId: 't1',
+    subjectId: 's1',
+    correctConcept: 'Horas determinadas exigem crase: às 14h.',
+    todayDate: '2026-12-08',
+  };
+  const card1 = createErrorFlashcard({
+    ...baseCard,
+    id: 'c_mc',
+    statementSummary: 'Assinale a opção correta sobre crase.',
+    questionType: 'multiple_choice',
+    alternatives: ['Fui à pé.', 'A pessoas.', 'À uma hora.', 'Às 14h.', 'À ela.'],
+    correctOption: 'D',
+    markedOption: 'C',
+    difficulty: 'hard',
+    tags: ['exceção'],
+  });
+  const card2 = createErrorFlashcard({
+    ...baseCard,
+    id: 'c_rec2',
+    statementSummary: 'Segundo erro sobre crase.',
+  });
+
+  const html = render(
+    h(ErrorNotebookView, {
+      flashcards: [card1, card2],
+      subjects: [
+        { id: 's1', name: 'Língua Portuguesa', topics: [{ id: 't1', name: 'Crase' }] },
+      ],
+      todayDate: '2026-12-08',
+    })
+  );
+
+  assert.ok(html.includes('Recorrente ×2'));
+  assert.ok(html.includes('#exceção'));
+  assert.ok(html.includes('Difícil'));
+  assert.ok(html.includes('Às 14h.'));
+  assert.ok(html.includes('Revelar sem responder'));
+  assert.ok(html.includes('Embaralhar fila'));
+});

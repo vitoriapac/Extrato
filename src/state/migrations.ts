@@ -633,6 +633,24 @@ export function createStateMigrator({
     return data;
   }
 
+  // v40: campos ativos opcionais nos flashcards do Caderno de Erros.
+  function migrateV39toV40(data: Record<string, unknown>) {
+    if (Array.isArray(data.errorFlashcards)) {
+      (data.errorFlashcards as Array<Record<string, unknown>>).forEach(card => {
+        if (!card || typeof card !== 'object') return;
+        if (card.tags !== undefined && !Array.isArray(card.tags)) card.tags = [];
+        if (card.alternatives !== undefined && !Array.isArray(card.alternatives)) {
+          card.alternatives = [];
+        }
+        if (card.reviewHistory !== undefined && !Array.isArray(card.reviewHistory)) {
+          card.reviewHistory = [];
+        }
+      });
+    }
+    data.schemaVersion = 40;
+    return data;
+  }
+
   function migrateState(data: Record<string, any>) {
     return runStateMigrations(data, {
       currentVersion: CURRENT_SCHEMA_VERSION,
@@ -675,6 +693,7 @@ export function createStateMigrator({
         36: migrateV36toV37,
         37: migrateV37toV38,
         38: migrateV38toV39,
+        39: migrateV39toV40,
       },
     });
   }

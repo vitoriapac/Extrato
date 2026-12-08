@@ -13,6 +13,10 @@ export function configureUndo(value: UndoDeps | null) {
   deps = value;
 }
 
+export function hasUndoConfigured(): boolean {
+  return deps !== null;
+}
+
 /**
  * Deletes immediately and offers "Desfazer" instead of asking "Tem certeza?" first (F6).
  * `action` mutates the state; this saves, renders and keeps the undo until the notice closes.

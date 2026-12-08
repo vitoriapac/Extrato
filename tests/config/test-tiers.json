@@ -2830,6 +2830,26 @@
       "file": "tests/unit/last-weekly-close-banner.test.js",
       "tier": "FAST_GATE",
       "rationale": "Renderer do resumo do último fechamento semanal concluído e atalho para o Histórico."
+    },
+    {
+      "file": "tests/unit/schema-migration-v40.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato de migração v39 -> v40: campos ativos opcionais no Caderno de Erros."
+    },
+    {
+      "file": "tests/unit/error-notebook-export.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Exportação pura CSV, Markdown e modelo A4 de impressão do Caderno de Erros."
+    },
+    {
+      "file": "tests/unit/error-card-image-store.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato do repositório isolado de imagens do Caderno de Erros em IndexedDB."
+    },
+    {
+      "file": "tests/e2e/error-notebook-active.spec.js",
+      "tier": "FULL",
+      "rationale": "Jornada E2E do Caderno de Erros ativo: múltipla escolha, armadilha, edição, Caderno de Véspera e desfazer."
     }
   ]
 }

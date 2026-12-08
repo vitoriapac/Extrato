@@ -1,38 +1,70 @@
-﻿import { useEffect, useState } from 'preact/hooks';
-import type { ErrorFlashcard, ErrorFlashcardStatus, FlashcardRating } from '../../core/types.js';
+﻿import { useMemo, useState } from 'preact/hooks';
+import type {
+  ErrorFlashcard,
+  ErrorFlashcardDifficulty,
+  ErrorFlashcardStatus,
+  FlashcardRating,
+} from '../../core/types.js';
 import {
-  getDueFlashcards,
   calculateFlashcardDeckStats,
   filterFlashcards,
+  FINAL_STRETCH_NOTEBOOK_FILTER,
+  getAllFlashcardTags,
+  getCardRecurrenceCount,
+  getDueFlashcards,
+  getFlashcardAccuracyRate,
+  getTopicRecurrenceMap,
   groupFlashcardsByNorm,
-  reviewErrorFlashcard,
+  isFinalStretchNotebookFilter,
   selectWarmupFlashcards,
+  shuffleFlashcards,
   type CreateFlashcardInput,
+  type ErrorFlashcardSortBy,
   type FlashcardDraft,
+  type FlashcardFilters,
+  type UpdateFlashcardInput,
 } from '../../domain/notebook/error-notebook-engine.js';
-import { KNOWN_BANCAS } from '../../domain/questions/bancas.js';
-import { Dialog } from '../primitives/dialog.js';
-import { Button } from '../primitives/button.js';
-import { Badge } from '../primitives/badge.js';
-import { Icon } from '../primitives/icon.js';
-import { InputField, TextareaField } from '../primitives/input-field.js';
-import { SelectField } from '../primitives/select-field.js';
-import { SegmentedControl } from '../primitives/tabs.js';
 import type { FreePlanUsageMeter } from '../../application/billing/paywall-triggers.js';
 import { PlanLimitMeter } from '../components/PlanLimitMeter.js';
+import { Badge } from '../primitives/badge.js';
+import { Button } from '../primitives/button.js';
+import { Icon } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
+import { SelectField } from '../primitives/select-field.js';
+import { SegmentedControl } from '../primitives/tabs.js';
+import {
+  DIFFICULTY_OPTIONS,
+  ERROR_CATEGORY_LABELS,
+  formatCardDateBr,
+} from '../components/error-notebook/error-notebook-constants.js';
+import { ErrorFlashcardDeck } from '../components/error-notebook/ErrorFlashcardDeck.js';
+import {
+  ErrorFlashcardFormModal,
+  type ErrorFlashcardFormInitialDraft,
+  type ErrorNotebookSubject,
+} from '../components/error-notebook/ErrorFlashcardFormModal.js';
+import { ErrorFlashcardDetailModal } from '../components/error-notebook/ErrorFlashcardDetailModal.js';
+import { ErrorFlashcardImagePreview } from '../components/error-notebook/ErrorFlashcardImagePreview.js';
 
-export interface SubjectWithTopics {
-  id: string;
-  name: string;
-  topics: Array<{ id: string; name: string }>;
-}
+export type SubjectWithTopics = ErrorNotebookSubject;
 
 export interface ErrorNotebookViewProps {
   flashcards: ErrorFlashcard[];
   subjects: SubjectWithTopics[];
   onSaveFlashcard?: (input: CreateFlashcardInput) => void;
-  onReviewFlashcard?: (cardId: string, rating: FlashcardRating) => void;
+  onUpdateFlashcard?: (cardId: string, patch: UpdateFlashcardInput) => void;
+  onReviewFlashcard?: (
+    cardId: string,
+    rating: FlashcardRating,
+    options?: { pickedOption?: string | null; wasGuess?: boolean }
+  ) => void;
   onDeleteFlashcard?: (cardId: string) => void;
+  onExportCsv?: (cards: ErrorFlashcard[], filterSummary: string) => void;
+  onExportMarkdown?: (cards: ErrorFlashcard[], filterSummary: string, title: string) => void;
+  onPrintNotebook?: (cards: ErrorFlashcard[], filterSummary: string, title: string) => void;
+  onSaveCardImage?: (blob: Blob) => Promise<{ imageId: string; width: number; height: number } | null>;
+  onLoadCardImage?: (imageId: string) => Promise<Blob | null>;
+  onDeleteCardImage?: (imageId: string) => Promise<void>;
   /** Registros de questões com erros que ainda não geraram flashcard (sugestões, nunca criação automática). */
   questionDrafts?: FlashcardDraft[];
   todayDate?: string;
@@ -43,24 +75,26 @@ export interface ErrorNotebookViewProps {
 
 const MAX_VISIBLE_DRAFTS = 5;
 
-const ERROR_CATEGORY_LABELS: Record<string, string> = {
-  leiSeca: 'Lei seca',
-  naoSabia: 'Não sabia a teoria',
-  esqueci: 'Esqueci o conceito',
-  interpretacao: 'Erro de interpretação',
-  calculo: 'Erro de cálculo',
-  desatencao: 'Desatenção',
-  chute: 'Chute sem certeza',
-  pegadinha: 'Pegadinha da banca',
-  tempo: 'Falta de tempo',
-};
+const SORT_OPTIONS: Array<{ value: ErrorFlashcardSortBy; label: string }> = [
+  { value: 'recent', label: 'Mais recentes' },
+  { value: 'oldest', label: 'Mais antigos' },
+  { value: 'difficulty', label: 'Maior dificuldade' },
+  { value: 'accuracy', label: 'Menor taxa de acerto' },
+];
 
 export function ErrorNotebookView({
   flashcards = [],
   subjects = [],
   onSaveFlashcard,
+  onUpdateFlashcard,
   onReviewFlashcard,
   onDeleteFlashcard,
+  onExportCsv,
+  onExportMarkdown,
+  onPrintNotebook,
+  onSaveCardImage,
+  onLoadCardImage,
+  onDeleteCardImage,
   questionDrafts = [],
   todayDate,
   finalStretchSweep = false,
@@ -68,8 +102,10 @@ export function ErrorNotebookView({
   onOpenUpgrade,
 }: ErrorNotebookViewProps) {
   const [viewMode, setViewMode] = useState<'deck' | 'warmup' | 'catalog'>('deck');
+  const [queueSource, setQueueSource] = useState<'due' | 'filtered'>('due');
   const [currentDeckIndex, setCurrentDeckIndex] = useState<number>(0);
-  const [isRevealed, setIsRevealed] = useState<boolean>(false);
+  const [shuffledIds, setShuffledIds] = useState<string[] | null>(null);
+  const [singleReviewCardId, setSingleReviewCardId] = useState<string | null>(null);
 
   // Aquecimento pré-prova (sem mutar SM-2)
   const [warmupSubjectId, setWarmupSubjectId] = useState<string>('all');
@@ -78,181 +114,70 @@ export function ErrorNotebookView({
   const [warmupIndex, setWarmupIndex] = useState<number>(0);
   const [warmupRevealed, setWarmupRevealed] = useState<boolean>(false);
 
-  // Filtros do catálogo
+  // Filtros e ordenação do catálogo
   const [filterSubjectId, setFilterSubjectId] = useState<string>('all');
+  const [filterTopicId, setFilterTopicId] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<ErrorFlashcardStatus | 'all'>('all');
   const [filterBanca, setFilterBanca] = useState<string>('all');
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [filterNormGroup, setFilterNormGroup] = useState<string>('all');
+  const [filterTag, setFilterTag] = useState<string>('all');
+  const [filterDifficulty, setFilterDifficulty] = useState<ErrorFlashcardDifficulty | 'all'>('all');
+  const [filterPeriodDays, setFilterPeriodDays] = useState<'' | '7' | '30'>('');
+  const [filterOnlyRecurring, setFilterOnlyRecurring] = useState<boolean>(false);
+  const [filterExcludeMastered, setFilterExcludeMastered] = useState<boolean>(false);
+  const [sortBy, setSortBy] = useState<ErrorFlashcardSortBy>('recent');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Modal de novo card
+  // Modais e acessibilidade
   const [modalOpen, setModalOpen] = useState<boolean>(false);
-  const [newSubjectId, setNewSubjectId] = useState<string>(subjects[0]?.id || '');
-  const [newTopicId, setNewTopicId] = useState<string>(subjects[0]?.topics[0]?.id || '');
-  const [newStatement, setNewStatement] = useState<string>('');
-  const [newBancaTrap, setNewBancaTrap] = useState<string>('');
-  const [newCorrectConcept, setNewCorrectConcept] = useState<string>('');
-  const [newErrorCategory, setNewErrorCategory] = useState<string>('desatencao');
-  const [newReference, setNewReference] = useState<string>('');
-  const [newBanca, setNewBanca] = useState<string>('');
-  const [newQuestionId, setNewQuestionId] = useState<string | null>(null);
-  const [createAttempted, setCreateAttempted] = useState<boolean>(false);
+  const [editingCard, setEditingCard] = useState<ErrorFlashcard | null>(null);
+  const [formDraft, setFormDraft] = useState<ErrorFlashcardFormInitialDraft | null>(null);
+  const [detailCardId, setDetailCardId] = useState<string | null>(null);
   const [ariaAnnouncement, setAriaAnnouncement] = useState<string>('');
+
+  const recurrenceMap = useMemo(() => getTopicRecurrenceMap(flashcards), [flashcards]);
+  const allTags = useMemo(() => getAllFlashcardTags(flashcards), [flashcards]);
+  const normGroups = useMemo(() => groupFlashcardsByNorm(flashcards), [flashcards]);
 
   const stats = calculateFlashcardDeckStats(flashcards, todayDate, { finalStretchSweep });
   const dueCards = getDueFlashcards(flashcards, todayDate, { finalStretchSweep });
 
-  const activeCard = dueCards[currentDeckIndex] || null;
-  const formatIntervalDays = (rating: FlashcardRating): string => {
-    if (!activeCard) return '';
-    const days = reviewErrorFlashcard(activeCard, rating, { todayDate }).intervalDays;
-    return days === 1 ? '1 dia' : `${days} dias`;
-  };
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || viewMode !== 'deck' || modalOpen || !activeCard) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
-        return;
-      }
-      if (event.key === ' ' && !isRevealed) {
-        event.preventDefault();
-        setIsRevealed(true);
-        return;
-      }
-      if (!isRevealed) return;
-      const ratingByKey: Record<string, FlashcardRating> = {
-        '1': 'again',
-        '2': 'hard',
-        '3': 'good',
-        '4': 'easy',
-      };
-      const rating = ratingByKey[event.key];
-      if (rating) {
-        event.preventDefault();
-        handleAnswerRating(rating);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [viewMode, modalOpen, activeCard, isRevealed]);
-
-  const currentSubjectTopics = subjects.find(s => s.id === newSubjectId)?.topics || [];
-
-  function handleSubjectChange(subjId: string) {
-    setNewSubjectId(subjId);
-    const sub = subjects.find(s => s.id === subjId);
-    if (sub && sub.topics.length > 0) {
-      setNewTopicId(sub.topics[0].id);
-    } else {
-      setNewTopicId('');
-    }
-  }
-
-  function closeModal() {
-    setModalOpen(false);
-    setNewQuestionId(null);
-  }
-
-  function openDraft(draft: FlashcardDraft) {
-    const subject = subjects.find(s => s.id === draft.subjectId) || subjects[0];
-    if (!subject) return;
-    const topic = subject.topics.find(t => t.id === draft.topicId) || subject.topics[0];
-    setNewSubjectId(subject.id);
-    setNewTopicId(topic?.id || '');
-    setNewErrorCategory(
-      draft.errorCategory && ERROR_CATEGORY_LABELS[draft.errorCategory]
-        ? draft.errorCategory
-        : 'desatencao'
-    );
-    setNewQuestionId(draft.questionId);
-    setModalOpen(true);
-  }
-
-  function handleCreateCard() {
-    if (!newStatement.trim() || !newCorrectConcept.trim()) {
-      setCreateAttempted(true);
-      if (typeof document !== 'undefined') {
-        const targetId = !newStatement.trim() ? 'errCardStatement' : 'errCardConcept';
-        document.getElementById(targetId)?.focus();
-      }
-      return;
-    }
-    setCreateAttempted(false);
-
-    if (onSaveFlashcard) {
-      onSaveFlashcard({
-        subjectId: newSubjectId,
-        topicId: newTopicId,
-        questionId: newQuestionId,
-        statementSummary: newStatement,
-        bancaTrap: newBancaTrap.trim() || undefined,
-        correctConcept: newCorrectConcept,
-        errorCategory: newErrorCategory,
-        reference: newReference.trim() || null,
-        banca: newBanca.trim() || null,
-        todayDate,
-      });
-    }
-
-    setNewStatement('');
-    setNewBancaTrap('');
-    setNewCorrectConcept('');
-    setNewReference('');
-    setNewBanca('');
-    setCurrentDeckIndex(0);
-    setIsRevealed(false);
-    closeModal();
-  }
-
-  function handleAnswerRating(rating: FlashcardRating) {
-    if (!activeCard) return;
-
-    if (onReviewFlashcard) {
-      onReviewFlashcard(activeCard.id, rating);
-    }
-
-    const ratingNames: Record<FlashcardRating, string> = {
-      again: 'Errei',
-      hard: 'Difícil',
-      good: 'Bom',
-      easy: 'Fácil',
-    };
-    const nextInterval = formatIntervalDays(rating);
-    setAriaAnnouncement(
-      `Card avaliado: ${ratingNames[rating]}, agendado para ${nextInterval}.`
-    );
-
-    setIsRevealed(false);
-    if (currentDeckIndex < dueCards.length - 1) {
-      setCurrentDeckIndex(currentDeckIndex + 1);
-    } else {
-      setCurrentDeckIndex(0);
-    }
-  }
-
-  function resolveSubjectName(id: string) {
-    return subjects.find(s => s.id === id)?.name || 'Disciplina';
-  }
-
-  function resolveTopicName(subjId: string, topicId: string) {
-    const s = subjects.find(item => item.id === subjId);
-    return s?.topics.find(t => t.id === topicId)?.name || 'Tópico';
-  }
-
-  const normGroups = groupFlashcardsByNorm(flashcards);
-
-  const catalogFiltered = filterFlashcards(flashcards, {
+  const catalogFilters: FlashcardFilters = {
     subjectId: filterSubjectId === 'all' ? undefined : filterSubjectId,
+    topicId: filterTopicId === 'all' ? undefined : filterTopicId,
     status: filterStatus,
+    excludeMastered: filterExcludeMastered,
     banca: filterBanca,
     errorCategory: filterCategory === 'all' ? undefined : filterCategory,
     normGroup: filterNormGroup,
+    tag: filterTag,
+    difficulty: filterDifficulty,
+    onlyRecurring: filterOnlyRecurring,
+    periodDays: filterPeriodDays ? (Number(filterPeriodDays) as 7 | 30) : null,
+    todayDate,
+    sortBy,
     query: searchQuery,
-  });
+  };
+
+  const catalogFiltered = filterFlashcards(flashcards, catalogFilters);
+  const isFinalStretchPresetActive = isFinalStretchNotebookFilter(catalogFilters);
+
+  const deckCards = useMemo(() => {
+    if (singleReviewCardId) {
+      const single = flashcards.find(card => card.id === singleReviewCardId);
+      if (single) return [single];
+    }
+    const base = queueSource === 'due' ? dueCards : catalogFiltered;
+    if (!shuffledIds || shuffledIds.length === 0) return base;
+    const byId = new Map(base.map(card => [card.id, card]));
+    const ordered = shuffledIds.map(id => byId.get(id)).filter(Boolean) as ErrorFlashcard[];
+    const seen = new Set(ordered.map(card => card.id));
+    for (const card of base) {
+      if (!seen.has(card.id)) ordered.push(card);
+    }
+    return ordered;
+  }, [singleReviewCardId, flashcards, queueSource, dueCards, catalogFiltered, shuffledIds]);
 
   const warmupCards = selectWarmupFlashcards(flashcards, {
     subjectId: warmupSubjectId,
@@ -269,9 +194,112 @@ export function ErrorNotebookView({
     )
   ).sort();
 
+  const availableTopicsForFilter = useMemo(() => {
+    if (filterSubjectId === 'all') return [];
+    return subjects.find(s => s.id === filterSubjectId)?.topics || [];
+  }, [subjects, filterSubjectId]);
+
+  const detailCard = detailCardId ? flashcards.find(c => c.id === detailCardId) || null : null;
+
+  function resolveSubjectName(id: string) {
+    return subjects.find(s => s.id === id)?.name || 'Disciplina';
+  }
+
+  function resolveTopicName(subjId: string, topId: string) {
+    const s = subjects.find(item => item.id === subjId);
+    return s?.topics.find(t => t.id === topId)?.name || 'Tópico';
+  }
+
+  function buildFilterSummary(): string {
+    const parts: string[] = [];
+    if (filterSubjectId !== 'all') parts.push(resolveSubjectName(filterSubjectId));
+    if (filterTopicId !== 'all' && filterSubjectId !== 'all') {
+      parts.push(resolveTopicName(filterSubjectId, filterTopicId));
+    }
+    if (filterTag !== 'all') parts.push(`#${filterTag}`);
+    if (filterDifficulty !== 'all') {
+      const diffLabel = DIFFICULTY_OPTIONS.find(d => d.value === filterDifficulty)?.label;
+      if (diffLabel) parts.push(diffLabel);
+    }
+    if (filterCategory !== 'all') {
+      parts.push(ERROR_CATEGORY_LABELS[filterCategory] || filterCategory);
+    }
+    if (filterStatus !== 'all') parts.push(filterStatus);
+    if (filterBanca !== 'all') parts.push(filterBanca);
+    if (filterNormGroup !== 'all') parts.push(filterNormGroup);
+    if (filterPeriodDays) parts.push(`últimos ${filterPeriodDays} dias`);
+    if (filterOnlyRecurring) parts.push('recorrentes');
+    if (searchQuery.trim()) parts.push(`"${searchQuery.trim()}"`);
+    return parts.length > 0 ? parts.join(' · ') : 'todos os cartões';
+  }
+
+  function clearCatalogFilters() {
+    setFilterSubjectId('all');
+    setFilterTopicId('all');
+    setFilterStatus('all');
+    setFilterBanca('all');
+    setFilterCategory('all');
+    setFilterNormGroup('all');
+    setFilterTag('all');
+    setFilterDifficulty('all');
+    setFilterPeriodDays('');
+    setFilterOnlyRecurring(false);
+    setFilterExcludeMastered(false);
+    setSortBy('recent');
+    setSearchQuery('');
+    setShuffledIds(null);
+  }
+
+  function toggleFinalStretchPreset() {
+    if (isFinalStretchPresetActive) {
+      clearCatalogFilters();
+      return;
+    }
+    clearCatalogFilters();
+    setFilterDifficulty(FINAL_STRETCH_NOTEBOOK_FILTER.difficulty || 'hard');
+    setFilterExcludeMastered(true);
+    setFilterPeriodDays('30');
+    setSortBy('difficulty');
+  }
+
+  function filterByTopic(subjId: string, topId: string) {
+    clearCatalogFilters();
+    setFilterSubjectId(subjId);
+    setFilterTopicId(topId);
+    setViewMode('catalog');
+  }
+
+  function openNewCardModal(draft: ErrorFlashcardFormInitialDraft | null = null) {
+    setEditingCard(null);
+    setFormDraft(draft);
+    setModalOpen(true);
+  }
+
+  function openEditCardModal(card: ErrorFlashcard) {
+    setEditingCard(card);
+    setFormDraft(null);
+    setModalOpen(true);
+  }
+
+  const hasActiveCatalogFilters =
+    filterSubjectId !== 'all' ||
+    filterTopicId !== 'all' ||
+    filterStatus !== 'all' ||
+    filterBanca !== 'all' ||
+    filterCategory !== 'all' ||
+    filterNormGroup !== 'all' ||
+    filterTag !== 'all' ||
+    filterDifficulty !== 'all' ||
+    Boolean(filterPeriodDays) ||
+    filterOnlyRecurring ||
+    filterExcludeMastered ||
+    Boolean(searchQuery.trim());
+
+  const exportTitle = isFinalStretchPresetActive ? 'Caderno de Véspera' : 'Caderno de Erros';
+  const filterSummary = buildFilterSummary();
+
   return (
     <div class="space-y-6">
-      {/* Anúncio acessível para leitores de tela */}
       <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {ariaAnnouncement}
       </div>
@@ -284,7 +312,7 @@ export function ErrorNotebookView({
             <span>Caderno de Erros Ativo &amp; Flashcards</span>
           </h2>
           <p class="text-sm text-content-secondary mt-1">
-            Transforme suas questões incorretas em fixação imediata com repetição espaçada.
+            Transforme suas questões incorretas em treino ativo com repetição espaçada.
           </p>
         </div>
 
@@ -296,9 +324,8 @@ export function ErrorNotebookView({
             onChange={mode => {
               const nextMode = mode as 'deck' | 'warmup' | 'catalog';
               setViewMode(nextMode);
-              if (nextMode === 'deck') {
-                setIsRevealed(false);
-              } else if (nextMode === 'warmup') {
+              setSingleReviewCardId(null);
+              if (nextMode === 'warmup') {
                 setWarmupIndex(0);
                 setWarmupRevealed(false);
               }
@@ -313,17 +340,10 @@ export function ErrorNotebookView({
           <Button
             variant="primary"
             size="small"
-            className="inline-flex items-center gap-1"
-            onClick={() => {
-              if (subjects.length > 0 && !newSubjectId) {
-                setNewSubjectId(subjects[0].id);
-                setNewTopicId(subjects[0].topics[0]?.id || '');
-              }
-              setModalOpen(true);
-            }}
+            iconLeft="plus"
+            onClick={() => openNewCardModal()}
           >
-            <Icon name="plus" size={14} />
-            <span>Novo Card</span>
+            Novo Card
           </Button>
         </div>
       </div>
@@ -362,160 +382,35 @@ export function ErrorNotebookView({
 
       {/* VISÃO 1: MODO DECK / ESTUDO INTERATIVO */}
       {viewMode === 'deck' && (
-        <div class="space-y-4">
-          {dueCards.length === 0 ? (
-            <div class="text-center py-12 px-4 rounded-default border border-dashed border-border-default bg-surface-card">
-              <h3 class="text-base font-semibold text-content-primary">Nenhum cartão para revisar hoje</h3>
-              <p class="text-xs text-content-secondary max-w-md mx-auto mt-1">
-                Adicione novas armadilhas de banca ou explore o catálogo completo.
-              </p>
-              <div class="mt-4">
-                <Button variant="secondary" size="small" onClick={() => setViewMode('catalog')}>
-                  Ver Catálogo Completo
-                </Button>
-              </div>
-            </div>
-          ) : activeCard ? (
-            <div class="max-w-2xl mx-auto space-y-4">
-              <div class="flex justify-between items-center text-xs text-content-secondary px-1">
-                <span>
-                  Card <strong class="font-mono tabular-nums text-content-primary">{currentDeckIndex + 1}</strong> de{' '}
-                  <strong class="font-mono tabular-nums text-content-primary">{dueCards.length}</strong>
-                </span>
-                <span class="flex items-center gap-2">
-                  <Badge variant="default">{resolveSubjectName(activeCard.subjectId)}</Badge>
-                  <span class="text-content-tertiary">·</span>
-                  <span>{resolveTopicName(activeCard.subjectId, activeCard.topicId)}</span>
-                </span>
-              </div>
-
-              {/* CARD PRINCIPAL */}
-              <div class="rounded-default border border-border-default bg-surface-card overflow-hidden">
-                {/* Frente: Enunciado / Pergunta */}
-                <div class="p-panel space-y-3">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-content-secondary">
-                      Enunciado / Contexto da Questão
-                    </span>
-                    {activeCard.errorCategory && (
-                      <span class="text-xs px-2 py-1 rounded bg-surface-subtle text-content-secondary font-medium">
-                        {ERROR_CATEGORY_LABELS[activeCard.errorCategory] ||
-                          activeCard.errorCategory}
-                      </span>
-                    )}
-                    {activeCard.banca && <Badge variant="info">{activeCard.banca}</Badge>}
-                    {activeCard.reference && (
-                      <Badge variant="default">{activeCard.reference}</Badge>
-                    )}
-                  </div>
-                  <p class="text-base font-medium text-content-primary leading-relaxed whitespace-pre-wrap">
-                    {activeCard.statementSummary}
-                  </p>
-                </div>
-
-                {/* Verso Revelado: Pegadinha e Conceito */}
-                {isRevealed ? (
-                  <div class="border-t border-border-default p-panel space-y-4 bg-surface-subtle">
-                    {activeCard.bancaTrap && (
-                      <div class="rounded-default p-3 bg-amber-bg border border-border-subtle text-xs">
-                        <span class="font-semibold text-amber flex items-center gap-2 mb-1">
-                          <Icon name="alert-triangle" size={14} class="shrink-0" />
-                          <span>Pegadinha da Banca / Armadilha:</span>
-                        </span>
-                        <p class="text-content-primary leading-relaxed">{activeCard.bancaTrap}</p>
-                      </div>
-                    )}
-
-                    <div class="rounded-default p-3 bg-green-bg border border-border-subtle text-xs">
-                      <span class="font-semibold text-green flex items-center gap-2 mb-1">
-                        <Icon name="circle-check" size={14} class="shrink-0" />
-                        <span>Conceito Correto / Fundamento:</span>
-                      </span>
-                      <p class="text-content-primary leading-relaxed whitespace-pre-wrap">
-                        {activeCard.correctConcept}
-                      </p>
-                    </div>
-
-                    {/* Ações de Avaliação Espaçada */}
-                    <div class="pt-2">
-                      <span class="block text-center text-xs text-content-secondary mb-2">
-                        Como foi sua recuperação deste conceito?{' '}
-                        <span class="hidden sm:inline text-content-tertiary">
-                          (Atalhos: 1–4)
-                        </span>
-                      </span>
-                      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <button
-                          type="button"
-                          class="min-h-touch px-3 py-2 text-xs font-medium rounded-default border border-red bg-red-bg text-red hover:opacity-90 transition-colors cursor-pointer flex flex-col items-center justify-center gap-1"
-                          onClick={() => handleAnswerRating('again')}
-                        >
-                          <span class="inline-flex items-center gap-1">
-                            <Icon name="circle-x" size={13} class="shrink-0" />
-                            <span>Errei</span>
-                          </span>
-                          <span class="block text-xs font-mono tabular-nums text-content-tertiary">
-                            {formatIntervalDays('again')}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          class="min-h-touch px-3 py-2 text-xs font-medium rounded-default border border-amber bg-amber-bg text-amber hover:opacity-90 transition-colors cursor-pointer flex flex-col items-center justify-center gap-1"
-                          onClick={() => handleAnswerRating('hard')}
-                        >
-                          <span class="inline-flex items-center gap-1">
-                            <Icon name="alert-triangle" size={13} class="shrink-0" />
-                            <span>Difícil</span>
-                          </span>
-                          <span class="block text-xs font-mono tabular-nums text-content-tertiary">
-                            {formatIntervalDays('hard')}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          class="min-h-touch px-3 py-2 text-xs font-medium rounded-default border border-accent bg-info-bg text-brand-secondary hover:opacity-90 transition-colors cursor-pointer flex flex-col items-center justify-center gap-1"
-                          onClick={() => handleAnswerRating('good')}
-                        >
-                          <span class="inline-flex items-center gap-1">
-                            <Icon name="thumb-up" size={13} class="shrink-0" />
-                            <span>Bom</span>
-                          </span>
-                          <span class="block text-xs font-mono tabular-nums text-content-tertiary">
-                            {formatIntervalDays('good')}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          class="min-h-touch px-3 py-2 text-xs font-medium rounded-default border border-green bg-green-bg text-green hover:opacity-90 transition-colors cursor-pointer flex flex-col items-center justify-center gap-1"
-                          onClick={() => handleAnswerRating('easy')}
-                        >
-                          <span class="inline-flex items-center gap-1">
-                            <Icon name="star" size={13} class="shrink-0" />
-                            <span>Fácil</span>
-                          </span>
-                          <span class="block text-xs font-mono tabular-nums text-content-tertiary">
-                            {formatIntervalDays('easy')}
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div class="border-t border-border-default p-card bg-surface-subtle text-center">
-                    <Button
-                      variant="primary"
-                      iconLeft="search"
-                      onClick={() => setIsRevealed(true)}
-                    >
-                      <span>Revelar pegadinha e resposta</span>
-                      <span class="hidden sm:inline text-xs opacity-75 ml-1">(Espaço)</span>
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : null}
-        </div>
+        <ErrorFlashcardDeck
+          cards={deckCards}
+          dueCount={dueCards.length}
+          filteredCount={catalogFiltered.length}
+          queueSource={queueSource}
+          onChangeQueueSource={source => {
+            setSingleReviewCardId(null);
+            setShuffledIds(null);
+            setQueueSource(source);
+          }}
+          onShuffleQueue={() => {
+            setShuffledIds(shuffleFlashcards(deckCards).map(c => c.id));
+            setCurrentDeckIndex(0);
+          }}
+          activeIndex={currentDeckIndex}
+          onChangeIndex={setCurrentDeckIndex}
+          onReviewCard={(cardId, rating, options) => {
+            onReviewFlashcard?.(cardId, rating, options);
+            setSingleReviewCardId(null);
+          }}
+          onLoadCardImage={onLoadCardImage}
+          onOpenCatalog={() => setViewMode('catalog')}
+          resolveSubjectName={resolveSubjectName}
+          resolveTopicName={resolveTopicName}
+          recurrenceMap={recurrenceMap}
+          todayDate={todayDate}
+          modalOpen={modalOpen || Boolean(detailCard)}
+          onAnnounce={setAriaAnnouncement}
+        />
       )}
 
       {/* VISÃO 1B: AQUECIMENTO PRÉ-PROVA (SEM ALTERAR SM-2) */}
@@ -623,9 +518,13 @@ export function ErrorNotebookView({
                       )}
                     </div>
                   </div>
-                  <p class="text-base font-medium text-content-primary leading-relaxed whitespace-pre-wrap">
+                  <p class="text-base font-medium text-content-primary leading-relaxed whitespace-pre-wrap m-0">
                     {activeWarmupCard.statementSummary}
                   </p>
+                  <ErrorFlashcardImagePreview
+                    imageId={activeWarmupCard.imageId}
+                    onLoadCardImage={onLoadCardImage}
+                  />
                 </div>
 
                 {warmupRevealed ? (
@@ -635,7 +534,9 @@ export function ErrorNotebookView({
                         <span class="font-semibold text-amber block mb-1">
                           Pegadinha da Banca / Armadilha:
                         </span>
-                        <p class="text-content-primary leading-relaxed m-0">{activeWarmupCard.bancaTrap}</p>
+                        <p class="text-content-primary leading-relaxed m-0">
+                          {activeWarmupCard.bancaTrap}
+                        </p>
                       </div>
                     )}
                     <div class="rounded-default p-3 bg-green-bg border border-border-subtle text-xs">
@@ -692,167 +593,398 @@ export function ErrorNotebookView({
       {/* VISÃO 2: CATÁLOGO COMPLETO DE FLASHCARDS */}
       {viewMode === 'catalog' && (
         <div class="space-y-4">
-          <div class="flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
-            <div class="flex flex-wrap items-center gap-2">
-              <SelectField
-                label="Filtrar por disciplina"
-                hideLabel
-                size="compact"
-                aria-label="Filtrar por disciplina"
-                value={filterSubjectId}
-                onChange={e => setFilterSubjectId((e.target as HTMLSelectElement).value)}
-                options={[
-                  { value: 'all', label: 'Todas as disciplinas' },
-                  ...subjects.map(s => ({ value: s.id, label: s.name })),
-                ]}
-              />
+          <div class="rounded-default border border-border-subtle bg-surface-subtle p-3 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <Button
+                  variant={isFinalStretchPresetActive ? 'danger' : 'tonal'}
+                  size="small"
+                  iconLeft="flame"
+                  aria-pressed={isFinalStretchPresetActive}
+                  onClick={toggleFinalStretchPreset}
+                >
+                  Caderno de véspera (difíceis · 30 dias)
+                </Button>
 
-              <SelectField
-                label="Filtrar por status"
-                hideLabel
-                size="compact"
-                aria-label="Filtrar por status"
-                value={filterStatus}
-                onChange={e => setFilterStatus((e.target as HTMLSelectElement).value as any)}
-                options={[
-                  { value: 'all', label: 'Todos os status' },
-                  { value: 'pending', label: 'Pendentes' },
-                  { value: 'reviewing', label: 'Em fixação' },
-                  { value: 'mastered', label: 'Dominados' },
-                ]}
-              />
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-content-primary cursor-pointer px-2 py-1 rounded border border-border-default bg-surface-card min-h-control">
+                  <input
+                    type="checkbox"
+                    checked={filterOnlyRecurring}
+                    onChange={e =>
+                      setFilterOnlyRecurring((e.target as HTMLInputElement).checked)
+                    }
+                  />
+                  <span>Só tópicos recorrentes</span>
+                </label>
 
-              <SelectField
-                label="Filtrar por motivo do erro"
-                hideLabel
-                size="compact"
-                aria-label="Filtrar por motivo do erro"
-                value={filterCategory}
-                onChange={e => setFilterCategory((e.target as HTMLSelectElement).value)}
-                options={[
-                  { value: 'all', label: 'Todos os motivos' },
-                  ...Object.entries(ERROR_CATEGORY_LABELS).map(([key, label]) => ({
-                    value: key,
-                    label,
-                  })),
-                ]}
-              />
+                {hasActiveCatalogFilters && (
+                  <Button variant="tertiary" size="small" onClick={clearCatalogFilters}>
+                    Limpar filtros
+                  </Button>
+                )}
+              </div>
 
-              {availableCardBancas.length > 0 && (
+              <div class="flex flex-wrap items-center gap-2">
                 <SelectField
-                  label="Filtrar por banca"
+                  label="Ordenar flashcards"
                   hideLabel
                   size="compact"
-                  aria-label="Filtrar por banca"
-                  value={filterBanca}
-                  onChange={e => setFilterBanca((e.target as HTMLSelectElement).value)}
+                  aria-label="Ordenar flashcards"
+                  value={sortBy}
+                  onChange={e =>
+                    setSortBy((e.target as HTMLSelectElement).value as ErrorFlashcardSortBy)
+                  }
+                  options={SORT_OPTIONS}
+                />
+
+                {onExportCsv && (
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    iconLeft="download"
+                    disabled={catalogFiltered.length === 0}
+                    onClick={() => onExportCsv(catalogFiltered, filterSummary)}
+                  >
+                    CSV
+                  </Button>
+                )}
+                {onExportMarkdown && (
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    iconLeft="file-text"
+                    disabled={catalogFiltered.length === 0}
+                    onClick={() => onExportMarkdown(catalogFiltered, filterSummary, exportTitle)}
+                  >
+                    Markdown
+                  </Button>
+                )}
+                {onPrintNotebook && (
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    iconLeft="file-export"
+                    disabled={catalogFiltered.length === 0}
+                    onClick={() => onPrintNotebook(catalogFiltered, filterSummary, exportTitle)}
+                  >
+                    Imprimir / PDF A4
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {isFinalStretchPresetActive && (
+              <div class="rounded-default border border-red bg-red-bg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-content-primary font-medium">
+                  <strong>Caderno de Véspera ativo:</strong> exibindo erros difíceis ainda não
+                  dominados dos últimos 30 dias ({catalogFiltered.length}{' '}
+                  {catalogFiltered.length === 1 ? 'cartão' : 'cartões'}).
+                </span>
+                {onPrintNotebook && catalogFiltered.length > 0 && (
+                  <Button
+                    variant="primary"
+                    size="small"
+                    onClick={() =>
+                      onPrintNotebook(catalogFiltered, filterSummary, 'Caderno de Véspera')
+                    }
+                  >
+                    Gerar PDF de véspera
+                  </Button>
+                )}
+              </div>
+            )}
+
+            <div class="flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
+              <div class="flex flex-wrap items-center gap-2">
+                <SelectField
+                  label="Filtrar por disciplina"
+                  hideLabel
+                  size="compact"
+                  aria-label="Filtrar por disciplina"
+                  value={filterSubjectId}
+                  onChange={e => {
+                    setFilterSubjectId((e.target as HTMLSelectElement).value);
+                    setFilterTopicId('all');
+                  }}
                   options={[
-                    { value: 'all', label: 'Todas as bancas' },
-                    ...availableCardBancas.map(b => ({ value: b, label: b })),
+                    { value: 'all', label: 'Todas as disciplinas' },
+                    ...subjects.map(s => ({ value: s.id, label: s.name })),
                   ]}
                 />
-              )}
 
-              {normGroups.length > 0 && (
+                {availableTopicsForFilter.length > 0 && (
+                  <SelectField
+                    label="Filtrar por tópico"
+                    hideLabel
+                    size="compact"
+                    aria-label="Filtrar por tópico"
+                    value={filterTopicId}
+                    onChange={e => setFilterTopicId((e.target as HTMLSelectElement).value)}
+                    options={[
+                      { value: 'all', label: 'Todos os tópicos' },
+                      ...availableTopicsForFilter.map(t => ({ value: t.id, label: t.name })),
+                    ]}
+                  />
+                )}
+
                 <SelectField
-                  label="Filtrar por norma ou súmula"
+                  label="Filtrar por status"
                   hideLabel
                   size="compact"
-                  aria-label="Filtrar por norma ou súmula"
-                  value={filterNormGroup}
-                  onChange={e => setFilterNormGroup((e.target as HTMLSelectElement).value)}
+                  aria-label="Filtrar por status"
+                  value={filterStatus}
+                  onChange={e => setFilterStatus((e.target as HTMLSelectElement).value as any)}
                   options={[
-                    { value: 'all', label: 'Todas as normas/súmulas' },
-                    ...normGroups.map(item => ({
-                      value: item.group,
-                      label: `${item.group} (${item.pendingOrReviewing} pend. / ${item.total})`,
+                    { value: 'all', label: 'Todos os status' },
+                    { value: 'pending', label: 'Pendentes' },
+                    { value: 'reviewing', label: 'Em fixação' },
+                    { value: 'mastered', label: 'Dominados' },
+                  ]}
+                />
+
+                <SelectField
+                  label="Filtrar por dificuldade"
+                  hideLabel
+                  size="compact"
+                  aria-label="Filtrar por dificuldade"
+                  value={filterDifficulty}
+                  onChange={e =>
+                    setFilterDifficulty(
+                      (e.target as HTMLSelectElement).value as ErrorFlashcardDifficulty | 'all'
+                    )
+                  }
+                  options={[
+                    { value: 'all', label: 'Todas dificuldades' },
+                    ...DIFFICULTY_OPTIONS.map(d => ({ value: d.value, label: d.label })),
+                  ]}
+                />
+
+                <SelectField
+                  label="Filtrar por motivo do erro"
+                  hideLabel
+                  size="compact"
+                  aria-label="Filtrar por motivo do erro"
+                  value={filterCategory}
+                  onChange={e => setFilterCategory((e.target as HTMLSelectElement).value)}
+                  options={[
+                    { value: 'all', label: 'Todos os motivos' },
+                    ...Object.entries(ERROR_CATEGORY_LABELS).map(([key, label]) => ({
+                      value: key,
+                      label,
                     })),
                   ]}
                 />
-              )}
-            </div>
 
-            <InputField
-              label="Buscar flashcard"
-              hideLabel
-              size="compact"
-              type="text"
-              className="w-full sm:w-64"
-              placeholder="Buscar em enunciados e conceitos..."
-              value={searchQuery}
-              onInput={e => setSearchQuery((e.target as HTMLInputElement).value)}
-              aria-label="Buscar flashcard"
-            />
+                <SelectField
+                  label="Filtrar por período"
+                  hideLabel
+                  size="compact"
+                  aria-label="Filtrar por período"
+                  value={filterPeriodDays}
+                  onChange={e =>
+                    setFilterPeriodDays((e.target as HTMLSelectElement).value as '' | '7' | '30')
+                  }
+                  options={[
+                    { value: '', label: 'Qualquer data' },
+                    { value: '7', label: 'Últimos 7 dias' },
+                    { value: '30', label: 'Últimos 30 dias' },
+                  ]}
+                />
+
+                {allTags.length > 0 && (
+                  <SelectField
+                    label="Filtrar por tag"
+                    hideLabel
+                    size="compact"
+                    aria-label="Filtrar por tag"
+                    value={filterTag}
+                    onChange={e => setFilterTag((e.target as HTMLSelectElement).value)}
+                    options={[
+                      { value: 'all', label: 'Todas as tags' },
+                      ...allTags.map(tag => ({ value: tag, label: `#${tag}` })),
+                    ]}
+                  />
+                )}
+
+                {availableCardBancas.length > 0 && (
+                  <SelectField
+                    label="Filtrar por banca"
+                    hideLabel
+                    size="compact"
+                    aria-label="Filtrar por banca"
+                    value={filterBanca}
+                    onChange={e => setFilterBanca((e.target as HTMLSelectElement).value)}
+                    options={[
+                      { value: 'all', label: 'Todas as bancas' },
+                      ...availableCardBancas.map(b => ({ value: b, label: b })),
+                    ]}
+                  />
+                )}
+
+                {normGroups.length > 0 && (
+                  <SelectField
+                    label="Filtrar por norma ou súmula"
+                    hideLabel
+                    size="compact"
+                    aria-label="Filtrar por norma ou súmula"
+                    value={filterNormGroup}
+                    onChange={e => setFilterNormGroup((e.target as HTMLSelectElement).value)}
+                    options={[
+                      { value: 'all', label: 'Todas as normas/súmulas' },
+                      ...normGroups.map(item => ({
+                        value: item.group,
+                        label: `${item.group} (${item.pendingOrReviewing} pend. / ${item.total})`,
+                      })),
+                    ]}
+                  />
+                )}
+              </div>
+
+              <InputField
+                label="Buscar flashcard"
+                hideLabel
+                size="compact"
+                type="text"
+                className="w-full sm:w-64"
+                placeholder="Buscar em enunciados, regras ou tags..."
+                value={searchQuery}
+                onInput={e => setSearchQuery((e.target as HTMLInputElement).value)}
+                aria-label="Buscar flashcard"
+              />
+            </div>
           </div>
 
           {catalogFiltered.length === 0 ? (
-            <div class="text-center py-8 border border-dashed border-border-default rounded-default text-content-secondary text-xs">
-              Nenhum flashcard encontrado com os filtros selecionados.
+            <div class="text-center py-8 border border-dashed border-border-default rounded-default text-content-secondary text-xs space-y-2">
+              <p class="m-0">Nenhum flashcard encontrado com os filtros selecionados.</p>
+              {hasActiveCatalogFilters && (
+                <Button variant="tertiary" size="small" onClick={clearCatalogFilters}>
+                  Limpar filtros
+                </Button>
+              )}
             </div>
           ) : (
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {catalogFiltered.map(card => (
-                <div
-                  key={card.id}
-                  class="p-card rounded-default border border-border-default bg-surface-card space-y-2 relative group text-xs"
-                >
-                  <div class="flex justify-between items-start gap-2">
-                    <span class="font-semibold text-content-primary">
-                      {resolveSubjectName(card.subjectId)} ·{' '}
-                      {resolveTopicName(card.subjectId, card.topicId)}
-                    </span>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <Badge
-                        variant={
-                          card.status === 'mastered'
-                            ? 'success'
-                            : card.status === 'pending'
-                              ? 'info'
-                              : 'warning'
-                        }
+              {catalogFiltered.map(card => {
+                const recurrence = getCardRecurrenceCount(card, recurrenceMap);
+                const diffMeta = DIFFICULTY_OPTIONS.find(
+                  d => d.value === (card.difficulty || 'medium')
+                );
+                const accuracy = getFlashcardAccuracyRate(card);
+                return (
+                  <div
+                    key={card.id}
+                    class="p-card rounded-default border border-border-default bg-surface-card space-y-2 relative text-xs"
+                  >
+                    <div class="flex justify-between items-start gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setDetailCardId(card.id)}
+                        class="text-left font-semibold text-content-primary hover:underline cursor-pointer"
                       >
-                        {card.status === 'mastered'
-                          ? 'Dominado'
-                          : card.status === 'pending'
-                            ? 'Pendente'
-                            : 'Em revisão'}
-                      </Badge>
-                      {onDeleteFlashcard && (
+                        {resolveSubjectName(card.subjectId)} ·{' '}
+                        {resolveTopicName(card.subjectId, card.topicId)}
+                      </button>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <Badge
+                          variant={
+                            card.status === 'mastered'
+                              ? 'success'
+                              : card.status === 'pending'
+                                ? 'info'
+                                : 'warning'
+                          }
+                        >
+                          {card.status === 'mastered'
+                            ? 'Dominado'
+                            : card.status === 'pending'
+                              ? 'Pendente'
+                              : 'Em revisão'}
+                        </Badge>
+                        {onUpdateFlashcard && (
+                          <button
+                            type="button"
+                            class="text-content-tertiary hover:text-content-primary min-h-control min-w-control p-1.5 rounded hover:bg-surface-subtle flex items-center justify-center cursor-pointer"
+                            onClick={() => openEditCardModal(card)}
+                            aria-label="Editar flashcard"
+                          >
+                            <Icon name="pencil" size={14} />
+                          </button>
+                        )}
+                        {onDeleteFlashcard && (
+                          <button
+                            type="button"
+                            class="text-content-tertiary hover:text-red min-h-control min-w-control p-1.5 rounded hover:bg-red-bg flex items-center justify-center cursor-pointer"
+                            onClick={() => onDeleteFlashcard(card.id)}
+                            aria-label="Excluir flashcard"
+                          >
+                            <Icon name="trash" size={14} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      {diffMeta && (
+                        <Badge variant={diffMeta.badgeVariant}>{diffMeta.label}</Badge>
+                      )}
+                      {recurrence > 1 && (
                         <button
                           type="button"
-                          class="text-content-tertiary hover:text-red min-h-control min-w-control p-2 rounded hover:bg-red-bg flex items-center justify-center cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-                          onClick={() => onDeleteFlashcard(card.id)}
-                          aria-label="Excluir flashcard"
+                          onClick={() => filterByTopic(card.subjectId, card.topicId)}
+                          class="cursor-pointer"
+                          title="Filtrar erros deste tópico recorrente"
                         >
-                          <Icon name="trash" size={14} />
+                          <Badge variant="danger" icon="repeat">
+                            Recorrente ×{recurrence}
+                          </Badge>
                         </button>
                       )}
+                      {(card.tags || []).map(tag => (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => setFilterTag(tag)}
+                          class="text-xs px-2 py-0.5 rounded bg-surface-subtle border border-border-subtle text-brand-secondary hover:border-accent cursor-pointer"
+                        >
+                          #{tag}
+                        </button>
+                      ))}
+                    </div>
+
+                    <p class="text-content-primary font-medium m-0">
+                      {card.statementSummary || '(questão registrada com imagem)'}
+                    </p>
+
+                    {card.bancaTrap && (
+                      <div class="p-2 rounded bg-amber-bg text-amber text-xs">
+                        <strong>Pegadinha:</strong> {card.bancaTrap}
+                      </div>
+                    )}
+
+                    <div class="p-2 rounded bg-green-bg text-green text-xs">
+                      <strong>Fundamento:</strong> {card.correctConcept}
+                    </div>
+
+                    <div class="flex flex-wrap justify-between items-center gap-2 text-xs font-mono tabular-nums text-content-tertiary pt-1 border-t border-border-subtle">
+                      <span>
+                        Revisões: {card.reviewCount}
+                        {accuracy !== null ? ` · ${Math.round(accuracy * 100)}%` : ''}
+                      </span>
+                      <div class="flex items-center gap-2">
+                        <span>Próxima: {formatCardDateBr(card.nextReviewDate)}</span>
+                        <Button
+                          variant="tertiary"
+                          size="small"
+                          onClick={() => setDetailCardId(card.id)}
+                        >
+                          Detalhes
+                        </Button>
+                      </div>
                     </div>
                   </div>
-
-                  <p class="text-content-primary font-medium">{card.statementSummary}</p>
-
-                  {card.bancaTrap && (
-                    <div class="p-2 rounded bg-amber-bg text-amber text-xs">
-                      <strong>Pegadinha:</strong> {card.bancaTrap}
-                    </div>
-                  )}
-
-                  <div class="p-2 rounded bg-green-bg text-green text-xs">
-                    <strong>Fundamento:</strong> {card.correctConcept}
-                  </div>
-
-                  <div class="flex justify-between items-center text-xs font-mono tabular-nums text-content-tertiary pt-1 border-t border-border-subtle">
-                    <span>Revisões: {card.reviewCount}</span>
-                    <span>
-                      Próxima:{' '}
-                      {card.nextReviewDate
-                        ? card.nextReviewDate.split('-').reverse().join('/')
-                        : 'Hoje'}
-                    </span>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -874,14 +1006,25 @@ export function ErrorNotebookView({
             {questionDrafts.slice(0, MAX_VISIBLE_DRAFTS).map(draft => (
               <li key={draft.questionId} class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-content-secondary">
-                  <span class="font-mono tabular-nums">{draft.date.split('-').reverse().join('/')}</span> ·{' '}
-                  {resolveSubjectName(draft.subjectId)}
-                  {draft.topicId
-                    ? ` · ${resolveTopicName(draft.subjectId, draft.topicId)}`
-                    : ''}{' '}
-                  · {draft.errorCount === 1 ? '1 erro' : `${draft.errorCount} erros`}
+                  <span class="font-mono tabular-nums">
+                    {draft.date.split('-').reverse().join('/')}
+                  </span>{' '}
+                  · {resolveSubjectName(draft.subjectId)}
+                  {draft.topicId ? ` · ${resolveTopicName(draft.subjectId, draft.topicId)}` : ''} ·{' '}
+                  {draft.errorCount === 1 ? '1 erro' : `${draft.errorCount} erros`}
                 </span>
-                <Button variant="tonal" size="small" onClick={() => openDraft(draft)}>
+                <Button
+                  variant="tonal"
+                  size="small"
+                  onClick={() =>
+                    openNewCardModal({
+                      subjectId: draft.subjectId,
+                      topicId: draft.topicId || undefined,
+                      errorCategory: draft.errorCategory,
+                      questionId: draft.questionId,
+                    })
+                  }
+                >
                   Criar flashcard
                 </Button>
               </li>
@@ -895,142 +1038,46 @@ export function ErrorNotebookView({
         </section>
       )}
 
-      {/* MODAL: CRIAR NOVO CARD DE ERRO */}
-      <Dialog
+      <ErrorFlashcardFormModal
         open={modalOpen}
-        onClose={closeModal}
-        closeOnBackdropClick={!(newStatement.trim() || newCorrectConcept.trim() || newBancaTrap.trim())}
-        title="Novo card de erro e flashcard"
-      >
-        <div class="space-y-4 text-sm">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <SelectField
-              id="errCardSubject"
-              label="Disciplina:"
-              fullWidth
-              value={newSubjectId}
-              onChange={e => handleSubjectChange((e.target as HTMLSelectElement).value)}
-              options={subjects.map(s => ({ value: s.id, label: s.name }))}
-            />
+        onClose={() => {
+          setModalOpen(false);
+          setEditingCard(null);
+          setFormDraft(null);
+        }}
+        subjects={subjects}
+        editingCard={editingCard}
+        initialDraft={formDraft}
+        availableTags={allTags}
+        recurrenceMap={recurrenceMap}
+        todayDate={todayDate}
+        onCreate={input => {
+          onSaveFlashcard?.(input);
+          setCurrentDeckIndex(0);
+        }}
+        onUpdate={onUpdateFlashcard}
+        onSaveCardImage={onSaveCardImage}
+        onLoadCardImage={onLoadCardImage}
+        onDeleteCardImage={onDeleteCardImage}
+      />
 
-            <SelectField
-              id="errCardTopic"
-              label="Tópico:"
-              fullWidth
-              value={newTopicId}
-              onChange={e => setNewTopicId((e.target as HTMLSelectElement).value)}
-              options={
-                currentSubjectTopics.length === 0
-                  ? [{ value: '', label: 'Sem tópico específico' }]
-                  : currentSubjectTopics.map(t => ({ value: t.id, label: t.name }))
-              }
-            />
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <SelectField
-              id="errCardCategory"
-              label="Motivo do erro:"
-              fullWidth
-              value={newErrorCategory}
-              onChange={e => setNewErrorCategory((e.target as HTMLSelectElement).value)}
-              options={Object.entries(ERROR_CATEGORY_LABELS).map(([k, label]) => ({
-                value: k,
-                label,
-              }))}
-            />
-
-            <div>
-              <InputField
-                id="errCardBanca"
-                label="Banca (opcional):"
-                type="text"
-                list="errCardBancasList"
-                placeholder="Ex.: FGV, Cebraspe, FCC"
-                fullWidth
-                value={newBanca}
-                onInput={e => setNewBanca((e.target as HTMLInputElement).value)}
-              />
-              <datalist id="errCardBancasList">
-                {KNOWN_BANCAS.map(b => (
-                  <option key={b} value={b} />
-                ))}
-              </datalist>
-            </div>
-          </div>
-
-          <InputField
-            id="errCardReference"
-            label="Referência normativa / ID da questão (opcional):"
-            type="text"
-            placeholder="Ex.: CF art. 37 §6º, Súmula 473 STF ou TEC #123456"
-            fullWidth
-            value={newReference}
-            onInput={e => setNewReference((e.target as HTMLInputElement).value)}
-          />
-
-          <TextareaField
-            id="errCardStatement"
-            label="Enunciado / contexto da questão:*"
-            fullWidth
-            textareaClassName="h-20"
-            aria-describedby={createAttempted && !newStatement.trim() ? 'errCardRequiredHint' : undefined}
-            error={createAttempted && !newStatement.trim() ? 'Informe o enunciado resumido.' : undefined}
-            placeholder="Ex.: Em contratos administrativos, a alteração unilateral quantitativa pode ultrapassar 25%?"
-            value={newStatement}
-            onInput={e => setNewStatement((e.target as HTMLTextAreaElement).value)}
-          />
-
-          <TextareaField
-            id="errCardTrap"
-            label="Pegadinha da banca / distrator (opcional):"
-            fullWidth
-            textareaClassName="h-16"
-            placeholder="Ex.: Confundir reforma de edifício (até 50%) com compras comuns de bens e serviços (limite de 25%)."
-            value={newBancaTrap}
-            onInput={e => setNewBancaTrap((e.target as HTMLTextAreaElement).value)}
-          />
-
-          <TextareaField
-            id="errCardConcept"
-            label="Conceito correto / fundamento:*"
-            fullWidth
-            textareaClassName="h-20"
-            aria-describedby={createAttempted && !newCorrectConcept.trim() ? 'errCardRequiredHint' : undefined}
-            error={createAttempted && !newCorrectConcept.trim() ? 'Informe o fundamento correto.' : undefined}
-            placeholder="Ex.: Não, para compras comuns o limite é estrito em 25%. Apenas reformas admitem até 50% (Lei 14.133/21)."
-            value={newCorrectConcept}
-            onInput={e => setNewCorrectConcept((e.target as HTMLTextAreaElement).value)}
-          />
-
-          {(!newStatement.trim() || !newCorrectConcept.trim()) && (
-            <p
-              id="errCardRequiredHint"
-              class={`text-xs m-0 ${createAttempted ? 'text-red' : 'text-content-secondary'}`}
-              role={createAttempted ? 'alert' : undefined}
-            >
-              Preencha enunciado e fundamento para salvar o card.
-            </p>
-          )}
-
-          <div class="flex justify-end gap-2 pt-2 border-t border-border-default">
-            <Button variant="ghost" onClick={closeModal}>
-              Cancelar
-            </Button>
-            <Button
-              variant="primary"
-              onClick={handleCreateCard}
-              aria-describedby={
-                !newStatement.trim() || !newCorrectConcept.trim()
-                  ? 'errCardRequiredHint'
-                  : undefined
-              }
-            >
-              Salvar flashcard
-            </Button>
-          </div>
-        </div>
-      </Dialog>
+      <ErrorFlashcardDetailModal
+        card={detailCard}
+        allCards={flashcards}
+        recurrenceMap={recurrenceMap}
+        resolveSubjectName={resolveSubjectName}
+        resolveTopicName={resolveTopicName}
+        onClose={() => setDetailCardId(null)}
+        onEdit={card => openEditCardModal(card)}
+        onReviewSingle={card => {
+          setSingleReviewCardId(card.id);
+          setCurrentDeckIndex(0);
+          setViewMode('deck');
+        }}
+        onDelete={cardId => onDeleteFlashcard?.(cardId)}
+        onSelectCard={card => setDetailCardId(card.id)}
+        onLoadCardImage={onLoadCardImage}
+      />
     </div>
   );
 }
