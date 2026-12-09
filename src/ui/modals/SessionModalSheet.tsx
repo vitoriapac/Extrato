@@ -371,6 +371,7 @@ export function SessionModalSheet({
               label="Dificuldade percebida"
               aria-label="Dificuldade percebida na sessão"
               fullWidth
+              className="w-full min-w-0"
               options={DIFFICULTY_OPTIONS}
               value={difficultyValue}
               onChange={e => onDifficultyChange(e.currentTarget.value)}
@@ -403,7 +404,10 @@ export function SessionModalSheet({
             data-clear={bookmark.clearMarked ? '1' : undefined}
             onToggle={e => onBookmarkToggle(e.currentTarget.open)}
           >
-            <summary>Onde você parou?</summary>
+            <summary>
+              <span>Onde você parou?</span>
+              <Icon name="chevron-down" size={16} class="guided-disclosure-chevron" />
+            </summary>
             <SelectField
               id="sessionBookmarkType"
               label="Material"
@@ -493,9 +497,12 @@ export function SessionModalSheet({
             onToggle={e => onOptionalToggle(e.currentTarget.open)}
           >
             <summary>
-              {hasFieldGroup('study')
-                ? 'Mais detalhes (páginas, aulas, energia e foco)'
-                : 'Mais detalhes (energia e foco)'}
+              <span>
+                {hasFieldGroup('study')
+                  ? 'Mais detalhes (páginas, aulas, energia e foco)'
+                  : 'Mais detalhes (energia e foco)'}
+              </span>
+              <Icon name="chevron-down" size={16} class="guided-disclosure-chevron" />
             </summary>
             <section
               class="session-activity-fields"
@@ -571,6 +578,7 @@ export function SessionModalSheet({
             className="session-notes-label"
             textareaClassName="session-detail-control session-notes"
             fullWidth
+            rows={2}
             aria-label="Observação da sessão"
             placeholder="Ex.: conceitos revistos, dúvidas ou próximos passos"
             value={notesValue}

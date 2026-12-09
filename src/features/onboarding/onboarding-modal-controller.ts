@@ -250,15 +250,9 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     const visible = model.visible && !isDemoMode();
     const overview = document.querySelector('#panel-dashboard .overview-now');
     if (overview) overview.after(entry);
-    // Automatic modal launch on first use with empty base (item 4.4)
+    // Entrada padrão em /app é o card de boas-vindas; /app?start=onboarding abre o assistente direto.
     const inTest = typeof window !== 'undefined' && Boolean((window as any).__EXTRATO_TEST__);
     const wasOpen = Boolean(uiState.onboarding.open);
-    if (!inTest && visible && uiState.onboarding.open === undefined && !uiState.onboarding.completed) {
-      if (!uiState.onboarding.previousFocus && isFocusableCandidate(document.activeElement)) {
-        uiState.onboarding.previousFocus = document.activeElement;
-      }
-      uiState.onboarding.open = true;
-    }
     // Keep entry hidden as static card when modal mode is preferred
     entry.hidden = inTest ? !visible : (!visible || uiState.onboarding.open);
     // Sem etapa concluída, as boas-vindas já oferecem a ação; o roteiro de 4 etapas vive no assistente.
@@ -432,7 +426,14 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     uiState.onboarding.open = true;
     document.body?.classList?.add?.('onboarding-open');
     renderGuidedOnboarding();
-    requestFrame(() => document.getElementById('guidedOnboardingClose')?.focus());
+    requestFrame(() => {
+      document.getElementById('guidedOnboardingClose')?.focus();
+      if (uiState.onboarding.currentStep === 'content' && model.hasContent) {
+        document
+          .querySelector('#guidedOnboardingContent .guided-levels')
+          ?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
   }
 
   function closeGuidedOnboarding({ manual = false }: { manual?: boolean } = {}) {
@@ -549,9 +550,7 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     render();
     activateTab('hoje');
     window?.scrollTo?.({ top: 0, behavior: 'auto' });
-    showToast(
-      'Parabéns! Seu plano semanal está pronto. Demos o pontapé inicial na sua meta de hoje.'
-    );
+    showToast('Plano semanal pronto! Comece pela primeira atividade de hoje.');
     requestFrame(() => {
       const target =
         document.querySelector<HTMLElement>('#firstStepsMission button') ||
@@ -643,6 +642,10 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
         syncGuidedNext(model);
         const cap = document.querySelector('#guidedOnboardingContent .guided-capacity strong');
         if (cap) cap.textContent = formatPlanMinutes(model.availableMinutes);
+        const capSummary = document.querySelector(
+          '#guidedOnboardingContent .guided-capacity-summary'
+        );
+        if (capSummary) capSummary.textContent = model.availabilitySummary || '';
       }
       return;
     }
@@ -671,6 +674,19 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       if (pack) {
         loadStarterPack(pack);
       }
+      return;
+    }
+
+    const profileBtn = target.closest<HTMLElement>('[data-guided-candidate-profile]');
+    if (profileBtn) {
+      const state = getState();
+      state.metas = state.metas || {};
+      state.metas.candidateProfile = normalizeCandidateProfile(
+        profileBtn.dataset.guidedCandidateProfile
+      );
+      state.metas.activityMixOverride = null;
+      scheduleSave();
+      renderGuidedOnboarding();
       return;
     }
 
@@ -711,18 +727,6 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     if (action === 'rest-sunday') {
       applyRestDayHours();
       showToast('Domingo definido como dia de folga.');
-      return;
-    }
-    const profileBtn = (event.target as HTMLElement)?.closest<HTMLElement>('[data-guided-candidate-profile]');
-    if (profileBtn) {
-      const state = getState();
-      state.metas = state.metas || {};
-      state.metas.candidateProfile = normalizeCandidateProfile(
-        profileBtn.dataset.guidedCandidateProfile
-      );
-      state.metas.activityMixOverride = null;
-      scheduleSave();
-      renderGuidedOnboarding();
       return;
     }
     if (action === 'import' && deps.openExamImport) {
@@ -909,11 +913,16 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
           );
           const state = getState();
           state.metas = state.metas || {};
-          state.metas.activityMixOverride = normalizeEditableRatios({
+          const normalized = normalizeEditableRatios({
             theory,
             questions,
             reviews,
           });
+          state.metas.activityMixOverride = normalized;
+          const summaryEl = document.querySelector('.guided-strategy-summary-text');
+          if (summaryEl) {
+            summaryEl.textContent = `${Math.round(normalized.theory * 100)}% Teoria · ${Math.round(normalized.questions * 100)}% Questões · ${Math.round(normalized.reviews * 100)}% Revisões — Ajustar`;
+          }
           scheduleSave();
           return;
         }
@@ -932,6 +941,10 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
           syncGuidedNext(model);
           const cap = document.querySelector('#guidedOnboardingContent .guided-capacity strong');
           if (cap) cap.textContent = formatPlanMinutes(model.availableMinutes);
+          const capSummary = document.querySelector(
+            '#guidedOnboardingContent .guided-capacity-summary'
+          );
+          if (capSummary) capSummary.textContent = model.availabilitySummary || '';
           return;
         }
         if (target?.dataset?.guidedLevel) {

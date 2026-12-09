@@ -195,6 +195,8 @@ test('primeiro uso preserva escolhas e chega à prévia do plano', async ({ page
   await page.locator('#examImportNextBtn').click();
   await expect(page.locator('#examImportOverlay')).toBeHidden();
   expect(await page.evaluate(() => window.__EXTRATO_TEST__.getState().dailyPlans.length)).toBe(0);
+  await expect(overlay).toContainText('Nível inicial por disciplina');
+  await clickButton('Ver prévia');
   await expect(overlay).toContainText('Confira a capacidade e crie o primeiro plano');
   await expect(overlay).toContainText('Distribuição semanal por tópico');
   await expect(overlay).toContainText('alocações semanais por tópico');
@@ -608,7 +610,7 @@ test('missão do primeiro dia é exibida na aba hoje e orienta ativação pós-p
   await expect(missionCard).toBeVisible();
 });
 
-test('tour guiado interativo percorre as 3 paradas essenciais e conclui com sucesso', async ({
+test('tour guiado interativo percorre as 3 paradas contextuais de novo usuário e conclui com sucesso', async ({
   page,
 }) => {
   await page.evaluate(() => {
@@ -627,7 +629,10 @@ test('tour guiado interativo percorre as 3 paradas essenciais e conclui com suce
         items: [{ id: 'item_1', subjectId: 's1', minutes: 60 }],
       },
     ];
+    state.studySessions = [];
+    state.questoes = [];
     localStorage.removeItem('studytrack_first_steps_dismissed');
+    localStorage.removeItem('extrato_first_steps_dismissed');
     api.setState(state);
     api.renderAll();
   });
@@ -640,30 +645,32 @@ test('tour guiado interativo percorre as 3 paradas essenciais e conclui com suce
   const tourPopover = page.locator('#guidedTourPopover');
   await expect(tourPopover).toBeVisible();
 
-  // Parada 1: Hoje
+  // Parada 1: Hoje (destaca card/item do plano de hoje, não só h3)
   await expect(tourPopover).toContainText('1 de 3 · Hoje');
   await expect(tourPopover).toContainText('Comece pelo plano de hoje');
   await expect(page.locator('#panel-hoje')).toBeVisible();
-  await expect(page.locator('.plano-hoje-card h3.is-tour-highlighted')).toHaveCount(1);
+  await expect(page.locator('.plano-hoje-card .is-tour-highlighted, .plano-hoje-card.is-tour-highlighted')).toHaveCount(1);
 
-  // Avança para Parada 2: Visão Geral
+  // Avança para Parada 2: Primeiros Passos / Aquecimento 15 min
   const nextBtn = tourPopover.locator('[data-guided-tour-next="true"]');
   await nextBtn.click();
-  await expect(page.locator('#panel-dashboard')).toBeVisible();
-  await expect(tourPopover).toContainText('2 de 3 · Visão Geral');
-  await expect(tourPopover).toContainText('Veja a próxima ação');
+  await expect(page.locator('#panel-hoje')).toBeVisible();
+  await expect(tourPopover).toContainText('2 de 3 · Primeiros Passos');
+  await expect(tourPopover).toContainText('Dê o primeiro passo em 15 min');
 
-  // Avança para Parada 3: Desempenho
+  // Avança para Parada 3: Visão Geral + CTA de aquecimento
   await nextBtn.click();
-  await expect(page.locator('#panel-desempenho')).toBeVisible();
-  await expect(tourPopover).toContainText('3 de 3 · Desempenho');
-  await expect(tourPopover).toContainText('Entenda sua evolução');
+  await expect(page.locator('#panel-dashboard')).toBeVisible();
+  await expect(tourPopover).toContainText('3 de 3 · Visão Geral');
+  await expect(tourPopover).toContainText('Sempre uma única próxima ação');
+  await expect(tourPopover.locator('[data-guided-tour-warmup="true"]')).toBeVisible();
   await expect(nextBtn).toContainText('Concluir');
 
   // Concluir tour
   await nextBtn.click();
   await expect(tourPopover).toBeHidden();
   await expect(page.locator('.is-tour-highlighted')).toHaveCount(0);
+  await expect(page.locator('#panel-hoje')).toBeVisible();
 });
 
 test('tour guiado atende critérios de acessibilidade e sem overflow em tela compacta', async ({
@@ -686,7 +693,10 @@ test('tour guiado atende critérios de acessibilidade e sem overflow em tela com
         items: [{ id: 'item_1', subjectId: 's1', minutes: 60 }],
       },
     ];
+    state.studySessions = [];
+    state.questoes = [];
     localStorage.removeItem('studytrack_first_steps_dismissed');
+    localStorage.removeItem('extrato_first_steps_dismissed');
     api.setState(state);
     api.renderAll();
   });
@@ -697,6 +707,7 @@ test('tour guiado atende critérios de acessibilidade e sem overflow em tela com
 
   const tourPopover = page.locator('#guidedTourPopover');
   await expect(tourPopover).toBeVisible();
+  await expect(page.locator('#backToTopBtn')).toBeHidden();
 
   // Verifica que não há overflow horizontal em 375px
   const box = await tourPopover.boundingBox();
@@ -716,7 +727,7 @@ test('tour guiado atende critérios de acessibilidade e sem overflow em tela com
   // Navegação para trás por teclado (ArrowLeft)
   const nextBtn = tourPopover.locator('[data-guided-tour-next="true"]');
   await nextBtn.click();
-  await expect(tourPopover).toContainText('Veja a próxima ação');
+  await expect(tourPopover).toContainText('Dê o primeiro passo em 15 min');
   await page.keyboard.press('ArrowLeft');
   await expect(tourPopover).toContainText('Comece pelo plano de hoje');
 
@@ -753,5 +764,26 @@ test('gatilhos de entrada do tour iniciam o fluxo a partir de Instruções e Mod
   await expect(tourPopover).toContainText('Comece pelo plano de hoje');
   await page.keyboard.press('Escape');
   await expect(tourPopover).toBeHidden();
+});
+
+test('aquecimento de 15 min abre cronômetro com meta de 15 min e perfil do candidato alterna na Etapa 1', async ({
+  page,
+}) => {
+  await page.locator(OPEN_GUIDED).first().click();
+  const overlay = page.locator('#guidedOnboardingOverlay');
+  const profileBtn = overlay.locator('[data-guided-candidate-profile="intermediario"]');
+  await profileBtn.click();
+  await expect(profileBtn).toHaveAttribute('aria-pressed', 'true');
+  await overlay.locator('#guidedExamDate').fill('2027-03-14');
+  await overlay.locator('[data-guided-action="next"]').click();
+  await overlay.locator('[data-guided-availability-preset="work_study"]').click();
+  await overlay.locator('[data-guided-action="next"]').click();
+  await overlay.locator('[data-guided-action="next"]').click();
+  await overlay.locator('[data-guided-action="create-plan"]').click();
+
+  const warmupBtn = page.locator('#firstStepsMissionCard [data-first-steps-action="start-quick-warmup"]');
+  await expect(warmupBtn).toBeVisible();
+  await warmupBtn.click();
+  await expect(page.locator('#timerFocusSubtitle')).toContainText('Aquecimento · Meta de 15 min');
 });
 

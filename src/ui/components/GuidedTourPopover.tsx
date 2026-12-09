@@ -21,9 +21,11 @@ export interface GuidedTourPopoverProps {
   isLast: boolean;
   positionStyle?: Record<string, string>;
   targetRect?: SpotlightRect | null;
+  showWarmupCta?: boolean;
   onNext?: () => void;
   onPrev?: () => void;
   onClose?: () => void;
+  onWarmupAction?: () => void;
 }
 
 export function GuidedTourPopover({
@@ -34,18 +36,15 @@ export function GuidedTourPopover({
   isLast,
   positionStyle = {},
   targetRect = null,
+  showWarmupCta = false,
   onNext,
   onPrev,
   onClose,
+  onWarmupAction,
 }: GuidedTourPopoverProps): JSX.Element {
   const popoverRef = useRef<HTMLDivElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (document.activeElement && document.activeElement !== document.body) {
-      previousFocusRef.current = document.activeElement as HTMLElement;
-    }
-
     // Auto-focus no botão de próxima ação do tour
     const timer = setTimeout(() => {
       const nextBtn = popoverRef.current?.querySelector<HTMLElement>(
@@ -55,11 +54,6 @@ export function GuidedTourPopover({
     }, 50);
 
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose?.();
-        return;
-      }
       if (e.key === 'Tab') {
         const popover = popoverRef.current;
         if (!popover) return;
@@ -85,11 +79,8 @@ export function GuidedTourPopover({
     return () => {
       clearTimeout(timer);
       window.removeEventListener('keydown', handleKeyDown);
-      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
-        previousFocusRef.current.focus();
-      }
     };
-  }, [currentIndex, onClose]);
+  }, [currentIndex]);
 
   return (
     <div
@@ -144,7 +135,7 @@ export function GuidedTourPopover({
       >
         <Card
           variant="primary"
-          className="shadow-xl border-2 border-accent rounded-default p-4 bg-brand text-on-brand"
+          className="shadow-xl border-2 border-highlight-strong rounded-default p-4 bg-brand text-on-brand"
         >
           <div className="flex flex-col gap-3">
             {/* Cabeçalho */}
@@ -175,6 +166,21 @@ export function GuidedTourPopover({
               {step.message}
             </p>
 
+            {showWarmupCta && onWarmupAction && (
+              <div className="pt-1">
+                <Button
+                  variant="secondary"
+                  size="small"
+                  onClick={onWarmupAction}
+                  data-guided-tour-warmup="true"
+                  className="w-full justify-center font-semibold"
+                  iconLeft="timer"
+                >
+                  Iniciar aquecimento (15 min)
+                </Button>
+              </div>
+            )}
+
             {/* Controles de Navegação */}
             <div className="flex items-center justify-between gap-2 pt-2 border-t border-on-brand/20 mt-1">
               <Button
@@ -182,7 +188,7 @@ export function GuidedTourPopover({
                 size="small"
                 onClick={onPrev}
                 disabled={isFirst}
-                className="text-on-brand hover:bg-on-brand/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-on-header"
+                className="guided-tour-prev-btn hover:bg-on-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-on-header"
                 aria-label="Parada anterior"
               >
                 <Icon name="arrow-left" size={14} class="shrink-0" />
@@ -194,7 +200,7 @@ export function GuidedTourPopover({
                   <span
                     key={idx}
                     className={`inline-block w-2 h-2 rounded-full transition-colors ${
-                      idx === currentIndex ? 'bg-accent' : 'bg-on-brand/30'
+                      idx === currentIndex ? 'bg-highlight' : 'bg-on-brand/30'
                     }`}
                   />
                 ))}

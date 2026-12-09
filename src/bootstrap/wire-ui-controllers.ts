@@ -209,6 +209,23 @@ export function wireUiControllers(deps: WireUiControllersDeps) {
     openWeeklyClose: () => planningUi?.weeklyCloseModalController?.openWeeklyClose?.(),
     startGuidedTimerSession: (opts: any) =>
       executionUi?.studyTimerRuntime?.startGuidedTimerSession?.(opts),
+    startQuickWarmup: () => {
+      const plan = executionUi?.todayTabController?.todayDailyStudyPlan?.();
+      const first = plan?.items?.find(
+        (it: any) => it.status !== 'completed' && it.status !== 'skipped'
+      );
+      if (first) {
+        executionUi?.studyTimerRuntime?.startPlannedActivity?.(first.id, {
+          targetMinutes: 15,
+          warmup: true,
+        });
+      } else {
+        executionUi?.studyTimerRuntime?.startGuidedTimerSession?.({
+          targetMinutes: 15,
+          sessionOrigin: 'quick',
+        });
+      }
+    },
   });
 
   executionUi = wireExecutionAndOnboardingUi({

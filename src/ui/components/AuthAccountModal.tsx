@@ -287,9 +287,14 @@ export function AuthAccountModal({
     if (!onRequestMagicLink) return;
     setStatusMessage(null);
     setErrorMessage(null);
+    const trimmedEmail = emailInput.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrorMessage('Informe um endereço de e-mail válido.');
+      return;
+    }
     setIsSending(true);
     try {
-      const result = await onRequestMagicLink(emailInput);
+      const result = await onRequestMagicLink(trimmedEmail);
       if (result.success) {
         setStatusMessage(
           'Enviamos um link de acesso para o seu e-mail. Basta clicar nele para conectar e sincronizar seus estudos.'
@@ -933,7 +938,7 @@ export function AuthAccountModal({
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} class="flex flex-col gap-5 text-content-primary">
+        <form onSubmit={handleSubmit} noValidate class="flex flex-col gap-5 text-content-primary">
           <p class="text-sm text-content-secondary leading-relaxed m-0">
             {hasLocalData
               ? 'Seus dados já estão salvos neste navegador. Com a conta grátis você recebe o resumo semanal por e-mail. No Pro, seus estudos ganham backup automático na nuvem e sincronizam entre computador e celular.'
@@ -1073,7 +1078,9 @@ export function AuthAccountModal({
                   <div class="flex flex-col gap-1">
                     <span>{errorMessage}</span>
                     <span class="text-content-secondary">
-                      Confira o formato do e-mail digitado ou tente o acesso rápido acima.
+                      {onClerkSignIn
+                        ? 'Confira o formato do e-mail digitado ou tente o acesso rápido acima.'
+                        : 'Confira o e-mail digitado ou continue sem conta — seus estudos já ficam salvos neste navegador.'}
                     </span>
                   </div>
                 </div>
@@ -1110,7 +1117,7 @@ export function AuthAccountModal({
                 variant="ghost"
                 size="small"
                 onClick={onClose}
-                className="w-full sm:w-auto rounded text-content-secondary"
+                className="w-full sm:w-auto shrink-0 sm:whitespace-nowrap rounded text-content-secondary"
               >
                 Continuar sem conta (salvar neste navegador)
               </Button>

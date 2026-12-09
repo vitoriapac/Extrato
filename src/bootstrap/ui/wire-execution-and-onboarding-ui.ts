@@ -201,7 +201,7 @@ export function wireExecutionAndOnboardingUi(deps: Record<string, any>) {
     metaHoursToday: goalsBlueprintService.metaHoursToday,
     hasStartedStudyTimer: () => studyTimerRuntime.hasStartedStudyTimer(),
     openStudyTimerFocus: () => timerUiController.openStudyTimerFocus(),
-    startPlannedActivity: itemId => studyTimerRuntime.startPlannedActivity(itemId),
+    startPlannedActivity: (itemId, opts) => studyTimerRuntime.startPlannedActivity(itemId, opts),
     openGuidedOnboarding: (opts?: any) => onboardingModalController.openGuidedOnboarding(opts),
     onDismissFirstSteps: () => todayTabController.dismissFirstSteps(),
     onRestoreFirstSteps: () => todayTabController.restoreFirstSteps(),
@@ -216,7 +216,17 @@ export function wireExecutionAndOnboardingUi(deps: Record<string, any>) {
         if (!(getState().questoes || []).length) {
           (document.getElementById('addQuestaoRowBtn') as HTMLElement | null)?.click();
         }
-      } else if (action === 'start-first-session' || action === 'start-quick-warmup') {
+      } else if (action === 'start-quick-warmup') {
+        const plan = todayTabController.todayDailyStudyPlan();
+        const first = plan?.items?.find(
+          (it: any) => it.status !== 'completed' && it.status !== 'skipped'
+        );
+        if (first) {
+          studyTimerRuntime.startPlannedActivity(first.id, { targetMinutes: 15, warmup: true });
+        } else {
+          studyTimerRuntime.startGuidedTimerSession({ targetMinutes: 15, sessionOrigin: 'quick' });
+        }
+      } else if (action === 'start-first-session') {
         const plan = todayTabController.todayDailyStudyPlan();
         const first = plan?.items?.find(
           (it: any) => it.status !== 'completed' && it.status !== 'skipped'

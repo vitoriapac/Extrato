@@ -88,6 +88,7 @@ test('passo 2 mostra aviso antecipado do limite gratuito quando seleção excede
   assert.match(withLimit, /class="exam-import-limit"/);
   assert.match(withLimit, /até 8 disciplinas/);
   assert.match(withLimit, /Inglês, Física/);
+  assert.match(withLimit, /Desmarque disciplinas abaixo/);
   assert.doesNotMatch(
     renderSelectionStep({ preset: { examTags: [], subjects }, visibleSubjects: subjects }, { escapeHtml: esc, escapeAttr: esc }),
     /exam-import-limit/

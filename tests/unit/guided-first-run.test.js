@@ -6,6 +6,7 @@ import {
   AVAILABILITY_PRESETS,
   applyOnboardingDateShortcut,
   calculatePlanFeasibility,
+  formatWeeklyAvailabilitySummary,
 } from '../../src/application/onboarding/build-onboarding-view-model.js';
 import { buildFirstStepsMission } from '../../src/application/onboarding/build-first-steps-mission.js';
 import { validateManualSubjects } from '../../src/application/onboarding/manual-subject-drafts.js';
@@ -16,6 +17,8 @@ import {
   closeTour,
   GUIDED_TOUR_STEPS,
   ESSENTIAL_TOUR_STEPS,
+  NEW_USER_TOUR_STEPS,
+  selectGuidedTourSteps,
 } from '../../src/domain/onboarding/guided-tour-steps.js';
 
 test('rascunho manual exige nomes de disciplina e tópico', () => {
@@ -252,4 +255,26 @@ test('ESSENTIAL_TOUR_STEPS — gerencia 3 paradas focadas no primeiro uso do est
 
   const done = nextTourStep(step3);
   assert.equal(done.active, false);
+});
+
+test('selectGuidedTourSteps adapta paradas para novo usuário sem sessões vs demo/recorrente', () => {
+  const newUserSteps = selectGuidedTourSteps({ hasStudyData: false, isDemoMode: false });
+  assert.equal(newUserSteps, NEW_USER_TOUR_STEPS);
+  assert.equal(newUserSteps.length, 3);
+  assert.equal(newUserSteps[0].tab, 'hoje');
+  assert.equal(newUserSteps[1].id, 'first-session-warmup');
+  assert.equal(newUserSteps[2].tab, 'dashboard');
+  assert.equal(newUserSteps[2].ctaAction, 'start-warmup');
+
+  assert.equal(selectGuidedTourSteps({ hasStudyData: true, isDemoMode: false }), ESSENTIAL_TOUR_STEPS);
+  assert.equal(selectGuidedTourSteps({ hasStudyData: false, isDemoMode: true }), ESSENTIAL_TOUR_STEPS);
+  assert.equal(selectGuidedTourSteps({ mode: 'full' }), GUIDED_TOUR_STEPS);
+});
+
+test('formatWeeklyAvailabilitySummary resume dias consecutivos e folgas', () => {
+  assert.equal(
+    formatWeeklyAvailabilitySummary({ 0: 0, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 4 }),
+    'Seg–Sex 2h · Sáb 4h · Dom folga'
+  );
+  assert.equal(formatWeeklyAvailabilitySummary({}), 'Nenhum dia definido ainda');
 });

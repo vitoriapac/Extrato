@@ -4,6 +4,7 @@ export type ProgressBarProps = JSX.IntrinsicElements['div'] & {
   value: number;
   max?: number;
   label?: string;
+  hideLabel?: boolean;
   showValueText?: boolean;
   variant?: 'default' | 'success' | 'warning' | 'danger';
   className?: string;
@@ -13,6 +14,7 @@ export function ProgressBar({
   value,
   max = 100,
   label = '',
+  hideLabel = false,
   showValueText = false,
   variant = 'default',
   className = '',
@@ -36,9 +38,9 @@ export function ProgressBar({
       class={`ui-progress flex flex-col gap-1 w-full${className ? ` ${className}` : ''}`}
       {...rest}
     >
-      {(label || showValueText) && (
+      {((label && !hideLabel) || showValueText) && (
         <div class="flex justify-between items-center text-xs font-data text-secondary">
-          {label && <span class="ui-progress__label">{label}</span>}
+          {label && !hideLabel && <span class="ui-progress__label">{label}</span>}
           {showValueText && <span class="ui-progress__value font-medium">{percentage}%</span>}
         </div>
       )}

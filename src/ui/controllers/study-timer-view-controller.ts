@@ -131,7 +131,11 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
 
     const subtitleEl = document.getElementById('timerFocusSubtitle');
     if (subtitleEl) {
-      subtitleEl.textContent = `${activityLabels[active.type || 'study'] || activityLabels.study} · ${minutes ? `Meta de ${formatPlanMinutes(minutes)}` : 'Sem meta de tempo'}`;
+      const prefix =
+        active.sessionOrigin === 'quick'
+          ? 'Aquecimento'
+          : activityLabels[active.type || 'study'] || activityLabels.study;
+      subtitleEl.textContent = `${prefix} · ${minutes ? `Meta de ${formatPlanMinutes(minutes)}` : 'Sem meta de tempo'}`;
     }
 
     const resumeEl = document.getElementById('timerFocusResume');

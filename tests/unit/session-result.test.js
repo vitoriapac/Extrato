@@ -149,6 +149,12 @@ test('resultado mostra variação da prontidão e revisões agendadas pela sess�
     day: { before: { studiedMinutes: 35 }, after: { studiedMinutes: 80, plannedMinutes: 80 }, total: 1 },
   });
   assert.equal(withGoal.effects.goal, '80 min de 80 min · cumprida');
+  const subMinuteGoal = buildSessionResultViewModel({ ...session, durationSeconds: 15 }, null, false, {
+    ...options,
+    outcome,
+    day: { before: { studiedMinutes: 0 }, after: { studiedMinutes: 0.25, plannedMinutes: 60 }, total: 1 },
+  });
+  assert.equal(subMinuteGoal.effects.goal, '< 1 min de 60 min');
   const html = renderSessionResult(model, { escapeHtml: String });
   assert.match(html, /Prontidão de hoje \(prévia\)<\/dt><dd>46 → 48\/100 <span class="session-effects__delta">\(\+2\)/);
   assert.match(html, /O índice reúne diferentes sinais/);

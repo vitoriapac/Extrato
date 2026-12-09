@@ -126,8 +126,12 @@ function sessionEffects(
 ) {
   if (!outcome) return null;
   const planned = Number(day?.after?.plannedMinutes) || 0;
+  const studiedRaw = Number(day?.after?.studiedMinutes) || 0;
+  const studiedRounded = Math.round(studiedRaw);
+  const studiedLabel =
+    studiedRaw > 0 && studiedRounded === 0 ? '< 1 min' : formatMinutes(studiedRounded);
   const goal = planned
-    ? `${formatMinutes(Math.round(day.after.studiedMinutes))} de ${formatMinutes(planned)}${day.after.studiedMinutes >= planned ? ' · cumprida' : ''}`
+    ? `${studiedLabel} de ${formatMinutes(planned)}${studiedRaw >= planned ? ' · cumprida' : ''}`
     : null;
   const { before: rawBefore, after: rawAfter } = outcome.readiness || {};
   const before = typeof rawBefore === 'object' && rawBefore !== null ? rawBefore.value : rawBefore;

@@ -55,6 +55,37 @@ export const AVAILABILITY_PRESETS: readonly AvailabilityPreset[] = Object.freeze
   },
 ]);
 
+export function formatWeeklyAvailabilitySummary(
+  hoursByDay: Record<string, unknown> | null | undefined
+): string {
+  const labels = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const fmt = (h: number) => {
+    const rounded = Math.round(h * 100) / 100;
+    return `${String(rounded).replace('.', ',')}h`;
+  };
+  const values = order.map(d => ({
+    day: d,
+    label: labels[d],
+    hours: Math.max(0, Number(hoursByDay?.[String(d)]) || 0),
+  }));
+  if (values.every(v => v.hours === 0)) return 'Nenhum dia definido ainda';
+
+  const segments: string[] = [];
+  let i = 0;
+  while (i < values.length) {
+    const curr = values[i];
+    let j = i;
+    while (j + 1 < values.length && values[j + 1].hours === curr.hours) {
+      j++;
+    }
+    const rangeLabel = i === j ? curr.label : `${curr.label}–${values[j].label}`;
+    segments.push(curr.hours > 0 ? `${rangeLabel} ${fmt(curr.hours)}` : `${rangeLabel} folga`);
+    i = j + 1;
+  }
+  return segments.join(' · ');
+}
+
 export function applyOnboardingDateShortcut(todayStr: string, offsetDays: number): string {
   const parsed = parseLocalDate(todayStr) || new Date();
   const target = new Date(parsed.getTime());
@@ -371,6 +402,7 @@ export function buildOnboardingViewModel({
     routineSustainability,
     activeDateShortcut,
     activeAvailabilityPreset,
+    availabilitySummary: formatWeeklyAvailabilitySummary(hoursByDay),
     planFeasibility,
     subjects: subjectModels,
     // A chosen catalog exam leads with its own edital; otherwise the starter packs lead.

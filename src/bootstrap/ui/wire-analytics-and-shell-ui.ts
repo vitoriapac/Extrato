@@ -137,6 +137,18 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
     window,
     activateTab,
     showToast,
+    getTourContext: () => {
+      const state = getState();
+      const hasStudyData =
+        (Array.isArray(state?.studySessions) && state.studySessions.length > 0) ||
+        (Array.isArray(state?.questoes) && state.questoes.length > 0);
+      return {
+        hasStudyData,
+        isDemoMode: Boolean(isDemoMode),
+        activeTab: activeTabName?.(),
+      };
+    },
+    onCompleteAction: () => deps.startQuickWarmup?.(),
   });
 
   const analysisNavigationController = createAnalysisNavigationController({

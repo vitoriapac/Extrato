@@ -508,3 +508,54 @@ test('onboardingModalController: importação exibe estado de carregamento no bo
   assert.equal(importBtn.attrs['aria-busy'], undefined);
   assert.equal(importBtn.innerHTML, 'Carregar edital do catálogo');
 });
+
+test('onboardingModalController: clicar em perfil do candidato atualiza candidateProfile', async () => {
+  const { document } = createMockDom();
+  const state = {
+    examDate: '2027-05-01',
+    metas: { horasPorDia: { '1': 2 }, candidateProfile: 'iniciante', activityMixOverride: { theory: 0.5, questions: 0.3, reviews: 0.2 } },
+    subjects: [],
+  };
+  const uiState = { onboarding: { open: true, currentStep: 'goal', presetId: null } };
+  let saved = 0;
+  const controller = createOnboardingModalController({
+    document,
+    getState: () => state,
+    getUiState: () => uiState,
+    isDemoMode: () => false,
+    ensureExamCatalog: async () => {},
+    showToast: () => {},
+    escapeHtml: s => s,
+    escapeAttr: s => s,
+    formatPlanMinutes: m => `${m}m`,
+    todayISO: () => '2026-10-28',
+    examPresets: [],
+    difficultyOptions: ['Fácil', 'Médio', 'Difícil'],
+    subjectService: { updateTopic: () => {} },
+    getSubjectById: () => null,
+    activeSubjects: () => [],
+    scheduleSave: () => { saved++; },
+    persistAndRender: () => {},
+    buildStudyPlanProposal: () => null,
+    calculateStudyPlanPreview: () => {},
+    getStudyPlanPreview: () => null,
+    confirmStudyPlan: () => {},
+    calculateDailyPlanPreview: () => {},
+    getDailyPlanPreview: () => null,
+    confirmDailyPlanPreview: () => {},
+    render: () => {},
+    activateTab: () => {},
+    syncModalShell: () => {},
+  });
+
+  const target = {
+    dataset: { guidedCandidateProfile: 'intermediario' },
+    closest(sel) {
+      return sel === '[data-guided-candidate-profile]' ? this : null;
+    },
+  };
+  await controller.handleOverlayClick(/** @type {any} */ ({ target }));
+  assert.equal(state.metas.candidateProfile, 'intermediario');
+  assert.equal(state.metas.activityMixOverride, null);
+  assert.equal(saved, 1);
+});

@@ -430,7 +430,10 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
     updateTimerControls();
   }
 
-  function startPlannedActivity(itemId: string) {
+  function startPlannedActivity(
+    itemId: string,
+    opts?: { targetMinutes?: number | null; warmup?: boolean }
+  ) {
     const state = getState();
     const found = findDailyPlanItem(itemId);
     if (!found) {
@@ -458,12 +461,18 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
         return;
       }
     }
+    const remainingMinutes = Math.ceil(execution.remainingSeconds / 60);
+    const targetMinutes =
+      opts?.targetMinutes != null && opts.targetMinutes > 0
+        ? Math.min(Math.round(opts.targetMinutes), Math.max(1, remainingMinutes))
+        : remainingMinutes;
     Object.assign(state.activeTimer, {
       subjectId: item.subjectId || null,
       topicId: item.topicId || null,
       type: item.type || 'study',
       planItemId: item.id,
-      targetMinutes: Math.ceil(execution.remainingSeconds / 60),
+      targetMinutes,
+      sessionOrigin: opts?.warmup ? 'quick' : 'regular',
     });
     item.executedSeconds = execution.executedSeconds;
     item.status = 'in_progress';

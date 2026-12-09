@@ -68,7 +68,10 @@ export interface TodayTabControllerContext {
   metaHoursToday?: () => number;
   hasStartedStudyTimer?: () => boolean;
   openStudyTimerFocus?: () => void;
-  startPlannedActivity?: (planItemId: string) => void;
+  startPlannedActivity?: (
+    planItemId: string,
+    opts?: { targetMinutes?: number | null; warmup?: boolean }
+  ) => void;
   openGuidedOnboarding?: (opts?: any) => void;
   guidedTourController?: { start: () => void };
   whatIfController?: { open: () => void };

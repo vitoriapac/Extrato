@@ -310,7 +310,7 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
     }
   }
 
-  function closeExamImport({ completed = false }: { completed?: boolean } = {}) {
+  function closeExamImport(_opts: { completed?: boolean } = {}) {
     if (mountNode && !modalViewState.open) return;
     const origin = examImportOrigin;
     editalImportFacade.cancel();
@@ -322,7 +322,7 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
     }
     if (origin === 'onboarding') {
       if (ctx.resumeGuidedOnboarding) {
-        ctx.resumeGuidedOnboarding(completed ? 'plan' : 'content');
+        ctx.resumeGuidedOnboarding('content');
       }
     } else {
       examImportState.previousFocus?.focus();

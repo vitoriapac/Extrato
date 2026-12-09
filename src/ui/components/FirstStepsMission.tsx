@@ -85,7 +85,10 @@ export function FirstStepsMission({
               variant="ghost"
               size="small"
               data-guided-tour-start="true"
-              onClick={onStartTour}
+              onClick={e => {
+                e.stopPropagation();
+                onStartTour?.();
+              }}
               aria-label="Iniciar tour rápido pelas áreas do aplicativo"
             >
               <Icon name="compass" size={14} class="mr-1 inline-block shrink-0" />
@@ -118,6 +121,7 @@ export function FirstStepsMission({
               value={model.progressPercent}
               max={100}
               label="Progresso da ativação prática"
+              hideLabel
               variant="default"
             />
           </div>
