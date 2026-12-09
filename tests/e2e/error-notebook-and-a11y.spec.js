@@ -88,7 +88,7 @@ test('Caderno de Erros alterna visão, cria flashcard e processa repetição esp
   await goodRatingBtn.click();
 
   // Alterna para o catálogo de todos os cards
-  const catalogBtn = mount.getByRole('button', { name: /Todos/i });
+  const catalogBtn = mount.getByRole('button', { name: /^Todos \(\d+\)$/ });
   await catalogBtn.click();
 
   // Verifica que o card aparece no catálogo

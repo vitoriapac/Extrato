@@ -57,6 +57,11 @@ test('landing separada abre /app sem alterar dados armazenados', async ({ page }
   await expect(page.getByRole('heading', { name: 'Extrato de Estudos', exact: true })).toHaveCount(
     0
   );
+  const telemetryBanner = page.locator('[data-telemetry-banner="open"]');
+  if (await telemetryBanner.isVisible()) {
+    await telemetryBanner.getByRole('button', { name: 'Recusar' }).click();
+    await expect(telemetryBanner).toBeHidden();
+  }
   const wordmark = page.locator('.landing-wordmark');
   await wordmark.scrollIntoViewIfNeeded();
   await expect(wordmark).toHaveAttribute('data-reveal', 'shown');

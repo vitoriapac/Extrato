@@ -73,7 +73,9 @@ for (const viewport of viewports) {
 
 test('regressão visual dos componentes críticos em desktop', async ({ page }) => {
   await openStableDemo(page, { width: 1440, height: 900 });
-  await page.locator('.demo-banner').evaluate(element => (element.hidden = true));
+  await page
+    .locator('.demo-banner, [data-telemetry-banner="open"]')
+    .evaluateAll(elements => elements.forEach(element => (element.hidden = true)));
   await page.evaluate(() => scrollTo(0, 600));
   await expect(page.locator('.sticky-shell')).toHaveClass(/is-compact/);
   await expect(page.locator('.compact-header')).toHaveScreenshot(

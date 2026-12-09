@@ -92,7 +92,23 @@ test('isola, reinicia e encerra a demonstração sem alterar o estado real', asy
     const api = window.__EXTRATO_TEST__;
     await api.settleSaves();
     const state = structuredClone(api.getState());
-    state.subjects = [{ id: 'real-subject', name: 'Registro real preservado', topics: [] }];
+    state.subjects = [
+      {
+        id: 'real-subject',
+        name: 'Registro real preservado',
+        topics: [{ id: 'real-topic', name: 'Tópico real preservado', status: 'Em andamento' }],
+      },
+    ];
+    state.questoes = [
+      {
+        id: 'real-q-1',
+        date: '2026-01-10',
+        subjectId: 'real-subject',
+        topicId: 'real-topic',
+        resolved: 30,
+        correct: 24,
+      },
+    ];
     state.updatedAt = '2099-01-01T12:00:00.000Z';
     api.setState(state);
     await new Promise((resolve, reject) => {
@@ -156,7 +172,7 @@ test('isola, reinicia e encerra a demonstração sem alterar o estado real', asy
   await activateTab(page, 'desempenho');
   await openPerformanceSection(page, 'subjects');
   // O progresso por disciplina mora no modo Progresso da comparação; basta o registro real estar na página.
-  await expect(page.getByTitle('Registro real preservado')).toBeAttached();
+  await expect(page.getByTitle('Registro real preservado', { exact: true })).toBeAttached();
 });
 
 test('encerra a demo em uma nova sessão do navegador', async ({ browser }) => {

@@ -4,7 +4,9 @@ import { openDemo, activateTab, selectSubjectCombobox } from './helpers.js';
 test.describe('no celular', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test('aviso curto ocupa uma linha logo acima da barra inferior (F2)', async ({ page }) => {
+  test('aviso curto ocupa uma linha no topo sem colidir com a barra inferior (F2)', async ({
+    page,
+  }) => {
     await openDemo(page);
     await page.evaluate(() => {
       const toast = document.getElementById('toast');
@@ -14,8 +16,14 @@ test.describe('no celular', () => {
     const toast = await page.locator('#toast').boundingBox();
     const bar = await page.locator('.primary-nav-shell').boundingBox();
     expect(toast.height).toBeLessThan(40);
+    expect(toast.y).toBeGreaterThanOrEqual(8);
+    expect(toast.y).toBeLessThan(140);
     expect(toast.y + toast.height).toBeLessThanOrEqual(bar.y);
-    expect(bar.y - (toast.y + toast.height)).toBeLessThan(16);
+    const telemetryBanner = page.locator('[data-telemetry-banner="open"]');
+    if (await telemetryBanner.isVisible()) {
+      const banner = await telemetryBanner.boundingBox();
+      expect(toast.y + toast.height).toBeLessThanOrEqual(banner.y);
+    }
   });
 
   test('botão Filtros abre e fecha os filtros da Agenda', async ({ page }) => {
@@ -83,7 +91,7 @@ test('Ctrl+K continua abrindo a busca no desktop (F3)', async ({ page }) => {
   await expect(page.locator('#globalSearchInput')).toBeFocused();
 });
 
-test('resultado da sessão mostra prontidão e meta do dia e meta do dia (F5)', async ({ page }) => {
+test('resultado da sessão mostra prontidão e plano do dia (F5)', async ({ page }) => {
   await openDemo(page);
   await activateTab(page, 'hoje');
   await selectSubjectCombobox(page, '#timerSubjectSelect', { index: 1 });
@@ -95,7 +103,7 @@ test('resultado da sessão mostra prontidão e meta do dia e meta do dia (F5)', 
   await page.locator('#sessionModalSaveBtn').click();
   const effects = page.locator('#sessionResult .session-effects');
   await expect(effects).toContainText('Prontidão');
-  await expect(effects).toContainText('Meta do dia');
+  await expect(effects).toContainText('Plano do dia');
 });
 
 test('Alex (Power User) — encadeamento pós-sessão de estudo para questões do mesmo tópico', async ({
