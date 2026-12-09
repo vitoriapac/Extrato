@@ -111,6 +111,7 @@ export interface DashboardTabControllerDeps {
   heatmapMetricLevel?: (summary: any, metric: string) => number;
   computeStreak?: (dates: any) => number;
   activeSubjects?: () => any[];
+  examScopedSubjects?: () => any[];
   activeTopics?: () => any[];
   subjectProgress?: (subject: any) => number;
   entitySubjectName?: (item: any) => string;
@@ -801,8 +802,9 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
   function renderSubjectProgressBars(): void {
     if (!doc) return;
     const bars = doc.getElementById('progressBars');
-    if (bars && deps.activeSubjects) {
-      const allSubjects = deps.activeSubjects();
+    const getSubjects = deps.examScopedSubjects || deps.activeSubjects;
+    if (bars && getSubjects) {
+      const allSubjects = getSubjects();
       mountProgressBars(
         bars,
         allSubjects.map((s: any) => ({

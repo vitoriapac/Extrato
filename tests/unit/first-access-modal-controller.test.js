@@ -277,3 +277,39 @@ test('first-access-modal-controller — ?landing=1 e #openSalesLandingBtn abrem 
   listeners['btn:click']();
   assert.equal(controller.getActiveView(), 'landing');
 });
+
+test('first-access-modal-controller — ?start=onboarding abre assistente mesmo com dados locais anteriores', () => {
+  let started = 0;
+  let replacedUrl = '';
+  const mockWindow = {
+    location: { search: '?start=onboarding', pathname: '/app', href: 'http://localhost/app?start=onboarding' },
+    history: {
+      state: null,
+      replaceState: (_s, _t, next) => {
+        replacedUrl = next;
+      },
+    },
+    document: {},
+    addEventListener: () => {},
+  };
+
+  const controller = createFirstAccessModalController({
+    getContainer: () => ({ _preactRoot: null }),
+    getState: () => ({
+      subjects: [{ id: 's1', name: 'Português', topics: [{ id: 't1', name: 'Crase' }] }],
+      studySessions: [{ id: 'ses-1' }],
+    }),
+    isDemoMode: () => false,
+    isTestMode: () => false,
+    window: mockWindow,
+    onStartGuidedPlan: () => {
+      started += 1;
+    },
+    onStartDemo: () => {},
+  });
+
+  const triggered = controller.checkAndTrigger();
+  assert.equal(triggered, true);
+  assert.equal(started, 1);
+  assert.equal(replacedUrl, '/app');
+});

@@ -7,6 +7,7 @@
  * com garantia absoluta de isolamento e zero mutação do estado persistido.
  */
 
+import { formatDecimal } from '../../core/format-number.js';
 import { calculateReadinessScore, clampMetric } from '../analytics/readiness-score.js';
 
 export interface WhatIfSimulationInput {
@@ -204,7 +205,7 @@ export function simulateWhatIfScenario(
   if (dailyMinutesDelta > 0) {
     const weeklyAddHours = Math.round(((dailyMinutesDelta * 7) / 60) * 10) / 10;
     insights.push(
-      `+${dailyMinutesDelta} min/dia somam ${weeklyAddHours} horas extras por semana (+${Math.round(totalExtraMinutesInHorizon / 60)}h no horizonte de ${horizonDays} dias).`
+      `+${dailyMinutesDelta} min/dia somam ${formatDecimal(weeklyAddHours)} horas extras por semana (+${Math.round(totalExtraMinutesInHorizon / 60)}h no horizonte de ${horizonDays} dias).`
     );
     if (additionalTopicsCovered > 0) {
       insights.push(

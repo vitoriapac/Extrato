@@ -80,15 +80,27 @@ export function WhatIfSimulatorModal({
       open={open}
       onClose={onClose}
       title="Simulador de Cenários — E se?"
-      maxWidth="lg"
+      description="Explore o impacto de ajustes na sua rotina diária no Índice de Prontidão e na data estimada para alcançar sua meta."
+      maxWidth="3xl"
       className="what-if-modal"
+      innerClassName="exam-import-box"
+      bodyClassName="exam-import-body"
+      footer={
+        <div class="flex flex-wrap items-center justify-between gap-3 w-full">
+          <div class="flex items-center gap-2 text-xs text-muted min-w-0">
+            <Icon name="lock" size={14} class="shrink-0" />
+            <span>
+              Simulação 100% isolada em memória. Seu histórico real e planos persistidos permanecem
+              inalterados.
+            </span>
+          </div>
+          <Button variant="secondary" onClick={onClose}>
+            Fechar
+          </Button>
+        </div>
+      }
     >
       <div class="space-y-6 text-sm">
-        {/* Intro / Context */}
-        <p class="text-secondary leading-relaxed">
-          Explore o impacto de ajustes na sua rotina diária no <strong>Índice de Prontidão</strong>{' '}
-          e na data estimada para alcançar sua meta.
-        </p>
 
         {/* Controles de Simulação */}
         <div class="space-y-4 rounded-default bg-surface-subtle p-4 border border-border-subtle">
@@ -352,21 +364,6 @@ export function WhatIfSimulatorModal({
           </div>
         )}
 
-        {/* Garantia de Não-Mutação */}
-        <div class="flex items-center gap-2 text-xs text-muted border-t border-border-subtle pt-3">
-          <Icon name="lock" size={14} class="shrink-0" />
-          <span>
-            Simulação 100% isolada em memória. Seu histórico real e planos persistidos permanecem
-            inalterados.
-          </span>
-        </div>
-
-        {/* Rodapé / Ações */}
-        <div class="flex justify-end gap-2 pt-2">
-          <Button variant="secondary" onClick={onClose}>
-            Fechar
-          </Button>
-        </div>
       </div>
     </Dialog>
   );

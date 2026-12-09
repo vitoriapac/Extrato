@@ -206,20 +206,29 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
     const back = ctx.document.getElementById('examImportBackBtn');
     const next = ctx.document.getElementById('examImportNextBtn') as HTMLButtonElement | null;
     const preset = selectedExamPreset();
-    const limited = examImportState.step === 3 ? selectionWithinLimit() : null;
-    const preview = limited
-      ? {
-          ...editalImportFacade.preview(limited.subjectIds, examImportState.topicIds),
-          beyondLimit: limited.beyondLimit.map(subject => subject.name),
-          subjectLimit: limited.maxSubjects,
-        }
-      : null;
+    const limited = examImportState.step === 2 || examImportState.step === 3 ? selectionWithinLimit() : null;
+    const stepLimitNotice =
+      limited && limited.beyondLimit.length
+        ? {
+            beyondLimit: limited.beyondLimit.map(subject => subject.name),
+            subjectLimit: limited.maxSubjects,
+          }
+        : null;
+    const preview =
+      examImportState.step === 3 && limited
+        ? {
+            ...editalImportFacade.preview(limited.subjectIds, examImportState.topicIds),
+            beyondLimit: limited.beyondLimit.map(subject => subject.name),
+            subjectLimit: limited.maxSubjects,
+          }
+        : null;
     const model = buildExamImportViewModel({
       state: examImportState,
       preset,
       presets: ctx.EXAM_PRESETS,
       topicLabel: ctx.topicExamScopeLabel,
       preview,
+      stepLimitNotice,
     });
     const nextLabel = model.step === 3 ? 'Importar' : 'Continuar';
     const nextDisabled =

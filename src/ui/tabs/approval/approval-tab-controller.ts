@@ -55,6 +55,8 @@ export interface ApprovalTabControllerOptions {
   intelligenceCandidates: () => any[];
   activeTopics: () => any[];
   activeSubjects: () => any[];
+  examScopedTopics?: () => any[];
+  examScopedSubjects?: () => any[];
   allTopics: () => any[];
   renderReadinessOverview?: (model: any, opts: any) => string;
   renderReadinessHistory?: (snapshots: any[], opts: any) => string;
@@ -108,6 +110,8 @@ export function createApprovalTabController(opts: ApprovalTabControllerOptions) 
     intelligenceCandidates,
     activeTopics,
     activeSubjects,
+    examScopedTopics,
+    examScopedSubjects,
     allTopics,
     renderReadinessOverview = defaultRenderReadinessOverview,
     renderReadinessHistory = defaultRenderReadinessHistory,
@@ -263,7 +267,9 @@ export function createApprovalTabController(opts: ApprovalTabControllerOptions) 
     const el = document.getElementById('topicRetentionDashboard');
     if (!el) return;
     const retentionView = getRetentionView();
-    const baseRows = activeTopics().map(t => {
+    const scopedTopics = (examScopedTopics ? examScopedTopics() : activeTopics()) || [];
+    const scopedSubjects = (examScopedSubjects ? examScopedSubjects() : activeSubjects()) || [];
+    const baseRows = scopedTopics.map(t => {
       const r = topicRetentionScore(t.subjectId, t.id);
       return { ...t, r, h: topicReviewHealthScore(t, topicMasteryIndex(t.subjectId, t.id), r) };
     });
@@ -293,7 +299,7 @@ export function createApprovalTabController(opts: ApprovalTabControllerOptions) 
       h(HtmlSlot, {
         html: renderTopicRetentionDashboardView({
           rows,
-          subjects: activeSubjects(),
+          subjects: scopedSubjects,
           filters: retentionView,
           escapeHtml,
           escapeAttr,

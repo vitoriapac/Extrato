@@ -3143,7 +3143,7 @@
         "../../src/application/performance/performance-view-state.js",
         "../../src/ui/components/analytical-presentation.js"
       ],
-      "staticTestDeclarations": 4,
+      "staticTestDeclarations": 5,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -3741,7 +3741,7 @@
         "node:assert/strict",
         "../../src/domain/analytics/approval-metrics.js"
       ],
-      "staticTestDeclarations": 12,
+      "staticTestDeclarations": 13,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -6450,7 +6450,7 @@
         "../../src/ui/views/ErrorNotebookView.js",
         "../../src/domain/notebook/error-notebook-engine.js"
       ],
-      "staticTestDeclarations": 3,
+      "staticTestDeclarations": 4,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -7004,7 +7004,7 @@
         "node:assert/strict",
         "../../src/features/exam-import/exam-import-renderer.js"
       ],
-      "staticTestDeclarations": 4,
+      "staticTestDeclarations": 5,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -7779,7 +7779,7 @@
         "node:assert/strict",
         "../../src/ui/controllers/first-access-modal-controller.js"
       ],
-      "staticTestDeclarations": 9,
+      "staticTestDeclarations": 10,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -9494,9 +9494,11 @@
       "imports": [
         "node:test",
         "node:assert/strict",
-        "../../src/features/onboarding/onboarding-modal-controller.js"
+        "../../src/features/onboarding/onboarding-modal-controller.js",
+        " },\n    disabled: false,\n    isConnected: true,\n    innerHTML: ",
+        "]"
       ],
-      "staticTestDeclarations": 5,
+      "staticTestDeclarations": 6,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -10121,7 +10123,7 @@
         "../../src/application/analytics/build-shift-energy-view-model.js",
         "../../src/ui/tabs/performance/performance-tab-controller.js"
       ],
-      "staticTestDeclarations": 4,
+      "staticTestDeclarations": 5,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -11584,10 +11586,11 @@
         "../../src/ui/tabs/questions/QuestionLogTable.js",
         "../../src/ui/tabs/questions/SimulationLogTable.js",
         "../../src/ui/tabs/questions/PlateauDetectorCard.js",
+        "../../src/ui/components/QuickQuestionEntryBar.js",
         "../../src/application/analytics/build-plateau-detector-view-model.js",
         "../../src/ui/tabs/questions/questions-controller.js"
       ],
-      "staticTestDeclarations": 7,
+      "staticTestDeclarations": 8,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

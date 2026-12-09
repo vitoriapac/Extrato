@@ -58,8 +58,8 @@ export function VolatileMasteryGrid({
           </div>
           <p class="m-0 font-medium text-content-primary">Sem queda de retenção medida</p>
           <p class="m-0 mt-1 text-xs">
-            Nenhum tópico mostrou queda entre avaliações. Medir a queda exige questões do mesmo
-            tópico em datas diferentes.
+            Nenhum tópico com acerto inicial ≥ 75% apresentou queda ≥ 15 p.p. em revisões espaçadas.
+            Medir a queda exige baterias do mesmo tópico em datas diferentes.
           </p>
         </div>
       ) : (

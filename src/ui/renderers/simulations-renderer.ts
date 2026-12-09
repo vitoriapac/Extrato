@@ -94,7 +94,7 @@ export function renderSimulationTrendChart({
   const hasBand = Boolean(band && Number.isFinite(band.low) && Number.isFinite(band.high));
   const { width, height } = chartSize(640, 160),
     padLeft = 30,
-    padRight = hasBand ? 40 : 12,
+    padRight = hasBand ? 60 : 16,
     padTop = 12,
     padBottom = 26;
   const plotWidth = width - padLeft - padRight,
@@ -137,7 +137,7 @@ export function renderSimulationTrendChart({
     .join('');
   const goal = goalValue;
   const bandShape = hasBand
-    ? `<rect class="simulation-band" x="${width - padRight + 8}" y="${yFor(Math.min(100, band!.high))}" width="16" height="${Math.max(2, yFor(Math.max(0, band!.low)) - yFor(Math.min(100, band!.high)))}" rx="2"><title>Faixa projetada para a prova: ${formatPercent(band!.low)} a ${formatPercent(band!.high)}</title></rect><text class="simulation-band-label" x="${width - padRight + 16}" y="${height - 6}" text-anchor="middle">prova</text>`
+    ? `<rect class="simulation-band" x="${width - padRight + 22}" y="${yFor(Math.min(100, band!.high))}" width="16" height="${Math.max(2, yFor(Math.max(0, band!.low)) - yFor(Math.min(100, band!.high)))}" rx="2"><title>Faixa projetada para a prova: ${formatPercent(band!.low)} a ${formatPercent(band!.high)}</title></rect><text class="simulation-band-label" x="${width - padRight + 30}" y="${height - 6}" text-anchor="middle">prova</text>`
     : '';
   const goalLine =
     goal === null
@@ -160,9 +160,7 @@ export function renderSimulationTrendChart({
       'Nota registrada em cada prova. O histórico textual apresenta os mesmos resultados.',
     period: items.length ? formatDate(items[0].date) + ' a ' + formatDate(items.at(-1)!.date) : '',
     evidence:
-      'Últimos ' +
-      items.length +
-      ' simulados' +
+      (items.length === 1 ? 'Último simulado' : `Últimos ${items.length} simulados`) +
       (goal === null ? '' : ' · meta configurada ' + goal + '%'),
     legend: [
       { label: 'Nota do simulado', tone: 'primary' },

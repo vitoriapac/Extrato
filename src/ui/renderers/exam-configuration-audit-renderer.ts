@@ -30,6 +30,6 @@ export function renderExamConfigurationAudit(model: Record<string, any>) {
   const divergentText =
     model.reviewCount === 0 && model.divergentCount > 0
       ? `${model.divergentCount} ainda sem base histórica suficiente para revisar`
-      : `${model.divergentCount} diferem do histórico`;
+      : `${model.divergentCount} diferem da incidência histórica (≥ 15 pts na escala de impacto)`;
   return `<section class="exam-configuration-audit" aria-label="Configurado e histórico observado"><h4>Configurado × histórico</h4><p class="analytics-note">${model.reviewCount} para revisar · ${model.alignedCount} coincidem com o histórico · ${divergentText}. Diferir não indica erro: só pede revisão quando o histórico é suficiente. A comparação usa uma estimativa histórica na escala de impacto, não o peso oficial por questão. Ela não altera configurações.</p>${items ? `<ul>${items}</ul>` : '<p class="analytics-note">Nenhuma divergência sustentada por histórico suficiente. Abra um tópico na matriz para ver os valores disponíveis.</p>'}</section>`;
 }

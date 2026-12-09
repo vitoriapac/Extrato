@@ -86,7 +86,7 @@ export function renderPerformanceChromeHtml({
     !prevStart ||
     !prevEnd
       ? ''
-      : 'comparação: ' + escapeHtml(formatPeriodBR(prevStart, prevEnd)),
+      : 'comparação: período anterior ' + escapeHtml(formatPeriodBR(prevStart, prevEnd)),
   ]
     .filter(Boolean)
     .join(' · ');

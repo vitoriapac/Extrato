@@ -60,7 +60,10 @@ export function renderPerformanceSimulations(
   </section>`;
   const chart = renderSimulationTrendChart({
     items: model.items.slice(-12),
-    scoreFor: (item: Record<string, any>) => Math.round(scorePercent(item, item.scoring) * 10) / 10,
+    scoreFor: (item: Record<string, any>) =>
+      model.scoreFor
+        ? (model.scoreFor(item) ?? 0)
+        : Math.round(scorePercent(item, item.scoring) * 10) / 10,
     formatDate,
     escapeHtml,
     targetScore,
@@ -72,8 +75,7 @@ export function renderPerformanceSimulations(
     title: 'Resultado dos simulados',
     summary: `Último resultado: ${percent(model.latest)} em ${pluralize(model.count, 'simulado', 'simulados')}, ${range?.label || 'no período escolhido'}.`,
   });
-  const method =
-    '<p class="performance-method-note">Resultados de provas com composição ou dificuldade diferentes não são diretamente equivalentes. A comparação por disciplina mostra somente áreas detalhadas em ambas as provas.</p>';
+  const method = `<p class="performance-method-note">${model.weighted ? 'Nota ponderada pelos pesos do edital quando configurados. ' : ''}Resultados de provas com composição ou dificuldade diferentes não são diretamente equivalentes. A comparação por disciplina mostra somente áreas detalhadas em ambas as provas.</p>`;
   const timePattern = summarizeSimulationTimePatterns(
     model.items || [],
     model.resolveSubjectName || ((id: string) => id)
@@ -82,5 +84,5 @@ export function renderPerformanceSimulations(
     ? `<p class="performance-method-note"><strong>Estratégia e tempo:</strong> ${escapeHtml(timePattern.summaryText)}</p>`
     : '';
   const simulationsEvidence = model.count < 2 ? 'insufficient' : model.count < 3 ? 'small' : null;
-  return `${simulationsEvidence ? `<p class="performance-evidence-row m-0">${renderEvidenceBadge(simulationsEvidence, `${model.count} simulados no período`)}</p>` : ''}${renderPerformanceSummary(story, kpis, method + timePatternHtml)}${projectionHtml}${model.count < 2 ? renderPerformanceSampleState({ name: 'A tendência recente', current: model.count, required: 2, message: 'comparar os dois resultados mais recentes', unit: 'simulados', singular: 'simulado', actionLabel: 'Registrar simulado' }) : ''}<div class="performance-block">${chart}</div>${renderPerformanceDetails('Comparação por disciplina e projeção', `<section class="performance-block"><h3>Comparação por disciplina</h3>${comparison}</section><section class="performance-block"><h3>Projeção × resultado</h3>${calibration}</section>`)}`;
+  return `${simulationsEvidence ? `<p class="performance-evidence-row m-0">${renderEvidenceBadge(simulationsEvidence, `${model.count} simulados no período`)}</p>` : ''}${renderPerformanceSummary(story, kpis, method + timePatternHtml)}${projectionHtml}${model.count < 2 ? renderPerformanceSampleState({ name: 'A tendência recente', current: model.count, required: 2, message: 'comparar os dois resultados mais recentes', unit: 'simulados', singular: 'simulado', actionLabel: 'Registrar simulado' }) : ''}<div class="performance-block">${chart}</div>${renderPerformanceDetails(projectionHtml ? 'Comparação por disciplina' : 'Comparação por disciplina e projeção', `<section class="performance-block"><h3>Comparação por disciplina</h3>${comparison}</section>${projectionHtml ? '' : `<section class="performance-block"><h3>Projeção × resultado</h3>${calibration}</section>`}`)}`;
 }

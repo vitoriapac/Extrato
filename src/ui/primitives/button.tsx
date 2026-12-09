@@ -27,17 +27,17 @@ export function Button({
     primary:
       'btn-primary bg-brand-primary text-primary-contrast hover:bg-action-primary-hover active:brightness-95',
     secondary:
-      'btn-secondary ghost bg-transparent text-heading border border-action-outline hover:bg-brand-primary hover:text-primary-contrast',
+      'btn-secondary bg-transparent text-heading border border-action-outline hover:bg-brand-primary hover:text-primary-contrast',
     cta: 'btn-cta landing-action',
     tonal:
-      'btn-tonal tonal bg-action-tonal-bg text-action-tonal-text border border-accent/45 hover:bg-action-tonal-hover',
+      'btn-tonal tonal bg-action-tonal-bg text-action-tonal-text border border-accent/45 hover:bg-action-tonal-hover hover:text-action-tonal-text',
     tertiary:
       'btn-tertiary tertiary inline-flex items-center gap-1 bg-transparent text-heading border-0 px-1 underline underline-offset-3 hover:decoration-2',
     ghost:
-      'btn-ghost ghost border-transparent bg-transparent text-secondary hover:text-text hover:bg-surface-subtle',
+      'btn-ghost border border-transparent bg-transparent text-secondary hover:text-text hover:bg-surface-subtle',
     danger:
       'btn-danger danger bg-transparent text-red border border-red hover:bg-red hover:text-danger-contrast',
-    icon: 'btn-icon ghost border-transparent p-1 bg-transparent text-secondary hover:text-text hover:bg-surface-subtle',
+    icon: 'btn-icon border border-transparent p-1 bg-transparent text-secondary hover:text-text hover:bg-surface-subtle',
   };
 
   const sizeClasses: Record<string, string> = {

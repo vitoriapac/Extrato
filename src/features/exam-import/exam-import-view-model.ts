@@ -9,6 +9,7 @@ export function buildExamImportViewModel({
   presets = [],
   topicLabel = () => '',
   preview = null,
+  stepLimitNotice = null,
 }: any = {}) {
   const presetQuery = normalizeExamImportSearch(state?.presetQuery?.trim()),
     query = normalizeExamImportSearch(state?.query?.trim()),
@@ -78,5 +79,6 @@ export function buildExamImportViewModel({
         ? !presetQuery || shownPresets.some((item: { id: string }) => item.id === preset?.id)
         : state.step !== 2 || state.topicIds.size > 0,
     preview,
+    stepLimitNotice,
   };
 }

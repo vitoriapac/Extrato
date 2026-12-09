@@ -35,7 +35,7 @@ export function PreparationReadingView({ reading }: { reading: PreparationReadin
         {action ? <><p class="m-0" data-recommendation-id={action.recommendationId ?? ''}><strong>{action.label}:</strong> {action.text}</p>
           {action.reason && <p class="m-0 performance-reading__support">{action.reason}</p>}
           <p class="performance-reading__facts"><span>No plano: <b>{action.facts.inPlan}</b></span><span>Evidência: <b>{action.facts.evidence}</b></span></p>
-          <div class="performance-reading__actions"><LinkButton link={{ kind: 'tab', target: 'hoje', label: 'Abrir em Hoje' }} solid /><LinkButton link={{ kind: 'plan-adjust', target: 'metas', label: 'Ajustar plano' }} />{whatToDo.recovery && <LinkButton link={{ kind: 'reveal', target: 'trajectory', label: 'Ver plano de recuperação' }} />}</div>
+          <div class="performance-reading__actions"><LinkButton link={{ kind: 'tab', target: 'hoje', label: 'Abrir em Hoje' }} solid /><LinkButton link={{ kind: 'plan-adjust', target: 'metas', label: 'Ajustar plano' }} />{whatToDo.recovery && <LinkButton link={{ kind: 'reveal', target: 'recovery', label: 'Ver plano de recuperação' }} />}</div>
         </> : <><p class="m-0">{whatToDo.reason || 'Nenhuma ação indicada agora.'}</p><div class="performance-reading__actions"><LinkButton link={{ kind: 'tab', target: 'hoje', label: 'Abrir em Hoje' }} solid /></div></>}
         {whatToDo.deficit && <p class="m-0">{whatToDo.deficit}</p>}
       </section>

@@ -89,4 +89,6 @@ test('onboarding expõe caminhos de conteúdo incluindo colar edital PDF', () =>
   const pasteAction = model.contentPaths.find(p => p.action === 'paste-syllabus');
   assert.ok(pasteAction);
   assert.equal(pasteAction.label, 'Colar texto do edital (PDF)');
+  const sixMonths = model.dateShortcuts.find(item => item.offsetDays === 180);
+  assert.equal(sixMonths?.sublabel, 'Prazo longo');
 });

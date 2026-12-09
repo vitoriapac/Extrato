@@ -9,6 +9,7 @@ import { applySundayRestDay } from '../../domain/onboarding/routine-sustainabili
 import { isCapacityInformed } from '../../application/goals/capacity-informed.js';
 import { normalizeCandidateProfile } from '../../domain/onboarding/candidate-profile.js';
 import { normalizeEditableRatios } from '../../domain/planning/banca-strategy-policy.js';
+import { KNOWN_BANCAS, normalizeBanca } from '../../domain/questions/bancas.js';
 import { syncOnboardingPhase } from '../../ui/controllers/onboarding-phase-controller.js';
 import { h } from 'preact';
 import { mountPreact, unmountPreact } from '../../ui/preact-mount.js';
@@ -547,10 +548,16 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     renderGuidedOnboarding();
     render();
     activateTab('hoje');
+    window?.scrollTo?.({ top: 0, behavior: 'auto' });
     showToast(
       'Parabéns! Seu plano semanal está pronto. Demos o pontapé inicial na sua meta de hoje.'
     );
-    requestFrame(() => document.querySelector<HTMLElement>('#planoHojeContent .btn')?.focus());
+    requestFrame(() => {
+      const target =
+        document.querySelector<HTMLElement>('#firstStepsMission button') ||
+        document.querySelector<HTMLElement>('#planoHojeContent .btn');
+      target?.focus?.({ preventScroll: true });
+    });
   }
 
   function applyRestDayHours() {
@@ -571,7 +578,24 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       applyRestDayHours();
   }
 
-  function handleOverlayClick(event: MouseEvent) {
+  let lastAutoInferredBanca: string | null = null;
+
+  function inferPresetBanca(preset: any): string | null {
+    if (!preset) return null;
+    if (preset.banca) return normalizeBanca(preset.banca);
+    const haystack = `${preset.name || ''} ${preset.description || ''}`;
+    for (const banca of KNOWN_BANCAS) {
+      const escaped = banca.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (new RegExp(`\\b${escaped}\\b`, 'i').test(haystack)) {
+        return banca;
+      }
+    }
+    if (/\bcespe\b/i.test(haystack)) return 'Cebraspe';
+    if (/^(bb|caixa)\b/i.test(String(preset.id || ''))) return 'Cesgranrio';
+    return null;
+  }
+
+  async function handleOverlayClick(event: MouseEvent) {
     const target = event.target as HTMLElement | null;
     if (!target) return;
 
@@ -702,7 +726,23 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       return;
     }
     if (action === 'import' && deps.openExamImport) {
-      deps.openExamImport(getUiState().onboarding.presetId, 'onboarding');
+      const importBtn = target.closest<HTMLButtonElement>('[data-guided-action="import"]');
+      const originalHtml = importBtn?.innerHTML ?? '';
+      if (importBtn) {
+        importBtn.disabled = true;
+        importBtn.setAttribute('aria-busy', 'true');
+        importBtn.textContent = 'Carregando edital…';
+      }
+      try {
+        await deps.openExamImport(getUiState().onboarding.presetId, 'onboarding');
+      } finally {
+        if (importBtn && importBtn.isConnected) {
+          importBtn.disabled = false;
+          importBtn.removeAttribute('aria-busy');
+          importBtn.innerHTML = originalHtml;
+        }
+      }
+      return;
     }
     if (action === 'paste-syllabus') {
       pasteSyllabusOpen = true;
@@ -825,7 +865,21 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
         if (target?.id === 'guidedExamPreset') {
           const ui = getUiState();
           if (ui.onboarding) {
-            ui.onboarding.presetId = (target as HTMLInputElement).value;
+            const presetId = (target as HTMLInputElement).value;
+            ui.onboarding.presetId = presetId;
+            const state = getState();
+            const currentBanca = state.metas?.examBanca || null;
+            if (!currentBanca || currentBanca === lastAutoInferredBanca) {
+              const preset = examPresets.find((item: any) => item.id === presetId);
+              const inferred = inferPresetBanca(preset);
+              if (inferred || currentBanca === lastAutoInferredBanca) {
+                state.metas = state.metas || {};
+                state.metas.examBanca = inferred;
+                state.metas.activityMixOverride = null;
+                lastAutoInferredBanca = inferred;
+                scheduleSave();
+              }
+            }
             renderGuidedOnboarding();
           }
           return;

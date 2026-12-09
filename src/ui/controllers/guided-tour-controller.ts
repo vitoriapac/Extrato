@@ -160,6 +160,7 @@ export function createGuidedTourController({
   function next() {
     if (tourState.isLast) {
       close();
+      activateTab('hoje');
       showToast('Tour concluído! Comece agora pela sua recomendação prioritária.');
       return;
     }

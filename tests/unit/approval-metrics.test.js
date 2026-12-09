@@ -182,3 +182,16 @@ test('T34: o fator Simulados diz critério e janela (5 últimos, todo o históri
   assert.match(calculateApprovalSimuladosMetric([sims[0]]).detail, /último simulado, todo o histórico/);
   assert.equal(calculateApprovalSimuladosMetric([]).detail, 'Sem simulados concluídos');
 });
+
+test('calculateApprovalRetencaoMetric: explicita média bruta vs score ajustado pela evidência', () => {
+  const res = calculateApprovalRetencaoMetric({
+    topicRetentions: [
+      { available: true, score: 65, confidence: 0.3 },
+      { available: true, score: 65, confidence: 0.3 },
+    ],
+    totalTopicsCount: 20,
+  });
+  assert.equal(res.available, true);
+  assert.ok(res.score < 65);
+  assert.match(res.detail, /Média 65\/100 em 2 de 20 tópicos \(ajustada pela evidência para \d+\/100\)/);
+});

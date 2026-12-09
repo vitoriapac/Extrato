@@ -174,15 +174,22 @@ export function ActivityHeatmap({
         </div>
 
         {/* Resumo de Streaks */}
-        <div class="flex items-center gap-3 text-xs text-content-secondary">
-          <span class="inline-flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-3 text-xs text-content-secondary">
+          <span class="text-content-tertiary">Sequência atual:</span>
+          <span
+            class="inline-flex items-center gap-2"
+            title="Dias consecutivos com sessão registrada até hoje"
+          >
             <Icon name="flame" size={14} class="text-warning-emphasis" />
             Atividade:{' '}
             <strong class="font-semibold text-content-primary">
               {activityStreak} {activityStreak === 1 ? 'dia' : 'dias'}
             </strong>
           </span>
-          <span class="inline-flex items-center gap-2">
+          <span
+            class="inline-flex items-center gap-2"
+            title="Dias consecutivos atingindo a meta diária até hoje"
+          >
             <Icon name="target" size={14} class="text-success-emphasis" />
             Meta:{' '}
             <strong class="font-semibold text-content-primary">

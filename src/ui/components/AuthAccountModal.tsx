@@ -993,18 +993,24 @@ export function AuthAccountModal({
           ) : clerkStatus === 'failed' ? (
             <div
               role="alert"
-              class="p-4 rounded-default border border-red/40 bg-red-bg text-red text-xs flex flex-col gap-3"
+              class={`p-4 rounded-default border text-xs flex flex-col gap-3 ${
+                showMagicLink
+                  ? 'border-border-default bg-surface-subtle text-content-primary'
+                  : 'border-red/40 bg-red-bg text-red'
+              }`}
             >
               <div class="flex items-start gap-2.5">
                 <span class="inline-flex h-4 items-center shrink-0 mt-0.5">
-                  <Icon name="alert-circle" size={16} class="shrink-0" />
+                  <Icon
+                    name={showMagicLink ? 'info' : 'alert-circle'}
+                    size={16}
+                    class={`shrink-0 ${showMagicLink ? 'text-heading' : ''}`}
+                  />
                 </span>
                 <span class="leading-relaxed">
-                  Não foi possível carregar o serviço de login. Verifique sua conexão ou desative
-                  bloqueadores de conteúdo para este site.
                   {showMagicLink
-                    ? ' Você ainda pode entrar usando o link de acesso por e-mail logo abaixo.'
-                    : ''}
+                    ? 'O login rápido externo não pôde ser carregado neste navegador. Você pode entrar normalmente usando o link de acesso por e-mail logo abaixo ou continuar usando o app offline.'
+                    : 'Não foi possível carregar o serviço de login. Verifique sua conexão ou desative bloqueadores de conteúdo para este site.'}
                 </span>
               </div>
               {onRetryClerk && (
@@ -1099,24 +1105,34 @@ export function AuthAccountModal({
           </p>
 
           {showMagicLink && (
-            <div class="flex flex-col sm:flex-row items-center justify-end gap-2 pt-3 border-t border-border-default">
-              {onGoogleLogin && (
-                <Button
-                  variant="secondary"
-                  onClick={onGoogleLogin}
-                  className="w-full sm:w-auto rounded"
-                >
-                  Continuar com Google
-                </Button>
-              )}
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-3 border-t border-border-default">
               <Button
-                type="submit"
-                variant="cta"
-                disabled={isSending}
-                className="w-full sm:w-auto rounded px-6"
+                variant="ghost"
+                size="small"
+                onClick={onClose}
+                className="w-full sm:w-auto rounded text-content-secondary"
               >
-                {isSending ? 'Enviando link...' : 'Receber link de acesso'}
+                Continuar sem conta (salvar neste navegador)
               </Button>
+              <div class="flex flex-col sm:flex-row items-center justify-end gap-2 w-full sm:w-auto">
+                {onGoogleLogin && (
+                  <Button
+                    variant="secondary"
+                    onClick={onGoogleLogin}
+                    className="w-full sm:w-auto rounded"
+                  >
+                    Continuar com Google
+                  </Button>
+                )}
+                <Button
+                  type="submit"
+                  variant="cta"
+                  disabled={isSending}
+                  className="w-full sm:w-auto rounded px-6"
+                >
+                  {isSending ? 'Enviando link...' : 'Receber link de acesso'}
+                </Button>
+              </div>
             </div>
           )}
         </form>

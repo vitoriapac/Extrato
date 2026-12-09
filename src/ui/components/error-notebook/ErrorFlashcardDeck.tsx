@@ -18,6 +18,7 @@ import {
 
 export interface ErrorFlashcardDeckProps {
   cards: ErrorFlashcard[];
+  totalCards?: number;
   dueCount: number;
   filteredCount: number;
   queueSource: 'due' | 'filtered';
@@ -32,6 +33,7 @@ export interface ErrorFlashcardDeckProps {
   ) => void;
   onLoadCardImage?: (imageId: string) => Promise<Blob | null>;
   onOpenCatalog: () => void;
+  onCreateFirstCard?: () => void;
   resolveSubjectName: (subjectId: string) => string;
   resolveTopicName: (subjectId: string, topicId: string) => string;
   recurrenceMap: Map<string, number>;
@@ -49,6 +51,7 @@ const RATING_LABELS: Record<FlashcardRating, string> = {
 
 export function ErrorFlashcardDeck({
   cards,
+  totalCards,
   dueCount,
   filteredCount,
   queueSource,
@@ -59,6 +62,7 @@ export function ErrorFlashcardDeck({
   onReviewCard,
   onLoadCardImage,
   onOpenCatalog,
+  onCreateFirstCard,
   resolveSubjectName,
   resolveTopicName,
   recurrenceMap,
@@ -200,28 +204,40 @@ export function ErrorFlashcardDeck({
       {cards.length === 0 ? (
         <div class="text-center py-12 px-4 rounded-default border border-dashed border-border-default bg-surface-card space-y-3">
           <h3 class="text-base font-semibold text-content-primary m-0">
-            {queueSource === 'due'
-              ? 'Nenhum cartão para revisar hoje'
-              : 'Nenhum cartão nos filtros atuais'}
+            {totalCards === 0
+              ? 'Nenhum card de erro cadastrado ainda'
+              : queueSource === 'due'
+                ? 'Nenhum cartão para revisar hoje'
+                : 'Nenhum cartão nos filtros atuais'}
           </h3>
           <p class="text-xs text-content-secondary max-w-md mx-auto m-0">
-            {queueSource === 'due'
-              ? 'Sua fila diária está em dia. Você pode treinar todos os filtrados ou explorar o catálogo completo.'
-              : 'Ajuste os filtros do catálogo ou cadastre um novo cartão de erro.'}
+            {totalCards === 0
+              ? 'Registre erros e pegadinhas das suas questões em flashcards para revisar no momento certo e consolidar o aprendizado.'
+              : queueSource === 'due'
+                ? 'Sua fila diária está em dia. Você pode treinar todos os filtrados ou explorar o catálogo completo.'
+                : 'Ajuste os filtros do catálogo ou cadastre um novo cartão de erro.'}
           </p>
           <div class="flex flex-wrap justify-center gap-2 pt-1">
-            {queueSource === 'due' && filteredCount > 0 && (
-              <Button
-                variant="primary"
-                size="small"
-                onClick={() => onChangeQueueSource('filtered')}
-              >
-                Revisar todos filtrados ({filteredCount})
+            {totalCards === 0 && onCreateFirstCard ? (
+              <Button variant="primary" size="small" iconLeft="plus" onClick={onCreateFirstCard}>
+                Criar primeiro card
               </Button>
+            ) : (
+              <>
+                {queueSource === 'due' && filteredCount > 0 && (
+                  <Button
+                    variant="primary"
+                    size="small"
+                    onClick={() => onChangeQueueSource('filtered')}
+                  >
+                    Revisar todos filtrados ({filteredCount})
+                  </Button>
+                )}
+                <Button variant="secondary" size="small" onClick={onOpenCatalog}>
+                  Ver Catálogo Completo
+                </Button>
+              </>
             )}
-            <Button variant="secondary" size="small" onClick={onOpenCatalog}>
-              Ver Catálogo Completo
-            </Button>
           </div>
         </div>
       ) : activeCard ? (

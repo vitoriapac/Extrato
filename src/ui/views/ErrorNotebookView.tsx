@@ -384,6 +384,7 @@ export function ErrorNotebookView({
       {viewMode === 'deck' && (
         <ErrorFlashcardDeck
           cards={deckCards}
+          totalCards={flashcards.length}
           dueCount={dueCards.length}
           filteredCount={catalogFiltered.length}
           queueSource={queueSource}
@@ -404,6 +405,7 @@ export function ErrorNotebookView({
           }}
           onLoadCardImage={onLoadCardImage}
           onOpenCatalog={() => setViewMode('catalog')}
+          onCreateFirstCard={() => openNewCardModal(null)}
           resolveSubjectName={resolveSubjectName}
           resolveTopicName={resolveTopicName}
           recurrenceMap={recurrenceMap}

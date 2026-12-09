@@ -72,7 +72,7 @@ export function HelpTopicCard({ entry }: HelpTopicCardProps): JSX.Element {
         </div>
         <button
           type="button"
-          class="btn ghost small !p-1 text-xs text-text-muted hover:text-text inline-flex items-center gap-1"
+          class="btn-icon small !p-1 text-xs text-text-muted hover:text-text hover:bg-surface-subtle rounded inline-flex items-center justify-center gap-1 border border-transparent bg-transparent cursor-pointer transition-colors"
           data-help-copy-link={entry.id}
           title="Copiar atalho direto para este tópico"
           aria-label={`Copiar atalho direto para ${entry.title}`}

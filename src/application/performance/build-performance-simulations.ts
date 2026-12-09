@@ -49,5 +49,7 @@ export function buildPerformanceSimulations({
     previousMean: mean(previous),
     comparison: buildSimulationComparison({ simulations: items, subjects }),
     calibration,
+    scoreFor: score,
+    weighted: Array.isArray(blueprintSubjects) && blueprintSubjects.length > 0,
   };
 }

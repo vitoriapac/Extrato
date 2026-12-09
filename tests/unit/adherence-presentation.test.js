@@ -149,3 +149,23 @@ test('empty performance guidance offers the existing planning destination', () =
   assert.match(html, /Crie um plano e registre sessões vinculadas/);
   assert.match(html, /data-performance-open="metas"/);
 });
+
+test('Período Tudo mantém linha do tempo diária e aderência alinhada ao recorte de planos', () => {
+  const allRange = { start: null, end: '2026-10-03', label: 'Todo o histórico', previous: null };
+  const input = fixture();
+  const model = buildPerformanceConsistency({
+    ...input,
+    range: allRange,
+    executionSource: {
+      dailyPlans: [
+        ...input.dailyPlans,
+        { id: 'extra-plan', date: '2026-10-03', items: [{ id: 'extra-item', plannedMinutes: 600, subjectId: 'other', topicId: 'other-t', status: 'planned' }] },
+      ],
+      sessions: input.sessions,
+      subjects: input.subjects,
+    },
+  });
+  assert.ok(model.studyTimeline.days.length > 0);
+  assert.ok(model.studyTimeline.totalSeconds > 0);
+  assert.equal(model.plannedMinutes, model.adherenceAnalysis.model.summary.plannedMinutes);
+});

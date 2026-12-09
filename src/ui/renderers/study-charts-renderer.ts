@@ -33,11 +33,16 @@ export function renderProgressChart({ data, formatDate }: any) {
         `<text x="${xFor(index)}" y="${H - 4}" text-anchor="middle">${formatDate(data[index].date).slice(0, 5)}</text>`
     )
     .join('');
-  const dots = data
-    .map(
-      (item: any, index: any) =>
-        `<circle class="chart-dot" cx="${xFor(index)}" cy="${yFor(item.pct)}" r="3"><title>${formatDate(item.date)}: ${item.pct}%</title></circle>`
-    )
+  const dotIndices: number[] =
+    n <= 30
+      ? data.map((_: any, index: number) => index)
+      : Array.from({ length: 20 }, (_, i) => Math.round((i * (n - 1)) / 19));
+  const uniqueDotIndices: number[] = [...new Set<number>(dotIndices)];
+  const dots = uniqueDotIndices
+    .map(index => {
+      const item = data[index];
+      return `<circle class="chart-dot" cx="${xFor(index)}" cy="${yFor(item.pct)}" r="3"><title>${formatDate(item.date)}: ${item.pct}%</title></circle>`;
+    })
     .join('');
   return `<div class="chart-scroll" tabindex="0" role="region" aria-label="Gráfico da evolução do progresso, com rolagem horizontal"><svg class="progress-chart-svg" role="img" aria-label="Gráfico da evolução do progresso" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;">${gridLines}<polygon class="chart-area" points="${areaPoints}"></polygon><polyline class="chart-line" points="${points}"></polyline>${dots}${dateLabels}</svg></div>`;
 }

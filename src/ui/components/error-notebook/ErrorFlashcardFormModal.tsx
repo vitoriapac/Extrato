@@ -323,6 +323,16 @@ export function ErrorFlashcardFormModal({
       closeOnBackdropClick={!isDirty}
       maxWidth="xl"
       title={editingCard ? 'Editar card de erro' : 'Novo card de erro e flashcard'}
+      footer={
+        <div class="flex justify-end gap-2 w-full">
+          <Button variant="ghost" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button variant="primary" onClick={handleSubmit}>
+            {editingCard ? 'Salvar alterações' : 'Salvar flashcard'}
+          </Button>
+        </div>
+      }
     >
       <div
         class="space-y-4 text-sm"
@@ -666,15 +676,6 @@ export function ErrorFlashcardFormModal({
             {questionType !== 'open' ? ' e gabarito' : ''} para salvar o card.
           </p>
         )}
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-border-default">
-          <Button variant="ghost" onClick={onClose}>
-            Cancelar
-          </Button>
-          <Button variant="primary" onClick={handleSubmit}>
-            {editingCard ? 'Salvar alterações' : 'Salvar flashcard'}
-          </Button>
-        </div>
       </div>
     </Dialog>
   );

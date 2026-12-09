@@ -434,12 +434,17 @@ export function calculateApprovalRetencaoMetric(params: {
     (values.reduce((n, x) => n + x.confidence, 0) / values.length) * 0.65 +
       (values.length / totalTopicsCount) * 0.35
   );
+  const score = clampScore(50 + (raw - 50) * Math.max(0.35, confidence));
+  const roundedRaw = Math.round(raw);
   return {
-    score: clampScore(50 + (raw - 50) * Math.max(0.35, confidence)),
+    score,
     confidence,
     available: true,
     raw,
-    detail: `${Math.round(raw)}/100 em ${values.length} de ${totalTopicsCount} tópicos`,
+    detail:
+      roundedRaw !== score
+        ? `Média ${roundedRaw}/100 em ${values.length} de ${totalTopicsCount} tópicos (ajustada pela evidência para ${score}/100)`
+        : `${roundedRaw}/100 em ${values.length} de ${totalTopicsCount} tópicos`,
   };
 }
 

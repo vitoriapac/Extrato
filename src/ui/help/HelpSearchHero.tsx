@@ -75,7 +75,7 @@ export function HelpSearchHero({ chips = DEFAULT_CHIPS }: HelpSearchHeroProps = 
           <button
             key={index}
             type="button"
-            class="btn ghost small help-chip text-xs py-1 px-2 rounded border border-border-default hover:border-accent hover:text-accent transition-colors"
+            class="btn-ghost small help-chip inline-flex items-center justify-center text-xs py-1 px-2 rounded border border-border-default bg-transparent text-heading hover:bg-surface-subtle hover:border-accent hover:text-heading transition-colors cursor-pointer"
             data-help-chip={chip.query}
             aria-label={`Filtrar instruções por ${chip.query}`}
           >

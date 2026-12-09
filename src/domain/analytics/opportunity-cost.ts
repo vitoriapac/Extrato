@@ -195,8 +195,12 @@ export function formatHourlyReturnHighlights(
     .filter(m => m.pointsPerHourRatio > 0 && m.tier !== 'marginal')
     .slice(0, Math.max(1, limit));
   if (!top.length) return '';
+  const singleDecimal = top.map(item => formatDecimal(item.pointsPerHourRatio, 1));
+  const hasTieAtOneDecimal =
+    top.length > 1 && new Set(singleDecimal).size < singleDecimal.length;
+  const digits = hasTieAtOneDecimal ? 2 : 1;
   const parts = top.map((item, idx) => {
-    const pts = formatDecimal(item.pointsPerHourRatio, 1);
+    const pts = formatDecimal(item.pointsPerHourRatio, digits);
     return idx === 0
       ? `1 h em ${item.subjectName} vale +${pts} pt`
       : `em ${item.subjectName}, +${pts} pt`;

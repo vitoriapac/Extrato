@@ -38,6 +38,17 @@ export function allocateErrors(errors: number, categories: string[], profile: Re
   return Object.fromEntries(categories.map((key: any, index: any) => [key, counts[index]]));
 }
 
+function gcd(a: number, b: number): number {
+  let x = Math.abs(a);
+  let y = Math.abs(b);
+  while (y !== 0) {
+    const t = x % y;
+    x = y;
+    y = t;
+  }
+  return x;
+}
+
 function phaseSlots(scenario: Record<string, any>) {
   const phases = scenario.profile.phases;
   const weights = phases.map(
@@ -57,9 +68,13 @@ function phaseSlots(scenario: Record<string, any>) {
       { length: phase.days[1] - phase.days[0] + 1 },
       (_, index) => phase.days[0] + index
     ).filter(day => day % 7 !== 0 && day % 11 !== 0);
+    const stride =
+      gcd(7, days.length) === 1
+        ? 7
+        : [5, 3, 2, 1].find(candidate => gcd(candidate, days.length) === 1) || 1;
     return Array.from(
       { length: counts[phaseIndex] },
-      (_, index) => days[(index * 7 + Math.floor(index / days.length)) % days.length]
+      (_, index) => days[(index * stride + Math.floor(index / days.length)) % days.length]
     );
   });
 }

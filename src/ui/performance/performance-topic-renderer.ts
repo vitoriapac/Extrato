@@ -1,6 +1,11 @@
+import { formatDecimal, formatPercent } from '../../core/format-number.js';
 import { renderQuestionEvolution } from '../renderers/question-evolution-renderer.js';
 
-const shown = (value: unknown, suffix = '') => (value == null ? '—' : `${value}${suffix}`);
+const shown = (value: unknown, suffix = '') => {
+  if (value == null) return '—';
+  if (suffix === '%') return formatPercent(value);
+  return `${formatDecimal(value)}${suffix}`;
+};
 
 export function renderPerformanceTopicDialog(
   model: Record<string, any> | null | undefined,

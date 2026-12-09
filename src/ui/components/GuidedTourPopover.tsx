@@ -182,7 +182,7 @@ export function GuidedTourPopover({
                 size="small"
                 onClick={onPrev}
                 disabled={isFirst}
-                className="text-on-brand hover:bg-on-brand/10 disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-on-header"
+                className="text-on-brand hover:bg-on-brand/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-on-header"
                 aria-label="Parada anterior"
               >
                 <Icon name="arrow-left" size={14} class="shrink-0" />

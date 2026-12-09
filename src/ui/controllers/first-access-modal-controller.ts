@@ -420,13 +420,7 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
     }
 
     if (startOnboarding) {
-      const canStartOnboarding = isFirstAccessSession(state, {
-        isDemoMode: context.isDemoMode(),
-        isTestMode: isTest,
-        isAutomation,
-        forceFirstAccess: true,
-        storage: context.storage,
-      });
+      const canStartOnboarding = !context.isDemoMode() && !isTest;
       try {
         const cleanUrl = new URL(win.location.href);
         cleanUrl.searchParams.delete('start');

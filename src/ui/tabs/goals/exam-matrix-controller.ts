@@ -26,7 +26,7 @@ import type { ExamProfile } from '../../../core/types.js';
 import { ExamExtraPhasesCard } from '../../components/ExamExtraPhasesCard.js';
 import { ExamProfilesPanel, type ExamProfileDraft } from '../../components/ExamProfilesPanel.js';
 import { ExamIntelligenceOverview, HtmlFragment } from './ExamMatrixWidgets.js';
-import { studiedTopicsOutsideScope } from '../../../domain/exams/exam-scope.js';
+import { isTopicInExamScope, studiedTopicsOutsideScope } from '../../../domain/exams/exam-scope.js';
 import { isSameWeek, localDateISO } from '../../../application/selectors/app-selectors.js';
 
 /** Ids de prova que aparecem em ao menos um tópico (examTags). */
@@ -770,6 +770,36 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
         .getElementById('examClassificationClose')
         ?.addEventListener('click', closeExamClassificationReview);
     }
+
+    overlay?.addEventListener('focusin', event => {
+      const select = (event.target as HTMLElement | null)?.closest<HTMLSelectElement>(
+        'select[data-review-topic]'
+      );
+      if (!select || select.dataset.reviewPopulated === 'true') return;
+      const state = ctx.getState();
+      const exam = (state.exams || []).find((item: any) => item.id === select.dataset.examId);
+      const currentVal = select.value;
+      const tags = exam?.examTags || [];
+      const fragment = ctx.document.createDocumentFragment();
+      const blank = ctx.document.createElement('option');
+      blank.value = '';
+      blank.textContent = 'Escolha um tópico';
+      fragment.appendChild(blank);
+      for (const subject of state.subjects || []) {
+        if (subject.archived) continue;
+        for (const topic of subject.topics || []) {
+          if (topic.archived || !isTopicInExamScope(topic, tags)) continue;
+          const opt = ctx.document.createElement('option');
+          opt.value = topic.id;
+          opt.textContent = `${subject.name} → ${topic.name}`;
+          if (topic.id === currentVal) opt.selected = true;
+          fragment.appendChild(opt);
+        }
+      }
+      select.replaceChildren(fragment);
+      select.value = currentVal;
+      select.dataset.reviewPopulated = 'true';
+    });
 
     overlay?.addEventListener('click', event => {
       if (!mountNode && event.target === overlay) {

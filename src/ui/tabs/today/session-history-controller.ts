@@ -313,8 +313,15 @@ export function createSessionHistoryController(opts: SessionHistoryControllerOpt
     });
     count.textContent = presentation.count;
     if (summary) {
-      summary.textContent = presentation.summary;
-      summary.hidden = !presentation.summary;
+      const examTags = (opts.state as { examBlueprint?: { activeExamTags?: string[] } })?.examBlueprint?.activeExamTags;
+      const hasExamScope = (examTags || []).length > 0;
+      const scopeHint =
+        hasExamScope && !sessionHistoryFilters.subjectId
+          ? 'Todas as disciplinas do histórico (inclui fora do edital ativo).'
+          : '';
+      const text = [presentation.summary, scopeHint].filter(Boolean).join(' · ');
+      summary.textContent = text;
+      summary.hidden = !text;
     }
     if (rows.length === 0) {
       mountPreact(null, body);

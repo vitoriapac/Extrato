@@ -761,6 +761,13 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
         if (guidedStudyService.current()) guidedStudyService.complete(session);
         else sessionService.complete(session);
         const state = getState();
+        if (session.durationSeconds > 0 && session.subjectId && session.topicId) {
+          const subject = (state.subjects || []).find((s: any) => s.id === session.subjectId);
+          const topic = subject?.topics?.find((t: any) => t.id === session.topicId);
+          if (topic && topic.status === 'Não iniciado') {
+            topic.status = 'Em andamento';
+          }
+        }
         const cycle = state.studyCycle as StudyCycleQueue | null | undefined;
         if (cycle && cycle.status !== 'paused') {
           const currentBlock = getCurrentCycleBlock(cycle);

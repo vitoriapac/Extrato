@@ -162,7 +162,11 @@ export function QuickQuestionEntryBar({
             size="compact"
             type="text"
             fullWidth
-            placeholder="Ex.: 30q 25c 2b fgv 35m ref ou 25/21 cebraspe"
+            placeholder={
+              scoringMode === 'certo-errado'
+                ? 'Ex.: 30q 25c 2b fgv 35m ref ou 25/21 cebraspe'
+                : 'Ex.: 30q 25c fgv 35m ref ou 25/21'
+            }
             aria-describedby={
               submitError
                 ? 'quickQuestionShorthandHint quickQuestionShorthandError'

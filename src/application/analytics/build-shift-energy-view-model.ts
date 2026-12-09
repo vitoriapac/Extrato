@@ -14,6 +14,7 @@ export interface ShiftCardItem {
   shift: DayShift;
   shiftLabel: string;
   hoursSpent: number; // Horas com 1 casa decimal
+  studyMinutes: number;
   timePercent: number; // % do tempo total
   sessionsCount: number;
   averageAccuracy: number | null;
@@ -75,6 +76,7 @@ export function buildShiftEnergyViewModel({
   const shiftCards: ShiftCardItem[] = order.map(shiftKey => {
     const stat: ShiftPerformanceStats = diagnostic.shifts[shiftKey];
     const minutes = stat.totalStudyMinutes || 0;
+    const studyMinutes = Math.round(minutes);
     const hoursSpent = Math.round((minutes / 60) * 10) / 10;
     const timePercent =
       totalStudyHours > 0 ? Math.min(100, Math.round(((minutes * 60) / totalSeconds) * 100)) : 0;
@@ -83,6 +85,7 @@ export function buildShiftEnergyViewModel({
       shift: shiftKey,
       shiftLabel: stat.shiftLabel,
       hoursSpent,
+      studyMinutes,
       timePercent,
       sessionsCount: stat.sessionsCount,
       averageAccuracy: stat.averageAccuracy,
@@ -91,6 +94,8 @@ export function buildShiftEnergyViewModel({
       isPeak: diagnostic.peakShift === shiftKey,
     };
   });
+
+  const sumShiftMinutes = shiftCards.reduce((sum, item) => sum + item.studyMinutes, 0);
 
   let summary = 'Amostra ainda em consolidação para traçar seu perfil de pico cognitivo.';
   if (diagnostic.isSampleSufficient && diagnostic.peakShiftLabel) {
@@ -102,7 +107,7 @@ export function buildShiftEnergyViewModel({
     peakShift: diagnostic.peakShift,
     peakShiftLabel: diagnostic.peakShiftLabel,
     totalStudyHours,
-    totalStudyMinutes: Math.round(totalSeconds / 60),
+    totalStudyMinutes: sumShiftMinutes || Math.round(totalSeconds / 60),
     sampleSize: diagnostic.sampleSize,
     isSampleSufficient: diagnostic.isSampleSufficient,
     fatigueAlert: diagnostic.fatigueAlert,

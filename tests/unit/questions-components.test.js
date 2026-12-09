@@ -5,6 +5,7 @@ import { render } from 'preact-render-to-string';
 import { QuestionLogTable } from '../../src/ui/tabs/questions/QuestionLogTable.js';
 import { SimulationLogTable } from '../../src/ui/tabs/questions/SimulationLogTable.js';
 import { PlateauDetectorCard } from '../../src/ui/tabs/questions/PlateauDetectorCard.js';
+import { QuickQuestionEntryBar } from '../../src/ui/components/QuickQuestionEntryBar.js';
 import { buildPlateauDetectorViewModel } from '../../src/application/analytics/build-plateau-detector-view-model.js';
 import { createQuestionsController } from '../../src/ui/tabs/questions/questions-controller.js';
 
@@ -173,6 +174,33 @@ test('PlateauDetectorCard Preact Component — renderiza tópicos com estagnaç�
   assert.match(html, /66\.7%|66,7%/);
   assert.match(html, /60 q/);
   assert.match(html, /Caderno de Erros/);
+});
+
+test('PlateauDetectorCard e QuickQuestionEntryBar — estado vazio sem questões e placeholder por sistema', () => {
+  const emptyModel = buildPlateauDetectorViewModel({ subjects: [], questoes: [] });
+  const emptyHtml = render(h(PlateauDetectorCard, { model: emptyModel }));
+  assert.match(emptyHtml, /Sem histórico suficiente ainda/);
+  assert.doesNotMatch(emptyHtml, /Rendimento em evolução constante/);
+
+  const barPadrao = render(
+    h(QuickQuestionEntryBar, {
+      subjects: [{ id: 's1', name: 'Português' }],
+      topicsForSubject: () => [{ id: 't1', name: 'Crase' }],
+      scoringMode: 'padrao',
+      onSaveEntry: () => {},
+    })
+  );
+  assert.doesNotMatch(barPadrao, /2b/);
+
+  const barCertoErrado = render(
+    h(QuickQuestionEntryBar, {
+      subjects: [{ id: 's1', name: 'Português' }],
+      topicsForSubject: () => [{ id: 't1', name: 'Crase' }],
+      scoringMode: 'certo-errado',
+      onSaveEntry: () => {},
+    })
+  );
+  assert.match(barCertoErrado, /2b/);
 });
 
 test('createQuestionsController — Simulados em páginas de 10 com limite e gravação da página', () => {

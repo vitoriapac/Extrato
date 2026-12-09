@@ -23,7 +23,7 @@ export interface ExamDateShortcut {
 
 export const EXAM_DATE_SHORTCUTS: readonly ExamDateShortcut[] = Object.freeze([
   { offsetDays: 90, label: '3 meses', sublabel: 'Reta curta' },
-  { offsetDays: 180, label: '6 meses', sublabel: 'Prazo longo · base sólida' },
+  { offsetDays: 180, label: '6 meses', sublabel: 'Prazo longo' },
   { offsetDays: 365, label: '1 ano', sublabel: 'Base longa' },
 ]);
 

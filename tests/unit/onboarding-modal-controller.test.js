@@ -441,3 +441,70 @@ test('onboardingModalController: quem ainda não informou horas chega à rotina 
   assert.equal(Object.values(fresh).reduce((a, b) => a + b, 0), 17.5);
   assert.deepEqual(run({ horasPorDia: { ...defaultHours }, horasInformadas: true }), {});
 });
+
+test('onboardingModalController: importação exibe estado de carregamento no botão enquanto abre o edital', async () => {
+  const { document } = createMockDom();
+  let resolveImport = /** @type {() => void} */ (() => {});
+  const importBtn = {
+    dataset: { guidedAction: 'import' },
+    disabled: false,
+    isConnected: true,
+    innerHTML: 'Carregar edital do catálogo',
+    textContent: 'Carregar edital do catálogo',
+    attrs: /** @type {Record<string, string>} */ ({}),
+    setAttribute(k, v) {
+      this.attrs[k] = v;
+    },
+    removeAttribute(k) {
+      delete this.attrs[k];
+    },
+    closest(sel) {
+      return sel === '[data-guided-action]' || sel === '[data-guided-action="import"]' ? this : null;
+    },
+  };
+  const state = { examDate: null, metas: { horasPorDia: {} }, subjects: [] };
+  const uiState = { onboarding: { open: true, currentStep: 'content', presetId: 'bb-escriturario' } };
+  const controller = createOnboardingModalController({
+    document,
+    getState: () => state,
+    getUiState: () => uiState,
+    isDemoMode: () => false,
+    ensureExamCatalog: async () => {},
+    openExamImport: () =>
+      new Promise(resolve => {
+        resolveImport = () => resolve(undefined);
+      }),
+    showToast: () => {},
+    escapeHtml: s => s,
+    escapeAttr: s => s,
+    formatPlanMinutes: m => `${m}m`,
+    todayISO: () => '2026-10-28',
+    examPresets: [],
+    difficultyOptions: ['Fácil', 'Médio', 'Difícil'],
+    subjectService: { updateTopic: () => {} },
+    getSubjectById: () => null,
+    activeSubjects: () => [],
+    scheduleSave: () => {},
+    persistAndRender: () => {},
+    buildStudyPlanProposal: () => null,
+    calculateStudyPlanPreview: () => {},
+    getStudyPlanPreview: () => null,
+    confirmStudyPlan: () => {},
+    calculateDailyPlanPreview: () => {},
+    getDailyPlanPreview: () => null,
+    confirmDailyPlanPreview: () => {},
+    render: () => {},
+    activateTab: () => {},
+    syncModalShell: () => {},
+  });
+
+  const clickPromise = controller.handleOverlayClick(/** @type {any} */ ({ target: importBtn }));
+  assert.equal(importBtn.disabled, true);
+  assert.equal(importBtn.attrs['aria-busy'], 'true');
+  assert.equal(importBtn.textContent, 'Carregando edital…');
+  resolveImport();
+  await clickPromise;
+  assert.equal(importBtn.disabled, false);
+  assert.equal(importBtn.attrs['aria-busy'], undefined);
+  assert.equal(importBtn.innerHTML, 'Carregar edital do catálogo');
+});

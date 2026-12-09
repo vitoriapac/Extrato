@@ -127,7 +127,7 @@ export function ShiftEnergyCard({
                 <div class="flex justify-between items-center text-xs text-content-secondary">
                   <span>Horas de estudo:</span>
                   <span class="font-mono font-medium text-content-primary">
-                    {formatStudyMinutes(shift.hoursSpent * 60)} ({shift.timePercent}%)
+                    {formatStudyMinutes(shift.studyMinutes ?? shift.hoursSpent * 60)} ({shift.timePercent}%)
                   </span>
                 </div>
                 <div

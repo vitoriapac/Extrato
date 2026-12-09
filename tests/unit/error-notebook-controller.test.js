@@ -34,7 +34,12 @@ test('error-notebook-controller — inicializa inativo e alterna com toggle() e 
 });
 
 test('error-notebook-controller — syncView atualiza visibilidade dos elementos DOM e labels', () => {
-  const mount = { hidden: true };
+  const heading = { textContent: 'Questões resolvidas' };
+  const ownerDocument = {
+    querySelector: () => null,
+    getElementById: id => (id === 'questoesSectionHeading' ? heading : null),
+  };
+  const mount = { hidden: true, ownerDocument };
   const mainContainer = { hidden: false };
   const toggleBtn = {
     textContent: '',
@@ -77,6 +82,7 @@ test('error-notebook-controller — syncView atualiza visibilidade dos elementos
   assert.equal(controller.syncView(), false);
   assert.equal(mount.hidden, true);
   assert.equal(mainContainer.hidden, false);
+  assert.equal(heading.textContent, 'Questões resolvidas');
   assert.equal(toggleBtn.textContent, 'Caderno de Erros (Flashcards)');
 
   // Ativa: mainContainer escondido, mount visível
@@ -84,6 +90,7 @@ test('error-notebook-controller — syncView atualiza visibilidade dos elementos
   assert.equal(controller.syncView(), true);
   assert.equal(mount.hidden, false);
   assert.equal(mainContainer.hidden, true);
+  assert.equal(heading.textContent, 'Caderno de Erros');
   assert.equal(toggleBtn.textContent, 'Visão de questões');
   assert.equal(toggleBtn.classList.added, 'btn-primary');
 });

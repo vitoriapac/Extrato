@@ -107,7 +107,7 @@ export function buildPerformanceConsistency({
           0
         )
     : null;
-  const source = { dailyPlans, sessions, subjects, ...executionSource };
+  const source = { ...executionSource, dailyPlans, sessions: studied, subjects };
   const sourceDates = [...source.dailyPlans, ...source.sessions]
     .map(item => item.date)
     .filter(date => typeof date === 'string' && parseLocalDate(date) && date <= today)
@@ -123,11 +123,16 @@ export function buildPerformanceConsistency({
     weekly: buildWeeklyAdherence({ ...source, today, activeExamTags, historyWeeks }),
   };
   adherence.goal = buildAdherenceTarget(adherence.weekly.current, source.adherenceTarget);
+  const timelineEnd = range?.end || today;
+  const earliestTimelineStart = addLocalDays(timelineEnd, -364) || timelineEnd;
+  const rawTimelineStart = range?.start || first || timelineEnd;
+  const timelineStart =
+    rawTimelineStart < earliestTimelineStart ? earliestTimelineStart : rawTimelineStart;
   const studyTimeline = buildStudyTimelineModel({
     sessions: studied,
     subjects,
-    startDate: range?.start || today,
-    endDate: range?.end || today,
+    startDate: timelineStart,
+    endDate: timelineEnd,
   });
   const studyDistribution = buildStudyDistributionModel({
     sessions: studied,

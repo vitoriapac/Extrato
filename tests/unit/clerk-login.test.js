@@ -269,6 +269,19 @@ test('AuthAccountModal SSR com showMagicLink=false e estados do Clerk sem emojis
   assert.match(failedHtml, /role="alert"/);
   assert.match(failedHtml, /Tentar novamente/);
   assert.equal(/\p{Extended_Pictographic}/u.test(failedHtml), false);
+
+  const calmFallbackHtml = renderToString(
+    h(AuthAccountModal, {
+      open: true,
+      onClose: () => {},
+      showMagicLink: true,
+      clerkStatus: 'failed',
+      onRetryClerk: () => {},
+    })
+  );
+  assert.match(calmFallbackHtml, /role="alert"/);
+  assert.doesNotMatch(calmFallbackHtml, /bg-red-bg/);
+  assert.match(calmFallbackHtml, /Continuar sem conta \(salvar neste navegador\)/);
 });
 
 test('config pública: produção só no domínio próprio; staging nos outros hosts quando preenchido', async () => {

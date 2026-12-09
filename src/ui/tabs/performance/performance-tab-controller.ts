@@ -182,7 +182,12 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
   }
 
   const performanceAnalyticsController = createPerformanceAnalyticsController({
-    getSubjects: () => (deps.activeSubjects ? deps.activeSubjects() : []),
+    getSubjects: () =>
+      deps.examScopedSubjects
+        ? deps.examScopedSubjects()
+        : deps.activeSubjects
+          ? deps.activeSubjects()
+          : [],
     getSubjectRadarModel: deps.subjectRadarModel ? deps.subjectRadarModel : () => ({}),
     onRender: renderRadarDisciplinas,
     escapeHtml,
@@ -506,6 +511,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
       }
       const sectionContent = target.querySelector('#performanceSectionContent');
       if (sectionContent) {
+        sectionContent.setAttribute('role', 'tabpanel');
         sectionContent.setAttribute(
           'aria-labelledby',
           `performanceTab-${examSection ? 'questions' : performanceViewState.section}`
@@ -656,8 +662,11 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
 
     const shiftEnergyMount = doc.getElementById('shiftEnergyMount');
     if (shiftEnergyMount) {
+      const scopedSessions = activeExamTags.length
+        ? scope.sessions?.included || []
+        : state.studySessions || [];
       const shiftModel = buildShiftEnergyViewModel({
-        sessions: state.studySessions || [],
+        sessions: scopedSessions,
       });
       const focus = (pageModel?.model as any)?.focusByShift;
       const periodFocus =

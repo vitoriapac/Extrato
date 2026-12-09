@@ -179,4 +179,13 @@ test('formatHourlyReturnHighlights — resume retorno por hora em linguagem dire
   ]);
   const text = formatHourlyReturnHighlights(matrix, 2);
   assert.match(text, /^1 h em Contabilidade vale \+1 pt; em Português, \+0,3 pt$/);
+
+  const tied = formatHourlyReturnHighlights(
+    [
+      { subjectId: 'a', subjectName: 'Matemática', examWeightPercent: 10, currentMastery: 50, potentialScoreGain: 5, estimatedEffortHours: 10, pointsPerHourRatio: 0.24, tier: 'top_priority', rationale: '' },
+      { subjectId: 'b', subjectName: 'Bancários', examWeightPercent: 10, currentMastery: 55, potentialScoreGain: 4.5, estimatedEffortHours: 10, pointsPerHourRatio: 0.18, tier: 'secondary', rationale: '' },
+    ],
+    2
+  );
+  assert.equal(tied, '1 h em Matemática vale +0,24 pt; em Bancários, +0,18 pt');
 });

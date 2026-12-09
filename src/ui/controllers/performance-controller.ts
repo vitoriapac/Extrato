@@ -211,6 +211,29 @@ export function createPerformanceController({
         }
         const reveal = event.target.closest('[data-performance-reveal]') as HTMLElement | null;
         if (reveal) {
+          if (reveal.dataset.performanceReveal === 'recovery') {
+            telemetry.track('detail_access', currentFeature());
+            const existing = document.getElementById('recoveryPreviewDialog') as HTMLDialogElement | null;
+            if (existing) {
+              existing.showModal();
+              return;
+            }
+            update({ section: 'simulations' });
+            render();
+            const openRecovery = () => {
+              const dialog = document.getElementById('recoveryPreviewDialog') as HTMLDialogElement | null;
+              if (dialog) {
+                dialog.showModal();
+                return;
+              }
+              const btn = document.querySelector('[data-recovery-preview-open]') as HTMLElement | null;
+              if (btn) btn.click();
+              else document.querySelector('.projection-recovery')?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+            };
+            if (typeof window?.requestAnimationFrame === 'function') window.requestAnimationFrame(openRecovery);
+            else setTimeout(openRecovery, 0);
+            return;
+          }
           const fold = document.querySelector(
             '.performance-details--trajectory'
           ) as HTMLDetailsElement | null;

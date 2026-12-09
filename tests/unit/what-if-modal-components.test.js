@@ -78,4 +78,8 @@ test('WhatIfSimulatorModal — prévia do Free: cenário padrão completo, demai
 
   const full = render(h(WhatIfSimulatorModal, { open: true, onClose: () => {}, currentMetrics: metrics }));
   assert.doesNotMatch(full, /disponível no Pro|Ver todos os cenários/);
+  assert.match(full, /ui-dialog__inner exam-import-box/);
+  assert.match(full, /exam-import-body/);
+  assert.match(full, /ui-dialog--3xl/);
+  assert.match(full, /ui-dialog__footer/);
 });

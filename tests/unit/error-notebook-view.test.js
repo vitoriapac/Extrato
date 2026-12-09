@@ -5,8 +5,8 @@ import { render } from 'preact-render-to-string';
 import { ErrorNotebookView } from '../../src/ui/views/ErrorNotebookView.js';
 import { createErrorFlashcard } from '../../src/domain/notebook/error-notebook-engine.js';
 
-test('ErrorNotebookView — renderiza métricas e mensagem de deck vazio quando não há cards pendentes', () => {
-  const html = render(
+test('ErrorNotebookView — renderiza métricas e mensagem de deck vazio quando não há cards cadastrados ou pendentes', () => {
+  const emptyHtml = render(
     h(ErrorNotebookView, {
       flashcards: [],
       subjects: [
@@ -16,10 +16,30 @@ test('ErrorNotebookView — renderiza métricas e mensagem de deck vazio quando 
     })
   );
 
-  assert.ok(html.includes('Caderno de Erros Ativo'));
-  assert.ok(html.includes('Revisões hoje'));
-  assert.ok(html.includes('0 cards'));
-  assert.ok(html.includes('Nenhum cartão para revisar hoje'));
+  assert.ok(emptyHtml.includes('Caderno de Erros Ativo'));
+  assert.ok(emptyHtml.includes('Revisões hoje'));
+  assert.ok(emptyHtml.includes('0 cards'));
+  assert.ok(emptyHtml.includes('Nenhum card de erro cadastrado ainda'));
+
+  const futureCard = createErrorFlashcard({
+    topicId: 't1',
+    subjectId: 's1',
+    statementSummary: 'Card futuro',
+    correctConcept: 'Conceito',
+    todayDate: '2026-10-27',
+  });
+  futureCard.status = 'mastered';
+  futureCard.nextReviewDate = '2026-11-01';
+  const dueEmptyHtml = render(
+    h(ErrorNotebookView, {
+      flashcards: [futureCard],
+      subjects: [
+        { id: 's1', name: 'Direito Administrativo', topics: [{ id: 't1', name: 'Atos' }] },
+      ],
+      todayDate: '2026-10-27',
+    })
+  );
+  assert.ok(dueEmptyHtml.includes('Nenhum cartão para revisar hoje'));
 });
 
 test('ErrorNotebookView — renderiza card ativo com enunciado e botão de revelação', () => {
@@ -93,4 +113,16 @@ test('ErrorNotebookView — renderiza alternativas clicáveis, tags e badge reco
   assert.ok(html.includes('Às 14h.'));
   assert.ok(html.includes('Revelar sem responder'));
   assert.ok(html.includes('Embaralhar fila'));
+});
+
+test('ErrorNotebookView — exibe CTA "Criar primeiro card" quando não há cards cadastrados', () => {
+  const html = render(
+    h(ErrorNotebookView, {
+      flashcards: [],
+      subjects: [{ id: 's1', name: 'Português', topics: [{ id: 't1', name: 'Crase' }] }],
+      todayDate: '2026-12-08',
+    })
+  );
+  assert.ok(html.includes('Nenhum card de erro cadastrado ainda'));
+  assert.ok(html.includes('Criar primeiro card'));
 });

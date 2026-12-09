@@ -74,3 +74,22 @@ test('prévia avisa quais disciplinas ficam para o Pro quando o edital passa do 
   assert.match(withLimit, /Ficam para o Pro: Redação, Inglês &lt;b&gt;\./);
   assert.doesNotMatch(renderPreviewStep({ preview: { addedSubjects: 3 } }), /exam-import-limit/);
 });
+
+test('passo 2 mostra aviso antecipado do limite gratuito quando seleção excede o plano', () => {
+  const subjects = [{ id: 's1', name: 'Português', topics: [{ key: 's1:t1', name: 'Crase' }] }];
+  const withLimit = renderSelectionStep(
+    {
+      preset: { examTags: [], subjects },
+      visibleSubjects: subjects,
+      stepLimitNotice: { beyondLimit: ['Inglês', 'Física'], subjectLimit: 8 },
+    },
+    { escapeHtml: esc, escapeAttr: esc }
+  );
+  assert.match(withLimit, /class="exam-import-limit"/);
+  assert.match(withLimit, /até 8 disciplinas/);
+  assert.match(withLimit, /Inglês, Física/);
+  assert.doesNotMatch(
+    renderSelectionStep({ preset: { examTags: [], subjects }, visibleSubjects: subjects }, { escapeHtml: esc, escapeAttr: esc }),
+    /exam-import-limit/
+  );
+});

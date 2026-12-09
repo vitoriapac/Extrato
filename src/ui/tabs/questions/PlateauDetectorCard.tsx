@@ -16,7 +16,7 @@ export function PlateauDetectorCard({
   onOpenErrorNotebook,
   onScheduleReview,
 }: PlateauDetectorCardProps): JSX.Element {
-  const { stagnantTopics, hasPlateauDetected, summary } = model;
+  const { stagnantTopics, totalAnalyzedTopics, hasPlateauDetected, summary } = model;
 
   return (
     <section
@@ -55,7 +55,17 @@ export function PlateauDetectorCard({
         )}
       </header>
 
-      {!hasPlateauDetected ? (
+      {!hasPlateauDetected && totalAnalyzedTopics === 0 ? (
+        <div class="py-4 text-sm text-content-secondary border-t border-border-subtle">
+          <p class="m-0 font-medium text-content-primary flex items-center gap-2">
+            <Icon name="info" size={16} class="text-content-secondary shrink-0" />
+            <span>Sem histórico suficiente ainda.</span>
+          </p>
+          <p class="m-0 mt-1 text-xs">
+            Registre seus primeiros blocos de questões para monitorar estagnação e retorno decrescente por tópico.
+          </p>
+        </div>
+      ) : !hasPlateauDetected ? (
         <div class="py-4 text-sm text-content-secondary border-t border-border-subtle">
           <p class="m-0 font-medium text-content-primary flex items-center gap-2">
             <Icon name="circle-check" size={16} class="text-green shrink-0" />

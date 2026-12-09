@@ -120,6 +120,10 @@ export function buildPerformanceComparison(
       insights.push(
         'Os indicadores comparáveis permaneceram próximos dos valores do período anterior.'
       );
+    else if ((current.resolved || 0) === 0 && (previous.resolved || 0) > 0)
+      insights.push(
+        'Nenhuma questão foi registrada neste período; apenas tempo de estudo e execução mudaram frente ao período anterior.'
+      );
     else
       insights.push(
         'Os indicadores mudaram em direções diferentes. Compare precisão, volume e execução antes de tirar uma conclusão geral.'

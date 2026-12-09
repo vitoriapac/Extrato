@@ -457,7 +457,7 @@ export function VerticalizedSyllabusView({
                         )}
 
                         <details class="verticalized-more-actions relative">
-                          <summary class="btn ghost small text-xs cursor-pointer select-none border-border-default text-content-secondary hover:text-heading">
+                          <summary class="btn-ghost small inline-flex items-center justify-center min-h-control px-2.5 py-1 rounded border border-border-default bg-transparent text-xs font-medium cursor-pointer select-none text-content-secondary hover:bg-surface-subtle hover:text-heading transition-colors">
                             Recursos
                           </summary>
                           <div class="absolute right-0 mt-1 z-20 flex flex-wrap items-center gap-1.5 rounded-lg border border-border-default bg-surface-card p-2 shadow-[0_10px_24px_var(--shadow-color)] min-w-[200px]">

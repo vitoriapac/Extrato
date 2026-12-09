@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-459 arquivos Node e 89 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+462 arquivos Node e 90 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -39,6 +39,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/e2e/daily-execution.spec.js | browser | Aplicação | critical | 106.6 | journey, visual-comparison, demo, viewport | windows-only |
 | tests/e2e/demo.spec.js | browser | Demo | functional | 150 | journey, demo, viewport | none |
 | tests/e2e/error-analysis.spec.js | browser | Aplicação | functional | 11.6 | journey, demo | none |
+| tests/e2e/error-notebook-active.spec.js | browser | Aplicação | functional | — | journey | none |
 | tests/e2e/error-notebook-and-a11y.spec.js | browser | Aplicação | functional | — | journey, demo, viewport | none |
 | tests/e2e/essential-mode.spec.js | browser | Aplicação | functional | — | journey, demo | none |
 | tests/e2e/evidence-calibration.spec.js | browser | Aplicação | functional | 7.8 | journey, viewport | none |
@@ -226,9 +227,11 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/entitlements.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/error-analysis.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/error-boundary-controller.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/error-card-image-store.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/error-flashcards-persistence.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/error-notebook-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/error-notebook-engine.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/error-notebook-export.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/error-notebook-integration.test.js | node | Aplicação | functional | — | contract, integration | none |
 | tests/unit/error-notebook-norm-filter.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/error-notebook-view.test.js | node | Aplicação | functional | — | contract | none |
@@ -448,6 +451,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/schema-migration-v37.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/schema-migration-v38.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/schema-migration-v39.test.js | node | Aplicação | critical | — | contract | none |
+| tests/unit/schema-migration-v40.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/schema-v36-migration.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/scroll-behavior.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/search-controller.test.js | node | Aplicação | functional | — | contract | none |

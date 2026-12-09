@@ -193,10 +193,21 @@ export function renderRadarDisciplinasHtml({
   }
 
   const toolbarHtml = renderRadarToolbarHtml(subjects, selectedIds, escapeHtml, escapeAttr);
+  const legendHtml = selectedModels.length
+    ? `<div class="radar-legend flex flex-wrap justify-center gap-4 text-xs my-2" aria-label="Legenda do radar">${selectedModels
+        .map((model, index) => {
+          const keyColorClass = model.colorSlot
+            ? `subject-color-${model.colorSlot}`
+            : `radar-key-${index + 1}`;
+          const keyDataAttr = model.colorSlot ? `data-subject-color="${model.colorSlot}"` : '';
+          return `<span class="inline-flex items-center gap-1.5 font-medium text-content-primary"><span class="radar-key ${keyColorClass}" ${keyDataAttr}></span>${escapeHtml(model.name)}</span>`;
+        })
+        .join('')}</div>`
+    : '';
   const svgHtml = renderRadarSvg({ selected: selectedModels, axisMeta, escapeHtml });
   const analysisHtml = renderRadarAnalysisHtml(selectedModels, axisMeta, escapeHtml);
 
-  return `${toolbarHtml}\n${svgHtml}\n${analysisHtml}`;
+  return `${toolbarHtml}\n${legendHtml}\n${svgHtml}\n${analysisHtml}`;
 }
 
 export interface PerformanceAnalyticsControllerContext {

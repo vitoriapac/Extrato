@@ -101,8 +101,21 @@ export function renderReadinessHistory(
     currentScore === null
       ? ''
       : `<circle class="chart-dot chart-dot--current" cx="${x(rows.length)}" cy="${y(currentScore)}" r="4.5">${renderChartTooltip('Cálculo atual: ' + currentScore + '/100 · não é um fechamento salvo')}</circle>`;
+  const midTickIndices =
+    rows.length >= 6
+      ? [Math.floor(rows.length / 3), Math.floor((rows.length * 2) / 3)]
+      : rows.length >= 4
+        ? [Math.floor(rows.length / 2)]
+        : [];
+  const midAxisDates = midTickIndices
+    .filter(idx => idx > 0 && idx < rows.length - 1)
+    .map(
+      idx =>
+        `<text x="${x(idx)}" y="${height - 7}" text-anchor="middle">${escapeHtml(String(formatDate(rows[idx].date)).slice(0, 5))}</text>`
+    )
+    .join('');
   const axisDates = rows.length
-    ? `<text x="${left}" y="${height - 7}">${escapeHtml(formatDate(rows[0].date))}</text><text x="${x(slots - 1)}" y="${height - 7}" text-anchor="end">${currentScore === null ? escapeHtml(formatDate(rows.at(-1)!.date)) : 'atual'}</text>`
+    ? `<text x="${left}" y="${height - 7}">${escapeHtml(formatDate(rows[0].date))}</text>${midAxisDates}<text x="${x(slots - 1)}" y="${height - 7}" text-anchor="end">${currentScore === null ? escapeHtml(formatDate(rows.at(-1)!.date)) : 'atual'}</text>`
     : '';
   const chart = rows.length
     ? `<div class="chart-scroll" tabindex="0" role="region" aria-label="Gráfico do Índice de Prontidão, com rolagem horizontal"><svg class="progress-chart-svg" aria-hidden="true" focusable="false" viewBox="0 0 ${width} ${height}">${grid}${lines}${dots}${currentDot}${axisDates}</svg></div>`

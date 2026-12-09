@@ -44,10 +44,15 @@ export function renderPerformanceQuestions({
     ${renderMetricCard({ label: 'Erros', windowBadge: win, value: formatInteger(analysis.errors), detail: 'Inclui erros sem categoria' })}
     ${renderMetricCard({ label: 'Evolução', windowBadge: win, value: delta(trend!), detail: range.comparePrevious ? 'Precisão × período anterior' : 'Comparação desativada' })}
   </section>`;
+  const formatBucketPeriod = (key: string) =>
+    evolution.monthly && /^\d{4}-\d{2}$/.test(key)
+      ? `${key.slice(5, 7)}/${key.slice(0, 4)}`
+      : formatDateBR(key);
+  const minHalf = Number(analysis.minTopicHalfSample) || 30;
   const buckets = evolution.buckets
     .map(
       (row: any) =>
-        `<tr><th scope="row">${escapeHtml(formatDateBR(row.key))}</th><td>${formatInteger(row.resolved)}</td><td>${formatInteger(row.correct)}</td><td>${formatInteger(row.errors)}</td><td>${percent(row.accuracy)}</td></tr>`
+        `<tr><th scope="row">${escapeHtml(formatBucketPeriod(row.key))}</th><td>${formatInteger(row.resolved)}</td><td>${formatInteger(row.correct)}</td><td>${formatInteger(row.errors)}</td><td>${percent(row.accuracy)}</td></tr>`
     )
     .join('');
   const volume = `<section class="performance-block"><h3>Volume × precisão</h3>${buckets ? `<div class="performance-table-scroll"><table><caption>Acertos, erros e precisão por período (a linha de tendência precisa de amostra mínima).</caption><thead><tr><th>Período</th><th>Questões</th><th>Acertos</th><th>Erros</th><th>Precisão</th></tr></thead><tbody>${buckets}</tbody></table></div>` : '<p class="empty-state empty-state--compact">Sem questões neste período.</p>'}</section>`;
@@ -61,8 +66,8 @@ export function renderPerformanceQuestions({
   const errors = `<section class="performance-block"><h3>Perfil de erros</h3>${errorChart || '<p class="empty-state empty-state--compact">Nenhum erro categorizado neste período.</p>'}</section>`;
   const comparable = analysis.topics.filter((item: any) => item.delta != null);
   const grouped = (title: string, rows: Array<Record<string, any>>) =>
-    `<div><h4>${title}</h4>${rows.length ? `<ul class="performance-changes">${rows.map((row: any) => `<li><strong>${escapeHtml(row.name)}</strong><span>${delta(row.delta)} · ${row.beforeTotal} → ${row.afterTotal} questões</span></li>`).join('')}</ul>` : '<p class="analytics-note">Nenhum tópico com 30 questões em cada metade do período.</p>'}</div>`;
-  const topics = `<section class="performance-block"><h3>Tópicos em evolução</h3><p class="analytics-note">Comparação entre metades do período. Cada metade precisa de pelo menos 30 questões; a mudança na dificuldade das questões também pode afetar a precisão.</p><div class="performance-topic-groups">${grouped(
+    `<div><h4>${title}</h4>${rows.length ? `<ul class="performance-changes">${rows.map((row: any) => `<li><strong>${escapeHtml(row.name)}</strong><span>${delta(row.delta)} · ${row.beforeTotal} → ${row.afterTotal} questões</span></li>`).join('')}</ul>` : `<p class="analytics-note">Nenhum tópico com ${minHalf} questões em cada metade do período.</p>`}</div>`;
+  const topics = `<section class="performance-block"><h3>Tópicos em evolução</h3><p class="analytics-note">Comparação entre metades do período. Cada metade precisa de pelo menos ${minHalf} questões; a mudança na dificuldade das questões também pode afetar a precisão.</p><div class="performance-topic-groups">${grouped(
     'Maiores evoluções',
     comparable
       .filter((item: any) => item.delta > 0)

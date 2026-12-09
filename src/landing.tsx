@@ -283,7 +283,7 @@ function LandingPricing() {
                     ? 'à vista por 12 meses'
                     : cycle === 'semiannual'
                       ? 'à vista por 6 meses'
-                      : '/ mês'}
+                      : '/mês'}
                 </span>
               </p>
               <p class="mt-2 mb-0 text-sm text-content-secondary">

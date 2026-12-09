@@ -310,13 +310,14 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
     const mount = context.getMount();
     const mainContainer = context.getMainContainer();
     const toggleBtn = context.getToggleBtn();
-    const subtabsNav = (mount || mainContainer || toggleBtn)?.ownerDocument?.querySelector(
-      '#panel-questoes .overview-nav'
-    ) as HTMLElement | null;
+    const doc = (mount || mainContainer || toggleBtn)?.ownerDocument;
+    const subtabsNav = doc?.querySelector?.('#panel-questoes .overview-nav') as HTMLElement | null;
+    const heading = doc?.getElementById?.('questoesSectionHeading');
 
     if (active && mount) {
       if (mainContainer) mainContainer.hidden = true;
       if (subtabsNav) subtabsNav.hidden = true;
+      if (heading) heading.textContent = 'Caderno de Erros';
       mount.hidden = false;
       if (toggleBtn) {
         toggleBtn.textContent = 'Visão de questões';
@@ -333,6 +334,7 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
     }
     if (mainContainer) mainContainer.hidden = false;
     if (subtabsNav) subtabsNav.hidden = false;
+    if (heading) heading.textContent = 'Questões resolvidas';
     if (toggleBtn) {
       toggleBtn.textContent = 'Caderno de Erros (Flashcards)';
       toggleBtn.setAttribute?.('aria-pressed', 'false');

@@ -54,7 +54,8 @@ export function buildPerformanceAnalysis({
   }));
   const categorized = Object.values(errorCounts).reduce((sum, value) => sum + value, 0);
   const days = period === 'all' ? 90 : Number(period),
-    midpoint = addLocalDays(today, -(Math.floor(days / 2) - 1));
+    midpoint = addLocalDays(today, -(Math.floor(days / 2) - 1)),
+    minHalfSample = period === '7' ? 5 : period === '30' ? 10 : period === '90' ? 15 : 30;
   const topicMap = new Map();
   for (const item of selected) {
     if (!item.topicId) continue;
@@ -83,7 +84,7 @@ export function buildPerformanceAnalysis({
         beforeTotal: sample.before.total,
         afterTotal: sample.after.total,
         delta:
-          sample.before.total >= 30 && sample.after.total >= 30
+          sample.before.total >= minHalfSample && sample.after.total >= minHalfSample
             ? Math.round((after! - before!) * 10) / 10
             : null,
       };
@@ -100,6 +101,7 @@ export function buildPerformanceAnalysis({
   );
   return {
     period,
+    minTopicHalfSample: minHalfSample,
     errorCategories,
     uncategorizedErrors: totals.total - totals.correct - categorized,
     questionCount: totals.total,

@@ -42,45 +42,28 @@ function buildSubjectsMatrix({ eligibleSubjects, scope, topicMetricsFor, subject
       );
       const validMastery = topicMetrics.filter(
         (m: { mastery?: number | null; evidence?: number } | null): m is { mastery: number; evidence?: number } =>
-          Number.isFinite(m?.mastery)
+          Number.isFinite(m?.mastery) && Number(m?.evidence) > 0
       );
-      const masteryWeightTotal = validMastery.reduce(
-        (sum: number, m: { evidence?: number }) => sum + Math.max(0.15, Number(m.evidence) || 0),
-        0
-      );
-      const weightedMastery = validMastery.length
+      const arithmeticMastery = validMastery.length
         ? Math.round(
-            validMastery.reduce(
-              (sum: number, m: { mastery: number; evidence?: number }) =>
-                sum + m.mastery * Math.max(0.15, Number(m.evidence) || 0),
-              0
-            ) / masteryWeightTotal
+            validMastery.reduce((sum: number, m: { mastery: number }) => sum + m.mastery, 0) /
+              validMastery.length
           )
         : null;
-      const avgMastery =
-        questionsResolved >= 30 && subjectAccuracy != null && weightedMastery != null
-          ? Math.round(weightedMastery * 0.45 + subjectAccuracy * 0.55)
-          : (weightedMastery ?? subjectAccuracy ?? 50);
+      const avgMastery = arithmeticMastery ?? subjectAccuracy ?? 50;
 
       const validRetention = topicMetrics.filter(
         (m: { retention?: number | null; evidence?: number } | null): m is { retention: number; evidence?: number } =>
           Number.isFinite(m?.retention)
       );
-      const retentionWeightTotal = validRetention.reduce(
-        (sum: number, m: { evidence?: number }) => sum + Math.max(0.15, Number(m.evidence) || 0),
-        0
-      );
-      const weightedRetention = validRetention.length
+      const arithmeticRetention = validRetention.length
         ? Math.round(
-            validRetention.reduce(
-              (sum: number, m: { retention: number; evidence?: number }) =>
-                sum + m.retention * Math.max(0.15, Number(m.evidence) || 0),
-              0
-            ) / retentionWeightTotal
+            validRetention.reduce((sum: number, m: { retention: number }) => sum + m.retention, 0) /
+              validRetention.length
           )
         : null;
       const avgRetention =
-        weightedRetention ??
+        arithmeticRetention ??
         (questionsResolved >= 30 && subjectAccuracy != null
           ? Math.round(Math.min(95, Math.max(35, subjectAccuracy * 0.85)))
           : 50);
