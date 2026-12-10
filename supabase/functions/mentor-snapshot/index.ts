@@ -13,6 +13,7 @@
 import { serveWithAlerts } from '../_shared/ops-alert.ts';
 import { corsFor } from '../_shared/cors.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
+import { isPaidSyncAllowed } from '../_shared/billing-guards.ts';
 import { createClient } from '../_shared/supabase.ts';
 
 const MAX_SNAPSHOT_BYTES = 32_768;
@@ -150,10 +151,7 @@ serveWithAlerts('mentor-snapshot', async (req: Request) => {
     return Response.json({ error: 'Ação inválida.' }, { status: 400, headers: CORS_HEADERS });
   }
 
-  const hasPaidTier =
-    (auth.profile.plan_tier === 'pro' || auth.profile.plan_tier === 'mentor') &&
-    (auth.profile.subscription_status === 'active' || auth.profile.subscription_status === 'trialing');
-  if (!hasPaidTier) {
+  if (!isPaidSyncAllowed(auth.profile)) {
     return Response.json(
       { error: 'O compartilhamento com mentor está disponível no Plano Pro.' },
       { status: 403, headers: CORS_HEADERS }
