@@ -570,12 +570,13 @@ export function createCloudSaaSProvider({
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible' && checkOnline()) {
         const state = options.getCurrentState();
+        // Estado remoto recusado já avisa quem usa; sem catch vira "Uncaught (in promise)".
         reconcileWithRemote({
           localState: state,
           onRemoteStateApplied: options.onRemoteStateApplied,
           onBackupBeforeApply: options.onBackupBeforeApply,
           migrateState: options.migrateState,
-        });
+        }).catch(() => undefined);
       }
     };
 
