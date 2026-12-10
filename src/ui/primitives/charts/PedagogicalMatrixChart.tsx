@@ -169,7 +169,7 @@ export function PedagogicalMatrixChart({
           text-anchor="middle"
           transform={`rotate(-90 12 ${geom.height / 2})`}
         >
-          Domínio / Precisão →
+          Domínio / Acerto →
         </text>
 
         {/* Valores nas pontas dos eixos: a escala acompanha os dados, então precisa estar escrita. */}

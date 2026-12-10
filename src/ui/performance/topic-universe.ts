@@ -11,7 +11,7 @@ export interface TopicUniverse {
   withSignal?: number | null;
   /** Tópicos do edital com questões no histórico da banca. */
   mapped?: number | null;
-  /** Tópicos com sinal que aparecem em "Próxima ação", acima da lista. */
+  /** Tópicos com sinal que aparecem na sugestão do diagnóstico, acima da lista. */
   inNextAction?: number | null;
   /** Tópicos já sob controle (manutenção ou recuperação consistente): o que está firme. */
   controlled?: number | null;
@@ -33,7 +33,7 @@ export function renderTopicUniverse(universe: TopicUniverse): string {
   const notes: string[] = [];
   if (withSignal != null && withSignal < inScope)
     notes.push(`${inScope - withSignal} sem sinal ainda não entram na lista`);
-  if (inNextAction) notes.push(`${inNextAction} aparece na Sugestão do diagnóstico, acima da lista`);
+  if (inNextAction) notes.push(`${inNextAction} aparece na sugestão do diagnóstico, acima da lista`);
   if (mapped != null && mapped < inScope)
     notes.push(`${inScope - mapped} sem questão no histórico da banca`);
   return `<p class="analytics-note performance-universe" data-topic-universe>${parts.join(' · ')}${notes.length ? ` (${notes.join('; ')})` : ''}.</p>`;

@@ -63,7 +63,7 @@ for (const source of ['overview', 'today', 'diagnosis'])
         root.querySelectorAll('details').forEach(d => (d.open = true));
       });
     }
-    // Fora do plano, a sugestão de Hoje fica recolhida em "Outra leitura do diagnóstico".
+    // Fora do plano, a sugestão de Hoje fica recolhida em "O diagnóstico também sugere".
     if (source === 'today')
       await page.evaluate(() =>
         document

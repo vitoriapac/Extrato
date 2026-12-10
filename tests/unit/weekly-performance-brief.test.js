@@ -70,7 +70,7 @@ test('buildWeeklyPerformanceBrief — gera 3 parágrafos detalhados, 1 parágraf
   assert.equal(brief.chartMetrics[0].trend, 'up');
   assert.equal(brief.chartMetrics[1].label, 'Questões feitas');
   assert.equal(brief.chartMetrics[1].trend, 'up');
-  assert.equal(brief.chartMetrics[2].label, 'Taxa de acerto');
+  assert.equal(brief.chartMetrics[2].label, 'Acerto');
   assert.equal(brief.chartMetrics[2].trend, 'up');
   // Aderência ao plano (Visão geral): 5h de 6h planejadas; sem plano na semana anterior.
   assert.equal(brief.adherenceMetric.label, 'Aderência ao plano');

@@ -11,7 +11,7 @@ const cut = (praca, score) => ({ banca: 'Cesgranrio', cargo: 'Escriturário', pr
 test('sem nota de corte cadastrada, compara com a meta do aluno e diz isso', () => {
   const ref = buildCutoffReference({ activeExamTags: ['bb-escriturario'], goalPercent: 85 });
   assert.equal(ref.kind, 'goal');
-  assert.match(ref.text, /Sem nota de corte cadastrada.*meta de precisão de 85%/);
+  assert.match(ref.text, /Sem nota de corte cadastrada.*meta de acerto de 85%/);
   assert.equal(buildCutoffReference({}).kind, 'goal');
   const other = buildCutoffReference({ activeExamTags: ['caixa-tbn'], profiles: { 'bb-escriturario-2023': { cutoffScores: [cut('Nacional', 60)] } } });
   assert.equal(other.kind, 'goal');

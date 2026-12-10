@@ -69,7 +69,7 @@ export function buildWeeklyDecisionCycle({
   const priorityPercent = priority == null ? null : Math.round(priority * 10) / 10;
   if (close.comparison.accuracy.delta > 0)
     worked.push(
-      `Precisão aumentou ${formatPointsMagnitude(close.comparison.accuracy.delta)}; compare também o volume e a dificuldade das questões.`
+      `Acerto aumentou ${formatPointsMagnitude(close.comparison.accuracy.delta)}; compare também o volume e a dificuldade das questões.`
     );
   if (priority >= 80 && priority != null)
     worked.push(`Você executou ${priorityPercent}% do tempo prioritário registrado no plano.`);

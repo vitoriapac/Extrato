@@ -133,7 +133,11 @@ export function wireUiControllers(deps: WireUiControllersDeps) {
   const tabRouter = createTabRouter({
     document,
     window,
-    onRenderTab: tab => render(tab),
+    onRenderTab: tab => {
+      // O Caderno de Erros é um modo da aba Questões: sair dela volta à vista de questões.
+      if (tab !== 'questoes') practiceUi?.errorNotebookController?.setActive(false);
+      render(tab);
+    },
     onResetLists: resetRecordListLimits,
     trapModalTab: event => trapModalTab(event, []),
     onCancelReview: () => practiceUi.reviewsTabController.closeReviewRating(),

@@ -393,7 +393,7 @@ export function WeeklyShareCardModal({
               <div class="p-3.5 rounded-default border border-border-default bg-surface-subtle/70 flex flex-col gap-1">
                 <span class="text-xs font-semibold uppercase tracking-wide text-highlight-text flex items-center gap-1.5">
                   <Icon name="circle-check" size={14} class="text-highlight-text" />
-                  Taxa de acerto
+                  Acerto
                 </span>
                 <strong class="text-2xl font-display font-semibold text-heading">
                   {data.accuracyPercent !== null ? `${data.accuracyPercent}%` : '—'}

@@ -17,7 +17,7 @@ test('resume aumento de volume e acerto apenas com amostra comparável', () => {
   });
   assert.equal(model.confidence, 'moderate');
   assert.equal(model.combinedState, 'available');
-  assert.equal(model.combinedMessage, 'Volume de questões e taxa de acerto melhoraram.');
+  assert.equal(model.combinedMessage, 'Volume de questões e acerto melhoraram.');
 });
 
 test('explica aumento de tempo com queda no acerto sem alegar causalidade', () => {
@@ -25,7 +25,7 @@ test('explica aumento de tempo com queda no acerto sem alegar causalidade', () =
     currentQuestionVolume: 30,
     previousQuestionVolume: 27,
   });
-  assert.equal(model.combinedMessage, 'Você estudou mais tempo, mas a taxa de acerto caiu.');
+  assert.equal(model.combinedMessage, 'Você estudou mais tempo, mas o acerto caiu.');
   assert.match(model.caveat, /não demonstra que uma ação causou/);
 });
 

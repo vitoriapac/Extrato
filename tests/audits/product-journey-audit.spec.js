@@ -117,7 +117,7 @@ for (const profile of AUDIT_PROFILES)
           await row.getByLabel('Nome', { exact: true }).fill('Simulado da auditoria');
           await row.getByLabel('Acertos', { exact: true }).fill('7');
           await row.getByLabel('Total', { exact: true }).fill('10');
-          await row.getByRole('button', { name: 'Salvar alterações', exact: true }).click();
+          await row.getByRole('button', { name: 'Registrar', exact: true }).click();
           await capture('simulation', '#panel-questoes', 'transaction');
         } else
           await capture(type === 'study' ? 'session' : type, '#panel-dashboard', 'transaction');

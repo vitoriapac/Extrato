@@ -88,7 +88,7 @@ export function ShiftEnergyCard({
               {peakShift && <Badge variant="success">Melhor rendimento observado</Badge>}
             </div>
             <p class="text-xs text-content-secondary m-0 mt-1">
-              <WindowBadge kind="history" title="Todo o histórico registrado" /> Horas e precisão,
+              <WindowBadge kind="history" title="Todo o histórico registrado" /> Horas e acerto,
               sem o filtro de período (
               {formatStudyMinutes(totalStudyMinutes ?? totalStudyHours * 60)} no total).
               {periodFocus && (
@@ -103,7 +103,7 @@ export function ShiftEnergyCard({
         </div>
       </header>
 
-      <div class="shift-bands" role="list" aria-label="Horas e precisão por turno">
+      <div class="shift-bands" role="list" aria-label="Horas e acerto por turno">
         {shifts.map(shift => {
           const iconName = SHIFT_ICONS[shift.shift] || 'clock';
           const accuracy = shift.averageAccuracy;
@@ -143,7 +143,7 @@ export function ShiftEnergyCard({
               </div>
               <div class="shift-band__metric">
                 <div class="flex justify-between items-center text-xs text-content-secondary">
-                  <span>Precisão em questões:</span>
+                  <span>Acerto em questões:</span>
                   <span class="font-mono font-semibold text-content-primary">
                     {accuracy !== null ? `${accuracy}%` : '—'}
                   </span>
@@ -153,7 +153,7 @@ export function ShiftEnergyCard({
                   role="img"
                   aria-label={
                     accuracy !== null
-                      ? `${shift.shiftLabel}: precisão de ${accuracy}%`
+                      ? `${shift.shiftLabel}: acerto de ${accuracy}%`
                       : `${shift.shiftLabel}: sem questões registradas`
                   }
                 >

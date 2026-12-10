@@ -130,7 +130,7 @@ export const SEARCH_COMMANDS: SearchCommand[] = [
   },
   {
     label: 'Desempenho: Por disciplina',
-    keywords: 'disciplinas comparacao precisao tendencia alt 2',
+    keywords: 'disciplinas comparacao acerto precisao tendencia alt 2',
     action: 'performance:subjects',
     icon: 'chart-line',
   },

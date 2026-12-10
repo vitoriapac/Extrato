@@ -107,7 +107,7 @@ export function WeeklyCloseView({
           <strong>{weekly.questions?.resolved ?? 0}</strong>
         </div>
         <div>
-          <span>Precisão</span>
+          <span>Acerto</span>
           <strong>{accuracy == null ? '—' : `${accuracy}%`}</strong>
         </div>
       </div>

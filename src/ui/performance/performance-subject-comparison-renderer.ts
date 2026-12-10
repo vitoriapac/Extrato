@@ -12,7 +12,7 @@ const value = (number: number | null | undefined, suffix = '') =>
 const signed = (number: number | null | undefined) => (number == null ? '—' : formatPoints(number));
 const options = [
   ['gap', 'Distância da meta'],
-  ['accuracy', 'Precisão'],
+  ['accuracy', 'Acerto'],
   ['evolution', 'Evolução'],
   ['questions', 'Questões'],
   ['priority', 'Prioridade no plano'],
@@ -40,7 +40,7 @@ export function renderPerformanceSubjectComparison(
       )
       .join('');
   const head =
-    '<thead><tr><th scope="col">Disciplina</th><th scope="col">Precisão</th><th scope="col">Diferença para a meta</th><th scope="col">Evolução</th><th scope="col">Questões</th><th scope="col">Planejado</th><th scope="col">Realizado</th><th scope="col">Saldo do plano</th><th scope="col">Sugestão</th></tr></thead>';
+    '<thead><tr><th scope="col">Disciplina</th><th scope="col">Acerto</th><th scope="col">Diferença para a meta</th><th scope="col">Evolução</th><th scope="col">Questões</th><th scope="col">Planejado</th><th scope="col">Realizado</th><th scope="col">Saldo do plano</th><th scope="col">Sugestão</th></tr></thead>';
   const table = (rows: Row[], caption: string) =>
     `<div class="performance-table-scroll performance-subject-table"><table><caption>${caption}</caption>${head}<tbody>${renderRows(rows)}</tbody></table></div>`;
   const questionCount = model.rows.reduce((sum: any, item: any) => sum + item.questions, 0),
@@ -55,11 +55,11 @@ export function renderPerformanceSubjectComparison(
       : renderBulletBar({
           value: item.accuracy,
           target: item.target,
-          label: `${item.name} · precisão`,
+          label: `${item.name} · acerto`,
           unit: '%',
           className: 'subject-precision-bar',
         });
-    return `<li><button type="button" class="performance-topic-link" data-performance-compare-subject="${escapeAttr(item.subjectId)}">${escapeHtml(item.name)}</button><span>${insufficient ? `Amostra ${item.questions}/10` : value(item.accuracy, '%') + ' · meta de precisão ' + item.target + '%'}</span>${bar}<small>${item.balanceMinutes == null ? '' : `Plano: ${balance(item.balanceMinutes)} · `}${item.questions} questões${item.evolution == null ? ' · evolução sem base comparável' : ' · ' + signed(item.evolution) + ' frente ao período anterior'}</small></li>`;
+    return `<li><button type="button" class="performance-topic-link" data-performance-compare-subject="${escapeAttr(item.subjectId)}">${escapeHtml(item.name)}</button><span>${insufficient ? `Amostra ${item.questions}/10` : value(item.accuracy, '%') + ' · meta de acerto ' + item.target + '%'}</span>${bar}<small>${item.balanceMinutes == null ? '' : `Plano: ${balance(item.balanceMinutes)} · `}${item.questions} questões${item.evolution == null ? ' · evolução sem base comparável' : ' · ' + signed(item.evolution) + ' frente ao período anterior'}</small></li>`;
   };
   const previews = model.rows.map(preview).join('');
   const compact = (item: any) =>

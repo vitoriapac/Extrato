@@ -87,6 +87,8 @@ function MinimumBadge({ misses }: { misses?: SimulationViewModel['belowMinimum']
 export interface SimulationLogTableProps {
   simulations: SimulationItem[];
   editingId?: string | null;
+  /** Linha recém-criada: Cancelar já a descarta, então não há Excluir. */
+  isNew?: boolean;
   draft?: any;
   openBreakdownIds: Set<string>;
   isMobile?: boolean;
@@ -99,6 +101,7 @@ export interface SimulationLogTableProps {
 export function SimulationLogTable({
   simulations,
   editingId,
+  isNew = false,
   draft,
   openBreakdownIds,
   isMobile = false,
@@ -273,15 +276,17 @@ export function SimulationLogTable({
                       class="btn small"
                       data-delegated-click="saveSimulationEdit()"
                     >
-                      Salvar alterações
+                      {isNew ? 'Registrar' : 'Salvar alterações'}
                     </button>
-                    <button
-                      type="button"
-                      class="btn ghost small"
-                      data-delegated-click={`deleteSimuladoRow('${sim.id}')`}
-                    >
-                      Excluir
-                    </button>
+                    {!isNew && (
+                      <button
+                        type="button"
+                        class="btn ghost small"
+                        data-delegated-click={`deleteSimuladoRow('${sim.id}')`}
+                      >
+                        Excluir
+                      </button>
+                    )}
                   </div>
                 </div>
               </td>

@@ -18,7 +18,7 @@ export function renderQuestionEvolution(
 ) {
   if (model.state === 'empty')
     return renderChartFrame({
-      title: 'Precisão ao longo do tempo',
+      title: 'Acerto ao longo do tempo',
       emptyMessage: 'Registre questões para acompanhar a evolução do desempenho.',
     });
   // Proporção de projeto ~3,3:1 (seção 14.3), qualquer que seja a quantidade de períodos.
@@ -111,7 +111,7 @@ export function renderQuestionEvolution(
     })
     .join('');
   return renderChartFrame({
-    title: 'Precisão ao longo do tempo',
+    title: 'Acerto ao longo do tempo',
     description:
       'Média móvel ponderada dos três períodos mais recentes. Pontos com menos de 30 questões ficam ausentes.',
     period: model.buckets.length
@@ -121,8 +121,8 @@ export function renderQuestionEvolution(
       : '',
     evidence: formatInteger(model.resolved) + ' questões no recorte · ' + formatPercent(model.accuracy) + ' de acerto',
     legend: [
-      { label: 'Precisão média móvel', tone: 'primary' },
-      ...(goal === null ? [] : [{ label: `Meta de precisão (${goal}%)`, tone: 'target' }]),
+      { label: 'Acerto (média móvel)', tone: 'primary' },
+      ...(goal === null ? [] : [{ label: `Meta de acerto (${goal}%)`, tone: 'target' }]),
       ...(model.buckets.some((item: any) => item.movingAccuracy === null) ? [{ label: 'Amostra pequena (menos de 30 questões)', tone: 'muted' }] : []),
     ],
     chart: model.state === 'ready' ? chart : expandActionHtml ? chart : '',

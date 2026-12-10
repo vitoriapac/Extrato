@@ -82,6 +82,11 @@ export function examOthersBadgeProps(
 }
 
 export interface DashboardTabControllerDeps {
+  /** Registros do concurso ativo: os mesmos de Desempenho, para os números das duas abas baterem. */
+  examEvidenceContext?: () => any;
+  examScopedSimulations?: () => any[];
+  performanceScopedPlans?: (scope: any) => any[];
+  entitySubjectId?: (item: any) => string | null;
   document?: any;
   window?: any;
   getState?: () => any;
@@ -330,7 +335,7 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
           blueprint: state.examBlueprint || {},
           subjects: state.subjects || [],
           overdue: deps.revisoesAtrasadas?.() ?? 0,
-          questions: state.questoes || [],
+          questions: examScope().questions,
           today: todayISO(),
         })
       ),
@@ -400,7 +405,9 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     if (perfMount) {
       perfMount.hidden = !hasConfigured;
       if (hasConfigured) {
-        const perfModel = buildPerformanceTrendViewModel(state, today);
+        const perfModel = buildPerformanceTrendViewModel(state, today, {
+          questions: examScope().questions,
+        });
         mountPerformanceTrend(perfMount, {
           model: perfModel,
           onNavigateQuestions: () => navigateKpi('questoes'),
@@ -437,14 +444,16 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
       });
     }
 
+    const scoped = examScope();
     const weeklyBrief = buildWeeklyPerformanceBrief({
       today,
-      questions: state.questoes || [],
-      sessions: state.studySessions || [],
-      dailyPlans: state.dailyPlans || [],
-      reviews: state.reviewAgenda || [],
-      simulations: state.simulados || [],
+      questions: scoped.questions,
+      sessions: scoped.sessions,
+      dailyPlans: scoped.dailyPlans,
+      reviews: scoped.reviews,
+      simulations: scoped.simulations,
       subjects: state.subjects || [],
+      ...(deps.entitySubjectId ? { subjectIdFor: deps.entitySubjectId } : {}),
       overdueReviewsCount: deps.revisoesAtrasadas?.(),
     });
 
@@ -570,6 +579,27 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
           ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }),
       150
     );
+  }
+
+  // Mesmo recorte de Desempenho (concurso ativo); sem o seletor, o estado inteiro.
+  function examScope() {
+    const state = deps.getState ? deps.getState() : {};
+    const scope = deps.examEvidenceContext?.();
+    if (!scope)
+      return {
+        questions: state.questoes || [],
+        sessions: state.studySessions || [],
+        reviews: state.reviewAgenda || [],
+        dailyPlans: state.dailyPlans || [],
+        simulations: state.simulados || [],
+      };
+    return {
+      questions: scope.questions?.included || [],
+      sessions: scope.sessions?.included || [],
+      reviews: scope.reviews?.included || [],
+      dailyPlans: deps.performanceScopedPlans?.(scope) ?? state.dailyPlans ?? [],
+      simulations: deps.examScopedSimulations?.() ?? state.simulados ?? [],
+    };
   }
 
   function renderKPIs(): void {

@@ -26,7 +26,7 @@ export function SyllabusHealthCard({
             Saúde do Edital por disciplina
           </h3>
           <p class="text-xs text-content-secondary m-0 mt-1">
-            Progresso de cobertura e taxa de acerto nos últimos 30 dias
+            Progresso de cobertura e acerto nos últimos 30 dias
             {attentionCount > 0 && (
               <>
                 {' · '}
@@ -80,7 +80,7 @@ export function SyllabusHealthCard({
                     {hasAccuracy ? (
                       <>
                         <span class={isAttention ? 'text-content-primary font-semibold' : 'text-content-primary font-medium'}>
-                          {formatDecimal(subject.accuracy)}% acerto
+                          {formatDecimal(subject.accuracy)}% de acerto
                           {subject.accuracySource === 'simulations' ? ' em simulados' : ''}
                         </span>{' '}
                         <span class="text-content-secondary font-normal">(meta {formatDecimal(subject.target)}%)</span>

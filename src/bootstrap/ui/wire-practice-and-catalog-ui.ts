@@ -359,6 +359,7 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
   questionsTabController.bindEvents();
 
   simulationsTabController = createSimulationsTabController({
+    errorNotebookController,
     document,
     window,
     get state() {

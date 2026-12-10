@@ -74,3 +74,34 @@ test('buildPerformanceTrendViewModel: sinaliza atenção quando rendimento fica 
   assert.equal(result.gap, -20); // 60 - 80
   assert.match(result.summaryText, /20 p\.p\. abaixo da meta/);
 });
+
+test('buildPerformanceTrendViewModel: usa as questões do concurso e a nota ponderada da aba Simulados', () => {
+  const state = {
+    questoes: [{ date: '2026-11-02', resolved: 100, correct: 10 }], // fora do concurso: ignorada
+    examBlueprint: {
+      subjects: [
+        { subjectId: 'a', questionWeight: 3 },
+        { subjectId: 'b', questionWeight: 1 },
+      ],
+    },
+    simulados: [
+      {
+        id: 'sim-1',
+        date: '2026-11-01',
+        total: 20,
+        correct: 15,
+        breakdown: [
+          { subjectId: 'a', total: 10, correct: 10 },
+          { subjectId: 'b', total: 10, correct: 5 },
+        ],
+      },
+    ],
+  };
+  const result = buildPerformanceTrendViewModel(state, todayISO, {
+    questions: [{ date: '2026-11-02', resolved: 40, correct: 30 }],
+  });
+  assert.equal(result.totalResolved, 40);
+  assert.equal(result.questionAccuracy, 75);
+  // Peso 3 em "a" (100%) e 1 em "b" (50%): 87,5%, não os 75% brutos.
+  assert.equal(result.simulationLatest, 87.5);
+});

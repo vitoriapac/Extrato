@@ -39,13 +39,13 @@ export function buildPeriodComparisonInsights(
   if (confidence === 'moderate' && delta != null) {
     if (questionDelta === 0 && minutesDelta > 0)
       combinedMessage = 'Você estudou mais tempo sem aumentar o volume de questões.';
-    else if (questionDelta > 0 && delta > 0) combinedMessage = 'Volume de questões e taxa de acerto melhoraram.';
+    else if (questionDelta > 0 && delta > 0) combinedMessage = 'Volume de questões e acerto melhoraram.';
     else if (questionDelta > 0 && delta < 0)
-      combinedMessage = 'Você aumentou o volume, mas perdeu precisão.';
+      combinedMessage = 'Você aumentou o volume, mas perdeu acerto.';
     else if (minutesDelta > 0 && delta < 0)
-      combinedMessage = 'Você estudou mais tempo, mas a taxa de acerto caiu.';
+      combinedMessage = 'Você estudou mais tempo, mas o acerto caiu.';
     else if (questionDelta < 0 && delta > 0)
-      combinedMessage = 'O volume de questões caiu e a taxa de acerto subiu.';
+      combinedMessage = 'O volume de questões caiu e o acerto subiu.';
   }
 
   return {

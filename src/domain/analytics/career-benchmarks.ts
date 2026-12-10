@@ -478,26 +478,26 @@ export function calculateCareerBenchmarkComparison(
   const accuracy = aggregates.accuracyPercent ?? 0;
   let accStatus: BenchmarkStatus = 'insufficient';
   let accStatusLabel = aggregates.accuracyPercent === null ? 'Sem evidência' : 'Abaixo do alvo';
-  let accCommentary = 'Resolva mais questões para calibrar a precisão média por disciplina.';
+  let accCommentary = 'Resolva mais questões para calibrar o acerto médio por disciplina.';
 
   if (aggregates.accuracyPercent !== null) {
     if (accuracy >= targetAccFinal) {
       accStatus = 'advanced';
       accStatusLabel = 'Acima da faixa de referência';
       accCommentary = isCebraspe
-        ? `Precisão líquida acima de ${targetAccFinal}% (régua calibrada em −12 p.p. para Certo/Errado Cebraspe).`
-        : `Precisão acima de ${targetAccFinal}%, o alvo interno de reta final. Não é nota de corte: compare com a do edital quando houver.`;
+        ? `Acerto líquido acima de ${targetAccFinal}% (régua calibrada em −12 p.p. para Certo/Errado Cebraspe).`
+        : `Acerto acima de ${targetAccFinal}%, o alvo interno de reta final. Não é nota de corte: compare com a do edital quando houver.`;
     } else if (accuracy >= targetAccConsolidation) {
       accStatus = 'competitive';
       accStatusLabel = 'Na faixa de referência';
       accCommentary = isCebraspe
-        ? 'Precisão líquida dentro da faixa de referência interna para Certo/Errado Cebraspe.'
-        : 'Precisão dentro da faixa de referência interna.';
+        ? 'Acerto líquido dentro da faixa de referência interna para Certo/Errado Cebraspe.'
+        : 'Acerto dentro da faixa de referência interna.';
     } else if (accuracy >= targetAccConstruction) {
       accStatus = 'building';
       accStatusLabel = 'Ritmo em construção';
       accCommentary = isCebraspe
-        ? 'Precisão líquida entre o piso e a faixa de referência para Certo/Errado.'
+        ? 'Acerto líquido entre o piso e a faixa de referência para Certo/Errado.'
         : 'Entre o piso e a faixa de referência interna.';
     }
   }
@@ -506,7 +506,7 @@ export function calculateCareerBenchmarkComparison(
 
   const accuracyComparison: BenchmarkMetricComparison = Object.freeze({
     metric: 'accuracy',
-    label: isCebraspe ? 'Precisão líquida (Certo/Errado)' : 'Precisão em questões',
+    label: isCebraspe ? 'Acerto líquido (Certo/Errado)' : 'Acerto em questões',
     unit: '%',
     currentValue: accuracy,
     targetMin: targetAccConsolidation,
@@ -554,7 +554,7 @@ export function calculateCareerBenchmarkComparison(
     overallStatus = 'competitive';
     overallLabel = 'Ritmo competitivo de referência';
     guidanceNote =
-      'Horas, questões e precisão estão dentro das faixas de referência desta carreira.';
+      'Horas, questões e acerto estão dentro das faixas de referência desta carreira.';
   } else if (avgScore >= 0.8) {
     overallStatus = 'building';
     overallLabel = 'Ritmo em construção';

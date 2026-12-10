@@ -51,7 +51,7 @@ export function buildCloseComparison({ current, snapshots = [], activeExamTags =
     JSON.stringify(before.readinessWeights) === JSON.stringify(after.readinessWeights);
   const rows = [
     ['readiness', 'Prontidão', 'pontos'],
-    ['accuracy', 'Precisão', 'p.p.'],
+    ['accuracy', 'Acerto', 'p.p.'],
     ['coverage', 'Cobertura no índice', 'pontos'],
     ['strategicAdherence', 'Aderência estratégica', 'p.p.'],
   ].map(([key, label, unit]) => {

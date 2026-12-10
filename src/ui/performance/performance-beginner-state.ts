@@ -6,7 +6,7 @@ import {
 } from '../../domain/analytics/beginner-gate.js';
 
 const WHAT: Record<string, string> = {
-  subjects: 'compara a precisão e a tendência de cada disciplina',
+  subjects: 'compara o acerto e a tendência de cada disciplina',
   diagnosis: 'ordena os tópicos que mais precisam de atenção',
   questions: 'mostra o resultado das questões, dos simulados e a inteligência da prova',
 };

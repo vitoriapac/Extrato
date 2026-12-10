@@ -101,7 +101,7 @@ export function buildDemoRecommendations(
     const examImpactScore = Math.round((item.topic.examImportance || 0) * 100);
     const dominantFactor =
       beforeScore < 65
-        ? 'Precisão abaixo da meta'
+        ? 'Acerto abaixo da meta'
         : examImpactScore >= 60
           ? 'Alto impacto na prova'
           : 'Consolidação e retenção';

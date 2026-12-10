@@ -26,5 +26,5 @@ export function renderQuestionErrorFields({ question, categories, categorized, t
     )
     .join(
       ''
-    )}</div><small>As categorias não alteram a taxa de acerto; servem para diagnosticar a origem dos erros.</small></div></td></tr>`;
+    )}</div><small>As categorias não alteram o acerto; servem para diagnosticar a origem dos erros.</small></div></td></tr>`;
 }

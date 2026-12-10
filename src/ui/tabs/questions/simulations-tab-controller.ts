@@ -1,3 +1,4 @@
+import { revealEditingField } from './reveal-editing-field.js';
 import { h } from 'preact';
 import { createEditableCollectionController } from '../../controllers/editable-collection-controller.js';
 import { createQuestionsController } from './questions-controller.js';
@@ -31,6 +32,7 @@ const SimulatedRemediationModal = lazyView(() =>
 );
 
 export interface SimulationsTabControllerContext {
+  errorNotebookController?: { setActive: (value: boolean) => void; syncView?: () => boolean };
   document: Document;
   window?: Window;
   state: any;
@@ -381,6 +383,9 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
   }
 
   function addSimuladoRow() {
+    // O registro novo aparece na vista de questões, não atrás do Caderno de Erros.
+    ctx.errorNotebookController?.setActive(false);
+    ctx.errorNotebookController?.syncView?.();
     const sim = ctx.simulationService.create({
       date: todayISO(),
       nome: '',
@@ -397,6 +402,7 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
       .findIndex((s: any) => s.id === sim.id);
     ctx.listViewState.simulationsPage = Math.floor(Math.max(0, index) / DEFAULT_PAGE_SIZE) + 1;
     simulationEditController.begin(sim.id, { isNew: true });
+    revealEditingField(ctx.document, null, sim.id);
     return sim;
   }
 

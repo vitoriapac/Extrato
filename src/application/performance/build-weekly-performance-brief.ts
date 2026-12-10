@@ -307,7 +307,7 @@ function buildChartMetrics(
     },
     {
       key: 'accuracy',
-      label: 'Taxa de acerto',
+      label: 'Acerto',
       currentValue: currAcc ?? 0,
       previousValue: prevAcc ?? 0,
       currentFormatted: currAcc != null ? formatPercent(currAcc) : '—',
@@ -361,7 +361,7 @@ export function buildWeeklyReadingTips(
   const keepTips: string[] = [];
   if (current.resolved > 0 && current.resolved < 30)
     readingTips.push(
-      'Com menos de 30 questões na semana, a precisão é um indício, não uma tendência.'
+      'Com menos de 30 questões na semana, o acerto é um indício, não uma tendência.'
     );
   if (previous.studiedMinutes === 0 && previous.resolved === 0)
     readingTips.push(
@@ -374,7 +374,7 @@ export function buildWeeklyReadingTips(
   if (current.sessionCount === 0)
     keepTips.push('Registre as sessões de estudo para o resumo medir o seu tempo.');
   if (current.resolved === 0)
-    keepTips.push('Registre as questões, com a disciplina, para ler a precisão por matéria.');
+    keepTips.push('Registre as questões, com a disciplina, para ler o acerto por matéria.');
   if (current.simulationsCount === 0)
     keepTips.push('Um simulado comparável por mês ajuda a calibrar a faixa da projeção.');
   if (!keepTips.length)

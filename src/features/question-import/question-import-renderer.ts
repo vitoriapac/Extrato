@@ -38,7 +38,7 @@ export function renderQuestionImport(model: Record<string, any>) {
       <div class="study-plan-summary">
         <div><strong>${p.totalResolved}</strong><span>questões resolvidas</span></div>
         <div><strong>${p.totalCorrect}</strong><span>acertos</span></div>
-        <div><strong>${p.accuracy}%</strong><span>precisão geral</span></div>
+        <div><strong>${p.accuracy}%</strong><span>acerto geral</span></div>
         <div><strong>${p.totalSessions}</strong><span>sessões de estudo</span></div>
       </div>
 

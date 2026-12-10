@@ -385,7 +385,7 @@ export function createStudyRecommendationController(deps: StudyRecommendationCon
       const gauge = planChoice
         ? ''
         : `<div class="priority-score-gauge" style="--priority:${model.score}"><strong>${model.score}</strong><span>/100</span></div>`;
-      return `<article class="study-recommendation ${planChoice ? 'is-outside-plan' : index === 0 ? 'is-primary' : ''} ${inProgress ? 'is-in-progress' : ''}" data-study-action-source="${action!.source}" data-study-action-id="${escapeAttr(action!.id)}" data-activity-type="${action!.activityType}">${gauge}<div class="recommendation-content"><span class="recommendation-rank">${planChoice ? 'O diagnóstico também sugere · ' : sameAsPlan ? 'Alinhada ao 1º item do plano de hoje · ' : ''}#${model.position} entre as sugestões${index === 0 && visible[1] && Math.round(Number(visible[1].score)) === Math.round(Number(item.score)) ? ` · empate técnico com a 2ª sugestão (${Math.round(Number(item.score))})` : ''}</span><h4>${escapeHtml(item.subjectName)} — ${escapeHtml(item.topicName)}</h4><strong>${escapeHtml(item.action || 'Estudar agora')}</strong><p>${effectiveMinutesLabel}${item.recommendedQuestions ? ` · ${pluralize(item.recommendedQuestions, 'questão', 'questões')}` : ''} · ${stateIconHtml} ${escapeHtml(model.stateLabel)}</p>${inProgress ? `<span class="active-study-status">Em andamento · ${sessionLabel}</span>` : ''}<div class="priority-reasons">${action!.reasons
+      return `<article class="study-recommendation ${planChoice ? 'is-outside-plan' : index === 0 ? 'is-primary' : ''} ${inProgress ? 'is-in-progress' : ''}" data-study-action-source="${action!.source}" data-study-action-id="${escapeAttr(action!.id)}" data-activity-type="${action!.activityType}">${gauge}<div class="recommendation-content"><span class="recommendation-rank">${planChoice ? '' : sameAsPlan ? 'Alinhada ao 1º item do plano de hoje · ' : ''}#${model.position} entre as sugestões${index === 0 && visible[1] && Math.round(Number(visible[1].score)) === Math.round(Number(item.score)) ? ` · empate técnico com a 2ª sugestão (${Math.round(Number(item.score))})` : ''}</span><h4>${escapeHtml(item.subjectName)} — ${escapeHtml(item.topicName)}</h4><strong>${escapeHtml(item.action || 'Estudar agora')}</strong><p>${effectiveMinutesLabel}${item.recommendedQuestions ? ` · ${pluralize(item.recommendedQuestions, 'questão', 'questões')}` : ''} · ${stateIconHtml} ${escapeHtml(model.stateLabel)}</p>${inProgress ? `<span class="active-study-status">Em andamento · ${sessionLabel}</span>` : ''}<div class="priority-reasons">${action!.reasons
         .slice(0, 1)
         .map(reason => `<span>+ ${escapeHtml(reason)}</span>`)
         .join(
@@ -401,7 +401,7 @@ export function createStudyRecommendationController(deps: StudyRecommendationCon
     // A pergunta sobre a recomendação anterior fica à vista: ela fecha o ciclo de avaliação.
     const suggestion = `${cards[0]}${moreRecommendations}`;
     const suggestionBlock = firstOutsidePlan
-      ? `<details class="recommendation-outside-fold editorial-disclosure"><summary>Outra leitura do diagnóstico: ${escapeHtml(visible[0].subjectName)}</summary>${suggestion}</details>`
+      ? `<details class="recommendation-outside-fold editorial-disclosure"><summary>O diagnóstico também sugere: ${escapeHtml(visible[0].topicName)}</summary>${suggestion}</details>`
       : suggestion;
     mountPreact(
       h(HtmlSlot, {

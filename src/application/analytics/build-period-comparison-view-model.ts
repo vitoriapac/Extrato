@@ -82,7 +82,7 @@ export function buildPeriodComparisonViewModel({
   const metrics = [
     ['minutes', 'Tempo estudado', 'min'],
     ['questions', 'Questões resolvidas', 'count'],
-    ['accuracy', 'Taxa de acerto', 'percentage_points'],
+    ['accuracy', 'Acerto', 'percentage_points'],
     ['reviews', 'Revisões concluídas', 'count'],
   ].map(([key, label, unit]) => {
     const a = current[key],

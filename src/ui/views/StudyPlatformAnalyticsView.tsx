@@ -59,7 +59,7 @@ export function StudyPlatformAnalyticsView({
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-primary">{point.dateLabel}</span>
                   <span className="text-secondary font-data">
-                    {point.hours.toLocaleString('pt-BR')}h • {point.accuracyPct}% acerto •{' '}
+                    {point.hours.toLocaleString('pt-BR')}h • {point.accuracyPct}% de acerto •{' '}
                     {point.activeStudents} alunos
                   </span>
                 </div>

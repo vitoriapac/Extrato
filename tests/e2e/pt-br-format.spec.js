@@ -54,8 +54,8 @@ test('Visão Geral e Desempenho mostram a mesma precisão e os mesmos simulados 
   await openDemo(page);
   const kpi = label =>
     page.locator('#kpiGrid .kpi-cell').filter({ hasText: label }).locator('.n').innerText();
-  const accuracy = await kpi('Precisão · 30 dias'),
-    simulations = await kpi('Simulados comparáveis');
+  const accuracy = await kpi('Acerto · 30 dias'),
+    simulations = await kpi('Simulados · mediana dos 3 últimos');
   await activateTab(page, 'desempenho');
   await expect(page.locator('#panel-desempenho')).toContainText(accuracy);
   await openPerformanceSection(page, 'simulations');

@@ -77,7 +77,7 @@ test('novo registro de questões começa na disciplina do último registro (F4)'
   await subject.selectOption(chosen);
   await page
     .locator('#questoesBody tr.row-editing')
-    .getByRole('button', { name: 'Salvar alterações' })
+    .getByRole('button', { name: 'Registrar', exact: true })
     .click();
   await page.locator('#addQuestaoRowBtn').click();
   await expect(page.locator('#questoesBody tr.row-editing select').first()).toHaveValue(chosen);
@@ -135,7 +135,7 @@ test('Alex (Power User) — encadeamento pós-sessão de estudo para questões d
   await expect(row.locator('select').nth(1)).toHaveValue(topicId);
   await page.locator('#questionDraft-resolved').fill('10');
   await page.locator('#questionDraft-correct').fill('8');
-  await row.getByRole('button', { name: 'Salvar alterações' }).click();
+  await row.getByRole('button', { name: 'Registrar', exact: true }).click();
   await expect(page.locator('#questoesBody tr.row-editing')).toHaveCount(0);
   await expect(page.locator(`#questoesBody tr[data-id="${questionId}"]`)).toHaveCount(1);
   await expect(page.locator(`#questoesBody tr[data-id="${questionId}"]:visible`)).toContainText(

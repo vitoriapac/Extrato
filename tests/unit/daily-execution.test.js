@@ -303,7 +303,7 @@ test('contexto excepcional recolhe detalhes, preserva alertas e não duplica rec
 });
 
 import { renderNextBestAction } from '../../src/ui/renderers/next-best-action-renderer.js';
-test('sugestão fora do plano mantém a atividade planejada como escolha operacional', () => {
+test('fora do plano, Desempenho mostra o item do plano como próxima ação e recolhe o diagnóstico', () => {
   const input = fixture();
   input.nextBestAction.action.activityType = 'review';
   const daily = buildDailyExecutionModel(input),
@@ -323,7 +323,10 @@ test('sugestão fora do plano mantém a atividade planejada como escolha operaci
     escapeAttr: String,
     dailyPriority: daily.priority,
   });
-  assert.match(html, /SUGESTÃO DO DIAGNÓSTICO · FORA DO PLANO/);
+  assert.match(html, /data-decision-role="planned"/);
+  assert.match(html, new RegExp(`<h4>Próxima ação: ${daily.priority.nextItem.topicName}</h4>`));
+  assert.match(html, /<summary>O diagnóstico também sugere: Revisar · Tópico<\/summary>/);
+  assert.doesNotMatch(html, /FORA DO PLANO/);
   assert.doesNotMatch(html, /Seguir plano de hoje/); // a escolha fica no cartão de Hoje
   assert.match(html, /Estudar como atividade adicional/);
   assert.doesNotMatch(html, /data-ignore-outside-suggestion/);

@@ -36,7 +36,7 @@ test('semana normal: feito, sinal e ação, com a ação da Leitura e até três
   assert.equal(summary.kind, 'normal');
   assert.equal(summary.paragraphs.length, 3);
   assert.match(summary.paragraphs[0], /Você estudou 12 h 38 min em 6 dias, um pouco abaixo do que o plano previa\./);
-  assert.match(summary.paragraphs[1], /A precisão em questões foi 73,0%\./);
+  assert.match(summary.paragraphs[1], /O acerto em questões foi 73,0%\./);
   assert.match(summary.paragraphs[2], /A sugestão do diagnóstico é Juros simples \(Matemática\); o Plano de hoje e a Próxima ação ficam em Hoje\./);
   assert.ok(numbers(summary) <= 3);
 });
@@ -50,7 +50,7 @@ test('acima e abaixo do plano mudam só a cláusula do plano', () => {
   assert.match(below.paragraphs[0], /menos do que o plano previa/);
 });
 
-test('amostra pequena: a frase diz isso e a precisão não aparece', () => {
+test('amostra pequena: a frase diz isso e o acerto não aparece', () => {
   const summary = buildWeekSummary({ brief: brief({}, { resolved: 12, accuracy: 58 }), nextBestAction: action });
   assert.equal(summary.kind, 'small_sample');
   assert.match(summary.paragraphs[1], /Poucas questões na semana \(menos de 30\)/);

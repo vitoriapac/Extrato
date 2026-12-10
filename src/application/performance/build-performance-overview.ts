@@ -162,7 +162,7 @@ export function buildPerformanceOverview({
   if (previous) {
     for (const [label, key, unit, available] of [
       [
-        'Precisão em questões',
+        'Acerto em questões',
         'accuracy',
         'p.p.',
         current!.resolved >= 30 && previous.resolved >= 30,

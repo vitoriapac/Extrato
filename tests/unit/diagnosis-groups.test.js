@@ -109,12 +109,12 @@ test('janela: o selo fica colado ao rótulo de cada número (cartão de métrica
   const { renderMetricCard } = await import('../../src/ui/components/presentation.js');
   const { renderWindowBadge } = await import('../../src/ui/performance/window-badge.js');
   const html = renderMetricCard({
-    label: 'Precisão',
+    label: 'Acerto',
     value: '69,3%',
     windowBadge: renderWindowBadge('period', 'Últimos 30 dias'),
   });
-  assert.match(html, /<span>Precisão <span class="performance-window" data-window="period"/);
-  assert.doesNotMatch(renderMetricCard({ label: 'Precisão', value: '1' }), /performance-window/);
+  assert.match(html, /<span>Acerto <span class="performance-window" data-window="period"/);
+  assert.doesNotMatch(renderMetricCard({ label: 'Acerto', value: '1' }), /performance-window/);
   const { renderAdherenceMetrics } = await import('../../src/ui/renderers/adherence-renderer.js');
   const model = {
     summary: {
@@ -292,7 +292,7 @@ test('T28: tendência semanal dos KPIs e régua da Prontidão com faixa projetad
   );
 });
 
-test('T29: barras de precisão com meta, antes × agora e lacuna × impacto', async () => {
+test('T29: barras de acerto com meta, antes × agora e lacuna × impacto', async () => {
   const { renderPerformanceSubjectComparison } =
     await import('../../src/ui/performance/performance-subject-comparison-renderer.js');
   const subject = (n, accuracy, state = 'measured') => ({
@@ -397,7 +397,7 @@ test('T29: barras de precisão com meta, antes × agora e lacuna × impacto', as
   );
 });
 
-test('T30: meta e amostra pequena na precisão, faixa projetada nos simulados, peso na prova × domínio', async () => {
+test('T30: meta e amostra pequena no acerto, faixa projetada nos simulados, peso na prova × domínio', async () => {
   const { renderQuestionEvolution } =
     await import('../../src/ui/renderers/question-evolution-renderer.js');
   const bucket = (key, resolved, movingAccuracy) => ({
@@ -426,7 +426,7 @@ test('T30: meta e amostra pequena na precisão, faixa projetada nos simulados, p
   });
   assert.match(html, /question-evolution-goal/);
   assert.equal((html.match(/question-evolution-thin/g) || []).length, 1);
-  assert.match(html, /Meta de precisão \(80%\)/);
+  assert.match(html, /Meta de acerto \(80%\)/);
   assert.match(html, /amostra pequena \(12 questões\)/);
   assert.doesNotMatch(
     renderQuestionEvolution(model, { formatDate: String }),
@@ -542,7 +542,7 @@ test('T31: linha da capacidade, barras de tempo por disciplina e faixas por turn
     })
   );
   assert.equal((html.match(/class="shift-band[ "]/g) || []).length, 3);
-  assert.match(html, /precisão de 90%/);
+  assert.match(html, /acerto de 90%/);
   assert.match(html, /sem questões registradas/);
 });
 
@@ -557,7 +557,7 @@ test('T36: a linha-chave dos universos relaciona edital, por concluir, sinal e h
   );
   assert.match(
     renderTopicUniverse({ inScope: 305, remaining: 194, withSignal: 297, inNextAction: 1 }),
-    /(8 sem sinal ainda não entram na lista; 1 aparece na Sugestão do diagnóstico, acima da lista)/
+    /(8 sem sinal ainda não entram na lista; 1 aparece na sugestão do diagnóstico, acima da lista)/
   );
   const exams = renderTopicUniverse({ inScope: 305, remaining: 194, mapped: 304 });
   assert.match(
@@ -579,7 +579,7 @@ test('T36: a linha-chave dos universos relaciona edital, por concluir, sinal e h
   );
 });
 
-test('T37: precisão com uma casa, diferença em p.p. com sinal e uma casa, e "Sem dados" no lugar do traço', async () => {
+test('T37: acerto com uma casa, diferença em p.p. com sinal e uma casa, e "Sem dados" no lugar do traço', async () => {
   const { formatPercent, formatPointsMagnitude, formatPoints } =
     await import('../../src/core/format-number.js');
   assert.equal(formatPercent(69.3), '69,3%');
@@ -610,8 +610,8 @@ test('T37: precisão com uma casa, diferença em p.p. com sinal e uma casa, e "S
     { rows: [row(1, 55), row(2, 53.7)], measured: 2, sort: 'gap' },
     { escapeHtml: String, escapeAttr: String, view: 'bars' }
   );
-  assert.match(html, /55,0% · meta de precisão 80%/);
-  assert.match(html, /53,7% · meta de precisão 80%/);
+  assert.match(html, /55,0% · meta de acerto 80%/);
+  assert.match(html, /53,7% · meta de acerto 80%/);
   assert.doesNotMatch(html, /−6 p\.p\./);
   assert.match(html, /−6,0 p\.p\./);
 
@@ -920,7 +920,7 @@ test('T43: a Leitura diz o que já está firme antes do alerta, só com evidênc
     projection: { current: { simulationAccuracy: 83.4, targetScore: 80 } },
   });
   assert.equal(reading.steady.length, 3);
-  assert.match(reading.steady[0], /^2 disciplinas já estão na meta de precisão de 80%/);
+  assert.match(reading.steady[0], /^2 disciplinas já estão na meta de acerto de 80%/);
   assert.match(
     reading.steady[1],
     /resultado central dos simulados comparáveis \(83%\) está na meta de 80%/

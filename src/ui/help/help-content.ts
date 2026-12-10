@@ -958,7 +958,7 @@ Object.assign(goalsGuide, {
   },
   paragraphs: [
     'Defina objetivos compatíveis com sua disponibilidade. Metas de volume e rotina acompanham execução; não equivalem a probabilidade de aprovação.',
-    'No exemplo, 124 questões de uma meta de 150 representam aproximadamente 83% do volume desejado, sem informar domínio ou precisão. Metas de precisão por disciplina devem ser lidas junto ao resultado observado.',
+    'No exemplo, 124 questões de uma meta de 150 representam aproximadamente 83% do volume desejado, sem informar domínio ou acerto. Metas de acerto por disciplina devem ser lidas junto ao resultado observado.',
   ],
 });
 const planningCategory = HELP_CATEGORIES.find(c => c.id === 'guide-workflows');

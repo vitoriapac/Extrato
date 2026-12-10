@@ -36,7 +36,7 @@ export function PlateauDetectorCard({
               )}
             </div>
             <p class="text-xs text-content-secondary m-0 mt-1">
-              Assuntos com alto volume de questões sem ganho recente de precisão — momento de isolar dificuldades conceituais no Caderno de Erros.
+              Assuntos com alto volume de questões sem ganho recente de acerto — momento de isolar dificuldades conceituais no Caderno de Erros.
             </p>
           </div>
         </div>
@@ -72,7 +72,7 @@ export function PlateauDetectorCard({
             <span>Rendimento em evolução constante.</span>
           </p>
           <p class="m-0 mt-1 text-xs">
-            Nenhum tópico em platô. As questões investidas estão se convertendo em ganho perceptível na precisão.
+            Nenhum tópico em platô. As questões investidas estão se convertendo em ganho perceptível no acerto.
           </p>
         </div>
       ) : (

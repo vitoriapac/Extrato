@@ -252,8 +252,8 @@ export function detectTopicPlateau(input: PlateauDetectionInput): PlateauDiagnos
             : 'Desempenho em Evolução Ativa',
         rationale:
           avgAcc >= MAX_PLATEAU_ACCURACY_THRESHOLD
-            ? 'Precisão sustentada acima de 75%. Mantenha manutenções periódicas de revisão.'
-            : 'A precisão apresenta oscilação e amplitude de aprendizado ativa, sem estagnação identificada.',
+            ? 'Acerto sustentado acima de 75%. Mantenha manutenções periódicas de revisão.'
+            : 'O acerto apresenta oscilação e amplitude de aprendizado ativa, sem estagnação identificada.',
       };
 
   return {

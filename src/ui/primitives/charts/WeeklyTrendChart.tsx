@@ -65,7 +65,7 @@ export function WeeklyTrendChart({
           </span>
           <span class="flex items-center gap-2">
             <span class="inline-block w-3 h-0.5 bg-warning-emphasis"></span>
-            Precisão
+            Acerto
           </span>
           {averageAccuracy !== null && (
             <span class="font-data font-semibold text-content-primary pl-1 border-l border-border-subtle">
@@ -77,7 +77,7 @@ export function WeeklyTrendChart({
 
       {/* Gráfico SVG Combinado */}
       {/* Largura mínima = viewBox: o texto do eixo nunca renderiza abaixo de 12px; row-reverse abre a rolagem no dado mais recente. */}
-      <div class="w-full overflow-x-auto flex flex-row-reverse" role="region" aria-label="Gráfico semanal de volume e precisão, rolável na horizontal" tabIndex={0}>
+      <div class="w-full overflow-x-auto flex flex-row-reverse" role="region" aria-label="Gráfico semanal de volume e acerto, rolável na horizontal" tabIndex={0}>
         <svg
           viewBox={`0 0 ${geom.width} ${geom.height}`}
           style={{ minWidth: `${geom.width}px` }}

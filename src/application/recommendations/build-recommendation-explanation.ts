@@ -33,7 +33,7 @@ export function buildRecommendationExplanation(
         row('Incidência histórica', historical.presencePercent, '%'),
         row('Provas com presença', historical.presentExamCount),
         row('Provas analisadas', historical.analyzedExamCount),
-        row('Precisão recente', item.accuracy ?? item.diagnosis?.performance?.accuracy, '%'),
+        row('Acerto recente', item.accuracy ?? item.diagnosis?.performance?.accuracy, '%'),
         row(
           'Força da evidência',
           number(item.evidence?.evidenceStrength) === null

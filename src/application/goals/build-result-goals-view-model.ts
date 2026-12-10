@@ -30,7 +30,7 @@ export function buildResultGoalsViewModel({ goals = {}, achieved = {}, period = 
       id: 'accuracy',
       key: 'metaAprovacao',
       label: 'Meta de acerto',
-      description: 'Precisão nos últimos 30 dias',
+      description: 'Acerto nos últimos 30 dias',
     },
     {
       id: 'studyDays',

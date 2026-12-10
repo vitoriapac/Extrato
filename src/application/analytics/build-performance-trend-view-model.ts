@@ -1,6 +1,6 @@
 import { addLocalDays } from '../../core/date-utils.js';
 import { formatDecimal } from '../../core/format-number.js';
-import { scorePercent } from '../../domain/exams/simulation-score.js';
+import { weightedSimulationScore } from '../../domain/exams/simulation-score.js';
 
 export interface PerformanceTrendPoint {
   date: string;
@@ -28,10 +28,12 @@ export interface PerformanceTrendViewModel {
 
 export function buildPerformanceTrendViewModel(
   state: any,
-  today: string
+  today: string,
+  // Questões do concurso ativo, as mesmas de Desempenho e do KPI de acerto; sem elas, todas as do estado.
+  { questions }: { questions?: any[] } = {}
 ): PerformanceTrendViewModel {
   const targetScore = Number(state?.metas?.metaAprovacao) || 80;
-  const questoes = Array.isArray(state?.questoes) ? state.questoes : [];
+  const questoes = Array.isArray(questions) ? questions : Array.isArray(state?.questoes) ? state.questoes : [];
   const simulados = Array.isArray(state?.simulados) ? state.simulados : [];
 
   // Filtrar questões válidas até hoje
@@ -63,9 +65,10 @@ export function buildPerformanceTrendViewModel(
   const questionAccuracy =
     totalResolved > 0 ? Math.round((totalCorrect / totalResolved) * 1000) / 10 : null;
 
-  const simScores = validSimulados.map(
-    (s: any) => Math.round(scorePercent(s, s.scoring) * 10) / 10
-  );
+  // A mesma nota da aba Simulados: ponderada pelos pesos das disciplinas na prova.
+  const blueprintSubjects = state?.examBlueprint?.subjects || [];
+  const simScore1 = (s: any) => Math.round(weightedSimulationScore(s, blueprintSubjects) * 10) / 10;
+  const simScores = validSimulados.map(simScore1);
   const simulationLatest = simScores.length > 0 ? simScores[simScores.length - 1] : null;
   const simulationMean =
     simScores.length > 0
@@ -107,7 +110,7 @@ export function buildPerformanceTrendViewModel(
     let simName: string | undefined;
     if (weekSims.length > 0) {
       const latestSim = weekSims[weekSims.length - 1];
-      simScore = Math.round(scorePercent(latestSim, latestSim.scoring) * 10) / 10;
+      simScore = simScore1(latestSim);
       simName = latestSim.nome || 'Simulado';
     }
 

@@ -78,8 +78,8 @@ export function buildPreparationSignals({
         target,
         message:
           after > before
-            ? 'O volume aumentou, mas a precisão permaneceu praticamente estável.'
-            : 'A precisão permaneceu praticamente estável apesar de prática recorrente.',
+            ? 'O volume aumentou, mas o acerto permaneceu praticamente estável.'
+            : 'O acerto permaneceu praticamente estável apesar de prática recorrente.',
         action:
           'Investigue as categorias de erro, os tópicos problemáticos e a abordagem de estudo.',
         limitation:
@@ -135,11 +135,11 @@ export function buildPreparationSignals({
         questionCount: topicWeeks.reduce((sum, week) => sum + week.total, 0),
         target,
         confidence: strength,
-        message: 'A precisão subiu nas quatro semanas completas com volume suficiente em cada uma.',
+        message: 'O acerto subiu nas quatro semanas completas com volume suficiente em cada uma.',
         action:
           'Mantenha a prática e verifique se a retenção acompanha a melhora antes de reduzir a atenção.',
         limitation:
-          'A mudança de dificuldade das questões pode afetar a precisão. A melhora observada não prova que uma ação específica a causou.',
+          'A mudança de dificuldade das questões pode afetar o acerto. A melhora observada não prova que uma ação específica a causou.',
       });
     }
     if (
@@ -167,7 +167,7 @@ export function buildPreparationSignals({
         target,
         confidence: strength,
         message:
-          'O domínio registrado está alto, mas a precisão recente e a retenção não confirmam uma consolidação segura.',
+          'O domínio registrado está alto, mas o acerto recente e a retenção não confirmam uma consolidação segura.',
         action:
           'Revise os erros recentes e avalie uma revisão antes de reduzir a atenção ao tópico.',
         limitation:

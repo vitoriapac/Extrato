@@ -37,7 +37,7 @@ export function buildPerformanceComparison(
     previous = overview.previous;
   const rows = [
     metric(
-      'Precisão',
+      'Acerto',
       previous.accuracy,
       current.accuracy,
       'p.p.',
@@ -75,11 +75,11 @@ export function buildPerformanceComparison(
     load = rows[3];
   if (accuracy.state === 'improved' && volume.delta != null && volume.delta >= 0) {
     insights.push(
-      `A precisão subiu ${formatPointsMagnitude(accuracy.delta)} enquanto o volume de questões ${volume.delta ? 'cresceu ' + volume.delta : 'se manteve'}. É uma observação, não uma causa.`
+      `O acerto subiu ${formatPointsMagnitude(accuracy.delta)} enquanto o volume de questões ${volume.delta ? 'cresceu ' + volume.delta : 'se manteve'}. É uma observação, não uma causa.`
     );
   } else if (accuracy.state === 'worsened') {
     insights.push(
-      `A precisão caiu ${formatPointsMagnitude(accuracy.delta)} em relação ao período anterior. Confira os erros e a composição das questões antes de ajustar o plano.`
+      `O acerto caiu ${formatPointsMagnitude(accuracy.delta)} em relação ao período anterior. Confira os erros e a composição das questões antes de ajustar o plano.`
     );
   }
   if (
@@ -126,7 +126,7 @@ export function buildPerformanceComparison(
       );
     else
       insights.push(
-        'Os indicadores mudaram em direções diferentes. Compare precisão, volume e execução antes de tirar uma conclusão geral.'
+        'Os indicadores mudaram em direções diferentes. Compare acerto, volume e execução antes de tirar uma conclusão geral.'
       );
   }
   return { state: 'ready', rows, insights: insights.slice(0, 3) };

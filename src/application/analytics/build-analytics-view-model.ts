@@ -344,7 +344,7 @@ export function buildApprovalSignals(metrics: Row, { target = 70 }: any = {}) {
   if (metrics.dominio?.available && metrics.dominio.raw >= 75)
     signals.push({ level: 'positive', text: 'Bom domínio médio dos tópicos' });
   if (metrics.acertos?.available && metrics.acertos.raw < target)
-    signals.push({ level: 'warning', text: `Taxa de acerto abaixo da meta (${target}%)` });
+    signals.push({ level: 'warning', text: `Acerto abaixo da meta (${target}%)` });
   if (metrics.prazo?.available && metrics.prazo.score < 60)
     signals.push({ level: 'warning', text: 'Ritmo atual abaixo do necessário até a prova' });
   if (!metrics.simulados?.available)

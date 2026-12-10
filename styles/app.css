@@ -733,6 +733,7 @@
   }
   .subject-header-left{display:flex;align-items:center;gap:12px;}
   .subject-header-trigger{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;}
+  @media (pointer:coarse){.subject-header-trigger{min-height:var(--touch-target)}}
   .subject-name{font-family:var(--font-display);font-weight:600;font-size:16px;color:var(--heading);}
   .subject-progress-pill{
     font-family:var(--font-data);font-size:var(--text-micro);color:var(--ink-soft);
@@ -1075,6 +1076,8 @@ body:has(#overviewNextAction [data-welcome-hero]) #guidedOnboarding[data-fresh="
 .study-recommendation-list{display:grid;gap:16px}.study-recommendation{padding:16px;border:1px solid var(--paper-line);border-radius:var(--radius-card);background:var(--paper)}.study-recommendation.is-primary{background:var(--surface-card-muted);border-color:var(--accent)}.recommendation-content{min-width:0;flex:1}.recommendation-exclusions{margin-top:16px;border-top:1px solid var(--paper-line);padding-top:16px}.recommendation-exclusions summary{cursor:pointer;font:600 var(--text-micro) var(--font-body);color:var(--heading)}.recommendation-exclusions>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--paper-line)}.recommendation-exclusions>div small{grid-column:2;color:var(--ink-soft);font:var(--text-micro) var(--font-body)}
 @media(min-width:800px){.today-recommendation-card .study-recommendation{display:grid;grid-template-columns:auto minmax(0,1fr)}.today-recommendation-card .recommendation-actions{grid-column:2;min-width:0;width:100%}.today-recommendation-card .study-recommendation.is-outside-plan{grid-template-columns:minmax(0,1fr)}.today-recommendation-card .is-outside-plan .recommendation-actions{grid-column:1}}
 .study-recommendation.is-outside-plan .recommendation-rank{color:var(--text-secondary)}
+/* Dentro do cartão de Hoje a sugestão não vira outro cartão: espaço e um fio separam as prioridades. */
+.today-recommendation-card .study-recommendation{padding:0;border:0;border-radius:0;background:none}.today-recommendation-card .study-recommendation-list .study-recommendation{padding-top:var(--space-4);border-top:1px solid var(--paper-line)}
 .recommendation-capacity{display:flex;align-items:baseline;gap:8px;margin-bottom:12px;padding:8px 12px;background:var(--info-bg);color:color-mix(in srgb,var(--status-info) 45%,var(--text-primary));font:var(--text-micro) var(--font-body)}.recommendation-capacity strong{color:var(--heading);font-size:var(--text-lg)}
 .priority-score-gauge{width:64px;height:64px;flex:0 0 64px;border:1px solid var(--paper-line);border-radius:var(--radius-control);display:grid;place-content:center;text-align:center;background:linear-gradient(90deg,var(--accent) calc(var(--priority)*1%),var(--paper-line) 0) bottom/100% 4px no-repeat,var(--paper)}.priority-score-gauge strong{font:600 20px/1 var(--font-display);color:var(--heading)}.priority-score-gauge span{font:var(--text-micro) var(--font-data);color:var(--ink-soft)}
 .priority-reasons{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.priority-reasons span{padding:4px 8px;background:var(--green-bg);color:var(--ink-soft);font:var(--text-micro)/1.35 var(--font-body)}
@@ -3533,6 +3536,8 @@ table.log thead th{border-bottom:2px solid var(--secondary-strong)}
 .overview-consistency__head .consistency-legend{margin:0}
 .overview-consistency .consistency-strip__grid{grid-template-columns:repeat(28,minmax(0,1fr));gap:var(--space-1);max-width:none}
 .overview-consistency .consistency-strip__day{aspect-ratio:auto;height:var(--space-6)}
+/* No celular, 28 dias numa linha viram alvos de 7px: uma semana por linha. */
+@media(max-width:600px){.overview-consistency .consistency-strip__grid{grid-template-columns:repeat(7,minmax(0,1fr))}.overview-consistency .consistency-strip__day{height:36px}}
 button.consistency-strip__day{border:0;padding:0;cursor:pointer;display:block;width:100%}
 button.consistency-strip__day:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 button.consistency-strip__day[aria-pressed="true"]{outline:2px solid var(--heading);outline-offset:1px}
@@ -3541,7 +3546,7 @@ button.consistency-strip__day[aria-pressed="true"]{outline:2px solid var(--headi
 .consistency-legend .consistency-strip__day{display:inline-block;width:12px;flex:none}
 
 /* Visão geral em três faixas: Agora, Onde estou, Como venho indo. */
-.overview-band{display:flex;align-items:center;gap:var(--space-3);margin:var(--space-6) 0 var(--space-3);font:600 var(--text-body,1rem)/1.3 var(--font-display);color:var(--heading)}
+.overview-band{display:flex;align-items:center;gap:var(--space-3);margin:var(--space-6) 0 var(--space-3);font:600 var(--text-card-title)/1.3 var(--font-display);color:var(--heading)}
 .overview-band::after{content:"";flex:1;height:1px;background:var(--paper-line)}
 /* Fase atual: no cabeçalho como etiqueta; a faixa só aparece dentro do convite de primeiro uso. */
 .exam-phase-chip{white-space:nowrap;font:500 var(--text-micro) var(--font-body);color:var(--brand-on-header);border:1px solid color-mix(in srgb,var(--on-brand) 25%,transparent);border-radius:var(--radius-control);padding:2px 8px}
@@ -3961,7 +3966,7 @@ button.performance-window{position:relative}button.performance-window::after{con
 }
 
 /* Modo Foco em Hoje: fica o plano, o cronômetro, a sugestão, os atrasos e a agenda. */
-#panel-hoje[data-daily-focus-active] :is(#todayExecutionSummary,#todayAlertsCard,#todayMoreDetails:not([data-focus-reveal]),.today-metas-section){display:none}
+#panel-hoje[data-daily-focus-active] :is(#todayExecutionSummary,#todayRealWeekBannerSlot,.today-recommendation-card,#todayAlertsFold,#todayMoreDetails:not([data-focus-reveal]),.today-metas-section){display:none}
 /* Abas operacionais recolhem os 6 contadores de inventário do extrato para dar espaço à tarefa. */
 body:not(:has(#panel-dashboard.active)) .statement .mini-stats{display:none}
 

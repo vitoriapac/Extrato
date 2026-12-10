@@ -48,6 +48,16 @@ export function DataManagementModal({ open, onClose }: DataManagementModalProps)
       maxWidth="2xl"
       className={`data-management-dialog${open ? ' show' : ''}`}
     >
+      {/* Botão desabilitado não recebe foco nem mostra title: o motivo do bloqueio fica escrito aqui. */}
+      <p
+        id="demoDataLockNote"
+        data-demo-note
+        hidden
+        class="m-0 mb-4 p-3 rounded-default bg-surface-subtle text-xs text-content-secondary"
+      >
+        Na demonstração, backup, sincronização e limpeza ficam bloqueados para proteger seus dados
+        reais. Saia da demonstração para usá-los.
+      </p>
       <section class="flex flex-col gap-2 mb-4" aria-labelledby="dataLocationTitle">
         <h3 id="dataLocationTitle" class="m-0 text-sm font-semibold text-text">Onde ficam seus estudos</h3>
         <ul class="m-0 p-0 list-none grid gap-2 sm:grid-cols-3">

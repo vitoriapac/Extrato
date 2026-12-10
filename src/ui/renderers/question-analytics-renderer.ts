@@ -23,7 +23,7 @@ export function renderQuestionAnalyticsSummary({
   const scopeLabel = subjectName ? `Disciplina: ${defaultEscapeHtml(subjectName)} · ` : '';
   return (
     [
-      ['Precisão', accuracy === null ? '—' : `${formatPercent(accuracy)}`],
+      ['Acerto', accuracy === null ? '—' : `${formatPercent(accuracy)}`],
       ['Cobertura por tópico', `${formatPercent(coverage)}`],
       ['Questões', resolved],
     ]

@@ -11,7 +11,7 @@ export const TERM_HINTS: Readonly<Record<string, string>> = Object.freeze({
   conteudo: 'Parte dos tópicos do edital que você já concluiu.',
   revisoes: 'Revisões marcadas de hoje em diante, na agenda e no calendário.',
   sequencia: 'Dias seguidos com estudo, questões ou simulado registrados.',
-  dominio: 'Taxa de acerto ponderada pela recência e pela amostra em cada tópico ou disciplina.',
+  dominio: 'Acerto ponderado pela recência e pela amostra em cada tópico ou disciplina.',
   retencao:
     'Estabilidade da memória, estimada pelas revisões no prazo, pelos acertos recentes e pelo intervalo desde a última revisão.',
   aderencia: 'Parte do tempo ou das atividades planejadas que foi executada no período.',

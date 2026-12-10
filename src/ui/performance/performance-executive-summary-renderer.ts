@@ -51,7 +51,7 @@ function changeText(change: PerformanceExecutiveSummary['change']): string {
 function baseText(base: PerformanceExecutiveSummary['base']): string {
   const counts = `${pluralize(base.resolved, 'questão', 'questões')} · ${pluralize(base.sessions, 'sessão', 'sessões')}`;
   return base.smallSample
-    ? `${counts}. Amostra pequena: leia a precisão como indício.`
+    ? `${counts}. Amostra pequena: leia o acerto como indício.`
     : `${counts}.`;
 }
 

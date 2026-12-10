@@ -108,7 +108,7 @@ test('sessão de simulado encaminha ao cadastro próprio do simulado', async ({ 
   await row.getByLabel('Nome', { exact: true }).fill('Simulado da jornada');
   await row.getByLabel('Acertos', { exact: true }).fill('7');
   await row.getByLabel('Total', { exact: true }).fill('10');
-  await row.getByRole('button', { name: 'Salvar alterações', exact: true }).click();
+  await row.getByRole('button', { name: 'Registrar', exact: true }).click();
   await expect(page.locator('#simuladosBody')).toContainText('Simulado da jornada');
   await activateTab(page, 'desempenho');
   await openPerformanceSection(page, 'simulations');

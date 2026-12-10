@@ -9,7 +9,7 @@ const STATE_TITLES: Record<string, string> = {
 const numeric = (value: unknown) =>
   value == null || value === '' || !Number.isFinite(Number(value)) ? null : Number(value);
 const labels = {
-  accuracy: 'Precisão',
+  accuracy: 'Acerto',
   mastery: 'Domínio',
   retention: 'Retenção',
   reviewHealth: 'Saúde das revisões',

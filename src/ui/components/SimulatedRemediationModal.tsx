@@ -210,7 +210,7 @@ export function SimulatedRemediationModal({
                   </div>
                   <div class="flex items-center gap-3 text-xs font-mono tabular-nums">
                     <Badge variant={topic.accuracy < 50 ? 'danger' : 'warning'}>
-                      {formatDecimal(topic.accuracy)}% acerto
+                      {formatDecimal(topic.accuracy)}% de acerto
                     </Badge>
                     <span class="text-status-danger font-medium">
                       -{formatDecimal(topic.lostPoints)} pts

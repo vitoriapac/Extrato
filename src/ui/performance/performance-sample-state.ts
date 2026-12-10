@@ -14,7 +14,7 @@ export function renderPerformanceSampleState({
   name = 'Esta análise',
   current = 0,
   required = 10,
-  message = 'comparar a precisão',
+  message = 'comparar o acerto',
   unit = 'questões',
   singular = 'questão',
   actionTab = 'questoes',

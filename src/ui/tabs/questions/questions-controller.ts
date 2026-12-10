@@ -26,12 +26,14 @@ export interface QuestionsControllerOptions {
   questionEditController: {
     state: {
       editingId: string | null;
+      editingIsNew?: boolean;
       draft: any;
     };
   };
   simulationEditController: {
     state: {
       editingId: string | null;
+      editingIsNew?: boolean;
       draft: any;
     };
   };
@@ -124,6 +126,7 @@ export function createQuestionsController(opts: QuestionsControllerOptions) {
     return h(QuestionLogTable, {
       questions,
       editingId,
+      isNew: Boolean(opts.questionEditController.state.editingIsNew),
       draft,
       openErrorIds,
       isMobile,
@@ -174,6 +177,7 @@ export function createQuestionsController(opts: QuestionsControllerOptions) {
     return h(SimulationLogTable, {
       simulations,
       editingId,
+      isNew: Boolean(opts.simulationEditController.state.editingIsNew),
       draft,
       openBreakdownIds,
       isMobile,

@@ -24,10 +24,10 @@ function ReadinessSubContent({ readiness }: { readiness: Record<string, any> }):
   const close =
     readiness.preview != null && dd ? (
       <>
-        <strong class="readiness-today">Hoje {readiness.preview}/100 (prévia)</strong>
         <span class="readiness-close-note">
-          O número grande é o último fechamento ({dd}/{mm}).
-        </span>{' '}
+          Fechamento de {dd}/{mm}
+        </span>
+        <strong class="readiness-today">Prévia de hoje: {readiness.preview}/100</strong>{' '}
       </>
     ) : null;
 

@@ -32,7 +32,7 @@ test('o primeiro registro vale tanto para sessão quanto para questão, e lixo �
 test('o estado vazio diz o que a aba faz, quando fica útil e quanto o aluno já tem', () => {
   const html = renderBeginnerState('subjects', { beginner: true, questionCount: 12, recordDays: 1 });
   assert.match(html, /data-beginner-state="subjects"/);
-  assert.match(html, /compara a precisão e a tendência de cada disciplina/);
+  assert.match(html, /compara o acerto e a tendência de cada disciplina/);
   assert.match(html, /30 questões respondidas ou 2 semanas de estudo/);
   assert.match(html, /Você já tem 12 questões e 1 dia registrados/);
   assert.match(html, /data-performance-open="questoes"/);

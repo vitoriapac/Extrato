@@ -113,6 +113,8 @@ export function createShellUiController(options: ShellUiControllerOptions) {
         'firstAccessModalMount',
         'recoveryMissionModalMount',
         'globalCommandPaletteMount',
+        // O diálogo de card do Caderno de Erros abre e fecha dentro deste mount.
+        'errorNotebookMount',
         'examProtocolSlot',
       ].forEach(
         mountId => {

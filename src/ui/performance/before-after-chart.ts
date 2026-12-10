@@ -30,5 +30,5 @@ export function renderBeforeAfterChart(
     })
     .join('');
   const more = rows.length > shown.length ? `<p class="analytics-note">Mostrando as ${shown.length} maiores quedas de ${rows.length} disciplinas comparáveis; o mapa abaixo lista todas.</p>` : '';
-  return `<section class="performance-block chart-dumbbell" aria-label="Precisão antes e agora por disciplina"><h3>Antes × agora</h3><p class="analytics-note chart-dumbbell__legend"><span aria-hidden="true"><b class="chart-dumbbell__key is-before"></b> período anterior · <b class="chart-dumbbell__key is-after"></b> período atual · <u class="chart-dumbbell__key is-target"></u> meta</span><span class="sr-only">Cada linha traz a precisão no período anterior, no atual e a meta.</span></p><ul class="chart-dumbbell__list">${items}</ul>${more}</section>`;
+  return `<section class="performance-block chart-dumbbell" aria-label="Acerto antes e agora por disciplina"><h3>Antes × agora</h3><p class="analytics-note chart-dumbbell__legend"><span aria-hidden="true"><b class="chart-dumbbell__key is-before"></b> período anterior · <b class="chart-dumbbell__key is-after"></b> período atual · <u class="chart-dumbbell__key is-target"></u> meta</span><span class="sr-only">Cada linha traz o acerto no período anterior, no atual e a meta.</span></p><ul class="chart-dumbbell__list">${items}</ul>${more}</section>`;
 }

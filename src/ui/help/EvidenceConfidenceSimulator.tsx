@@ -71,7 +71,7 @@ export function EvidenceConfidenceSimulator(): JSX.Element {
           <div>
             <div class="flex items-center justify-between text-xs text-text-muted">
               <label for="evidence-accuracy-slider" class="font-medium text-text">
-                Taxa de acerto observada:
+                Acerto observado:
               </label>
               <span class="font-semibold text-text">{accuracy}%</span>
             </div>
@@ -84,7 +84,7 @@ export function EvidenceConfidenceSimulator(): JSX.Element {
               value={accuracy}
               onInput={(e: any) => setAccuracy(Number(e.target.value))}
               class="mt-1 h-2 w-full cursor-pointer appearance-none rounded-default bg-surface-muted accent-primary"
-              aria-label="Taxa de acerto observada"
+              aria-label="Acerto observado"
             />
             <div class="mt-1 flex justify-between text-xs text-text-muted">
               <span>40%</span>

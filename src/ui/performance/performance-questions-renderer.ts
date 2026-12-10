@@ -32,7 +32,7 @@ export function renderPerformanceQuestions({
   period = '',
 }: any = {}) {
   if (!analysis.questionCount)
-    return '<div class="empty-state empty-state--compact" role="status"><strong>Sem questões neste período</strong><p>Registre questões pessoais vinculadas a tópicos do concurso ativo para acompanhar precisão, volume e erros.</p><button type="button" class="btn ghost small" data-performance-open="questoes">Registrar questões</button></div>';
+    return '<div class="empty-state empty-state--compact" role="status"><strong>Sem questões neste período</strong><p>Registre questões pessoais vinculadas a tópicos do concurso ativo para acompanhar acerto, volume e erros.</p><button type="button" class="btn ghost small" data-performance-open="questoes">Registrar questões</button></div>';
   const trend =
     range.comparePrevious && analysis.accuracy != null && previousAccuracy != null
       ? analysis.accuracy - previousAccuracy
@@ -40,9 +40,9 @@ export function renderPerformanceQuestions({
   const win = renderWindowBadge('period', range?.label || '');
   const kpis = `<section class="performance-kpis ui-metric-group" aria-label="Indicadores de questões">
     ${renderMetricCard({ label: 'Questões respondidas', windowBadge: win, value: formatInteger(analysis.questionCount), detail: 'Respostas pessoais no período' })}
-    ${renderMetricCard({ label: 'Precisão', windowBadge: win, value: percent(analysis.accuracy), detail: 'Acertos ÷ questões respondidas' })}
+    ${renderMetricCard({ label: 'Acerto', windowBadge: win, value: percent(analysis.accuracy), detail: 'Acertos ÷ questões respondidas' })}
     ${renderMetricCard({ label: 'Erros', windowBadge: win, value: formatInteger(analysis.errors), detail: 'Inclui erros sem categoria' })}
-    ${renderMetricCard({ label: 'Evolução', windowBadge: win, value: delta(trend!), detail: range.comparePrevious ? 'Precisão × período anterior' : 'Comparação desativada' })}
+    ${renderMetricCard({ label: 'Evolução', windowBadge: win, value: delta(trend!), detail: range.comparePrevious ? 'Acerto × período anterior' : 'Comparação desativada' })}
   </section>`;
   const formatBucketPeriod = (key: string) =>
     evolution.monthly && /^\d{4}-\d{2}$/.test(key)
@@ -55,7 +55,7 @@ export function renderPerformanceQuestions({
         `<tr><th scope="row">${escapeHtml(formatBucketPeriod(row.key))}</th><td>${formatInteger(row.resolved)}</td><td>${formatInteger(row.correct)}</td><td>${formatInteger(row.errors)}</td><td>${percent(row.accuracy)}</td></tr>`
     )
     .join('');
-  const volume = `<section class="performance-block"><h3>Volume × precisão</h3>${buckets ? `<div class="performance-table-scroll"><table><caption>Acertos, erros e precisão por período (a linha de tendência precisa de amostra mínima).</caption><thead><tr><th>Período</th><th>Questões</th><th>Acertos</th><th>Erros</th><th>Precisão</th></tr></thead><tbody>${buckets}</tbody></table></div>` : '<p class="empty-state empty-state--compact">Sem questões neste período.</p>'}</section>`;
+  const volume = `<section class="performance-block"><h3>Volume × acerto</h3>${buckets ? `<div class="performance-table-scroll"><table><caption>Acertos, erros e % de acerto por período (a linha de tendência precisa de amostra mínima).</caption><thead><tr><th>Período</th><th>Questões</th><th>Acertos</th><th>Erros</th><th>Acerto (%)</th></tr></thead><tbody>${buckets}</tbody></table></div>` : '<p class="empty-state empty-state--compact">Sem questões neste período.</p>'}</section>`;
   const categories = analysis.errorCategories.filter((item: any) => item.count > 0);
   const errorChart = renderErrorProfileChart({
     categories,
@@ -67,7 +67,7 @@ export function renderPerformanceQuestions({
   const comparable = analysis.topics.filter((item: any) => item.delta != null);
   const grouped = (title: string, rows: Array<Record<string, any>>) =>
     `<div><h4>${title}</h4>${rows.length ? `<ul class="performance-changes">${rows.map((row: any) => `<li><strong>${escapeHtml(row.name)}</strong><span>${delta(row.delta)} · ${row.beforeTotal} → ${row.afterTotal} questões</span></li>`).join('')}</ul>` : `<p class="analytics-note">Nenhum tópico com ${minHalf} questões em cada metade do período.</p>`}</div>`;
-  const topics = `<section class="performance-block"><h3>Tópicos em evolução</h3><p class="analytics-note">Comparação entre metades do período. Cada metade precisa de pelo menos ${minHalf} questões; a mudança na dificuldade das questões também pode afetar a precisão.</p><div class="performance-topic-groups">${grouped(
+  const topics = `<section class="performance-block"><h3>Tópicos em evolução</h3><p class="analytics-note">Comparação entre metades do período. Cada metade precisa de pelo menos ${minHalf} questões; a mudança na dificuldade das questões também pode afetar o acerto.</p><div class="performance-topic-groups">${grouped(
     'Maiores evoluções',
     comparable
       .filter((item: any) => item.delta > 0)
@@ -82,8 +82,8 @@ export function renderPerformanceQuestions({
   )}</div></section>`;
   const summary =
     analysis.accuracy == null
-      ? 'Ainda não há precisão calculável.'
-      : `Precisão de ${formatPercent(analysis.accuracy)} em ${formatInteger(analysis.questionCount)} questões respondidas.`;
+      ? 'Ainda não há acerto calculável.'
+      : `Acerto de ${formatPercent(analysis.accuracy)} em ${formatInteger(analysis.questionCount)} questões respondidas.`;
   const scopeNoteHtml =
     excludedQuestionsCount > 0
       ? `<p class="analytics-note">Recorte do concurso ativo: ${formatInteger(excludedQuestionsCount)} ${excludedQuestionsCount === 1 ? 'questão registrada' : 'questões registradas'} no período sem tópico vinculado (ou de outra prova) não ${excludedQuestionsCount === 1 ? 'entra' : 'entram'} neste recorte.</p>`
@@ -123,12 +123,12 @@ export function renderPerformanceQuestions({
     const extraRows = msp.series.slice(visibleListLimit).map(renderSubRow).join('');
     const subtitleNote = hasCustomSelection
       ? `Mostrando ${pluralize(activeSelectedIds.length, 'disciplina selecionada', 'disciplinas selecionadas')} no gráfico (até ${chartLimit}).`
-      : `Evolução da taxa de acerto nas questões por período, nas cores de cada matéria.${msp.series.length > chartLimit ? ` O gráfico traça as ${chartLimit} de menor precisão; selecione até ${chartLimit} na lista.` : ''}`;
+      : `Evolução do acerto nas questões por período, nas cores de cada matéria.${msp.series.length > chartLimit ? ` O gráfico traça as ${chartLimit} de menor acerto; selecione até ${chartLimit} na lista.` : ''}`;
 
-    multiLineSection = `<section class="performance-block" aria-label="Evolução da precisão por disciplina">
+    multiLineSection = `<section class="performance-block" aria-label="Evolução do acerto por disciplina">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
         <div>
-          <h3 class="m-0">Precisão por disciplina</h3>
+          <h3 class="m-0">Acerto por disciplina</h3>
           <p class="analytics-note m-0">${subtitleNote}</p>
         </div>
         ${hasCustomSelection ? '<button type="button" class="btn ghost small" data-performance-question-subjects-reset>Mostrar 3 menores precisões</button>' : ''}
@@ -141,7 +141,7 @@ export function renderPerformanceQuestions({
           <div class="mb-3">
             <span class="text-3xl font-semibold font-display text-content-primary">${msp.overallAccuracy == null ? 'Sem dados' : formatPercent(msp.overallAccuracy)}</span>
             <p class="text-xs text-content-secondary m-0">${pluralize(msp.totalResolved, 'questão', 'questões')} · ${pluralize(msp.totalCorrect, 'acerto', 'acertos')}</p>
-            <span class="text-xs font-medium text-content-secondary mt-1 inline-block">Precisão geral no período</span>
+            <span class="text-xs font-medium text-content-secondary mt-1 inline-block">Acerto geral no período</span>
           </div>
           <ul class="m-0 p-0 list-none space-y-1">
             ${primaryRows}
@@ -159,5 +159,5 @@ export function renderPerformanceQuestions({
         ? '<button type="button" class="btn ghost small" data-performance-set-period="all">Ver todo o período</button>'
         : '<button type="button" class="btn ghost small" data-performance-set-period="90">Ver últimos 90 dias</button>'
       : '';
-  return `${renderPerformanceSummary(renderPerformanceStory({ title: 'Resultado das questões', summary }), kpis, scopeNoteHtml)}${multiLineSection}<section class="performance-block" aria-label="Evolução da precisão">${renderQuestionEvolution(evolution, { formatDate, targetPercent: targetScore == null || targetScore === '' ? null : Number(targetScore), expandActionHtml })}</section>${errors}${renderPerformanceDetails('Volume e tópicos', volume + topics)}`;
+  return `${renderPerformanceSummary(renderPerformanceStory({ title: 'Resultado das questões', summary }), kpis, scopeNoteHtml)}${multiLineSection}<section class="performance-block" aria-label="Evolução do acerto">${renderQuestionEvolution(evolution, { formatDate, targetPercent: targetScore == null || targetScore === '' ? null : Number(targetScore), expandActionHtml })}</section>${errors}${renderPerformanceDetails('Volume e tópicos', volume + topics)}`;
 }

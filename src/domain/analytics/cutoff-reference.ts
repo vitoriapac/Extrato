@@ -89,7 +89,7 @@ export function buildCutoffReference({
       kind: 'informed',
       ...(own.modality ? { modality: own.modality } : {}),
       ...(own.region ? { region: own.region } : {}),
-      text: `Nota de corte${own.year ? ` ${own.year}` : ''}${contextSuffix} informada por você: ${percent(cutoffPercent(own)!)}% da escala. A precisão em questões não é a nota da prova: use como referência.`,
+      text: `Nota de corte${own.year ? ` ${own.year}` : ''}${contextSuffix} informada por você: ${percent(cutoffPercent(own)!)}% da escala. O acerto em questões não é a nota da prova: use como referência.`,
     };
   }
   const allEntries: Row[] = Object.entries<Row>(profiles)
@@ -103,7 +103,7 @@ export function buildCutoffReference({
   if (!entries.length)
     return {
       kind: 'goal',
-      text: `Sem nota de corte cadastrada para o concurso ativo: comparado com a sua meta de precisão de ${percent(goalPercent)}%.`,
+      text: `Sem nota de corte cadastrada para o concurso ativo: comparado com a sua meta de acerto de ${percent(goalPercent)}%.`,
     };
   const year = Math.max(...entries.map(entry => entry.ano));
   const latest = entries.filter(entry => entry.ano === year);
@@ -118,6 +118,6 @@ export function buildCutoffReference({
       : `${percent(low)}% a ${percent(high)}% da escala, conforme a praça`;
   return {
     kind: 'official',
-    text: `Nota de corte ${year}: ${value} (${banca}). A precisão em questões não é a nota da prova: use como referência.`,
+    text: `Nota de corte ${year}: ${value} (${banca}). O acerto em questões não é a nota da prova: use como referência.`,
   };
 }

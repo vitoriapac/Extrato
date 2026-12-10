@@ -190,7 +190,7 @@ export function WhatIfSimulatorModal({
               <Tooltip
                 placement="top"
                 align="start"
-                content="Estimativa em memória combinando consistência, cobertura do edital, revisões e precisão simulada."
+                content="Estimativa em memória combinando consistência, cobertura do edital, revisões e acerto simulado."
               >
                 <button
                   type="button"

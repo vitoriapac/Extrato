@@ -79,7 +79,7 @@ const SORT_OPTIONS: Array<{ value: ErrorFlashcardSortBy; label: string }> = [
   { value: 'recent', label: 'Mais recentes' },
   { value: 'oldest', label: 'Mais antigos' },
   { value: 'difficulty', label: 'Maior dificuldade' },
-  { value: 'accuracy', label: 'Menor taxa de acerto' },
+  { value: 'accuracy', label: 'Menor acerto' },
 ];
 
 export function ErrorNotebookView({

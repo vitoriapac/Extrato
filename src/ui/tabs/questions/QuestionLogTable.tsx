@@ -46,6 +46,8 @@ export interface QuestionViewModel {
 export interface QuestionLogTableProps {
   questions: QuestionItem[];
   editingId?: string | null;
+  /** Linha recém-criada: Cancelar já a descarta, então não há Excluir. */
+  isNew?: boolean;
   draft?: any;
   openErrorIds: Set<string>;
   isMobile?: boolean;
@@ -65,6 +67,7 @@ export interface QuestionLogTableProps {
 export function QuestionLogTable({
   questions,
   editingId,
+  isNew = false,
   draft,
   openErrorIds,
   isMobile = false,
@@ -281,15 +284,17 @@ export function QuestionLogTable({
                       class="btn small"
                       data-delegated-click="saveQuestionEdit()"
                     >
-                      Salvar alterações
+                      {isNew ? 'Registrar' : 'Salvar alterações'}
                     </button>
-                    <button
-                      type="button"
-                      class="btn ghost small"
-                      data-delegated-click={`deleteQuestaoRow('${q.id}')`}
-                    >
-                      Excluir
-                    </button>
+                    {!isNew && (
+                      <button
+                        type="button"
+                        class="btn ghost small"
+                        data-delegated-click={`deleteQuestaoRow('${q.id}')`}
+                      >
+                        Excluir
+                      </button>
+                    )}
                   </div>
                 </div>
               </td>
@@ -422,7 +427,7 @@ export function QuestionLogTable({
                       ))}
                     </div>
                     <small>
-                      As categorias não alteram a taxa de acerto; servem para diagnosticar a origem
+                      As categorias não alteram o acerto; servem para diagnosticar a origem
                       dos erros.
                     </small>
                   </div>

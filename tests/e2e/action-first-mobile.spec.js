@@ -48,7 +48,7 @@ test('Visão Geral e Hoje compartilham a mesma recomendação prioritária', asy
       )
       .toBe(true);
   }
-  // Fora do plano, a sugestão fica recolhida em "Outra leitura do diagnóstico".
+  // Fora do plano, a sugestão fica recolhida em "O diagnóstico também sugere".
   await page.evaluate(() =>
     document
       .querySelectorAll('#studyRecommendation .recommendation-outside-fold')
@@ -113,4 +113,18 @@ test('aba Hoje prioriza ação e plano e recolhe apenas análises secundárias',
   await expect(page.locator('section:has(#diagnosisCenter) [data-performance-open="metas"]')).toBeVisible();
   await activateTab(page, 'metas');
   await expect(page.locator('#weeklyReplan')).toBeVisible();
+});
+
+test('Foco na fila deixa só plano, cronômetro e compromissos em Hoje', async ({ page }) => {
+  await openDemo(page);
+  await activateTab(page, 'hoje');
+  const toggle = page.locator('#dailyFocusToggleBtn');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.today-recommendation-card')).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  for (const hidden of ['.today-recommendation-card', '#todayAlertsFold', '.today-metas-section'])
+    await expect(page.locator(hidden)).toBeHidden();
+  for (const shown of ['#planoHojeContent', '#study-timer', '.today-agenda-card'])
+    await expect(page.locator(shown)).toBeVisible();
 });

@@ -11,7 +11,7 @@ const pending: Record<string, Record<string, string>> = {
   questions: {
     title: 'Questões',
     description:
-      'Acompanhe a evolução da precisão, volume e perfil de erros nos períodos da sua preparação.',
+      'Acompanhe a evolução do acerto, volume e perfil de erros nos períodos da sua preparação.',
     tab: 'questoes',
     action: 'Registrar questões',
   },

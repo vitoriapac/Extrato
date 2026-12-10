@@ -6,7 +6,7 @@ import { SHARED_SIGNALS_LIMITATION } from '../../application/diagnostics/build-c
 const metrics: Record<string, any> = {
   mastery: ['Domínio', '/100'],
   retention: ['Retenção', '/100'],
-  accuracy: ['Precisão', '%'],
+  accuracy: ['Acerto', '%'],
   target: ['Meta', '%'],
   impact: ['Impacto', '/100'],
   coverage: ['Cobertura', '/100'],

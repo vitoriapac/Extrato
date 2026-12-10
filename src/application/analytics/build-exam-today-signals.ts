@@ -87,7 +87,8 @@ export function buildExamTodaySignals({
       resolved += Number(q.resolved) || 0;
       correct += Number(q.correct) || 0;
     }
-  const questionAccuracy = resolved >= 50 ? Math.round((correct / resolved) * 100) : null;
+  // Uma casa, como o acerto de Desempenho e da Visão geral.
+  const questionAccuracy = resolved >= 50 ? Math.round((correct / resolved) * 1000) / 10 : null;
 
   const blueprintSubjects: Row[] = blueprint.subjects || [];
   const configured = blueprintSubjects.some(item => Number(item.minScore) > 0);

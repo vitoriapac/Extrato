@@ -17,7 +17,7 @@ export function MultiLineChart({
   periodLabels,
   width = chartSize(620, 190).width,
   height = chartSize(620, 190).height,
-  label = 'Evolução da taxa de acerto por disciplina',
+  label = 'Evolução do acerto por disciplina',
   className = '',
 }: MultiLineChartProps): JSX.Element {
   const geom = multiLineGeometry(series, periodLabels.length, { width, height });

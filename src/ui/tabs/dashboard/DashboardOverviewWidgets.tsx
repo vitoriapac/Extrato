@@ -34,7 +34,7 @@ export function OverviewKpiGrid({
         data-delegated-click="navigateKpi('desempenho')"
       >
         <div class="n">{accuracyLabel}</div>
-        <div class="l">Precisão · 30 dias</div>
+        <div class="l">Acerto · 30 dias</div>
       </button>
       <button
         type="button"
@@ -42,7 +42,7 @@ export function OverviewKpiGrid({
         data-delegated-click="navigateKpi('questoes','simulations')"
       >
         <div class="n">{simulationsLabel}</div>
-        <div class="l">Simulados comparáveis · estimativa · abrir</div>
+        <div class="l">Simulados · mediana dos 3 últimos</div>
       </button>
       <button
         type="button"

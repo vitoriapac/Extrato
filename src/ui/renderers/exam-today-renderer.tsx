@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { render } from 'preact-render-to-string';
 import type { ExamTodaySignals } from '../../application/analytics/build-exam-today-signals.js';
+import { formatDecimal } from '../../core/format-number.js';
 
 const dateBR = (iso: string) => iso.split('-').reverse().join('/');
 const decimalBR = (value: number) => String(Math.round(value * 10) / 10).replace('.', ',');
@@ -67,7 +68,7 @@ function buildRangeCellProps(score: ExamTodaySignals['score']): SignalCellProps 
   // Simulados bem acima das questões costumam ser mais fáceis que a prova.
   const questionsNote =
     gap >= 10
-      ? `acerto em questões (30 dias): ${score.questionAccuracy}%, abaixo dos simulados`
+      ? `acerto em questões novas (30 dias): ${formatDecimal(score.questionAccuracy)}%, abaixo dos simulados`
       : null;
   const tone = !ref
     ? 'neutral'

@@ -66,9 +66,14 @@ export function createDemoController({
         (state.studySessions?.length || 0) > 0 ||
         (state.studyPlans?.length || 0) > 0 ||
         Boolean(state.dailyPlans?.some((p: any) => p.items?.length > 0));
+    document.querySelectorAll('[data-demo-note]').forEach((note: any) => {
+      note.hidden = !isDemo;
+    });
     document.querySelectorAll('[data-demo-protected]').forEach((button: any) => {
       button.disabled = isDemo;
       button.title = isDemo ? 'Indisponível para proteger seus dados reais.' : '';
+      if (isDemo) button.setAttribute?.('aria-describedby', 'demoDataLockNote');
+      else button.removeAttribute?.('aria-describedby');
     });
   };
   const mount = () => {

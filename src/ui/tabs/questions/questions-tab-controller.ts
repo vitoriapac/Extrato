@@ -1,3 +1,4 @@
+import { revealEditingField } from './reveal-editing-field.js';
 import { h } from 'preact';
 import { mountPreact } from '../../preact-mount.js';
 import { createQuestionController } from '../../../application/questions/question-controller.js';
@@ -428,6 +429,8 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
   }
 
   function addQuestaoRow(initial: any = {}) {
+    // O registro novo aparece na vista de questões, não atrás do Caderno de Erros.
+    ctx.errorNotebookController?.setActive(false);
     // The subject of the latest record comes first: most sessions log the same subject in a row.
     const active = ctx.activeSubjects();
     const newestFirst = [...(ctx.state.questoes || [])].sort((x: any, y: any) =>
@@ -469,6 +472,8 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
       .findIndex((item: any) => item.id === question.id);
     ctx.listViewState.questionsPage = Math.floor(Math.max(0, index) / questionPageSize) + 1;
     questionEditController.begin(question.id, { isNew: true });
+    // A linha abre onde a ordenação a pôs, às vezes fora da tela: leva a pessoa até ela.
+    revealEditingField(ctx.document, 'questionDraft-resolved');
     return question;
   }
 

@@ -189,7 +189,7 @@ export function createOverviewNextActionRenderer(deps: OverviewNextActionDeps) {
         evidence: {
           masteryLabel: mastery,
           accuracyLabel:
-            item.accuracy != null ? `precisão recente ${Math.round(item.accuracy)}%` : undefined,
+            item.accuracy != null ? `acerto recente ${Math.round(item.accuracy)}%` : undefined,
           historicalPresenceLabel:
             item.examIntelligence?.presencePercent != null
               ? `${Math.round(item.examIntelligence.presencePercent)}% das provas`

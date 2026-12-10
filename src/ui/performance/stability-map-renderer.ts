@@ -2,7 +2,7 @@ import { coverageEvidence, renderEvidenceBadge } from './evidence-badge.js';
 import { formatPercent, formatPoints } from '../../core/format-number.js';
 import { renderBeforeAfterChart } from './before-after-chart.js';
 const cells = [
-  ['attention', 'Em queda', 'Na meta, mas a precisão caiu'],
+  ['attention', 'Em queda', 'Na meta, mas o acerto caiu'],
   ['maintain', 'Estável', 'Na meta e sem queda relevante'],
   ['intervene', 'Abaixo da meta', 'Abaixo da meta e sem melhora relevante'],
   ['evolving', 'Melhorando', 'Abaixo da meta, com melhora'],
@@ -21,5 +21,5 @@ export function renderStabilityMap(
           `<li><button type="button" data-stability-subject="${escapeAttr(row.subjectId)}">${escapeHtml(row.name)}</button><small>${formatPercent(row.accuracy)} · ${formatPoints(row.evolution)}</small></li>`
       )
       .join('')}</ul></div>`;
-  return `<section class="performance-block stability-map" id="bloco-estabilidade" aria-label="Mapa de estabilidade"><h3>Mapa de estabilidade</h3>${renderEvidenceBadge(coverageEvidence(model.measured, model.total), `${model.measured} de ${model.total} disciplinas com precisão e evolução comparáveis`)}${model.measured ? renderBeforeAfterChart(model, { escapeHtml, escapeAttr, targets }) : ''}${model.measured ? `<div class="stability-map-grid">${cells.map(cell).join('')}</div>` : ''}<p class="performance-method-note">${model.measured} de ${model.total} disciplinas com precisão e evolução comparáveis (a comparação entre disciplinas conta também as que têm só precisão). ${model.groups.insufficient.length ? 'As demais precisam de 10 questões em cada período.' : ''}</p></section>`;
+  return `<section class="performance-block stability-map" id="bloco-estabilidade" aria-label="Mapa de estabilidade"><h3>Mapa de estabilidade</h3>${renderEvidenceBadge(coverageEvidence(model.measured, model.total), `${model.measured} de ${model.total} disciplinas com acerto e evolução comparáveis`)}${model.measured ? renderBeforeAfterChart(model, { escapeHtml, escapeAttr, targets }) : ''}${model.measured ? `<div class="stability-map-grid">${cells.map(cell).join('')}</div>` : ''}<p class="performance-method-note">${model.measured} de ${model.total} disciplinas com acerto e evolução comparáveis (a comparação entre disciplinas conta também as que têm só acerto). ${model.groups.insufficient.length ? 'As demais precisam de 10 questões em cada período.' : ''}</p></section>`;
 }
