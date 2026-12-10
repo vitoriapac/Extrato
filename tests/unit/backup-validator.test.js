@@ -208,7 +208,7 @@ test('validateBackupData aceita as metas de texto gravadas pelo início guiado (
     },
   };
   const ok = validateBackupData(payload, { ensureDefaults: () => {}, migrateState: state => state });
-  assert.equal(ok.valid, true, ok.valid ? '' : ok.message);
+  assert.equal(ok.valid, true, ok.valid === false ? ok.message : '');
 
   const bad = validateBackupData(
     { ...payload, metas: { ...payload.metas, examBanca: { x: 1 } } },
