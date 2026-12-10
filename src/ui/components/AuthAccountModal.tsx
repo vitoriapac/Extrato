@@ -362,7 +362,7 @@ export function AuthAccountModal({
           <Icon name={isAuthenticated ? 'shield-check' : 'login'} size={20} />
         </span>
       }
-      maxWidth={isAuthenticated ? 'xl' : 'lg'}
+      maxWidth={isAuthenticated ? '2xl' : 'lg'}
       aria-label="Gerenciar conta, assinatura e sincronização na nuvem"
     >
       {isAuthenticated ? (

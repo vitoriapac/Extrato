@@ -129,6 +129,8 @@ export function MentorShareCard({
         )}
       </div>
 
+      {/* A dica fica fora da linha: dentro do campo, o botão alinhava com ela, não com a caixa. */}
+      <div class="flex flex-col gap-1">
       <div class="flex flex-wrap items-end gap-2">
         <InputField
           label="Nome do mentor (opcional)"
@@ -137,7 +139,7 @@ export function MentorShareCard({
           value={mentorName}
           onInput={e => setMentorName((e.target as HTMLInputElement).value)}
           placeholder="Ex.: Prof. Carla"
-          hint="Ajuda a saber qual link revogar depois."
+          aria-describedby="mentorNameHint"
         />
         <Button
           variant="secondary"
@@ -149,6 +151,10 @@ export function MentorShareCard({
         >
           {creating ? 'Gerando link…' : 'Gerar link para mentor'}
         </Button>
+      </div>
+        <p id="mentorNameHint" class="m-0 text-xs text-content-secondary">
+          Ajuda a saber qual link revogar depois.
+        </p>
       </div>
 
       {createdUrl && (
@@ -178,7 +184,7 @@ export function MentorShareCard({
               key={link.id}
               class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-default border border-border-default bg-surface-card text-xs"
             >
-              <div class="flex flex-col">
+              <div class="flex flex-col min-w-0 flex-1">
                 <span class="font-medium text-content-primary">{link.label}</span>
                 <span class="text-content-secondary">
                   Criado em {formatDateBr(link.createdAt)} · expira em {formatDateBr(link.expiresAt)} ·{' '}
