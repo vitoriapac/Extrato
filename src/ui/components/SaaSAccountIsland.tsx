@@ -469,6 +469,7 @@ export function SaaSAccountIsland() {
       config: {
         apiUrl: `${baseUrl}/functions/v1/state-sync`,
         getAuthToken: () => authService.getClerkToken(),
+        accountId: profile?.userId || undefined,
       },
     });
   }, [authService, profile?.userId, sessionReady, hasPaidPlan]);

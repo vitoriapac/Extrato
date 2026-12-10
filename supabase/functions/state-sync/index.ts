@@ -75,12 +75,15 @@ serveWithAlerts('state-sync', async (req: Request) => {
   if (req.method === 'GET' && url.pathname.endsWith('/versions')) {
     const versionId = url.searchParams.get('id');
     if (versionId) {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('user_state_snapshots')
         .select('id, state_json, schema_version, created_at')
         .eq('user_id', user.id)
         .eq('id', versionId)
         .maybeSingle();
+      if (error) {
+        return Response.json({ error: 'Falha ao ler a versão.' }, { status: 500, headers: CORS_HEADERS });
+      }
       if (!data) {
         return Response.json({ error: 'Versão não encontrada.' }, { status: 404, headers: CORS_HEADERS });
       }
@@ -89,13 +92,17 @@ serveWithAlerts('state-sync', async (req: Request) => {
         { headers: CORS_HEADERS }
       );
     }
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('user_state_snapshots')
       .select('id, created_at, reason')
       .eq('user_id', user.id)
       .in('reason', ['auto_daily', 'auto_weekly'])
       .order('created_at', { ascending: false })
       .limit(7);
+    // Erro não pode virar lista vazia: foi assim que a falta de permissão passou despercebida.
+    if (error) {
+      return Response.json({ error: 'Falha ao listar as versões.' }, { status: 500, headers: CORS_HEADERS });
+    }
     return Response.json(
       { versions: (data ?? []).map(row => ({ id: row.id, createdAt: row.created_at })) },
       { headers: CORS_HEADERS }

@@ -4624,7 +4624,7 @@
         "../../src/storage/cloud-saas-provider.js",
         "../../src/ui/components/CloudSyncBadge.js"
       ],
-      "staticTestDeclarations": 14,
+      "staticTestDeclarations": 17,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

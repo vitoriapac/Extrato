@@ -409,3 +409,60 @@ test('versões na nuvem: lista e baixa uma versão pela state-sync', async () =>
     'https://x.supabase.co/functions/v1/state-sync/versions?id=v1',
   ]);
 });
+
+/** Nuvem com um estado; responde /version e /pull. */
+function cloudWith(serverUpdatedAt) {
+  /** @type {any} */
+  const mockFetch = async url => {
+    if (url.includes('/version')) return { ok: true, json: async () => ({ serverUpdatedAt }) };
+    if (url.includes('/pull')) {
+      return { ok: true, json: async () => ({ stateJson: { schemaVersion: 40, subjects: [{ id: 'tjsp' }] }, serverUpdatedAt }) };
+    }
+    return { ok: false, status: 404 };
+  };
+  return mockFetch;
+}
+
+test('reconcile: aparelho vazio editado depois do último envio baixa a nuvem em vez de apagá-la', async () => {
+  // Incidente de 10/12/2026: estado local vazio de 10:21 venceu a nuvem de 02:43 e foi enviado por cima.
+  const provider = createCloudSaaSProvider({
+    config: { apiUrl: 'https://x.supabase.co/functions/v1/state-sync', storage: new MemoryStorage(), accountId: 'u1' },
+    fetch: cloudWith('2026-12-10T02:43:40Z'),
+  });
+  let applied = null;
+  const pulled = await provider.reconcileWithRemote({
+    localState: { schemaVersion: 40, updatedAt: '2026-12-10T10:21:33Z', subjects: [] },
+    onRemoteStateApplied: state => {
+      applied = state;
+    },
+  });
+  assert.equal(pulled, true, 'sem base sincronizada, a nuvem vence');
+  assert.equal(applied?.subjects[0].id, 'tjsp');
+});
+
+test('reconcile: com base igual à da nuvem não baixa; base é separada por conta', async () => {
+  const storage = new MemoryStorage();
+  storage.setItem('extrato_last_cloud_synced_at_v1:u1', '2026-12-10T02:43:40Z');
+  const u1 = createCloudSaaSProvider({
+    config: { apiUrl: 'https://x.supabase.co/functions/v1/state-sync', storage, accountId: 'u1' },
+    fetch: cloudWith('2026-12-10T02:43:40Z'),
+  });
+  assert.equal(await u1.reconcileWithRemote({ localState: { updatedAt: '2026-12-10T10:00:00Z' }, onRemoteStateApplied: () => {} }), false);
+
+  // Outra conta no mesmo navegador não herda a base de u1: baixa a própria nuvem.
+  const u2 = createCloudSaaSProvider({
+    config: { apiUrl: 'https://x.supabase.co/functions/v1/state-sync', storage, accountId: 'u2' },
+    fetch: cloudWith('2026-12-01T00:00:00Z'),
+  });
+  assert.equal(await u2.reconcileWithRemote({ localState: { updatedAt: '2026-12-10T10:00:00Z' }, onRemoteStateApplied: () => {} }), true);
+});
+
+test('reconcile: falha ao consultar a versão da nuvem rejeita, para ninguém enviar por cima às cegas', async () => {
+  /** @type {any} */
+  const mockFetch = async () => ({ ok: false, status: 500, statusText: 'x' });
+  const provider = createCloudSaaSProvider({
+    config: { apiUrl: 'https://x.supabase.co/functions/v1/state-sync', storage: new MemoryStorage(), accountId: 'u1' },
+    fetch: mockFetch,
+  });
+  await assert.rejects(provider.reconcileWithRemote({ localState: {}, onRemoteStateApplied: () => {} }), /remote_version_unavailable/);
+});

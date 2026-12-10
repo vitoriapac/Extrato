@@ -34,6 +34,8 @@ export interface CloudSaaSConfig {
   encryptionPassphrase?: string;
   storage?: Storage;
   isOnline?: () => boolean;
+  /** Conta dona da sincronização: base e pendência ficam separadas por conta no mesmo navegador. */
+  accountId?: string;
 }
 
 export interface CloudPushResult {
@@ -121,7 +123,10 @@ export function createCloudSaaSProvider({
     (() => (typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean' ? navigator.onLine : true));
 
   let currentStatus: SyncStatus = 'idle';
-  let lastSyncedAt: string | null = storage?.getItem(LAST_SYNCED_KEY) || null;
+  // Por conta: a base de outra conta no mesmo navegador faria o envio passar por cima da nuvem errada.
+  const lastSyncedKey = config.accountId ? `${LAST_SYNCED_KEY}:${config.accountId}` : LAST_SYNCED_KEY;
+  const pendingSyncKey = config.accountId ? `${PENDING_SYNC_KEY}:${config.accountId}` : PENDING_SYNC_KEY;
+  let lastSyncedAt: string | null = storage?.getItem(lastSyncedKey) || null;
   let lastError: string | null = null;
   let debounceTimer: any = null;
   let pendingStateSnapshot: any = null;
@@ -148,7 +153,7 @@ export function createCloudSaaSProvider({
 
   function hasPendingSync(): boolean {
     try {
-      return Boolean(storage?.getItem(PENDING_SYNC_KEY) === 'true' || pendingStateSnapshot);
+      return Boolean(storage?.getItem(pendingSyncKey) === 'true' || pendingStateSnapshot);
     } catch {
       return Boolean(pendingStateSnapshot);
     }
@@ -157,9 +162,9 @@ export function createCloudSaaSProvider({
   function markPendingSync(isPending: boolean) {
     try {
       if (isPending) {
-        storage?.setItem(PENDING_SYNC_KEY, 'true');
+        storage?.setItem(pendingSyncKey, 'true');
       } else {
-        storage?.removeItem(PENDING_SYNC_KEY);
+        storage?.removeItem(pendingSyncKey);
       }
     } catch {
       // Ignora erro em localStorage
@@ -169,7 +174,7 @@ export function createCloudSaaSProvider({
   function markLastSynced(dateIso: string) {
     lastSyncedAt = dateIso;
     try {
-      storage?.setItem(LAST_SYNCED_KEY, dateIso);
+      storage?.setItem(lastSyncedKey, dateIso);
     } catch {
       // Ignora erro
     }
@@ -179,7 +184,7 @@ export function createCloudSaaSProvider({
   function currentBaseVersion(): string | null {
     let stored: string | null = null;
     try {
-      stored = storage?.getItem(LAST_SYNCED_KEY) || null;
+      stored = storage?.getItem(lastSyncedKey) || null;
     } catch {
       stored = null;
     }
@@ -502,9 +507,14 @@ export function createCloudSaaSProvider({
 
   async function reconcileWithRemote(options: ReconcileOptions): Promise<boolean> {
     const { localState, onRemoteStateApplied, onBackupBeforeApply, migrateState } = options;
-    const localUpdatedAt = localState?.updatedAt || null;
-
-    const versionCheck = await checkRemoteVersion(localUpdatedAt);
+    // Compara a versão da nuvem com a última que este aparelho sincronizou, nunca com a hora da última
+    // edição local: um aparelho vazio "editado" depois do último envio apagava a nuvem ao entrar.
+    // Sem base (aparelho novo para esta conta) e com dados na nuvem, baixa (com backup do local antes).
+    const versionCheck = await checkRemoteVersion(currentBaseVersion());
+    // Sem saber o que há na nuvem, quem chama não deve enviar o local por cima.
+    if (versionCheck.error) {
+      throw new Error('remote_version_unavailable');
+    }
     if (!versionCheck.hasUpdate) {
       return false;
     }
