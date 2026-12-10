@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-463 arquivos Node e 90 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+464 arquivos Node e 90 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -356,6 +356,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/persistent-storage.test.js | node | Persistência | critical | — | contract | none |
 | tests/unit/phase-strategy.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/pip-timer-controller.test.js | node | Aplicação | functional | — | contract, viewport | none |
+| tests/unit/plan-error-reviews.test.js | node | Planejamento | functional | — | contract | none |
 | tests/unit/plan-execution-snapshot.test.js | node | Planejamento | critical | — | contract | none |
 | tests/unit/plan-scope-tags.test.js | node | Planejamento | critical | — | contract | none |
 | tests/unit/plan-swap.test.js | node | Planejamento | functional | — | contract | none |

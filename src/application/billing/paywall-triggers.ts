@@ -18,7 +18,8 @@ export type EntitlementGateKind =
   | 'pdf_export'
   | 'cloud_sync'
   | 'pdf_syllabus'
-  | 'banca_analysis';
+  | 'banca_analysis'
+  | 'error_review_plan';
 
 export interface EntitlementGateResult {
   allowed: boolean;
@@ -56,6 +57,11 @@ const GATE_COPY: Record<Exclude<EntitlementGateKind, 'subject'>, { title: string
     title: 'Banca, ritmo e refeitas (Plano Pro)',
     description:
       'Veja seu acerto na banca da sua prova contra as outras, o ritmo por questão e quanto as refeitas inflam o resultado.',
+  },
+  error_review_plan: {
+    title: 'Erros viram revisão na Agenda (Plano Pro)',
+    description:
+      'No Pro, os tópicos onde você mais erra entram na Agenda como revisões, uma por dia, sem montar nada à mão.',
   },
   pdf_syllabus: {
     title: 'Importação de edital em PDF (Plano Pro)',
@@ -96,6 +102,7 @@ export function isEntitlementAllowed({
   if (kind === 'cloud_sync') return entitlements.canCloudSync;
   if (kind === 'pdf_syllabus') return entitlements.canParsePdfSyllabus;
   if (kind === 'banca_analysis') return entitlements.canUseBancaAnalysis;
+  if (kind === 'error_review_plan') return entitlements.canUseErrorReviewPlan;
   return entitlements.canExportStrategicPdf;
 }
 

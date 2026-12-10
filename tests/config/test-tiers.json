@@ -2855,6 +2855,11 @@
       "file": "tests/e2e/error-notebook-active.spec.js",
       "tier": "FULL",
       "rationale": "Jornada E2E do Caderno de Erros ativo: múltipla escolha, armadilha, edição, Caderno de Véspera e desfazer."
+    },
+    {
+      "file": "tests/unit/plan-error-reviews.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regra pura de erros viram revisão: um tópico por dia, sem duplicar pendentes; botão e gatilho Pro."
     }
   ]
 }

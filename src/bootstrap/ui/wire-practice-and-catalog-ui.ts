@@ -23,6 +23,8 @@ import { createReviewsTabController } from '../../ui/tabs/reviews/reviews-tab-co
 import { createErrorNotebookController } from '../../ui/controllers/error-notebook-controller.js';
 import { createQuestionsTabController } from '../../ui/tabs/questions/questions-tab-controller.js';
 import { createQuestionAnalyticsController } from '../../ui/tabs/questions/question-analytics-controller.js';
+import { planErrorReviews } from '../../application/reviews/plan-error-reviews.js';
+import { guardEntitlementLimit } from '../../application/billing/paywall-triggers.js';
 import { createSimulationsTabController } from '../../ui/tabs/questions/simulations-tab-controller.js';
 
 export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
@@ -314,6 +316,37 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
     escapeAttr,
     addDays,
     todayISO,
+    scheduleErrorReviews: topics => {
+      if (!guardEntitlementLimit({ kind: 'error_review_plan' }).allowed) return;
+      const planned = planErrorReviews({
+        topics,
+        reviews: getState().reviewAgenda || [],
+        today: todayISO(),
+        addDays,
+      });
+      if (planned.length === 0) {
+        showToast('Esses tópicos já têm revisão pendente na Agenda.');
+        return;
+      }
+      planned.forEach(item =>
+        services.reviewService?.createManualReview?.({
+          subjectId: item.subjectId,
+          topicId: item.topicId,
+          date: item.date,
+          suggestedDate: item.date,
+          manualDate: true,
+          adaptive: false,
+          tipo: 'Revisão livre',
+          adaptiveReason: item.reason,
+        })
+      );
+      persistAndRender();
+      const first = formatDatePt(planned[0].date);
+      const last = formatDatePt(planned[planned.length - 1].date);
+      showToast(
+        `${pluralize(planned.length, 'revisão', 'revisões')} na Agenda${first === last ? ` em ${first}` : `, de ${first} a ${last}`}.`
+      );
+    },
   });
 
   const questionsTabController = createQuestionsTabController({

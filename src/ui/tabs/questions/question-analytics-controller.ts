@@ -11,7 +11,8 @@ import {
 } from '../../renderers/question-analytics-renderer.js';
 import { buildErrorAnalysisViewModel as defaultBuildErrorAnalysisViewModel } from '../../../application/analytics/build-error-analysis-view-model.js';
 import { renderErrorAnalysis as defaultRenderErrorAnalysis } from '../../renderers/error-analysis-renderer.js';
-import { selectWeakTopics, renderWeakTopics } from './question-weak-topics.js';
+import { selectWeakTopics, renderWeakTopics, type WeakTopic } from './question-weak-topics.js';
+import { ErrorReviewAction } from './WeakTopics.js';
 import { subjectColorOf } from '../../../domain/subjects/subject-color.js';
 import { mountPreact } from '../../preact-mount.js';
 import { SelectOptionsList } from '../../primitives/select-field.js';
@@ -44,6 +45,8 @@ export interface QuestionAnalyticsControllerOptions {
   escapeAttr: (text: string) => string;
   addDays: (iso: string, days: number) => string;
   todayISO: () => string;
+  /** Pro: agenda uma revisão por tópico de "Onde vale insistir". */
+  scheduleErrorReviews?: (topics: WeakTopic[]) => void;
 }
 
 export function createQuestionAnalyticsController(opts: QuestionAnalyticsControllerOptions) {
@@ -110,21 +113,30 @@ export function createQuestionAnalyticsController(opts: QuestionAnalyticsControl
 
     const weakMount = opts.document.getElementById('weakTopicsMount');
     if (weakMount) {
+      const weakTopics = selectWeakTopics({
+        topics: subjects.flatMap(subject =>
+          opts
+            .getSubjectTopicPerformance(subject.id)
+            .map(topic => ({ ...topic, subjectId: subject.id, subjectName: subject.name }))
+        ),
+        records: opts.validQuestionRecords(),
+      });
+      const schedule = opts.scheduleErrorReviews;
       mountPreact(
-        h(HtmlFragment, {
-          html: renderWeakTopics({
-            topics: selectWeakTopics({
-              topics: subjects.flatMap(subject =>
-                opts
-                  .getSubjectTopicPerformance(subject.id)
-                  .map(topic => ({ ...topic, subjectName: subject.name }))
-              ),
-              records: opts.validQuestionRecords(),
+        h(
+          'div',
+          null,
+          h(HtmlFragment, {
+            html: renderWeakTopics({
+              topics: weakTopics,
+              formatDate: opts.formatDatePt,
+              escapeHtml: opts.escapeHtml,
             }),
-            formatDate: opts.formatDatePt,
-            escapeHtml: opts.escapeHtml,
           }),
-        }),
+          schedule && weakTopics.length > 0
+            ? h(ErrorReviewAction, { count: weakTopics.length, onSchedule: () => schedule(weakTopics) })
+            : null
+        ),
         weakMount
       );
     }

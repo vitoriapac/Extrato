@@ -11,6 +11,7 @@ export const WEAK_TOPICS_LIMIT = 3;
 export interface TopicPerformanceRow {
   id: string;
   name: string;
+  subjectId?: string | null;
   subjectName?: string;
   resolved: number;
   accuracy: number | null;
@@ -18,6 +19,7 @@ export interface TopicPerformanceRow {
 
 export interface WeakTopic {
   topicId: string;
+  subjectId: string | null;
   name: string;
   subjectName: string;
   accuracy: number;
@@ -49,6 +51,7 @@ export function selectWeakTopics({
         .sort();
       return {
         topicId: topic.id,
+        subjectId: topic.subjectId ?? null,
         name: topic.name,
         subjectName: topic.subjectName || '',
         accuracy: topic.accuracy!,

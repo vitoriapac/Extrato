@@ -1,3 +1,4 @@
+import { Button } from '../../primitives/button.js';
 import type { WeakTopic } from './question-weak-topics.js';
 
 export function WeakTopics({ topics, formatDate }: { topics: WeakTopic[]; formatDate: (iso: string) => string }) {
@@ -20,5 +21,17 @@ export function WeakTopics({ topics, formatDate }: { topics: WeakTopic[]; format
         </ol>
       )}
     </section>
+  );
+}
+
+/** Pro: transforma os tópicos acima em revisões na Agenda; quem está no Gratuito vê o paywall. */
+export function ErrorReviewAction({ count, onSchedule }: { count: number; onSchedule: () => void }) {
+  return (
+    <div class="weak-topics__action">
+      <Button type="button" variant="secondary" size="small" iconLeft="calendar-plus" onClick={onSchedule}>
+        {count === 1 ? 'Agendar revisão deste tópico' : `Agendar revisão destes ${count} tópicos`}
+      </Button>
+      <span class="analytics-note">Uma por dia, a partir de amanhã, na Agenda.</span>
+    </div>
   );
 }
