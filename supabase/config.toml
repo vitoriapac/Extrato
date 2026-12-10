@@ -35,3 +35,9 @@ verify_jwt = false
 
 [functions.account-email]
 verify_jwt = false
+
+[functions.mentor-snapshot]
+verify_jwt = false
+
+[functions.subscription-manage]
+verify_jwt = false
