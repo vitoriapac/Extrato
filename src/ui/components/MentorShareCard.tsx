@@ -13,6 +13,8 @@ export interface MentorLinkSummary {
   viewCount: number;
   lastViewedAt: string | null;
   generatedAt?: string | null;
+  mentorNote?: string | null;
+  mentorNoteAt?: string | null;
 }
 
 export interface MentorShareCardProps {
@@ -182,6 +184,11 @@ export function MentorShareCard({
                   {link.lastViewedAt ? ` · último em ${formatDateBr(link.lastViewedAt)}` : ''}
                   {link.generatedAt ? ` · resumo de ${formatDateBr(link.generatedAt)}` : ''}
                 </span>
+                {link.mentorNote && (
+                  <span class="mt-1 text-content-primary whitespace-pre-line">
+                    Recado{link.mentorNoteAt ? ` de ${formatDateBr(link.mentorNoteAt)}` : ''}: “{link.mentorNote}”
+                  </span>
+                )}
               </div>
               <Button
                 variant={confirmRevokeId === link.id ? 'danger' : 'ghost'}

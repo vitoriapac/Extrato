@@ -19,6 +19,7 @@ import { createClient } from '../_shared/supabase.ts';
 const MAX_SNAPSHOT_BYTES = 32_768;
 const MAX_ACTIVE_LINKS = 5;
 const LINK_TTL_MS = 30 * 86_400_000;
+const MAX_NOTE_CHARS = 600;
 
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
@@ -62,7 +63,7 @@ serveWithAlerts('mentor-snapshot', async (req: Request) => {
     const nowIso = new Date().toISOString();
     const { data: linkRow, error } = await admin
       .from('mentor_share_links')
-      .select('id, label, snapshot, expires_at, revoked_at, view_count')
+      .select('id, label, snapshot, expires_at, revoked_at, view_count, mentor_note, mentor_note_at')
       .eq('token_hash', tokenHash)
       .is('revoked_at', null)
       .gt('expires_at', nowIso)
@@ -89,9 +90,43 @@ serveWithAlerts('mentor-snapshot', async (req: Request) => {
         label: linkRow.label,
         snapshot: linkRow.snapshot,
         expiresAt: linkRow.expires_at,
+        mentorNote: linkRow.mentor_note ?? null,
+        mentorNoteAt: linkRow.mentor_note_at ?? null,
       },
       { headers: { ...CORS_HEADERS, 'Cache-Control': 'no-store' } }
     );
+  }
+
+  // Recado do mentor (sem login): quem tem o link grava uma mensagem curta; texto vazio apaga.
+  if (req.method === 'POST' && url.searchParams.get('note') === '1') {
+    const noteBody = (await req.json().catch(() => ({}))) as { token?: unknown; note?: unknown };
+    const rawToken = typeof noteBody.token === 'string' ? noteBody.token.trim() : '';
+    const note = typeof noteBody.note === 'string' ? noteBody.note.trim() : '';
+    if (!rawToken || rawToken.length < 16 || rawToken.length > 128) {
+      return Response.json({ error: 'Link inválido ou expirado.' }, { status: 404, headers: CORS_HEADERS });
+    }
+    if (note.length > MAX_NOTE_CHARS) {
+      return Response.json(
+        { error: `O recado pode ter até ${MAX_NOTE_CHARS} caracteres.` },
+        { status: 400, headers: CORS_HEADERS }
+      );
+    }
+    const nowIso = new Date().toISOString();
+    const { data: updated, error } = await admin
+      .from('mentor_share_links')
+      .update({ mentor_note: note || null, mentor_note_at: note ? nowIso : null })
+      .eq('token_hash', await sha256Hex(rawToken))
+      .is('revoked_at', null)
+      .gt('expires_at', nowIso)
+      .select('mentor_note_at')
+      .maybeSingle();
+    if (error || !updated) {
+      return Response.json(
+        { error: 'Este link de mentor foi revogado ou expirou.' },
+        { status: 404, headers: CORS_HEADERS }
+      );
+    }
+    return Response.json({ ok: true, mentorNoteAt: updated.mentor_note_at }, { headers: CORS_HEADERS });
   }
 
   const auth = await authenticateRequest(req);
@@ -103,7 +138,7 @@ serveWithAlerts('mentor-snapshot', async (req: Request) => {
     const nowIso = new Date().toISOString();
     const { data: rows, error } = await admin
       .from('mentor_share_links')
-      .select('id, label, created_at, expires_at, last_viewed_at, view_count, generated_at:snapshot->>generatedAtIso')
+      .select('id, label, created_at, expires_at, last_viewed_at, view_count, mentor_note, mentor_note_at, generated_at:snapshot->>generatedAtIso')
       .eq('user_id', auth.profile.id)
       .is('revoked_at', null)
       .gt('expires_at', nowIso)

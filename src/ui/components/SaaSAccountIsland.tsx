@@ -36,6 +36,7 @@ import { resolveSubscriptionBannerState } from '../../domain/billing/subscriptio
 import { createCloudSaaSProvider, type SyncStatus } from '../../storage/cloud-saas-provider.js';
 import type { AuthAccountModalProps } from './AuthAccountModal.js';
 import { ClerkUserAvatarButton } from './ClerkUserAvatarButton.js';
+import { MentorNoteNotice, latestUnseenMentorNote, type MentorNote } from './MentorNoteNotice.js';
 import { Button } from '../primitives/button.js';
 import { CloudSyncBadge } from './CloudSyncBadge.js';
 import { CLOUD_PROVIDER_EVENT, CLOUD_SYNC_NOW_EVENT } from '../../bootstrap/wire-cloud-saas-sync.js';
@@ -207,6 +208,8 @@ function weeklyDigestSummary(displayName?: string | null) {
 /** Retrato para os e-mails de acompanhamento: só contagens e a data do último estudo. */
 // '0' = a conta não tem link de mentor ativo: o app não reenvia o resumo a cada abertura.
 const MENTOR_LINKS_MARKER_KEY = 'studytrack.mentorLinksActive';
+// Data do último recado do mentor que o aluno marcou como lido.
+const MENTOR_NOTE_SEEN_KEY = 'studytrack.mentorNoteSeenAt';
 function readMentorLinksMarker(): string | null {
   try {
     return localStorage.getItem(MENTOR_LINKS_MARKER_KEY);
@@ -322,6 +325,7 @@ export function SaaSAccountIsland() {
   const [pixCheckoutData, setPixCheckoutData] = useState<PixCheckoutData | null>(null);
   const [mentorLinks, setMentorLinks] = useState<MentorLinkItem[]>([]);
   const [mentorLinksLoading, setMentorLinksLoading] = useState(false);
+  const [mentorNote, setMentorNote] = useState<MentorNote | null>(null);
   const [AccountModalComp, setAccountModalComp] = useState<LazyModal<AuthAccountModalProps>>(null);
   const [PaywallModalComp, setPaywallModalComp] = useState<LazyModal<PaywallModalProps>>(null);
   const [ShareModalComp, setShareModalComp] = useState<LazyModal<WeeklyShareCardModalProps>>(null);
@@ -626,6 +630,18 @@ export function SaaSAccountIsland() {
       .then(snapshot => authService.refreshMentorLinks(snapshot))
       .then(updated => {
         if (updated != null) writeMentorLinksMarker(updated > 0 ? '1' : '0');
+        if (!updated) return null;
+        return authService.listMentorLinks();
+      })
+      .then(list => {
+        if (!list) return;
+        let seenAt: string | null = null;
+        try {
+          seenAt = localStorage.getItem(MENTOR_NOTE_SEEN_KEY);
+        } catch {
+          seenAt = null;
+        }
+        setMentorNote(latestUnseenMentorNote(list, seenAt));
       });
   }, [authService, sessionReady, hasPaidPlan, profile?.userId]);
 
@@ -856,6 +872,19 @@ export function SaaSAccountIsland() {
               setCheckoutError(null);
               setPixCheckoutData(null);
               setPaywallOpen(true);
+            }}
+          />
+        )}
+        {mentorNote && (
+          <MentorNoteNotice
+            note={mentorNote}
+            onSeen={() => {
+              try {
+                localStorage.setItem(MENTOR_NOTE_SEEN_KEY, mentorNote.noteAt);
+              } catch {
+                // Sem armazenamento, o recado volta a aparecer na próxima abertura.
+              }
+              setMentorNote(null);
             }}
           />
         )}

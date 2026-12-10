@@ -167,6 +167,9 @@ export interface MentorLinkItem {
   lastViewedAt: string | null;
   /** Data do resumo que o mentor vê agora. */
   generatedAt: string | null;
+  /** Recado que o mentor deixou pelo link (o novo substitui o anterior). */
+  mentorNote?: string | null;
+  mentorNoteAt?: string | null;
 }
 
 export interface SaaSAuthService {
@@ -985,6 +988,8 @@ export function createSaaSAuthService({
         viewCount: Number(row.view_count ?? row.viewCount ?? 0),
         lastViewedAt: (row.last_viewed_at ?? row.lastViewedAt ?? null) as string | null,
         generatedAt: (row.generated_at ?? row.generatedAt ?? null) as string | null,
+        mentorNote: (row.mentor_note ?? null) as string | null,
+        mentorNoteAt: (row.mentor_note_at ?? null) as string | null,
       }));
     } catch {
       return [];

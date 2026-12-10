@@ -11,6 +11,89 @@ interface MentorPayload {
   label?: string;
   snapshot: SanitizedMentorSnapshot;
   expiresAt?: string;
+  mentorNote?: string | null;
+  mentorNoteAt?: string | null;
+}
+
+export const MENTOR_NOTE_MAX_CHARS = 600;
+
+/** Recado curto do mentor para o aluno; o novo substitui o anterior e aparece no app do aluno. */
+export function MentorNoteForm({
+  token,
+  baseUrl,
+  studentName,
+  initialNote = '',
+  initialNoteAt = null,
+}: {
+  token: string;
+  baseUrl: string;
+  studentName: string;
+  initialNote?: string | null;
+  initialNoteAt?: string | null;
+}) {
+  const [note, setNote] = useState(initialNote || '');
+  const [savedAt, setSavedAt] = useState<string | null>(initialNoteAt);
+  const [state, setState] = useState<'idle' | 'saving' | 'error'>('idle');
+  const [error, setError] = useState('');
+
+  async function save(event: Event) {
+    event.preventDefault();
+    setState('saving');
+    setError('');
+    try {
+      const res = await fetch(`${baseUrl}/functions/v1/mentor-snapshot?note=1`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(SAAS_PUBLIC_CONFIG.supabaseAnonKey ? { apikey: SAAS_PUBLIC_CONFIG.supabaseAnonKey } : {}),
+        },
+        body: JSON.stringify({ token, note }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { error?: string; mentorNoteAt?: string | null };
+      if (!res.ok) throw new Error(body.error || 'Não foi possível enviar o recado agora.');
+      setSavedAt(body.mentorNoteAt ?? null);
+      setState('idle');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível enviar o recado agora.');
+      setState('error');
+    }
+  }
+
+  return (
+    <form class="mentor-note" onSubmit={save} aria-labelledby="mentorNoteTitle">
+      <h2 id="mentorNoteTitle">Recado para {studentName}</h2>
+      <p class="note">
+        Aparece no app do aluno até você trocar ou apagar. Um recado por link; o novo substitui o
+        anterior.
+      </p>
+      <label class="mentor-note__label" for="mentorNoteInput">
+        Seu recado
+      </label>
+      <textarea
+        id="mentorNoteInput"
+        class="mentor-note__input"
+        rows={4}
+        maxLength={MENTOR_NOTE_MAX_CHARS}
+        value={note}
+        onInput={event => setNote((event.target as HTMLTextAreaElement).value)}
+        placeholder="Ex.: Boa semana em Português. Na próxima, prioriza Matemática Financeira."
+      />
+      <div class="mentor-note__actions">
+        <button type="submit" class="cta-accent" disabled={state === 'saving'}>
+          {state === 'saving' ? 'Enviando…' : note.trim() ? 'Enviar recado' : 'Apagar recado'}
+        </button>
+        <span class="note" role="status">
+          {note.length}/{MENTOR_NOTE_MAX_CHARS}
+          {savedAt && state === 'idle' ? ` · Recado salvo em ${formatDateBr(savedAt)}` : ''}
+        </span>
+      </div>
+      {error && (
+        <p class="mentor-note__error" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
+  );
 }
 
 function formatDateBr(iso: string | null | undefined): string {
@@ -52,6 +135,8 @@ export function MentorSnapshotView() {
           label?: string;
           snapshot?: SanitizedMentorSnapshot;
           expiresAt?: string;
+          mentorNote?: string | null;
+          mentorNoteAt?: string | null;
         };
         if (cancelled) return;
         if (!res.ok || !body.snapshot) {
@@ -59,7 +144,13 @@ export function MentorSnapshotView() {
           setErrorMsg(body.error || 'Este link foi revogado ou expirou.');
           return;
         }
-        setPayload({ label: body.label, snapshot: body.snapshot, expiresAt: body.expiresAt });
+        setPayload({
+          label: body.label,
+          snapshot: body.snapshot,
+          expiresAt: body.expiresAt,
+          mentorNote: body.mentorNote ?? null,
+          mentorNoteAt: body.mentorNoteAt ?? null,
+        });
         setStatus('ready');
       })
       .catch(() => {
@@ -107,6 +198,8 @@ export function MentorSnapshotView() {
   }
 
   const { snapshot, label, expiresAt } = payload;
+  const token = new URLSearchParams(window.location.search).get('token')?.trim() || '';
+  const baseUrl = String(SAAS_PUBLIC_CONFIG.supabaseUrl || '').replace(/\/+$/, '');
   const age = daysSince(snapshot.generatedAtIso);
 
   return (
@@ -199,6 +292,14 @@ export function MentorSnapshotView() {
       ) : (
         <p class="note">O aluno ainda não possui disciplinas registradas neste resumo.</p>
       )}
+
+      <MentorNoteForm
+        token={token}
+        baseUrl={baseUrl}
+        studentName={snapshot.displayName}
+        initialNote={payload.mentorNote}
+        initialNoteAt={payload.mentorNoteAt}
+      />
 
       <div class="guide-cta-box">
         <h2>Como o aluno registra estes números</h2>
