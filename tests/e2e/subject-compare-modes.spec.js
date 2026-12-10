@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { activateTab, openDemo, openPerformanceSection } from './helpers.js';
 
-test('Disciplinas: a comparação tem quatro modos, um por vez, com a precisão como padrão', async ({
+test('Disciplinas: a comparação tem quatro modos, um por vez, com o acerto como padrão', async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -9,8 +9,8 @@ test('Disciplinas: a comparação tem quatro modos, um por vez, com a precisão 
   await activateTab(page, 'desempenho');
   await openPerformanceSection(page, 'subjects');
   const modes = page.locator('.performance-modes:not(.performance-view-toggle) button');
-  await expect(modes).toHaveText(['Precisão', 'Tendência', 'Progresso', 'Radar']);
-  await expect(page.locator('.performance-modes:not(.performance-view-toggle) [aria-pressed="true"]')).toHaveText('Precisão');
+  await expect(modes).toHaveText(['Acerto', 'Tendência', 'Progresso', 'Radar']);
+  await expect(page.locator('.performance-modes:not(.performance-view-toggle) [aria-pressed="true"]')).toHaveText('Acerto');
   await expect(page.locator('#bloco-comparacao')).toBeVisible();
   await expect(page.locator('#bloco-estabilidade')).toBeHidden();
 
