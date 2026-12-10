@@ -167,3 +167,57 @@ test('backupSummary — formata resumo descritivo do backup', () => {
   );
   assert.ok(summary.includes('Última atualização:'));
 });
+
+test('validateBackupData aceita as metas de texto gravadas pelo início guiado (banca, perfil, mix)', () => {
+  // Incidente de 10/12/2026: o estado do TJSP com examBanca "Vunesp" era recusado na carga
+  // ("metas globais inválidas"), separado como ilegível e substituído por um estado vazio.
+  const payload = {
+    schemaVersion: 28,
+    subjects: [],
+    calendar: [],
+    reviewAgenda: [],
+    questoes: [],
+    simulados: [],
+    exams: [],
+    examQuestions: [],
+    progressHistory: [],
+    readinessSnapshots: [],
+    projectionSnapshots: [],
+    studySessions: [],
+    dailyPlans: [],
+    studyPlans: [],
+    planAdjustments: [],
+    adaptivePlanningHistory: [],
+    recommendationFeedback: [],
+    recommendationHistory: [],
+    weeklyCloseSnapshots: [],
+    planningCapacityHistory: [],
+    alertStates: [],
+    topicHistory: [],
+    metasPorDisciplina: [],
+    activeTimer: { accumulatedSeconds: 0 },
+    examBlueprint: { examDate: null, targetScore: 80, subjects: [] },
+    algorithmVersions: { recommendations: 1 },
+    metas: {
+      horasPorDia: { 0: 0, 1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 2.5 },
+      examBanca: 'Vunesp',
+      candidateProfile: 'intermediario',
+      activityMixOverride: { theory: 0.45, questions: 0.4, reviews: 0.15 },
+      horasInformadas: true,
+      orcamentoRevisaoPct: null,
+    },
+  };
+  const ok = validateBackupData(payload, { ensureDefaults: () => {}, migrateState: state => state });
+  assert.equal(ok.valid, true, ok.valid ? '' : ok.message);
+
+  const bad = validateBackupData(
+    { ...payload, metas: { ...payload.metas, examBanca: { x: 1 } } },
+    { ensureDefaults: () => {}, migrateState: state => state }
+  );
+  assert.equal(bad.valid, false, 'banca que não é texto continua recusada');
+  const badMix = validateBackupData(
+    { ...payload, metas: { ...payload.metas, activityMixOverride: { theory: 'x' } } },
+    { ensureDefaults: () => {}, migrateState: state => state }
+  );
+  assert.equal(badMix.valid, false);
+});

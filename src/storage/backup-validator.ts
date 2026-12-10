@@ -49,6 +49,16 @@ export interface BackupValidationFailure {
 
 export type BackupValidationResult = BackupValidationSuccess | BackupValidationFailure;
 
+/** Campos de metas que não são números, gravados pelo início guiado (banca, perfil, mix de atividades). */
+const NON_NUMERIC_METAS: Record<string, (value: unknown) => boolean> = {
+  horasPorDia: () => true, // validado à parte, abaixo
+  examBanca: value => typeof value === 'string' && value.length <= 80,
+  candidateProfile: value => typeof value === 'string' && value.length <= 40,
+  horasInformadas: value => typeof value === 'boolean',
+  activityMixOverride: value =>
+    isPlainObject(value) && Object.values(value as object).every(item => isFiniteNonNegative(item)),
+};
+
 export function validateNormalizedBackup(data: any): { valid: true } | BackupValidationFailure {
   const fail = (message: string): BackupValidationFailure => ({ valid: false, message });
   const collections = [
@@ -482,7 +492,10 @@ export function validateNormalizedBackup(data: any): { valid: true } | BackupVal
   if (
     !isPlainObject(data.metas) ||
     Object.entries(data.metas).some(
-      ([key, value]) => key !== 'horasPorDia' && !isFiniteNonNegative(value)
+      ([key, value]) => !(key in NON_NUMERIC_METAS) && !isFiniteNonNegative(value)
+    ) ||
+    Object.entries(NON_NUMERIC_METAS).some(
+      ([key, isValid]) => data.metas[key] != null && !isValid(data.metas[key])
     ) ||
     (data.metas.orcamentoRevisaoPct != null &&
       (!Number.isFinite(Number(data.metas.orcamentoRevisaoPct)) ||
