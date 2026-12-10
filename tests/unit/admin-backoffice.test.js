@@ -285,7 +285,7 @@ test('fetchAdminDashboard sem fetchImpl chama o fetch global com o this certo (I
   const { fetchAdminDashboard } = await import('../../src/application/admin/admin-service.js');
   const original = globalThis.fetch;
   /** @type {any} */
-  const strictFetch = function (/** @type {any} */ _url) {
+  const strictFetch = /** @this {any} */ function (/** @type {any} */ _url) {
     if (this !== undefined && this !== globalThis) throw new TypeError("Failed to execute 'fetch' on 'Window': Illegal invocation");
     return Promise.resolve({ ok: false, status: 500, json: async () => ({}) });
   };
