@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
 import { Badge, type BadgeVariant } from '../../primitives/badge.js';
+import { Button } from '../../primitives/button.js';
 import { Collapsible } from '../../primitives/collapsible.js';
 import { formatDecimal, formatPercent, formatPoints } from '../../../core/format-number.js';
 import {
@@ -209,7 +210,29 @@ export function CebraspeRiskStrip({
   );
 }
 
-export function ExamFitCard({ model }: { model: ExamFitAnalysis }): JSX.Element {
+export function ExamFitCard({
+  model,
+  locked = false,
+  onUnlock,
+}: {
+  model: ExamFitAnalysis;
+  locked?: boolean;
+  onUnlock?: () => void;
+}): JSX.Element {
+  if (locked) {
+    return (
+      <div class="space-y-3">
+        <p class="m-0">
+          {model.totalResolved > 0
+            ? `Suas ${model.totalResolved} questões dos últimos ${model.windowDays} dias já dão para comparar a banca da prova com as outras, medir o ritmo por questão e separar o que é acerto de refeita.`
+            : 'Compara a banca da sua prova com as outras, mede o ritmo por questão e separa o acerto de questões refeitas.'}
+        </p>
+        <Button type="button" variant="secondary" size="small" iconLeft="crown" onClick={onUnlock}>
+          Liberar no Pro
+        </Button>
+      </div>
+    );
+  }
   return (
     <div class="space-y-4">
       <p class="text-xs text-content-secondary m-0">

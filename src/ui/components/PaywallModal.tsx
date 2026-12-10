@@ -65,7 +65,7 @@ const PRO_HIGHLIGHTS: ReadonlyArray<{ label: string; detail: string }> = [
   },
   {
     label: 'Entenda onde melhorar',
-    detail: 'Simulador "E se?", rendimento por turno, tópicos estagnados e relatório em PDF.',
+    detail: 'Simulador "E se?", análise por banca, rendimento por turno, tópicos estagnados e relatório em PDF.',
   },
 ];
 

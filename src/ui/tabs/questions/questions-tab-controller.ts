@@ -1,3 +1,7 @@
+import {
+  guardEntitlementLimit,
+  isEntitlementAllowed,
+} from '../../../application/billing/paywall-triggers.js';
 import { revealEditingField } from './reveal-editing-field.js';
 import { h } from 'preact';
 import { mountPreact } from '../../preact-mount.js';
@@ -403,7 +407,14 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
     }
     const examFitMount = ctx.document.getElementById('examFitMount');
     if (examFitMount) {
-      mountPreact(h(ExamFitCard, { model: examFitModel }), examFitMount);
+      mountPreact(
+        h(ExamFitCard, {
+          model: examFitModel,
+          locked: !isEntitlementAllowed({ kind: 'banca_analysis' }),
+          onUnlock: () => guardEntitlementLimit({ kind: 'banca_analysis' }),
+        }),
+        examFitMount
+      );
     }
 
     const plateauMount = ctx.document.getElementById('plateauDetectorMount');

@@ -311,7 +311,7 @@ function LandingPricing() {
               </li>
               <li class="flex gap-2">
                 <Icon name="check" size={18} class="mt-1 shrink-0 text-accent" /> Simulador de
-                cenários e relatório estratégico
+                cenários, análise por banca e relatório estratégico
               </li>
             </ul>
             <a

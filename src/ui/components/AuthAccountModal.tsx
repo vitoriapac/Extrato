@@ -86,6 +86,7 @@ const PRO_INCLUDED_FEATURES: ReadonlyArray<{ label: string; where: string }> = [
   },
   { label: 'Simulador "E se?"', where: 'Desempenho' },
   { label: 'Rendimento por turno e tópicos estagnados', where: 'Desempenho' },
+  { label: 'Banca, ritmo e refeitas', where: 'Questões › Análises' },
   { label: 'Relatório estratégico em PDF', where: 'rodapé › Dados, backup e sincronização' },
   { label: 'Edital em PDF e questões por CSV', where: 'Disciplinas e Questões › Importar' },
   { label: 'Link de acompanhamento para mentor', where: 'nesta tela' },

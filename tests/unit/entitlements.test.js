@@ -29,6 +29,7 @@ test('resolveEntitlements — perfil nulo ou ausente retorna tier free com limit
   assert.equal(result.isDemoBypass, false);
   assert.equal(result.canCloudSync, false);
   assert.equal(result.canUseWhatIfSimulator, false);
+  assert.equal(result.canUseBancaAnalysis, false);
   assert.equal(result.canParsePdfSyllabus, false);
   assert.equal(result.canImportCsvQuestions, false);
   assert.equal(result.canUseFocusEnergyAnalytics, false);
@@ -49,6 +50,7 @@ test('resolveEntitlements — modo demonstração (isDemoMode: true) libera degu
   assert.equal(result.isDemoBypass, true);
   assert.equal(result.canCloudSync, false);
   assert.equal(result.canUseWhatIfSimulator, true);
+  assert.equal(result.canUseBancaAnalysis, true);
   assert.equal(result.canParsePdfSyllabus, true);
   assert.equal(result.canImportCsvQuestions, true);
   assert.equal(result.canUseFocusEnergyAnalytics, true);
@@ -67,6 +69,7 @@ test('resolveEntitlements — assinatura pro ativa libera cloud sync, ferramenta
   assert.equal(result.tier, 'pro');
   assert.equal(result.canCloudSync, true);
   assert.equal(result.canUseWhatIfSimulator, true);
+  assert.equal(result.canUseBancaAnalysis, true);
   assert.equal(result.canParsePdfSyllabus, true);
   assert.equal(result.canImportCsvQuestions, true);
   assert.equal(result.canUseFocusEnergyAnalytics, true);
@@ -89,6 +92,7 @@ test('resolveEntitlements — assinatura expirada ou cancelada faz fallback segu
   assert.equal(result.isInGracePeriod, false);
   assert.equal(result.canCloudSync, false);
   assert.equal(result.canUseWhatIfSimulator, false);
+  assert.equal(result.canUseBancaAnalysis, false);
   assert.equal(result.maxActiveSubjects, 8);
 });
 
@@ -105,6 +109,7 @@ test('resolveEntitlements — past_due dentro da tolerância de 3 dias concede g
   assert.equal(result.isInGracePeriod, true);
   assert.equal(result.canCloudSync, true);
   assert.equal(result.canUseWhatIfSimulator, true);
+  assert.equal(result.canUseBancaAnalysis, true);
   assert.equal(result.maxActiveSubjects, 100);
 });
 

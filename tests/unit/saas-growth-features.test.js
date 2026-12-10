@@ -465,3 +465,23 @@ test('novos componentes SaaS renderizam acessíveis, com tokens e zero emojis', 
   });
   assert.match(captionWithRef, /extratoestudos\.com\.br\/app\?ref=AB12CD34/);
 });
+
+test('Banca, ritmo e refeitas: no Gratuito mostra o convite ao Pro, sem os números', async () => {
+  const { ExamFitCard } = await import('../../src/ui/tabs/questions/ExamFitCard.js');
+  const { isEntitlementAllowed } = await import('../../src/application/billing/paywall-triggers.js');
+  /** @type {any} */
+  const model = { windowDays: 90, totalResolved: 120, banca: null, pace: null, retries: null, risk: null };
+  const html = renderToString(h(ExamFitCard, { model, locked: true, onUnlock: () => {} }));
+  assert.match(html, /Liberar no Pro/);
+  assert.match(html, /Suas 120 questões dos últimos 90 dias/);
+  assert.doesNotMatch(html, /Banca da prova/);
+  assert.equal(isEntitlementAllowed({ kind: 'banca_analysis', profile: null, isDemoMode: false }), false);
+  assert.equal(
+    isEntitlementAllowed({
+      kind: 'banca_analysis',
+      profile: { planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: '2099-01-01T00:00:00Z' },
+      isDemoMode: false,
+    }),
+    true
+  );
+});

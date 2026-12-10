@@ -54,6 +54,7 @@ export interface FeatureEntitlements {
   canUseWhatIfSimulator: boolean;
   canUseAutoStudyCycle: boolean;
   canUseFocusEnergyAnalytics: boolean;
+  canUseBancaAnalysis: boolean;
   canUseErrorNotebook: boolean;
   canExportStrategicPdf: boolean;
   maxActiveSubjects: number;
@@ -271,6 +272,7 @@ export function resolveEntitlements(
     canUseWhatIfSimulator: hasProFeatures,
     canUseAutoStudyCycle: true,
     canUseFocusEnergyAnalytics: hasProFeatures,
+    canUseBancaAnalysis: hasProFeatures,
     canUseErrorNotebook: true,
     canExportStrategicPdf: hasProFeatures,
     maxActiveSubjects: hasProFeatures

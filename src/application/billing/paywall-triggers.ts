@@ -17,7 +17,8 @@ export type EntitlementGateKind =
   | 'what_if'
   | 'pdf_export'
   | 'cloud_sync'
-  | 'pdf_syllabus';
+  | 'pdf_syllabus'
+  | 'banca_analysis';
 
 export interface EntitlementGateResult {
   allowed: boolean;
@@ -50,6 +51,11 @@ const GATE_COPY: Record<Exclude<EntitlementGateKind, 'subject'>, { title: string
     title: 'Sincronização automática na nuvem (Plano Pro)',
     description:
       'No plano Pro seus estudos sincronizam entre computador e celular com backup automático na nuvem.',
+  },
+  banca_analysis: {
+    title: 'Banca, ritmo e refeitas (Plano Pro)',
+    description:
+      'Veja seu acerto na banca da sua prova contra as outras, o ritmo por questão e quanto as refeitas inflam o resultado.',
   },
   pdf_syllabus: {
     title: 'Importação de edital em PDF (Plano Pro)',
@@ -89,6 +95,7 @@ export function isEntitlementAllowed({
   if (kind === 'what_if') return entitlements.canUseWhatIfSimulator;
   if (kind === 'cloud_sync') return entitlements.canCloudSync;
   if (kind === 'pdf_syllabus') return entitlements.canParsePdfSyllabus;
+  if (kind === 'banca_analysis') return entitlements.canUseBancaAnalysis;
   return entitlements.canExportStrategicPdf;
 }
 
