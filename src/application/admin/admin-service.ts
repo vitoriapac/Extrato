@@ -337,7 +337,7 @@ export function adminEndpoint(apiUrl: string, route: string): string {
 }
 
 function resolveApi(options: AdminServiceOptions) {
-  const fetchFn = options.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+  const fetchFn = options.fetchImpl || (typeof fetch !== 'undefined' ? fetch.bind(globalThis) : null);
   const apiUrl =
     options.apiUrl ||
     (typeof window !== 'undefined'

@@ -280,3 +280,22 @@ test('AdminDashboardView — abre na página carregando, sem modal e sem emojis'
   assert.ok(!html.includes('role="dialog"'));
   assert.equal(/\p{Extended_Pictographic}/u.test(html), false);
 });
+
+test('fetchAdminDashboard sem fetchImpl chama o fetch global com o this certo (Illegal invocation)', async () => {
+  const { fetchAdminDashboard } = await import('../../src/application/admin/admin-service.js');
+  const original = globalThis.fetch;
+  /** @type {any} */
+  const strictFetch = function (/** @type {any} */ _url) {
+    if (this !== undefined && this !== globalThis) throw new TypeError("Failed to execute 'fetch' on 'Window': Illegal invocation");
+    return Promise.resolve({ ok: false, status: 500, json: async () => ({}) });
+  };
+  globalThis.fetch = strictFetch;
+  try {
+    await assert.rejects(
+      fetchAdminDashboard({ apiUrl: 'https://x.supabase.co', authToken: 't' }),
+      error => !/Illegal invocation/.test(String(error))
+    );
+  } finally {
+    globalThis.fetch = original;
+  }
+});
