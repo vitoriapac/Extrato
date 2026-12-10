@@ -485,3 +485,11 @@ test('Banca, ritmo e refeitas: no Gratuito mostra o convite ao Pro, sem os núme
     true
   );
 });
+
+test('Versões na nuvem: rótulo no horário de Brasília e cartão começa pelo botão Ver versões', async () => {
+  const { CloudVersionsCard, cloudVersionLabel } = await import('../../src/ui/components/CloudVersionsCard.js');
+  assert.equal(cloudVersionLabel('2026-12-09T11:14:00Z'), 'início de 09/12, às 08:14');
+  const html = renderToString(h(CloudVersionsCard, { onList: async () => [], onRestore: async () => true }));
+  assert.match(html, /Versões na nuvem/);
+  assert.match(html, /Ver versões/);
+});

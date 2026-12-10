@@ -383,3 +383,29 @@ test('a base mais nova gravada por outra aba vale no próximo envio', async () =
   await provider.pushState({ schemaVersion: 1 });
   assert.equal(sentBase, '2026-12-10T12:05:00Z');
 });
+
+test('versões na nuvem: lista e baixa uma versão pela state-sync', async () => {
+  const urls = [];
+  /** @type {any} */
+  const mockFetch = async url => {
+    urls.push(url);
+    if (url.includes('?id=')) {
+      return { ok: true, status: 200, json: async () => ({ stateJson: { schemaVersion: 24, v: 'ontem' } }) };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ versions: [{ id: 'v1', createdAt: '2026-12-09T11:00:00Z' }, { bad: true }] }),
+    };
+  };
+  const provider = createCloudSaaSProvider({
+    config: { apiUrl: 'https://x.supabase.co/functions/v1/state-sync', storage: new MemoryStorage(), isOnline: () => true },
+    fetch: mockFetch,
+  });
+  assert.deepEqual(await provider.listVersions(), [{ id: 'v1', createdAt: '2026-12-09T11:00:00Z' }]);
+  assert.deepEqual(await provider.fetchVersion('v1'), { schemaVersion: 24, v: 'ontem' });
+  assert.deepEqual(urls, [
+    'https://x.supabase.co/functions/v1/state-sync/versions',
+    'https://x.supabase.co/functions/v1/state-sync/versions?id=v1',
+  ]);
+});

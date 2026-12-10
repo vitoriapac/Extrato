@@ -39,7 +39,11 @@ import { ClerkUserAvatarButton } from './ClerkUserAvatarButton.js';
 import { MentorNoteNotice, latestUnseenMentorNote, type MentorNote } from './MentorNoteNotice.js';
 import { Button } from '../primitives/button.js';
 import { CloudSyncBadge } from './CloudSyncBadge.js';
-import { CLOUD_PROVIDER_EVENT, CLOUD_SYNC_NOW_EVENT } from '../../bootstrap/wire-cloud-saas-sync.js';
+import {
+  CLOUD_PROVIDER_EVENT,
+  CLOUD_RESTORE_VERSION_EVENT,
+  CLOUD_SYNC_NOW_EVENT,
+} from '../../bootstrap/wire-cloud-saas-sync.js';
 import type { PaywallModalProps, PixCheckoutData } from './PaywallModal.js';
 import type { PdfReportPreviewModalProps, PdfReportPreviewSummary } from './PdfReportPreviewModal.js';
 import { SubscriptionStatusBanner } from './SubscriptionStatusBanner.js';
@@ -966,6 +970,20 @@ export function SaaSAccountIsland() {
           onCreateMentorLink={handleCreateMentorLink}
           onRevokeMentorLink={handleRevokeMentorLink}
           onSyncNow={handleSyncNow}
+          onListCloudVersions={cloudProvider ? () => cloudProvider.listVersions() : undefined}
+          onRestoreCloudVersion={
+            cloudProvider
+              ? async (id: string, label: string) => {
+                  const state = await cloudProvider.fetchVersion(id);
+                  if (!state) return false;
+                  return new Promise<boolean>(resolve => {
+                    document.dispatchEvent(
+                      new CustomEvent(CLOUD_RESTORE_VERSION_EVENT, { detail: { state, label, done: resolve } })
+                    );
+                  });
+                }
+              : undefined
+          }
           showMagicLink={clerkStatus === 'failed'}
           clerkStatus={clerkStatus}
           onRetryClerk={retryClerk}

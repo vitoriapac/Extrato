@@ -4,6 +4,14 @@ import type { CloudSaaSProvider } from '../storage/cloud-saas-provider.js';
 export const CLOUD_PROVIDER_EVENT = 'extrato:cloud-provider';
 /** Botão "Sincronizar agora": baixa se a nuvem estiver à frente e envia o que estiver pendente. */
 export const CLOUD_SYNC_NOW_EVENT = 'extrato:cloud-sync-now';
+/** Restaurar uma versão diária da nuvem: detail { state, label, done(ok) }. */
+export const CLOUD_RESTORE_VERSION_EVENT = 'extrato:cloud-restore-version';
+
+export interface CloudRestoreVersionDetail {
+  state: unknown;
+  label: string;
+  done?: (ok: boolean) => void;
+}
 
 export interface CloudSaaSSyncDeps {
   document: Document;
@@ -82,6 +90,35 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
       },
     });
     void syncNow(provider);
+  });
+
+  // Restaurar: backup automático do que está no aparelho, aplica a versão e a envia como atual.
+  deps.document.addEventListener(CLOUD_RESTORE_VERSION_EVENT, event => {
+    const detail = (event as CustomEvent<CloudRestoreVersionDetail>).detail;
+    if (!detail) return;
+    const validation = deps.validate(detail.state);
+    if (!validation?.valid || !validation.normalized) {
+      deps.notify(
+        `Versão da nuvem rejeitada: ${validation?.message || 'estrutura inválida.'} Seus dados locais foram preservados.`
+      );
+      detail.done?.(false);
+      return;
+    }
+    deps.createSafetyBackup();
+    applyingRemote = true;
+    let applied = false;
+    try {
+      applied = deps.applyRemoteState(validation.normalized);
+    } finally {
+      applyingRemote = false;
+    }
+    if (applied) {
+      deps.notify(
+        `Estudos restaurados para ${detail.label}. O estado anterior ficou no backup automático deste aparelho.`
+      );
+      if (provider) void provider.flushPendingSync(deps.getPersistentState());
+    }
+    detail.done?.(applied);
   });
 
   deps.document.addEventListener(CLOUD_SYNC_NOW_EVENT, () => {

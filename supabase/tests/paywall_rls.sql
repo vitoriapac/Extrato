@@ -125,8 +125,8 @@ BEGIN
   ASSERT r->>'status' = 'ok', 'push sem base grava';
 
   RESET ROLE;
-  -- o estado anterior foi guardado (um snapshot por janela de 7 dias)
-  ASSERT (SELECT count(*) FROM public.user_state_snapshots WHERE user_id = pro_id) = 1, 'um snapshot por semana';
+  -- o estado anterior foi guardado (um snapshot por dia, horário de Brasília)
+  ASSERT (SELECT count(*) FROM public.user_state_snapshots WHERE user_id = pro_id) = 1, 'um snapshot por dia';
   ASSERT pg_temp.try_as(free_id, 'SELECT public.push_user_state(1, ''{}'', ''x'', ''d'', now())') = 'denied', 'free não grava por RPC';
 END $$;
 

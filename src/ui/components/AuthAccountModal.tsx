@@ -15,6 +15,7 @@ import { Icon } from '../primitives/icon.js';
 import { InputField } from '../primitives/input-field.js';
 import { formatRelativeSyncTime } from './CloudSyncBadge.js';
 import { ConnectMobileCard } from './ConnectMobileCard.js';
+import { CloudVersionsCard, type CloudVersionOption } from './CloudVersionsCard.js';
 import { MentorShareCard, type MentorLinkSummary } from './MentorShareCard.js';
 import { ReferralCard } from './ReferralCard.js';
 import { SubscriptionStatusBanner } from './SubscriptionStatusBanner.js';
@@ -47,6 +48,9 @@ export interface AuthAccountModalProps {
   onOpenUserProfile?: () => void;
   onOpenAdminPanel?: () => void;
   onSyncNow?: () => void;
+  /** Pro: versões diárias na nuvem. */
+  onListCloudVersions?: () => Promise<CloudVersionOption[] | null>;
+  onRestoreCloudVersion?: (id: string, label: string) => Promise<boolean>;
   onOpenUpgrade?: () => void;
   onChangePaymentMethod?: () => void;
   onCancelAutoRenew?: (reasonCode?: CancelReasonCode) => Promise<{ ok: boolean; error?: string }> | void;
@@ -80,6 +84,7 @@ export interface AuthAccountModalProps {
 /** O que o Pro libera e onde achar cada recurso; quem paga no PIX decide a renovação vendo esta lista. */
 const PRO_INCLUDED_FEATURES: ReadonlyArray<{ label: string; where: string }> = [
   { label: 'Sincronização entre aparelhos', where: 'automática; conecte o celular abaixo' },
+  { label: 'Versões diárias na nuvem para restaurar', where: 'nesta tela' },
   {
     label: `Até ${PRO_TIER_LIMITS.maxActiveSubjects} disciplinas e ${PRO_TIER_LIMITS.maxActiveExams} concursos`,
     where: 'Disciplinas',
@@ -131,6 +136,8 @@ export function AuthAccountModal({
   onOpenUserProfile,
   onOpenAdminPanel,
   onSyncNow,
+  onListCloudVersions,
+  onRestoreCloudVersion,
   onOpenUpgrade,
   onChangePaymentMethod,
   onCancelAutoRenew,
@@ -746,6 +753,9 @@ export function AuthAccountModal({
 
           {/* Conectar celular em 10s (QR Code) + Mentor + Programa de indicação (+30 dias) */}
           {isPaid && <ConnectMobileCard />}
+          {isPaid && onListCloudVersions && onRestoreCloudVersion && (
+            <CloudVersionsCard onList={onListCloudVersions} onRestore={onRestoreCloudVersion} />
+          )}
           {isPaid && onCreateMentorLink && onRevokeMentorLink && (
             <MentorShareCard
               links={mentorLinks}

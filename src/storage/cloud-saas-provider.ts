@@ -65,6 +65,11 @@ export interface ReconcileOptions {
   migrateState?: (state: any) => AppState;
 }
 
+export interface CloudVersionItem {
+  id: string;
+  createdAt: string;
+}
+
 export interface CloudSaaSProvider {
   pushState: (
     state: (Partial<AppState> & { schemaVersion: number }) | any
@@ -73,6 +78,10 @@ export interface CloudSaaSProvider {
   checkRemoteVersion: (localUpdatedAt?: string | null) => Promise<CloudVersionResult>;
   healthCheck: () => Promise<boolean>;
   getConfig: () => CloudSaaSConfig;
+  /** Versões diárias guardadas na nuvem (Pro), da mais nova para a mais antiga. */
+  listVersions: () => Promise<CloudVersionItem[] | null>;
+  /** Baixa uma versão para restaurar; null se falhar. */
+  fetchVersion: (id: string) => Promise<unknown>;
 
   // Recursos Avançados da Fase 3
   schedulePush: (state: AppState | any, customDebounceMs?: number) => void;
@@ -187,7 +196,7 @@ export function createCloudSaaSProvider({
     return run;
   }
 
-  function buildEndpoint(path: 'push' | 'pull' | 'version' | 'health'): string {
+  function buildEndpoint(path: 'push' | 'pull' | 'version' | 'versions' | 'health'): string {
     const rawUrl = String(config.apiUrl || '').replace(/\/+$/, '');
     if (path === 'health') {
       return `${rawUrl}/health`;
@@ -350,6 +359,51 @@ export function createCloudSaaSProvider({
         err.name === 'AbortError' ? 'Tempo limite esgotado.' : err.message || 'Falha de rede.';
       notifyStatus('error', message);
       return { success: false, error: message };
+    }
+  }
+
+  async function decryptIfNeeded(stateData: unknown): Promise<unknown> {
+    const envelope = stateData as { encrypted?: unknown; envelope?: Parameters<typeof decryptPayload>[0] } | null;
+    if (envelope && typeof envelope === 'object' && envelope.encrypted && envelope.envelope) {
+      if (!config.encryptionPassphrase) {
+        throw new Error('Estado remoto está criptografado, mas a senha E2EE não foi informada.');
+      }
+      return JSON.parse(await decryptPayload(envelope.envelope, config.encryptionPassphrase));
+    }
+    return stateData;
+  }
+
+  async function listVersions(): Promise<CloudVersionItem[] | null> {
+    if (!config.apiUrl || !checkOnline()) return null;
+    try {
+      const response = await fetch(buildEndpoint('versions'), { method: 'GET', headers: await buildHeaders() });
+      if (!response.ok) return null;
+      const data = await response.json();
+      const versions: Array<{ id?: unknown; createdAt?: unknown } | null> = Array.isArray(data?.versions)
+        ? data.versions
+        : [];
+      return versions.flatMap(item =>
+        item && typeof item.id === 'string' && typeof item.createdAt === 'string'
+          ? [{ id: item.id, createdAt: item.createdAt }]
+          : []
+      );
+    } catch {
+      return null;
+    }
+  }
+
+  async function fetchVersion(id: string): Promise<unknown> {
+    if (!config.apiUrl || !id) return null;
+    try {
+      const response = await fetch(`${buildEndpoint('versions')}?id=${encodeURIComponent(id)}`, {
+        method: 'GET',
+        headers: await buildHeaders(),
+      });
+      if (!response.ok) return null;
+      const data = await response.json();
+      return (await decryptIfNeeded(data?.stateJson ?? null)) ?? null;
+    } catch {
+      return null;
     }
   }
 
@@ -542,6 +596,8 @@ export function createCloudSaaSProvider({
     checkRemoteVersion,
     healthCheck,
     getConfig: () => ({ ...config }),
+    listVersions,
+    fetchVersion,
     schedulePush,
     flushPendingSync,
     cancelScheduledPush,

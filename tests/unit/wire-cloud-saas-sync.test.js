@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   CLOUD_PROVIDER_EVENT,
+  CLOUD_RESTORE_VERSION_EVENT,
   CLOUD_SYNC_NOW_EVENT,
   wireCloudSaaSSync,
 } from '../../src/bootstrap/wire-cloud-saas-sync.ts';
@@ -97,4 +98,38 @@ test('wireCloudSaaSSync — demonstração ignora o provedor; botão sincronizar
   document.dispatchEvent(new CustomEvent(CLOUD_SYNC_NOW_EVENT));
   await tick();
   assert.equal(calls.flushes.length, 2);
+});
+
+test('wireCloudSaaSSync — restaurar versão faz backup, aplica, não reenvia pelo salvamento e envia como atual', async () => {
+  const { document, calls, publish, provider, tick } = setup();
+  publish(provider);
+  await tick();
+  const flushesBefore = calls.flushes.length;
+  const pushesBefore = calls.pushes.length;
+  /** @type {boolean | null} */
+  let result = null;
+  document.dispatchEvent(
+    new CustomEvent(CLOUD_RESTORE_VERSION_EVENT, {
+      detail: { state: { schemaVersion: 24, v: 'ontem' }, label: 'início de 09/12, às 08:00', done: ok => (result = ok) },
+    })
+  );
+  await tick();
+  assert.equal(result, true);
+  assert.equal(calls.backups, 1, 'backup automático antes de substituir');
+  assert.deepEqual(calls.applied.at(-1), { schemaVersion: 24, v: 'ontem' });
+  assert.equal(calls.pushes.length, pushesBefore, 'o salvamento da aplicação não agenda envio');
+  assert.equal(calls.flushes.length, flushesBefore + 1, 'a versão restaurada vira a atual na nuvem');
+  assert.match(calls.notes.at(-1), /restaurados para início de 09\/12/);
+});
+
+test('wireCloudSaaSSync — versão inválida não toca nos dados locais', async () => {
+  const { document, calls } = setup({ valid: false });
+  /** @type {boolean | null} */
+  let result = null;
+  document.dispatchEvent(
+    new CustomEvent(CLOUD_RESTORE_VERSION_EVENT, { detail: { state: {}, label: 'x', done: ok => (result = ok) } })
+  );
+  assert.equal(result, false);
+  assert.equal(calls.backups, 0);
+  assert.equal(calls.applied.length, 0);
 });

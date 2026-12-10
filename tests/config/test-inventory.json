@@ -4624,7 +4624,7 @@
         "../../src/storage/cloud-saas-provider.js",
         "../../src/ui/components/CloudSyncBadge.js"
       ],
-      "staticTestDeclarations": 13,
+      "staticTestDeclarations": 14,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -13273,7 +13273,7 @@
         "../../src/ui/components/WeeklyShareCardModal.js",
         "../../src/ui/primitives/qr-code.js"
       ],
-      "staticTestDeclarations": 16,
+      "staticTestDeclarations": 17,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -17157,7 +17157,7 @@
         "node:assert/strict",
         "../../src/bootstrap/wire-cloud-saas-sync.ts"
       ],
-      "staticTestDeclarations": 5,
+      "staticTestDeclarations": 7,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

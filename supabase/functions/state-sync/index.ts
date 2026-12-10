@@ -70,6 +70,38 @@ serveWithAlerts('state-sync', async (req: Request) => {
     );
   }
 
+  // Versões diárias (Pro): lista as cópias automáticas e devolve uma delas para restaurar.
+  // A RLS snapshots_select_own limita a leitura ao dono; push_user_state grava uma por dia.
+  if (req.method === 'GET' && url.pathname.endsWith('/versions')) {
+    const versionId = url.searchParams.get('id');
+    if (versionId) {
+      const { data } = await supabase
+        .from('user_state_snapshots')
+        .select('id, state_json, schema_version, created_at')
+        .eq('user_id', user.id)
+        .eq('id', versionId)
+        .maybeSingle();
+      if (!data) {
+        return Response.json({ error: 'Versão não encontrada.' }, { status: 404, headers: CORS_HEADERS });
+      }
+      return Response.json(
+        { id: data.id, stateJson: data.state_json, createdAt: data.created_at },
+        { headers: CORS_HEADERS }
+      );
+    }
+    const { data } = await supabase
+      .from('user_state_snapshots')
+      .select('id, created_at, reason')
+      .eq('user_id', user.id)
+      .in('reason', ['auto_daily', 'auto_weekly'])
+      .order('created_at', { ascending: false })
+      .limit(7);
+    return Response.json(
+      { versions: (data ?? []).map(row => ({ id: row.id, createdAt: row.created_at })) },
+      { headers: CORS_HEADERS }
+    );
+  }
+
   if (req.method === 'GET' && url.pathname.endsWith('/pull')) {
     const { data } = await supabase
       .from('user_study_states')
