@@ -15,6 +15,7 @@ export interface MentorLinkSummary {
   generatedAt?: string | null;
   mentorNote?: string | null;
   mentorNoteAt?: string | null;
+  mentorNoteHistory?: Array<{ note: string; at: string }>;
 }
 
 export interface MentorShareCardProps {
@@ -190,6 +191,7 @@ export function MentorShareCard({
                     Recado{link.mentorNoteAt ? ` de ${formatDateBr(link.mentorNoteAt)}` : ''}: “{link.mentorNote}”
                   </span>
                 )}
+                <MentorNoteHistory link={link} />
               </div>
               <Button
                 variant={confirmRevokeId === link.id ? 'danger' : 'ghost'}
@@ -214,6 +216,38 @@ export function MentorShareCard({
         <p role="alert" class="text-xs text-danger m-0">
           {error}
         </p>
+      )}
+    </div>
+  );
+}
+
+/** Recados anteriores do mesmo link: o atual aparece acima; sem recado atual, todos são anteriores. */
+function MentorNoteHistory({ link }: { link: MentorLinkSummary }) {
+  const [open, setOpen] = useState(false);
+  const history = link.mentorNoteHistory ?? [];
+  const earlier = link.mentorNote ? history.slice(1) : history;
+  if (earlier.length === 0) return null;
+  const listId = `mentor-notes-${link.id}`;
+  const count = earlier.length === 1 ? '1 recado anterior' : `${earlier.length} recados anteriores`;
+  return (
+    <div class="mt-1 flex flex-col items-start gap-1">
+      <button
+        type="button"
+        class="p-0 bg-transparent border-0 text-content-secondary underline cursor-pointer"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen(value => !value)}
+      >
+        {open ? `Ocultar ${count}` : `Ver ${count}`}
+      </button>
+      {open && (
+        <ul id={listId} class="m-0 p-0 list-none flex flex-col gap-1">
+          {earlier.map(item => (
+            <li key={item.at} class="text-content-secondary whitespace-pre-line">
+              {formatDateBr(item.at)}: “{item.note}”
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

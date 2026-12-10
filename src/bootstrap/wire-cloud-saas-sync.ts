@@ -1,4 +1,9 @@
-import type { CloudSaaSProvider } from '../storage/cloud-saas-provider.js';
+import {
+  summarizeAppState,
+  type CloudSaaSProvider,
+  type CloudVersionSummary,
+} from '../storage/cloud-saas-provider.js';
+import { cloudVersionSummaryText } from '../ui/components/CloudVersionsCard.js';
 
 /** A ilha de conta (que tem o token do Clerk) publica o provedor aqui; null ao sair ou sem Pro. */
 export const CLOUD_PROVIDER_EVENT = 'extrato:cloud-provider';
@@ -6,6 +11,16 @@ export const CLOUD_PROVIDER_EVENT = 'extrato:cloud-provider';
 export const CLOUD_SYNC_NOW_EVENT = 'extrato:cloud-sync-now';
 /** Restaurar uma versão diária da nuvem: detail { state, label, done(ok) }. */
 export const CLOUD_RESTORE_VERSION_EVENT = 'extrato:cloud-restore-version';
+
+/** Resumo do estado deste aparelho para comparar com as versões: detail { summary } preenchido na hora. */
+export const CLOUD_CURRENT_SUMMARY_EVENT = 'extrato:cloud-current-summary';
+
+/** Lê o resumo do estado local pela fiação da sincronização; null se ninguém respondeu. */
+export function readCurrentCloudSummary(doc: Document): CloudVersionSummary | null {
+  const detail: { summary: CloudVersionSummary | null } = { summary: null };
+  doc.dispatchEvent(new CustomEvent(CLOUD_CURRENT_SUMMARY_EVENT, { detail }));
+  return detail.summary;
+}
 
 export interface CloudRestoreVersionDetail {
   state: unknown;
@@ -21,7 +36,17 @@ export interface CloudSaaSSyncDeps {
   applyRemoteState: (normalized: unknown) => boolean;
   createSafetyBackup: () => unknown;
   notify: (message: string) => void;
+  /** Diálogo de confirmação do app; sem ele, envios que encolhem muito a nuvem ficam recusados. */
+  confirm?: (
+    message: string,
+    onConfirm: () => void,
+    onCancel?: () => void,
+    options?: { title?: string; confirmLabel?: string; cancelLabel?: string }
+  ) => void;
 }
+
+// Outro diálogo aberto por cima fecha este sem chamar onCancel: o prazo evita um envio preso para sempre.
+const REPLACE_CONFIRM_TIMEOUT_MS = 5 * 60 * 1000;
 
 /**
  * Liga o Cloud Sync do plano Pro ao estado do app:
@@ -81,6 +106,38 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
     const next = (event as CustomEvent<{ provider?: CloudSaaSProvider | null }>).detail?.provider ?? null;
     provider = next && !deps.isDisabled() ? next : null;
     if (!provider) return;
+    const confirm = deps.confirm;
+    provider.setReplaceConfirmer?.(
+      confirm
+        ? ({ remote, local }: { remote: CloudVersionSummary; local: CloudVersionSummary }) =>
+            new Promise<boolean>(resolve => {
+              let settled = false;
+              const settle = (ok: boolean) => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                resolve(ok);
+              };
+              const timer = setTimeout(() => settle(false), REPLACE_CONFIRM_TIMEOUT_MS);
+              confirm(
+                `Na nuvem: ${cloudVersionSummaryText(remote)}. Neste aparelho: ${cloudVersionSummaryText(local)}. Enviar troca a nuvem pelo que está aqui. Manter a nuvem traz os dados dela para este aparelho, e o que está aqui fica num backup automático.`,
+                () => settle(true),
+                () => {
+                  settle(false);
+                  // Depois que o envio recusado libera a fila; o provedor já esqueceu a base, então a nuvem desce.
+                  setTimeout(() => {
+                    if (provider) void syncNow(provider);
+                  }, 0);
+                },
+                {
+                  title: 'Trocar a nuvem por bem menos dados?',
+                  confirmLabel: 'Enviar e substituir',
+                  cancelLabel: 'Manter a nuvem',
+                }
+              );
+            })
+        : null
+    );
 
     unbind = provider.bindWindowEvents({
       getCurrentState: deps.getPersistentState,
@@ -90,6 +147,11 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
       },
     });
     void syncNow(provider);
+  });
+
+  deps.document.addEventListener(CLOUD_CURRENT_SUMMARY_EVENT, event => {
+    const detail = (event as CustomEvent<{ summary: CloudVersionSummary | null }>).detail;
+    if (detail) detail.summary = summarizeAppState(deps.getPersistentState());
   });
 
   // Restaurar: backup automático do que está no aparelho, aplica a versão e a envia como atual.

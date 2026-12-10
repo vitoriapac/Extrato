@@ -405,6 +405,37 @@ export async function fetchAdminDashboard(options: AdminServiceOptions = {}): Pr
   };
 }
 
+export interface AdminDataHealth {
+  /** Nuvens com menos da metade dos tópicos da maior cópia dos últimos 14 dias. */
+  shrunkAccounts: Array<{
+    userId: string;
+    email: string | null;
+    serverUpdatedAt: string;
+    currentTopics: number;
+    peakTopics: number;
+  }>;
+  /** Eventos de proteção dos últimos 30 dias: total e contas distintas. */
+  events: Partial<
+    Record<'sync_replace_blocked' | 'sync_base_required' | 'data_state_unreadable', { total: number; users: number }>
+  >;
+}
+
+/** Saúde dos dados (admin-api /data-health); na base simulada, tudo vazio. */
+export async function fetchAdminDataHealth(options: AdminServiceOptions = {}): Promise<AdminDataHealth> {
+  const api = resolveApi(options);
+  if (!api) return { shrunkAccounts: [], events: {} };
+  const res = await api.fetchFn(adminEndpoint(api.apiUrl, 'data-health'), {
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${api.authToken}` },
+  });
+  if (!res.ok) throw await errorFrom(res, 'Não foi possível carregar a saúde dos dados');
+  const payload = (await res.json()) as Partial<AdminDataHealth> | null;
+  return {
+    shrunkAccounts: Array.isArray(payload?.shrunkAccounts) ? payload.shrunkAccounts : [],
+    events: payload?.events && typeof payload.events === 'object' ? payload.events : {},
+  };
+}
+
 /**
  * Concede ou estende dias de acesso Pro a um estudante
  */

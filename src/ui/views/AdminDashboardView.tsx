@@ -15,6 +15,8 @@ import {
 import {
   type AdminDashboardData,
   fetchAdminDashboard,
+  fetchAdminDataHealth,
+  type AdminDataHealth,
   adminExtendUserSubscription,
   adminChangeUserRole,
   adminRefundOrder,
@@ -84,9 +86,18 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
   const [newRole, setNewRole] = useState<Role>('student');
   const [busy, setBusy] = useState(false);
 
+  const [dataHealth, setDataHealth] = useState<AdminDataHealth | null>(null);
+  const [dataHealthError, setDataHealthError] = useState<string | null>(null);
+
   const loadData = () => {
     setLoading(true);
     setLoadError(null);
+    setDataHealthError(null);
+    fetchAdminDataHealth({ apiUrl, authToken })
+      .then(setDataHealth)
+      .catch((error: unknown) =>
+        setDataHealthError(error instanceof Error ? error.message : 'Falha ao carregar a saúde dos dados.')
+      );
     fetchAdminDashboard({ apiUrl, authToken })
       .then(next => setData(next))
       .catch((error: unknown) =>
@@ -372,6 +383,8 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                   </ul>
                 )}
               </div>
+
+              <DataHealthCard health={dataHealth} error={dataHealthError} />
             </div>
           )}
 
@@ -717,5 +730,71 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
         </>
       )}
     </section>
+  );
+}
+
+const DATA_HEALTH_EVENTS: Array<[keyof AdminDataHealth['events'], string]> = [
+  ['data_state_unreadable', 'Estado ilegível no aparelho'],
+  ['sync_replace_blocked', 'Envio que encolheria a nuvem, pedido de confirmação'],
+  ['sync_base_required', 'Envio sem base recusado'],
+];
+
+/** Saúde dos dados: pega o próximo "aparelho vazio apagou a nuvem" antes do aluno. */
+function DataHealthCard({
+  health,
+  error,
+}: {
+  health: AdminDataHealth | null;
+  error: string | null;
+}) {
+  return (
+    <div class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-2 text-xs">
+      <span class="font-semibold text-text flex items-center gap-2">
+        <Icon name="shield" size={15} /> Saúde dos dados
+      </span>
+      {error ? (
+        <span role="alert" class="text-danger">
+          {error}
+        </span>
+      ) : !health ? (
+        <span class="text-secondary">Carregando…</span>
+      ) : (
+        <>
+          <ul class="m-0 p-0 list-none flex flex-wrap gap-x-4 gap-y-1">
+            {DATA_HEALTH_EVENTS.map(([key, label]) => {
+              const item = health.events[key];
+              return (
+                <li key={key} class="text-secondary">
+                  {label} (30 dias): <strong class="text-text">{item?.total ?? 0}</strong>
+                  {item ? ` em ${item.users} ${item.users === 1 ? 'conta' : 'contas'}` : ''}
+                </li>
+              );
+            })}
+          </ul>
+          {health.shrunkAccounts.length === 0 ? (
+            <span class="text-secondary">
+              Nenhuma nuvem com menos da metade dos tópicos da maior cópia dos últimos 14 dias.
+            </span>
+          ) : (
+            <div class="flex flex-col gap-1">
+              <span class="text-text">
+                Nuvens que encolheram mais da metade frente à maior cópia dos últimos 14 dias:
+              </span>
+              <ul class="m-0 p-0 list-none flex flex-col gap-1">
+                {health.shrunkAccounts.map(account => (
+                  <li key={account.userId} class="text-secondary">
+                    <strong class="text-text">{account.email || account.userId}</strong>:{' '}
+                    {account.currentTopics} de {account.peakTopics} tópicos, último envio em{' '}
+                    {new Date(account.serverUpdatedAt).toLocaleString('pt-BR', {
+                      timeZone: 'America/Sao_Paulo',
+                    })}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+    </div>
   );
 }

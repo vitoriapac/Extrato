@@ -191,6 +191,7 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
     createSafetyBackup: () =>
       rotateAutomaticBackup(JSON.stringify(pickPersistentState(deps.getState()))),
     notify: deps.showToast,
+    confirm: deps.showConfirm,
   });
 
   // ?demo=1 abre a apresentação da demo uma vez; sai da URL para não reabrir depois de recarregar.

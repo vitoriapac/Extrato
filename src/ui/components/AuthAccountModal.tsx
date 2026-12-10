@@ -50,6 +50,8 @@ export interface AuthAccountModalProps {
   onSyncNow?: () => void;
   /** Pro: versões diárias na nuvem. */
   onListCloudVersions?: () => Promise<CloudVersionOption[] | null>;
+  /** Resumo do estado deste aparelho, para comparar com as versões. */
+  getCurrentCloudSummary?: () => NonNullable<CloudVersionOption['summary']> | null;
   onRestoreCloudVersion?: (id: string, label: string) => Promise<boolean>;
   onOpenUpgrade?: () => void;
   onChangePaymentMethod?: () => void;
@@ -138,6 +140,7 @@ export function AuthAccountModal({
   onOpenAdminPanel,
   onSyncNow,
   onListCloudVersions,
+  getCurrentCloudSummary,
   onRestoreCloudVersion,
   onOpenUpgrade,
   onChangePaymentMethod,
@@ -755,7 +758,11 @@ export function AuthAccountModal({
           {/* Conectar celular em 10s (QR Code) + Mentor + Programa de indicação (+30 dias) */}
           {isPaid && <ConnectMobileCard />}
           {isPaid && onListCloudVersions && onRestoreCloudVersion && (
-            <CloudVersionsCard onList={onListCloudVersions} onRestore={onRestoreCloudVersion} />
+            <CloudVersionsCard
+              onList={onListCloudVersions}
+              onRestore={onRestoreCloudVersion}
+              getCurrent={getCurrentCloudSummary}
+            />
           )}
           {isPaid && onCreateMentorLink && onRevokeMentorLink && (
             <MentorShareCard

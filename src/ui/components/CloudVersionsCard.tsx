@@ -39,13 +39,23 @@ export function cloudVersionLabel(iso: string): string {
 }
 
 /** Versões diárias na nuvem (Pro): lista sob demanda e restaura com confirmação em dois passos. */
+const sameSummary = (a: CloudVersionSummary, b: CloudVersionSummary) =>
+  a.subjects === b.subjects &&
+  a.topics === b.topics &&
+  a.sessions === b.sessions &&
+  a.questions === b.questions;
+
 export function CloudVersionsCard({
   onList,
   onRestore,
+  getCurrent,
 }: {
   onList: () => Promise<CloudVersionOption[] | null>;
   onRestore: (id: string, label: string) => Promise<boolean>;
+  /** Resumo do que está neste aparelho, para comparar com cada cópia. */
+  getCurrent?: () => CloudVersionSummary | null;
 }) {
+  const [current, setCurrent] = useState<CloudVersionSummary | null>(null);
   const [versions, setVersions] = useState<CloudVersionOption[] | null>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'error' | 'restoring'>('idle');
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -60,6 +70,7 @@ export function CloudVersionsCard({
       return;
     }
     setVersions(list);
+    setCurrent(getCurrent?.() ?? null);
     setState('idle');
   }
 
@@ -100,44 +111,15 @@ export function CloudVersionsCard({
         >
           {state === 'loading' ? 'Carregando…' : 'Ver versões'}
         </Button>
-      ) : versions.length === 0 ? (
-        <p class="m-0 text-xs text-content-secondary">
-          Nenhuma versão ainda. A primeira aparece no próximo dia em que você sincronizar.
-        </p>
       ) : (
-        <ul aria-label="Versões na nuvem" class="m-0 p-0 list-none flex flex-col gap-1.5">
-          {versions.map(item => (
-            <li
-              key={item.id}
-              class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-default border border-border-default text-xs"
-            >
-              <span class="flex flex-col gap-0.5">
-                <span class="text-content-primary">
-                  Cópia de {cloudVersionLabel(item.createdAt)}
-                </span>
-                {item.summary && (
-                  <span class="text-content-secondary">
-                    {cloudVersionSummaryText(item.summary)}
-                  </span>
-                )}
-              </span>
-              {item.summary?.subjects === 0 ? (
-                <span class="text-content-secondary">Sem nada para restaurar</span>
-              ) : (
-                <Button
-                  variant={confirmId === item.id ? 'danger' : 'ghost'}
-                  size="small"
-                  disabled={state === 'restoring'}
-                  onClick={() => void restore(item)}
-                  onBlur={() => setConfirmId(id => (id === item.id ? null : id))}
-                  className="rounded"
-                >
-                  {confirmId === item.id ? 'Confirmar: substituir o atual' : 'Restaurar'}
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <CloudVersionsList
+          versions={versions}
+          current={current}
+          confirmId={confirmId}
+          restoring={state === 'restoring'}
+          onRestore={item => void restore(item)}
+          onBlurItem={id => setConfirmId(value => (value === id ? null : value))}
+        />
       )}
 
       {state === 'error' && (
@@ -148,6 +130,80 @@ export function CloudVersionsCard({
       {message && (
         <p role="status" class="m-0 text-xs text-content-primary">
           {message}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CloudVersionsList({
+  versions,
+  current,
+  confirmId,
+  restoring,
+  onRestore,
+  onBlurItem,
+}: {
+  versions: CloudVersionOption[];
+  current: CloudVersionSummary | null;
+  confirmId: string | null;
+  restoring: boolean;
+  onRestore: (item: CloudVersionOption) => void;
+  onBlurItem: (id: string) => void;
+}) {
+  // Cópia vazia não tem o que restaurar e, restaurada, apagaria o plano: some da lista.
+  const visible = versions.filter(item => item.summary?.subjects !== 0);
+  const hidden = versions.length - visible.length;
+  return (
+    <div class="flex flex-col gap-1.5 text-xs">
+      {current && (
+        <p class="m-0 text-content-secondary">
+          Agora neste aparelho:{' '}
+          <span class="text-content-primary">{cloudVersionSummaryText(current)}</span>
+        </p>
+      )}
+      {visible.length === 0 ? (
+        <p class="m-0 text-content-secondary">
+          Nenhuma versão com dados ainda. A primeira aparece no próximo dia em que você sincronizar.
+        </p>
+      ) : (
+        <ul aria-label="Versões na nuvem" class="m-0 p-0 list-none flex flex-col gap-1.5">
+          {visible.map(item => {
+            const same = Boolean(current && item.summary && sameSummary(current, item.summary));
+            return (
+              <li
+                key={item.id}
+                class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-default border border-border-default"
+              >
+                <span class="flex flex-col gap-0.5">
+                  <span class="text-content-primary">
+                    Cópia de {cloudVersionLabel(item.createdAt)}
+                  </span>
+                  {item.summary && (
+                    <span class="text-content-secondary">
+                      {cloudVersionSummaryText(item.summary)}
+                      {same ? ' · mesmas contagens de agora' : ''}
+                    </span>
+                  )}
+                </span>
+                <Button
+                  variant={confirmId === item.id ? 'danger' : 'ghost'}
+                  size="small"
+                  disabled={restoring}
+                  onClick={() => onRestore(item)}
+                  onBlur={() => onBlurItem(item.id)}
+                  className="rounded"
+                >
+                  {confirmId === item.id ? 'Confirmar: substituir o atual' : 'Restaurar'}
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {hidden > 0 && (
+        <p class="m-0 text-content-secondary">
+          {hidden === 1 ? '1 cópia vazia oculta.' : `${hidden} cópias vazias ocultas.`}
         </p>
       )}
     </div>

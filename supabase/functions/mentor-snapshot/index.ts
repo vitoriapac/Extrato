@@ -20,6 +20,8 @@ const MAX_SNAPSHOT_BYTES = 32_768;
 const MAX_ACTIVE_LINKS = 5;
 const LINK_TTL_MS = 30 * 86_400_000;
 const MAX_NOTE_CHARS = 600;
+/** Recados por link na lista do aluno: o histórico fica no banco, a tela mostra os mais recentes. */
+const MAX_NOTE_HISTORY = 10;
 
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
@@ -118,13 +120,20 @@ serveWithAlerts('mentor-snapshot', async (req: Request) => {
       .eq('token_hash', await sha256Hex(rawToken))
       .is('revoked_at', null)
       .gt('expires_at', nowIso)
-      .select('mentor_note_at')
+      .select('id, mentor_note_at')
       .maybeSingle();
     if (error || !updated) {
       return Response.json(
         { error: 'Este link de mentor foi revogado ou expirou.' },
         { status: 404, headers: CORS_HEADERS }
       );
+    }
+    // Apagar o recado atual não apaga o histórico: o aluno continua vendo o que já foi dito.
+    if (note) {
+      const { error: historyError } = await admin
+        .from('mentor_note_history')
+        .insert({ link_id: updated.id, note, created_at: nowIso });
+      if (historyError) console.warn('mentor-snapshot: histórico do recado não gravado', historyError.message);
     }
     return Response.json({ ok: true, mentorNoteAt: updated.mentor_note_at }, { headers: CORS_HEADERS });
   }
@@ -147,7 +156,27 @@ serveWithAlerts('mentor-snapshot', async (req: Request) => {
     if (error) {
       return Response.json({ error: 'Falha ao carregar links.' }, { status: 500, headers: CORS_HEADERS });
     }
-    return Response.json({ links: rows ?? [] }, { headers: CORS_HEADERS });
+    const links = rows ?? [];
+    const history = new Map<string, Array<{ note: string; at: string }>>();
+    if (links.length > 0) {
+      const { data: notes, error: notesError } = await admin
+        .from('mentor_note_history')
+        .select('link_id, note, created_at')
+        .in('link_id', links.map(link => link.id))
+        .order('created_at', { ascending: false })
+        .limit(MAX_NOTE_HISTORY * links.length);
+      // Sem histórico a lista ainda serve: só o recado atual aparece.
+      if (notesError) console.warn('mentor-snapshot: histórico indisponível', notesError.message);
+      for (const row of notes ?? []) {
+        const list = history.get(row.link_id) ?? [];
+        if (list.length < MAX_NOTE_HISTORY) list.push({ note: row.note, at: row.created_at });
+        history.set(row.link_id, list);
+      }
+    }
+    return Response.json(
+      { links: links.map(link => ({ ...link, note_history: history.get(link.id) ?? [] })) },
+      { headers: CORS_HEADERS }
+    );
   }
 
   if (req.method !== 'POST') {

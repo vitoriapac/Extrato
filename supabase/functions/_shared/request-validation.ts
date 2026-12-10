@@ -24,7 +24,43 @@ export type PushInput = {
   clientUpdatedAt: string;
   /** Versão do servidor sobre a qual o cliente editou; null = cliente não informou. */
   baseServerUpdatedAt: string | null;
+  /** O aluno confirmou trocar a nuvem por um estado bem menor. */
+  confirmReplace: boolean;
 };
+
+export type StateSummary = { subjects: number; topics: number; sessions: number; questions: number };
+
+/** Contagens de um estado do app; null quando cifrado ou sem forma de estado. */
+export function summarizeState(state: unknown): StateSummary | null {
+  if (!state || typeof state !== 'object' || (state as { encrypted?: unknown }).encrypted) return null;
+  const data = state as Record<string, unknown>;
+  const list = (key: string) => (Array.isArray(data[key]) ? (data[key] as unknown[]) : []);
+  const subjects = list('subjects');
+  const topics = subjects.reduce<number>((sum, subject) => {
+    const items = (subject as { topics?: unknown })?.topics;
+    return sum + (Array.isArray(items) ? items.length : 0);
+  }, 0);
+  const questions = list('questoes').reduce<number>((sum, item) => {
+    const total = Number((item as { resolved?: unknown })?.resolved);
+    return sum + (Number.isFinite(total) && total > 0 ? total : 0);
+  }, 0);
+  return { subjects: subjects.length, topics, sessions: list('studySessions').length, questions };
+}
+
+/**
+ * Envio que apagaria boa parte da nuvem (sem disciplinas, ou menos da metade dos tópicos):
+ * devolve os dois resumos para o aluno confirmar. Foi assim que um aparelho vazio apagou um plano.
+ */
+export function replacementRisk(
+  existing: unknown,
+  incoming: unknown
+): { remote: StateSummary; local: StateSummary } | null {
+  const remote = summarizeState(existing);
+  const local = summarizeState(incoming);
+  if (!remote || !local || remote.subjects === 0) return null;
+  if (local.subjects === 0 || local.topics * 2 < remote.topics) return { remote, local };
+  return null;
+}
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/;
 
@@ -62,5 +98,6 @@ export function parsePushBody(body: unknown, now = new Date()): PushInput | { er
     schemaVersion: schemaVersion as number,
     clientUpdatedAt,
     baseServerUpdatedAt,
+    confirmReplace: b!.confirmReplace === true,
   };
 }

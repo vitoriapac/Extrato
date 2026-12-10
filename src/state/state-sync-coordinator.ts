@@ -148,6 +148,17 @@ export function createStateSyncCoordinator(options: StateSyncCoordinatorOptions)
       if (result.state) setState(result.state);
       persistenceBlocked = result.blocked;
       loadWarning = result.warning;
+      // Estado principal ilegível (recuperado de backup ou bloqueado): conta no painel de saúde dos dados.
+      if (result.warning) {
+        globalThis.document?.dispatchEvent(
+          new CustomEvent('extrato:telemetry', {
+            detail: {
+              event: 'data_state_unreadable',
+              properties: { featureKey: 'local_state', recovered: Boolean(result.state), blocked: result.blocked },
+            },
+          })
+        );
+      }
     } catch (e) {
       console.error('Erro ao carregar estado salvo', e);
       loadWarning =

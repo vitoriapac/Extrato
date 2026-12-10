@@ -530,3 +530,61 @@ test('reconcile: falha ao consultar a versão da nuvem rejeita, para ninguém en
     /remote_version_unavailable/
   );
 });
+
+test('envio que encolhe muito a nuvem: confirmado reenvia com confirmReplace; recusado esquece a base', async () => {
+  const blocked = {
+    code: 'replace_requires_confirmation',
+    remote: { subjects: 12, topics: 92, sessions: 3, questions: 30 },
+    local: { subjects: 0, topics: 0, sessions: 0, questions: 0 },
+  };
+  const make = storage => {
+    const bodies = [];
+    const fetch = async (_url, init) => {
+      const body = JSON.parse(init.body);
+      bodies.push(body);
+      if (body.confirmReplace) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ serverUpdatedAt: '2026-12-10T13:00:00Z' }),
+        };
+      }
+      return { ok: false, status: 409, statusText: 'Conflict', json: async () => blocked };
+    };
+    const provider = createCloudSaaSProvider({
+      config: { apiUrl: 'https://x.supabase.co/functions/v1/state-sync', storage, accountId: 'u1' },
+      fetch,
+    });
+    return { provider, bodies };
+  };
+
+  const storageYes = new MemoryStorage();
+  storageYes.setItem('extrato_last_cloud_synced_at_v1:u1', '2026-12-10T12:00:00Z');
+  const yes = make(storageYes);
+  let asked = null;
+  yes.provider.setReplaceConfirmer(async info => {
+    asked = info;
+    return true;
+  });
+  const ok = await yes.provider.pushState({ schemaVersion: 40, subjects: [] });
+  assert.equal(ok.success, true);
+  assert.equal(asked.remote.topics, 92);
+  assert.deepEqual(
+    yes.bodies.map(body => Boolean(body.confirmReplace)),
+    [false, true]
+  );
+
+  const storageNo = new MemoryStorage();
+  storageNo.setItem('extrato_last_cloud_synced_at_v1:u1', '2026-12-10T12:00:00Z');
+  const no = make(storageNo);
+  no.provider.setReplaceConfirmer(async () => false);
+  const declined = await no.provider.pushState({ schemaVersion: 40, subjects: [] });
+  assert.equal(declined.success, false);
+  assert.equal(no.bodies.length, 1);
+  assert.equal(no.provider.hasPendingSync(), false);
+  assert.equal(
+    storageNo.getItem('extrato_last_cloud_synced_at_v1:u1'),
+    null,
+    'sem base, a próxima reconciliação baixa a nuvem'
+  );
+});

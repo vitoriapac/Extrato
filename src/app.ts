@@ -116,7 +116,8 @@ const syncEssentialUnlocks = () => {
   decorateAdvancedReveals(document, {
     essentialOn,
     unlocks,
-    released: [...unlockNotifier.released(), ...planReleasedAdvancedKeys()],
+    released: unlockNotifier.released(),
+    planReleased: planReleasedAdvancedKeys(),
   });
   if (message) showToast(message);
 };

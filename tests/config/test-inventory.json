@@ -3211,7 +3211,7 @@
         "../../src/application/admin/admin-service.js",
         "../../src/ui/views/AdminDashboardView.js"
       ],
-      "staticTestDeclarations": 17,
+      "staticTestDeclarations": 18,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -4624,7 +4624,7 @@
         "../../src/storage/cloud-saas-provider.js",
         "../../src/ui/components/CloudSyncBadge.js"
       ],
-      "staticTestDeclarations": 17,
+      "staticTestDeclarations": 18,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -5945,7 +5945,7 @@
         "../../supabase/functions/_shared/cors.ts",
         "../../supabase/functions/_shared/request-validation.ts"
       ],
-      "staticTestDeclarations": 10,
+      "staticTestDeclarations": 11,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -6604,7 +6604,7 @@
         "../../src/ui/essential-mode.js",
         "../../src/domain/analytics/advanced-unlocks.js"
       ],
-      "staticTestDeclarations": 11,
+      "staticTestDeclarations": 12,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -9248,7 +9248,7 @@
         "preact-render-to-string",
         "../../src/ui/components/MentorShareCard.js"
       ],
-      "staticTestDeclarations": 3,
+      "staticTestDeclarations": 4,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -17157,7 +17157,7 @@
         "node:assert/strict",
         "../../src/bootstrap/wire-cloud-saas-sync.ts"
       ],
-      "staticTestDeclarations": 7,
+      "staticTestDeclarations": 8,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

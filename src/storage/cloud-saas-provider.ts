@@ -74,12 +74,37 @@ export interface CloudVersionSummary {
   questions: number;
 }
 
+/**
+ * Contagens do estado local, no mesmo formato do resumo das versões na nuvem.
+ * shortcut: cópia de summarizeState em supabase/functions/_shared (a função não importa src/); mudar os dois juntos.
+ */
+export function summarizeAppState(state: unknown): CloudVersionSummary | null {
+  if (!state || typeof state !== 'object' || (state as { encrypted?: unknown }).encrypted) return null;
+  const data = state as Record<string, unknown>;
+  const list = (key: string) => (Array.isArray(data[key]) ? (data[key] as unknown[]) : []);
+  const subjects = list('subjects');
+  const topics = subjects.reduce<number>((sum, subject) => {
+    const items = (subject as { topics?: unknown })?.topics;
+    return sum + (Array.isArray(items) ? items.length : 0);
+  }, 0);
+  const questions = list('questoes').reduce<number>((sum, item) => {
+    const total = Number((item as { resolved?: unknown })?.resolved);
+    return sum + (Number.isFinite(total) && total > 0 ? total : 0);
+  }, 0);
+  return { subjects: subjects.length, topics, sessions: list('studySessions').length, questions };
+}
+
 export interface CloudVersionItem {
   id: string;
   createdAt: string;
   /** null: versão cifrada ou servidor antigo, sem resumo. */
   summary?: CloudVersionSummary | null;
 }
+
+export type ReplaceConfirmer = (info: {
+  remote: CloudVersionSummary;
+  local: CloudVersionSummary;
+}) => Promise<boolean>;
 
 export interface CloudSaaSProvider {
   pushState: (
@@ -93,6 +118,8 @@ export interface CloudSaaSProvider {
   listVersions: () => Promise<CloudVersionItem[] | null>;
   /** Baixa uma versão para restaurar; null se falhar. */
   fetchVersion: (id: string) => Promise<unknown>;
+  /** Quem pergunta ao aluno antes de trocar a nuvem por um estado bem menor; sem ele, o envio fica parado. */
+  setReplaceConfirmer: (confirmer: ReplaceConfirmer | null) => void;
 
   // Recursos Avançados da Fase 3
   schedulePush: (state: AppState | any, customDebounceMs?: number) => void;
@@ -141,6 +168,7 @@ export function createCloudSaaSProvider({
   let pendingStateSnapshot: any = null;
 
   const listeners: Set<(event: SyncStatusEvent) => void> = new Set();
+  let replaceConfirmer: ReplaceConfirmer | null = null;
 
   function notifyStatus(status: SyncStatus, error: string | null = null) {
     currentStatus = status;
@@ -237,7 +265,7 @@ export function createCloudSaaSProvider({
     return headers;
   }
 
-  async function pushStateNow(state: AppState | any): Promise<CloudPushResult> {
+  async function pushStateNow(state: AppState | any, confirmReplace = false): Promise<CloudPushResult> {
     if (!config.apiUrl) {
       notifyStatus('error', 'URL da API SaaS não configurada.');
       return { success: false, error: 'URL da API SaaS não configurada.' };
@@ -277,11 +305,37 @@ export function createCloudSaaSProvider({
           stateJson: payloadJson,
           clientUpdatedAt: state.updatedAt || new Date().toISOString(),
           baseServerUpdatedAt: currentBaseVersion() || undefined,
+          ...(confirmReplace ? { confirmReplace: true } : {}),
         }),
         signal: controller.signal,
       });
 
       clearTimeout(timer);
+
+      if (response.status === 409) {
+        const body = await response.json().catch(() => null);
+        if (body?.code === 'replace_requires_confirmation') {
+          const remote = readVersionSummary(body.remote);
+          const local = readVersionSummary(body.local);
+          const confirmed =
+            !confirmReplace && replaceConfirmer && remote && local
+              ? await replaceConfirmer({ remote, local }).catch(() => false)
+              : false;
+          if (confirmed) return pushStateNow(state, true);
+          // Recusado: a nuvem fica como está, e sem base a próxima reconciliação a baixa (com backup do local).
+          pendingStateSnapshot = null;
+          markPendingSync(false);
+          lastSyncedAt = null;
+          try {
+            storage?.removeItem(lastSyncedKey);
+          } catch {
+            // Ignora erro
+          }
+          const message = 'Envio cancelado: a nuvem tem bem mais dados que este aparelho e foi mantida.';
+          notifyStatus('error', message);
+          return { success: false, error: message };
+        }
+      }
 
       if (!response.ok) {
         const errText =
@@ -627,6 +681,9 @@ export function createCloudSaaSProvider({
     healthCheck,
     getConfig: () => ({ ...config }),
     listVersions,
+    setReplaceConfirmer: (confirmer: ReplaceConfirmer | null) => {
+      replaceConfirmer = confirmer;
+    },
     fetchVersion,
     schedulePush,
     flushPendingSync,

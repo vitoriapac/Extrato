@@ -170,6 +170,8 @@ export interface MentorLinkItem {
   /** Recado que o mentor deixou pelo link (o novo substitui o anterior). */
   mentorNote?: string | null;
   mentorNoteAt?: string | null;
+  /** Recados já gravados neste link, do mais novo ao mais antigo (inclui o atual). */
+  mentorNoteHistory?: Array<{ note: string; at: string }>;
 }
 
 export interface SaaSAuthService {
@@ -990,6 +992,11 @@ export function createSaaSAuthService({
         generatedAt: (row.generated_at ?? row.generatedAt ?? null) as string | null,
         mentorNote: (row.mentor_note ?? null) as string | null,
         mentorNoteAt: (row.mentor_note_at ?? null) as string | null,
+        mentorNoteHistory: Array.isArray(row.note_history)
+          ? (row.note_history as Array<Record<string, unknown>>).flatMap(item =>
+              typeof item?.note === 'string' && typeof item?.at === 'string' ? [{ note: item.note, at: item.at }] : []
+            )
+          : [],
       }));
     } catch {
       return [];

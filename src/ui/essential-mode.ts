@@ -55,6 +55,8 @@ type DecorationContext = {
   essentialOn: boolean;
   unlocks: AdvancedUnlocks;
   released?: readonly string[];
+  /** Chaves que o plano (Pro) libera: abrem sempre, com um aviso de poucos dados em vez do bloqueio. */
+  planReleased?: readonly string[];
 };
 
 // Blocos que a pessoa abriu com "Ver mesmo assim"; vale até recarregar e sobrevive aos renders.
@@ -105,6 +107,19 @@ export function decorateAdvancedReveals(
     const key = block.dataset.advancedKey as AdvancedKey | undefined;
     const rule = key ? ADVANCED_UNLOCK_RULES[key] : undefined;
     const unlock = key ? ctx.unlocks[key] : undefined;
+    if (key && rule && unlock && !unlock.unlocked && ctx.planReleased?.includes(key)) {
+      openBlock(block);
+      const lineId = `${key}|${block.closest('[role="tabpanel"]')?.id ?? ''}`;
+      if (lines.has(lineId)) return;
+      lines.add(lineId);
+      // Mesma classe da linha de bloqueio: a limpeza do início de cada render tira as duas.
+      const note = block.ownerDocument.createElement('p');
+      note.className = 'advanced-locked advanced-lowdata';
+      note.dataset.advancedFor = key;
+      note.textContent = `Poucos dados ainda: ${rule.label} fica confiável com ${unlock.need} ${unlock.unitLabel} (você tem ${unlock.have}).`;
+      block.before(note);
+      return;
+    }
     if (
       !ctx.essentialOn ||
       !key ||

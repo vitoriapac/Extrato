@@ -273,6 +273,16 @@ serveWithAlerts('admin-api', async (req: Request) => {
   }
 
   // 4. Resumo de Analytics de Uso e Estudo Agregado (/analytics.html)
+  // Saúde dos dados: nuvens que encolheram e eventos de proteção da sincronização.
+  if (url.pathname.endsWith('/data-health') && req.method === 'GET') {
+    const { data, error } = await adminClient.rpc('admin_data_health');
+    if (error) {
+      console.error('admin-api: falha na saúde dos dados', error.message);
+      return Response.json({ error: 'Falha ao carregar a saúde dos dados.' }, { status: 500, headers: CORS_HEADERS });
+    }
+    return Response.json(data ?? { shrunkAccounts: [], events: {} }, { headers: CORS_HEADERS });
+  }
+
   if (url.pathname.endsWith('/analytics-summary') && req.method === 'GET') {
     const [
       { data: dailyRows, error: dailyError },

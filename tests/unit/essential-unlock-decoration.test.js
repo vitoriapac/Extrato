@@ -256,3 +256,19 @@ test('sem armazenamento (demonstração e modo de teste) nada é gravado, anunci
   assert.equal(real.notify(make(), true), null);
   assert.equal(real.released().length, 0);
 });
+
+test('análise liberada pelo plano Pro abre na hora, com aviso de poucos dados no lugar do bloqueio', () => {
+  const { block, list, root } = setup('banca-ritmo');
+  decorateAdvancedReveals(root, {
+    essentialOn: true,
+    unlocks: unlocks('banca-ritmo', false, 30),
+    planReleased: ['banca-ritmo'],
+  });
+  assert.equal(block.hidden, false);
+  const note = list.find(el => el.className === 'advanced-locked advanced-lowdata');
+  assert.match(
+    note.textContent,
+    /^Poucos dados ainda: Banca, ritmo e refeitas fica confiável com 100 .* \(você tem 30\)\.$/
+  );
+  assert.equal(note.children.length, 0, 'sem "Ver mesmo assim": já está aberta');
+});

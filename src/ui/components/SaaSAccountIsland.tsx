@@ -43,6 +43,7 @@ import {
   CLOUD_PROVIDER_EVENT,
   CLOUD_RESTORE_VERSION_EVENT,
   CLOUD_SYNC_NOW_EVENT,
+  readCurrentCloudSummary,
 } from '../../bootstrap/wire-cloud-saas-sync.js';
 import type { PaywallModalProps, PixCheckoutData } from './PaywallModal.js';
 import type { PdfReportPreviewModalProps, PdfReportPreviewSummary } from './PdfReportPreviewModal.js';
@@ -972,6 +973,7 @@ export function SaaSAccountIsland() {
           onRevokeMentorLink={handleRevokeMentorLink}
           onSyncNow={handleSyncNow}
           onListCloudVersions={cloudProvider ? () => cloudProvider.listVersions() : undefined}
+          getCurrentCloudSummary={() => readCurrentCloudSummary(document)}
           onRestoreCloudVersion={
             cloudProvider
               ? async (id: string, label: string) => {

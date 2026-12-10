@@ -299,3 +299,22 @@ test('fetchAdminDashboard sem fetchImpl chama o fetch global com o this certo (I
     globalThis.fetch = original;
   }
 });
+
+test('saúde dos dados: lê a rota data-health e trata resposta incompleta', async () => {
+  const { fetchAdminDataHealth } = await import('../../src/application/admin/admin-service.js');
+  const urls = [];
+  const health = await fetchAdminDataHealth({
+    apiUrl: 'https://x.supabase.co',
+    authToken: 't',
+    fetchImpl: /** @type {any} */ (
+      async url => {
+        urls.push(url);
+        return { ok: true, json: async () => ({ events: { sync_replace_blocked: { total: 2, users: 1 } } }) };
+      }
+    ),
+  });
+  assert.equal(urls[0], 'https://x.supabase.co/functions/v1/admin-api/data-health');
+  assert.deepEqual(health.shrunkAccounts, []);
+  assert.equal(health.events.sync_replace_blocked?.total, 2);
+  assert.deepEqual(await fetchAdminDataHealth({}), { shrunkAccounts: [], events: {} });
+});

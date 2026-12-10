@@ -10,7 +10,13 @@
 
 import { serveWithAlerts } from '../_shared/ops-alert.ts';
 import { corsFor } from '../_shared/cors.ts';
-import { MAX_REQUEST_BYTES, MAX_STATE_BYTES, parsePushBody } from '../_shared/request-validation.ts';
+import {
+  MAX_REQUEST_BYTES,
+  MAX_STATE_BYTES,
+  parsePushBody,
+  replacementRisk,
+  summarizeState,
+} from '../_shared/request-validation.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { isPaidSyncAllowed } from '../_shared/billing-guards.ts';
 
@@ -20,23 +26,6 @@ async function computeSha256Hex(payload: string): Promise<string> {
   return Array.from(new Uint8Array(digest))
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
-}
-
-/** Resumo para a lista de versões: sem ele, uma cópia vazia parece igual a uma cheia. */
-function summarizeState(state: unknown): { subjects: number; topics: number; sessions: number; questions: number } | null {
-  if (!state || typeof state !== 'object' || (state as { encrypted?: unknown }).encrypted) return null;
-  const data = state as Record<string, unknown>;
-  const list = (key: string) => (Array.isArray(data[key]) ? (data[key] as unknown[]) : []);
-  const subjects = list('subjects');
-  const topics = subjects.reduce<number>((sum, subject) => {
-    const items = (subject as { topics?: unknown })?.topics;
-    return sum + (Array.isArray(items) ? items.length : 0);
-  }, 0);
-  const questions = list('questoes').reduce<number>((sum, item) => {
-    const total = Number((item as { resolved?: unknown })?.resolved);
-    return sum + (Number.isFinite(total) && total > 0 ? total : 0);
-  }, 0);
-  return { subjects: subjects.length, topics, sessions: list('studySessions').length, questions };
 }
 
 serveWithAlerts('state-sync', async (req: Request) => {
@@ -167,12 +156,44 @@ serveWithAlerts('state-sync', async (req: Request) => {
     if ('error' in parsed) {
       return Response.json({ error: parsed.error }, { status: 400, headers: CORS_HEADERS });
     }
-    const { stateJson, schemaVersion, clientUpdatedAt, baseServerUpdatedAt } = parsed;
+    const { stateJson, schemaVersion, clientUpdatedAt, baseServerUpdatedAt, confirmReplace } = parsed;
     const deviceId = (req.headers.get('X-Device-Id') || '').slice(0, 128) || null;
 
     const serialized = JSON.stringify(stateJson);
     if (serialized.length > MAX_STATE_BYTES) return tooBig();
     const checksum = await computeSha256Hex(serialized);
+
+    // shortcut: lê o estado inteiro da nuvem a cada envio; se pesar, guardar as contagens numa coluna.
+    const { data: current, error: currentError } = await supabase
+      .from('user_study_states')
+      .select('state_json')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (currentError) {
+      return Response.json({ error: 'Falha ao salvar.' }, { status: 500, headers: CORS_HEADERS });
+    }
+    // Vai para o painel de saúde dos dados do backoffice; falha ao registrar não muda a resposta.
+    const logGuard = (eventName: string) =>
+      supabase
+        .from('app_usage_events')
+        .insert({ user_id: user.id, event_name: eventName, feature_key: 'cloud_sync' })
+        .then(({ error }) => error && console.warn('state-sync: evento não registrado', error.message));
+    // Sem base, o cliente não sabe o que há na nuvem: com dados lá, ele precisa baixar antes de enviar.
+    if (baseServerUpdatedAt === null && (summarizeState(current?.state_json)?.subjects ?? 0) > 0) {
+      await logGuard('sync_base_required');
+      return Response.json(
+        { error: 'Baixe a versão da nuvem antes de enviar.', code: 'base_required' },
+        { status: 409, headers: CORS_HEADERS }
+      );
+    }
+    const risk = confirmReplace ? null : replacementRisk(current?.state_json, stateJson);
+    if (risk) {
+      await logGuard('sync_replace_blocked');
+      return Response.json(
+        { error: 'O envio apagaria boa parte da nuvem.', code: 'replace_requires_confirmation', ...risk },
+        { status: 409, headers: CORS_HEADERS }
+      );
+    }
 
     // Compare-and-set + snapshot do estado anterior, atômicos no banco (migration push_user_state_rpc).
     const { data: pushed, error: pushError } = await supabase.rpc('push_user_state', {

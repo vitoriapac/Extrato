@@ -30,7 +30,8 @@ function setup({ remote = null, valid = true, disabled = false } = {}) {
     document: /** @type {any} */ (document),
     isDisabled: () => disabled,
     getPersistentState: () => localState,
-    validate: state => (valid ? { valid: true, normalized: state } : { valid: false, message: 'x' }),
+    validate: state =>
+      valid ? { valid: true, normalized: state } : { valid: false, message: 'x' },
     applyRemoteState: normalized => {
       calls.applied.push(normalized);
       localState = /** @type {any} */ (normalized);
@@ -41,7 +42,8 @@ function setup({ remote = null, valid = true, disabled = false } = {}) {
     notify: message => calls.notes.push(message),
   });
 
-  const publish = p => document.dispatchEvent(new CustomEvent(CLOUD_PROVIDER_EVENT, { detail: { provider: p } }));
+  const publish = p =>
+    document.dispatchEvent(new CustomEvent(CLOUD_PROVIDER_EVENT, { detail: { provider: p } }));
   const tick = () => new Promise(resolve => setImmediate(resolve));
   return { document, provider, sync, calls, publish, tick };
 }
@@ -82,7 +84,11 @@ test('wireCloudSaaSSync — estado remoto inválido não é aplicado nem sobresc
   publish(provider);
   await tick();
   assert.equal(calls.applied.length, 0);
-  assert.equal(calls.flushes.length, 0, 'não envia o local por cima de uma nuvem que não conseguiu ler');
+  assert.equal(
+    calls.flushes.length,
+    0,
+    'não envia o local por cima de uma nuvem que não conseguiu ler'
+  );
   assert.match(calls.notes[0], /rejeitados/);
 });
 
@@ -110,7 +116,11 @@ test('wireCloudSaaSSync — restaurar versão faz backup, aplica, não reenvia p
   let result = null;
   document.dispatchEvent(
     new CustomEvent(CLOUD_RESTORE_VERSION_EVENT, {
-      detail: { state: { schemaVersion: 24, v: 'ontem' }, label: '09/12, às 08:00', done: ok => (result = ok) },
+      detail: {
+        state: { schemaVersion: 24, v: 'ontem' },
+        label: '09/12, às 08:00',
+        done: ok => (result = ok),
+      },
     })
   );
   await tick();
@@ -118,7 +128,11 @@ test('wireCloudSaaSSync — restaurar versão faz backup, aplica, não reenvia p
   assert.equal(calls.backups, 1, 'backup automático antes de substituir');
   assert.deepEqual(calls.applied.at(-1), { schemaVersion: 24, v: 'ontem' });
   assert.equal(calls.pushes.length, pushesBefore, 'o salvamento da aplicação não agenda envio');
-  assert.equal(calls.flushes.length, flushesBefore + 1, 'a versão restaurada vira a atual na nuvem');
+  assert.equal(
+    calls.flushes.length,
+    flushesBefore + 1,
+    'a versão restaurada vira a atual na nuvem'
+  );
   assert.match(calls.notes.at(-1), /restaurados para a cópia de 09\/12/);
 });
 
@@ -127,9 +141,35 @@ test('wireCloudSaaSSync — versão inválida não toca nos dados locais', async
   /** @type {boolean | null} */
   let result = null;
   document.dispatchEvent(
-    new CustomEvent(CLOUD_RESTORE_VERSION_EVENT, { detail: { state: {}, label: 'x', done: ok => (result = ok) } })
+    new CustomEvent(CLOUD_RESTORE_VERSION_EVENT, {
+      detail: { state: {}, label: 'x', done: ok => (result = ok) },
+    })
   );
   assert.equal(result, false);
   assert.equal(calls.backups, 0);
   assert.equal(calls.applied.length, 0);
+});
+
+test('resumo atual: a fiação responde com as contagens do estado deste aparelho', async () => {
+  const { wireCloudSaaSSync, readCurrentCloudSummary } =
+    await import('../../src/bootstrap/wire-cloud-saas-sync.js');
+  const doc = new EventTarget();
+  wireCloudSaaSSync({
+    document: /** @type {any} */ (doc),
+    isDisabled: () => false,
+    getPersistentState: () => ({
+      subjects: [{ id: 's', topics: [{ id: 't1' }, { id: 't2' }] }],
+      questoes: [{ resolved: 30 }],
+    }),
+    validate: () => ({ valid: true }),
+    applyRemoteState: () => true,
+    createSafetyBackup: () => null,
+    notify: () => {},
+  });
+  assert.deepEqual(readCurrentCloudSummary(/** @type {any} */ (doc)), {
+    subjects: 1,
+    topics: 2,
+    sessions: 0,
+    questions: 30,
+  });
 });

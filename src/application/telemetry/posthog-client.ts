@@ -19,7 +19,8 @@ export type TelemetryEventName =
   | 'mentor_link_revoked'
   | 'pdf_preview_opened'
   | 'trial_banner_cta_clicked'
-  | 'client_error';
+  | 'client_error'
+  | 'data_state_unreadable';
 
 export interface PostHogClientConfig {
   apiKey?: string;
