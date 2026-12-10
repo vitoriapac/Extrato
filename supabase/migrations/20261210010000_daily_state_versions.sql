@@ -1,7 +1,21 @@
 -- Versões diárias na nuvem (Pro): o primeiro envio de cada dia (horário de Brasília) guarda o
 -- estado anterior em user_state_snapshots; ficam as 7 cópias automáticas mais recentes.
 -- Antes a cópia era semanal e ninguém conseguia restaurá-la; a leitura agora sai pela state-sync.
-ALTER TABLE public.user_state_snapshots DROP CONSTRAINT IF EXISTS user_state_snapshots_reason_check;
+-- Remove a restrição antiga de reason pelo conteúdo, qualquer que seja o nome gerado.
+DO $$
+DECLARE
+  v_name TEXT;
+BEGIN
+  FOR v_name IN
+    SELECT conname FROM pg_constraint
+     WHERE conrelid = 'public.user_state_snapshots'::regclass
+       AND contype = 'c'
+       AND pg_get_constraintdef(oid) ILIKE '%reason%'
+  LOOP
+    EXECUTE format('ALTER TABLE public.user_state_snapshots DROP CONSTRAINT %I', v_name);
+  END LOOP;
+END;
+$$;
 ALTER TABLE public.user_state_snapshots
   ADD CONSTRAINT user_state_snapshots_reason_check
   CHECK (reason IN ('auto_weekly', 'auto_daily', 'pre_import', 'manual'));
