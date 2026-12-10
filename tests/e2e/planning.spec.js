@@ -486,7 +486,7 @@ test('Histórico vazio no Essencial explica o que vai aparecer e quando libera',
   await expect(page.locator('#weeklyHistoryEmpty')).toBeVisible();
   await expect(
     page.locator('.advanced-locked', { hasText: 'Retratos e histórico de decisões' })
-  ).toContainText('libera com 2 fechamentos semanais (você tem 0)');
+  ).toContainText('fica confiável com 2 fechamentos semanais (você tem 0)');
 });
 
 for (const width of [320, 375]) {

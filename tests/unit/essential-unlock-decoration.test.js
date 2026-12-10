@@ -81,7 +81,7 @@ test('bloco bloqueado no Essencial some atrás da linha de bloqueio e "Ver mesmo
   assert.equal(line.className, 'advanced-locked');
   assert.match(
     line.textContent,
-    /^Retenção por tópico · libera com 10 revisões concluídas \(você tem 4\)$/
+    /^Retenção por tópico · fica confiável com 10 revisões concluídas \(você tem 4\)$/
   );
   const button = line.children[0];
   assert.equal(button.textContent, 'Ver mesmo assim');

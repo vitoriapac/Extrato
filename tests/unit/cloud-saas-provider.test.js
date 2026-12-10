@@ -341,3 +341,45 @@ test('CloudSyncBadge — renderiza todos os status de sincronização sem emojis
   assert.ok(errorHtml.includes('Erro de sincronização'));
   assert.ok(!/\p{Extended_Pictographic}/u.test(errorHtml));
 });
+
+test('envios simultâneos vão em fila e cada um usa a base confirmada pelo anterior', async () => {
+  const storage = new MemoryStorage();
+  const bases = [];
+  let n = 0;
+  /** @type {any} */
+  const mockFetch = async (_url, init) => {
+    bases.push(JSON.parse(init.body).baseServerUpdatedAt ?? null);
+    await new Promise(r => setTimeout(r, 5));
+    n += 1;
+    return { ok: true, status: 200, json: async () => ({ serverUpdatedAt: `2026-12-10T10:00:0${n}Z` }) };
+  };
+  const provider = createCloudSaaSProvider({
+    config: { apiUrl: 'https://api.studytrack.app', storage, isOnline: () => true },
+    fetch: mockFetch,
+  });
+
+  const [a, b] = await Promise.all([
+    provider.pushState({ schemaVersion: 1, updatedAt: 'x' }),
+    provider.pushState({ schemaVersion: 1, updatedAt: 'y' }),
+  ]);
+  assert.equal(a.success && b.success, true);
+  assert.deepEqual(bases, [null, '2026-12-10T10:00:01Z']);
+});
+
+test('a base mais nova gravada por outra aba vale no próximo envio', async () => {
+  const storage = new MemoryStorage();
+  let sentBase = null;
+  /** @type {any} */
+  const mockFetch = async (_url, init) => {
+    sentBase = JSON.parse(init.body).baseServerUpdatedAt;
+    return { ok: true, status: 200, json: async () => ({ serverUpdatedAt: '2026-12-10T12:00:00Z' }) };
+  };
+  const provider = createCloudSaaSProvider({
+    config: { apiUrl: 'https://api.studytrack.app', storage, isOnline: () => true },
+    fetch: mockFetch,
+  });
+  await provider.pushState({ schemaVersion: 1 });
+  storage.setItem('extrato_last_cloud_synced_at_v1', '2026-12-10T12:05:00Z');
+  await provider.pushState({ schemaVersion: 1 });
+  assert.equal(sentBase, '2026-12-10T12:05:00Z');
+});

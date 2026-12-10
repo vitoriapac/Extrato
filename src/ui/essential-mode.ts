@@ -128,7 +128,7 @@ export function decorateAdvancedReveals(
     line.className = 'advanced-locked';
     line.dataset.advancedFor = key;
     lines.add(lineId);
-    line.textContent = `${rule.label} · libera com ${unlock.need} ${unlock.unitLabel} (você tem ${unlock.have})`;
+    line.textContent = `${rule.label} · fica confiável com ${unlock.need} ${unlock.unitLabel} (você tem ${unlock.have})`;
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = 'btn ghost small';

@@ -10,7 +10,7 @@ export interface CloudSyncBadgeProps {
   isCompact?: boolean;
 }
 
-function formatRelativeSyncTime(isoString?: string | null): string {
+export function formatRelativeSyncTime(isoString?: string | null): string {
   if (!isoString) return 'Nunca sincronizado';
   try {
     const timestamp = Date.parse(isoString);

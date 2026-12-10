@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { SAAS_PUBLIC_CONFIG } from './config/saas-public-config.js';
+import { pluralize } from './core/utils.js';
 import {
   formatMentorDuration,
   type SanitizedMentorSnapshot,
@@ -139,7 +140,7 @@ export function MentorSnapshotView() {
           <div class="tool-kpi">
             <span class="tool-kpi-label">Horas nos últimos 30 dias</span>
             <strong class="tool-kpi-value">{formatMentorDuration(snapshot.last30dMinutes)}</strong>
-            <span class="note">Sequência atual: {snapshot.streakDays} dia(s)</span>
+            <span class="note">Sequência atual: {pluralize(snapshot.streakDays, 'dia')}</span>
           </div>
           <div class="tool-kpi">
             <span class="tool-kpi-label">Questões (30 dias)</span>

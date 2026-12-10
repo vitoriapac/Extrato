@@ -33,7 +33,8 @@ export type SubscriptionBannerState =
     };
 
 const DAY_MS = 86_400_000;
-const PIX_REMINDER_WINDOW_DAYS = 5;
+// Mesma janela em que o checkout libera a renovação antecipada (RENEWAL_WINDOW_DAYS da edge function).
+const PIX_REMINDER_WINDOW_DAYS = 7;
 const POST_TRIAL_WINDOW_DAYS = 7;
 
 /**

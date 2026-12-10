@@ -4,6 +4,7 @@ import {
   buildReferralUrl,
   REFERRAL_BONUS_DAYS,
 } from '../../domain/billing/referral.js';
+import { pluralize } from '../../core/utils.js';
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
@@ -60,7 +61,9 @@ export function ReferralCard({
           </div>
         </div>
         <Badge variant="highlight" icon="sparkles" className="rounded">
-          {convertedCount} indicação(ões) · +{bonusDays}d ganhos
+          {convertedCount > 0
+            ? `${pluralize(convertedCount, 'indicação', 'indicações')} · +${pluralize(bonusDays, 'dia')} no seu Pro`
+            : 'Nenhuma indicação ainda'}
         </Badge>
       </div>
 

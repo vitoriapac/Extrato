@@ -46,7 +46,7 @@ test('estado vazio no Essencial: "Ver mesmo assim" abre o bloco e ele fica abert
   const card = page.locator('#topicPerformanceCard');
   const lock = page.locator('.advanced-locked', { hasText: 'Análise por tópico e erros' });
   await expect(card).toBeHidden();
-  await expect(lock).toContainText('libera com 50 questões (você tem 0)');
+  await expect(lock).toContainText('fica confiável com 50 questões (você tem 0)');
   await lock.getByRole('button', { name: 'Ver mesmo assim' }).click();
   await expect(card).toBeVisible();
   await expect(lock).toHaveCount(0);

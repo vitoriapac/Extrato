@@ -131,6 +131,12 @@ test('resolveSubscriptionBannerState cobre trial ativo, urgente, expirado e PIX 
   );
   assert.equal(pixFar, null);
 
+  const pix7d = resolveSubscriptionBannerState(
+    { planTier: 'pro', subscriptionStatus: 'active', paymentMethod: 'pix', subscriptionPeriodEnd: '2026-12-12T12:00:00.000Z' },
+    now
+  );
+  assert.equal(pix7d?.kind === 'pix_expiring' && pix7d.daysLeft, 7, 'o aviso abre junto com a janela de renovação do checkout');
+
   const trialExpiredRecent = resolveSubscriptionBannerState(
     {
       planTier: 'free',
@@ -434,7 +440,7 @@ test('novos componentes SaaS renderizam acessíveis, com tokens e zero emojis', 
     h(ReferralCard, { referralCode: 'AB12CD34', convertedCount: 2, bonusDays: 60 })
   );
   assert.match(refHtml, /https:\/\/extratoestudos\.com\.br\/app\?ref=AB12CD34/);
-  assert.match(refHtml, /2 indicação\(ões\) · \+60d ganhos/);
+  assert.match(refHtml, /2 indicações · \+60 dias no seu Pro/);
   assert.equal(emojiRegex.test(refHtml), false);
 
   const shareData = buildWeeklyShareCardData({

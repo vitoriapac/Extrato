@@ -166,6 +166,27 @@ export function createCloudSaaSProvider({
     }
   }
 
+  // Outra aba do mesmo navegador pode ter sincronizado depois desta: vale a base mais nova gravada.
+  function currentBaseVersion(): string | null {
+    let stored: string | null = null;
+    try {
+      stored = storage?.getItem(LAST_SYNCED_KEY) || null;
+    } catch {
+      stored = null;
+    }
+    if (!stored) return lastSyncedAt;
+    if (!lastSyncedAt) return stored;
+    return Date.parse(stored) > Date.parse(lastSyncedAt) ? stored : lastSyncedAt;
+  }
+
+  // Envios em fila: dois envios simultâneos mandariam a mesma base e o segundo voltaria 409.
+  let pushChain: Promise<unknown> = Promise.resolve();
+  function pushState(state: AppState | any): Promise<CloudPushResult> {
+    const run = pushChain.then(() => pushStateNow(state));
+    pushChain = run.catch(() => undefined);
+    return run;
+  }
+
   function buildEndpoint(path: 'push' | 'pull' | 'version' | 'health'): string {
     const rawUrl = String(config.apiUrl || '').replace(/\/+$/, '');
     if (path === 'health') {
@@ -193,7 +214,7 @@ export function createCloudSaaSProvider({
     return headers;
   }
 
-  async function pushState(state: AppState | any): Promise<CloudPushResult> {
+  async function pushStateNow(state: AppState | any): Promise<CloudPushResult> {
     if (!config.apiUrl) {
       notifyStatus('error', 'URL da API SaaS não configurada.');
       return { success: false, error: 'URL da API SaaS não configurada.' };
@@ -232,7 +253,7 @@ export function createCloudSaaSProvider({
           schemaVersion: state.schemaVersion,
           stateJson: payloadJson,
           clientUpdatedAt: state.updatedAt || new Date().toISOString(),
-          baseServerUpdatedAt: lastSyncedAt || undefined,
+          baseServerUpdatedAt: currentBaseVersion() || undefined,
         }),
         signal: controller.signal,
       });

@@ -1,5 +1,10 @@
 import { useState } from 'preact/hooks';
-import { CANCEL_REASONS, type CancelReasonCode, type PlanTier } from '../../domain/billing/entitlements.js';
+import {
+  CANCEL_REASONS,
+  PRO_TIER_LIMITS,
+  type CancelReasonCode,
+  type PlanTier,
+} from '../../domain/billing/entitlements.js';
 import { resolveCancellationRetentionOffer } from '../../domain/billing/retention-offers.js';
 import type { SubscriptionBannerState } from '../../domain/billing/subscription-status-banner.js';
 import type { UserRole } from '../../auth/saas-auth-service.js';
@@ -8,6 +13,7 @@ import { Button } from '../primitives/button.js';
 import { Dialog } from '../primitives/dialog.js';
 import { Icon } from '../primitives/icon.js';
 import { InputField } from '../primitives/input-field.js';
+import { formatRelativeSyncTime } from './CloudSyncBadge.js';
 import { ConnectMobileCard } from './ConnectMobileCard.js';
 import { MentorShareCard, type MentorLinkSummary } from './MentorShareCard.js';
 import { ReferralCard } from './ReferralCard.js';
@@ -70,6 +76,20 @@ export interface AuthAccountModalProps {
   onCreateMentorLink?: (label?: string) => Promise<{ ok: boolean; shareUrl?: string; error?: string }>;
   onRevokeMentorLink?: (linkId: string) => Promise<{ ok: boolean; error?: string }>;
 }
+
+/** O que o Pro libera e onde achar cada recurso; quem paga no PIX decide a renovação vendo esta lista. */
+const PRO_INCLUDED_FEATURES: ReadonlyArray<{ label: string; where: string }> = [
+  { label: 'Sincronização entre aparelhos', where: 'automática; conecte o celular abaixo' },
+  {
+    label: `Até ${PRO_TIER_LIMITS.maxActiveSubjects} disciplinas e ${PRO_TIER_LIMITS.maxActiveExams} concursos`,
+    where: 'Disciplinas',
+  },
+  { label: 'Simulador "E se?"', where: 'Desempenho' },
+  { label: 'Rendimento por turno e tópicos estagnados', where: 'Desempenho' },
+  { label: 'Relatório estratégico em PDF', where: 'rodapé › Dados, backup e sincronização' },
+  { label: 'Edital em PDF e questões por CSV', where: 'Disciplinas e Questões › Importar' },
+  { label: 'Link de acompanhamento para mentor', where: 'nesta tela' },
+];
 
 function formatDateBR(isoString?: string | null): string {
   if (!isoString) return '';
@@ -365,8 +385,8 @@ export function AuthAccountModal({
                   <span class="text-xs text-content-secondary truncate">{userEmail}</span>
                 )}
                 {lastSyncedAt && (
-                  <span class="text-xs font-data text-content-secondary">
-                    Última sincronização: {lastSyncedAt}
+                  <span class="text-xs text-content-secondary" title={lastSyncedAt}>
+                    Última sincronização: {formatRelativeSyncTime(lastSyncedAt).toLowerCase()}
                   </span>
                 )}
               </div>
@@ -496,7 +516,7 @@ export function AuthAccountModal({
                               : cancelAtPeriodEnd
                                 ? 'Cancelamento programado para o final do período'
                                 : 'Pagamento único no cartão (sem renovação automática)'
-                          : 'Sem renovação automática — renovável a qualquer momento'}
+                          : 'Sem renovação automática. A renovação abre 7 dias antes do vencimento'}
                     </span>
                   </div>
                 </div>
@@ -526,6 +546,21 @@ export function AuthAccountModal({
                     </Button>
                   )}
                 </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5 border-t border-border-default pt-3">
+                <span class="text-xs font-semibold text-content-primary">O que o seu Pro libera</span>
+                <ul aria-label="Recursos do seu Pro" class="m-0 p-0 list-none grid gap-1 sm:grid-cols-2">
+                  {PRO_INCLUDED_FEATURES.map(item => (
+                    <li key={item.label} class="flex gap-1.5 text-xs leading-snug">
+                      <Icon name="check" size={14} class="mt-0.5 shrink-0 text-highlight-text" />
+                      <span>
+                        <span class="text-content-primary">{item.label}</span>{' '}
+                        <span class="text-content-secondary">· {item.where}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               {renewManageState === 'choosing' || renewManageState === 'submitting' ? (

@@ -293,3 +293,21 @@ test('config pública: produção só no domínio próprio; staging nos outros h
   assert.equal(selectSaaSPublicConfig('abc.extrato.workers.dev', staging), staging);
   assert.equal(selectSaaSPublicConfig('localhost', { supabaseUrl: '' }), PRODUCTION_CONFIG);
 });
+
+test('AuthAccountModal Pro: lista o que o plano libera e mostra a sincronização em tempo relativo', () => {
+  const html = renderToString(
+    h(AuthAccountModal, {
+      open: true,
+      onClose: () => {},
+      userEmail: 'aluno@example.com',
+      planTier: 'pro',
+      paymentMethod: 'pix',
+      subscriptionPeriodEnd: '2099-01-10T00:00:00.000Z',
+      lastSyncedAt: new Date(Date.now() - 6 * 60 * 1000).toISOString(),
+    })
+  );
+  assert.match(html, /O que o seu Pro libera/);
+  assert.match(html, /Simulador &quot;E se\?&quot;|Simulador "E se\?"/);
+  assert.match(html, /Última sincronização: há 6 min/);
+  assert.match(html, /A renovação abre 7 dias antes do vencimento/);
+});
