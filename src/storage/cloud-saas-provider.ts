@@ -67,9 +67,18 @@ export interface ReconcileOptions {
   migrateState?: (state: any) => AppState;
 }
 
+export interface CloudVersionSummary {
+  subjects: number;
+  topics: number;
+  sessions: number;
+  questions: number;
+}
+
 export interface CloudVersionItem {
   id: string;
   createdAt: string;
+  /** null: versão cifrada ou servidor antigo, sem resumo. */
+  summary?: CloudVersionSummary | null;
 }
 
 export interface CloudSaaSProvider {
@@ -384,17 +393,27 @@ export function createCloudSaaSProvider({
       const response = await fetch(buildEndpoint('versions'), { method: 'GET', headers: await buildHeaders() });
       if (!response.ok) return null;
       const data = await response.json();
-      const versions: Array<{ id?: unknown; createdAt?: unknown } | null> = Array.isArray(data?.versions)
+      const versions: Array<{ id?: unknown; createdAt?: unknown; summary?: unknown } | null> = Array.isArray(data?.versions)
         ? data.versions
         : [];
       return versions.flatMap(item =>
         item && typeof item.id === 'string' && typeof item.createdAt === 'string'
-          ? [{ id: item.id, createdAt: item.createdAt }]
+          ? [{ id: item.id, createdAt: item.createdAt, summary: readVersionSummary(item.summary) }]
           : []
       );
     } catch {
       return null;
     }
+  }
+
+  function readVersionSummary(value: unknown): CloudVersionSummary | null {
+    const raw = value as Partial<Record<keyof CloudVersionSummary, unknown>> | null;
+    if (!raw || typeof raw !== 'object') return null;
+    const count = (key: keyof CloudVersionSummary) => {
+      const n = Number(raw[key]);
+      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+    };
+    return { subjects: count('subjects'), topics: count('topics'), sessions: count('sessions'), questions: count('questions') };
   }
 
   async function fetchVersion(id: string): Promise<unknown> {

@@ -22,6 +22,23 @@ async function computeSha256Hex(payload: string): Promise<string> {
     .join('');
 }
 
+/** Resumo para a lista de versões: sem ele, uma cópia vazia parece igual a uma cheia. */
+function summarizeState(state: unknown): { subjects: number; topics: number; sessions: number; questions: number } | null {
+  if (!state || typeof state !== 'object' || (state as { encrypted?: unknown }).encrypted) return null;
+  const data = state as Record<string, unknown>;
+  const list = (key: string) => (Array.isArray(data[key]) ? (data[key] as unknown[]) : []);
+  const subjects = list('subjects');
+  const topics = subjects.reduce<number>((sum, subject) => {
+    const items = (subject as { topics?: unknown })?.topics;
+    return sum + (Array.isArray(items) ? items.length : 0);
+  }, 0);
+  const questions = list('questoes').reduce<number>((sum, item) => {
+    const total = Number((item as { resolved?: unknown })?.resolved);
+    return sum + (Number.isFinite(total) && total > 0 ? total : 0);
+  }, 0);
+  return { subjects: subjects.length, topics, sessions: list('studySessions').length, questions };
+}
+
 serveWithAlerts('state-sync', async (req: Request) => {
   const CORS_HEADERS = corsFor(
     req,
@@ -94,7 +111,7 @@ serveWithAlerts('state-sync', async (req: Request) => {
     }
     const { data, error } = await supabase
       .from('user_state_snapshots')
-      .select('id, created_at, reason')
+      .select('id, created_at, reason, state_json')
       .eq('user_id', user.id)
       .in('reason', ['auto_daily', 'auto_weekly'])
       .order('created_at', { ascending: false })
@@ -104,7 +121,13 @@ serveWithAlerts('state-sync', async (req: Request) => {
       return Response.json({ error: 'Falha ao listar as versões.' }, { status: 500, headers: CORS_HEADERS });
     }
     return Response.json(
-      { versions: (data ?? []).map(row => ({ id: row.id, createdAt: row.created_at })) },
+      {
+        versions: (data ?? []).map(row => ({
+          id: row.id,
+          createdAt: row.created_at,
+          summary: summarizeState(row.state_json),
+        })),
+      },
       { headers: CORS_HEADERS }
     );
   }

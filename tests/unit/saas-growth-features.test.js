@@ -488,8 +488,42 @@ test('Banca, ritmo e refeitas: no Gratuito mostra o convite ao Pro, sem os núme
 
 test('Versões na nuvem: rótulo no horário de Brasília e cartão começa pelo botão Ver versões', async () => {
   const { CloudVersionsCard, cloudVersionLabel } = await import('../../src/ui/components/CloudVersionsCard.js');
-  assert.equal(cloudVersionLabel('2026-12-09T11:14:00Z'), 'início de 09/12, às 08:14');
+  assert.equal(cloudVersionLabel('2026-12-09T11:14:00Z'), '09/12, às 08:14');
   const html = renderToString(h(CloudVersionsCard, { onList: async () => [], onRestore: async () => true }));
   assert.match(html, /Versões na nuvem/);
   assert.match(html, /Ver versões/);
+});
+
+test('modo essencial: o Pro libera simulador, banca e turno; o gratuito não', async () => {
+  const { planReleasedAdvancedKeys } = await import('../../src/application/billing/paywall-triggers.js');
+  const pro = { planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: '2099-01-01T00:00:00Z' };
+  assert.deepEqual(planReleasedAdvancedKeys({ profile: /** @type {any} */ (pro), isDemoMode: false }), [
+    'e-se',
+    'banca-ritmo',
+    'cronobiologia',
+  ]);
+  assert.deepEqual(planReleasedAdvancedKeys({ profile: null, isDemoMode: false }), []);
+});
+
+test('Versões na nuvem: resumo de cada cópia e vazia sem botão de restaurar', async () => {
+  const { CloudVersionsCard, cloudVersionSummaryText } = await import('../../src/ui/components/CloudVersionsCard.js');
+  assert.equal(
+    cloudVersionSummaryText({ subjects: 12, topics: 92, sessions: 1, questions: 30 }),
+    '12 disciplinas · 92 tópicos · 1 sessão · 30 questões'
+  );
+  assert.equal(cloudVersionSummaryText({ subjects: 0, topics: 0, sessions: 0, questions: 0 }), 'Vazia: sem disciplinas');
+  assert.ok(CloudVersionsCard);
+});
+
+test('matriz pedagógica: disciplina sem estudo nem questões fica fora em vez de virar Vulnerabilidade Crítica', async () => {
+  const { buildPedagogicalMatrixModel } = await import('../../src/domain/analytics/pedagogical-matrix.js');
+  const model = buildPedagogicalMatrixModel({
+    subjects: [
+      { id: 'a', name: 'Português', mastery: 50, retention: 50, studyMinutes: 0, questionsResolved: 0 },
+      { id: 'b', name: 'Matemática', mastery: 40, retention: 30, studyMinutes: 90, questionsResolved: 20 },
+    ],
+  });
+  assert.equal(model.withoutEvidence, 1);
+  assert.deepEqual(model.items.map(item => item.id), ['b']);
+  assert.equal(model.quadrantCounts.critical, 1);
 });

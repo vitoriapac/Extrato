@@ -3704,7 +3704,7 @@ button.compact-brand.brand-home{display:inline-flex;align-items:center}
 @media(pointer:coarse),(max-width:760px){.touch-target,#panel-desempenho .performance-window{min-height:44px;min-width:44px}}
 #panel-desempenho small,#panel-desempenho caption,#panel-desempenho .performance-method-note,#panel-desempenho .bar-pct{font-size:.8125rem}
 /* Trocar de subaba não deve encolher o contêiner e deslocar o que vem depois (CLS medido em 0,036 por troca). */
-#panel-desempenho #performanceSectionContent{min-height:60vh}
+#panel-desempenho #performanceSectionContent{min-height:60vh;align-content:start}
 /* Conquista no resultado da sessão: uma linha discreta; o lançamento do dia continua sendo o destaque. */
 .session-achievement{display:flex;align-items:center;gap:var(--space-2);margin:var(--space-2) 0 0;font-size:var(--text-sm);color:var(--heading)}
 .session-achievement[data-achievement-note=unlocked]{font-weight:600}

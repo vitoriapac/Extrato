@@ -230,7 +230,7 @@ export function ClerkUserAvatarButton({
                 class="w-full text-left px-3 py-2 text-xs text-text hover:bg-surface-subtle rounded flex items-center gap-3 cursor-pointer bg-transparent border-0 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <Icon name="bolt" size={16} class="text-accent shrink-0" />
-                <span>Minha Assinatura</span>
+                <span>Minha conta</span>
               </button>
             )}
 

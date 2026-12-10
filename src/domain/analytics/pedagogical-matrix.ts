@@ -24,6 +24,8 @@ export interface PedagogicalMatrixModel {
   thresholdMastery: number;
   thresholdRetention: number;
   quadrantCounts: Record<PedagogicalQuadrant, number>;
+  /** Disciplinas sem estudo nem questões: ficam fora, senão o valor neutro vira "Vulnerabilidade Crítica". */
+  withoutEvidence: number;
 }
 
 export interface BuildPedagogicalMatrixOptions {
@@ -91,12 +93,17 @@ export function buildPedagogicalMatrixModel({
   };
 
   const items: PedagogicalMatrixItem[] = [];
+  let withoutEvidence = 0;
 
   for (const s of subjects) {
     const mastery = Math.max(0, Math.min(100, Number(s.mastery) || 0));
     const retention = Math.max(0, Math.min(100, Number(s.retention) || 0));
     const studyMinutes = Math.max(0, Number(s.studyMinutes) || 0);
     const questionsResolved = Math.max(0, Number(s.questionsResolved) || 0);
+    if (studyMinutes === 0 && questionsResolved === 0) {
+      withoutEvidence++;
+      continue;
+    }
 
     const { quadrant, quadrantLabel, recommendedAction } = classifyPedagogicalQuadrant(
       mastery,
@@ -126,5 +133,6 @@ export function buildPedagogicalMatrixModel({
     thresholdMastery,
     thresholdRetention,
     quadrantCounts,
+    withoutEvidence,
   };
 }

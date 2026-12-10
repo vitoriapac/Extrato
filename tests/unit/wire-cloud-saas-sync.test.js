@@ -110,7 +110,7 @@ test('wireCloudSaaSSync — restaurar versão faz backup, aplica, não reenvia p
   let result = null;
   document.dispatchEvent(
     new CustomEvent(CLOUD_RESTORE_VERSION_EVENT, {
-      detail: { state: { schemaVersion: 24, v: 'ontem' }, label: 'início de 09/12, às 08:00', done: ok => (result = ok) },
+      detail: { state: { schemaVersion: 24, v: 'ontem' }, label: '09/12, às 08:00', done: ok => (result = ok) },
     })
   );
   await tick();
@@ -119,7 +119,7 @@ test('wireCloudSaaSSync — restaurar versão faz backup, aplica, não reenvia p
   assert.deepEqual(calls.applied.at(-1), { schemaVersion: 24, v: 'ontem' });
   assert.equal(calls.pushes.length, pushesBefore, 'o salvamento da aplicação não agenda envio');
   assert.equal(calls.flushes.length, flushesBefore + 1, 'a versão restaurada vira a atual na nuvem');
-  assert.match(calls.notes.at(-1), /restaurados para início de 09\/12/);
+  assert.match(calls.notes.at(-1), /restaurados para a cópia de 09\/12/);
 });
 
 test('wireCloudSaaSSync — versão inválida não toca nos dados locais', async () => {

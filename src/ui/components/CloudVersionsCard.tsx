@@ -1,19 +1,41 @@
 import { useState } from 'preact/hooks';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
+import { pluralize } from '../../core/utils.js';
+import type { CloudVersionSummary } from '../../storage/cloud-saas-provider.js';
 
 export interface CloudVersionOption {
   id: string;
   createdAt: string;
+  summary?: CloudVersionSummary | null;
 }
 
-/** "Início de 10/12 às 08:14": a cópia guarda o estado de antes da primeira mudança do dia. */
+/** "12 disciplinas · 92 tópicos · 3 sessões · 30 questões"; vazio quando não há disciplina. */
+export function cloudVersionSummaryText(summary: CloudVersionSummary): string {
+  if (summary.subjects === 0) return 'Vazia: sem disciplinas';
+  return [
+    pluralize(summary.subjects, 'disciplina'),
+    pluralize(summary.topics, 'tópico'),
+    pluralize(summary.sessions, 'sessão', 'sessões'),
+    pluralize(summary.questions, 'questão', 'questões'),
+  ].join(' · ');
+}
+
+/** "10/12, às 08:14": hora em que a cópia foi guardada (antes da primeira mudança daquele dia). */
 export function cloudVersionLabel(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  const day = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
-  const time = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
-  return `início de ${day}, às ${time}`;
+  const day = date.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: 'America/Sao_Paulo',
+  });
+  const time = date.toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'America/Sao_Paulo',
+  });
+  return `${day}, às ${time}`;
 }
 
 /** Versões diárias na nuvem (Pro): lista sob demanda e restaura com confirmação em dois passos. */
@@ -62,8 +84,8 @@ export function CloudVersionsCard({
         <div class="flex flex-col gap-0.5">
           <span class="text-sm font-semibold text-content-primary">Versões na nuvem</span>
           <span class="text-xs text-content-secondary leading-relaxed">
-            Todo dia em que você estuda, a nuvem guarda como seus estudos estavam antes da primeira
-            mudança. Ficam as 7 mais recentes.
+            No primeiro salvamento de cada dia, a nuvem guarda uma cópia de como seus estudos
+            estavam antes dele. Ficam as 7 mais recentes.
           </span>
         </div>
       </div>
@@ -89,17 +111,30 @@ export function CloudVersionsCard({
               key={item.id}
               class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-default border border-border-default text-xs"
             >
-              <span class="text-content-primary">Como estava no {cloudVersionLabel(item.createdAt)}</span>
-              <Button
-                variant={confirmId === item.id ? 'danger' : 'ghost'}
-                size="small"
-                disabled={state === 'restoring'}
-                onClick={() => void restore(item)}
-                onBlur={() => setConfirmId(id => (id === item.id ? null : id))}
-                className="rounded"
-              >
-                {confirmId === item.id ? 'Confirmar: substituir o atual' : 'Restaurar'}
-              </Button>
+              <span class="flex flex-col gap-0.5">
+                <span class="text-content-primary">
+                  Cópia de {cloudVersionLabel(item.createdAt)}
+                </span>
+                {item.summary && (
+                  <span class="text-content-secondary">
+                    {cloudVersionSummaryText(item.summary)}
+                  </span>
+                )}
+              </span>
+              {item.summary?.subjects === 0 ? (
+                <span class="text-content-secondary">Sem nada para restaurar</span>
+              ) : (
+                <Button
+                  variant={confirmId === item.id ? 'danger' : 'ghost'}
+                  size="small"
+                  disabled={state === 'restoring'}
+                  onClick={() => void restore(item)}
+                  onBlur={() => setConfirmId(id => (id === item.id ? null : id))}
+                  className="rounded"
+                >
+                  {confirmId === item.id ? 'Confirmar: substituir o atual' : 'Restaurar'}
+                </Button>
+              )}
             </li>
           ))}
         </ul>

@@ -192,10 +192,14 @@ test('createCloudSaaSProvider — reconcileWithRemote aciona backup e aplica est
   let remoteStateReceived = null;
 
   const localState = { schemaVersion: 28, updatedAt: '2026-11-08T10:00:00Z', subjects: [] };
-  const remoteState = { schemaVersion: 28, updatedAt: '2026-11-08T12:00:00Z', subjects: [{ id: 's2' }] };
+  const remoteState = {
+    schemaVersion: 28,
+    updatedAt: '2026-11-08T12:00:00Z',
+    subjects: [{ id: 's2' }],
+  };
 
   /** @type {any} */
-  const mockFetch = async (url) => {
+  const mockFetch = async url => {
     if (url.includes('/version')) {
       return {
         ok: true,
@@ -221,11 +225,11 @@ test('createCloudSaaSProvider — reconcileWithRemote aciona backup e aplica est
 
   const applied = await provider.reconcileWithRemote({
     localState,
-    onBackupBeforeApply: async (state) => {
+    onBackupBeforeApply: async state => {
       backupTriggered = true;
       assert.equal(state.updatedAt, '2026-11-08T10:00:00Z');
     },
-    onRemoteStateApplied: async (state) => {
+    onRemoteStateApplied: async state => {
       remoteStateReceived = state;
     },
   });
@@ -351,7 +355,11 @@ test('envios simultâneos vão em fila e cada um usa a base confirmada pelo ante
     bases.push(JSON.parse(init.body).baseServerUpdatedAt ?? null);
     await new Promise(r => setTimeout(r, 5));
     n += 1;
-    return { ok: true, status: 200, json: async () => ({ serverUpdatedAt: `2026-12-10T10:00:0${n}Z` }) };
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ serverUpdatedAt: `2026-12-10T10:00:0${n}Z` }),
+    };
   };
   const provider = createCloudSaaSProvider({
     config: { apiUrl: 'https://api.studytrack.app', storage, isOnline: () => true },
@@ -372,7 +380,11 @@ test('a base mais nova gravada por outra aba vale no próximo envio', async () =
   /** @type {any} */
   const mockFetch = async (_url, init) => {
     sentBase = JSON.parse(init.body).baseServerUpdatedAt;
-    return { ok: true, status: 200, json: async () => ({ serverUpdatedAt: '2026-12-10T12:00:00Z' }) };
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ serverUpdatedAt: '2026-12-10T12:00:00Z' }),
+    };
   };
   const provider = createCloudSaaSProvider({
     config: { apiUrl: 'https://api.studytrack.app', storage, isOnline: () => true },
@@ -390,19 +402,42 @@ test('versões na nuvem: lista e baixa uma versão pela state-sync', async () =>
   const mockFetch = async url => {
     urls.push(url);
     if (url.includes('?id=')) {
-      return { ok: true, status: 200, json: async () => ({ stateJson: { schemaVersion: 24, v: 'ontem' } }) };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ stateJson: { schemaVersion: 24, v: 'ontem' } }),
+      };
     }
     return {
       ok: true,
       status: 200,
-      json: async () => ({ versions: [{ id: 'v1', createdAt: '2026-12-09T11:00:00Z' }, { bad: true }] }),
+      json: async () => ({
+        versions: [
+          {
+            id: 'v1',
+            createdAt: '2026-12-09T11:00:00Z',
+            summary: { subjects: 12, topics: 92, sessions: 0, questions: 30 },
+          },
+          { bad: true },
+        ],
+      }),
     };
   };
   const provider = createCloudSaaSProvider({
-    config: { apiUrl: 'https://x.supabase.co/functions/v1/state-sync', storage: new MemoryStorage(), isOnline: () => true },
+    config: {
+      apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+      storage: new MemoryStorage(),
+      isOnline: () => true,
+    },
     fetch: mockFetch,
   });
-  assert.deepEqual(await provider.listVersions(), [{ id: 'v1', createdAt: '2026-12-09T11:00:00Z' }]);
+  assert.deepEqual(await provider.listVersions(), [
+    {
+      id: 'v1',
+      createdAt: '2026-12-09T11:00:00Z',
+      summary: { subjects: 12, topics: 92, sessions: 0, questions: 30 },
+    },
+  ]);
   assert.deepEqual(await provider.fetchVersion('v1'), { schemaVersion: 24, v: 'ontem' });
   assert.deepEqual(urls, [
     'https://x.supabase.co/functions/v1/state-sync/versions',
@@ -416,7 +451,13 @@ function cloudWith(serverUpdatedAt) {
   const mockFetch = async url => {
     if (url.includes('/version')) return { ok: true, json: async () => ({ serverUpdatedAt }) };
     if (url.includes('/pull')) {
-      return { ok: true, json: async () => ({ stateJson: { schemaVersion: 40, subjects: [{ id: 'tjsp' }] }, serverUpdatedAt }) };
+      return {
+        ok: true,
+        json: async () => ({
+          stateJson: { schemaVersion: 40, subjects: [{ id: 'tjsp' }] },
+          serverUpdatedAt,
+        }),
+      };
     }
     return { ok: false, status: 404 };
   };
@@ -426,7 +467,11 @@ function cloudWith(serverUpdatedAt) {
 test('reconcile: aparelho vazio editado depois do último envio baixa a nuvem em vez de apagá-la', async () => {
   // Incidente de 10/12/2026: estado local vazio de 10:21 venceu a nuvem de 02:43 e foi enviado por cima.
   const provider = createCloudSaaSProvider({
-    config: { apiUrl: 'https://x.supabase.co/functions/v1/state-sync', storage: new MemoryStorage(), accountId: 'u1' },
+    config: {
+      apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+      storage: new MemoryStorage(),
+      accountId: 'u1',
+    },
     fetch: cloudWith('2026-12-10T02:43:40Z'),
   });
   let applied = null;
@@ -447,22 +492,41 @@ test('reconcile: com base igual à da nuvem não baixa; base é separada por con
     config: { apiUrl: 'https://x.supabase.co/functions/v1/state-sync', storage, accountId: 'u1' },
     fetch: cloudWith('2026-12-10T02:43:40Z'),
   });
-  assert.equal(await u1.reconcileWithRemote({ localState: { updatedAt: '2026-12-10T10:00:00Z' }, onRemoteStateApplied: () => {} }), false);
+  assert.equal(
+    await u1.reconcileWithRemote({
+      localState: { updatedAt: '2026-12-10T10:00:00Z' },
+      onRemoteStateApplied: () => {},
+    }),
+    false
+  );
 
   // Outra conta no mesmo navegador não herda a base de u1: baixa a própria nuvem.
   const u2 = createCloudSaaSProvider({
     config: { apiUrl: 'https://x.supabase.co/functions/v1/state-sync', storage, accountId: 'u2' },
     fetch: cloudWith('2026-12-01T00:00:00Z'),
   });
-  assert.equal(await u2.reconcileWithRemote({ localState: { updatedAt: '2026-12-10T10:00:00Z' }, onRemoteStateApplied: () => {} }), true);
+  assert.equal(
+    await u2.reconcileWithRemote({
+      localState: { updatedAt: '2026-12-10T10:00:00Z' },
+      onRemoteStateApplied: () => {},
+    }),
+    true
+  );
 });
 
 test('reconcile: falha ao consultar a versão da nuvem rejeita, para ninguém enviar por cima às cegas', async () => {
   /** @type {any} */
   const mockFetch = async () => ({ ok: false, status: 500, statusText: 'x' });
   const provider = createCloudSaaSProvider({
-    config: { apiUrl: 'https://x.supabase.co/functions/v1/state-sync', storage: new MemoryStorage(), accountId: 'u1' },
+    config: {
+      apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+      storage: new MemoryStorage(),
+      accountId: 'u1',
+    },
     fetch: mockFetch,
   });
-  await assert.rejects(provider.reconcileWithRemote({ localState: {}, onRemoteStateApplied: () => {} }), /remote_version_unavailable/);
+  await assert.rejects(
+    provider.reconcileWithRemote({ localState: {}, onRemoteStateApplied: () => {} }),
+    /remote_version_unavailable/
+  );
 });

@@ -106,6 +106,22 @@ export function isEntitlementAllowed({
   return entitlements.canExportStrategicPdf;
 }
 
+/**
+ * Análises avançadas que o plano já libera: no modo essencial elas não ficam atrás do aviso
+ * "fica confiável com N…", senão quem assina o Pro não encontra o que comprou.
+ */
+export function planReleasedAdvancedKeys({
+  profile = loadCachedProfile(),
+  isDemoMode = readAppMode(globalThis.sessionStorage) === APP_MODES.DEMO,
+}: { profile?: GateInput['profile']; isDemoMode?: boolean } = {}): Array<'e-se' | 'banca-ritmo' | 'cronobiologia'> {
+  const entitlements = resolveEntitlements(profile, Date.now(), { isDemoMode });
+  const keys: Array<'e-se' | 'banca-ritmo' | 'cronobiologia'> = [];
+  if (entitlements.canUseWhatIfSimulator) keys.push('e-se');
+  if (entitlements.canUseBancaAnalysis) keys.push('banca-ritmo');
+  if (entitlements.canUseFocusEnergyAnalytics) keys.push('cronobiologia');
+  return keys;
+}
+
 /** Vagas de disciplina que ainda cabem no plano atual (Gratuito, Pro ou demonstração). */
 export function remainingSubjectSlots(
   activeCount: number,

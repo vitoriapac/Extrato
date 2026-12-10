@@ -180,7 +180,8 @@ export function MentorShareCard({
               <div class="flex flex-col">
                 <span class="font-medium text-content-primary">{link.label}</span>
                 <span class="text-content-secondary">
-                  Expira em {formatDateBr(link.expiresAt)} · {pluralize(link.viewCount, 'acesso')}
+                  Criado em {formatDateBr(link.createdAt)} · expira em {formatDateBr(link.expiresAt)} ·{' '}
+                  {pluralize(link.viewCount, 'acesso')}
                   {link.lastViewedAt ? ` · último em ${formatDateBr(link.lastViewedAt)}` : ''}
                   {link.generatedAt ? ` · resumo de ${formatDateBr(link.generatedAt)}` : ''}
                 </span>

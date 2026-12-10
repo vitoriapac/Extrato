@@ -110,7 +110,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
       title: '6. Cancelamento da Recorrência sem Multas',
       simpleSummary: 'Cancele a renovação futura do cartão quando quiser com 1 clique, mantendo o acesso até o fim do período já pago.',
       content: [
-        'O cancelamento da renovação automática de cartão de crédito pode ser realizado a qualquer momento no painel "Minha Assinatura" com 1 clique (marcando cancel_at_period_end).',
+        'O cancelamento da renovação automática de cartão de crédito pode ser realizado a qualquer momento em "Minha conta" com 1 clique (marcando cancel_at_period_end).',
         'Não há incidência de taxas rescisórias, multas ou fidelidade contratual oculta.',
         'Ao cancelar, o usuário mantém acesso a todos os recursos Pro até o último dia do período já contratado.',
       ],

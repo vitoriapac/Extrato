@@ -65,6 +65,7 @@ import {
   bootstrapAppRuntime,
   setupProgressiveNavigation,
 } from './bootstrap/application-bootstrap.js';
+import { planReleasedAdvancedKeys } from './application/billing/paywall-triggers.js';
 
 const THEME_STORAGE_KEY = 'bb-premium-theme';
 const MODE_FLASH_KEY = 'bb-premium-mode-message';
@@ -112,7 +113,11 @@ const syncEssentialUnlocks = () => {
   const unlocks = evaluateAdvancedUnlocks(state);
   const essentialOn = essentialController.current();
   const message = unlockNotifier.notify(unlocks, essentialOn);
-  decorateAdvancedReveals(document, { essentialOn, unlocks, released: unlockNotifier.released() });
+  decorateAdvancedReveals(document, {
+    essentialOn,
+    unlocks,
+    released: [...unlockNotifier.released(), ...planReleasedAdvancedKeys()],
+  });
   if (message) showToast(message);
 };
 document.getElementById('essentialToggleBtn')?.addEventListener('click', () => {

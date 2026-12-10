@@ -13273,7 +13273,7 @@
         "../../src/ui/components/WeeklyShareCardModal.js",
         "../../src/ui/primitives/qr-code.js"
       ],
-      "staticTestDeclarations": 17,
+      "staticTestDeclarations": 20,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

@@ -16,6 +16,10 @@ export function renderPedagogicalMatrixSection(
   let matrixSection = '';
   if (matrix && matrix.items && matrix.items.length > 0) {
     const counts = matrix.quadrantCounts;
+    const outside = Number(matrix.withoutEvidence) || 0;
+    const withoutEvidenceNote = outside
+      ? `<p class="analytics-note mt-2">${outside === 1 ? '1 disciplina sem estudo nem questões registrados fica' : `${outside} disciplinas sem estudo nem questões registrados ficam`} fora da matriz até ter registros.</p>`
+      : '';
     const thresholdMastery = Number(matrix.thresholdMastery) || 70;
     const thresholdRetention = Number(matrix.thresholdRetention) || 60;
     // Com todas as disciplinas no quadrante crítico a dispersão não distingue nada: a lista basta.
@@ -57,7 +61,7 @@ export function renderPedagogicalMatrixSection(
           <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red inline-block"></span>Vulnerabilidade Crítica: ${counts.critical}</span>
         </div>
       </div>
-      ${matrixChart ? `<div class="matrix-chart-scroll mt-3 overflow-x-auto">${matrixChart}</div>` : ''}${matrixRanked}${methodNote}
+      ${matrixChart ? `<div class="matrix-chart-scroll mt-3 overflow-x-auto">${matrixChart}</div>` : ''}${matrixRanked}${withoutEvidenceNote}${methodNote}
     </section>`;
   }
 

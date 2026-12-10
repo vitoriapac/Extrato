@@ -309,10 +309,17 @@ export function createDiagnosticsTabController(opts: DiagnosticsTabControllerOpt
       }
     }
     let hourlyReturnHtml = '';
-    if (bpSubjectWeights.size > 0) {
+    // Sem questões registradas o domínio é um valor neutro: "1 h vale +0,17 pt" seria inventado.
+    const subjectsWithQuestions = new Set(
+      (state.questoes || [])
+        .filter((item: { subjectId?: string; resolved?: unknown }) => item?.subjectId && Number(item.resolved) > 0)
+        .map((item: { subjectId: string }) => item.subjectId)
+    );
+    if (bpSubjectWeights.size > 0 && subjectsWithQuestions.size > 0) {
       const masterySums = new Map<string, { sum: number; count: number }>();
       for (const c of candidates || []) {
         if (!c?.subjectId || !Number.isFinite(Number(c.mastery))) continue;
+        if (!subjectsWithQuestions.has(c.subjectId)) continue;
         const cur = masterySums.get(c.subjectId) || { sum: 0, count: 0 };
         cur.sum += Number(c.mastery);
         cur.count += 1;
@@ -323,7 +330,9 @@ export function createDiagnosticsTabController(opts: DiagnosticsTabControllerOpt
         if (agg.count > 0) subjectMasteryMap.set(sId, agg.sum / agg.count);
       }
       const weightedSubjects = (opts.examScopedSubjects() || [])
-        .filter((s: { id: string; name: string }) => bpSubjectWeights.has(s.id))
+        .filter(
+          (s: { id: string; name: string }) => bpSubjectWeights.has(s.id) && subjectsWithQuestions.has(s.id)
+        )
         .map((s: { id: string; name: string }) => ({
           id: s.id,
           name: s.name,

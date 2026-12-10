@@ -114,7 +114,7 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
     }
     if (applied) {
       deps.notify(
-        `Estudos restaurados para ${detail.label}. O estado anterior ficou no backup automático deste aparelho.`
+        `Estudos restaurados para a cópia de ${detail.label}. O estado anterior ficou no backup automático deste aparelho.`
       );
       if (provider) void provider.flushPendingSync(deps.getPersistentState());
     }
