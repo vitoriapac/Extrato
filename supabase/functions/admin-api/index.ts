@@ -5,6 +5,7 @@
  * - GET  /v1/admin/dashboard
  * - POST /v1/admin/extend-subscription
  * - POST /v1/admin/change-role
+ * - POST /v1/admin/revoke-pro
  * - POST /v1/admin/mark-refunded
  * - GET  /v1/admin/analytics-summary
  */
@@ -155,6 +156,48 @@ serveWithAlerts('admin-api', async (req: Request) => {
       return Response.json({ error: rpcErrorMessage(rpcError) }, { status: 400, headers: CORS_HEADERS });
     }
 
+    return Response.json({ ok: true }, { headers: CORS_HEADERS });
+  }
+
+  // 3a. Tira o Pro concedido (cortesia, teste): volta ao Free na hora e grava na auditoria.
+  if (url.pathname.endsWith('/revoke-pro') && req.method === 'POST') {
+    const body = await readJsonObject(req);
+    if (!body) {
+      return Response.json({ error: 'JSON inválido.' }, { status: 400, headers: CORS_HEADERS });
+    }
+    const userId = typeof body.userId === 'string' ? body.userId.trim() : '';
+    const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+    if (!userId || !reason) {
+      return Response.json({ error: 'Parâmetros incompletos.' }, { status: 400, headers: CORS_HEADERS });
+    }
+    const nowIso = new Date().toISOString();
+    const { data: previous } = await adminClient
+      .from('profiles')
+      .select('plan_tier, subscription_status, subscription_period_end')
+      .eq('id', userId)
+      .maybeSingle();
+    if (!previous) {
+      return Response.json({ error: 'Usuário não encontrado.' }, { status: 404, headers: CORS_HEADERS });
+    }
+    const { error: updateError } = await adminClient
+      .from('profiles')
+      .update({ plan_tier: 'free', subscription_status: 'inactive', subscription_period_end: nowIso, updated_at: nowIso })
+      .eq('id', userId);
+    if (updateError) {
+      console.error('admin-api: falha ao tirar o Pro', updateError.message);
+      return Response.json({ error: 'Não foi possível tirar o Pro.' }, { status: 500, headers: CORS_HEADERS });
+    }
+    await adminClient.from('admin_audit_logs').insert({
+      admin_user_id: user.id,
+      target_user_id: userId,
+      action: 'pro_revoked',
+      reason,
+      metadata: {
+        previous_plan: previous.plan_tier,
+        previous_status: previous.subscription_status,
+        previous_end: previous.subscription_period_end,
+      },
+    });
     return Response.json({ ok: true }, { headers: CORS_HEADERS });
   }
 

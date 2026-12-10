@@ -53,16 +53,6 @@ export interface AdminAuditLog {
   createdAt: string;
 }
 
-export interface AdminUserStateSnapshot {
-  id: string;
-  userId: string;
-  schemaVersion: number;
-  sizeBytes: number;
-  checksumSha256: string;
-  reason: string;
-  createdAt: string;
-}
-
 export interface AdminKpis {
   totalUsers: number;
   freeUsers: number;

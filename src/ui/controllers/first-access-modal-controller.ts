@@ -9,7 +9,7 @@ import {
 import type { BillingCycle } from '../../domain/billing/entitlements.js';
 
 export type FirstAccessViewMode =
-  'closed' | 'welcome' | 'landing' | 'paywall' | 'auth' | 'admin' | 'legal' | 'catalog';
+  'closed' | 'welcome' | 'landing' | 'paywall' | 'auth' | 'legal' | 'catalog';
 
 export interface FirstAccessModalControllerContext {
   getContainer: () => HTMLElement | null | any;
@@ -62,7 +62,6 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
       SalesLandingPage,
       PaywallModal,
       AuthAccountModal,
-      AdminDashboardView,
       LegalComplianceView,
       CloudExamCatalogModal,
     } = views || ({} as typeof import('./first-access-views.js'));
@@ -148,17 +147,6 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
             };
           },
           onOpenUpgrade: () => openPaywall('annual'),
-        }),
-        container
-      );
-      return;
-    }
-
-    if (activeView === 'admin') {
-      mountPreact(
-        h(AdminDashboardView, {
-          open: true,
-          onClose: close,
         }),
         container
       );
@@ -252,10 +240,10 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
     renderModal();
   }
 
+  // O backoffice mora no portal de analytics, com login de admin e dados reais.
   function openAdmin() {
-    rememberOpener();
-    activeView = 'admin';
-    renderModal();
+    const win = context.window || (typeof window !== 'undefined' ? window : null);
+    win?.location?.assign?.('/analytics.html');
   }
 
   function openLegal(tab: 'terms' | 'privacy' | 'rights' = 'terms') {

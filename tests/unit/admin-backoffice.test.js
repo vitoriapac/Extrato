@@ -16,7 +16,8 @@ import {
   adminExtendUserSubscription,
   adminChangeUserRole,
   adminRefundOrder,
-  adminRestoreUserSnapshot,
+  adminRevokePro,
+  adminEndpoint,
   resetAdminMockState,
   MOCK_ADMIN_PROFILES,
   MOCK_ADMIN_ORDERS,
@@ -209,37 +210,73 @@ test('adminRefundOrder — com a admin-api, grava pelo mark-refunded e repassa o
   assert.equal(dash.orders.find(o => o.id === 'ord_mock_101').status, 'PAID');
 });
 
-test('adminRestoreUserSnapshot — restaura snapshot com registro de justificativa de auditoria', async () => {
-  resetAdminMockState();
-
-  const res = await adminRestoreUserSnapshot('snp_mock_01', 'Restauração pós exclusão acidental de disciplina');
-  assert.equal(res.success, true);
-
-  const dash = await fetchAdminDashboard();
-  const log = dash.auditLogs[0];
-  assert.equal(log.action, 'snapshot_restored');
-  assert.equal(log.reason, 'Restauração pós exclusão acidental de disciplina');
+test('adminEndpoint — aceita a URL do Supabase ou a da função, sem duplicar o caminho', () => {
+  assert.equal(adminEndpoint('https://x.supabase.co/', 'dashboard'), 'https://x.supabase.co/functions/v1/admin-api/dashboard');
+  assert.equal(
+    adminEndpoint('https://x.supabase.co/functions/v1/admin-api', 'dashboard'),
+    'https://x.supabase.co/functions/v1/admin-api/dashboard'
+  );
 });
 
-test('AdminDashboardView — renderiza cockpit executivo com Lucide Icons e conformidade estrita de Zero Emojis (WCAG AA)', () => {
-  const html = renderToString(
-    h(AdminDashboardView, {
-      open: true,
-      onClose: () => {},
-    })
+test('fetchAdminDashboard — com API, falha vira erro em vez de dados fictícios', async () => {
+  const urls = [];
+  const notFound = async url => {
+    urls.push(url);
+    return new Response('{}', { status: 404 });
+  };
+  await assert.rejects(
+    fetchAdminDashboard({ apiUrl: 'https://x.supabase.co/functions/v1/admin-api', authToken: 'tok', fetchImpl: notFound }),
+    /erro 404/
   );
+  assert.deepEqual(urls, ['https://x.supabase.co/functions/v1/admin-api/dashboard']);
 
-  // Validação de acessibilidade e títulos
-  assert.ok(html.includes('Painel de Administração e Backoffice SaaS'));
-  assert.ok(html.includes('Cockpit &amp; Receita') || html.includes('Cockpit & Receita'));
-  assert.ok(html.includes('MRR estimado'));
-  assert.ok(html.includes('Sincronizaram nos últimos 7 dias'));
-  assert.ok(html.includes('Assinaturas novas (30 dias)'));
-  assert.ok(html.includes('Radar de Retenção &amp; Cobrança Preventiva') || html.includes('Radar de Retenção & Cobrança Preventiva'));
-  assert.ok(html.includes('icon-lucide'));
+  const ok = async () =>
+    new Response(JSON.stringify({ profiles: [{ id: 'u1', email: 'a@b.c', plan_tier: 'pro' }], orders: [], auditLogs: [] }), { status: 200 });
+  const dash = await fetchAdminDashboard({ apiUrl: 'https://x.supabase.co', authToken: 'tok', fetchImpl: ok });
+  assert.equal(dash.source, 'api');
+  assert.equal(dash.profiles[0].planTier, 'pro');
 
-  // PROIBIÇÃO ESTRITA DE EMOJIS (Zero Emojis Policy)
-  const emojiRegex = /\p{Extended_Pictographic}/u;
-  const hasEmoji = emojiRegex.test(html);
-  assert.equal(hasEmoji, false, `Violação detectada: a UI gerada contém emojis proibidos: ${html.match(emojiRegex)?.[0]}`);
+  const local = await fetchAdminDashboard();
+  assert.equal(local.source, 'mock');
+});
+
+test('ações do admin com API chamam a rota real e não mexem na base simulada', async () => {
+  resetAdminMockState();
+  const calls = [];
+  const okFetch = async (url, init) => {
+    calls.push({ url, body: JSON.parse(init.body) });
+    return new Response('{"ok":true}', { status: 200 });
+  };
+  const api = { apiUrl: 'https://x.supabase.co/functions/v1/admin-api', authToken: 'tok', fetchImpl: okFetch };
+  await adminExtendUserSubscription('usr_real', 31, ' conta de teste ', api);
+  await adminChangeUserRole('usr_real', 'mentor', 'parceria', api);
+  await adminRevokePro('usr_real', 'fim do teste', api);
+  assert.deepEqual(
+    calls.map(c => c.url.split('/').pop()),
+    ['extend-subscription', 'change-role', 'revoke-pro']
+  );
+  assert.deepEqual(calls[0].body, { userId: 'usr_real', days: 31, reason: 'conta de teste' });
+
+  const denied = async () => new Response(JSON.stringify({ error: 'Acesso negado.' }), { status: 403 });
+  await assert.rejects(adminRevokePro('usr_real', 'x', { ...api, fetchImpl: denied }), /Acesso negado/);
+  await assert.rejects(adminExtendUserSubscription('usr_real', 0, 'x', api), /entre 1 e 366/);
+});
+
+test('adminRevokePro — sem API, volta a conta simulada ao Free e grava auditoria', async () => {
+  resetAdminMockState();
+  const proUser = MOCK_ADMIN_PROFILES.find(u => u.planTier === 'pro');
+  await adminRevokePro(proUser.id, 'fim do teste');
+  const dash = await fetchAdminDashboard();
+  const user = dash.profiles.find(u => u.id === proUser.id);
+  assert.equal(user.planTier, 'free');
+  assert.equal(user.subscriptionStatus, 'inactive');
+  assert.equal(dash.auditLogs[0].action, 'pro_revoked');
+});
+
+test('AdminDashboardView — abre na página carregando, sem modal e sem emojis', () => {
+  const html = renderToString(h(AdminDashboardView, { apiUrl: undefined, authToken: undefined }));
+  assert.ok(html.includes('aria-label="Backoffice SaaS"'));
+  assert.ok(html.includes('Carregando o backoffice'));
+  assert.ok(!html.includes('role="dialog"'));
+  assert.equal(/\p{Extended_Pictographic}/u.test(html), false);
 });

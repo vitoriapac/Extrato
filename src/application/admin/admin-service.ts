@@ -1,14 +1,14 @@
 /**
  * Serviço de Orquestração do Painel de Administração e Backoffice (Fase 8 SaaS)
  *
- * Conecta o cliente à Edge Function admin-api com fallback para simulação e teste offline.
+ * Conecta o cliente à Edge Function admin-api. A base simulada só vale sem endereço ou sem
+ * sessão (desenvolvimento local e testes); com a API, falha vira erro na tela, nunca dados fictícios.
  */
 
 import {
   type AdminUserProfile,
   type AdminBillingOrder,
   type AdminAuditLog,
-  type AdminUserStateSnapshot,
   type AdminKpis,
   calculateAdminKpis,
   calculateNetRevenue,
@@ -21,6 +21,9 @@ export interface AdminDashboardData {
   kpis: AdminKpis;
   /** Pedidos de reembolso por motivo (3.3), com o código de CANCEL_REASONS. */
   cancelReasons: Record<string, number>;
+  /** 'api' = banco de produção; 'mock' = base simulada local. */
+  source: 'api' | 'mock';
+  generatedAt: string;
 }
 
 export interface AdminServiceOptions {
@@ -232,32 +235,11 @@ export const MOCK_ADMIN_AUDIT_LOGS: AdminAuditLog[] = [
   },
 ];
 
-export const MOCK_ADMIN_SNAPSHOTS: AdminUserStateSnapshot[] = [
-  {
-    id: 'snp_mock_01',
-    userId: 'usr_mock_001',
-    schemaVersion: 24,
-    sizeBytes: 430080,
-    checksumSha256: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
-    reason: 'pre_import',
-    createdAt: '2026-10-15T09:30:00Z',
-  },
-  {
-    id: 'snp_mock_02',
-    userId: 'usr_mock_001',
-    schemaVersion: 24,
-    sizeBytes: 425120,
-    checksumSha256: '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8',
-    reason: 'auto_weekly',
-    createdAt: '2026-10-08T00:00:00Z',
-  },
-];
 
 // Estado mutável em memória para sessões locais / testes
 let runtimeProfiles = structuredClone(MOCK_ADMIN_PROFILES);
 let runtimeOrders = structuredClone(MOCK_ADMIN_ORDERS);
 let runtimeAuditLogs = structuredClone(MOCK_ADMIN_AUDIT_LOGS);
-let runtimeSnapshots = structuredClone(MOCK_ADMIN_SNAPSHOTS);
 
 /**
  * Reseta o estado em memória para valores de fábrica (útil para suíte de testes)
@@ -266,7 +248,6 @@ export function resetAdminMockState(): void {
   runtimeProfiles = structuredClone(MOCK_ADMIN_PROFILES);
   runtimeOrders = structuredClone(MOCK_ADMIN_ORDERS);
   runtimeAuditLogs = structuredClone(MOCK_ADMIN_AUDIT_LOGS);
-  runtimeSnapshots = structuredClone(MOCK_ADMIN_SNAPSHOTS);
 }
 
 type Row = Record<string, any>;
@@ -276,7 +257,9 @@ const pick = (row: Row, camel: string, snake: string) => (row[camel] !== undefin
  * O admin-api devolve linhas do banco (snake_case); o painel calcula em camelCase.
  * Aceita os dois formatos, então os mocks continuam valendo.
  */
-export function normalizeAdminDashboardPayload(payload: Row): Omit<AdminDashboardData, 'kpis' | 'cancelReasons'> {
+export function normalizeAdminDashboardPayload(
+  payload: Row
+): Pick<AdminDashboardData, 'profiles' | 'orders' | 'auditLogs'> {
   const syncedAt: Record<string, string> = payload.lastSyncedAt || {};
   const profiles: AdminUserProfile[] = (payload.profiles || []).map((row: Row) => {
     const role = pick(row, 'role', 'role');
@@ -344,40 +327,71 @@ export function normalizeAdminDashboardPayload(payload: Row): Omit<AdminDashboar
 }
 
 /**
+ * Endereço de uma rota da admin-api. Aceita a URL do Supabase ou a da própria função
+ * (adminApiUrl), que o portal usa: antes o caminho saía duplicado e o painel recebia 404.
+ */
+export function adminEndpoint(apiUrl: string, route: string): string {
+  const base = apiUrl.replace(/\/+$/, '');
+  const functionBase = /\/functions\/v1\/admin-api$/.test(base) ? base : `${base}/functions/v1/admin-api`;
+  return `${functionBase}/${route}`;
+}
+
+function resolveApi(options: AdminServiceOptions) {
+  const fetchFn = options.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+  const apiUrl =
+    options.apiUrl ||
+    (typeof window !== 'undefined'
+      ? (window as { APP_CONFIG?: { SUPABASE_URL?: string } }).APP_CONFIG?.SUPABASE_URL
+      : '') ||
+    '';
+  return fetchFn && apiUrl && options.authToken ? { fetchFn, apiUrl, authToken: options.authToken } : null;
+}
+
+async function errorFrom(res: Response, fallback: string): Promise<Error> {
+  const payload = (await res.json().catch(() => ({}))) as { error?: string };
+  return new Error(payload.error || `${fallback} (erro ${res.status}).`);
+}
+
+/** POST numa rota de ação da admin-api; erro do servidor vira exceção com a mensagem dele. */
+async function postAdminAction(
+  api: NonNullable<ReturnType<typeof resolveApi>>,
+  route: string,
+  body: Record<string, unknown>,
+  fallback: string
+): Promise<void> {
+  const res = await api.fetchFn(adminEndpoint(api.apiUrl, route), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${api.authToken}` },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw await errorFrom(res, fallback);
+}
+
+/**
  * Carrega a visão consolidada do painel administrativo
  */
 export async function fetchAdminDashboard(options: AdminServiceOptions = {}): Promise<AdminDashboardData> {
-  const fetchFn = options.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
-  const apiUrl = options.apiUrl || (typeof window !== 'undefined' ? (window as { APP_CONFIG?: { SUPABASE_URL?: string } }).APP_CONFIG?.SUPABASE_URL : '');
-  const token = options.authToken;
-
-  if (fetchFn && apiUrl && token) {
-    try {
-      const endpoint = `${apiUrl.replace(/\/+$/, '')}/functions/v1/admin-api/dashboard`;
-      const res = await fetchFn(endpoint, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (res.ok) {
-        const payload = await res.json();
-        if (payload && payload.profiles && payload.orders) {
-          const { profiles, orders, auditLogs } = normalizeAdminDashboardPayload(payload);
-          return {
-            profiles,
-            orders,
-            auditLogs,
-            kpis: calculateAdminKpis(profiles, orders),
-            cancelReasons: payload.cancelReasons || {},
-          };
-        }
-      }
-    } catch {
-      // Falha de rede: recai sobre a base de simulação local
+  const api = resolveApi(options);
+  if (api) {
+    const res = await api.fetchFn(adminEndpoint(api.apiUrl, 'dashboard'), {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${api.authToken}` },
+    });
+    if (!res.ok) throw await errorFrom(res, 'Não foi possível carregar o backoffice');
+    const payload = await res.json();
+    if (!payload || !Array.isArray(payload.profiles) || !Array.isArray(payload.orders)) {
+      throw new Error('Resposta inesperada da API do backoffice.');
     }
+    const { profiles, orders, auditLogs } = normalizeAdminDashboardPayload(payload);
+    return {
+      profiles,
+      orders,
+      auditLogs,
+      kpis: calculateAdminKpis(profiles, orders),
+      cancelReasons: payload.cancelReasons || {},
+      source: 'api',
+      generatedAt: new Date().toISOString(),
+    };
   }
 
   return {
@@ -386,6 +400,8 @@ export async function fetchAdminDashboard(options: AdminServiceOptions = {}): Pr
     auditLogs: structuredClone(runtimeAuditLogs),
     kpis: calculateAdminKpis(runtimeProfiles, runtimeOrders),
     cancelReasons: {},
+    source: 'mock',
+    generatedAt: new Date().toISOString(),
   };
 }
 
@@ -401,8 +417,14 @@ export async function adminExtendUserSubscription(
   if (!reason || !reason.trim()) {
     throw new Error('Motivo da concessão é obrigatório para auditoria.');
   }
-  if (days <= 0) {
-    throw new Error('Quantidade de dias deve ser maior que zero.');
+  if (!Number.isInteger(days) || days <= 0 || days > 366) {
+    throw new Error('Quantidade de dias deve ser um número inteiro entre 1 e 366.');
+  }
+
+  const api = resolveApi(_options);
+  if (api) {
+    await postAdminAction(api, 'extend-subscription', { userId, days, reason: reason.trim() }, 'Não foi possível conceder o Pro');
+    return { success: true, newEnd: '' };
   }
 
   const user = runtimeProfiles.find(u => u.id === userId);
@@ -445,6 +467,12 @@ export async function adminChangeUserRole(
     throw new Error('Motivo da alteração de papel é obrigatório para auditoria.');
   }
 
+  const api = resolveApi(_options);
+  if (api) {
+    await postAdminAction(api, 'change-role', { userId, newRole, reason: reason.trim() }, 'Não foi possível alterar o papel');
+    return { success: true };
+  }
+
   const user = runtimeProfiles.find(u => u.id === userId);
   if (!user) {
     throw new Error('Usuário não encontrado.');
@@ -479,19 +507,10 @@ export async function adminRefundOrder(
     throw new Error('Motivo do estorno é obrigatório para auditoria.');
   }
 
-  const fetchFn = options.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
-  const apiUrl = options.apiUrl || (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_URL : '');
-  if (fetchFn && apiUrl && options.authToken) {
+  const api = resolveApi(options);
+  if (api) {
     // Dinheiro: sem recair na simulação, para nunca mostrar "estornado" sem ter gravado.
-    const res = await fetchFn(`${apiUrl.replace(/\/+$/, '')}/functions/v1/admin-api/mark-refunded`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${options.authToken}` },
-      body: JSON.stringify({ orderId, reason: reason.trim() }),
-    });
-    if (!res.ok) {
-      const payload = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(payload.error || 'Não foi possível marcar o pedido como estornado.');
-    }
+    await postAdminAction(api, 'mark-refunded', { orderId, reason: reason.trim() }, 'Não foi possível marcar o pedido como estornado');
     return { success: true };
   }
 
@@ -523,45 +542,36 @@ export async function adminRefundOrder(
 }
 
 /**
- * Consulta snapshots de histórico de um aluno
+ * Tira o Pro concedido (cortesia ou teste): a conta volta ao Free na hora.
  */
-export async function adminFetchUserSnapshots(
+export async function adminRevokePro(
   userId: string,
-  _options: AdminServiceOptions = {}
-): Promise<AdminUserStateSnapshot[]> {
-  return runtimeSnapshots.filter(s => s.userId === userId);
-}
-
-/**
- * Restaura um snapshot anterior (Time-Machine / Rollback de suporte)
- */
-export async function adminRestoreUserSnapshot(
-  snapshotId: string,
   reason: string,
-  _options: AdminServiceOptions = {}
+  options: AdminServiceOptions = {}
 ): Promise<{ success: boolean }> {
   if (!reason || !reason.trim()) {
-    throw new Error('Motivo da restauração é obrigatório para auditoria.');
+    throw new Error('Motivo para tirar o Pro é obrigatório para auditoria.');
+  }
+  const api = resolveApi(options);
+  if (api) {
+    await postAdminAction(api, 'revoke-pro', { userId, reason: reason.trim() }, 'Não foi possível tirar o Pro');
+    return { success: true };
   }
 
-  const snapshot = runtimeSnapshots.find(s => s.id === snapshotId);
-  if (!snapshot) {
-    throw new Error('Snapshot não encontrado.');
-  }
-
+  const user = runtimeProfiles.find(u => u.id === userId);
+  if (!user) throw new Error('Usuário não encontrado.');
+  const previous = { plan: user.planTier, status: user.subscriptionStatus, end: user.subscriptionPeriodEnd };
+  user.planTier = 'free';
+  user.subscriptionStatus = 'inactive';
+  user.subscriptionPeriodEnd = new Date().toISOString();
   runtimeAuditLogs.unshift({
     id: `log_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
     adminUserId: 'admin_current',
-    targetUserId: snapshot.userId,
-    action: 'snapshot_restored',
+    targetUserId: userId,
+    action: 'pro_revoked',
     reason: reason.trim(),
-    metadata: {
-      snapshot_id: snapshotId,
-      schema_version: snapshot.schemaVersion,
-      checksum: snapshot.checksumSha256,
-    },
+    metadata: { previous_plan: previous.plan, previous_status: previous.status, previous_end: previous.end },
     createdAt: new Date().toISOString(),
   });
-
   return { success: true };
 }

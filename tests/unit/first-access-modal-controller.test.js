@@ -26,8 +26,6 @@ test('first-access-modal-controller — inicializa fechado e responde a open/clo
   assert.equal(controller.getActiveView(), 'landing');
   controller.openPaywall('annual', 'Simulador');
   assert.equal(controller.getActiveView(), 'paywall');
-  controller.openAdmin();
-  assert.equal(controller.getActiveView(), 'admin');
   controller.openLegal('terms');
   assert.equal(controller.getActiveView(), 'legal');
   controller.openCatalog();
@@ -93,10 +91,11 @@ test('first-access-modal-controller — checkAndTrigger não abre quando já há
   assert.equal(controller.isOpen(), false);
 });
 
-test('first-access-modal-controller — checkAndTrigger abre admin quando ?admin=1', () => {
+test('first-access-modal-controller — ?admin=1 leva ao portal de analytics, sem backoffice no app', () => {
   const mockContainer = { _preactRoot: null };
+  const assigned = [];
   const mockWindow = {
-    location: { search: '?admin=1' },
+    location: { search: '?admin=1', assign: url => assigned.push(url) },
     document: {},
     addEventListener: () => {},
   };
@@ -113,8 +112,8 @@ test('first-access-modal-controller — checkAndTrigger abre admin quando ?admin
 
   const didTrigger = controller.checkAndTrigger();
   assert.equal(didTrigger, true);
-  assert.equal(controller.isOpen(), true);
-  assert.equal(controller.getActiveView(), 'admin');
+  assert.deepEqual(assigned, ['/analytics.html']);
+  assert.equal(controller.isOpen(), false);
 });
 
 test('first-access-modal-controller — checkAndTrigger abre legal quando ?legal=privacy', () => {
@@ -193,8 +192,7 @@ test('first-access-modal-controller — bindGlobalTriggers expõe __EXTRATO_MODA
 
   // Testar chamada direta via __EXTRATO_MODALS__
   mockWindow.__EXTRATO_MODALS__.openAdmin();
-  assert.equal(controller.isOpen(), true);
-  assert.equal(controller.getActiveView(), 'admin');
+  assert.equal(controller.getActiveView(), 'closed');
 
   // Testar disparo de evento
   assert.ok(listeners['open-legal-terms']);

@@ -22,7 +22,6 @@ import {
 } from '../../domain/analytics/analytics-auth-gate.js';
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
-import { Card } from '../primitives/card.js';
 import { Icon } from '../primitives/icon.js';
 import { Tabs } from '../primitives/tabs.js';
 import { AdminDashboardView } from './AdminDashboardView.js';
@@ -54,7 +53,6 @@ export function AnalyticsPortalShell({ authService, backendConfig }: AnalyticsPo
     buildSandboxAppAnalyticsSnapshot(undefined, backendConfig.posthogProjectUrl)
   );
   const [loadingSnapshot, setLoadingSnapshot] = useState(false);
-  const [adminModalOpen, setAdminModalOpen] = useState(false);
 
   useEffect(() => {
     const unsubscribe = authService.onAuthStateChanged(profile => {
@@ -113,7 +111,6 @@ export function AnalyticsPortalShell({ authService, backendConfig }: AnalyticsPo
 
   async function handleSignOut() {
     await signOutAnalyticsPortal(authService);
-    setAdminModalOpen(false);
     setResolution({ status: 'unauthenticated' });
   }
 
@@ -149,7 +146,7 @@ export function AnalyticsPortalShell({ authService, backendConfig }: AnalyticsPo
                 ? 'Sandbox local'
                 : viewModel.source === 'api'
                   ? 'Dados em produção'
-                  : 'Fallback local'}
+                  : 'Dados fictícios: a API não respondeu'}
             </Badge>
           </div>
 
@@ -171,9 +168,9 @@ export function AnalyticsPortalShell({ authService, backendConfig }: AnalyticsPo
             value={activeTab}
             onValueChange={id => setActiveTab(id as PortalTab)}
             items={[
-              { id: 'usage', label: 'Uso do App (Produto & PostHog)' },
-              { id: 'study', label: 'Analytics de Estudo' },
-              { id: 'backoffice', label: 'Backoffice SaaS' },
+              { id: 'usage', label: 'Uso do app' },
+              { id: 'study', label: 'Estudos' },
+              { id: 'backoffice', label: 'Backoffice' },
             ]}
           />
 
@@ -216,34 +213,9 @@ export function AnalyticsPortalShell({ authService, backendConfig }: AnalyticsPo
         ) : null}
 
         {activeTab === 'backoffice' ? (
-          <Card className="p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="space-y-1">
-                <h2 className="text-lg font-semibold text-heading">
-                  Painel Administrativo e Backoffice SaaS
-                </h2>
-                <p className="text-sm text-secondary">
-                  Gerencie usuários, assinaturas, snapshots e trilha de auditoria.
-                </p>
-              </div>
-              <Button
-                variant="primary"
-                iconLeft="shield"
-                onClick={() => setAdminModalOpen(true)}
-              >
-                Abrir Backoffice Completo
-              </Button>
-            </div>
-          </Card>
+          <AdminDashboardView apiUrl={backendConfig.adminApiUrl} authToken={session.authToken} />
         ) : null}
       </main>
-
-      <AdminDashboardView
-        open={adminModalOpen}
-        onClose={() => setAdminModalOpen(false)}
-        apiUrl={backendConfig.adminApiUrl}
-        authToken={session.authToken}
-      />
     </div>
   );
 }
