@@ -1,6 +1,6 @@
 import { isTopicInExamScope, resolveExamScope } from './exam-scope.js';
 
-type Row = Record<string, any>;
+export type Row = Record<string, any>;
 
 const topicIdOf = (record: Row | null | undefined) => record?.topicId || record?.topicRef || null;
 const subjectIdOf = (record: Row | null | undefined) =>

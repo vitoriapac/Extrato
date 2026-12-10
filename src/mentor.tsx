@@ -19,6 +19,12 @@ function formatDateBr(iso: string | null | undefined): string {
   return iso;
 }
 
+// Dias inteiros entre a geração do resumo e agora (0 = hoje).
+function daysSince(iso: string | null | undefined): number {
+  const time = iso ? new Date(iso).getTime() : NaN;
+  return Number.isNaN(time) ? 0 : Math.max(0, Math.floor((Date.now() - time) / 86_400_000));
+}
+
 export function MentorSnapshotView() {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = useState<string>('');
@@ -84,10 +90,10 @@ export function MentorSnapshotView() {
         <h1>Acompanhamento indisponível</h1>
         <p class="lead">{errorMsg}</p>
         <div class="guide-cta-box">
-          <h2>Gerencie seus alunos no Extrato</h2>
+          <h2>Peça um link novo ao aluno</h2>
           <p>
-            Peça ao aluno que gere um novo link em Minha conta ou conheça a ferramenta gratuita
-            para organizar revisões, ciclos e simulados.
+            O aluno gera outro em Minha conta, no Extrato de Estudos: a ferramenta gratuita em que
+            ele organiza revisões, ciclos e simulados.
           </p>
           <div class="guide-actions">
             <a class="cta-accent" href="/">
@@ -100,6 +106,7 @@ export function MentorSnapshotView() {
   }
 
   const { snapshot, label, expiresAt } = payload;
+  const age = daysSince(snapshot.generatedAtIso);
 
   return (
     <main class="pub-main pub-main--wide">
@@ -112,8 +119,13 @@ export function MentorSnapshotView() {
         <p class="lead">
           {snapshot.examTitle ? `Objetivo: ${snapshot.examTitle} · ` : ''}
           {snapshot.examDateIso ? `Prova em ${formatDateBr(snapshot.examDateIso)} · ` : ''}
-          Snapshot gerado em {formatDateBr(snapshot.generatedAtIso)}
-          {expiresAt ? ` · Link válido até ${formatDateBr(expiresAt)}` : ''}.
+          {expiresAt ? `Link válido até ${formatDateBr(expiresAt)}` : ''}
+        </p>
+        <p class={age > 7 ? 'mentor-freshness mentor-freshness--stale' : 'mentor-freshness'}>
+          <strong>Dados de {formatDateBr(snapshot.generatedAtIso)}</strong>
+          {age > 7
+            ? ` · há ${age} dias. O resumo se atualiza quando o aluno abre o app; estes números podem estar desatualizados.`
+            : ' · o resumo se atualiza sempre que o aluno abre o app.'}
         </p>
       </div>
 
@@ -144,7 +156,7 @@ export function MentorSnapshotView() {
       <h2>Desempenho por disciplina (últimos 30 dias)</h2>
       {snapshot.subjects.length > 0 ? (
         <div class="table-wrap">
-          <table>
+          <table class="mentor-subjects">
             <thead>
               <tr>
                 <th scope="col">Disciplina</th>
@@ -163,15 +175,19 @@ export function MentorSnapshotView() {
               </tr>
             </thead>
             <tbody>
-              {snapshot.subjects.map(subj => (
-                <tr key={subj.name}>
+              {snapshot.subjects.map((subj, index) => (
+                <tr key={`${index}-${subj.name}`}>
                   <th scope="row">{subj.name}</th>
-                  <td class="num">{formatMentorDuration(subj.minutes30d)}</td>
-                  <td class="num">{subj.questions30d}</td>
-                  <td class="num">
+                  <td class="num" data-label="Tempo (30d)">
+                    {formatMentorDuration(subj.minutes30d)}
+                  </td>
+                  <td class="num" data-label="Questões">
+                    {subj.questions30d}
+                  </td>
+                  <td class="num" data-label="Acerto">
                     {subj.accuracyPercent30d !== null ? `${subj.accuracyPercent30d}%` : '—'}
                   </td>
-                  <td class="num">
+                  <td class="num" data-label="Tópicos concluídos">
                     {subj.topicsCompleted} / {subj.topicsTotal}
                   </td>
                 </tr>
@@ -184,10 +200,10 @@ export function MentorSnapshotView() {
       )}
 
       <div class="guide-cta-box">
-        <h2>Gerencie seus alunos no Extrato</h2>
+        <h2>Como o aluno registra estes números</h2>
         <p>
-          Ciclos ponderados, caderno de erros com revisão espaçada SM-2 e relatórios semanais sem
-          planilhas manuais.
+          No Extrato de Estudos: ciclos ponderados, caderno de erros com revisão espaçada SM-2 e
+          relatórios semanais sem planilhas manuais. Gratuito para começar.
         </p>
         <div class="guide-actions">
           <a class="cta-accent" href="/">

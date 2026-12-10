@@ -2,6 +2,8 @@ import { useState } from 'preact/hooks';
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
+import { InputField } from '../primitives/input-field.js';
+import { pluralize } from '../../core/utils.js';
 
 export interface MentorLinkSummary {
   id: string;
@@ -10,6 +12,7 @@ export interface MentorLinkSummary {
   expiresAt: string;
   viewCount: number;
   lastViewedAt: string | null;
+  generatedAt?: string | null;
 }
 
 export interface MentorShareCardProps {
@@ -19,7 +22,8 @@ export interface MentorShareCardProps {
   onRevokeLink: (linkId: string) => Promise<{ ok: boolean; error?: string }>;
 }
 
-function formatDateBr(iso: string): string {
+function formatDateBr(iso: string | null | undefined): string {
+  if (!iso) return '';
   try {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '';
@@ -44,19 +48,24 @@ export function MentorShareCard({
   const [createdUrl, setCreatedUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mentorName, setMentorName] = useState('');
+  // Revogar pede um segundo clique: o mentor perde o acesso e o endereço não volta.
+  const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
 
   async function handleCreate() {
     if (creating) return;
     setCreating(true);
     setError(null);
     setCreatedUrl(null);
-    const res = await onCreateLink('Acompanhamento semanal');
+    const name = mentorName.trim();
+    const res = await onCreateLink(name ? `Mentor: ${name}` : 'Acompanhamento semanal');
     setCreating(false);
     if (!res.ok || !res.shareUrl) {
       setError(res.error || 'Não foi possível gerar o link agora.');
       return;
     }
     setCreatedUrl(res.shareUrl);
+    setMentorName('');
     try {
       await navigator.clipboard?.writeText(res.shareUrl);
       setCopied(true);
@@ -79,6 +88,11 @@ export function MentorShareCard({
 
   async function handleRevoke(linkId: string) {
     if (revokingId) return;
+    if (confirmRevokeId !== linkId) {
+      setConfirmRevokeId(linkId);
+      return;
+    }
+    setConfirmRevokeId(null);
     setRevokingId(linkId);
     setError(null);
     const res = await onRevokeLink(linkId);
@@ -100,18 +114,28 @@ export function MentorShareCard({
             </span>
             <span class="text-xs text-content-secondary leading-relaxed">
               Gera um link somente-leitura (validade de 30 dias) com horas, acertos e tópicos
-              concluídos — sem anotações pessoais.
+              concluídos do concurso em foco, sem anotações pessoais. O resumo se atualiza sempre
+              que você abre o app.
             </span>
           </div>
         </div>
         {links.length > 0 && (
           <Badge variant="info" className="rounded">
-            {links.length} ativo(s)
+            {pluralize(links.length, 'ativo')}
           </Badge>
         )}
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-end gap-2">
+        <InputField
+          label="Nome do mentor (opcional)"
+          size="compact"
+          maxLength={50}
+          value={mentorName}
+          onInput={e => setMentorName((e.target as HTMLInputElement).value)}
+          placeholder="Ex.: Prof. Carla"
+          hint="Ajuda a saber qual link revogar depois."
+        />
         <Button
           variant="secondary"
           size="small"
@@ -125,6 +149,7 @@ export function MentorShareCard({
       </div>
 
       {createdUrl && (
+        <div class="flex flex-col gap-1.5">
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-default border border-border-default bg-surface-card">
           <code class="flex-1 text-xs font-data text-content-primary truncate">{createdUrl}</code>
           <Button
@@ -136,6 +161,10 @@ export function MentorShareCard({
           >
             {copied ? 'Link copiado' : 'Copiar link'}
           </Button>
+        </div>
+        <p class="text-xs text-content-secondary m-0">
+          Copie e envie agora: por segurança, o endereço não aparece de novo. Se perder, gere outro.
+        </p>
         </div>
       )}
 
@@ -149,17 +178,24 @@ export function MentorShareCard({
               <div class="flex flex-col">
                 <span class="font-medium text-content-primary">{link.label}</span>
                 <span class="text-content-secondary">
-                  Expira em {formatDateBr(link.expiresAt)} · {link.viewCount} acesso(s)
+                  Expira em {formatDateBr(link.expiresAt)} · {pluralize(link.viewCount, 'acesso')}
+                  {link.lastViewedAt ? ` · último em ${formatDateBr(link.lastViewedAt)}` : ''}
+                  {link.generatedAt ? ` · resumo de ${formatDateBr(link.generatedAt)}` : ''}
                 </span>
               </div>
               <Button
-                variant="ghost"
+                variant={confirmRevokeId === link.id ? 'danger' : 'ghost'}
                 size="small"
                 disabled={revokingId === link.id}
                 onClick={() => void handleRevoke(link.id)}
-                className="rounded text-danger"
+                onBlur={() => setConfirmRevokeId(id => (id === link.id ? null : id))}
+                className={confirmRevokeId === link.id ? 'rounded' : 'rounded text-danger'}
               >
-                {revokingId === link.id ? 'Revogando…' : 'Revogar'}
+                {revokingId === link.id
+                  ? 'Revogando…'
+                  : confirmRevokeId === link.id
+                    ? 'Confirmar: o mentor perde o acesso'
+                    : 'Revogar'}
               </Button>
             </li>
           ))}

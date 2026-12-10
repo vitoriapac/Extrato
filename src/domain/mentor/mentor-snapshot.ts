@@ -4,6 +4,7 @@
  */
 import { addLocalDays } from '../../core/date-utils.js';
 import { formatStudyDuration } from '../analytics/weekly-share-card.js';
+import { classifyEvidenceScope, indexExamTopics, type Row } from '../exams/exam-evidence-scope.js';
 
 export interface MentorSubjectSummary {
   name: string;
@@ -59,8 +60,28 @@ export function buildSanitizedMentorSnapshot(
   const start30d = addLocalDays(todayIso, -29) ?? todayIso;
 
   const rawSubjects = Array.isArray(state.subjects) ? state.subjects : [];
-  const rawSessions = Array.isArray(state.studySessions) ? state.studySessions : [];
-  const rawQuestions = Array.isArray(state.questoes) ? state.questoes : [];
+  // Horas e questões no recorte do concurso em foco, como no app; a sequência conta qualquer estudo.
+  const blueprint =
+    state.examBlueprint && typeof state.examBlueprint === 'object'
+      ? (state.examBlueprint as Record<string, unknown>)
+      : {};
+  const activeExamTags = Array.isArray(blueprint.activeExamTags)
+    ? (blueprint.activeExamTags as string[])
+    : [];
+  const examIndex = indexExamTopics(rawSubjects as Row[]);
+  const inExamScope = (record: unknown) =>
+    !activeExamTags.length ||
+    (Boolean(record) &&
+      typeof record === 'object' &&
+      classifyEvidenceScope(
+        record as Row,
+        rawSubjects as Row[],
+        activeExamTags,
+        examIndex
+      ).includedInExamMetrics);
+  const allSessions = Array.isArray(state.studySessions) ? state.studySessions : [];
+  const rawSessions = allSessions.filter(inExamScope);
+  const rawQuestions = (Array.isArray(state.questoes) ? state.questoes : []).filter(inExamScope);
 
   const subjectById = new Map<
     string,
@@ -100,12 +121,15 @@ export function buildSanitizedMentorSnapshot(
   const activeDatesAll = new Set<string>();
   const activeDates7d = new Set<string>();
 
+  for (const entry of allSessions) {
+    const date = String((entry as { date?: unknown } | null)?.date || '').slice(0, 10);
+    if (ISO_DATE_RE.test(date)) activeDatesAll.add(date);
+  }
   for (const entry of rawSessions) {
     if (!entry || typeof entry !== 'object') continue;
     const ses = entry as Record<string, unknown>;
     const date = String(ses.date || '').slice(0, 10);
     if (!ISO_DATE_RE.test(date)) continue;
-    activeDatesAll.add(date);
     const mins = Math.max(0, Math.round(Number(ses.durationMinutes ?? ses.minutes ?? 0) || 0));
     if (date >= start7d && date <= todayIso) {
       last7dMinutes += mins;

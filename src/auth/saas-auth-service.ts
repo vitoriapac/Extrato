@@ -165,6 +165,8 @@ export interface MentorLinkItem {
   expiresAt: string;
   viewCount: number;
   lastViewedAt: string | null;
+  /** Data do resumo que o mentor vê agora. */
+  generatedAt: string | null;
 }
 
 export interface SaaSAuthService {
@@ -199,6 +201,7 @@ export interface SaaSAuthService {
     label?: string
   ) => Promise<{ ok: boolean; shareUrl?: string; link?: MentorLinkItem; error?: string }>;
   revokeMentorLink: (linkId: string) => Promise<{ ok: boolean; error?: string }>;
+  refreshMentorLinks: (snapshot: SanitizedMentorSnapshot) => Promise<number | null>;
   getCachedProfile: () => CachedUserProfile | null;
   setCachedProfile: (profile: CachedUserProfile | null) => void;
   onAuthStateChanged: (listener: (profile: CachedUserProfile | null) => void) => () => void;
@@ -981,6 +984,7 @@ export function createSaaSAuthService({
         expiresAt: String(row.expires_at || row.expiresAt || ''),
         viewCount: Number(row.view_count ?? row.viewCount ?? 0),
         lastViewedAt: (row.last_viewed_at ?? row.lastViewedAt ?? null) as string | null,
+        generatedAt: (row.generated_at ?? row.generatedAt ?? null) as string | null,
       }));
     } catch {
       return [];
@@ -1023,6 +1027,7 @@ export function createSaaSAuthService({
           expiresAt: data.expiresAt || '',
           viewCount: 0,
           lastViewedAt: null,
+          generatedAt: snapshot.generatedAtIso,
         },
       };
     } catch {
@@ -1052,6 +1057,24 @@ export function createSaaSAuthService({
     }
   }
 
+  /** Troca o resumo dos links ativos pelo atual. Devolve quantos links foram atualizados (null em falha). */
+  async function refreshMentorLinks(snapshot: SanitizedMentorSnapshot): Promise<number | null> {
+    const token = await getClerkToken();
+    if (!baseUrl || !token) return null;
+    try {
+      const response = await fetchImpl(`${baseUrl}/functions/v1/mentor-snapshot`, {
+        method: 'POST',
+        headers: buildSupabaseHeaders(token),
+        body: JSON.stringify({ action: 'refresh', snapshot }),
+      });
+      if (!response.ok) return null;
+      const data = (await response.json().catch(() => ({}))) as { updated?: number };
+      return Number(data.updated ?? 0);
+    } catch {
+      return null;
+    }
+  }
+
   return Object.freeze({
     initializeClerk,
     joinProWaitlist,
@@ -1069,6 +1092,7 @@ export function createSaaSAuthService({
     listMentorLinks,
     createMentorLink,
     revokeMentorLink,
+    refreshMentorLinks,
     isClerkLoaded,
     getClerkToken,
     openClerkSignIn,

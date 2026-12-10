@@ -190,3 +190,26 @@ test('handoffs de meta de questões, pesos e SM-2 validam TTL, limpam URL e não
   assert.equal(loadedWeights, null);
   assert.match(toast, /demonstração/);
 });
+
+test('buildSanitizedMentorSnapshot usa só horas e questões do concurso em foco; a sequência conta tudo', () => {
+  const state = {
+    examBlueprint: { activeExamTags: ['trf'] },
+    subjects: [{ id: 's1', name: 'Português', topics: [] }],
+    studySessions: [
+      { date: '2026-12-09', subjectId: 's1', minutes: 60, examScope: ['trf'] },
+      { date: '2026-12-08', subjectId: 's1', minutes: 90, examScope: ['outro'] },
+    ],
+    questoes: [
+      { date: '2026-12-09', subjectId: 's1', resolved: 10, correct: 5, examScope: ['trf'] },
+      { date: '2026-12-09', subjectId: 's1', resolved: 10, correct: 10, examScope: ['outro'] },
+    ],
+  };
+  const snap = buildSanitizedMentorSnapshot(state, {
+    todayIso: '2026-12-09',
+    generatedAtIso: '2026-12-09T12:00:00.000Z',
+  });
+  assert.equal(snap.last7dMinutes, 60);
+  assert.equal(snap.questions30d, 10);
+  assert.equal(snap.accuracyPercent30d, 50);
+  assert.equal(snap.streakDays, 2);
+});

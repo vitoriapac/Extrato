@@ -6,6 +6,8 @@
  * - GET  ?token=<opaco> (público): retorna o snapshot sanitizado somente-leitura e registra leitura
  * - POST { action: 'create', label?, snapshot } (autenticado, Pro/Mentor): cria novo link (30d)
  * - POST { action: 'revoke', linkId } (autenticado): revoga o link imediatamente
+ * - POST { action: 'refresh', snapshot } (autenticado, Pro/Mentor): troca o resumo de todos os links
+ *   ativos pelo atual, sem mudar o endereço; o app chama ao abrir.
  */
 
 import { serveWithAlerts } from '../_shared/ops-alert.ts';
@@ -100,7 +102,7 @@ serveWithAlerts('mentor-snapshot', async (req: Request) => {
     const nowIso = new Date().toISOString();
     const { data: rows, error } = await admin
       .from('mentor_share_links')
-      .select('id, label, created_at, expires_at, last_viewed_at, view_count')
+      .select('id, label, created_at, expires_at, last_viewed_at, view_count, generated_at:snapshot->>generatedAtIso')
       .eq('user_id', auth.profile.id)
       .is('revoked_at', null)
       .gt('expires_at', nowIso)
@@ -144,7 +146,7 @@ serveWithAlerts('mentor-snapshot', async (req: Request) => {
     return Response.json({ ok: true }, { headers: CORS_HEADERS });
   }
 
-  if (body.action !== 'create') {
+  if (body.action !== 'create' && body.action !== 'refresh') {
     return Response.json({ error: 'Ação inválida.' }, { status: 400, headers: CORS_HEADERS });
   }
 
@@ -168,6 +170,20 @@ serveWithAlerts('mentor-snapshot', async (req: Request) => {
   }
 
   const nowIso = new Date().toISOString();
+  if (body.action === 'refresh') {
+    const { data: updated, error } = await admin
+      .from('mentor_share_links')
+      .update({ snapshot })
+      .eq('user_id', auth.profile.id)
+      .is('revoked_at', null)
+      .gt('expires_at', nowIso)
+      .select('id');
+    if (error) {
+      return Response.json({ error: 'Falha ao atualizar o resumo.' }, { status: 500, headers: CORS_HEADERS });
+    }
+    return Response.json({ ok: true, updated: updated?.length ?? 0 }, { headers: CORS_HEADERS });
+  }
+
   const { count } = await admin
     .from('mentor_share_links')
     .select('id', { count: 'exact', head: true })

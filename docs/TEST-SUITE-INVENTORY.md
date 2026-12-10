@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-462 arquivos Node e 90 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+463 arquivos Node e 90 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -322,6 +322,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/load-persisted-state.test.js | node | Estado | critical | — | contract | none |
 | tests/unit/local-usage-telemetry.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/master-renderer.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/mentor-share-card.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/mentor-snapshot.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/mixed-review-batch.test.js | node | Revisões | functional | — | contract | none |
 | tests/unit/modal-dialogs.test.js | node | Aplicação | functional | — | contract | none |

@@ -709,7 +709,7 @@ export function AuthAccountModal({
 
           {/* Conectar celular em 10s (QR Code) + Mentor + Programa de indicação (+30 dias) */}
           {isPaid && <ConnectMobileCard />}
-          {isPaid && !isTrial && onCreateMentorLink && onRevokeMentorLink && (
+          {isPaid && onCreateMentorLink && onRevokeMentorLink && (
             <MentorShareCard
               links={mentorLinks}
               loading={mentorLinksLoading}

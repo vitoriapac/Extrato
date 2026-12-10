@@ -205,6 +205,39 @@ function weeklyDigestSummary(displayName?: string | null) {
 }
 
 /** Retrato para os e-mails de acompanhamento: só contagens e a data do último estudo. */
+// '0' = a conta não tem link de mentor ativo: o app não reenvia o resumo a cada abertura.
+const MENTOR_LINKS_MARKER_KEY = 'studytrack.mentorLinksActive';
+function readMentorLinksMarker(): string | null {
+  try {
+    return localStorage.getItem(MENTOR_LINKS_MARKER_KEY);
+  } catch {
+    return null;
+  }
+}
+function writeMentorLinksMarker(value: '0' | '1'): void {
+  try {
+    localStorage.setItem(MENTOR_LINKS_MARKER_KEY, value);
+  } catch {
+    // Sem storage, o app só reenvia o resumo na próxima abertura.
+  }
+}
+
+async function currentMentorSnapshot(displayName?: string | null) {
+  let localState: unknown = {};
+  try {
+    localState = JSON.parse(repositoryReadLocalState(STORAGE_KEY) || '{}');
+  } catch {
+    localState = {};
+  }
+  const { buildSanitizedMentorSnapshot } = await import('../../domain/mentor/mentor-snapshot.js');
+  const card = getWeeklyShareCardData({ displayName });
+  return buildSanitizedMentorSnapshot(localState, {
+    displayName,
+    todayIso: card.periodEnd,
+    generatedAtIso: new Date().toISOString(),
+  });
+}
+
 function studySnapshot() {
   const card = getWeeklyShareCardData();
   let sessions: WeeklyShareSessionInput[] = [];
@@ -571,20 +604,30 @@ export function SaaSAccountIsland() {
   }, [pdfPreviewOpen, PdfModalComp]);
 
   useEffect(() => {
-    if (!accountOpen || !sessionReady || !hasPaidPlan || profile?.subscriptionStatus === 'trialing') {
-      return;
-    }
+    if (!accountOpen || !sessionReady || !hasPaidPlan) return;
     let cancelled = false;
     setMentorLinksLoading(true);
     void authService.listMentorLinks().then(list => {
       if (cancelled) return;
+      // Link criado em outro aparelho também passa a ser atualizado neste (lista vazia pode ser falha de rede).
+      if (list.length > 0) writeMentorLinksMarker('1');
       setMentorLinks(list);
       setMentorLinksLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, [accountOpen, sessionReady, hasPaidPlan, profile?.subscriptionStatus, authService]);
+  }, [accountOpen, sessionReady, hasPaidPlan, authService]);
+
+  // O mentor vê o resumo de quando o app foi aberto pela última vez, não o do dia em que o link nasceu.
+  useEffect(() => {
+    if (!sessionReady || !hasPaidPlan || readMentorLinksMarker() === '0') return;
+    void currentMentorSnapshot(profile?.displayName)
+      .then(snapshot => authService.refreshMentorLinks(snapshot))
+      .then(updated => {
+        if (updated != null) writeMentorLinksMarker(updated > 0 ? '1' : '0');
+      });
+  }, [authService, sessionReady, hasPaidPlan, profile?.userId]);
 
   async function handleSelectCheckout(
     cycle: BillingCycle,
@@ -659,21 +702,10 @@ export function SaaSAccountIsland() {
   }
 
   async function handleCreateMentorLink(label?: string) {
-    let localState: unknown = {};
-    try {
-      localState = JSON.parse(repositoryReadLocalState(STORAGE_KEY) || '{}');
-    } catch {
-      localState = {};
-    }
-    const { buildSanitizedMentorSnapshot } = await import('../../domain/mentor/mentor-snapshot.js');
-    const card = getWeeklyShareCardData({ displayName: profile?.displayName });
-    const snapshot = buildSanitizedMentorSnapshot(localState, {
-      displayName: profile?.displayName,
-      todayIso: card.periodEnd,
-      generatedAtIso: new Date().toISOString(),
-    });
+    const snapshot = await currentMentorSnapshot(profile?.displayName);
     const res = await authService.createMentorLink(snapshot, label);
     if (res.ok && res.link) {
+      writeMentorLinksMarker('1');
       setMentorLinks(prev => [res.link!, ...prev]);
       track('mentor_link_created', { featureKey: 'mentor_share' });
     }
