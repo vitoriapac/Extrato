@@ -66,6 +66,7 @@ import { renderCompactHeader, renderHeroHeader } from '../../renderers/header-re
 import { renderMiniComparisonChart } from '../../performance/weekly-performance-brief-renderer.js';
 import { buildExamTodaySignals } from '../../../application/analytics/build-exam-today-signals.js';
 import { ExamTodaySignalsView } from '../../renderers/exam-today-renderer.js';
+import { setReviewBadge } from '../../pwa-device.js';
 
 /** Props do selo "+N provas": foco manual vem de examFocusOverride; onFocus é o commit do foco. */
 export function examOthersBadgeProps(
@@ -781,6 +782,11 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
         .length +
       (state.reviewAgenda || []).filter((a: any) => a.date >= today && a.status !== 'Concluído')
         .length;
+    setReviewBadge(
+      (state.reviewAgenda || []).filter(
+        (a: any) => a.date && a.date <= today && a.status !== 'Concluído'
+      ).length
+    );
     const activityDates = deps.getActivityDates ? deps.getActivityDates() : new Set<string>();
     const rollingWeeks = calculateRollingWeeksConsistency({
       activeDates: activityDates,

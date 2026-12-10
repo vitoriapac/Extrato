@@ -88,7 +88,10 @@ test('configuração estratégica comunica herança e conquista de cem horas', a
   await openPlanningSubtab(page, 'prova');
   await expect(page.locator('#subjectTargetEditor')).toContainText('Prioridade');
   // A meta de domínio herdada da geral aparece como sugestão (placeholder), não como valor salvo.
-  await expect(page.locator('#subjectTargetEditor [data-field="mastery"]').first()).toHaveAttribute('placeholder', '80');
+  await expect(page.locator('#subjectTargetEditor [data-field="mastery"]').first()).toHaveAttribute(
+    'placeholder',
+    '80'
+  );
   await activateTab(page, 'dashboard');
   await expect
     .poll(() =>
@@ -563,7 +566,7 @@ test('barra inferior com ícones mantém nome acessível, toque de 44 px e menu 
   // The click lands on the icon, not on the button itself.
   await page.locator('#moreTabButton svg').click();
   await expect(page.locator('#mobileMoreMenu')).toBeVisible();
-  await page.getByRole('menuitem', { name: 'Planejamento' }).click();
+  await page.locator('#mobileMoreMenu').getByRole('button', { name: 'Planejamento' }).click();
   await expect(page.locator('#panel-metas')).toBeVisible();
 });
 test('prontidão no topo tem anel e tendência acessíveis; sem dados não mostra zero', async ({
@@ -583,7 +586,9 @@ test('prontidão no topo tem anel e tendência acessíveis; sem dados não mostr
     /histórico insuficiente/
   );
 
-  await page.locator('.readiness-factor-action', { hasText: 'Domínio: registrar questões' }).evaluate(node => node.click());
+  await page
+    .locator('.readiness-factor-action', { hasText: 'Domínio: registrar questões' })
+    .evaluate(node => node.click());
   await expect(page.locator('#panel-questoes')).toBeVisible();
 
   await openDemo(page);
@@ -693,7 +698,9 @@ test('gráficos do Planejamento, Questões e Calendário descrevem os valores em
   await openPlanningSubtab(page, 'historico');
   const series = page.getByRole('img', { name: /^Agendado e estudado por semana: / });
   await expect(series).toBeAttached();
-  await expect(page.locator('#weeklyHistorySeries .chart-columns__bar--primary').first()).toBeAttached();
+  await expect(
+    page.locator('#weeklyHistorySeries .chart-columns__bar--primary').first()
+  ).toBeAttached();
   await openPlanningSubtab(page, 'semana');
   const week = page.getByRole('img', { name: /^Capacidade, tarefa marcada e estudado por dia: / });
   await expect(week).toBeVisible();
@@ -750,18 +757,17 @@ test('alvos de toque móveis, modo foco inerte, envio de metas e indicador de sa
   expect(await page.locator('.today-layout-grid__side').evaluate(el => el.inert)).toBe(false);
   await expect(page.locator('#appFooter')).toBeVisible();
 
-  // Scrim do menu Mais no mobile aparece quando aberto e fecha ao tocar fora
+  // Folha do menu Mais no mobile abre e fecha ao tocar fora (no fundo do diálogo)
   await page.locator('#moreTabButton').click();
-  await expect(page.locator('.mobile-more-scrim')).toBeVisible();
-  await page.locator('.mobile-more-scrim').click({ position: { x: 20, y: 120 } });
-  await expect(page.locator('.mobile-more-scrim')).toHaveCount(0);
+  await expect(page.locator('#mobileMoreMenu')).toBeVisible();
+  await page.mouse.click(20, 120);
+  await expect(page.locator('#mobileMoreMenu')).toBeHidden();
 
   // Tabela unificada de metas por disciplina remove e restaura a meta semanal de questões via Enter
   await activateTab(page, 'metas');
   await openPlanningSubtab(page, 'prova');
   const weekly = page.locator('#subjectTargetEditor [data-field="weekly"]');
-  const filled = () =>
-    weekly.evaluateAll(items => items.filter(item => item.value !== '').length);
+  const filled = () => weekly.evaluateAll(items => items.filter(item => item.value !== '').length);
   const initialCount = await filled();
   expect(initialCount).toBeGreaterThan(0);
   const filledIndex = await weekly.evaluateAll(items => items.findIndex(item => item.value !== ''));
@@ -770,7 +776,9 @@ test('alvos de toque móveis, modo foco inerte, envio de metas e indicador de sa
   await field.fill('');
   await field.press('Enter');
   await expect.poll(filled).toBe(initialCount - 1);
-  const again = page.locator(`#subjectTargetEditor [data-field="weekly"][data-subject="${subject}"]`);
+  const again = page.locator(
+    `#subjectTargetEditor [data-field="weekly"][data-subject="${subject}"]`
+  );
   await again.fill('45');
   await again.press('Enter');
   await expect.poll(filled).toBe(initialCount);

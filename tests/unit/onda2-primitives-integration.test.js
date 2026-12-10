@@ -36,7 +36,8 @@ test('MobileMoreMenu — preserva seletores móveis, itens keepMounted e estado 
   assert.ok(html.includes('aria-current="page"'));
   assert.ok(html.includes('more-tab-btn active'));
   assert.ok(html.includes('icon-lucide-dots'));
-  assert.ok(html.includes('role="menu"'));
+  assert.ok(html.includes('aria-haspopup="dialog"'));
+  assert.ok(html.includes('aria-controls="mobileMoreMenu"'));
 });
 
 test('ImportActionMenu — renderiza menus keepMounted de disciplinas e questões', () => {
@@ -194,7 +195,10 @@ test('Governança Onda 2 — zero emojis, zero hex solto, zero innerHTML e remo�
     } else if (file === 'src/ui/performance/evidence-badge.tsx') {
       const jsxSrc = src.slice(src.indexOf('export function EvidenceBadge'));
       assert.ok(!/\btitle=/.test(jsxSrc), `Atributo title= proibido em JSX de ${file}`);
-    } else if (file === 'src/ui/modals/ReviewRatingSheet.tsx') {
+    } else if (
+      file === 'src/ui/modals/ReviewRatingSheet.tsx' ||
+      file === 'src/ui/components/MobileMoreMenu.tsx'
+    ) {
       const withoutSheetTitle = src.replace(/\btitle=\{titleText\}|\btitle="[^"]*"/, '');
       assert.ok(!/\btitle=/.test(withoutSheetTitle), `Atributo title= proibido em ${file}`);
     } else {

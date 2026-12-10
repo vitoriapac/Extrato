@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { suggestReviewRating } from '../../domain/reviews.js';
 import { BottomSheet } from '../primitives/bottom-sheet.js';
 import { Button } from '../primitives/button.js';
+import { CountStepper } from '../primitives/count-stepper.js';
 import { Icon, type IconName } from '../primitives/icon.js';
 import { InputField } from '../primitives/input-field.js';
 
@@ -90,27 +91,33 @@ export function ReviewRatingSheet({
     >
       <fieldset class="review-practice">
         <legend>Revisou resolvendo questões? (opcional)</legend>
-        <InputField
-          id="reviewPracticeResolved"
-          label="Resolvidas"
-          size="compact"
-          type="number"
-          min="0"
-          inputMode="numeric"
-          value={resolved}
-          onInput={event => setResolved((event.target as HTMLInputElement).value)}
-        />
-        <InputField
-          id="reviewPracticeCorrect"
-          label="Acertos"
-          size="compact"
-          type="number"
-          min="0"
-          max={resolvedCount || undefined}
-          inputMode="numeric"
-          value={correct}
-          onInput={event => setCorrect((event.target as HTMLInputElement).value)}
-        />
+        <div class="review-practice__count">
+          <InputField
+            id="reviewPracticeResolved"
+            label="Resolvidas"
+            size="compact"
+            type="number"
+            min="0"
+            inputMode="numeric"
+            value={resolved}
+            onInput={event => setResolved((event.target as HTMLInputElement).value)}
+          />
+          <CountStepper label="Resolvidas" value={resolved} onChange={setResolved} />
+        </div>
+        <div class="review-practice__count">
+          <InputField
+            id="reviewPracticeCorrect"
+            label="Acertos"
+            size="compact"
+            type="number"
+            min="0"
+            max={resolvedCount || undefined}
+            inputMode="numeric"
+            value={correct}
+            onInput={event => setCorrect((event.target as HTMLInputElement).value)}
+          />
+          <CountStepper label="Acertos" value={correct} onChange={setCorrect} />
+        </div>
         <label class="review-practice__check">
           <input
             type="checkbox"

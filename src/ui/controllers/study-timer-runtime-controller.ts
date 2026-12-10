@@ -27,6 +27,7 @@ import {
 } from './pip-timer-controller.js';
 import { createSessionModalController } from './session-modal-controller.js';
 import { createStudyTimerViewController } from './study-timer-view-controller.js';
+import { keepScreenOn } from '../pwa-device.js';
 import {
   activeTimerMatchesRecommendation as activeTimerMatchesRecommendationModule,
   advanceGuidedStrategyStep,
@@ -284,6 +285,7 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
 
   function updateTimerControls() {
     studyTimerViewController.updateTimerControls(timerSeconds, timerRunning);
+    keepScreenOn(Boolean(timerRunning));
   }
 
   function refreshStudyActionViews() {
@@ -484,20 +486,22 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
     timerUiController.openStudyTimerFocus();
   }
 
-  function startGuidedTimerSession(opts: {
-    subjectId?: string | null;
-    topicId?: string | null;
-    type?: string;
-    targetMinutes?: number | null;
-    strategy?: any;
-    recommendationId?: string | null;
-    recommendationSource?: string | null;
-    recommendationType?: string | null;
-    prioritySnapshot?: number | null;
-    sessionOrigin?: 'regular' | 'cycle' | 'quick' | 'copilot';
-    cycleId?: string | null;
-    cycleBlockId?: string | null;
-  } = {}) {
+  function startGuidedTimerSession(
+    opts: {
+      subjectId?: string | null;
+      topicId?: string | null;
+      type?: string;
+      targetMinutes?: number | null;
+      strategy?: any;
+      recommendationId?: string | null;
+      recommendationSource?: string | null;
+      recommendationType?: string | null;
+      prioritySnapshot?: number | null;
+      sessionOrigin?: 'regular' | 'cycle' | 'quick' | 'copilot';
+      cycleId?: string | null;
+      cycleBlockId?: string | null;
+    } = {}
+  ) {
     const state = getState();
     if (timerSeconds > 0) {
       showToast('Finalize ou zere a sessão atual antes de iniciar outra atividade.');
@@ -508,9 +512,7 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
         (candidate: any) => candidate.topicId === opts.topicId
       );
       if (candidate && (candidate.archived || candidate.blockedPrerequisites?.length)) {
-        showToast(
-          'Esta atividade aguarda pré-requisitos ou possui um tópico arquivado.'
-        );
+        showToast('Esta atividade aguarda pré-requisitos ou possui um tópico arquivado.');
         return false;
       }
     }
@@ -519,7 +521,10 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
       topicId: opts.topicId || null,
       type: opts.type || 'study',
       planItemId: null,
-      targetMinutes: opts.targetMinutes != null && opts.targetMinutes > 0 ? Math.round(opts.targetMinutes) : null,
+      targetMinutes:
+        opts.targetMinutes != null && opts.targetMinutes > 0
+          ? Math.round(opts.targetMinutes)
+          : null,
       strategy: opts.strategy || null,
       strategyStep: 0,
       recommendationId: opts.recommendationId || null,
@@ -804,7 +809,9 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
             typeof localStorage !== 'undefined' ? localStorage : null
           );
           document.dispatchEvent(
-            new CustomEvent('extrato:telemetry', { detail: { event: 'study_session_completed', properties } })
+            new CustomEvent('extrato:telemetry', {
+              detail: { event: 'study_session_completed', properties },
+            })
           );
         }
         const dayAfter = dayBefore ? getDailyExecutionItems() : null;

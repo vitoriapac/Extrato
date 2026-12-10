@@ -103,6 +103,7 @@ export function createShellUiController(options: ShellUiControllerOptions) {
         'confirmModalMount',
         'reviewRatingMount',
         'sessionModalMount',
+        'mobileMoreSheetMount',
         'dataManagementMount',
         'examClassificationMount',
         'structuredImportMount',

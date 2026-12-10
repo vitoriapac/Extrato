@@ -3,6 +3,7 @@ import type { IdleTimerGuardianResult } from '../../domain/sessions/idle-timer-g
 import { parseQuickQuestionShorthand } from '../../domain/questions/quick-question-parser.js';
 import { BottomSheet } from '../primitives/bottom-sheet.js';
 import { Button } from '../primitives/button.js';
+import { CountStepper } from '../primitives/count-stepper.js';
 import { Icon } from '../primitives/icon.js';
 import { InputField, TextareaField } from '../primitives/input-field.js';
 import { SelectField, type SelectOption } from '../primitives/select-field.js';
@@ -193,7 +194,7 @@ export function SessionModalSheet({
         if (
           event.key === 'Enter' &&
           !hasQuestionCountError &&
-          ((event.ctrlKey || event.metaKey) || target?.id === 'sessionModalQuickShorthand')
+          (event.ctrlKey || event.metaKey || target?.id === 'sessionModalQuickShorthand')
         ) {
           event.preventDefault();
           onSave();
@@ -333,6 +334,11 @@ export function SessionModalSheet({
                 value={resolvedValue}
                 onInput={e => onResolvedChange(e.currentTarget.value)}
               />
+              <CountStepper
+                label="Questões resolvidas"
+                value={resolvedValue}
+                onChange={onResolvedChange}
+              />
               <InputField
                 id="sessionModalCorrect"
                 label="Acertos"
@@ -349,6 +355,7 @@ export function SessionModalSheet({
                 value={correctValue}
                 onInput={e => onCorrectChange(e.currentTarget.value)}
               />
+              <CountStepper label="Acertos" value={correctValue} onChange={onCorrectChange} />
             </div>
             {hasQuestionCountError ? (
               <small id="sessionModalQuestionError" class="block text-red mt-1" role="alert">

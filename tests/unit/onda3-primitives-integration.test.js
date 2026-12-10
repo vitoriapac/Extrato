@@ -287,10 +287,13 @@ test('Governança Onda 3 — zero emojis, zero hex solto, zero innerHTML/style e
       `HTML imperativo proibido em ${file}`
     );
     assert.ok(!/\bstyle=/.test(src), `Style inline proibido em ${file}`);
+    // Título de componente (folha, recolhível) não é tooltip nativo.
     const checkTitleSrc =
       file === 'src/ui/modals/SessionModalSheet.tsx'
         ? src.replace('title="Registrar sessão de estudo"', '')
-        : src;
+        : file === 'src/ui/tabs/today/TodayExecutionModeSwitch.tsx'
+          ? src.replace('title={foldTitle}', '')
+          : src;
     assert.ok(!/\btitle=/.test(checkTitleSrc), `Atributo title= proibido em ${file}`);
   }
 

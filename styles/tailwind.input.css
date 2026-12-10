@@ -1994,14 +1994,78 @@
     margin-bottom: var(--space-3);
   }
 
-  .mobile-more-menu,
   .mobile-more-menu-slot {
     display: none;
   }
 
-  .primary-nav-shell .mobile-more-menu {
-    top: 100%;
-    right: 0;
+  /* Hoje: no desktop os ajustes ficam sempre à vista, sem o gatilho de recolher. */
+  @media (min-width: 761px) {
+    .today-mode-fold > .ui-collapsible__trigger {
+      display: none;
+    }
+  }
+
+  /* "Mais" no celular: folha ancorada na base, com seções em grade e atalhos de registro. */
+  .mobile-more-grid,
+  .mobile-more-actions {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobile-more-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mobile-more-actions {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .mobile-more-tile,
+  .mobile-more-action {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: var(--touch-target);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+    color: var(--text-primary);
+    font: var(--text-sm) var(--font-body);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mobile-more-tile {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-height: 84px;
+    padding: var(--space-3);
+  }
+
+  .mobile-more-action {
+    padding: var(--space-2) var(--space-3);
+    border-style: dashed;
+  }
+
+  .mobile-more-tile:hover,
+  .mobile-more-tile:focus-visible,
+  .mobile-more-action:hover,
+  .mobile-more-action:focus-visible {
+    background: var(--surface-subtle);
+    color: var(--heading);
+  }
+
+  .mobile-more-tile.active {
+    border-color: var(--accent);
+    color: var(--heading);
+    font-weight: var(--font-weight-semibold);
   }
 
   @media (max-width: 760px) {
@@ -2018,74 +2082,19 @@
       grid-column: 1 / -1;
     }
 
-    .mobile-more-menu-slot,
-    .mobile-more-menu-popover {
+    .mobile-more-menu-slot {
       display: flex;
       flex: 0 0 auto;
       align-items: stretch;
       position: static;
     }
 
-    .mobile-more-scrim {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: var(--bottom-nav-height, calc(57px + env(safe-area-inset-bottom)));
-      z-index: 115;
-      background: color-mix(in srgb, var(--brand) 36%, transparent);
-    }
-
-    .mobile-more-menu {
-      position: absolute;
-      z-index: 40;
-      right: var(--space-3);
-      display: grid;
-      min-width: 220px;
-      padding: var(--space-2);
-      background: var(--surface-card);
-      border: 1px solid var(--border-default);
-      box-shadow: 0 10px 24px color-mix(in srgb, var(--shadow-color) 50%, transparent);
-    }
-
-    .mobile-more-menu[hidden],
-    .primary-nav-shell .mobile-more-menu[hidden] {
-      display: none;
-    }
-
-    .primary-nav-shell .mobile-more-menu {
-      z-index: 120;
-      left: auto;
-      top: auto;
-      right: var(--space-2);
-      bottom: calc(100% + var(--space-2));
-    }
-
-    .mobile-more-menu button {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      border: 0;
-      background: transparent;
-      color: var(--text-primary);
-      padding: var(--space-3);
-      text-align: left;
-      font: var(--text-xs) var(--font-body);
-      cursor: pointer;
-      transition:
-        background-color 0.15s ease,
-        color 0.15s ease,
-        border-color 0.15s ease,
-        opacity 0.15s ease,
-        transform 0.1s ease;
-    }
-
-    .mobile-more-menu button:hover,
-    .mobile-more-menu button:focus-visible,
-    .mobile-more-menu button.active {
-      background: var(--surface-subtle);
-      color: var(--heading);
-      outline: 1px solid var(--accent);
+    .ui-bottom-sheet.mobile-more-sheet {
+      width: 100%;
+      max-width: 100%;
+      margin: auto 0 0;
+      border-radius: var(--radius-card) var(--radius-card) 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
     }
   }
 
@@ -3203,8 +3212,7 @@
     .ui-table__sort-btn,
     .ui-table-pagination__btn,
     .ui-table-pagination__select,
-    .calendar-view-btn,
-    .mobile-more-menu button {
+    .calendar-view-btn {
       min-height: var(--touch-target);
     }
 

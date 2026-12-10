@@ -261,10 +261,7 @@ export function createSessionModalController(opts: SessionModalControllerOptions
           const numericVal = Number(value);
           if (Number.isFinite(numericVal) && numericVal > 0) {
             viewState.durationFormatted = formatTimer(Math.min(720, Math.round(numericVal)) * 60);
-            if (
-              viewState.guardianAlert &&
-              numericVal <= viewState.guardianAlert.suggestedMinutes
-            ) {
+            if (viewState.guardianAlert && numericVal <= viewState.guardianAlert.suggestedMinutes) {
               viewState.guardianAlert = null;
             }
           }
@@ -308,11 +305,14 @@ export function createSessionModalController(opts: SessionModalControllerOptions
           viewState.activityHint = ACTIVITY_HINTS[viewState.activityType] || ACTIVITY_HINTS.study;
           renderDeclarativeSheet();
         },
+        // Redesenha para os botões −/+ mostrarem o novo número.
         onResolvedChange: value => {
           viewState.resolvedValue = value;
+          renderDeclarativeSheet();
         },
         onCorrectChange: value => {
           viewState.correctValue = value;
+          renderDeclarativeSheet();
         },
         onPagesReadChange: value => {
           viewState.pagesReadValue = value;

@@ -4132,3 +4132,26 @@ body:not(:has(#panel-dashboard.active)) .statement .mini-stats{display:none}
   position:relative;
   z-index:88;
 }
+/* Celular, Visão geral: o extrato vira uma faixa curta para a Próxima ação caber na primeira tela. */
+@media(max-width:760px){
+  .statement .statement-eyebrow{display:none}
+  .statement:not(.statement--compact){padding:12px 16px}
+  .statement:not(.statement--compact) .balance-label{margin-bottom:0}
+  .statement:not(.statement--compact) .balance-row{gap:8px}
+  .statement:not(.statement--compact) .balance-ring .chart-ring{width:40px;height:40px}
+  .statement:not(.statement--compact) .balance-figure{font-size:28px}
+  .statement:not(.statement--compact) .balance-sub{margin-top:2px;font-size:var(--text-micro)}
+  .statement:not(.statement--compact) .exam-countdown{margin-top:6px;padding-top:6px}
+  /* Hoje: o aviso do Foco na fila repete o estado que o seletor recolhido já mostra. */
+  #todayFocusModeNotice{display:none}
+  /* Banner de demonstração em uma linha fina. */
+  .demo-banner:not(.is-menu-open){padding-block:2px}
+}
+/* Sessão: −/+ embaixo de cada contagem de questões. */
+.count-stepper{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.count-stepper .btn{min-height:var(--touch-target);justify-content:center;font-size:var(--text-lg)}
+#sessionModalOverlay .session-question-fields:has(.count-stepper){grid-template-rows:auto auto;grid-auto-flow:column}
+@media(max-width:480px){#sessionModalOverlay .session-question-fields:has(.count-stepper){grid-template-rows:none;grid-auto-flow:row}}
+.review-practice__count{display:grid;gap:8px;min-width:0}
+/* Modo foco: "Zerar" vira um link discreto, afastado de Pausar e Finalizar (ele ainda pede confirmação). */
+body.timer-focus-active .timer-reset-btn{width:auto;margin:var(--space-4) auto 0;border-color:transparent;background:none;color:var(--text-secondary);text-decoration:underline;text-underline-offset:3px}

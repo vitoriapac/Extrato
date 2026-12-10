@@ -61,6 +61,7 @@ export function createNavigationController({
     mountPreact(
       h(MobileMoreMenu, {
         activeTab: activeMoreTab,
+        sheetContainer: document.getElementById?.('mobileMoreSheetMount'),
         open: mobileMoreOpen,
         onOpenChange: (nextOpen: boolean) => {
           mobileMoreOpen = nextOpen;
@@ -69,6 +70,19 @@ export function createNavigationController({
         onSelectTab: (tabName: string) => {
           mobileMoreOpen = false;
           activateTabRef(tabName);
+        },
+        // Mesmo caminho da busca global: abrir a área e acionar o botão que já existe.
+        onQuickAction: (action: string) => {
+          if (action === 'questions') {
+            activateTabRef('questoes');
+            (document.getElementById('addQuestaoRowBtn') as HTMLElement | null)?.click();
+            return;
+          }
+          (
+            document.querySelector(
+              '[data-delegated-click="openManualSessionModal()"]'
+            ) as HTMLElement | null
+          )?.click();
         },
       }),
       mobileMoreMount
@@ -129,7 +143,10 @@ export function createNavigationController({
     syncMore(tabName);
     if (document.body?.dataset) document.body.dataset.activeTab = tabName;
     // Each area names the window, so history, tabs and screen readers say where you are.
-    const areaLabel = String((button.querySelector?.('.tab-label-long') || button.querySelector?.('.tab-label'))?.textContent || '').trim();
+    const areaLabel = String(
+      (button.querySelector?.('.tab-label-long') || button.querySelector?.('.tab-label'))
+        ?.textContent || ''
+    ).trim();
     if (areaLabel && document.documentElement?.dataset) {
       const routeTitle = `${areaLabel} — Extrato de Estudos`;
       document.documentElement.dataset.routeTitle = routeTitle;
