@@ -1292,6 +1292,11 @@
       "rationale": "Contrato Node puro de sanitização somente-leitura para Modo Mentor e handoffs não-destrutivos das ferramentas."
     },
     {
+      "file": "tests/unit/mentor-share-card.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Render Preact do cartão do Modo Mentor: plural, último acesso, data do resumo e nome do mentor."
+    },
+    {
       "file": "tests/unit/goal-service.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
