@@ -91,6 +91,8 @@ function triggerFileDownload(filename: string, content: string, mimeType: string
   return true;
 }
 
+export const NOTEBOOK_HASH = '#questoes/caderno';
+
 export function createErrorNotebookController(context: ErrorNotebookControllerContext) {
   const mountComponent = context.mount || mountPreact;
   const unmountComponent = context.unmount || unmountPreact;
@@ -306,6 +308,15 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
     );
   }
 
+  // Endereço próprio: "#questoes/caderno" abre o Caderno; sair dele volta a "#questoes". Sem nova entrada no histórico.
+  function syncHash(doc: Document | undefined, open: boolean): void {
+    const win = doc?.defaultView;
+    if (!win?.history?.replaceState || doc?.body?.dataset?.activeTab !== 'questoes') return;
+    const hash = win.location.hash;
+    if (open && hash !== NOTEBOOK_HASH) win.history.replaceState(null, '', NOTEBOOK_HASH);
+    else if (!open && hash === NOTEBOOK_HASH) win.history.replaceState(null, '', '#questoes');
+  }
+
   function syncView(): boolean {
     const mount = context.getMount();
     const mainContainer = context.getMainContainer();
@@ -313,6 +324,7 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
     const doc = (mount || mainContainer || toggleBtn)?.ownerDocument;
     const subtabsNav = doc?.querySelector?.('#panel-questoes .overview-nav') as HTMLElement | null;
     const heading = doc?.getElementById?.('questoesSectionHeading');
+    syncHash(doc, Boolean(active && mount));
 
     if (active && mount) {
       if (mainContainer) mainContainer.hidden = true;

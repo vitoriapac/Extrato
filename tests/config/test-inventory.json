@@ -136,7 +136,7 @@
         "@playwright/test",
         "./helpers.js"
       ],
-      "staticTestDeclarations": 2,
+      "staticTestDeclarations": 3,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 4,
       "observedCaseSeconds": 52.2,
@@ -5975,7 +5975,7 @@
         "node:assert/strict",
         "../../src/ui/controllers/editable-collection-controller.js"
       ],
-      "staticTestDeclarations": 2,
+      "staticTestDeclarations": 3,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -10153,7 +10153,7 @@
         "node:assert/strict",
         "../../src/application/analytics/build-performance-trend-view-model.js"
       ],
-      "staticTestDeclarations": 3,
+      "staticTestDeclarations": 4,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -14130,9 +14130,10 @@
       "imports": [
         "node:test",
         "node:assert/strict",
-        "../../src/state/state-boundaries.js"
+        "../../src/state/state-boundaries.js",
+        ",\n    previews: { plan: {} },\n  });\n  assert.deepEqual(persisted, { schemaVersion: 19, subjects: [], metas: { semanal: 5 } });\n});\n\ntest("
       ],
-      "staticTestDeclarations": 2,
+      "staticTestDeclarations": 3,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -15220,7 +15221,7 @@
         "node:assert/strict",
         "../../src/application/analytics/build-syllabus-health-view-model.js"
       ],
-      "staticTestDeclarations": 8,
+      "staticTestDeclarations": 9,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

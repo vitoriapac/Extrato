@@ -1,4 +1,5 @@
 import { trapModalTab } from '../ui/accessibility.js';
+import { NOTEBOOK_HASH } from '../ui/controllers/error-notebook-controller.js';
 import { parseLocalDate } from '../core/date-utils.js';
 import { createTabRouter } from '../ui/navigation/tab-router.js';
 import { registerDelegatedActions } from '../ui/navigation/delegated-actions-registry.js';
@@ -134,8 +135,10 @@ export function wireUiControllers(deps: WireUiControllersDeps) {
     document,
     window,
     onRenderTab: tab => {
-      // O Caderno de Erros é um modo da aba Questões: sair dela volta à vista de questões.
-      if (tab !== 'questoes') practiceUi?.errorNotebookController?.setActive(false);
+      // O Caderno de Erros é um modo da aba Questões com endereço próprio; sair da aba volta à vista de questões.
+      const notebook = practiceUi?.errorNotebookController;
+      if (tab !== 'questoes') notebook?.setActive(false);
+      else if (window.location.hash === NOTEBOOK_HASH) notebook?.setActive(true);
       render(tab);
     },
     onResetLists: resetRecordListLimits,
@@ -145,6 +148,12 @@ export function wireUiControllers(deps: WireUiControllersDeps) {
   });
   const activateTab = (tabName: string, updateHash = true) =>
     tabRouter.activateTab(tabName, updateHash);
+  // Link para "#questoes/caderno" com a aba já aberta: o roteador não reativa a aba, então o Caderno abre aqui.
+  window.addEventListener?.('hashchange', () => {
+    const notebook = practiceUi?.errorNotebookController;
+    if (window.location.hash === NOTEBOOK_HASH && tabRouter.activeTabName() === 'questoes' && !notebook?.isActive())
+      notebook?.open();
+  });
   const activeTabName = () => tabRouter.activeTabName();
 
   practiceUi = wirePracticeAndCatalogUi({

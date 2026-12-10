@@ -46,3 +46,11 @@ test('cancelar uma inclusão temporária remove somente o novo registro', () => 
   controller.cancel();
   assert.deepEqual(items, [{ id: 'one', value: 1 }]);
 });
+
+test('salvar uma linha nova tira a marca unsaved', () => {
+  const { items, controller } = fixture();
+  items.push({ id: 'new', value: 0, unsaved: true });
+  controller.begin('new', { isNew: true });
+  controller.save();
+  assert.equal(items.find(item => item.id === 'new').unsaved, undefined);
+});

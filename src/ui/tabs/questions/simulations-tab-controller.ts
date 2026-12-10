@@ -392,6 +392,7 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
       correct: 0,
       total: 0,
       breakdown: [],
+      unsaved: true,
       ...(ctx.state?.examBlueprint?.scoringMode === 'certo-errado'
         ? { scoring: 'certo-errado' }
         : {}),

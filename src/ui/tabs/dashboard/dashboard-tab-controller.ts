@@ -392,7 +392,8 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     if (healthMount) {
       healthMount.hidden = !hasConfigured;
       if (hasConfigured) {
-        const healthModel = buildSyllabusHealthViewModel(state, today);
+        const { questions, simulations } = examScope();
+        const healthModel = buildSyllabusHealthViewModel(state, today, { questions, simulations });
         mountSyllabusHealth(healthMount, {
           model: healthModel,
           onNavigateSubjects: () => navigateKpi('disciplinas'),

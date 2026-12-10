@@ -92,7 +92,10 @@ export function pickPersistentState(source: Record<string, any> = {}): Record<st
     ...PERSISTENT_COLLECTIONS,
     ...PERSISTENT_OBJECTS,
   ]) {
-    if (Object.prototype.hasOwnProperty.call(source, key)) result[key] = source[key];
+    if (!Object.prototype.hasOwnProperty.call(source, key)) continue;
+    const value = source[key];
+    // Linha nova ainda não registrada (unsaved) vive só na tela: recarregar não a transforma em registro vazio.
+    result[key] = Array.isArray(value) ? value.filter(item => item?.unsaved !== true) : value;
   }
   return result;
 }

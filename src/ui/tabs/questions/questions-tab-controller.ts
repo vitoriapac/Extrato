@@ -463,6 +463,7 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
       blank: ctx.state.examBlueprint?.scoringMode === 'certo-errado' ? 0 : null,
       recommendationId: initial.recommendationId || null,
       createdAt: nowISO(),
+      unsaved: true,
     };
     questionCrudController.create(question);
     questionFilters = { ...DEFAULT_QUESTION_LOG_FILTERS };

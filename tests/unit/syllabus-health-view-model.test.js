@@ -189,3 +189,17 @@ test('a prova em foco usa os pesos do blueprint, não a cópia antiga do perfil'
   // Inglês saiu do edital em foco: só B existe e B não o tem.
   assert.equal(by.ingles.pointsAtStake, null);
 });
+
+test('buildSyllabusHealthViewModel: com recorte do concurso, usa só as questões do recorte', () => {
+  const state = {
+    subjects: [{ id: 's', name: 'Português', topics: [{ id: 't', status: 'Em andamento' }] }],
+    questoes: [
+      { subjectId: 's', resolved: 20, correct: 18 }, // 90%, fora do recorte
+      { subjectId: 's', resolved: 20, correct: 10 }, // 50%, no recorte
+    ],
+    metas: { metaAprovacao: 80 },
+  };
+  assert.equal(buildSyllabusHealthViewModel(state).subjects[0].accuracy, 70);
+  const scoped = buildSyllabusHealthViewModel(state, undefined, { questions: [state.questoes[1]] });
+  assert.equal(scoped.subjects[0].accuracy, 50);
+});

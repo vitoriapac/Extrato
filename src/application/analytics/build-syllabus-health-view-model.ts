@@ -27,7 +27,12 @@ export interface SyllabusHealthViewModel {
 }
 
 /** `today` fixa a janela padrão do app (30 dias, como Desempenho); sem ele usa todo o histórico. */
-export function buildSyllabusHealthViewModel(state: any, today?: string): SyllabusHealthViewModel {
+// scope: questões e simulados já no recorte do concurso ativo (Visão geral); sem ele, todos os registros.
+export function buildSyllabusHealthViewModel(
+  state: any,
+  today?: string,
+  scope: { questions?: Array<{ date?: string }>; simulations?: object[] } = {}
+): SyllabusHealthViewModel {
   if (!state || !Array.isArray(state.subjects) || state.subjects.length === 0) {
     return { subjects: [] };
   }
@@ -38,14 +43,14 @@ export function buildSyllabusHealthViewModel(state: any, today?: string): Syllab
   }
 
   const windowStart = today ? addLocalDays(today, -29) : null;
-  const questions = (state.questoes || []).filter(
+  const questions = (scope.questions || state.questoes || []).filter(
     (q: { date?: string }) =>
       !today || (Boolean(q.date) && q.date! <= today && q.date! >= (windowStart as string))
   );
   const accuracyData = buildSubjectAccuracy({
     subjects: activeSubjects,
     questions,
-    simulations: state.simulados || [],
+    simulations: scope.simulations || state.simulados || [],
     blueprint: state.examBlueprint || {},
     globalTarget: state.metas?.metaAprovacao ?? 80,
   });
