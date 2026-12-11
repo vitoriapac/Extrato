@@ -39,7 +39,10 @@ export function serializeHoursHandoff(
 }
 
 /** Valida os parâmetros vindos do localStorage antes de exibir a prévia no app. */
-export function parseHoursHandoff(raw: string | null | undefined, nowMs: number): HoursHandoff | null {
+export function parseHoursHandoff(
+  raw: string | null | undefined,
+  nowMs: number
+): HoursHandoff | null {
   if (!raw) return null;
   let data: any;
   try {

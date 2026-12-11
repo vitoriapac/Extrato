@@ -190,7 +190,8 @@ export function buildCompletedSessionRecord(input: BuildSessionRecordInput) {
     perceivedDifficulty: formValues.perceivedDifficulty,
     focusLevel: formValues.focusLevel,
     energyLevel: formValues.energyLevel,
-    pagesRead: formValues.pagesRead != null && formValues.pagesRead > 0 ? formValues.pagesRead : undefined,
+    pagesRead:
+      formValues.pagesRead != null && formValues.pagesRead > 0 ? formValues.pagesRead : undefined,
     videoBlocksCompleted:
       formValues.videoBlocksCompleted != null && formValues.videoBlocksCompleted > 0
         ? formValues.videoBlocksCompleted

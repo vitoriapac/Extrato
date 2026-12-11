@@ -3,7 +3,13 @@ import { generateDemoData } from '../../src/demo/demo-generator.js';
 import { addLocalDays } from '../../src/core/date-utils.js';
 import { freezePlanExecution } from '../../src/domain/planning/plan-execution-snapshot.js';
 import { recordPlanningCapacity } from '../../src/domain/planning/capacity-history.js';
-import { activateTab, expectNoPageOverflow, openDemo, openPlanningSubtab, openPerformanceSection } from './helpers.js';
+import {
+  activateTab,
+  expectNoPageOverflow,
+  openDemo,
+  openPlanningSubtab,
+  openPerformanceSection,
+} from './helpers.js';
 import AxeBuilder from '@axe-core/playwright';
 import { withPixelAlignedCapture } from './helpers/visual-capture.js';
 

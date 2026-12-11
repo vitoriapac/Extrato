@@ -108,14 +108,23 @@ test('parseBillingWebhookEvent: eventos do ciclo de vida de cartão e PIX', () =
 });
 
 test('parseBillingWebhookEvent: eventos da API v2 (checkout e assinatura)', () => {
-  const checkout = { id: 'bill_abc', amount: 1990, paidAmount: 1990, platformFee: 80, frequency: 'SUBSCRIPTION' };
+  const checkout = {
+    id: 'bill_abc',
+    amount: 1990,
+    paidAmount: 1990,
+    platformFee: 80,
+    frequency: 'SUBSCRIPTION',
+  };
 
   assert.deepEqual(
     parseBillingWebhookEvent({
       id: 'evt_1',
       event: 'checkout.completed',
       apiVersion: 2,
-      data: { checkout, payerInformation: { method: 'CARD', CARD: { number: '4242', brand: 'Visa' } } },
+      data: {
+        checkout,
+        payerInformation: { method: 'CARD', CARD: { number: '4242', brand: 'Visa' } },
+      },
     }),
     {
       type: 'paid',
@@ -128,8 +137,12 @@ test('parseBillingWebhookEvent: eventos da API v2 (checkout e assinatura)', () =
     }
   );
   assert.equal(
-    /** @type {any} */ (parseBillingWebhookEvent({ event: 'checkout.completed', data: { checkout, payerInformation: { method: 'PIX' } } }))
-      .paymentMethod,
+    /** @type {any} */ (
+      parseBillingWebhookEvent({
+        event: 'checkout.completed',
+        data: { checkout, payerInformation: { method: 'PIX' } },
+      })
+    ).paymentMethod,
     'pix'
   );
 
@@ -147,14 +160,29 @@ test('parseBillingWebhookEvent: eventos da API v2 (checkout e assinatura)', () =
     'renovação sem id de pagamento não tem como ser idempotente'
   );
 
-  assert.equal(parseBillingWebhookEvent({ event: 'subscription.payment_failed', data: { checkout } }).type, 'past_due');
-  assert.equal(parseBillingWebhookEvent({ event: 'subscription.cancelled', data: { checkout } }).type, 'canceled');
-  assert.equal(parseBillingWebhookEvent({ event: 'checkout.refunded', data: { checkout } }).type, 'refunded');
-  assert.equal(parseBillingWebhookEvent({ event: 'checkout.disputed', data: { checkout } }).type, 'disputed');
+  assert.equal(
+    parseBillingWebhookEvent({ event: 'subscription.payment_failed', data: { checkout } }).type,
+    'past_due'
+  );
+  assert.equal(
+    parseBillingWebhookEvent({ event: 'subscription.cancelled', data: { checkout } }).type,
+    'canceled'
+  );
+  assert.equal(
+    parseBillingWebhookEvent({ event: 'checkout.refunded', data: { checkout } }).type,
+    'refunded'
+  );
+  assert.equal(
+    parseBillingWebhookEvent({ event: 'checkout.disputed', data: { checkout } }).type,
+    'disputed'
+  );
   assert.equal(
     parseBillingWebhookEvent({ event: 'subscription.completed', data: { checkout } }),
     null,
     '1º pagamento já vem por checkout.completed'
   );
-  assert.equal(parseBillingWebhookEvent({ event: 'checkout.completed', data: { checkout: {} } }), null);
+  assert.equal(
+    parseBillingWebhookEvent({ event: 'checkout.completed', data: { checkout: {} } }),
+    null
+  );
 });

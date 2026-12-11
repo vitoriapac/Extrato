@@ -1,5 +1,11 @@
 import { expect } from '@playwright/test';
-import { activateTab, expectNoPageOverflow, openDemo, openPlanningSubtab, openPerformanceSection } from '../helpers.js';
+import {
+  activateTab,
+  expectNoPageOverflow,
+  openDemo,
+  openPlanningSubtab,
+  openPerformanceSection,
+} from '../helpers.js';
 
 export async function assertCriticalResponsive(page, { width, theme }) {
   await page.setViewportSize({ width, height: 900 });

@@ -99,8 +99,7 @@ export function createGoalsBlueprintService(deps: GoalsBlueprintServiceDependenc
         state.examBlueprint.durationMinutes = normalizeQuestionMinutes(value) || undefined;
       else {
         const overhead = Math.round(Number(value) || 0);
-        state.examBlueprint.overheadMinutes =
-          overhead > 0 ? Math.min(240, overhead) : undefined;
+        state.examBlueprint.overheadMinutes = overhead > 0 ? Math.min(240, overhead) : undefined;
       }
       if (refresh) persistAndRender();
       else scheduleSave();
@@ -324,9 +323,7 @@ export function createGoalsBlueprintService(deps: GoalsBlueprintServiceDependenc
 
   function removeExamBlock(blockId: string) {
     const state = getState();
-    state.examBlueprint.blocks = (state.examBlueprint.blocks || []).filter(
-      b => b.id !== blockId
-    );
+    state.examBlueprint.blocks = (state.examBlueprint.blocks || []).filter(b => b.id !== blockId);
     for (const item of state.examBlueprint.subjects || []) {
       if (item.blockId === blockId) delete item.blockId;
     }

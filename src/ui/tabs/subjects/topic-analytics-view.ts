@@ -96,8 +96,7 @@ export function renderTopicAnalyticsState({
   const textMetric = (name: string, value: any, detail = '') =>
     `<div class="topic-metric"><span>${name}</span><strong>${escapeHtml(value)}</strong>${detail ? `<small>${escapeHtml(detail)}</small>` : ''}</div>`;
 
-  const trendText =
-    !trend || trend.key === 'insufficient' ? 'Aguardando dados' : `${trend.label}`;
+  const trendText = !trend || trend.key === 'insufficient' ? 'Aguardando dados' : `${trend.label}`;
   const eligibility = blockers.length
     ? `Aguarda ${blockers.map(id => getTopicName(id) || id).join(', ')}`
     : coverage === 100 &&

@@ -79,7 +79,9 @@ test('Agenda e Hoje: aviso proativo de sobrecarga ao cadastrar simulado e exibi�
 
   // Em Hoje, aparece em Simulados planejados (com ação contextual) e não duplica em Eventos do calendário
   await activateTab(page, 'hoje');
-  await expect(page.locator('#hojeSimuladosPlanejados')).toContainText('Simulado Nacional Completo');
+  await expect(page.locator('#hojeSimuladosPlanejados')).toContainText(
+    'Simulado Nacional Completo'
+  );
   await expect(page.locator('#hojeSimuladosPlanejados')).toContainText('Registrar resultado');
   await expect(page.locator('#hojeTarefasHoje')).not.toContainText('Simulado Nacional Completo');
 
@@ -96,11 +98,16 @@ test('Agenda e Hoje: aviso proativo de sobrecarga ao cadastrar simulado e exibi�
   // Modal de Raio-X / Remediação abre automaticamente após salvar simulado vinculado
   const remediationModal = page.locator('#simulatedRemediationMount dialog[open]');
   await expect(remediationModal).toBeVisible();
-  await remediationModal.getByRole('button', { name: /Fechar/i }).first().click();
+  await remediationModal
+    .getByRole('button', { name: /Fechar/i })
+    .first()
+    .click();
 
   // Volta para Hoje: simulado concluído não aparece mais como pendente
   await activateTab(page, 'hoje');
-  await expect(page.locator('#hojeSimuladosPlanejados')).not.toContainText('Simulado Nacional Completo');
+  await expect(page.locator('#hojeSimuladosPlanejados')).not.toContainText(
+    'Simulado Nacional Completo'
+  );
 });
 
 test('Experiente: consultar Ficha Inteligente do Tópico em Disciplinas e validar ciclo flexível em Hoje', async ({
@@ -120,7 +127,9 @@ test('Experiente: consultar Ficha Inteligente do Tópico em Disciplinas e valida
   // Navega para Disciplinas e abre a Ficha Inteligente do primeiro tópico
   await activateTab(page, 'disciplinas');
   await expect(page.locator('#panel-disciplinas')).toBeVisible();
-  const fichaBtn = page.locator('#verticalizedSyllabusMount button[aria-label*="Ficha Inteligente"]').first();
+  const fichaBtn = page
+    .locator('#verticalizedSyllabusMount button[aria-label*="Ficha Inteligente"]')
+    .first();
   if (await fichaBtn.isVisible()) {
     await fichaBtn.click();
     const topicModal = page.locator('#topicIntelligenceModal');

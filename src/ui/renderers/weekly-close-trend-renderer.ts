@@ -72,7 +72,8 @@ export function renderWeeklyCloseTrend({
       { label: 'Estudado', tone: 'primary' },
     ],
     chart: chart + axis,
-    emptyMessage: 'São necessárias duas semanas concluídas com estudo ou plano para mostrar a tendência.',
+    emptyMessage:
+      'São necessárias duas semanas concluídas com estudo ou plano para mostrar a tendência.',
     records: empty
       ? ''
       : `<details class="chart-frame__data"><summary>Ver dados</summary><table class="plan-execution-table"><caption class="sr-only">Minutos agendados e estudados por semana</caption><thead><tr><th scope="col">Semana</th><th scope="col">Agendado</th><th scope="col">Estudado</th></tr></thead><tbody>${rows}</tbody></table></details>`,

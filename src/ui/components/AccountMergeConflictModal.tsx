@@ -64,8 +64,8 @@ export function AccountMergeConflictModal({
                   Primeiro, guarde uma cópia (recomendado)
                 </span>
                 <span class="text-xs text-content-secondary leading-relaxed">
-                  O backup salva tudo o que está neste navegador num arquivo. Com ele, nada se perde,
-                  qualquer que seja a escolha.
+                  O backup salva tudo o que está neste navegador num arquivo. Com ele, nada se
+                  perde, qualquer que seja a escolha.
                 </span>
               </div>
             </div>
@@ -88,7 +88,10 @@ export function AccountMergeConflictModal({
               class="flex items-center gap-2 text-xs text-green font-medium pt-2 border-t border-highlight-strong/25"
             >
               <Icon name="circle-check" size={14} class="shrink-0" />
-              <span>Backup salvo neste aparelho. Agora você pode escolher uma opção abaixo com segurança.</span>
+              <span>
+                Backup salvo neste aparelho. Agora você pode escolher uma opção abaixo com
+                segurança.
+              </span>
             </div>
           )}
         </div>

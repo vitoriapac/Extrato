@@ -1,4 +1,8 @@
-import type { ErrorFlashcard, ErrorFlashcardDifficulty, ErrorFlashcardStatus } from '../../core/types.js';
+import type {
+  ErrorFlashcard,
+  ErrorFlashcardDifficulty,
+  ErrorFlashcardStatus,
+} from '../../core/types.js';
 import { getCardRecurrenceCount, getTopicRecurrenceMap } from './error-notebook-engine.js';
 
 export interface ExportFlashcardResolvers {
@@ -79,7 +83,9 @@ function getCardDateIso(card: ErrorFlashcard): string {
 }
 
 function formatOptionLabel(questionType: string | undefined, code?: string | null): string {
-  const normalized = String(code || '').trim().toUpperCase();
+  const normalized = String(code || '')
+    .trim()
+    .toUpperCase();
   if (!normalized) return '';
   if (questionType === 'true_false') {
     return normalized === 'C' ? 'Certo' : normalized === 'E' ? 'Errado' : normalized;
@@ -208,7 +214,9 @@ export function exportFlashcardsToMarkdown(
       if (alts.length > 0) {
         output +=
           '\n' +
-          alts.map(alt => `- ${alt.code}) ${alt.text || '(alternativa no enunciado/imagem)'}`).join('\n') +
+          alts
+            .map(alt => `- ${alt.code}) ${alt.text || '(alternativa no enunciado/imagem)'}`)
+            .join('\n') +
           '\n';
       }
 

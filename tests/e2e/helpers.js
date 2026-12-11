@@ -29,7 +29,9 @@ const PROOF_SECTIONS = ['questions', 'simulations', 'exam'];
 export async function openPerformanceSection(page, section) {
   // Questões, Simulados e Inteligência da prova são painéis de "Análise de resultados": um por vez.
   if (PROOF_SECTIONS.includes(section)) {
-    await page.locator('[data-performance-section="questions"]').evaluate(element => element.click());
+    await page
+      .locator('[data-performance-section="questions"]')
+      .evaluate(element => element.click());
     if (section !== 'questions')
       await page
         .locator(`.performance-proof-index [data-performance-investigate="${section}"]`)

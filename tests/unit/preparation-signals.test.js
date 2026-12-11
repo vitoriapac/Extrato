@@ -172,10 +172,12 @@ test('custo de oportunidade exige uma transferência equilibrada', () => {
 });
 
 test('explicação da recomendação: decimais saem com vírgula (57,1%), nunca com ponto', async () => {
-  const { buildRecommendationExplanation } = await import(
-    '../../src/application/recommendations/build-recommendation-explanation.js'
-  );
-  const model = buildRecommendationExplanation({ accuracy: 57.1, evidence: { evidenceStrength: 0.147 } });
+  const { buildRecommendationExplanation } =
+    await import('../../src/application/recommendations/build-recommendation-explanation.js');
+  const model = buildRecommendationExplanation({
+    accuracy: 57.1,
+    evidence: { evidenceStrength: 0.147 },
+  });
   const text = JSON.stringify(model);
   assert.match(text, /57,1%/);
   assert.match(text, /14,7%/);

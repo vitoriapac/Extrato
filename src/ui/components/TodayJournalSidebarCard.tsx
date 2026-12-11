@@ -179,9 +179,7 @@ export function TodayJournalSidebarCard(props: TodayJournalSidebarCardProps): JS
                   fullWidth
                   aria-label="Energia percebida no registro"
                   value={form.energyRating}
-                  onChange={e =>
-                    props.onChangeForm({ energyRating: e.currentTarget.value as any })
-                  }
+                  onChange={e => props.onChangeForm({ energyRating: e.currentTarget.value as any })}
                   options={[
                     { value: '', label: 'Energia' },
                     { value: 'high', label: 'Alta' },

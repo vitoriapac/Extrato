@@ -62,7 +62,9 @@ export interface ErrorNotebookViewProps {
   onExportCsv?: (cards: ErrorFlashcard[], filterSummary: string) => void;
   onExportMarkdown?: (cards: ErrorFlashcard[], filterSummary: string, title: string) => void;
   onPrintNotebook?: (cards: ErrorFlashcard[], filterSummary: string, title: string) => void;
-  onSaveCardImage?: (blob: Blob) => Promise<{ imageId: string; width: number; height: number } | null>;
+  onSaveCardImage?: (
+    blob: Blob
+  ) => Promise<{ imageId: string; width: number; height: number } | null>;
   onLoadCardImage?: (imageId: string) => Promise<Blob | null>;
   onDeleteCardImage?: (imageId: string) => Promise<void>;
   /** Registros de questões com erros que ainda não geraram flashcard (sugestões, nunca criação automática). */
@@ -187,11 +189,7 @@ export function ErrorNotebookView({
   });
   const activeWarmupCard = warmupCards[warmupIndex] || warmupCards[0] || null;
   const availableCardBancas = Array.from(
-    new Set(
-      flashcards
-        .map(c => (c.banca ? String(c.banca).trim() : ''))
-        .filter(Boolean)
-    )
+    new Set(flashcards.map(c => (c.banca ? String(c.banca).trim() : '')).filter(Boolean))
   ).sort();
 
   const availableTopicsForFilter = useMemo(() => {
@@ -337,12 +335,7 @@ export function ErrorNotebookView({
             ]}
           />
 
-          <Button
-            variant="primary"
-            size="small"
-            iconLeft="plus"
-            onClick={() => openNewCardModal()}
-          >
+          <Button variant="primary" size="small" iconLeft="plus" onClick={() => openNewCardModal()}>
             Novo Card
           </Button>
         </div>
@@ -491,7 +484,8 @@ export function ErrorNotebookView({
             <div class="max-w-2xl mx-auto space-y-3">
               <div class="flex items-center justify-between text-xs text-content-secondary px-1">
                 <span>
-                  Aquecimento {Math.min(warmupIndex + 1, warmupCards.length)} de {warmupCards.length}
+                  Aquecimento {Math.min(warmupIndex + 1, warmupCards.length)} de{' '}
+                  {warmupCards.length}
                 </span>
                 <span class="font-medium text-content-primary">
                   {resolveSubjectName(activeWarmupCard.subjectId)} ·{' '}
@@ -552,11 +546,7 @@ export function ErrorNotebookView({
                   </div>
                 ) : (
                   <div class="border-t border-border-default p-card bg-surface-subtle text-center">
-                    <Button
-                      variant="primary"
-                      size="small"
-                      onClick={() => setWarmupRevealed(true)}
-                    >
+                    <Button variant="primary" size="small" onClick={() => setWarmupRevealed(true)}>
                       Revelar Pegadinha &amp; Conceito
                     </Button>
                   </div>
@@ -612,9 +602,7 @@ export function ErrorNotebookView({
                   <input
                     type="checkbox"
                     checked={filterOnlyRecurring}
-                    onChange={e =>
-                      setFilterOnlyRecurring((e.target as HTMLInputElement).checked)
-                    }
+                    onChange={e => setFilterOnlyRecurring((e.target as HTMLInputElement).checked)}
                   />
                   <span>Só tópicos recorrentes</span>
                 </label>
@@ -927,9 +915,7 @@ export function ErrorNotebookView({
                     </div>
 
                     <div class="flex flex-wrap items-center gap-1.5">
-                      {diffMeta && (
-                        <Badge variant={diffMeta.badgeVariant}>{diffMeta.label}</Badge>
-                      )}
+                      {diffMeta && <Badge variant={diffMeta.badgeVariant}>{diffMeta.label}</Badge>}
                       {recurrence > 1 && (
                         <button
                           type="button"
@@ -1012,8 +998,9 @@ export function ErrorNotebookView({
                     {draft.date.split('-').reverse().join('/')}
                   </span>{' '}
                   · {resolveSubjectName(draft.subjectId)}
-                  {draft.topicId ? ` · ${resolveTopicName(draft.subjectId, draft.topicId)}` : ''} ·{' '}
-                  {draft.errorCount === 1 ? '1 erro' : `${draft.errorCount} erros`}
+                  {draft.topicId
+                    ? ` · ${resolveTopicName(draft.subjectId, draft.topicId)}`
+                    : ''} · {draft.errorCount === 1 ? '1 erro' : `${draft.errorCount} erros`}
                 </span>
                 <Button
                   variant="tonal"

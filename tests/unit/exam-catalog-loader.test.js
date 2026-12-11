@@ -119,7 +119,10 @@ test('createExamCatalogLoader: falha HTTP permite nova tentativa limpa sem cache
         return new Response('erro', { status: 500 });
       }
       return new Response(
-        JSON.stringify({ id: 'prf-policial', subjects: [{ id: 's1', name: 'Português', topics: [] }] }),
+        JSON.stringify({
+          id: 'prf-policial',
+          subjects: [{ id: 's1', name: 'Português', topics: [] }],
+        }),
         { status: 200 }
       );
     },

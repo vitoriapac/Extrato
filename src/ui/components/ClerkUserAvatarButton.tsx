@@ -29,7 +29,10 @@ function getInitials(name?: string, email?: string): string {
   return 'EE';
 }
 
-function getTierBadgeLabel(tier?: PlanTier, role?: UserRole): { label: string; variant: 'default' | 'success' | 'warning' | 'info' } {
+function getTierBadgeLabel(
+  tier?: PlanTier,
+  role?: UserRole
+): { label: string; variant: 'default' | 'success' | 'warning' | 'info' } {
   if (role === 'admin') {
     return { label: 'ADMIN', variant: 'warning' };
   }
@@ -57,7 +60,10 @@ export function ClerkUserAvatarButton({
 
   const isAuthenticated = Boolean(profile?.userId && profile?.email);
   const initials = getInitials(profile?.displayName, profile?.email);
-  const { label: badgeLabel, variant: badgeVariant } = getTierBadgeLabel(profile?.planTier, profile?.role);
+  const { label: badgeLabel, variant: badgeVariant } = getTierBadgeLabel(
+    profile?.planTier,
+    profile?.role
+  );
 
   // Fecha o dropdown ao clicar fora ou pressionar Escape
   useEffect(() => {
@@ -121,9 +127,7 @@ export function ClerkUserAvatarButton({
               class="w-full h-full object-cover"
             />
           ) : (
-            <span class="text-xs font-semibold text-text select-none">
-              {initials}
-            </span>
+            <span class="text-xs font-semibold text-text select-none">{initials}</span>
           )}
           {profile?.planTier === 'pro' && (
             <span
@@ -137,9 +141,7 @@ export function ClerkUserAvatarButton({
           <span class="text-xs font-medium text-text max-w-[120px] truncate">
             {profile?.displayName || profile?.email}
           </span>
-          <span class="text-xs font-semibold tracking-wider text-secondary">
-            {badgeLabel}
-          </span>
+          <span class="text-xs font-semibold tracking-wider text-secondary">{badgeLabel}</span>
         </div>
 
         <Icon
@@ -167,21 +169,21 @@ export function ClerkUserAvatarButton({
                   class="w-full h-full object-cover"
                 />
               ) : (
-                <span class="text-sm font-semibold text-text select-none">
-                  {initials}
-                </span>
+                <span class="text-sm font-semibold text-text select-none">{initials}</span>
               )}
             </div>
             <div class="flex flex-col min-w-0 flex-1">
               <span class="text-xs font-semibold text-text truncate">
                 {profile?.displayName || 'Estudante'}
               </span>
-              <span class="text-xs text-secondary truncate">
-                {profile?.email}
-              </span>
+              <span class="text-xs text-secondary truncate">{profile?.email}</span>
               <div class="mt-1">
                 <Badge variant={badgeVariant}>
-                  {badgeLabel === 'ADMIN' ? 'Administrador' : badgeLabel === 'PRO' ? 'Plano Pro Ativo' : 'Plano Gratuito'}
+                  {badgeLabel === 'ADMIN'
+                    ? 'Administrador'
+                    : badgeLabel === 'PRO'
+                      ? 'Plano Pro Ativo'
+                      : 'Plano Gratuito'}
                 </Badge>
               </div>
             </div>

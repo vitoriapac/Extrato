@@ -52,7 +52,8 @@ const TREND_MIN_QUESTIONS = 10;
 function buildKpiTrend(today: string, questions: Row[], sessions: Row[]) {
   const currentStart = weekStart(today);
   if (!currentStart) return [];
-  const lastCompleteStart = parseLocalDate(today)?.getDay() === 0 ? currentStart : addLocalDays(currentStart, -7)!;
+  const lastCompleteStart =
+    parseLocalDate(today)?.getDay() === 0 ? currentStart : addLocalDays(currentStart, -7)!;
   const rows = Array.from({ length: KPI_TREND_WEEKS }, (_, index) => ({
     start: addLocalDays(lastCompleteStart, -7 * (KPI_TREND_WEEKS - 1 - index))!,
     studiedMinutes: 0,
@@ -74,7 +75,8 @@ function buildKpiTrend(today: string, questions: Row[], sessions: Row[]) {
     start: row.start,
     studiedMinutes: round(row.studiedMinutes),
     resolved: row.resolved,
-    accuracy: row.resolved >= TREND_MIN_QUESTIONS ? round((row.correct / row.resolved) * 100) : null,
+    accuracy:
+      row.resolved >= TREND_MIN_QUESTIONS ? round((row.correct / row.resolved) * 100) : null,
   }));
 }
 const delta = (current: number | null, previous: number | null) =>
@@ -113,7 +115,8 @@ export function buildPerformanceOverview({
   const latestClosing = closings.at(-1) || null;
   const previousClosing = closings.at(-2) || null;
   const closingComparison = compareReadinessSnapshots(previousClosing, latestClosing);
-  const readinessClosingDelta = closingComparison.state === 'comparable' ? closingComparison.delta : null;
+  const readinessClosingDelta =
+    closingComparison.state === 'comparable' ? closingComparison.delta : null;
   // Never infer an old score from current records. Only saved snapshots are compared.
   const readinessComparison = compareReadinessSnapshots(prior, latest);
   const readinessDelta =

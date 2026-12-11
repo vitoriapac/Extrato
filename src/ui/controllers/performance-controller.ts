@@ -40,13 +40,14 @@ export function createPerformanceController({
         if (!patch) return;
         if (!document.getElementById('panel-desempenho')?.classList?.contains('active')) return;
         const target = event.target as HTMLElement | null;
-        if (target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable)) return;
+        if (
+          target &&
+          (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || target.isContentEditable)
+        )
+          return;
         event.preventDefault();
         update(patch);
-        telemetry.track(
-          patch.section ? 'tab_open' : 'chart_filter_interaction',
-          currentFeature()
-        );
+        telemetry.track(patch.section ? 'tab_open' : 'chart_filter_interaction', currentFeature());
         render();
       });
       document.addEventListener('click', (event: any) => {
@@ -69,7 +70,9 @@ export function createPerformanceController({
             recoveryApplying = false;
             return;
           }
-          const preview = document.getElementById('recoveryPreviewDialog') as HTMLDialogElement | null;
+          const preview = document.getElementById(
+            'recoveryPreviewDialog'
+          ) as HTMLDialogElement | null;
           if (preview && !preview.open) {
             preview.showModal();
             preview.querySelector<HTMLElement>('[data-recovery-confirm-open]')?.focus();
@@ -214,7 +217,9 @@ export function createPerformanceController({
         if (reveal) {
           if (reveal.dataset.performanceReveal === 'recovery') {
             telemetry.track('detail_access', currentFeature());
-            const existing = document.getElementById('recoveryPreviewDialog') as HTMLDialogElement | null;
+            const existing = document.getElementById(
+              'recoveryPreviewDialog'
+            ) as HTMLDialogElement | null;
             if (existing) {
               existing.showModal();
               return;
@@ -222,16 +227,24 @@ export function createPerformanceController({
             update({ section: 'simulations' });
             render();
             const openRecovery = () => {
-              const dialog = document.getElementById('recoveryPreviewDialog') as HTMLDialogElement | null;
+              const dialog = document.getElementById(
+                'recoveryPreviewDialog'
+              ) as HTMLDialogElement | null;
               if (dialog) {
                 dialog.showModal();
                 return;
               }
-              const btn = document.querySelector('[data-recovery-preview-open]') as HTMLElement | null;
+              const btn = document.querySelector(
+                '[data-recovery-preview-open]'
+              ) as HTMLElement | null;
               if (btn) btn.click();
-              else document.querySelector('.projection-recovery')?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+              else
+                document
+                  .querySelector('.projection-recovery')
+                  ?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
             };
-            if (typeof window?.requestAnimationFrame === 'function') window.requestAnimationFrame(openRecovery);
+            if (typeof window?.requestAnimationFrame === 'function')
+              window.requestAnimationFrame(openRecovery);
             else setTimeout(openRecovery, 0);
             return;
           }
@@ -261,8 +274,13 @@ export function createPerformanceController({
               window.setTimeout(() => say(label || '', ariaLabel || ''), 2000);
             })
             .catch(() => {
-              say('Copie o link ao lado', 'Não foi possível copiar automaticamente; selecione o link ao lado');
-              let fallback = copy.parentElement?.querySelector('[data-performance-copy-fallback]') as HTMLInputElement | null;
+              say(
+                'Copie o link ao lado',
+                'Não foi possível copiar automaticamente; selecione o link ao lado'
+              );
+              let fallback = copy.parentElement?.querySelector(
+                '[data-performance-copy-fallback]'
+              ) as HTMLInputElement | null;
               if (!fallback && copy.parentElement) {
                 const input = document.createElement('input');
                 input.type = 'text';
@@ -295,7 +313,9 @@ export function createPerformanceController({
           });
           return;
         }
-        const setPeriod = event.target.closest('[data-performance-set-period]') as HTMLElement | null;
+        const setPeriod = event.target.closest(
+          '[data-performance-set-period]'
+        ) as HTMLElement | null;
         if (setPeriod) {
           const nextPeriod = setPeriod.dataset.performanceSetPeriod;
           if (nextPeriod) {
@@ -312,7 +332,8 @@ export function createPerformanceController({
           }
           document.getElementById('performanceTopicDialog')?.close();
           activateTab(open.dataset.performanceOpen);
-          if (open.hasAttribute?.('data-open-simulados')) showQuestionsSection(document, 'simulados');
+          if (open.hasAttribute?.('data-open-simulados'))
+            showQuestionsSection(document, 'simulados');
         }
       });
       // Subabas como tablist e controles segmentados: setas, Home e End movem o foco.
@@ -405,10 +426,7 @@ export function createPerformanceController({
           return;
         }
         if (!examDate || (todayKey && examDate < todayKey)) {
-          showScenarioAlert(
-            'Informe uma data da prova igual ou posterior a hoje.',
-            examDateInput
-          );
+          showScenarioAlert('Informe uma data da prova igual ou posterior a hoje.', examDateInput);
           return;
         }
         const result = simulateScenario({
@@ -416,7 +434,8 @@ export function createPerformanceController({
           examDate,
           targetScore,
         });
-        if (destination) mountPreact(h(HtmlSlot, { html: renderScenarioResult(result) }), destination);
+        if (destination)
+          mountPreact(h(HtmlSlot, { html: renderScenarioResult(result) }), destination);
       });
       document.getElementById('performancePage')?.addEventListener('change', (event: any) => {
         const field = event.target;

@@ -14,7 +14,10 @@ test('tempo prioritário diz o recorte e usa o formato único de duração', () 
     priorityMinutesLabel(0, 45, '2026-11-14'),
     '0 min de 45 min prioritárias (dias até 14/11)'
   );
-  assert.equal(priorityMinutesLabel(90, 90), '1 h 30 min de 1 h 30 min prioritárias (período avaliado)');
+  assert.equal(
+    priorityMinutesLabel(90, 90),
+    '1 h 30 min de 1 h 30 min prioritárias (período avaliado)'
+  );
 });
 
 test('Fechamento e Desempenho exibem o mesmo recorte e o mesmo formato de excesso', async () => {

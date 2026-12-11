@@ -1,11 +1,6 @@
 node_modules/
-src/app.bundle.js
+src/*.bundle.js
 src/chunks/
-src/exam-catalog.bundle.js
-src/report.bundle.js
-src/help.bundle.js
-src/demo.bundle.js
-src/mentor.bundle.js
 service-worker.js
 src/domain/exams/exam-catalog-data.json
 src/demo/demo-scenario.json

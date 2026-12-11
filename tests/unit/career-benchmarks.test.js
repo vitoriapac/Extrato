@@ -8,7 +8,13 @@ import {
 } from '../../src/domain/analytics/career-benchmarks.js';
 
 test('CAREER_BENCHMARKS — contém os 5 agrupamentos principais com valores coerentes', () => {
-  const keys = ['fiscal-controle', 'policial', 'tribunais-juridica', 'bancaria-administrativa', 'geral'];
+  const keys = [
+    'fiscal-controle',
+    'policial',
+    'tribunais-juridica',
+    'bancaria-administrativa',
+    'geral',
+  ];
   for (const k of keys) {
     const b = CAREER_BENCHMARKS[k];
     assert.ok(b, `Carreira ${k} deve existir`);
@@ -35,15 +41,22 @@ test('detectCareerCluster — infere carreira com base em tags, blueprints ou no
     'bancaria-administrativa'
   );
   assert.equal(
-    detectCareerCluster({ presetId: 'pf-agente', examBlueprint: { customTitle: 'Polícia Federal' } }),
+    detectCareerCluster({
+      presetId: 'pf-agente',
+      examBlueprint: { customTitle: 'Polícia Federal' },
+    }),
     'policial'
   );
   assert.equal(
-    detectCareerCluster({ subjects: [{ name: 'Auditoria Fiscal' }, { name: 'Direito Tributário' }] }),
+    detectCareerCluster({
+      subjects: [{ name: 'Auditoria Fiscal' }, { name: 'Direito Tributário' }],
+    }),
     'fiscal-controle'
   );
   assert.equal(
-    detectCareerCluster({ subjects: [{ name: 'Direito Processual do Trabalho' }, { name: 'Regimento Interno TRT' }] }),
+    detectCareerCluster({
+      subjects: [{ name: 'Direito Processual do Trabalho' }, { name: 'Regimento Interno TRT' }],
+    }),
     'tribunais-juridica'
   );
   assert.equal(
@@ -126,16 +139,32 @@ test('referência: rótulos sem afirmação de aprovados ou nota de corte', () =
     'bancaria-administrativa'
   );
   const text = JSON.stringify([top, mid]);
-  assert.doesNotMatch(text, /Faixa Competitiva|Nível Reta Final|Padrão de nota de corte|Recomendad|Avançado/);
+  assert.doesNotMatch(
+    text,
+    /Faixa Competitiva|Nível Reta Final|Padrão de nota de corte|Recomendad|Avançado/
+  );
   assert.equal(top.accuracy.statusLabel, 'Acima da faixa de referência');
   assert.match(top.accuracy.commentary, /84%.*Não é nota de corte/);
   assert.equal(mid.weeklyHours.statusLabel, 'Na faixa de referência');
 });
 
 test('referência: nota de capacidade do plano só com capacidade cadastrada', () => {
-  const agg = { studiedHours: 10, resolvedQuestions: 100, accuracyPercent: 70, theoryMinutes: 0, questionsMinutes: 0, reviewMinutes: 0 };
-  assert.equal(calculateCareerBenchmarkComparison(agg, 'bancaria-administrativa').planCapacityNote, null);
-  assert.equal(calculateCareerBenchmarkComparison(agg, 'bancaria-administrativa', 0).planCapacityNote, null);
+  const agg = {
+    studiedHours: 10,
+    resolvedQuestions: 100,
+    accuracyPercent: 70,
+    theoryMinutes: 0,
+    questionsMinutes: 0,
+    reviewMinutes: 0,
+  };
+  assert.equal(
+    calculateCareerBenchmarkComparison(agg, 'bancaria-administrativa').planCapacityNote,
+    null
+  );
+  assert.equal(
+    calculateCareerBenchmarkComparison(agg, 'bancaria-administrativa', 0).planCapacityNote,
+    null
+  );
   assert.match(
     calculateCareerBenchmarkComparison(agg, 'bancaria-administrativa', 12).planCapacityNote,
     /comporta 12 h\/sem, abaixo da faixa de referência \(18 a 24 h\/sem\)/

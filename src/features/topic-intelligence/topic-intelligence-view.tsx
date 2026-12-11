@@ -26,12 +26,7 @@ export function TopicIntelligenceView({
 }: TopicIntelligenceViewProps) {
   if (!viewModel) {
     return (
-      <Dialog
-        open={open}
-        onClose={onClose}
-        title="Ficha Inteligente do Tópico"
-        maxWidth="lg"
-      >
+      <Dialog open={open} onClose={onClose} title="Ficha Inteligente do Tópico" maxWidth="lg">
         <p class="text-sm text-secondary">Selecione um tópico para visualizar os detalhes.</p>
       </Dialog>
     );
@@ -85,10 +80,10 @@ export function TopicIntelligenceView({
     >
       <div class="space-y-4">
         <div class="flex flex-wrap items-center gap-2">
-          <Badge variant={viewModel.priorityBadgeVariant}>
-            {snapshot.priority.classification}
-          </Badge>
-          <Badge variant={snapshot.retention.confidence === 'insufficient' ? 'insufficient' : 'info'}>
+          <Badge variant={viewModel.priorityBadgeVariant}>{snapshot.priority.classification}</Badge>
+          <Badge
+            variant={snapshot.retention.confidence === 'insufficient' ? 'insufficient' : 'info'}
+          >
             {snapshot.retention.statusLabel}
           </Badge>
           {snapshot.syllabusReference && (
@@ -106,19 +101,28 @@ export function TopicIntelligenceView({
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="rounded-default border border-border-subtle bg-surface-elevated p-3">
             <div class="text-xs text-muted">Acerto recente</div>
-            <div class="text-xl font-semibold font-data text-heading mt-1">{viewModel.accuracyText}</div>
+            <div class="text-xl font-semibold font-data text-heading mt-1">
+              {viewModel.accuracyText}
+            </div>
             <div class="text-xs font-data text-secondary mt-0.5">{viewModel.accuracyDetail}</div>
           </div>
           <div class="rounded-default border border-border-subtle bg-surface-elevated p-3">
             <div class="text-xs text-muted">Última atividade</div>
-            <div class="text-xl font-semibold font-data text-heading mt-1">{viewModel.lastActivityText}</div>
-            <div class="text-xs font-data text-secondary mt-0.5">{viewModel.lastActivityDetail}</div>
+            <div class="text-xl font-semibold font-data text-heading mt-1">
+              {viewModel.lastActivityText}
+            </div>
+            <div class="text-xs font-data text-secondary mt-0.5">
+              {viewModel.lastActivityDetail}
+            </div>
           </div>
           <div class="rounded-default border border-border-subtle bg-surface-elevated p-3">
             <div class="text-xs text-muted">Cobertura do conteúdo</div>
-            <div class="text-xl font-semibold font-data text-heading mt-1">{viewModel.coverageText}</div>
+            <div class="text-xl font-semibold font-data text-heading mt-1">
+              {viewModel.coverageText}
+            </div>
             <div class="text-xs font-data text-secondary mt-0.5">
-              {snapshot.progress.reviewsCount} revisões · {snapshot.progress.questionsCount} questões
+              {snapshot.progress.reviewsCount} revisões · {snapshot.progress.questionsCount}{' '}
+              questões
             </div>
           </div>
         </div>

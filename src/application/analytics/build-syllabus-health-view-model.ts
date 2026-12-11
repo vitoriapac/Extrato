@@ -31,7 +31,10 @@ export interface SyllabusHealthViewModel {
 export function buildSyllabusHealthViewModel(
   state: any,
   today?: string,
-  scope: { questions?: Array<{ date?: string; [key: string]: unknown }>; simulations?: object[] } = {}
+  scope: {
+    questions?: Array<{ date?: string; [key: string]: unknown }>;
+    simulations?: object[];
+  } = {}
 ): SyllabusHealthViewModel {
   if (!state || !Array.isArray(state.subjects) || state.subjects.length === 0) {
     return { subjects: [] };

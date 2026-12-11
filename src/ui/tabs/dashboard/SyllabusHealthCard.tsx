@@ -19,7 +19,10 @@ export function SyllabusHealthCard({
   const attentionCount = subjects.filter(subject => subject.status === 'attention').length;
 
   return (
-    <article class="chart-card p-card flex flex-col justify-between h-full" aria-labelledby="syllabusHealthTitle">
+    <article
+      class="chart-card p-card flex flex-col justify-between h-full"
+      aria-labelledby="syllabusHealthTitle"
+    >
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
         <div>
           <h3 id="syllabusHealthTitle" class="analytical-title">
@@ -30,7 +33,8 @@ export function SyllabusHealthCard({
             {attentionCount > 0 && (
               <>
                 {' · '}
-                <span class="text-amber font-medium">{attentionCount} abaixo da meta</span>{' (mín. 10 questões em 30 dias)'}
+                <span class="text-amber font-medium">{attentionCount} abaixo da meta</span>
+                {' (mín. 10 questões em 30 dias)'}
                 {subjects.some(subject => subject.pointsAtStake != null) &&
                   ', das que deixam mais pontos na prova para as que deixam menos'}
               </>
@@ -38,20 +42,21 @@ export function SyllabusHealthCard({
           </p>
         </div>
         {onNavigateSubjects ? (
-          <button
-            type="button"
-            class="btn tertiary"
-            onClick={onNavigateSubjects}
-          >
-            <span>{subjects.length > 5 ? `Mostrando 5 de ${subjects.length} · ver todas em Disciplinas` : 'Ver no menu Disciplinas'}</span>
+          <button type="button" class="btn tertiary" onClick={onNavigateSubjects}>
+            <span>
+              {subjects.length > 5
+                ? `Mostrando 5 de ${subjects.length} · ver todas em Disciplinas`
+                : 'Ver no menu Disciplinas'}
+            </span>
             <Icon name="arrow-right" size={12} />
           </button>
         ) : (
-          <a
-            href="#disciplinas"
-            class="btn tertiary"
-          >
-            <span>{subjects.length > 5 ? `Mostrando 5 de ${subjects.length} · ver todas em Disciplinas` : 'Ver no menu Disciplinas'}</span>
+          <a href="#disciplinas" class="btn tertiary">
+            <span>
+              {subjects.length > 5
+                ? `Mostrando 5 de ${subjects.length} · ver todas em Disciplinas`
+                : 'Ver no menu Disciplinas'}
+            </span>
             <Icon name="arrow-right" size={12} />
           </a>
         )}
@@ -68,10 +73,7 @@ export function SyllabusHealthCard({
             const hasAccuracy = subject.accuracy != null;
 
             return (
-              <div
-                key={subject.id}
-                class="py-3 first:pt-0 last:pb-0"
-              >
+              <div key={subject.id} class="py-3 first:pt-0 last:pb-0">
                 <div class="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 text-sm mb-2 font-medium">
                   <span class="font-semibold text-content-primary flex items-center gap-2">
                     <span>{subject.name}</span>
@@ -79,17 +81,27 @@ export function SyllabusHealthCard({
                   <span class="text-content-secondary sm:whitespace-nowrap">
                     {hasAccuracy ? (
                       <>
-                        <span class={isAttention ? 'text-content-primary font-semibold' : 'text-content-primary font-medium'}>
+                        <span
+                          class={
+                            isAttention
+                              ? 'text-content-primary font-semibold'
+                              : 'text-content-primary font-medium'
+                          }
+                        >
                           {formatDecimal(subject.accuracy)}% de acerto
                           {subject.accuracySource === 'simulations' ? ' em simulados' : ''}
                         </span>{' '}
-                        <span class="text-content-secondary font-normal">(meta {formatDecimal(subject.target)}%)</span>
-                        {isAttention && subject.pointsAtStake != null && subject.pointsAtStake > 0 && (
-                          <span class="text-content-primary font-medium">
-                            {' '}
-                            · ≈ {formatDecimal(subject.pointsAtStake)} pt em jogo
-                          </span>
-                        )}
+                        <span class="text-content-secondary font-normal">
+                          (meta {formatDecimal(subject.target)}%)
+                        </span>
+                        {isAttention &&
+                          subject.pointsAtStake != null &&
+                          subject.pointsAtStake > 0 && (
+                            <span class="text-content-primary font-medium">
+                              {' '}
+                              · ≈ {formatDecimal(subject.pointsAtStake)} pt em jogo
+                            </span>
+                          )}
                       </>
                     ) : (
                       <span class="text-content-secondary">Sem questões registradas</span>
@@ -106,10 +118,7 @@ export function SyllabusHealthCard({
                       aria-label={`Cobertura de ${subject.name}: ${subject.concludedPct}% concluído, ${subject.inProgressPct}% em andamento`}
                       title={`Concluído: ${subject.concludedPct}%, Em andamento: ${subject.inProgressPct}%`}
                     >
-                      <div
-                        class="bg-green h-full"
-                        style={{ width: `${subject.concludedPct}%` }}
-                      />
+                      <div class="bg-green h-full" style={{ width: `${subject.concludedPct}%` }} />
                       <div
                         class="bg-green opacity-40 h-full"
                         style={{ width: `${subject.inProgressPct}%` }}

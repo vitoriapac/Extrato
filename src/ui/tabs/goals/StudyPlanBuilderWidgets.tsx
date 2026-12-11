@@ -84,7 +84,8 @@ export function AdaptivePlanningHistory({
                   {formatMinutes(item.targetBefore!)} → {formatMinutes(item.targetAfter!)}
                 </p>
                 <small>
-                  {item.reasons?.join(' ') || 'Redistribuição proposta pelos indicadores disponíveis.'}
+                  {item.reasons?.join(' ') ||
+                    'Redistribuição proposta pelos indicadores disponíveis.'}
                 </small>
                 {explanationHtml && <HtmlFragment html={explanationHtml} />}
                 {item.status === 'applied' && latestPlanId === item.planId && (
@@ -201,18 +202,10 @@ export function DailyPlanPreviewView({
             ))}
           </div>
           <div class="study-plan-actions">
-            <button
-              class="btn"
-              type="button"
-              data-delegated-click="confirmDailyPlanPreview()"
-            >
+            <button class="btn" type="button" data-delegated-click="confirmDailyPlanPreview()">
               Confirmar planos diários
             </button>
-            <button
-              class="btn ghost"
-              type="button"
-              data-delegated-click="clearDailyPlanPreview()"
-            >
+            <button class="btn ghost" type="button" data-delegated-click="clearDailyPlanPreview()">
               Cancelar
             </button>
           </div>
@@ -264,7 +257,9 @@ export function ConfirmedPlanActionsView({
         <strong>Plano {formatPlanMinutes(weeklyPlannedMinutes)}/semana</strong>
         <span title={`Confirmado em ${confirmedAt}`}>
           com tarefa marcada {formatPlanMinutes(markedMinutes)} ·{' '}
-          {missingMinutes > 0 ? `falta marcar ${formatPlanMinutes(missingMinutes)}` : 'tudo marcado'}{' '}
+          {missingMinutes > 0
+            ? `falta marcar ${formatPlanMinutes(missingMinutes)}`
+            : 'tudo marcado'}{' '}
           · prova em {examDateLabel}
         </span>
         {hasActiveOperation && (
@@ -277,30 +272,18 @@ export function ConfirmedPlanActionsView({
           </button>
         )}
         {showPhaseProposal && (
-          <button
-            class="btn tertiary"
-            type="button"
-            data-delegated-click="previewPhaseStrategy()"
-          >
+          <button class="btn tertiary" type="button" data-delegated-click="previewPhaseStrategy()">
             Revisar proposta de estratégia
           </button>
         )}
         {showRevertPhaseStrategy && (
-          <button
-            class="btn tertiary"
-            type="button"
-            data-delegated-click="revertPhaseStrategy()"
-          >
+          <button class="btn tertiary" type="button" data-delegated-click="revertPhaseStrategy()">
             Reverter última estratégia por fase
           </button>
         )}
       </div>
       <div class="study-plan-actions">
-        <button
-          class="btn"
-          type="button"
-          data-delegated-click="calculateDailyPlanPreview()"
-        >
+        <button class="btn" type="button" data-delegated-click="calculateDailyPlanPreview()">
           Agendar nos próximos 7 dias
         </button>
         <button
@@ -536,9 +519,9 @@ export function StudyPlanPreviewView({
       </div>
       {allocationBarHtml && <HtmlFragment html={allocationBarHtml} />}
       <p class="confidence-note">
-        Manutenção prevista: {formatPlanMinutes(plan.maintenanceMinutes || 0)} nesta semana.
-        Tópicos cobertos recebem questões e revisões. A prioridade usa os mesmos fatores da
-        recomendação de estudo.
+        Manutenção prevista: {formatPlanMinutes(plan.maintenanceMinutes || 0)} nesta semana. Tópicos
+        cobertos recebem questões e revisões. A prioridade usa os mesmos fatores da recomendação de
+        estudo.
       </p>
       <div class="study-plan-subjects">
         {(plan.subjects || []).map(item => (

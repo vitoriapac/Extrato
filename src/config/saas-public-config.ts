@@ -28,9 +28,14 @@ export const STAGING_CONFIG: SaaSPublicConfig = {
 };
 
 /** Produção só no domínio próprio; previews do Cloudflare e localhost usam o staging, se existir. */
-export function selectSaaSPublicConfig(hostname: string, staging: SaaSPublicConfig = STAGING_CONFIG): SaaSPublicConfig {
+export function selectSaaSPublicConfig(
+  hostname: string,
+  staging: SaaSPublicConfig = STAGING_CONFIG
+): SaaSPublicConfig {
   const isProductionHost = /(^|\.)extratoestudos\.com\.br$/i.test(hostname);
   return !isProductionHost && staging.supabaseUrl ? staging : PRODUCTION_CONFIG;
 }
 
-export const SAAS_PUBLIC_CONFIG: SaaSPublicConfig = selectSaaSPublicConfig(globalThis.location?.hostname ?? '');
+export const SAAS_PUBLIC_CONFIG: SaaSPublicConfig = selectSaaSPublicConfig(
+  globalThis.location?.hostname ?? ''
+);

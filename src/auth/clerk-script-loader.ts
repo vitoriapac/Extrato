@@ -55,7 +55,9 @@ function decodeBase64(encoded: string): string | null {
     }
     const nodeBuffer = (
       globalThis as {
-        Buffer?: { from: (value: string, encoding: string) => { toString: (enc: string) => string } };
+        Buffer?: {
+          from: (value: string, encoding: string) => { toString: (enc: string) => string };
+        };
       }
     ).Buffer;
     if (nodeBuffer) {
@@ -157,9 +159,7 @@ export function loadClerkScript({
   }
 
   const existingScript = documentRef.querySelector?.('script[data-extrato-clerk]') as
-    | ClerkScriptElementLike
-    | null
-    | undefined;
+    ClerkScriptElementLike | null | undefined;
   if (existingScript) {
     // Reutiliza o elemento já anexado caso tenha vindo de outra instância no mesmo documento
     const fallbackPromise = new Promise<ClerkClient | null>(resolve => {

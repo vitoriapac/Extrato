@@ -15,15 +15,17 @@ export const JURISPRUDENCE_KINDS: readonly JurisprudenceKind[] = Object.freeze([
   'tema_repetitivo',
 ]);
 
-export const JURISPRUDENCE_KIND_LABELS: Readonly<Record<JurisprudenceKind, string>> = Object.freeze({
-  informativo_stf: 'Informativo STF',
-  informativo_stj: 'Informativo STJ',
-  sumula_vinculante: 'Súmula Vinculante',
-  sumula_stj: 'Súmula STJ',
-  sumula_stf: 'Súmula STF',
-  sumula_tst: 'Súmula TST',
-  tema_repetitivo: 'Tema Repetitivo',
-});
+export const JURISPRUDENCE_KIND_LABELS: Readonly<Record<JurisprudenceKind, string>> = Object.freeze(
+  {
+    informativo_stf: 'Informativo STF',
+    informativo_stj: 'Informativo STJ',
+    sumula_vinculante: 'Súmula Vinculante',
+    sumula_stj: 'Súmula STJ',
+    sumula_stf: 'Súmula STF',
+    sumula_tst: 'Súmula TST',
+    tema_repetitivo: 'Tema Repetitivo',
+  }
+);
 
 export type JurisprudenceStatusKey = 'due' | 'new' | 'resting';
 
@@ -98,10 +100,7 @@ export function registerJurisprudenceReading(
 }
 
 /** Situação atual do julgado ou súmula frente à data civil local `today`. */
-export function jurisprudenceStatus(
-  item: JurisprudenceRecord,
-  today: string
-): JurisprudenceStatus {
+export function jurisprudenceStatus(item: JurisprudenceRecord, today: string): JurisprudenceStatus {
   if (!item.lastReadAt || item.laps === 0) {
     return { key: 'new', label: 'Ainda não revisado', nextReviewDate: null };
   }

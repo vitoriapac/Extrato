@@ -84,8 +84,11 @@ test('aba Hoje prioriza ação e plano e recolhe apenas análises secundárias',
     .evaluate(element => element.getBoundingClientRect().top);
   expect(plan).toBeLessThan(action);
   // Com o Modo Foco ligado (padrão da demo), "Atenção" sai da tela de propósito.
-  if (await page.locator('#alertasInteligentesList').isVisible()) expect(action).toBeLessThan(alerts);
-  await expect(page.getByRole('heading', { name: 'Sugestão do diagnóstico', exact: true })).toBeVisible();
+  if (await page.locator('#alertasInteligentesList').isVisible())
+    expect(action).toBeLessThan(alerts);
+  await expect(
+    page.getByRole('heading', { name: 'Sugestão do diagnóstico', exact: true })
+  ).toBeVisible();
   await page.evaluate(() =>
     document
       .querySelectorAll('#studyRecommendation .recommendation-outside-fold')
@@ -111,7 +114,9 @@ test('aba Hoje prioriza ação e plano e recolhe apenas análises secundárias',
   await activateTab(page, 'desempenho');
   await openPerformanceSection(page, 'diagnosis');
   await expect(page.locator('#diagnosisCenter')).toBeVisible();
-  await expect(page.locator('section:has(#diagnosisCenter) [data-performance-open="metas"]')).toBeVisible();
+  await expect(
+    page.locator('section:has(#diagnosisCenter) [data-performance-open="metas"]')
+  ).toBeVisible();
   await activateTab(page, 'metas');
   await expect(page.locator('#weeklyReplan')).toBeVisible();
 });
@@ -131,16 +136,24 @@ test('Foco na fila deixa só plano, cronômetro e compromissos em Hoje', async (
 });
 
 for (const [aba, navegacao, secoes] of [
-  ['agenda', 'Seções da Agenda', [
-    ['Calendário', '#agendaTasksTitle'],
-    ['Revisões espaçadas', '#agendaReviewsTitle'],
-    ['Status e filas', '#agendaStatusTitle'],
-  ]],
-  ['questoes', 'Seções de Questões e Simulados', [
-    ['Simulados', '#simuladosSectionHeading'],
-    ['Análises', '#topicPerformanceCard'],
-    ['Questões', '#questoesSectionHeading'],
-  ]],
+  [
+    'agenda',
+    'Seções da Agenda',
+    [
+      ['Calendário', '#agendaTasksTitle'],
+      ['Revisões espaçadas', '#agendaReviewsTitle'],
+      ['Status e filas', '#agendaStatusTitle'],
+    ],
+  ],
+  [
+    'questoes',
+    'Seções de Questões e Simulados',
+    [
+      ['Simulados', '#simuladosSectionHeading'],
+      ['Análises', '#topicPerformanceCard'],
+      ['Questões', '#questoesSectionHeading'],
+    ],
+  ],
 ]) {
   test(`celular: a faixa de seções de ${aba} leva a cada seção sem cobrir o título`, async ({
     page,

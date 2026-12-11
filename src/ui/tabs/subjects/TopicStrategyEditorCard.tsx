@@ -95,8 +95,7 @@ export function TopicStrategyEditorCard({ model }: TopicStrategyEditorCardProps)
       <details class="topic-prerequisites">
         <summary>Pré-requisitos ({model?.prerequisiteCount || 0})</summary>
         <p>
-          O tópico só entra no plano quando as bases estiverem concluídas ou com domínio
-          suficiente.
+          O tópico só entra no plano quando as bases estiverem concluídas ou com domínio suficiente.
         </p>
         <div>
           {candidates.length > 0 ? (

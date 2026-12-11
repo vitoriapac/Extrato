@@ -3,7 +3,17 @@ export function renderPresetStep(
   model: Record<string, any>,
   { escapeHtml = defaultEscapeHtml, escapeAttr = escapeHtml }: any = {}
 ) {
-  return `<p>Escolha o concurso. Os presets usam o catálogo mestre versão ${escapeHtml(model.preset?.version || '')}.</p><div class="exam-import-tools"><input type="search" id="examPresetSearch" value="${escapeAttr(model.presetQuery || '')}" placeholder="Buscar concurso, órgão ou cargo..." aria-label="Buscar concurso"></div>${model.presetQuery && !(model.presets || []).length ? '<p class="form-hint">Nenhum concurso encontrado. Tente outro nome, órgão ou banca.</p>' : ''}<div class="exam-preset-list">${(model.presets || []).map((item: any) => { const subjectCount = item.subjects?.length || item.subjectCount || 0; const topicCount = item.subjects?.length ? item.subjects.reduce((sum: any, subject: any) => sum + (subject.topics || []).length, 0) : item.topicCount || 0; return `<label class="exam-choice"><input type="radio" name="examPreset" value="${escapeAttr(item.id)}" ${item.id === model.preset?.id ? 'checked' : ''}><span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.description || '')}${subjectCount ? ` · ${subjectCount} disciplinas · ${topicCount} tópicos · versão ${escapeHtml(item.version || '')}` : ''}</small></span></label>`; }).join('')}</div>`;
+  return `<p>Escolha o concurso. Os presets usam o catálogo mestre versão ${escapeHtml(model.preset?.version || '')}.</p><div class="exam-import-tools"><input type="search" id="examPresetSearch" value="${escapeAttr(model.presetQuery || '')}" placeholder="Buscar concurso, órgão ou cargo..." aria-label="Buscar concurso"></div>${model.presetQuery && !(model.presets || []).length ? '<p class="form-hint">Nenhum concurso encontrado. Tente outro nome, órgão ou banca.</p>' : ''}<div class="exam-preset-list">${(
+    model.presets || []
+  )
+    .map((item: any) => {
+      const subjectCount = item.subjects?.length || item.subjectCount || 0;
+      const topicCount = item.subjects?.length
+        ? item.subjects.reduce((sum: any, subject: any) => sum + (subject.topics || []).length, 0)
+        : item.topicCount || 0;
+      return `<label class="exam-choice"><input type="radio" name="examPreset" value="${escapeAttr(item.id)}" ${item.id === model.preset?.id ? 'checked' : ''}><span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.description || '')}${subjectCount ? ` · ${subjectCount} disciplinas · ${topicCount} tópicos · versão ${escapeHtml(item.version || '')}` : ''}</small></span></label>`;
+    })
+    .join('')}</div>`;
 }
 export function renderSelectionStep(
   model: Record<string, any>,
@@ -18,7 +28,8 @@ export function renderSelectionStep(
   // Filtros BB/Caixa só fazem sentido em editais bancários.
   const presetTags: string[] = model.preset?.examTags || [];
   const bankFilters =
-    !presetTags.length || presetTags.some(tag => ['bb-escriturario', 'caixa-tbn', 'caixa-tbn-ti'].includes(tag));
+    !presetTags.length ||
+    presetTags.some(tag => ['bb-escriturario', 'caixa-tbn', 'caixa-tbn-ti'].includes(tag));
   const beyondLimit: string[] = model.stepLimitNotice?.beyondLimit || [];
   const stepLimitBanner = beyondLimit.length
     ? `<div class="exam-import-limit" role="status"><strong>Seu plano gratuito acompanha até ${model.stepLimitNotice.subjectLimit} disciplinas.</strong><p>Pelo peso da prova, ${beyondLimit.length === 1 ? 'ficará fora no resumo' : 'ficarão fora no resumo'}: ${beyondLimit.map(name => escapeHtml(name)).join(', ')}. Desmarque disciplinas abaixo se preferir priorizar outras.</p></div>`

@@ -65,7 +65,10 @@ export function buildWeeklyClose({
   const accuracyGap = accuracy == null ? null : Math.round((accuracy - targetAccuracy) * 10) / 10,
     bestSignal =
       (comparisons.accuracy.delta ?? 0) > 0
-        ? { type: 'accuracy', message: `O acerto avançou ${formatPointsMagnitude(comparisons.accuracy.delta)}` }
+        ? {
+            type: 'accuracy',
+            message: `O acerto avançou ${formatPointsMagnitude(comparisons.accuracy.delta)}`,
+          }
         : (comparisons.minutes.delta ?? 0) > 0
           ? { type: 'minutes', message: 'O tempo de estudo aumentou.' }
           : resolved > 0

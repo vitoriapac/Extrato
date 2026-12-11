@@ -61,7 +61,9 @@ function computeChecklistCoverage(topic: Record<string, any>): {
     };
   }
 
-  const completedStages = [theoryCompleted, questionsCompleted, reviewCompleted].filter(Boolean).length;
+  const completedStages = [theoryCompleted, questionsCompleted, reviewCompleted].filter(
+    Boolean
+  ).length;
   return {
     theoryCompleted,
     questionsCompleted,
@@ -117,7 +119,8 @@ export function buildTopicIntelligence(
     }
   }
 
-  const hasPracticeData = totalQuestions > 0 || reviewsCount > 0 || checklist.coveragePercent !== null;
+  const hasPracticeData =
+    totalQuestions > 0 || reviewsCount > 0 || checklist.coveragePercent !== null;
   const insufficientData = !hasPracticeData && !input.diagnosisRow && !builtAction;
 
   const bookmarkLabel = topic.bookmark ? formatBookmarkLabel(topic.bookmark) || null : null;
@@ -129,7 +132,11 @@ export function buildTopicIntelligence(
 
   const confidence: TopicIntelligenceConfidence =
     input.retentionInfo?.confidence ||
-    (totalQuestions >= 20 ? 'strong' : totalQuestions > 0 || reviewsCount > 0 ? 'limited' : 'insufficient');
+    (totalQuestions >= 20
+      ? 'strong'
+      : totalQuestions > 0 || reviewsCount > 0
+        ? 'limited'
+        : 'insufficient');
 
   return {
     examId: input.examId || null,

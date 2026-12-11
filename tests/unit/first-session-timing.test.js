@@ -9,7 +9,10 @@ import { getRetentionDates } from '../../src/application/analytics/get-weekly-sh
 
 function memoryStorage() {
   const data = new Map();
-  return { getItem: k => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, String(v)) };
+  return {
+    getItem: k => (data.has(k) ? data.get(k) : null),
+    setItem: (k, v) => data.set(k, String(v)),
+  };
 }
 
 test('tempo até a 1ª sessão: carimbo único e só na primeira sessão', () => {
@@ -23,10 +26,20 @@ test('tempo até a 1ª sessão: carimbo único e só na primeira sessão', () =>
     questions: 12,
     secondsSinceFirstOpen: 600,
   });
-  assert.deepEqual(studySessionCompletedProperties(session, false, storage, 1_600_000), { minutes: 25, questions: 12 });
+  assert.deepEqual(studySessionCompletedProperties(session, false, storage, 1_600_000), {
+    minutes: 25,
+    questions: 12,
+  });
   // Mais de um dia depois fica de fora (o banco recusaria).
-  assert.equal(studySessionCompletedProperties(session, true, storage, 1_000_000 + 90_000_000).secondsSinceFirstOpen, undefined);
-  assert.equal(studySessionCompletedProperties(session, true, null).secondsSinceFirstOpen, undefined);
+  assert.equal(
+    studySessionCompletedProperties(session, true, storage, 1_000_000 + 90_000_000)
+      .secondsSinceFirstOpen,
+    undefined
+  );
+  assert.equal(
+    studySessionCompletedProperties(session, true, null).secondsSinceFirstOpen,
+    undefined
+  );
 });
 
 test('datas de retenção: último dia estudado e data da prova válidas', () => {

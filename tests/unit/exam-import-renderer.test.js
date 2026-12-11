@@ -41,22 +41,37 @@ test('renderer do importador compõe as três etapas a partir do view-model', ()
 test('filtros BB/Caixa só aparecem em editais bancários', () => {
   const subjects = [{ id: 's', name: 'Direito Penal', topics: [{ key: 't', name: 'Peculato' }] }];
   const step = examTags =>
-    renderSelectionStep({ preset: { examTags, subjects }, visibleSubjects: subjects }, { escapeHtml: esc });
+    renderSelectionStep(
+      { preset: { examTags, subjects }, visibleSubjects: subjects },
+      { escapeHtml: esc }
+    );
   assert.doesNotMatch(step(['tjsp-escrevente']), /data-exam-select="bb"/);
   assert.match(step(['tjsp-escrevente']), /data-exam-select="all"/);
   assert.match(step(['bb-escriturario']), /data-exam-select="bb"/);
 });
 
 test('passo 1 busca concurso por nome ou descrição, sem acento', async () => {
-  const { buildExamImportViewModel } = await import('../../src/features/exam-import/exam-import-view-model.js');
+  const { buildExamImportViewModel } =
+    await import('../../src/features/exam-import/exam-import-view-model.js');
   const presets = [
     { id: 'pf-adm-contador', name: 'PF — Contador', description: 'PF Administrativo' },
-    { id: 'cnu25-bloco-1', name: 'CNU 2025 — Bloco 1', description: 'Seguridade Social: Saúde, Assistência e Previdência (INSS)' },
+    {
+      id: 'cnu25-bloco-1',
+      name: 'CNU 2025 — Bloco 1',
+      description: 'Seguridade Social: Saúde, Assistência e Previdência (INSS)',
+    },
   ];
   const state = { step: 1, topicIds: new Set(), presetQuery: 'previdencia inss' };
   const model = buildExamImportViewModel({ state, presets });
-  assert.deepEqual(model.presets.map(p => p.id), ['cnu25-bloco-1']);
-  assert.equal(buildExamImportViewModel({ state, presets, preset: presets[0] }).canContinue, false, 'edital escondido pela busca');
+  assert.deepEqual(
+    model.presets.map(p => p.id),
+    ['cnu25-bloco-1']
+  );
+  assert.equal(
+    buildExamImportViewModel({ state, presets, preset: presets[0] }).canContinue,
+    false,
+    'edital escondido pela busca'
+  );
   assert.equal(buildExamImportViewModel({ state, presets, preset: presets[1] }).canContinue, true);
   const html = renderPresetStep(model, { escapeHtml: esc });
   assert.match(html, /id="examPresetSearch" value="previdencia inss"/);
@@ -90,7 +105,10 @@ test('passo 2 mostra aviso antecipado do limite gratuito quando seleção excede
   assert.match(withLimit, /Inglês, Física/);
   assert.match(withLimit, /Desmarque disciplinas abaixo/);
   assert.doesNotMatch(
-    renderSelectionStep({ preset: { examTags: [], subjects }, visibleSubjects: subjects }, { escapeHtml: esc, escapeAttr: esc }),
+    renderSelectionStep(
+      { preset: { examTags: [], subjects }, visibleSubjects: subjects },
+      { escapeHtml: esc, escapeAttr: esc }
+    ),
     /exam-import-limit/
   );
 });

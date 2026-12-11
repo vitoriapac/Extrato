@@ -22,10 +22,28 @@ test('analyzeSimulationTimeCost calcula pontos potenciais perdidos por falta de 
 
 test('summarizeSimulationTimePatterns detecta recorrência de falta de tempo', () => {
   const sims = [
-    { id: 's1', nome: 'S1', date: '2026-11-10', correct: 50, total: 80, timeShortageId: 'd2', blankByTimeCount: 5 },
-    { id: 's2', nome: 'S2', date: '2026-11-20', correct: 52, total: 80, timeShortageId: 'd2', blankByTimeCount: 6 },
+    {
+      id: 's1',
+      nome: 'S1',
+      date: '2026-11-10',
+      correct: 50,
+      total: 80,
+      timeShortageId: 'd2',
+      blankByTimeCount: 5,
+    },
+    {
+      id: 's2',
+      nome: 'S2',
+      date: '2026-11-20',
+      correct: 52,
+      total: 80,
+      timeShortageId: 'd2',
+      blankByTimeCount: 6,
+    },
   ];
-  const summary = summarizeSimulationTimePatterns(sims, id => (id === 'd2' ? 'Direito Tributário' : id));
+  const summary = summarizeSimulationTimePatterns(sims, id =>
+    id === 'd2' ? 'Direito Tributário' : id
+  );
   assert.equal(summary.recurringShortageId, 'd2');
   assert.equal(summary.recurringCount, 2);
   assert.match(summary.summaryText, /Direito Tributário/);
@@ -41,7 +59,7 @@ test('buildPostSimulationReplan não infla horas de teoria quando queda decorre 
       blankByTimeCount: 6,
       breakdown: [
         { subjectId: 's1', correct: 11, total: 20 }, // 55%, mas 11/14 (~79%) nas respondidas -> falta de tempo
-        { subjectId: 's2', correct: 8, total: 20 },  // 40% -> lacuna real de conteúdo
+        { subjectId: 's2', correct: 8, total: 20 }, // 40% -> lacuna real de conteúdo
       ],
     },
     subjects: [

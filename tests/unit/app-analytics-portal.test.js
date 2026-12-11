@@ -106,8 +106,7 @@ test('fetchAppAnalyticsSnapshot usa fallback sandbox sem API e integra API quand
     apiUrl: 'https://api.extrato.local',
     authToken: 'tok_admin',
     posthogProjectUrl: 'https://app.posthog.com/project/1',
-    fetchImpl: async () =>
-      new Response(JSON.stringify({ wau: 999, mau: 2500 }), { status: 200 }),
+    fetchImpl: async () => new Response(JSON.stringify({ wau: 999, mau: 2500 }), { status: 200 }),
   });
   assert.equal(fromApi.source, 'api');
   assert.equal(fromApi.wau, 999);
@@ -119,7 +118,10 @@ test('fetchAppAnalyticsSnapshot usa fallback sandbox sem API e integra API quand
 });
 
 test('AppUsageAnalyticsView e StudyPlatformAnalyticsView renderizam sem emojis', () => {
-  const snapshot = buildSandboxAppAnalyticsSnapshot('2026-12-02', 'https://app.posthog.com/project/1');
+  const snapshot = buildSandboxAppAnalyticsSnapshot(
+    '2026-12-02',
+    'https://app.posthog.com/project/1'
+  );
   const vm = buildAppAnalyticsPortalViewModel({ snapshot, windowDays: 7 });
 
   const usageHtml = renderToString(

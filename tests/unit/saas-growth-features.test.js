@@ -13,7 +13,10 @@ import {
   REFERRAL_BONUS_DAYS,
 } from '../../src/domain/billing/referral.js';
 import { encodeQrMatrix } from '../../src/domain/ui/qr-matrix.js';
-import { buildWeeklyShareCaption, buildWeeklyShareCardData } from '../../src/domain/analytics/weekly-share-card.js';
+import {
+  buildWeeklyShareCaption,
+  buildWeeklyShareCardData,
+} from '../../src/domain/analytics/weekly-share-card.js';
 import {
   captureReferralCodeFromLocation,
   clearCapturedReferralCode,
@@ -132,10 +135,19 @@ test('resolveSubscriptionBannerState cobre trial ativo, urgente, expirado e PIX 
   assert.equal(pixFar, null);
 
   const pix7d = resolveSubscriptionBannerState(
-    { planTier: 'pro', subscriptionStatus: 'active', paymentMethod: 'pix', subscriptionPeriodEnd: '2026-12-12T12:00:00.000Z' },
+    {
+      planTier: 'pro',
+      subscriptionStatus: 'active',
+      paymentMethod: 'pix',
+      subscriptionPeriodEnd: '2026-12-12T12:00:00.000Z',
+    },
     now
   );
-  assert.equal(pix7d?.kind === 'pix_expiring' && pix7d.daysLeft, 7, 'o aviso abre junto com a janela de renovação do checkout');
+  assert.equal(
+    pix7d?.kind === 'pix_expiring' && pix7d.daysLeft,
+    7,
+    'o aviso abre junto com a janela de renovação do checkout'
+  );
 
   const trialExpiredRecent = resolveSubscriptionBannerState(
     {
@@ -197,7 +209,9 @@ test('encodeQrMatrix gera matriz determinística ISO/IEC 18004 com padrões de l
   const second = encodeQrMatrix('https://extratoestudos.com.br/app?conta=1');
   assert.deepEqual(second, shortQr);
 
-  const longerQr = encodeQrMatrix('https://extratoestudos.com.br/app?ref=AB12CD34&utm_source=story');
+  const longerQr = encodeQrMatrix(
+    'https://extratoestudos.com.br/app?ref=AB12CD34&utm_source=story'
+  );
   assert.ok(longerQr.size >= 29);
 });
 
@@ -242,13 +256,27 @@ test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem d
   assert.match(receipt.text, /art\. 49/);
   assert.doesNotMatch(receipt.text, /R\$/);
   assert.match(buildRefundCompletedEmail(null, 2990).subject, /R\$ 29,90/);
-  assert.match(buildRenewalCanceledEmail('Ana', '2027-01-10T00:00:00Z').text, /continua até 10\/01\/2027/);
+  assert.match(
+    buildRenewalCanceledEmail('Ana', '2027-01-10T00:00:00Z').text,
+    /continua até 10\/01\/2027/
+  );
   assert.doesNotMatch(buildRenewalCanceledEmail('Ana', null).text, /continua até/);
-  const pixWithUrl = buildPixPendingEmail({ displayName: 'Ana', planId: 'pro_annual', amountCents: 19990, checkoutUrl: 'https://pay.example/abc' });
+  const pixWithUrl = buildPixPendingEmail({
+    displayName: 'Ana',
+    planId: 'pro_annual',
+    amountCents: 19990,
+    checkoutUrl: 'https://pay.example/abc',
+  });
   assert.equal(pixWithUrl.ctaUrl, 'https://pay.example/abc');
-  const pixNoUrl = buildPixPendingEmail({ displayName: 'Ana', planId: 'pro_annual', amountCents: 19990, checkoutUrl: null });
+  const pixNoUrl = buildPixPendingEmail({
+    displayName: 'Ana',
+    planId: 'pro_annual',
+    amountCents: 19990,
+    checkoutUrl: null,
+  });
   assert.match(pixNoUrl.ctaUrl, /\?upgrade=pro$/);
-  for (const mail of [receipt, pixWithUrl]) assert.doesNotMatch(mail.subject + mail.text, emojiRegex);
+  for (const mail of [receipt, pixWithUrl])
+    assert.doesNotMatch(mail.subject + mail.text, emojiRegex);
 
   // E-mails de acompanhamento: rodapé de desligar em todos; indicação é aviso de conta, sem rodapé.
   const engagement = [
@@ -275,7 +303,12 @@ test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem d
   assert.equal(highestMilestone(30, STREAK_MILESTONES), 30);
 
   assert.deepEqual(
-    summarizeAllTimeSessions([{ durationMinutes: 50 }, { minutes: 25.4 }, { durationMinutes: -5 }, {}]),
+    summarizeAllTimeSessions([
+      { durationMinutes: 50 },
+      { minutes: 25.4 },
+      { durationMinutes: -5 },
+      {},
+    ]),
     { totalMinutesAllTime: 75, sessionsCountAllTime: 4 }
   );
   const prefStorage = createMemoryStorage();
@@ -291,7 +324,10 @@ test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem d
   assert.deepEqual(stats, { minutes: 2400, sessions: 30, streakDays: 12 });
   assert.equal(periodStudyStats(null, { totalMinutesAllTime: 1 }), null);
   assert.equal(periodStudyStats({ totalMinutesAllTime: 10 }, null), null);
-  assert.deepEqual(periodStudyStats({ totalMinutesAllTime: 5 }, { totalMinutesAllTime: 50 }).minutes, 0);
+  assert.deepEqual(
+    periodStudyStats({ totalMinutesAllTime: 5 }, { totalMinutesAllTime: 50 }).minutes,
+    0
+  );
   const renewalBase = {
     displayName: 'Ana',
     planId: 'pro_monthly',
@@ -322,9 +358,16 @@ test('renderBrandedEmailHtml e builders de ciclo de vida escapam HTML, incluem d
   const paused = buildRenewalPausedEmail('Ana', '2027-01-07T00:00:00Z', '2027-02-06T00:00:00Z');
   assert.match(paused.text, /até 06\/02\/2027/);
   assert.match(paused.text, /continua até 07\/01\/2027/);
-  const withUnsub = buildMilestoneEmail('Ana', { kind: 'hours', value: 10 }, 'https://extratoestudos.com.br/descadastrar.html?x=1');
+  const withUnsub = buildMilestoneEmail(
+    'Ana',
+    { kind: 'hours', value: 10 },
+    'https://extratoestudos.com.br/descadastrar.html?x=1'
+  );
   assert.match(withUnsub.html, /href="https:\/\/extratoestudos\.com\.br\/descadastrar\.html\?x=1"/);
-  assert.doesNotMatch(buildMilestoneEmail('Ana', { kind: 'hours', value: 10 }, 'javascript:alert(1)').html, /javascript:/);
+  assert.doesNotMatch(
+    buildMilestoneEmail('Ana', { kind: 'hours', value: 10 }, 'javascript:alert(1)').html,
+    /javascript:/
+  );
   assert.match(expired.ctaUrl, /\?upgrade=pro&ciclo=anual/);
   assert.match(pixD7.ctaUrl, /\?upgrade=pro&ciclo=mensal/);
   assert.match(pixSemD1.ctaUrl, /\?upgrade=pro&ciclo=semestral/);
@@ -349,8 +392,14 @@ test('paywall-triggers usa plano Gratuito, cobre gates cloud_sync/pdf_syllabus e
     },
   };
 
-  assert.equal(isEntitlementAllowed({ kind: 'cloud_sync', profile: null, isDemoMode: false }), false);
-  assert.equal(isEntitlementAllowed({ kind: 'pdf_syllabus', profile: null, isDemoMode: false }), false);
+  assert.equal(
+    isEntitlementAllowed({ kind: 'cloud_sync', profile: null, isDemoMode: false }),
+    false
+  );
+  assert.equal(
+    isEntitlementAllowed({ kind: 'pdf_syllabus', profile: null, isDemoMode: false }),
+    false
+  );
 
   const examBlock = guardEntitlementLimit({
     kind: 'exam',
@@ -391,7 +440,12 @@ test('paywall-triggers usa plano Gratuito, cobre gates cloud_sync/pdf_syllabus e
 test('novos componentes SaaS renderizam acessíveis, com tokens e zero emojis', () => {
   const bannerHtml = renderToString(
     h(SubscriptionStatusBanner, {
-      banner: { kind: 'trial_active', daysLeft: 2, periodEndIso: '2026-12-07T12:00:00.000Z', urgent: true },
+      banner: {
+        kind: 'trial_active',
+        daysLeft: 2,
+        periodEndIso: '2026-12-07T12:00:00.000Z',
+        urgent: true,
+      },
       variant: 'card',
       activeSubjectsCount: 11,
       onAction: () => {},
@@ -403,7 +457,14 @@ test('novos componentes SaaS renderizam acessíveis, com tokens e zero emojis', 
 
   const meterHtml = renderToString(
     h(PlanLimitMeter, {
-      meter: { kind: 'subject', current: 7, limit: 8, percent: 88, nearLimit: true, atLimit: false },
+      meter: {
+        kind: 'subject',
+        current: 7,
+        limit: 8,
+        percent: 88,
+        nearLimit: true,
+        atLimit: false,
+      },
       onOpenUpgrade: () => {},
     })
   );
@@ -416,7 +477,12 @@ test('novos componentes SaaS renderizam acessíveis, com tokens e zero emojis', 
       open: true,
       onClose: () => {},
       onUnlockPro: () => {},
-      summary: { periodLabel: 'Últimos 30 dias', readinessScore: 72, subjectsCount: 6, sessionsCount: 14 },
+      summary: {
+        periodLabel: 'Últimos 30 dias',
+        readinessScore: 72,
+        subjectsCount: 6,
+        sessionsCount: 14,
+      },
     })
   );
   assert.match(previewHtml, /Prévia do Relatório Estratégico/);
@@ -446,7 +512,9 @@ test('novos componentes SaaS renderizam acessíveis, com tokens e zero emojis', 
   const shareData = buildWeeklyShareCardData({
     displayName: 'Marina',
     todayLocalDate: '2026-12-05',
-    sessions: [{ date: '2026-12-05', durationMinutes: 90, questionsTotal: 25, questionsCorrect: 20 }],
+    sessions: [
+      { date: '2026-12-05', durationMinutes: 90, questionsTotal: 25, questionsCorrect: 20 },
+    ],
   });
   const shareHtml = renderToString(
     h(WeeklyShareCardModal, {
@@ -468,18 +536,33 @@ test('novos componentes SaaS renderizam acessíveis, com tokens e zero emojis', 
 
 test('Banca, ritmo e refeitas: no Gratuito mostra o convite ao Pro, sem os números', async () => {
   const { ExamFitCard } = await import('../../src/ui/tabs/questions/ExamFitCard.js');
-  const { isEntitlementAllowed } = await import('../../src/application/billing/paywall-triggers.js');
+  const { isEntitlementAllowed } =
+    await import('../../src/application/billing/paywall-triggers.js');
   /** @type {any} */
-  const model = { windowDays: 90, totalResolved: 120, banca: null, pace: null, retries: null, risk: null };
+  const model = {
+    windowDays: 90,
+    totalResolved: 120,
+    banca: null,
+    pace: null,
+    retries: null,
+    risk: null,
+  };
   const html = renderToString(h(ExamFitCard, { model, locked: true, onUnlock: () => {} }));
   assert.match(html, /Liberar no Pro/);
   assert.match(html, /Suas 120 questões dos últimos 90 dias/);
   assert.doesNotMatch(html, /Banca da prova/);
-  assert.equal(isEntitlementAllowed({ kind: 'banca_analysis', profile: null, isDemoMode: false }), false);
+  assert.equal(
+    isEntitlementAllowed({ kind: 'banca_analysis', profile: null, isDemoMode: false }),
+    false
+  );
   assert.equal(
     isEntitlementAllowed({
       kind: 'banca_analysis',
-      profile: { planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: '2099-01-01T00:00:00Z' },
+      profile: {
+        planTier: 'pro',
+        subscriptionStatus: 'active',
+        subscriptionPeriodEnd: '2099-01-01T00:00:00Z',
+      },
       isDemoMode: false,
     }),
     true
@@ -487,43 +570,72 @@ test('Banca, ritmo e refeitas: no Gratuito mostra o convite ao Pro, sem os núme
 });
 
 test('Versões na nuvem: rótulo no horário de Brasília e cartão começa pelo botão Ver versões', async () => {
-  const { CloudVersionsCard, cloudVersionLabel } = await import('../../src/ui/components/CloudVersionsCard.js');
+  const { CloudVersionsCard, cloudVersionLabel } =
+    await import('../../src/ui/components/CloudVersionsCard.js');
   assert.equal(cloudVersionLabel('2026-12-09T11:14:00Z'), '09/12, às 08:14');
-  const html = renderToString(h(CloudVersionsCard, { onList: async () => [], onRestore: async () => true }));
+  const html = renderToString(
+    h(CloudVersionsCard, { onList: async () => [], onRestore: async () => true })
+  );
   assert.match(html, /Versões na nuvem/);
   assert.match(html, /Ver versões/);
 });
 
 test('modo essencial: o Pro libera simulador, banca e turno; o gratuito não', async () => {
-  const { planReleasedAdvancedKeys } = await import('../../src/application/billing/paywall-triggers.js');
-  const pro = { planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: '2099-01-01T00:00:00Z' };
-  assert.deepEqual(planReleasedAdvancedKeys({ profile: /** @type {any} */ (pro), isDemoMode: false }), [
-    'e-se',
-    'banca-ritmo',
-    'cronobiologia',
-  ]);
+  const { planReleasedAdvancedKeys } =
+    await import('../../src/application/billing/paywall-triggers.js');
+  const pro = {
+    planTier: 'pro',
+    subscriptionStatus: 'active',
+    subscriptionPeriodEnd: '2099-01-01T00:00:00Z',
+  };
+  assert.deepEqual(
+    planReleasedAdvancedKeys({ profile: /** @type {any} */ (pro), isDemoMode: false }),
+    ['e-se', 'banca-ritmo', 'cronobiologia']
+  );
   assert.deepEqual(planReleasedAdvancedKeys({ profile: null, isDemoMode: false }), []);
 });
 
 test('Versões na nuvem: resumo de cada cópia e vazia sem botão de restaurar', async () => {
-  const { CloudVersionsCard, cloudVersionSummaryText } = await import('../../src/ui/components/CloudVersionsCard.js');
+  const { CloudVersionsCard, cloudVersionSummaryText } =
+    await import('../../src/ui/components/CloudVersionsCard.js');
   assert.equal(
     cloudVersionSummaryText({ subjects: 12, topics: 92, sessions: 1, questions: 30 }),
     '12 disciplinas · 92 tópicos · 1 sessão · 30 questões'
   );
-  assert.equal(cloudVersionSummaryText({ subjects: 0, topics: 0, sessions: 0, questions: 0 }), 'Vazia: sem disciplinas');
+  assert.equal(
+    cloudVersionSummaryText({ subjects: 0, topics: 0, sessions: 0, questions: 0 }),
+    'Vazia: sem disciplinas'
+  );
   assert.ok(CloudVersionsCard);
 });
 
 test('matriz pedagógica: disciplina sem estudo nem questões fica fora em vez de virar Vulnerabilidade Crítica', async () => {
-  const { buildPedagogicalMatrixModel } = await import('../../src/domain/analytics/pedagogical-matrix.js');
+  const { buildPedagogicalMatrixModel } =
+    await import('../../src/domain/analytics/pedagogical-matrix.js');
   const model = buildPedagogicalMatrixModel({
     subjects: [
-      { id: 'a', name: 'Português', mastery: 50, retention: 50, studyMinutes: 0, questionsResolved: 0 },
-      { id: 'b', name: 'Matemática', mastery: 40, retention: 30, studyMinutes: 90, questionsResolved: 20 },
+      {
+        id: 'a',
+        name: 'Português',
+        mastery: 50,
+        retention: 50,
+        studyMinutes: 0,
+        questionsResolved: 0,
+      },
+      {
+        id: 'b',
+        name: 'Matemática',
+        mastery: 40,
+        retention: 30,
+        studyMinutes: 90,
+        questionsResolved: 20,
+      },
     ],
   });
   assert.equal(model.withoutEvidence, 1);
-  assert.deepEqual(model.items.map(item => item.id), ['b']);
+  assert.deepEqual(
+    model.items.map(item => item.id),
+    ['b']
+  );
   assert.equal(model.quadrantCounts.critical, 1);
 });

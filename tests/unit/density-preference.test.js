@@ -4,7 +4,13 @@ import { createDensityController } from '../../src/ui/controllers/preferences-co
 
 test('densidade: alterna compacta/confortável, salva a preferência e atualiza o botão', () => {
   const attrs = {};
-  const button = { innerHTML: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+  const button = {
+    innerHTML: '',
+    attrs: {},
+    setAttribute(k, v) {
+      this.attrs[k] = v;
+    },
+  };
   const document = {
     documentElement: {
       getAttribute: k => attrs[k] ?? null,
@@ -14,7 +20,10 @@ test('densidade: alterna compacta/confortável, salva a preferência e atualiza 
     getElementById: id => (id === 'densityToggleBtn' ? button : null),
   };
   const saved = {};
-  const controller = createDensityController({ document, storage: { setItem: (k, v) => (saved[k] = v) } });
+  const controller = createDensityController({
+    document,
+    storage: { setItem: (k, v) => (saved[k] = v) },
+  });
   assert.equal(controller.sync(), 'comfortable');
   assert.equal(button.attrs['aria-pressed'], 'false');
   assert.equal(controller.toggle(), 'compact');
@@ -25,6 +34,13 @@ test('densidade: alterna compacta/confortável, salva a preferência e atualiza 
   assert.equal(controller.toggle(), 'comfortable');
   assert.equal('data-density' in attrs, false);
   // Storage failures (private mode) never break the toggle.
-  const broken = createDensityController({ document, storage: { setItem() { throw new Error('x'); } } });
+  const broken = createDensityController({
+    document,
+    storage: {
+      setItem() {
+        throw new Error('x');
+      },
+    },
+  });
   assert.equal(broken.toggle(), 'compact');
 });

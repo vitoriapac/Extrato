@@ -397,7 +397,14 @@ test('onboardingModalController: quem ainda não informou horas chega à rotina 
   const { document } = createMockDom();
   const defaultHours = { 0: 2.5, 1: 2.5, 2: 2.5, 3: 2.5, 4: 2.5, 5: 2.5, 6: 2.5 };
   const run = metas => {
-    const state = { examDate: null, metas, subjects: [], studySessions: [], studyPlans: [], dailyPlans: [] };
+    const state = {
+      examDate: null,
+      metas,
+      subjects: [],
+      studySessions: [],
+      studyPlans: [],
+      dailyPlans: [],
+    };
     const updates = {};
     const uiState = { onboarding: { open: true, currentStep: 'goal' } };
     const controller = createOnboardingModalController({
@@ -432,13 +439,19 @@ test('onboardingModalController: quem ainda não informou horas chega à rotina 
       activateTab: () => {},
       syncModalShell: () => {},
     });
-    const target = { closest: sel => (sel === '[data-guided-action]' ? { dataset: { guidedAction: 'availability' } } : null) };
+    const target = {
+      closest: sel =>
+        sel === '[data-guided-action]' ? { dataset: { guidedAction: 'availability' } } : null,
+    };
     controller.handleOverlayClick(/** @type {any} */ ({ target }));
     return updates;
   };
   const fresh = run({ horasPorDia: { ...defaultHours } });
   assert.equal(fresh['0'], 0);
-  assert.equal(Object.values(fresh).reduce((a, b) => a + b, 0), 17.5);
+  assert.equal(
+    Object.values(fresh).reduce((a, b) => a + b, 0),
+    17.5
+  );
   assert.deepEqual(run({ horasPorDia: { ...defaultHours }, horasInformadas: true }), {});
 });
 
@@ -459,11 +472,15 @@ test('onboardingModalController: importação exibe estado de carregamento no bo
       delete this.attrs[k];
     },
     closest(sel) {
-      return sel === '[data-guided-action]' || sel === '[data-guided-action="import"]' ? this : null;
+      return sel === '[data-guided-action]' || sel === '[data-guided-action="import"]'
+        ? this
+        : null;
     },
   };
   const state = { examDate: null, metas: { horasPorDia: {} }, subjects: [] };
-  const uiState = { onboarding: { open: true, currentStep: 'content', presetId: 'bb-escriturario' } };
+  const uiState = {
+    onboarding: { open: true, currentStep: 'content', presetId: 'bb-escriturario' },
+  };
   const controller = createOnboardingModalController({
     document,
     getState: () => state,
@@ -513,7 +530,11 @@ test('onboardingModalController: clicar em perfil do candidato atualiza candidat
   const { document } = createMockDom();
   const state = {
     examDate: '2027-05-01',
-    metas: { horasPorDia: { '1': 2 }, candidateProfile: 'iniciante', activityMixOverride: { theory: 0.5, questions: 0.3, reviews: 0.2 } },
+    metas: {
+      horasPorDia: { 1: 2 },
+      candidateProfile: 'iniciante',
+      activityMixOverride: { theory: 0.5, questions: 0.3, reviews: 0.2 },
+    },
     subjects: [],
   };
   const uiState = { onboarding: { open: true, currentStep: 'goal', presetId: null } };
@@ -534,7 +555,9 @@ test('onboardingModalController: clicar em perfil do candidato atualiza candidat
     subjectService: { updateTopic: () => {} },
     getSubjectById: () => null,
     activeSubjects: () => [],
-    scheduleSave: () => { saved++; },
+    scheduleSave: () => {
+      saved++;
+    },
     persistAndRender: () => {},
     buildStudyPlanProposal: () => null,
     calculateStudyPlanPreview: () => {},

@@ -100,8 +100,7 @@ export function SubscriptionStatusBanner({
       banner.daysLeft <= 1
         ? `Sua assinatura via PIX vence amanhã (${endShort})`
         : `Sua assinatura via PIX vence em ${banner.daysLeft} dia(s) (${endShort})`;
-    detail =
-      `Como o PIX não renova sozinho, renove agora em menos de 1 minuto (os dias restantes são somados). No plano anual você economiza ${ANNUAL_SAVINGS_FORMATTED} por ano e renova só uma vez.`;
+    detail = `Como o PIX não renova sozinho, renove agora em menos de 1 minuto (os dias restantes são somados). No plano anual você economiza ${ANNUAL_SAVINGS_FORMATTED} por ano e renova só uma vez.`;
     ctaLabel = 'Renovar no PIX';
   } else {
     iconName = 'crown';

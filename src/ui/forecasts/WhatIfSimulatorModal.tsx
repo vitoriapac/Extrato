@@ -28,9 +28,11 @@ const DEFAULT_SCENARIO = { dailyMinutesDelta: 30, horizonDays: 30, targetScore: 
 const TEASER_MINUTES = [60, 90];
 
 function presetClass(isSelected: boolean, locked: boolean): string {
-  const base = 'min-h-control px-3 py-1 rounded text-xs font-semibold border transition-colors inline-flex items-center gap-1';
+  const base =
+    'min-h-control px-3 py-1 rounded text-xs font-semibold border transition-colors inline-flex items-center gap-1';
   if (isSelected) return `${base} bg-primary text-primary-contrast border-primary`;
-  if (locked) return `${base} bg-surface-subtle text-muted border-border-default border-dashed hover:border-primary`;
+  if (locked)
+    return `${base} bg-surface-subtle text-muted border-border-default border-dashed hover:border-primary`;
   return `${base} bg-surface-card text-secondary border-border-default hover:border-primary`;
 }
 
@@ -42,17 +44,21 @@ export function WhatIfSimulatorModal({
   previewOnly = false,
   onUnlock,
 }: WhatIfSimulatorModalProps) {
-  const [dailyMinutesDelta, setDailyMinutesDelta] = useState<number>(DEFAULT_SCENARIO.dailyMinutesDelta);
+  const [dailyMinutesDelta, setDailyMinutesDelta] = useState<number>(
+    DEFAULT_SCENARIO.dailyMinutesDelta
+  );
   const [horizonDays, setHorizonDays] = useState<number>(DEFAULT_SCENARIO.horizonDays);
   const [targetScore, setTargetScore] = useState<number>(DEFAULT_SCENARIO.targetScore);
   // Na prévia, só o valor padrão de cada controle é livre; os outros levam ao paywall.
-  const pick = <T,>(value: T, defaultValue: T, set: (v: T) => void) => () => {
-    if (previewOnly && value !== defaultValue) {
-      onUnlock?.();
-      return;
-    }
-    set(value);
-  };
+  const pick =
+    <T,>(value: T, defaultValue: T, set: (v: T) => void) =>
+    () => {
+      if (previewOnly && value !== defaultValue) {
+        onUnlock?.();
+        return;
+      }
+      set(value);
+    };
   const teasers = previewOnly
     ? TEASER_MINUTES.map(mins => ({
         mins,
@@ -101,7 +107,6 @@ export function WhatIfSimulatorModal({
       }
     >
       <div class="space-y-6 text-sm">
-
         {/* Controles de Simulação */}
         <div class="space-y-4 rounded-default bg-surface-subtle p-4 border border-border-subtle">
           {/* Ajuste de Minutos Diários */}
@@ -273,7 +278,9 @@ export function WhatIfSimulatorModal({
                 </button>
               </Tooltip>
             </div>
-            <div class="text-xl font-semibold text-primary font-data tabular-nums">{simulated.coveragePercent}%</div>
+            <div class="text-xl font-semibold text-primary font-data tabular-nums">
+              {simulated.coveragePercent}%
+            </div>
             <div class="text-xs text-secondary mt-1">Atual: {baseline.coveragePercent}%</div>
             {delta.coveragePercentDelta !== 0 && (
               <Badge
@@ -342,13 +349,23 @@ export function WhatIfSimulatorModal({
 
         {previewOnly && (
           <div class="relative rounded-default border border-border-default overflow-hidden">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 blur-sm select-none" aria-hidden="true">
+            <div
+              class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 blur-sm select-none"
+              aria-hidden="true"
+            >
               {teasers.map(({ mins, result: teaser }) => (
-                <div key={mins} class="rounded-default border border-border-default bg-surface-card p-3 text-center">
+                <div
+                  key={mins}
+                  class="rounded-default border border-border-default bg-surface-card p-3 text-center"
+                >
                   <div class="text-xs text-muted mb-1">+{mins} min por dia</div>
-                  <div class="text-xl font-semibold text-primary">{formatDecimal(teaser.readinessScore)}/100</div>
+                  <div class="text-xl font-semibold text-primary">
+                    {formatDecimal(teaser.readinessScore)}/100
+                  </div>
                   <div class="text-xs text-secondary mt-1">
-                    {teaser.estimatedDaysToTarget != null ? `Meta em ${teaser.estimatedDaysToTarget} d` : '—'}
+                    {teaser.estimatedDaysToTarget != null
+                      ? `Meta em ${teaser.estimatedDaysToTarget} d`
+                      : '—'}
                   </div>
                 </div>
               ))}
@@ -363,7 +380,6 @@ export function WhatIfSimulatorModal({
             </div>
           </div>
         )}
-
       </div>
     </Dialog>
   );

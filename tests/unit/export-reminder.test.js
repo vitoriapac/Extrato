@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildExportReminder, EXPORT_REMINDER_DAYS } from '../../src/domain/backup/export-reminder.js';
+import {
+  buildExportReminder,
+  EXPORT_REMINDER_DAYS,
+} from '../../src/domain/backup/export-reminder.js';
 
 test('quem nunca exportou vê o aviso em atenção', () => {
   assert.deepEqual(buildExportReminder(null, '2026-11-02'), {

@@ -114,8 +114,12 @@ test('NextActionCard — renderiza card estruturado respondendo às 6 perguntas 
   // 2. Por que estudar?
   assert.ok(html.includes('Por que estudar isso agora?'));
   assert.ok(html.includes('Desempenho recente em 58% (Meta: 80%)'));
-  assert.ok(html.indexOf('Desempenho recente em 58% (Meta: 80%)') < html.indexOf('data-daily-start='));
-  assert.ok(html.indexOf('Desempenho recente em 58% (Meta: 80%)') < html.indexOf('daily-execution-reasons'));
+  assert.ok(
+    html.indexOf('Desempenho recente em 58% (Meta: 80%)') < html.indexOf('data-daily-start=')
+  );
+  assert.ok(
+    html.indexOf('Desempenho recente em 58% (Meta: 80%)') < html.indexOf('daily-execution-reasons')
+  );
   assert.ok(html.includes('Alta relevância no edital'));
 
   // 3. Quanto tempo?
@@ -209,7 +213,8 @@ test('NextActionCard — renderiza atalhos diretos para TEC Concursos e QConcurs
       },
       practiceLinks: {
         tecUrl: 'https://www.tecconcursos.com.br/questoes/cadernos?q=Poder%20de%20Pol%C3%ADcia',
-        qcUrl: 'https://www.qconcursos.com/questoes-de-concursos/questoes?q=Poder%20de%20Pol%C3%ADcia',
+        qcUrl:
+          'https://www.qconcursos.com/questoes-de-concursos/questoes?q=Poder%20de%20Pol%C3%ADcia',
         customUrl: 'https://www.tecconcursos.com.br/questoes/cadernos/proprio/999',
         isCustom: true,
       },
@@ -220,9 +225,15 @@ test('NextActionCard — renderiza atalhos diretos para TEC Concursos e QConcurs
 
   assert.ok(html.includes('practice-action-links'));
   assert.ok(html.includes('Questões no TEC'));
-  assert.ok(html.includes('https://www.tecconcursos.com.br/questoes/cadernos?q=Poder%20de%20Pol%C3%ADcia'));
+  assert.ok(
+    html.includes('https://www.tecconcursos.com.br/questoes/cadernos?q=Poder%20de%20Pol%C3%ADcia')
+  );
   assert.ok(html.includes('QConcursos'));
-  assert.ok(html.includes('https://www.qconcursos.com/questoes-de-concursos/questoes?q=Poder%20de%20Pol%C3%ADcia'));
+  assert.ok(
+    html.includes(
+      'https://www.qconcursos.com/questoes-de-concursos/questoes?q=Poder%20de%20Pol%C3%ADcia'
+    )
+  );
   assert.ok(html.includes('Caderno'));
   assert.ok(html.includes('https://www.tecconcursos.com.br/questoes/cadernos/proprio/999'));
 });

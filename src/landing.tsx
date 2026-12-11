@@ -2,7 +2,10 @@ import { hydrate } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { SAAS_PUBLIC_CONFIG } from './config/saas-public-config.js';
 import { createAppTelemetryCoordinator } from './application/telemetry/app-telemetry-coordinator.js';
-import { OPEN_TELEMETRY_PREFERENCES_EVENT, TelemetryConsentBanner } from './ui/components/TelemetryConsentBanner.js';
+import {
+  OPEN_TELEMETRY_PREFERENCES_EVENT,
+  TelemetryConsentBanner,
+} from './ui/components/TelemetryConsentBanner.js';
 import {
   FREE_TIER_LIMITS,
   PRICING_PLANS,
@@ -123,19 +126,47 @@ const PAY_WITH = CARD_PAYMENTS_ENABLED ? 'no Pix ou no cartão' : 'no Pix';
 const payUpfront = (installments: number) =>
   CARD_PAYMENTS_ENABLED ? `À vista no Pix ou em até ${installments}x no cartão` : 'No Pix';
 const comparisonRows = [
-  ['Disciplinas ativas', `Até ${FREE_TIER_LIMITS.maxActiveSubjects}`, `Até ${PRO_TIER_LIMITS.maxActiveSubjects}`],
-  ['Concursos ativos', String(FREE_TIER_LIMITS.maxActiveExams), `Até ${PRO_TIER_LIMITS.maxActiveExams}`],
-  ['Caderno de erros', `Até ${FREE_TIER_LIMITS.maxErrorFlashcards} flashcards`, `Até ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} flashcards`],
+  [
+    'Disciplinas ativas',
+    `Até ${FREE_TIER_LIMITS.maxActiveSubjects}`,
+    `Até ${PRO_TIER_LIMITS.maxActiveSubjects}`,
+  ],
+  [
+    'Concursos ativos',
+    String(FREE_TIER_LIMITS.maxActiveExams),
+    `Até ${PRO_TIER_LIMITS.maxActiveExams}`,
+  ],
+  [
+    'Caderno de erros',
+    `Até ${FREE_TIER_LIMITS.maxErrorFlashcards} flashcards`,
+    `Até ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} flashcards`,
+  ],
   ['Onde ficam os dados', 'Neste navegador + backup JSON', 'Sincronização automática na nuvem'],
   ['Simulador "E se?" e PDF A4', 'Prévia limitada', 'Simulador completo e PDF A4'],
-  [CARD_PAYMENTS_ENABLED ? 'Valor (Pix ou cartão)' : 'Valor no Pix', 'R$ 0 (sem cadastro)', 'R$ 19,90/mês, R$ 99,90/semestre ou R$ 178,80/ano'],
+  [
+    CARD_PAYMENTS_ENABLED ? 'Valor (Pix ou cartão)' : 'Valor no Pix',
+    'R$ 0 (sem cadastro)',
+    'R$ 19,90/mês, R$ 99,90/semestre ou R$ 178,80/ano',
+  ],
 ];
 
 const featuredEditais = [
-  { id: 'bb-escriturario', title: 'Banco do Brasil — Escriturário', meta: 'Bancários · 70 questões' },
+  {
+    id: 'bb-escriturario',
+    title: 'Banco do Brasil — Escriturário',
+    meta: 'Bancários · 70 questões',
+  },
   { id: 'caixa-tbn', title: 'Caixa — Técnico Bancário Novo', meta: 'Bancários · 60 questões' },
-  { id: 'inss-tecnico', title: 'INSS — Técnico do Seguro Social', meta: 'Fiscal e INSS · 120 itens' },
-  { id: 'pf-agente-policia', title: 'Polícia Federal — Agente 2025', meta: 'Policiais · 120 itens' },
+  {
+    id: 'inss-tecnico',
+    title: 'INSS — Técnico do Seguro Social',
+    meta: 'Fiscal e INSS · 120 itens',
+  },
+  {
+    id: 'pf-agente-policia',
+    title: 'Polícia Federal — Agente 2025',
+    meta: 'Policiais · 120 itens',
+  },
 ];
 
 const careerHubLinks = [
@@ -147,10 +178,7 @@ const careerHubLinks = [
 
 function StudyPreview() {
   return (
-    <figure
-      id="painel"
-      class="landing-preview-fig"
-    >
+    <figure id="painel" class="landing-preview-fig">
       <figcaption class="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-brand">
         Visão geral do Extrato <Badge variant="info">Dados fictícios da demonstração</Badge>
       </figcaption>
@@ -268,12 +296,18 @@ function LandingPricing() {
                   onClick={() => setCycle(option)}
                   className="min-h-touch border-transparent px-3 sm:px-4"
                 >
-                  {option === 'monthly' ? 'Mensal' : option === 'semiannual' ? 'Semestral' : 'Anual'}
+                  {option === 'monthly'
+                    ? 'Mensal'
+                    : option === 'semiannual'
+                      ? 'Semestral'
+                      : 'Anual'}
                 </Button>
               ))}
             </div>
             <div id="pro-price" aria-live="polite" aria-atomic="true">
-              <p class="mt-4 mb-0 text-sm text-content-secondary">{PRO_SALES_OPEN ? 'Valor' : 'Valor previsto'}</p>
+              <p class="mt-4 mb-0 text-sm text-content-secondary">
+                {PRO_SALES_OPEN ? 'Valor' : 'Valor previsto'}
+              </p>
               <p class="mt-1 mb-0 flex flex-wrap items-baseline gap-2">
                 <strong class="font-display text-4xl leading-none text-brand">
                   {offer.priceFormatted}
@@ -414,14 +448,8 @@ export function LandingPage() {
       </a>
       <div class="landing-mesh bg-surface-page">
         <header class={`${pageWidth} pt-3 sm:pt-6`}>
-          <nav
-            aria-label="Navegação principal"
-            class="landing-nav-bar"
-          >
-            <a
-              href="#inicio"
-              class="landing-brand-link"
-            >
+          <nav aria-label="Navegação principal" class="landing-nav-bar">
+            <a href="#inicio" class="landing-brand-link">
               <img
                 src="/assets/landing/logo-extrato.svg"
                 alt=""
@@ -461,10 +489,7 @@ export function LandingPage() {
         <main id="conteudo" tabIndex={-1}>
           <section aria-labelledby="landing-title" class={`${pageWidth} pt-12 pb-8 sm:pt-20`}>
             <div class="mx-auto flex max-w-[820px] flex-col items-center text-center">
-              <p
-                data-rv
-                class="landing-pill-badge"
-              >
+              <p data-rv class="landing-pill-badge">
                 <span class="size-2 rounded-full bg-highlight" aria-hidden="true" />
                 Grátis, no navegador e sem cadastro
               </p>
@@ -473,8 +498,7 @@ export function LandingPage() {
                 data-rv
                 class="mt-6 mb-0 font-display text-[clamp(2.6rem,7vw,5.25rem)] leading-[1.03] tracking-[-0.035em] text-brand"
               >
-                Seu estudo merece{' '}
-                <span class="landing-mark text-highlight-text">um plano.</span>
+                Seu estudo merece <span class="landing-mark text-highlight-text">um plano.</span>
               </h1>
               <p
                 data-rv
@@ -487,16 +511,13 @@ export function LandingPage() {
                 <a href="/app?start=onboarding" class={ctaLink}>
                   Começar grátis <Icon name="arrow-right" size={18} />
                 </a>
-                <a
-                  href="/app?demo=1"
-                  class="landing-action landing-secondary-link"
-                >
+                <a href="/app?demo=1" class="landing-action landing-secondary-link">
                   Explorar demo com dados fictícios
                 </a>
               </div>
               <p data-rv class="mt-4 mb-0 max-w-[56ch] text-sm text-content-secondary">
-                A demo abre com uma preparação de cerca de cinco meses para BB e Caixa. Os dados
-                são fictícios e ficam separados dos seus registros.
+                A demo abre com uma preparação de cerca de cinco meses para BB e Caixa. Os dados são
+                fictícios e ficam separados dos seus registros.
               </p>
             </div>
             <div class="landing-hero-visual relative mx-auto mt-12 max-w-[1080px] sm:mt-16">
@@ -537,10 +558,7 @@ export function LandingPage() {
                   class="m-0 flex list-none gap-3 p-0"
                 >
                   {marqueeItems.map(item => (
-                    <li
-                      key={item.label}
-                      class="landing-marquee-pill"
-                    >
+                    <li key={item.label} class="landing-marquee-pill">
                       <Icon name={item.icon} size={16} class="text-accent" />
                       {item.label}
                     </li>
@@ -582,9 +600,7 @@ export function LandingPage() {
                       </picture>
                     </div>
                     <div class="p-6 sm:p-8">
-                      <span class="font-display text-sm text-highlight-text">
-                        0{index + 1}
-                      </span>
+                      <span class="font-display text-sm text-highlight-text">0{index + 1}</span>
                       <h3 class="mt-1 mb-0 font-display text-2xl leading-tight text-brand">
                         {item.title}
                       </h3>
@@ -597,9 +613,7 @@ export function LandingPage() {
           </section>
 
           <section class="bg-surface-primary text-text-inverse">
-            <div
-              class={`${pageWidth} landing-dark-grid`}
-            >
+            <div class={`${pageWidth} landing-dark-grid`}>
               <div data-rv class="grid grid-cols-2 gap-4">
                 <img
                   src="/assets/landing/estudo-na-mesa.webp"
@@ -723,13 +737,20 @@ export function LandingPage() {
 
           <LandingPricing />
 
-          <section id="editais-populares" aria-labelledby="editais-populares-title" class="border-b border-border-default bg-surface-subtle">
+          <section
+            id="editais-populares"
+            aria-labelledby="editais-populares-title"
+            class="border-b border-border-default bg-surface-subtle"
+          >
             <div class={`${pageWidth} py-12 sm:py-16`}>
               <div class="mx-auto max-w-[920px]">
                 <div class="flex flex-wrap items-end justify-between gap-4">
                   <div>
                     <p class={eyebrow}>Editais verticalizados</p>
-                    <h2 id="editais-populares-title" class="mt-2 mb-0 font-display text-2xl text-brand sm:text-3xl">
+                    <h2
+                      id="editais-populares-title"
+                      class="mt-2 mb-0 font-display text-2xl text-brand sm:text-3xl"
+                    >
                       Comece direto por um concurso
                     </h2>
                   </div>
@@ -745,7 +766,9 @@ export function LandingPage() {
                       class="flex items-center justify-between gap-3 rounded-default border border-border-default bg-surface-card p-4 text-left no-underline transition-colors hover:border-brand"
                     >
                       <span>
-                        <strong class="block font-display text-base text-brand">{item.title}</strong>
+                        <strong class="block font-display text-base text-brand">
+                          {item.title}
+                        </strong>
                         <span class="mt-0.5 block text-xs text-content-secondary">{item.meta}</span>
                       </span>
                       <Icon name="arrow-right" size={16} class="shrink-0 text-accent" />
@@ -768,10 +791,17 @@ export function LandingPage() {
             </div>
           </section>
 
-          <section id="comparativo-planos" aria-labelledby="comparativo-planos-title" class="border-b border-border-default bg-surface-card">
+          <section
+            id="comparativo-planos"
+            aria-labelledby="comparativo-planos-title"
+            class="border-b border-border-default bg-surface-card"
+          >
             <div class={`${pageWidth} py-12 sm:py-16`}>
               <div class="mx-auto max-w-[920px]">
-                <h2 id="comparativo-planos-title" class="m-0 font-display text-2xl text-brand sm:text-3xl">
+                <h2
+                  id="comparativo-planos-title"
+                  class="m-0 font-display text-2xl text-brand sm:text-3xl"
+                >
                   Comparativo Gratuito vs. Pro
                 </h2>
                 <div class="mt-6 overflow-x-auto rounded-default border border-border-default bg-surface-page">
@@ -808,10 +838,7 @@ export function LandingPage() {
               </div>
               <div class="grid gap-3">
                 {questions.map(item => (
-                  <details
-                    key={item.title}
-                    class="group landing-faq-item"
-                  >
+                  <details key={item.title} class="group landing-faq-item">
                     <summary class="landing-faq-summary [&::-webkit-details-marker]:hidden">
                       {item.title}
                       <Icon
@@ -829,10 +856,7 @@ export function LandingPage() {
 
           <section class="bg-surface-card pb-8">
             <div class={pageWidth}>
-              <div
-                data-rv
-                class="landing-cta-panel landing-cta-box"
-              >
+              <div data-rv class="landing-cta-panel landing-cta-box">
                 <h2 class={`${sectionTitle} mx-auto max-w-[18ch] text-text-inverse!`}>
                   Monte sua primeira semana hoje.
                 </h2>
@@ -867,10 +891,7 @@ export function LandingPage() {
               <p class="mt-2 mb-0 text-content-secondary">Cada estudo soma.</p>
               <p class="mt-1 mb-0 text-xs text-content-secondary">CNPJ 69.987.492/0001-57</p>
             </div>
-            <nav
-              aria-label="Navegação do rodapé"
-              class="landing-footer-nav"
-            >
+            <nav aria-label="Navegação do rodapé" class="landing-footer-nav">
               <div class="flex flex-col items-start">
                 <p class="m-0 font-semibold text-brand">Produto</p>
                 <a href="#como-funciona" class={footLink}>
@@ -940,7 +961,9 @@ export function LandingPage() {
   );
 }
 
-const legacyAppHashes = new Set('#hoje,#questoes,#agenda,#disciplinas,#dashboard,#desempenho,#metas,#instrucoes'.split(','));
+const legacyAppHashes = new Set(
+  '#hoje,#questoes,#agenda,#disciplinas,#dashboard,#desempenho,#metas,#instrucoes'.split(',')
+);
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   if (
     window.matchMedia('(display-mode: standalone)').matches ||

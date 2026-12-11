@@ -13,12 +13,20 @@ export type DayReconciliation = {
 const clean = (n: number): number => Math.max(0, Number(n) || 0);
 
 /** Concilia disponibilidade, plano e estudo do dia (minutos; sem formatação de texto). */
-export function buildDayReconciliation(input: { available: number; planned: number; executed: number; remainingPlanned?: number }): DayReconciliation {
+export function buildDayReconciliation(input: {
+  available: number;
+  planned: number;
+  executed: number;
+  remainingPlanned?: number;
+}): DayReconciliation {
   const available = clean(input.available);
   const planned = clean(input.planned);
   const executed = clean(input.executed);
   // Sem remainingPlanned, o plano inteiro ou o estudado (o maior) ocupa o dia.
-  const taken = input.remainingPlanned === undefined ? Math.max(planned, executed) : executed + clean(input.remainingPlanned);
+  const taken =
+    input.remainingPlanned === undefined
+      ? Math.max(planned, executed)
+      : executed + clean(input.remainingPlanned);
   const rows: DayReconciliationRow[] = [
     { key: 'available', label: 'Disponível', minutes: available },
     { key: 'planned', label: 'Planejado', minutes: planned },

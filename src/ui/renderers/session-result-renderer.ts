@@ -29,7 +29,9 @@ function renderEffects(effects: Record<string, any> | null) {
         ? ' <span class="session-effects__delta">sem variação</span>'
         : ` <span class="session-effects__delta">(${readiness.delta > 0 ? '+' : '−'}${Math.abs(readiness.delta)})</span>`;
   const rows =
-    (readiness ? `<div><dt>Prontidão de hoje (prévia)</dt><dd>${readiness.text}${delta}</dd></div>` : '') +
+    (readiness
+      ? `<div><dt>Prontidão de hoje (prévia)</dt><dd>${readiness.text}${delta}</dd></div>`
+      : '') +
     (goal ? `<div><dt>Plano do dia</dt><dd>${goal}</dd></div>` : '') +
     (reviews ? `<div><dt>Revisões agendadas</dt><dd>${reviews.text}</dd></div>` : '');
   const factors = readiness?.factors?.length

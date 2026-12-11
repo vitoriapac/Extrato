@@ -4,7 +4,9 @@ export const ENGAGEMENT_EMAILS_KEY = 'extrato_engagement_emails_v1';
 
 /** E-mails de acompanhamento: ligados por padrão; só "false" gravado desliga. */
 export function getEngagementEmailsOptIn(
-  storage: Storage | undefined = typeof globalThis !== 'undefined' ? globalThis.localStorage : undefined
+  storage: Storage | undefined = typeof globalThis !== 'undefined'
+    ? globalThis.localStorage
+    : undefined
 ): boolean {
   try {
     return storage?.getItem(ENGAGEMENT_EMAILS_KEY) !== 'false';
@@ -15,7 +17,9 @@ export function getEngagementEmailsOptIn(
 
 export function setEngagementEmailsOptIn(
   enabled: boolean,
-  storage: Storage | undefined = typeof globalThis !== 'undefined' ? globalThis.localStorage : undefined
+  storage: Storage | undefined = typeof globalThis !== 'undefined'
+    ? globalThis.localStorage
+    : undefined
 ): boolean {
   const next = Boolean(enabled);
   try {

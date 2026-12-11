@@ -1,7 +1,8 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { Icon, renderIconSvg, type IconName } from './icon.js';
 
-export type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'insufficient' | 'highlight';
+export type BadgeVariant =
+  'default' | 'success' | 'warning' | 'danger' | 'info' | 'insufficient' | 'highlight';
 
 export type BadgeProps = JSX.IntrinsicElements['span'] & {
   variant?: BadgeVariant;

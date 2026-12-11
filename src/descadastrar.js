@@ -14,12 +14,15 @@
   if (!button || !message || !status) return;
 
   if (!u || !t || !label) {
-    message.textContent = 'Este link de descadastro está incompleto. Você pode desligar os e-mails em Minha conta.';
+    message.textContent =
+      'Este link de descadastro está incompleto. Você pode desligar os e-mails em Minha conta.';
     button.hidden = true;
     return;
   }
   message.textContent =
-    'Confirme para parar de receber ' + label + '. Avisos de pagamento e da sua conta continuam chegando.';
+    'Confirme para parar de receber ' +
+    label +
+    '. Avisos de pagamento e da sua conta continuam chegando.';
 
   button.addEventListener('click', () => {
     button.disabled = true;
@@ -32,11 +35,13 @@
       .then(response => {
         if (!response.ok) throw new Error('http ' + response.status);
         button.hidden = true;
-        status.textContent = 'Pronto: você não vai mais receber ' + label + '. Dá para ligar de novo em Minha conta.';
+        status.textContent =
+          'Pronto: você não vai mais receber ' + label + '. Dá para ligar de novo em Minha conta.';
       })
       .catch(() => {
         button.disabled = false;
-        status.textContent = 'Não foi possível descadastrar agora. Tente de novo ou desligue em Minha conta.';
+        status.textContent =
+          'Não foi possível descadastrar agora. Tente de novo ou desligue em Minha conta.';
       });
   });
 })();

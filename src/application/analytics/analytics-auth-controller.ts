@@ -9,7 +9,8 @@ export const ANALYTICS_SESSION_TOKEN_KEY = 'extrato_analytics_session_token_v1';
 
 export function saveAnalyticsSessionToken(token?: string, storage?: Storage): void {
   try {
-    const s = storage ?? (typeof globalThis !== 'undefined' ? globalThis.sessionStorage : undefined);
+    const s =
+      storage ?? (typeof globalThis !== 'undefined' ? globalThis.sessionStorage : undefined);
     if (!s) return;
     if (token) {
       s.setItem(ANALYTICS_SESSION_TOKEN_KEY, token);
@@ -23,7 +24,8 @@ export function saveAnalyticsSessionToken(token?: string, storage?: Storage): vo
 
 export function loadAnalyticsSessionToken(storage?: Storage): string | undefined {
   try {
-    const s = storage ?? (typeof globalThis !== 'undefined' ? globalThis.sessionStorage : undefined);
+    const s =
+      storage ?? (typeof globalThis !== 'undefined' ? globalThis.sessionStorage : undefined);
     return s?.getItem(ANALYTICS_SESSION_TOKEN_KEY) || undefined;
   } catch {
     return undefined;
@@ -249,7 +251,9 @@ export async function authenticateAnalyticsCredentials({
 /**
  * Ativa uma sessão sandbox local apenas em desenvolvimento sem backend configurado.
  */
-export function enterLocalAnalyticsSandbox(authService?: SaaSAuthService): AnalyticsAccessResolution {
+export function enterLocalAnalyticsSandbox(
+  authService?: SaaSAuthService
+): AnalyticsAccessResolution {
   const sandboxProfile: CachedUserProfile = {
     userId: 'usr_local_admin_sandbox',
     email: 'admin.sandbox@extrato.local',

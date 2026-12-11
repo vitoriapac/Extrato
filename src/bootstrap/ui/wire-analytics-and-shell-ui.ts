@@ -328,7 +328,8 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
     selectSessionHistoryDate,
     planStartDate: studyMetricsSelectors.planStartDate,
     nowISO,
-    isDemoMode: () => (typeof isDemoMode === 'function' ? Boolean(isDemoMode()) : Boolean(isDemoMode)),
+    isDemoMode: () =>
+      typeof isDemoMode === 'function' ? Boolean(isDemoMode()) : Boolean(isDemoMode),
     getCurrentStudyRecommendations,
     diagnosisQueue: () => diagnosisQueue(),
     getLatestStudyPlan,
@@ -347,39 +348,39 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
   // esses tamanhos só aparece na fila no próximo refresh das recomendações.
   let queueCache: { key: string; recs: unknown; value: string[] } | null = null;
   const diagnosisQueue = (): string[] => {
-      const state = getState();
-      const recs = getCurrentStudyRecommendations();
-      const key = [
-        todayISO(),
-        (state.studySessions || []).length,
-        (state.questoes || []).length,
-        (state.reviewAgenda || []).length,
-        (state.subjects || []).reduce(
-          (sum: number, sub: { topics?: unknown[] }) => sum + (sub.topics || []).length,
-          0
-        ),
-      ].join('|');
-      if (queueCache && queueCache.key === key && queueCache.recs === recs) return queueCache.value;
-      const candidates = studyCandidateService.intelligenceCandidates();
-      const model = buildDiagnosisPageModel({
-        candidates,
-        subjects: studyMetricsSelectors.examScopedSubjects(),
-        scope: studyMetricsSelectors.examEvidenceContext(),
-        blueprint: state.examBlueprint,
-        globalTarget: state.metas?.metaAprovacao,
-        today: todayISO(),
-        activeExamTags: state.examBlueprint?.activeExamTags || [],
-        recommendations: getCurrentStudyRecommendations(),
-        activePlan: getLatestStudyPlan(),
-        weeklyCapacityMinutes: studyMetricsSelectors.weeklyStrategyCapacity(),
-        hoursByDay: state.metas?.horasPorDia || {},
-      });
-      // Só os tópicos que entram na lista do Diagnóstico (os com sinal): é a mesma fila que a Leitura segue.
-      const value = (model.consolidated?.topics || [])
-        .filter((row: any) => row.primarySignal)
-        .map((row: any) => row.topicId);
-      queueCache = { key, recs, value };
-      return value;
+    const state = getState();
+    const recs = getCurrentStudyRecommendations();
+    const key = [
+      todayISO(),
+      (state.studySessions || []).length,
+      (state.questoes || []).length,
+      (state.reviewAgenda || []).length,
+      (state.subjects || []).reduce(
+        (sum: number, sub: { topics?: unknown[] }) => sum + (sub.topics || []).length,
+        0
+      ),
+    ].join('|');
+    if (queueCache && queueCache.key === key && queueCache.recs === recs) return queueCache.value;
+    const candidates = studyCandidateService.intelligenceCandidates();
+    const model = buildDiagnosisPageModel({
+      candidates,
+      subjects: studyMetricsSelectors.examScopedSubjects(),
+      scope: studyMetricsSelectors.examEvidenceContext(),
+      blueprint: state.examBlueprint,
+      globalTarget: state.metas?.metaAprovacao,
+      today: todayISO(),
+      activeExamTags: state.examBlueprint?.activeExamTags || [],
+      recommendations: getCurrentStudyRecommendations(),
+      activePlan: getLatestStudyPlan(),
+      weeklyCapacityMinutes: studyMetricsSelectors.weeklyStrategyCapacity(),
+      hoursByDay: state.metas?.horasPorDia || {},
+    });
+    // Só os tópicos que entram na lista do Diagnóstico (os com sinal): é a mesma fila que a Leitura segue.
+    const value = (model.consolidated?.topics || [])
+      .filter((row: any) => row.primarySignal)
+      .map((row: any) => row.topicId);
+    queueCache = { key, recs, value };
+    return value;
   };
 
   performanceTabController = createPerformanceTabController({
@@ -429,7 +430,8 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
     activateTab,
     activeSubjects,
     subjectRadarModel: approvalReadinessService.subjectRadarModel,
-    isDemoMode: () => (typeof isDemoMode === 'function' ? Boolean(isDemoMode()) : Boolean(isDemoMode)),
+    isDemoMode: () =>
+      typeof isDemoMode === 'function' ? Boolean(isDemoMode()) : Boolean(isDemoMode),
   });
   performanceTabController.registerController();
 

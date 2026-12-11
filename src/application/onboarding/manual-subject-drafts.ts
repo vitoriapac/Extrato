@@ -3,7 +3,10 @@ export interface ManualSubjectDraft {
   topics: string[];
 }
 
-export function validateManualSubjects(drafts: ManualSubjectDraft[], existingNames: string[] = []): string {
+export function validateManualSubjects(
+  drafts: ManualSubjectDraft[],
+  existingNames: string[] = []
+): string {
   if (drafts.some(subject => !subject.name.trim())) return 'Informe o nome de cada disciplina.';
   if (drafts.some(subject => !subject.topics.length || subject.topics.some(topic => !topic.trim())))
     return 'Informe o nome de cada tópico ou remova o campo vazio.';

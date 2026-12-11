@@ -15,7 +15,7 @@ export function pendingSubjectId(index: number): string {
   return `${PENDING_SUBJECT_PREFIX}${index}`;
 }
 
-const TTL_MS =24 * 60 * 60 * 1000;
+const TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_BLOCKS = 200;
 const MAX_NAME_LENGTH = 80;
 
@@ -36,7 +36,10 @@ export function serializeCycleHandoff(
 }
 
 /** Valida o que veio do localStorage (dado não confiável): tipo, tamanho e validade de 24 h. */
-export function parseCycleHandoff(raw: string | null | undefined, nowMs: number): CycleHandoff | null {
+export function parseCycleHandoff(
+  raw: string | null | undefined,
+  nowMs: number
+): CycleHandoff | null {
   if (!raw) return null;
   let data: any;
   try {
@@ -51,7 +54,11 @@ export function parseCycleHandoff(raw: string | null | undefined, nowMs: number)
   }
   const blockMinutes = Math.round(Number(data.blockMinutes));
   if (!Number.isFinite(blockMinutes) || blockMinutes < 15 || blockMinutes > 120) return null;
-  if (!Array.isArray(data.sequence) || data.sequence.length === 0 || data.sequence.length > MAX_BLOCKS) {
+  if (
+    !Array.isArray(data.sequence) ||
+    data.sequence.length === 0 ||
+    data.sequence.length > MAX_BLOCKS
+  ) {
     return null;
   }
   const sequence = data.sequence.map((name: unknown) =>

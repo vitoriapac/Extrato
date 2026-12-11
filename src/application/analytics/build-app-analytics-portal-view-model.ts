@@ -80,9 +80,7 @@ export function buildAppAnalyticsPortalViewModel({
   const dailyTrend: DailyStudyTrendItem[] = windowedStudy.map(item => {
     const hours = Math.round((item.totalMinutes / 60) * 10) / 10;
     const accuracyPct =
-      item.questionsSolved > 0
-        ? Math.round((item.correctAnswers / item.questionsSolved) * 100)
-        : 0;
+      item.questionsSolved > 0 ? Math.round((item.correctAnswers / item.questionsSolved) * 100) : 0;
     const barWidthPct = maxMinutes > 0 ? Math.round((item.totalMinutes / maxMinutes) * 100) : 0;
 
     return {

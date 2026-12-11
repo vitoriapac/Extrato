@@ -94,7 +94,8 @@ export function FirstAccessModal({
                   Explorar demonstração interativa
                 </h4>
                 <p className="text-xs text-content-secondary m-0 leading-relaxed">
-                  Explore o aplicativo com dados fictícios. Seus registros pessoais permanecem preservados.
+                  Explore o aplicativo com dados fictícios. Seus registros pessoais permanecem
+                  preservados.
                 </p>
               </div>
             </div>

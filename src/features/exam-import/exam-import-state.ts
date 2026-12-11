@@ -31,6 +31,12 @@ export function resetExamImportState(
   preset: Row | null | undefined,
   previousFocus: HTMLElement | null = null
 ) {
-  Object.assign(state, { step: 1, presetId: preset?.id || null, query: '', presetQuery: '', previousFocus });
+  Object.assign(state, {
+    step: 1,
+    presetId: preset?.id || null,
+    query: '',
+    presetQuery: '',
+    previousFocus,
+  });
   return syncExamImportSelection(state, preset);
 }

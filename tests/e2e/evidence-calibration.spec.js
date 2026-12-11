@@ -44,9 +44,9 @@ test('faixas emitidas sobrevivem ao backup e qualidade abre por teclado', async 
     api.setState(state);
     api.renderAll();
   });
-  await expect(page.locator('#simulationsCalibrationMount .projection-calibration-list')).toContainText(
-    '30/09/2026'
-  );
+  await expect(
+    page.locator('#simulationsCalibrationMount .projection-calibration-list')
+  ).toContainText('30/09/2026');
   const result = await page.evaluate(() => {
     const api = window.__EXTRATO_TEST__,
       state = api.getState();
@@ -67,9 +67,12 @@ test('faixas emitidas sobrevivem ao backup e qualidade abre por teclado', async 
   const explanation = page.locator('.achievement-projection__details', {
     has: page.locator(':scope > summary', { hasText: 'Como a faixa foi calculada' }),
   });
-  if (!(await explanation.evaluate(node => node.open))) await explanation.locator(':scope > summary').click();
+  if (!(await explanation.evaluate(node => node.open)))
+    await explanation.locator(':scope > summary').click();
   // A rolagem suave da página impede o clique de ver o elemento parado: leva até ele sem animação.
-  await calibration.locator(':scope > summary').evaluate(node => node.scrollIntoView({ behavior: 'instant', block: 'center' }));
+  await calibration
+    .locator(':scope > summary')
+    .evaluate(node => node.scrollIntoView({ behavior: 'instant', block: 'center' }));
   await calibration.locator(':scope > summary').click();
   await expect(calibration.locator('svg[role="img"]')).toBeVisible();
   for (const width of [320, 375, 390, 430]) {

@@ -86,7 +86,9 @@ export function PdfReportPreviewModal({
           <div class="grid grid-cols-3 gap-3">
             <div class="p-3 rounded-default border border-border-default bg-surface-subtle/60 flex flex-col gap-0.5">
               <span class="text-xs text-content-secondary">Prontidão</span>
-              <strong class="text-xl font-display font-semibold text-heading">{readinessText}</strong>
+              <strong class="text-xl font-display font-semibold text-heading">
+                {readinessText}
+              </strong>
             </div>
             <div class="p-3 rounded-default border border-border-default bg-surface-subtle/60 flex flex-col gap-0.5">
               <span class="text-xs text-content-secondary">Disciplinas</span>
@@ -104,7 +106,10 @@ export function PdfReportPreviewModal({
 
           {/* Bloco 2: Prévia borrada do diagnóstico de lacunas e projeção */}
           <div class="relative rounded-default border border-border-default bg-surface-subtle/40 p-4 overflow-hidden">
-            <div class="flex flex-col gap-3 blur-[3px] select-none pointer-events-none" aria-hidden="true">
+            <div
+              class="flex flex-col gap-3 blur-[3px] select-none pointer-events-none"
+              aria-hidden="true"
+            >
               <div class="flex items-center justify-between text-xs font-semibold text-heading">
                 <span>Diagnóstico de Lacunas por Banca &amp; Peso</span>
                 <span>Aderência vs. Meta</span>

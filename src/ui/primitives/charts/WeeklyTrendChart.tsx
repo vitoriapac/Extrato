@@ -16,7 +16,15 @@ export function WeeklyTrendChart({
   label = 'Tendência semanal de acertos e volume de questões nas últimas 8 semanas',
   className = '',
 }: WeeklyTrendChartProps): JSX.Element {
-  const { points, trendDirection, trendLabel, trendDelta, maxResolved, averageAccuracy, colorSlot } = visual;
+  const {
+    points,
+    trendDirection,
+    trendLabel,
+    trendDelta,
+    maxResolved,
+    averageAccuracy,
+    colorSlot,
+  } = visual;
 
   if (!points || points.length === 0) {
     return (
@@ -51,7 +59,9 @@ export function WeeklyTrendChart({
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2">
           <span class="font-semibold text-content-primary">Evolução Semanal</span>
-          <span class={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${trendBadgeClass}`}>
+          <span
+            class={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${trendBadgeClass}`}
+          >
             <Icon name={trendIcon} size={12} />
             {trendLabel}
             {trendDelta !== null && ` (${formatPoints(trendDelta)})`}
@@ -60,7 +70,9 @@ export function WeeklyTrendChart({
 
         <div class="flex items-center gap-3 text-xs text-content-secondary">
           <span class="flex items-center gap-2">
-            <span class={`inline-block w-3 h-3 rounded-xs subject-bg-${colorSlot} opacity-50`}></span>
+            <span
+              class={`inline-block w-3 h-3 rounded-xs subject-bg-${colorSlot} opacity-50`}
+            ></span>
             Volume
           </span>
           <span class="flex items-center gap-2">
@@ -77,7 +89,12 @@ export function WeeklyTrendChart({
 
       {/* Gráfico SVG Combinado */}
       {/* Largura mínima = viewBox: o texto do eixo nunca renderiza abaixo de 12px; row-reverse abre a rolagem no dado mais recente. */}
-      <div class="w-full overflow-x-auto flex flex-row-reverse" role="region" aria-label="Gráfico semanal de volume e acerto, rolável na horizontal" tabIndex={0}>
+      <div
+        class="w-full overflow-x-auto flex flex-row-reverse"
+        role="region"
+        aria-label="Gráfico semanal de volume e acerto, rolável na horizontal"
+        tabIndex={0}
+      >
         <svg
           viewBox={`0 0 ${geom.width} ${geom.height}`}
           style={{ minWidth: `${geom.width}px` }}
@@ -114,9 +131,30 @@ export function WeeklyTrendChart({
           />
 
           {/* Rótulos de escala Y */}
-          <text x={geom.padLeft - 6} y={geom.padTop + 4} text-anchor="end" class="text-xs fill-content-secondary font-mono">100%</text>
-          <text x={geom.padLeft - 6} y={geom.padTop + geom.plotH * 0.5 + 3} text-anchor="end" class="text-xs fill-content-secondary font-mono">50%</text>
-          <text x={geom.padLeft - 6} y={geom.padTop + geom.plotH} text-anchor="end" class="text-xs fill-content-secondary font-mono">0%</text>
+          <text
+            x={geom.padLeft - 6}
+            y={geom.padTop + 4}
+            text-anchor="end"
+            class="text-xs fill-content-secondary font-mono"
+          >
+            100%
+          </text>
+          <text
+            x={geom.padLeft - 6}
+            y={geom.padTop + geom.plotH * 0.5 + 3}
+            text-anchor="end"
+            class="text-xs fill-content-secondary font-mono"
+          >
+            50%
+          </text>
+          <text
+            x={geom.padLeft - 6}
+            y={geom.padTop + geom.plotH}
+            text-anchor="end"
+            class="text-xs fill-content-secondary font-mono"
+          >
+            0%
+          </text>
 
           {/* Barras de volume na base do gráfico */}
           {geom.items.map(it => (

@@ -65,10 +65,7 @@ export function PerformanceTrendCard({
       <div>
         <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-1 mb-3">
           <div class="min-w-0">
-            <h3
-              id="performanceTrendTitle"
-              class="analytical-title"
-            >
+            <h3 id="performanceTrendTitle" class="analytical-title">
               Evolução de acertos e simulados
             </h3>
             <p class="text-sm text-content-secondary m-0 mt-1">
@@ -123,7 +120,12 @@ export function PerformanceTrendCard({
             </p>
           </div>
         ) : (
-          <div class="w-full overflow-x-auto flex flex-row-reverse" role="region" aria-label="Gráfico de evolução de acertos e simulados, rolável na horizontal" tabIndex={0}>
+          <div
+            class="w-full overflow-x-auto flex flex-row-reverse"
+            role="region"
+            aria-label="Gráfico de evolução de acertos e simulados, rolável na horizontal"
+            tabIndex={0}
+          >
             <svg
               viewBox={`0 0 ${width} ${height}`}
               style={{ minWidth: isNarrowViewport() ? undefined : `${width}px` }}
@@ -222,17 +224,20 @@ export function PerformanceTrendCard({
               })}
 
               {/* Rótulos de Data no Eixo X */}
-              {points.map((p: PerformanceTrendPoint, i: number) => showAxisLabel(i, points.length, plotWidth) && (
-                <text
-                  key={`lbl-${i}`}
-                  x={xFor(i)}
-                  y={height - 8}
-                  text-anchor={i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'}
-                  class="fill-content-secondary text-xs font-data"
-                >
-                  {p.label}
-                </text>
-              ))}
+              {points.map(
+                (p: PerformanceTrendPoint, i: number) =>
+                  showAxisLabel(i, points.length, plotWidth) && (
+                    <text
+                      key={`lbl-${i}`}
+                      x={xFor(i)}
+                      y={height - 8}
+                      text-anchor={i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'}
+                      class="fill-content-secondary text-xs font-data"
+                    >
+                      {p.label}
+                    </text>
+                  )
+              )}
             </svg>
           </div>
         )}
@@ -255,9 +260,7 @@ export function PerformanceTrendCard({
               <span>Meta ({formatDecimal(targetScore)}%)</span>
             </span>
           </div>
-          <span class="text-content-secondary text-sm">
-            {model.summaryText}
-          </span>
+          <span class="text-content-secondary text-sm">{model.summaryText}</span>
         </div>
       )}
     </article>

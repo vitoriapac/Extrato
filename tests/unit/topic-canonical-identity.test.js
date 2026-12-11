@@ -62,8 +62,12 @@ test('migração v32 → v34 preserva históricos e inicializa topicEquivalences
   const legacyV32 = {
     schemaVersion: 32,
     subjects: [{ id: 's1', name: 'Matemática', topics: [{ id: 't1', name: 'Juros' }] }],
-    studySessions: [{ id: 'sess-1', subjectId: 's1', topicId: 't1', durationSeconds: 1800, date: '2026-11-10' }],
-    topicHistory: [{ id: 'hist-1', subjectId: 's1', topicId: 't1', occurredAt: '2026-11-10T10:00:00.000Z' }],
+    studySessions: [
+      { id: 'sess-1', subjectId: 's1', topicId: 't1', durationSeconds: 1800, date: '2026-11-10' },
+    ],
+    topicHistory: [
+      { id: 'hist-1', subjectId: 's1', topicId: 't1', occurredAt: '2026-11-10T10:00:00.000Z' },
+    ],
   };
 
   const migrated = migrator.migrateState(legacyV32);

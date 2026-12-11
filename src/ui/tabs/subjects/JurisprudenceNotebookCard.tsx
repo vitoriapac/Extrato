@@ -106,7 +106,8 @@ export function JurisprudenceNotebookCard({
       <p class="text-xs text-content-secondary m-0">
         Caderno de Informativos STF/STJ, Súmulas e Temas Repetitivos com revisões espaçadas em 7, 21
         e 45 dias.
-        {dueCount > 0 && ` ${dueCount} ${dueCount === 1 ? 'julgado pede' : 'julgados pedem'} revisão.`}
+        {dueCount > 0 &&
+          ` ${dueCount} ${dueCount === 1 ? 'julgado pede' : 'julgados pedem'} revisão.`}
       </p>
 
       <Collapsible
@@ -118,66 +119,68 @@ export function JurisprudenceNotebookCard({
         title="Adicionar julgado"
       >
         <form class="law-notebook__add mt-2" id="jurisAddForm" onSubmit={handleSubmit}>
-        <SelectField
-          id="jurisKindSelect"
-          label="Tipo"
-          size="compact"
-          value={kind}
-          onChange={e => setKind((e.currentTarget as HTMLSelectElement).value as JurisprudenceKind)}
-          options={JURISPRUDENCE_KINDS.map(k => ({
-            value: k,
-            label: JURISPRUDENCE_KIND_LABELS[k],
-          }))}
-        />
-        <InputField
-          id="jurisCodeInput"
-          label="Número / Referência"
-          size="compact"
-          type="text"
-          maxLength={60}
-          placeholder="Ex.: Info 1152 STF / SV 13"
-          required
-          value={code}
-          onInput={e => setCode((e.currentTarget as HTMLInputElement).value)}
-        />
-        <InputField
-          id="jurisTitleInput"
-          label="Tema"
-          size="compact"
-          type="text"
-          maxLength={120}
-          placeholder="Ex.: Responsabilidade do Estado"
-          required
-          value={title}
-          onInput={e => setTitle((e.currentTarget as HTMLInputElement).value)}
-        />
-        <SelectField
-          id="jurisSubjectSelect"
-          label="Disciplina"
-          size="compact"
-          value={subjectId}
-          onChange={e => setSubjectId((e.currentTarget as HTMLSelectElement).value)}
-          options={[
-            { value: '', label: 'Sem disciplina' },
-            ...subjects.map(s => ({ value: s.id, label: s.name })),
-          ]}
-        />
-        <InputField
-          id="jurisThesisInput"
-          label="Tese resumida (opcional)"
-          size="compact"
-          className="flex-1 min-w-[200px]"
-          fullWidth
-          type="text"
-          maxLength={320}
-          placeholder="Síntese objetiva cobrada em prova"
-          value={thesisSummary}
-          onInput={e => setThesisSummary((e.currentTarget as HTMLInputElement).value)}
-        />
-        <button type="submit" id="jurisAddBtn" class="btn small">
-          Adicionar julgado
-        </button>
-      </form>
+          <SelectField
+            id="jurisKindSelect"
+            label="Tipo"
+            size="compact"
+            value={kind}
+            onChange={e =>
+              setKind((e.currentTarget as HTMLSelectElement).value as JurisprudenceKind)
+            }
+            options={JURISPRUDENCE_KINDS.map(k => ({
+              value: k,
+              label: JURISPRUDENCE_KIND_LABELS[k],
+            }))}
+          />
+          <InputField
+            id="jurisCodeInput"
+            label="Número / Referência"
+            size="compact"
+            type="text"
+            maxLength={60}
+            placeholder="Ex.: Info 1152 STF / SV 13"
+            required
+            value={code}
+            onInput={e => setCode((e.currentTarget as HTMLInputElement).value)}
+          />
+          <InputField
+            id="jurisTitleInput"
+            label="Tema"
+            size="compact"
+            type="text"
+            maxLength={120}
+            placeholder="Ex.: Responsabilidade do Estado"
+            required
+            value={title}
+            onInput={e => setTitle((e.currentTarget as HTMLInputElement).value)}
+          />
+          <SelectField
+            id="jurisSubjectSelect"
+            label="Disciplina"
+            size="compact"
+            value={subjectId}
+            onChange={e => setSubjectId((e.currentTarget as HTMLSelectElement).value)}
+            options={[
+              { value: '', label: 'Sem disciplina' },
+              ...subjects.map(s => ({ value: s.id, label: s.name })),
+            ]}
+          />
+          <InputField
+            id="jurisThesisInput"
+            label="Tese resumida (opcional)"
+            size="compact"
+            className="flex-1 min-w-[200px]"
+            fullWidth
+            type="text"
+            maxLength={320}
+            placeholder="Síntese objetiva cobrada em prova"
+            value={thesisSummary}
+            onInput={e => setThesisSummary((e.currentTarget as HTMLInputElement).value)}
+          />
+          <button type="submit" id="jurisAddBtn" class="btn small">
+            Adicionar julgado
+          </button>
+        </form>
       </Collapsible>
 
       {formError && (

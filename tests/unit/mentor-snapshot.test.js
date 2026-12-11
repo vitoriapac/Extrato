@@ -23,7 +23,11 @@ test('buildSanitizedMentorSnapshot inclui apenas agregados permitidos e nunca va
     email: 'secreto@aluno.com',
     notes: 'Anotação pessoal confidencial',
     errorFlashcards: [
-      { id: 'f1', statementSummary: 'Texto privado do flashcard', correctConcept: 'Resposta privada' },
+      {
+        id: 'f1',
+        statementSummary: 'Texto privado do flashcard',
+        correctConcept: 'Resposta privada',
+      },
     ],
     examFocusId: 'ex1',
     examProfiles: [{ id: 'ex1', name: 'TJSP Escrevente' }],
@@ -52,7 +56,13 @@ test('buildSanitizedMentorSnapshot inclui apenas agregados permitidos e nunca va
       { date: '2026-10-01', subjectId: 's1', durationMinutes: 500 },
     ],
     questoes: [
-      { date: '2026-12-06', subjectId: 's1', resolved: 40, correct: 32, notes: 'comentário privado' },
+      {
+        date: '2026-12-06',
+        subjectId: 's1',
+        resolved: 40,
+        correct: 32,
+        notes: 'comentário privado',
+      },
       { date: '2026-09-01', subjectId: 's1', resolved: 100, correct: 10 },
     ],
   };

@@ -82,17 +82,25 @@ export function createExamCatalogLoader(options: ExamCatalogLoaderOptions) {
     const existingPromise = presetLoadPromises.get(presetId);
     if (existingPromise) return existingPromise;
 
-    const fetchFn = fetchImpl || (typeof window.fetch === 'function' ? window.fetch.bind(window) : fetch);
+    const fetchFn =
+      fetchImpl || (typeof window.fetch === 'function' ? window.fetch.bind(window) : fetch);
     const loadPromise = (async () => {
-      const url = new URL(`catalog/${encodeURIComponent(presetId)}.json?v=${buildVersion}`, document.baseURI).href;
+      const url = new URL(
+        `catalog/${encodeURIComponent(presetId)}.json?v=${buildVersion}`,
+        document.baseURI
+      ).href;
       let response: Response;
       try {
         response = await fetchFn(url);
       } catch {
-        throw new Error('Não foi possível carregar este edital. Conecte-se à internet e tente novamente.');
+        throw new Error(
+          'Não foi possível carregar este edital. Conecte-se à internet e tente novamente.'
+        );
       }
       if (!response.ok) {
-        throw new Error('Não foi possível carregar este edital. Conecte-se à internet e tente novamente.');
+        throw new Error(
+          'Não foi possível carregar este edital. Conecte-se à internet e tente novamente.'
+        );
       }
       const loaded = await response.json();
       if (!loaded || !Array.isArray(loaded.subjects)) {

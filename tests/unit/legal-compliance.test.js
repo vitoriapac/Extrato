@@ -45,7 +45,9 @@ test('TERMS_OF_SERVICE — possui todas as cláusulas obrigatórias de CDC e Có
   const arrependimento = TERMS_OF_SERVICE.sections.find(s => s.id === 'direito-arrependimento-7d');
   assert.ok(arrependimento);
   assert.ok(arrependimento.content.some(c => c.includes('7 (sete) dias corridos')));
-  assert.ok(arrependimento.content.some(c => c.includes('Art. 49 do Código de Defesa do Consumidor')));
+  assert.ok(
+    arrependimento.content.some(c => c.includes('Art. 49 do Código de Defesa do Consumidor'))
+  );
 });
 
 test('PRIVACY_POLICY — cobre arquitetura Local-First, bases legais da LGPD e Marco Civil da Internet', () => {
@@ -62,7 +64,9 @@ test('PRIVACY_POLICY — cobre arquitetura Local-First, bases legais da LGPD e M
   // Valida citação do Marco Civil (6 meses de logs)
   const bases = PRIVACY_POLICY.sections.find(s => s.id === 'bases-legais-e-inventario');
   assert.ok(bases);
-  assert.ok(bases.content.some(c => c.includes('Marco Civil da Internet') && c.includes('6 meses')));
+  assert.ok(
+    bases.content.some(c => c.includes('Marco Civil da Internet') && c.includes('6 meses'))
+  );
 
   // Valida menção expressa aos operadores homologados
   const subs = PRIVACY_POLICY.sections.find(s => s.id === 'subprocessadores');
@@ -94,7 +98,10 @@ test('hasUserAcceptedCurrentLegalVersion — valida compatibilidade com versão 
   assert.equal(hasUserAcceptedCurrentLegalVersion(null), false);
   assert.equal(hasUserAcceptedCurrentLegalVersion({}), false);
   assert.equal(hasUserAcceptedCurrentLegalVersion({ termsAcceptedVersion: 'legacy-v0' }), false);
-  assert.equal(hasUserAcceptedCurrentLegalVersion({ termsAcceptedVersion: CURRENT_LEGAL_VERSION }), true);
+  assert.equal(
+    hasUserAcceptedCurrentLegalVersion({ termsAcceptedVersion: CURRENT_LEGAL_VERSION }),
+    true
+  );
 });
 
 test('createLegalAcceptancePayload — cria payload padronizado para auditoria', () => {
@@ -135,7 +142,11 @@ test('LegalComplianceView — renderiza abas, resumos em linguagem simples e bot
   // PROIBIÇÃO ESTRITA DE EMOJIS (Zero Emojis Policy)
   const emojiRegex = /\p{Extended_Pictographic}/u;
   const hasEmoji = emojiRegex.test(html);
-  assert.equal(hasEmoji, false, `Violação detectada: a UI gerada contém emojis proibidos: ${html.match(emojiRegex)?.[0]}`);
+  assert.equal(
+    hasEmoji,
+    false,
+    `Violação detectada: a UI gerada contém emojis proibidos: ${html.match(emojiRegex)?.[0]}`
+  );
 });
 
 test('LegalComplianceView — renderiza painel de autoatendimento na aba de direitos do titular', () => {

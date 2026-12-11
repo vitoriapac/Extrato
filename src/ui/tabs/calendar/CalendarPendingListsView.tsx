@@ -210,11 +210,7 @@ export function OverdueGroupedList({
                   <span class="item-origin">{ORIGIN_LABELS[item.origem] ?? item.origem}</span>
                 </span>
                 {item.origem === 'Calendário' && (
-                  <button
-                    type="button"
-                    class="btn ghost small"
-                    data-calendar-move-today={item.id}
-                  >
+                  <button type="button" class="btn ghost small" data-calendar-move-today={item.id}>
                     Mover para hoje
                   </button>
                 )}

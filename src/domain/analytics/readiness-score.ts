@@ -79,8 +79,8 @@ export function resolveDynamicReadinessWeights(
 function isReadinessOptions(value: unknown): value is ReadinessScoreOptions {
   return Boolean(
     value &&
-      typeof value === 'object' &&
-      ('comparableSimulationsCount' in value || 'weights' in value)
+    typeof value === 'object' &&
+    ('comparableSimulationsCount' in value || 'weights' in value)
   );
 }
 

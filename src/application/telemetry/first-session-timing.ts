@@ -12,7 +12,10 @@ export function markFirstOpen(storage: KeyValueStorage | null | undefined, now =
 }
 
 /** Segundos desde a primeira abertura, ou null sem carimbo ou fora da faixa (até 1 dia). */
-export function secondsSinceFirstOpen(storage: KeyValueStorage | null | undefined, now = Date.now()): number | null {
+export function secondsSinceFirstOpen(
+  storage: KeyValueStorage | null | undefined,
+  now = Date.now()
+): number | null {
   try {
     const openedAt = Number(storage?.getItem(FIRST_OPEN_KEY));
     if (!Number.isFinite(openedAt) || openedAt <= 0) return null;

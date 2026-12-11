@@ -7,10 +7,7 @@ export interface GuidedOnboardingModalProps {
   onClose: () => void;
 }
 
-export function GuidedOnboardingModal({
-  open,
-  onClose,
-}: GuidedOnboardingModalProps): JSX.Element {
+export function GuidedOnboardingModal({ open, onClose }: GuidedOnboardingModalProps): JSX.Element {
   return (
     <Dialog
       id="guidedOnboardingOverlay"

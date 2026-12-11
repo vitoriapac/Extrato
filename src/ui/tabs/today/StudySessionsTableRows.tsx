@@ -80,10 +80,7 @@ function StudySessionReadRow({
                 <div class="mobile-card-title">{view.subject}</div>
                 <div class="mobile-card-subtitle">{view.topic}</div>
               </div>
-              <button
-                class="btn ghost small"
-                data-delegated-click={`editStudySession('${id}')`}
-              >
+              <button class="btn ghost small" data-delegated-click={`editStudySession('${id}')`}>
                 Editar
               </button>
             </div>
@@ -141,10 +138,7 @@ function StudySessionReadRow({
           >
             Detalhes
           </button>
-          <button
-            class="btn ghost small"
-            data-delegated-click={`editStudySession('${id}')`}
-          >
+          <button class="btn ghost small" data-delegated-click={`editStudySession('${id}')`}>
             Editar
           </button>
         </td>
@@ -242,22 +236,13 @@ function StudySessionEditRow({ data }: { data: StudySessionEditRowData }) {
             data-delegated-input="updateStudySessionDraft('notes',this.value)"
           />
           <div class="inline-edit-actions">
-            <button
-              class="btn ghost small"
-              data-delegated-click="cancelStudySessionEdit()"
-            >
+            <button class="btn ghost small" data-delegated-click="cancelStudySessionEdit()">
               Cancelar
             </button>
-            <button
-              class="btn small"
-              data-delegated-click="saveStudySessionEdit()"
-            >
+            <button class="btn small" data-delegated-click="saveStudySessionEdit()">
               Salvar alterações
             </button>
-            <button
-              class="btn ghost small"
-              data-delegated-click={`deleteStudySession('${id}')`}
-            >
+            <button class="btn ghost small" data-delegated-click={`deleteStudySession('${id}')`}>
               Excluir
             </button>
           </div>

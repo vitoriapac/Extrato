@@ -100,9 +100,7 @@ test('ErrorNotebookView — renderiza alternativas clicáveis, tags e badge reco
   const html = render(
     h(ErrorNotebookView, {
       flashcards: [card1, card2],
-      subjects: [
-        { id: 's1', name: 'Língua Portuguesa', topics: [{ id: 't1', name: 'Crase' }] },
-      ],
+      subjects: [{ id: 's1', name: 'Língua Portuguesa', topics: [{ id: 't1', name: 'Crase' }] }],
       todayDate: '2026-12-08',
     })
   );

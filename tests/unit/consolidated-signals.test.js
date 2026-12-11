@@ -355,7 +355,13 @@ test('fila do Diagnóstico: gravidade antes da pontuação de prioridade (D-B)',
 });
 
 test('fila: revisão com urgência máxima sobe ao nível de crítico; urgência menor fica por gravidade', () => {
-  const mk = (topicId, urgency) => ({ subjectId: 's', topicId, name: topicId, examTags: ['bb'], urgency });
+  const mk = (topicId, urgency) => ({
+    subjectId: 's',
+    topicId,
+    name: topicId,
+    examTags: ['bb'],
+    urgency,
+  });
   const run = urgency => {
     const a = mk('revisao', urgency);
     const b = mk('lacuna', 0);
@@ -363,7 +369,11 @@ test('fila: revisão com urgência máxima sobe ao nível de crítico; urgência
       eligibleEntities: [a, b],
       activeExamTags: ['bb'],
       signals: [
-        signal('priority-review', { topicId: 'revisao', severity: 'important', metrics: { urgency } }),
+        signal('priority-review', {
+          topicId: 'revisao',
+          severity: 'important',
+          metrics: { urgency },
+        }),
         signal('critical-gap', { topicId: 'lacuna', severity: 'critical' }),
       ],
       priorities: [

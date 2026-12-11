@@ -156,8 +156,12 @@ export function filterAdminUsers(
 ): AdminUserProfile[] {
   const q = normalizeQuery(filter.query);
   const plan = filter.planTier && filter.planTier !== 'all' ? filter.planTier : null;
-  const status = filter.subscriptionStatus && filter.subscriptionStatus !== 'all' ? filter.subscriptionStatus : null;
-  const method = filter.paymentMethod && filter.paymentMethod !== 'all' ? filter.paymentMethod : null;
+  const status =
+    filter.subscriptionStatus && filter.subscriptionStatus !== 'all'
+      ? filter.subscriptionStatus
+      : null;
+  const method =
+    filter.paymentMethod && filter.paymentMethod !== 'all' ? filter.paymentMethod : null;
   const role = filter.role && filter.role !== 'all' ? filter.role : null;
 
   return profiles.filter(user => {
@@ -198,7 +202,11 @@ export function detectRetentionRadar(
   for (const user of profiles) {
     if (user.subscriptionStatus === 'past_due' && user.paymentMethod === 'card') {
       pastDueCard.push(user);
-    } else if (user.planTier === 'pro' && user.paymentMethod === 'pix' && user.subscriptionPeriodEnd) {
+    } else if (
+      user.planTier === 'pro' &&
+      user.paymentMethod === 'pix' &&
+      user.subscriptionPeriodEnd
+    ) {
       const endTs = new Date(user.subscriptionPeriodEnd).getTime();
       if (!isNaN(endTs) && endTs >= nowTimestamp && endTs <= nowTimestamp + SEVEN_DAYS_MS) {
         expiringSoonPix.push(user);
@@ -254,7 +262,9 @@ export function calculateAdminKpis(
     } else if (user.planTier === 'pro' || user.planTier === 'mentor') {
       proUsers++;
       // Cálculo de MRR Equivalente
-      const periodEnd = user.subscriptionPeriodEnd ? new Date(user.subscriptionPeriodEnd).getTime() : NaN;
+      const periodEnd = user.subscriptionPeriodEnd
+        ? new Date(user.subscriptionPeriodEnd).getTime()
+        : NaN;
       if (user.subscriptionStatus === 'trialing') {
         // Teste grátis não é receita.
         if (!isNaN(periodEnd) && periodEnd > nowTimestamp) trialsActive++;
@@ -280,7 +290,11 @@ export function calculateAdminKpis(
             mrrCents += MONTHLY_CENTS;
             monthlySubscribers++;
           }
-          if (user.subscriptionStatus === 'past_due' || (!isNaN(periodEnd) && periodEnd <= nowTimestamp)) inGracePeriod++;
+          if (
+            user.subscriptionStatus === 'past_due' ||
+            (!isNaN(periodEnd) && periodEnd <= nowTimestamp)
+          )
+            inGracePeriod++;
         }
       }
     }
@@ -351,9 +365,11 @@ export function calculateAdminKpis(
   const { pastDueCard, expiringSoonPix } = detectRetentionRadar(profiles, nowTimestamp);
 
   const totalUsers = profiles.length;
-  const activePast7DaysPercent = totalUsers > 0 ? Math.round((activePast7DaysCount / totalUsers) * 100) : 0;
+  const activePast7DaysPercent =
+    totalUsers > 0 ? Math.round((activePast7DaysCount / totalUsers) * 100) : 0;
   const churnDenom = proUsers + canceledCount;
-  const churnRatePercent = churnDenom > 0 ? Number(((canceledCount / churnDenom) * 100).toFixed(1)) : 0;
+  const churnRatePercent =
+    churnDenom > 0 ? Number(((canceledCount / churnDenom) * 100).toFixed(1)) : 0;
 
   return {
     totalUsers,
@@ -378,7 +394,9 @@ export function calculateAdminKpis(
     annualSubscribers,
     semiannualSubscribers,
     monthlySubscribers,
-    newSubscriptions30d: [...firstPaidAt.values()].filter(paidAt => nowTimestamp - paidAt <= 30 * DAY_MS).length,
+    newSubscriptions30d: [...firstPaidAt.values()].filter(
+      paidAt => nowTimestamp - paidAt <= 30 * DAY_MS
+    ).length,
     refunds30d,
     inGracePeriod,
     trialsActive,

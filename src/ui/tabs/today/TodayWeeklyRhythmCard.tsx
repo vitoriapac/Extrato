@@ -45,11 +45,14 @@ export function TodayWeeklyRhythmCard({
     <section class="chart-card today-rhythm-card" aria-labelledby="todayRhythmHeading">
       <header class="module-heading module-heading--compact mb-2">
         <span class="module-heading__eyebrow">Ritmo semanal</span>
-        <h3 class="module-heading__title" id="todayRhythmHeading">Esforço na semana</h3>
+        <h3 class="module-heading__title" id="todayRhythmHeading">
+          Esforço na semana
+        </h3>
       </header>
       <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-content-secondary mb-3">
         <span>
-          <strong class="text-content-primary font-medium">{activeDaysCount} de 7 dias</strong> com estudo
+          <strong class="text-content-primary font-medium">{activeDaysCount} de 7 dias</strong> com
+          estudo
         </span>
         <span class="font-data text-content-secondary font-medium">
           {totalWeekFormatted} total <WindowBadge kind="currentWeek" title={weekTitle} />
@@ -64,7 +67,9 @@ export function TodayWeeklyRhythmCard({
         />
         <div class="plan-execution-axis mt-2" aria-hidden="true">
           {days.map(day => (
-            <span class={day.isToday ? 'font-semibold text-content-primary' : 'text-content-secondary'}>
+            <span
+              class={day.isToday ? 'font-semibold text-content-primary' : 'text-content-secondary'}
+            >
               {day.dayName}
             </span>
           ))}

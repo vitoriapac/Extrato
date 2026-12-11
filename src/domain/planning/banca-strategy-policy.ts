@@ -96,7 +96,10 @@ export function suggestBancaRatios({
     ratios = { ...CANDIDATE_PROFILES[profileId].constructionRatios };
   }
 
-  if (bancaSpec && (phaseState === 'construction' || phaseState === 'consolidation' || phaseState === 'undated')) {
+  if (
+    bancaSpec &&
+    (phaseState === 'construction' || phaseState === 'consolidation' || phaseState === 'undated')
+  ) {
     ratios = { ...bancaSpec.ratios };
   }
 

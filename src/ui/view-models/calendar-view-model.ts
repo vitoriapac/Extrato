@@ -5,7 +5,9 @@ export function buildCalendarItemViewModel(
   item: Record<string, any>,
   { formatDate, getSubjectName, subjectIdOf }: any = {}
 ) {
-  const kind = (item.kind as CalendarActivityKind) || (item.reviewType && item.reviewType !== '—' ? 'manual_review' : 'task');
+  const kind =
+    (item.kind as CalendarActivityKind) ||
+    (item.reviewType && item.reviewType !== '—' ? 'manual_review' : 'task');
   const kindLabel = CALENDAR_ACTIVITY_LABELS[kind] || 'Tarefa';
   const subject = getSubjectName(subjectIdOf(item));
   const title = typeof item.title === 'string' && item.title.trim() ? item.title.trim() : subject;

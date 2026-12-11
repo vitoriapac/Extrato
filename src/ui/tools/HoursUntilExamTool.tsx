@@ -8,8 +8,7 @@ import {
 } from '../../domain/tools/hours-handoff.js';
 import { InputField } from '../primitives/input-field.js';
 
-const formatNum = (value: number) =>
-  value.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const formatNum = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 
 function openHoursPlanInApp(params: {
   examDate: string;
@@ -20,10 +19,7 @@ function openHoursPlanInApp(params: {
   netHours: number;
 }) {
   try {
-    localStorage.setItem(
-      HOURS_HANDOFF_STORAGE_KEY,
-      serializeHoursHandoff(params, Date.now())
-    );
+    localStorage.setItem(HOURS_HANDOFF_STORAGE_KEY, serializeHoursHandoff(params, Date.now()));
   } catch {
     // Sem storage (modo privado restrito): o app abre e avisa que não encontrou o rascunho.
   }
@@ -144,8 +140,12 @@ export function HoursUntilExamTool() {
                 <thead>
                   <tr>
                     <th scope="col">Frente de estudo</th>
-                    <th scope="col" class="num">Proporção</th>
-                    <th scope="col" class="num">Horas sugeridas</th>
+                    <th scope="col" class="num">
+                      Proporção
+                    </th>
+                    <th scope="col" class="num">
+                      Horas sugeridas
+                    </th>
                   </tr>
                 </thead>
                 <tbody>

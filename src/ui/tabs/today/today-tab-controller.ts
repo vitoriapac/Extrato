@@ -7,10 +7,7 @@ import { TodayExecutionModeSwitch, type ExecutionMode } from './TodayExecutionMo
 import { TodayAgendaSections, type TodayAgendaSectionsProps } from './TodayAgendaSections.js';
 import { TodayGoalsCard, type TodayGoalsCardProps } from './TodayGoalsCard.js';
 import { TodayWeeklyRhythmCard, type WeeklyRhythmDay } from './TodayWeeklyRhythmCard.js';
-import {
-  TodayPlanEmptyState,
-  TodayPlannedSimulationsList,
-} from './TodayPlanAndSimulations.js';
+import { TodayPlanEmptyState, TodayPlannedSimulationsList } from './TodayPlanAndSimulations.js';
 import { subjectColorOf } from '../../../domain/subjects/subject-color.js';
 import {
   buildTodayViewModel,

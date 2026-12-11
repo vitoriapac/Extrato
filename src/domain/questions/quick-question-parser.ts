@@ -12,12 +12,7 @@ export interface QuickQuestionParseResult {
 }
 
 const KNOWN_BANCA_TOKENS = new Set([
-  ...KNOWN_BANCAS.map(b =>
-    b
-      .normalize('NFD')
-      .replace(/\p{M}/gu, '')
-      .toLowerCase()
-  ),
+  ...KNOWN_BANCAS.map(b => b.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()),
   'cespe',
   'unb',
   'aocp',
@@ -32,10 +27,7 @@ const KNOWN_BANCA_TOKENS = new Set([
 const FILLER_WORDS = new Set(['da', 'de', 'do', 'na', 'no', 'em', 'banca', 'para']);
 
 function stripAccentsLower(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase();
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
 /**

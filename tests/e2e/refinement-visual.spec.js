@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { activateTab, expectNoPageOverflow, openDemo, openPlanningAdjust, openPerformanceSection } from './helpers.js';
+import {
+  activateTab,
+  expectNoPageOverflow,
+  openDemo,
+  openPlanningAdjust,
+  openPerformanceSection,
+} from './helpers.js';
 
 const sections = ['overview', 'subjects', 'questions', 'simulations', 'exam', 'consistency'];
 const screenshotOptions = { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.08 };
@@ -33,15 +39,21 @@ for (const { name, width, theme, columns } of [
           page.locator('#performanceSectionContent .exam-intelligence-hub')
         ).toBeVisible();
       else if (section === 'consistency')
-        await expect(page.locator('#performanceSectionContent .performance-synthesis')).toBeVisible();
+        await expect(
+          page.locator('#performanceSectionContent .performance-synthesis')
+        ).toBeVisible();
       else if (['questions', 'simulations'].includes(section))
         await expect(page.locator(`#prova-${section} .performance-summary`)).toBeVisible();
       else
         await expect(page.locator('#performanceSectionContent .performance-summary')).toBeVisible();
       if (section === 'overview') {
         // A projeção até a prova mora em Simulados; a Visão geral só traz a faixa numa linha.
-        await expect(page.locator('#performanceSectionContent .achievement-projection')).toHaveCount(0);
-        await expect(page.locator('#performanceSectionContent .readiness-history-summary')).toHaveCount(1);
+        await expect(
+          page.locator('#performanceSectionContent .achievement-projection')
+        ).toHaveCount(0);
+        await expect(
+          page.locator('#performanceSectionContent .readiness-history-summary')
+        ).toHaveCount(1);
 
         const analyses = page.getByRole('tablist', { name: 'Análises de desempenho' });
         await expect(analyses).toBeVisible();
@@ -60,19 +72,25 @@ for (const { name, width, theme, columns } of [
       if (section === 'overview' && process.platform === 'win32') {
         await page.setViewportSize({ width, height: 1200 });
         const overlays = page.locator('.demo-banner,.sticky-shell,.skip-link,#backToTopBtn');
-        const previous = await overlays.evaluateAll(nodes => nodes.map(node => {
-          const opacity = node.style.opacity;
-          node.style.opacity = '0';
-          return opacity;
-        }));
+        const previous = await overlays.evaluateAll(nodes =>
+          nodes.map(node => {
+            const opacity = node.style.opacity;
+            node.style.opacity = '0';
+            return opacity;
+          })
+        );
         try {
           await expect(
             page.locator('#performanceSectionContent .performance-summary')
           ).toHaveScreenshot(screenshotName(`desempenho-resumo-${name}.png`), screenshotOptions);
         } finally {
-          await overlays.evaluateAll((nodes, values) => nodes.forEach((node, index) => {
-            node.style.opacity = values[index];
-          }), previous);
+          await overlays.evaluateAll(
+            (nodes, values) =>
+              nodes.forEach((node, index) => {
+                node.style.opacity = values[index];
+              }),
+            previous
+          );
           await page.setViewportSize({ width, height: 900 });
         }
       }
@@ -159,7 +177,9 @@ test('Desempenho mantém orientação dentro dos cards quando não há dados', a
   // Sem registro, as abas analíticas mostram o estado do modo iniciante, que diz quando ficam úteis (T32).
   for (const section of ['questions', 'subjects', 'diagnosis']) {
     // Provas não tem blocos #prova-* no modo iniciante: abre pela subaba.
-    await page.locator(`[data-performance-section="${section}"]`).evaluate(element => element.click());
+    await page
+      .locator(`[data-performance-section="${section}"]`)
+      .evaluate(element => element.click());
     const state = page.locator('#performanceSectionContent [data-beginner-state]');
     await expect(state).toBeVisible();
     await expect(state).toContainText('30 questões respondidas ou 2 semanas de estudo');

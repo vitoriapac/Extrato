@@ -72,8 +72,10 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
   let persistentStorageRequested = false;
 
   const sha256 = (value: string) => calculateSha256(value);
-  const rotateAutomaticBackup = (previousRaw: string | null, options: RotateAutomaticBackupOptions = {}) =>
-    rotateAutomaticBackupService(previousRaw, options, deps.storageManager);
+  const rotateAutomaticBackup = (
+    previousRaw: string | null,
+    options: RotateAutomaticBackupOptions = {}
+  ) => rotateAutomaticBackupService(previousRaw, options, deps.storageManager);
 
   const validateBackupData = createBackupValidator({
     ensureDefaults: candidate => {
@@ -177,7 +179,8 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
     provider: remoteSyncProvider,
     getState: () => pickPersistentState(deps.getState()),
     validate: validateBackupData,
-    describe: ({ normalized, version }: BackupValidationSuccess) => backupSummary(normalized, version),
+    describe: ({ normalized, version }: BackupValidationSuccess) =>
+      backupSummary(normalized, version),
     confirm: deps.showConfirm,
     createSnapshot: () =>
       rotateAutomaticBackup(JSON.stringify(pickPersistentState(deps.getState()))),
@@ -204,7 +207,11 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
   if (openDemoIntro) {
     urlParams.delete('demo');
     const query = urlParams.toString();
-    history.replaceState(history.state, '', location.pathname + (query ? `?${query}` : '') + location.hash);
+    history.replaceState(
+      history.state,
+      '',
+      location.pathname + (query ? `?${query}` : '') + location.hash
+    );
   }
 
   const demoController = createDemoController({

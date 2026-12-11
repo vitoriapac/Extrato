@@ -285,7 +285,10 @@ test('Funcionalidades distribuídas ficam visíveis em Visão Geral, Hoje e Plan
     await expect(journalSidebar).toBeVisible();
     await journalSidebar.getByRole('button', { name: 'Registrar aprendizado ou dúvida' }).click();
   } else {
-    await page.getByRole('button', { name: /Diário de aprendizagem/ }).first().click();
+    await page
+      .getByRole('button', { name: /Diário de aprendizagem/ })
+      .first()
+      .click();
     await expect(journalSidebar).toBeVisible();
   }
   await journalSidebar

@@ -73,7 +73,8 @@ export function resolveExamPhase(daysToExam: unknown, thresholds = EXAM_PHASE_TH
     return {
       state: 'final_stretch',
       label: 'Reta final',
-      strategy: 'Concentre-se nas lacunas e nas revisões de maior impacto (85% questões e revisão).',
+      strategy:
+        'Concentre-se nas lacunas e nas revisões de maior impacto (85% questões e revisão).',
       days,
     };
   return {

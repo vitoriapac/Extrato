@@ -137,7 +137,8 @@ export function CebraspeScoreTool() {
             <span class="tool-kpi-label">Decisão estatística</span>
             <span class={verdictBadgeClass}>{verdictLabel}</span>
             <span class="note">
-              Acima de {result.breakEvenPercent.toLocaleString('pt-BR')}% o saldo esperado é positivo
+              Acima de {result.breakEvenPercent.toLocaleString('pt-BR')}% o saldo esperado é
+              positivo
             </span>
           </div>
         </div>

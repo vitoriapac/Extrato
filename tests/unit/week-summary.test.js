@@ -30,7 +30,10 @@ test('semana normal: feito e sinal, sem repetir a sugestão da Leitura, e até t
   const summary = buildWeekSummary({ brief: brief() });
   assert.equal(summary.kind, 'normal');
   assert.equal(summary.paragraphs.length, 2);
-  assert.match(summary.paragraphs[0], /Você estudou 12 h 38 min em 6 dias, um pouco abaixo do que o plano previa\./);
+  assert.match(
+    summary.paragraphs[0],
+    /Você estudou 12 h 38 min em 6 dias, um pouco abaixo do que o plano previa\./
+  );
   assert.match(summary.paragraphs[1], /O acerto em questões foi 73,0%\./);
   assert.doesNotMatch(summary.paragraphs.join(' '), /sugestão do diagnóstico/);
   assert.ok(numbers(summary) <= 3);

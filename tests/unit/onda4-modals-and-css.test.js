@@ -3,7 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
-import { Dialog, captureFocusOnOpen, isBackdropClick, syncDialogOpen } from '../../src/ui/primitives/dialog.js';
+import {
+  Dialog,
+  captureFocusOnOpen,
+  isBackdropClick,
+  syncDialogOpen,
+} from '../../src/ui/primitives/dialog.js';
 import { DataManagementModal } from '../../src/ui/modals/DataManagementModal.js';
 import { ExamClassificationModal } from '../../src/ui/modals/ExamClassificationModal.js';
 import { StructuredImportModal } from '../../src/ui/modals/StructuredImportModal.js';
@@ -127,22 +132,37 @@ test('Dialog — suporta maxWidth até 4xl, unstyled, ssrOpenAttr, backdrop e sy
 
   /** @type {any} */
   const targetEl = {
-    getBoundingClientRect: () => ({ left: 100, right: 500, top: 100, bottom: 400, width: 400, height: 300 }),
+    getBoundingClientRect: () => ({
+      left: 100,
+      right: 500,
+      top: 100,
+      bottom: 400,
+      width: 400,
+      height: 300,
+    }),
   };
   assert.equal(
-    isBackdropClick(/** @type {any} */ ({ target: targetEl, currentTarget: targetEl, clientX: 50, clientY: 50 })),
+    isBackdropClick(
+      /** @type {any} */ ({ target: targetEl, currentTarget: targetEl, clientX: 50, clientY: 50 })
+    ),
     true
   );
   assert.equal(
-    isBackdropClick(/** @type {any} */ ({ target: targetEl, currentTarget: targetEl, clientX: 250, clientY: 250 })),
+    isBackdropClick(
+      /** @type {any} */ ({ target: targetEl, currentTarget: targetEl, clientX: 250, clientY: 250 })
+    ),
     false
   );
   assert.equal(
-    isBackdropClick(/** @type {any} */ ({ target: targetEl, currentTarget: targetEl, clientX: 0, clientY: 0 })),
+    isBackdropClick(
+      /** @type {any} */ ({ target: targetEl, currentTarget: targetEl, clientX: 0, clientY: 0 })
+    ),
     true
   );
   assert.equal(
-    isBackdropClick(/** @type {any} */ ({ target: {}, currentTarget: targetEl, clientX: 50, clientY: 50 })),
+    isBackdropClick(
+      /** @type {any} */ ({ target: {}, currentTarget: targetEl, clientX: 50, clientY: 50 })
+    ),
     false
   );
 
@@ -247,7 +267,10 @@ test('StructuredImportModal, QuestionsImportModal, ExamImportModal e GuidedOnboa
   const structVisibleConfirm = render(
     h(StructuredImportModal, { open: true, canConfirm: true, onClose: noop })
   );
-  assert.match(structVisibleConfirm, /<button\b[^>]*id="structuredImportConfirmBtn"(?![^>]*\bhidden\b)/);
+  assert.match(
+    structVisibleConfirm,
+    /<button\b[^>]*id="structuredImportConfirmBtn"(?![^>]*\bhidden\b)/
+  );
 
   const questionsHidden = render(
     h(QuestionsImportModal, { open: true, canConfirm: false, onClose: noop })
@@ -327,7 +350,11 @@ test('Governança Onda 4 — cascade @layer único no app.css, zero CSS duplicad
   }
 
   const braces = countBalancedCssBraces(appCss);
-  assert.equal(braces.valid, true, `Chaves desbalanceadas em styles/app.css (depth=${braces.depth})`);
+  assert.equal(
+    braces.valid,
+    true,
+    `Chaves desbalanceadas em styles/app.css (depth=${braces.depth})`
+  );
 
   assert.ok(appCss.includes('.card--default'));
   assert.ok(appCss.includes('[hidden]{display:none!important}'));
@@ -349,7 +376,10 @@ test('Governança Onda 4 — cascade @layer único no app.css, zero CSS duplicad
     '.subjects-import-menu .ui-menu__panel',
     '.performance-nav-stack .ui-tabs__tab {',
   ]) {
-    assert.ok(tailwindInput.includes(requiredClass), `Faltando ${requiredClass} em tailwind.input.css`);
+    assert.ok(
+      tailwindInput.includes(requiredClass),
+      `Faltando ${requiredClass} em tailwind.input.css`
+    );
   }
 
   assert.match(

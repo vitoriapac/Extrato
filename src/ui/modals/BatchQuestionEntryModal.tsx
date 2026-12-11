@@ -82,8 +82,8 @@ export function BatchQuestionEntryModal({
       new Set([
         subjectId,
         ...Object.keys(rowsBySubject).filter(id =>
-          Object.values(rowsBySubject[id] || {}).some(
-            r => Boolean(r.resolved || r.correct || r.blank || r.errorCategory)
+          Object.values(rowsBySubject[id] || {}).some(r =>
+            Boolean(r.resolved || r.correct || r.blank || r.errorCategory)
           )
         ),
       ])
@@ -102,8 +102,8 @@ export function BatchQuestionEntryModal({
         { key: '__general__', topicId: '', label: 'Geral da disciplina (sem tópico)' },
       ];
       const subRows = rowsBySubject[sid] || {};
-      const hasAnyInput = Object.values(subRows).some(
-        r => Boolean(r.resolved || r.correct || r.blank || r.errorCategory)
+      const hasAnyInput = Object.values(subRows).some(r =>
+        Boolean(r.resolved || r.correct || r.blank || r.errorCategory)
       );
       if (!hasAnyInput && sid !== subjectId) continue;
       const rows = subKeys.map(item => {
@@ -179,8 +179,8 @@ export function BatchQuestionEntryModal({
   };
 
   const hasDirtyRows = Object.values(rowsBySubject).some(subjectRows =>
-    Object.values(subjectRows).some(
-      r => Boolean(r.resolved || r.correct || r.blank || r.errorCategory)
+    Object.values(subjectRows).some(r =>
+      Boolean(r.resolved || r.correct || r.blank || r.errorCategory)
     )
   );
 

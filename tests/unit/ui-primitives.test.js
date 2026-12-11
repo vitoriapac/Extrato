@@ -164,20 +164,70 @@ test('UI Primitives — Icon renderiza SVG acessível ou decorativo com traço f
 
 test('UI Primitives — ícones da Fase 2 do plano visual existem nos dados do Lucide', () => {
   const phaseTwoIcons = [
-    'layout-dashboard', 'chart-line', 'sun', 'books', 'calendar-month', 'repeat', 'list-check',
-    'map-2', 'help-circle', 'dots', 'gauge', 'progress', 'loader-2', 'circle-check', 'flame',
-    'list-details', 'clock', 'trophy', 'trending-up', 'arrow-right', 'player-play', 'player-pause',
-    'refresh', 'square-check', 'focus-2', 'picture-in-picture', 'book', 'pencil', 'clipboard-text',
-    'circle-x', 'alert-triangle', 'bolt', 'plus', 'file-import', 'download', 'file-export',
-    'file-type-pdf', 'cloud-upload', 'cloud-download', 'database', 'trash', 'filter', 'chevron-down',
-    'flask', 'route', 'logout', 'alert-circle', 'info-circle', 'calculator', 'building-bank',
-    'device-laptop', 'language', 'scale', 'circle-dashed',
+    'layout-dashboard',
+    'chart-line',
+    'sun',
+    'books',
+    'calendar-month',
+    'repeat',
+    'list-check',
+    'map-2',
+    'help-circle',
+    'dots',
+    'gauge',
+    'progress',
+    'loader-2',
+    'circle-check',
+    'flame',
+    'list-details',
+    'clock',
+    'trophy',
+    'trending-up',
+    'arrow-right',
+    'player-play',
+    'player-pause',
+    'refresh',
+    'square-check',
+    'focus-2',
+    'picture-in-picture',
+    'book',
+    'pencil',
+    'clipboard-text',
+    'circle-x',
+    'alert-triangle',
+    'bolt',
+    'plus',
+    'file-import',
+    'download',
+    'file-export',
+    'file-type-pdf',
+    'cloud-upload',
+    'cloud-download',
+    'database',
+    'trash',
+    'filter',
+    'chevron-down',
+    'flask',
+    'route',
+    'logout',
+    'alert-circle',
+    'info-circle',
+    'calculator',
+    'building-bank',
+    'device-laptop',
+    'language',
+    'scale',
+    'circle-dashed',
   ];
   for (const name of phaseTwoIcons) {
     const svg = renderIconSvg(name);
     assert.ok(svg.includes(`icon-lucide-${name}`), name);
     // Unknown names fall back to "help"; a real icon has its own paths.
-    assert.notEqual(svg.replace(`icon-lucide-${name}`, ''), renderIconSvg('help').replace('icon-lucide-help', ''), name);
+    assert.notEqual(
+      svg.replace(`icon-lucide-${name}`, ''),
+      renderIconSvg('help').replace('icon-lucide-help', ''),
+      name
+    );
   }
 });
 
@@ -198,8 +248,14 @@ test('UI Primitives — Badge mostra ícone decorativo por estado, além da cor'
     assert.ok(html.includes('Estado'), variant);
   }
   assert.ok(!render(h(Badge, { variant: 'default', children: 'Neutro' })).includes('<svg'));
-  assert.ok(!render(h(Badge, { variant: 'success', icon: false, children: 'Sem ícone' })).includes('<svg'));
-  assert.ok(render(h(Badge, { variant: 'info', icon: 'flask', children: 'Demo' })).includes('icon-lucide-flask'));
+  assert.ok(
+    !render(h(Badge, { variant: 'success', icon: false, children: 'Sem ícone' })).includes('<svg')
+  );
+  assert.ok(
+    render(h(Badge, { variant: 'info', icon: 'flask', children: 'Demo' })).includes(
+      'icon-lucide-flask'
+    )
+  );
 });
 
 test('UI Primitives — EmptyState, MetricCard e Button aceitam ícones nos tamanhos do sistema', () => {

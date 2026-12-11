@@ -33,7 +33,13 @@ test('estudado abaixo do planejado pode ter estudo sem vínculo', () => {
     plannedMin: 160,
     studiedMin: 60,
     periodLabel: period,
-    links: { studiedMinutes: 60, linkedMinutes: 0, additionalMinutes: 60, incompatibleMinutes: 0, otherPeriodMinutes: 0 },
+    links: {
+      studiedMinutes: 60,
+      linkedMinutes: 0,
+      additionalMinutes: 60,
+      incompatibleMinutes: 0,
+      otherPeriodMinutes: 0,
+    },
   });
   assert.equal(r.unlinkedMin, 60);
   assert.ok(r.multiple < 1);
@@ -72,7 +78,10 @@ test('card mostra múltiplo e informa quando vínculos não estão disponíveis'
   assert.doesNotMatch(html, /Infinity|NaN/);
 });
 
-import { assessWeekRecoverability, buildWeekReconciliationFromExecution } from '../../src/ui/tabs/goals/week-reconciliation.js';
+import {
+  assessWeekRecoverability,
+  buildWeekReconciliationFromExecution,
+} from '../../src/ui/tabs/goals/week-reconciliation.js';
 
 test('assessWeekRecoverability diferencia em dia, recuperável e exige replanejamento', () => {
   assert.equal(
@@ -139,7 +148,9 @@ test('buildWeekReconciliationFromExecution calcula capacidade restante com hoje 
       },
     },
   };
-  const rec = buildWeekReconciliationFromExecution(model, iso => iso.split('-').reverse().join('/'));
+  const rec = buildWeekReconciliationFromExecution(model, iso =>
+    iso.split('-').reverse().join('/')
+  );
   assert.equal(rec.remainingCapacityMin, 420); // 60 hoje + 180 + 180 futuros
   assert.equal(rec.pendingPlannedMin, 240);
   assert.equal(rec.recoverability, 'recoverable');

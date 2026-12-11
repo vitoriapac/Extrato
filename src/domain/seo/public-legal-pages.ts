@@ -22,8 +22,7 @@ const escapeHtml = (value: unknown): string =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 
-const jsonLd = (value: unknown): string =>
-  JSON.stringify(value).replaceAll('<', '\\u003c');
+const jsonLd = (value: unknown): string => JSON.stringify(value).replaceAll('<', '\\u003c');
 
 function renderLegalHead(options: {
   title: string;

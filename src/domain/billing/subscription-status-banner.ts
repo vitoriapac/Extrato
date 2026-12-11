@@ -5,10 +5,7 @@
  * Sem dependências de DOM, storage ou Preact.
  */
 
-import {
-  resolveEntitlements,
-  type UserSubscriptionProfile,
-} from './entitlements.js';
+import { resolveEntitlements, type UserSubscriptionProfile } from './entitlements.js';
 
 export type SubscriptionBannerProfile = UserSubscriptionProfile & {
   trialUsed?: boolean;

@@ -24,7 +24,9 @@ const SESSION_TYPE_ICONS: Record<string, string> = {
   simulation: 'clipboard-text',
 };
 const sessionTypeIcon = (type: string) =>
-  SESSION_TYPE_ICONS[type] ? renderIconSvg(SESSION_TYPE_ICONS[type], { size: 14, className: 'icon-inline' }) : '';
+  SESSION_TYPE_ICONS[type]
+    ? renderIconSvg(SESSION_TYPE_ICONS[type], { size: 14, className: 'icon-inline' })
+    : '';
 
 export function renderStudySessionRead({
   session,

@@ -1,7 +1,15 @@
 import { renderBadgeIcon } from '../primitives/badge.js';
 import { renderRecommendationExplanation } from './recommendation-explanation-renderer.js';
 import { renderConsolidatedDiagnosis } from './consolidated-diagnosis-renderer.js';
-export function renderDiagnosisCenter({ model, studyActionForItem, escapeHtml, escapeAttr, filters, allocation, nextActionName }: any) {
+export function renderDiagnosisCenter({
+  model,
+  studyActionForItem,
+  escapeHtml,
+  escapeAttr,
+  filters,
+  allocation,
+  nextActionName,
+}: any) {
   if (model.consolidated?.rows?.length)
     return renderConsolidatedDiagnosis(model.consolidated, {
       studyActionForItem,

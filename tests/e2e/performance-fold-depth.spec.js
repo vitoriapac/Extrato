@@ -9,7 +9,9 @@ const measure = page =>
       root.querySelectorAll('details:not([open])').forEach(node => {
         node.open = true;
       });
-      root.querySelectorAll('template[data-lazy]').forEach(node => node.replaceWith(node.content.cloneNode(true)));
+      root
+        .querySelectorAll('template[data-lazy]')
+        .forEach(node => node.replaceWith(node.content.cloneNode(true)));
     }
     let max = 1;
     root.querySelectorAll('details').forEach(node => {
@@ -18,7 +20,8 @@ const measure = page =>
       let depth = 1,
         parent = node.parentElement;
       while (parent && parent !== root) {
-        if (parent.tagName === 'DETAILS' && !parent.classList.contains('today-analysis-details')) depth++;
+        if (parent.tagName === 'DETAILS' && !parent.classList.contains('today-analysis-details'))
+          depth++;
         parent = parent.parentElement;
       }
       max = Math.max(max, depth);
@@ -30,13 +33,23 @@ test('T55: nenhuma subaba de Desempenho tem mais de dois níveis de dobras', asy
   test.setTimeout(240_000);
   await openDemo(page);
   await activateTab(page, 'desempenho');
-  for (const section of ['overview', 'subjects', 'diagnosis', 'questions', 'simulations', 'exam', 'consistency']) {
+  for (const section of [
+    'overview',
+    'subjects',
+    'diagnosis',
+    'questions',
+    'simulations',
+    'exam',
+    'consistency',
+  ]) {
     await openPerformanceSection(page, section);
     expect(await measure(page), section).toBeLessThanOrEqual(2);
   }
 });
 
-test('T55: Como o plano foi cumprido tem blocos abertos e no máximo 3 dobras internas', async ({ page }) => {
+test('T55: Como o plano foi cumprido tem blocos abertos e no máximo 3 dobras internas', async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   await openDemo(page);
   await activateTab(page, 'desempenho');

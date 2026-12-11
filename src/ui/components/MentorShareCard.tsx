@@ -131,27 +131,27 @@ export function MentorShareCard({
 
       {/* A dica fica fora da linha: dentro do campo, o botão alinhava com ela, não com a caixa. */}
       <div class="flex flex-col gap-1">
-      <div class="flex flex-wrap items-end gap-2">
-        <InputField
-          label="Nome do mentor (opcional)"
-          size="compact"
-          maxLength={50}
-          value={mentorName}
-          onInput={e => setMentorName((e.target as HTMLInputElement).value)}
-          placeholder="Ex.: Prof. Carla"
-          aria-describedby="mentorNameHint"
-        />
-        <Button
-          variant="secondary"
-          size="small"
-          iconLeft="plus"
-          disabled={creating || loading}
-          onClick={() => void handleCreate()}
-          className="rounded"
-        >
-          {creating ? 'Gerando link…' : 'Gerar link para mentor'}
-        </Button>
-      </div>
+        <div class="flex flex-wrap items-end gap-2">
+          <InputField
+            label="Nome do mentor (opcional)"
+            size="compact"
+            maxLength={50}
+            value={mentorName}
+            onInput={e => setMentorName((e.target as HTMLInputElement).value)}
+            placeholder="Ex.: Prof. Carla"
+            aria-describedby="mentorNameHint"
+          />
+          <Button
+            variant="secondary"
+            size="small"
+            iconLeft="plus"
+            disabled={creating || loading}
+            onClick={() => void handleCreate()}
+            className="rounded"
+          >
+            {creating ? 'Gerando link…' : 'Gerar link para mentor'}
+          </Button>
+        </div>
         <p id="mentorNameHint" class="m-0 text-xs text-content-secondary">
           Ajuda a saber qual link revogar depois.
         </p>
@@ -159,21 +159,22 @@ export function MentorShareCard({
 
       {createdUrl && (
         <div class="flex flex-col gap-1.5">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-default border border-border-default bg-surface-card">
-          <code class="flex-1 text-xs font-data text-content-primary truncate">{createdUrl}</code>
-          <Button
-            variant="tonal"
-            size="small"
-            iconLeft={copied ? 'check' : 'copy'}
-            onClick={() => void handleCopy()}
-            className="rounded shrink-0"
-          >
-            {copied ? 'Link copiado' : 'Copiar link'}
-          </Button>
-        </div>
-        <p class="text-xs text-content-secondary m-0">
-          Copie e envie agora: por segurança, o endereço não aparece de novo. Se perder, gere outro.
-        </p>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-default border border-border-default bg-surface-card">
+            <code class="flex-1 text-xs font-data text-content-primary truncate">{createdUrl}</code>
+            <Button
+              variant="tonal"
+              size="small"
+              iconLeft={copied ? 'check' : 'copy'}
+              onClick={() => void handleCopy()}
+              className="rounded shrink-0"
+            >
+              {copied ? 'Link copiado' : 'Copiar link'}
+            </Button>
+          </div>
+          <p class="text-xs text-content-secondary m-0">
+            Copie e envie agora: por segurança, o endereço não aparece de novo. Se perder, gere
+            outro.
+          </p>
         </div>
       )}
 
@@ -187,14 +188,15 @@ export function MentorShareCard({
               <div class="flex flex-col min-w-0 flex-1">
                 <span class="font-medium text-content-primary">{link.label}</span>
                 <span class="text-content-secondary">
-                  Criado em {formatDateBr(link.createdAt)} · expira em {formatDateBr(link.expiresAt)} ·{' '}
-                  {pluralize(link.viewCount, 'acesso')}
+                  Criado em {formatDateBr(link.createdAt)} · expira em{' '}
+                  {formatDateBr(link.expiresAt)} · {pluralize(link.viewCount, 'acesso')}
                   {link.lastViewedAt ? ` · último em ${formatDateBr(link.lastViewedAt)}` : ''}
                   {link.generatedAt ? ` · resumo de ${formatDateBr(link.generatedAt)}` : ''}
                 </span>
                 {link.mentorNote && (
                   <span class="mt-1 text-content-primary whitespace-pre-line">
-                    Recado{link.mentorNoteAt ? ` de ${formatDateBr(link.mentorNoteAt)}` : ''}: “{link.mentorNote}”
+                    Recado{link.mentorNoteAt ? ` de ${formatDateBr(link.mentorNoteAt)}` : ''}: “
+                    {link.mentorNote}”
                   </span>
                 )}
                 <MentorNoteHistory link={link} />

@@ -146,17 +146,16 @@ test('ShiftEnergyCard Preact Component — renderiza turnos e pico cognitivo', (
 });
 
 test('Melhorias analíticas de Desempenho (P0-P3): paginação, formatação PT-BR, banda de simulados e corte adaptativo', async () => {
-  const { renderExamClassificationReview } = await import(
-    '../../src/ui/renderers/exam-classification-review-renderer.js'
-  );
-  const { renderPerformanceTopicDialog } = await import(
-    '../../src/ui/performance/performance-topic-renderer.js'
-  );
-  const { simulateWhatIfScenario } = await import('../../src/domain/forecasts/what-if-simulator.js');
-  const { buildPerformanceAnalysis } = await import(
-    '../../src/application/questions/build-performance-analysis.js'
-  );
-  const { renderSimulationTrendChart } = await import('../../src/ui/renderers/simulations-renderer.js');
+  const { renderExamClassificationReview } =
+    await import('../../src/ui/renderers/exam-classification-review-renderer.js');
+  const { renderPerformanceTopicDialog } =
+    await import('../../src/ui/performance/performance-topic-renderer.js');
+  const { simulateWhatIfScenario } =
+    await import('../../src/domain/forecasts/what-if-simulator.js');
+  const { buildPerformanceAnalysis } =
+    await import('../../src/application/questions/build-performance-analysis.js');
+  const { renderSimulationTrendChart } =
+    await import('../../src/ui/renderers/simulations-renderer.js');
 
   // P1-3: paginação em 20 itens sem duplicar centenas de <option> no render inicial
   const manyQuestions = Array.from({ length: 25 }, (_, i) => ({
@@ -166,7 +165,16 @@ test('Melhorias analíticas de Desempenho (P0-P3): paginação, formatação PT-
     classification: { confidence: 0.8, method: 'catalog' },
   }));
   const reviewHtml = renderExamClassificationReview({
-    exams: [{ id: 'ex1', institution: 'BB', year: 2023, examName: 'Escriturário', board: 'Cesgranrio', examTags: ['bb'] }],
+    exams: [
+      {
+        id: 'ex1',
+        institution: 'BB',
+        year: 2023,
+        examName: 'Escriturário',
+        board: 'Cesgranrio',
+        examTags: ['bb'],
+      },
+    ],
     examQuestions: manyQuestions,
     subjects: [
       {
@@ -199,7 +207,15 @@ test('Melhorias analíticas de Desempenho (P0-P3): paginação, formatação PT-
   assert.doesNotMatch(topicHtml, /68\.6%/);
 
   const simResult = simulateWhatIfScenario(
-    { dailyMinutesDelta: 30, currentMetrics: { readinessScore: 60, coverageScore: 40, masteryScore: 55, weeklyStudyMinutes: 720 } },
+    {
+      dailyMinutesDelta: 30,
+      currentMetrics: {
+        readinessScore: 60,
+        coverageScore: 40,
+        masteryScore: 55,
+        weeklyStudyMinutes: 720,
+      },
+    },
     { subjects: [], studySessions: [], metas: { metaAprovacao: 80, horasPorDia: { 1: 2 } } }
   );
   assert.ok(simResult.insights.some(line => line.includes('3,5 horas extras')));
@@ -216,7 +232,16 @@ test('Melhorias analíticas de Desempenho (P0-P3): paginação, formatação PT-
   assert.doesNotMatch(simChartHtml, /Últimos 1 simulados/);
 
   // P3-3: limiar adaptativo por janela (10 para 30d, 15 para 90d, 30 para all)
-  assert.equal(buildPerformanceAnalysis({ today: '2026-12-09', period: '30' }).minTopicHalfSample, 10);
-  assert.equal(buildPerformanceAnalysis({ today: '2026-12-09', period: '90' }).minTopicHalfSample, 15);
-  assert.equal(buildPerformanceAnalysis({ today: '2026-12-09', period: 'all' }).minTopicHalfSample, 30);
+  assert.equal(
+    buildPerformanceAnalysis({ today: '2026-12-09', period: '30' }).minTopicHalfSample,
+    10
+  );
+  assert.equal(
+    buildPerformanceAnalysis({ today: '2026-12-09', period: '90' }).minTopicHalfSample,
+    15
+  );
+  assert.equal(
+    buildPerformanceAnalysis({ today: '2026-12-09', period: 'all' }).minTopicHalfSample,
+    30
+  );
 });

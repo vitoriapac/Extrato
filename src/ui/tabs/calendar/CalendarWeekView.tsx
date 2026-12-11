@@ -9,7 +9,10 @@ import {
 import { formatPlanMinutes } from '../../../core/format-duration.js';
 import { parseLocalDate } from '../../../core/date-utils.js';
 import { CALENDAR_ACTIVITY_LABELS } from '../../../state/schema.js';
-import { formatStudyDayShort, type StudyDaySummary } from '../../../domain/calendar/study-day-summary.js';
+import {
+  formatStudyDayShort,
+  type StudyDaySummary,
+} from '../../../domain/calendar/study-day-summary.js';
 import { Button } from '../../primitives/button.js';
 import { Icon } from '../../primitives/icon.js';
 
@@ -67,7 +70,9 @@ export function CalendarWeekView({
         >
           <Icon name="chevron-left" size={16} />
         </button>
-        <h3 class="m-0 font-mono tabular-nums text-sm font-semibold text-content-primary">{rangeLabel}</h3>
+        <h3 class="m-0 font-mono tabular-nums text-sm font-semibold text-content-primary">
+          {rangeLabel}
+        </h3>
         <button
           type="button"
           class="month-nav-btn inline-flex items-center justify-center"
@@ -161,7 +166,9 @@ export function CalendarWeekView({
                 ) : (
                   dayItems.map(item => {
                     const kindText =
-                      item.kind === 'review' ? 'Revisão' : CALENDAR_ACTIVITY_LABELS[item.kind] || 'Tarefa';
+                      item.kind === 'review'
+                        ? 'Revisão'
+                        : CALENDAR_ACTIVITY_LABELS[item.kind] || 'Tarefa';
                     const isCompleted = item.status === 'Concluído';
                     return (
                       <button

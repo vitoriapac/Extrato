@@ -39,7 +39,11 @@ export function renderReviewEdit({
 const shiftDate = (iso: string, days: number) => addLocalDays(iso, days) || iso;
 
 /** Pending reviews per day from today on; overdue ones are summed apart instead of piling on today. */
-export function buildReviewLoad(reviews: Array<Record<string, any>> = [], today: string, days = 30) {
+export function buildReviewLoad(
+  reviews: Array<Record<string, any>> = [],
+  today: string,
+  days = 30
+) {
   const pending = reviews.filter(item => item.status !== 'Concluído' && item.date);
   const counts = new Map<string, number>();
   for (const item of pending) counts.set(item.date, (counts.get(item.date) || 0) + 1);
@@ -65,7 +69,9 @@ export function renderReviewLoad(
   const peak = load.days.reduce((best, day) => (day.count > best.count ? day : best), load.days[0]);
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const summary = `${plural(load.total, 'revisão', 'revisões')} nos próximos ${load.days.length} dias${peak.count ? `, pico de ${peak.count} em ${formatDate(peak.date)}` : ''}`;
-  const overdueText = load.overdue ? plural(load.overdue, 'revisão atrasada', 'revisões atrasadas') : 'nenhuma atrasada';
+  const overdueText = load.overdue
+    ? plural(load.overdue, 'revisão atrasada', 'revisões atrasadas')
+    : 'nenhuma atrasada';
   // As revisões são parte das pendências atrasadas (que incluem tarefas): o texto diz a relação.
   const overdueLabel =
     load.overdue && overduePending != null && overduePending > load.overdue
@@ -76,7 +82,9 @@ export function renderReviewLoad(
     className: 'review-load__svg',
     columns: [
       // The overdue bucket sits apart on the left, in the attention tone.
-      ...(load.overdue ? [{ value: load.overdue, title: overdueText, tone: 'attention' as const }] : []),
+      ...(load.overdue
+        ? [{ value: load.overdue, title: overdueText, tone: 'attention' as const }]
+        : []),
       ...load.days.map((day, index) => ({
         value: day.count,
         title: `${formatDate(day.date)}: ${plural(day.count, 'revisão', 'revisões')}`,

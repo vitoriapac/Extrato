@@ -127,10 +127,7 @@ export function createPostHogClient({
     });
   }
 
-  async function identify(
-    userId: string,
-    traits: Record<string, unknown> = {}
-  ): Promise<boolean> {
+  async function identify(userId: string, traits: Record<string, unknown> = {}): Promise<boolean> {
     const cleanId = String(userId || '').trim();
     if (!cleanId) return false;
     identifiedUserId = cleanId;

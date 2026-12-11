@@ -13,8 +13,18 @@ import { SelectField } from '../primitives/select-field.js';
 import { findEditalPresetFromSearch, type ExamWeightPreset } from './tool-types.js';
 
 const CUSTOM_DISCIPLINES: WeightedDisciplineInput[] = [
-  { name: 'Conhecimentos Básicos (Português / RLM)', questions: 30, questionWeight: 1, accuracyPercent: 72 },
-  { name: 'Conhecimentos Específicos (Peso 2)', questions: 40, questionWeight: 2, accuracyPercent: 65 },
+  {
+    name: 'Conhecimentos Básicos (Português / RLM)',
+    questions: 30,
+    questionWeight: 1,
+    accuracyPercent: 72,
+  },
+  {
+    name: 'Conhecimentos Específicos (Peso 2)',
+    questions: 40,
+    questionWeight: 2,
+    accuracyPercent: 65,
+  },
   { name: 'Legislação / Atualidades', questions: 10, questionWeight: 1, accuracyPercent: 80 },
 ];
 
@@ -24,7 +34,9 @@ export interface ExamWeightCalculatorToolProps {
 
 export function ExamWeightCalculatorTool({ examPresets = [] }: ExamWeightCalculatorToolProps) {
   const initialPreset = examPresets[0];
-  const [selectedPresetId, setSelectedPresetId] = useState(initialPreset ? initialPreset.id : 'custom');
+  const [selectedPresetId, setSelectedPresetId] = useState(
+    initialPreset ? initialPreset.id : 'custom'
+  );
   const [rows, setRows] = useState<WeightedDisciplineInput[]>(() =>
     initialPreset
       ? initialPreset.distribution.map(item => ({
@@ -117,7 +129,9 @@ export function ExamWeightCalculatorTool({ examPresets = [] }: ExamWeightCalcula
               label="Questões"
               value={String(row.questions)}
               onInput={e =>
-                updateRow(index, { questions: Number((e.currentTarget as HTMLInputElement).value) || 1 })
+                updateRow(index, {
+                  questions: Number((e.currentTarget as HTMLInputElement).value) || 1,
+                })
               }
             />
             <InputField
@@ -170,7 +184,8 @@ export function ExamWeightCalculatorTool({ examPresets = [] }: ExamWeightCalcula
               {result.rawAccuracyPercent.toLocaleString('pt-BR')}%
             </strong>
             <span class="note">
-              {result.estimatedCorrectTotal.toLocaleString('pt-BR')} de {result.totalQuestions} questões
+              {result.estimatedCorrectTotal.toLocaleString('pt-BR')} de {result.totalQuestions}{' '}
+              questões
             </span>
           </div>
           <div class="tool-kpi">
@@ -187,9 +202,15 @@ export function ExamWeightCalculatorTool({ examPresets = [] }: ExamWeightCalcula
             <thead>
               <tr>
                 <th scope="col">Matéria / Bloco</th>
-                <th scope="col" class="num">Fatia da prova</th>
-                <th scope="col" class="num">Pontos obtidos</th>
-                <th scope="col" class="num">+10 p.p. rende</th>
+                <th scope="col" class="num">
+                  Fatia da prova
+                </th>
+                <th scope="col" class="num">
+                  Pontos obtidos
+                </th>
+                <th scope="col" class="num">
+                  +10 p.p. rende
+                </th>
               </tr>
             </thead>
             <tbody>

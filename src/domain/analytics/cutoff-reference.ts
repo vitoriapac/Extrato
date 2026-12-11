@@ -94,9 +94,14 @@ export function buildCutoffReference({
   const allEntries: Row[] = Object.entries<Row>(profiles)
     .filter(([id]) => activeExamTags.some(tag => id.startsWith(`${tag}-`)))
     .flatMap(([, profile]) => profile?.cutoffScores || []);
-  const normalizedRegion = typeof region === 'string' && region.trim() ? region.trim().toLowerCase() : '';
+  const normalizedRegion =
+    typeof region === 'string' && region.trim() ? region.trim().toLowerCase() : '';
   const regionEntries = normalizedRegion
-    ? allEntries.filter(entry => String(entry.praca || '').toLowerCase().includes(normalizedRegion))
+    ? allEntries.filter(entry =>
+        String(entry.praca || '')
+          .toLowerCase()
+          .includes(normalizedRegion)
+      )
     : [];
   const entries = regionEntries.length ? regionEntries : allEntries;
   if (!entries.length)

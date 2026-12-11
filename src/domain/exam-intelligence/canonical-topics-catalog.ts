@@ -9,7 +9,11 @@ export const CANONICAL_TOPICS_CATALOG: readonly CanonicalTopicEntry[] = Object.f
   {
     canonicalTopicId: 'canon-mat-juros-compostos',
     canonicalName: 'Juros Compostos',
-    aliases: ['Regime de Capitalização Composta', 'Capitalização Composta', 'Equivalência de Taxas'],
+    aliases: [
+      'Regime de Capitalização Composta',
+      'Capitalização Composta',
+      'Equivalência de Taxas',
+    ],
   },
   {
     canonicalTopicId: 'canon-mat-juros-simples',

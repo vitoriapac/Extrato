@@ -21,7 +21,10 @@ export interface StateSyncCoordinatorOptions {
   writeLocalState: (value: string, key?: string) => boolean;
   validateBackupData: (raw: unknown) => BackupValidationResult;
   sha256: (value: string) => Promise<string | null>;
-  rotateAutomaticBackup: (previousRaw: string | null, options?: RotateAutomaticBackupOptions) => Promise<boolean>;
+  rotateAutomaticBackup: (
+    previousRaw: string | null,
+    options?: RotateAutomaticBackupOptions
+  ) => Promise<boolean>;
   nowISO: () => string;
   getState: () => AppState;
   setState: (next: AppState) => void;
@@ -156,7 +159,11 @@ export function createStateSyncCoordinator(options: StateSyncCoordinatorOptions)
           new CustomEvent('extrato:telemetry', {
             detail: {
               event: 'data_state_unreadable',
-              properties: { featureKey: 'local_state', recovered: Boolean(result.state), blocked: result.blocked },
+              properties: {
+                featureKey: 'local_state',
+                recovered: Boolean(result.state),
+                blocked: result.blocked,
+              },
             },
           })
         );

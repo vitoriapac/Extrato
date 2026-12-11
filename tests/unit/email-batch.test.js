@@ -24,7 +24,9 @@ function fakeDb(sentKeys = [], lookupError = null) {
       select: () => ({
         in: (_column, keys) => ({
           neq: async () => ({
-            data: keys.filter(key => sentKeys.includes(key)).map(idempotency_key => ({ idempotency_key })),
+            data: keys
+              .filter(key => sentKeys.includes(key))
+              .map(idempotency_key => ({ idempotency_key })),
             error: lookupError,
           }),
         }),
@@ -42,10 +44,7 @@ const run = (emails, adminClient, fetchImpl) =>
   sendEmailBatches({ apiKey: 'chave', emails, adminClient, fetchImpl, wait: async () => {} });
 
 test('lembrete de PIX: o de 7 dias sai até 2 dias antes; o da véspera só na véspera', () => {
-  assert.deepEqual(
-    [8, 7, 6, 2, 1, 0, -1].map(pixReminderStage),
-    [null, 7, 7, 7, 1, null, null]
-  );
+  assert.deepEqual([8, 7, 6, 2, 1, 0, -1].map(pixReminderStage), [null, 7, 7, 7, 1, null, null]);
 });
 
 test('lotes: pula quem já recebeu e chave repetida, registra cada e-mail', async () => {
@@ -72,7 +71,10 @@ test('endereço inválido derruba só o próprio e-mail, não o lote', async () 
       : reply(200, { id: 'm' });
   });
   assert.deepEqual(result, { sent: 1, failed: 1 });
-  assert.deepEqual(db.rows.map(row => row.status), ['sent', 'failed']);
+  assert.deepEqual(
+    db.rows.map(row => row.status),
+    ['sent', 'failed']
+  );
 });
 
 test('limite de envios: tenta de novo com a mesma chave; sem consulta de chaves, não envia', async () => {
@@ -84,7 +86,9 @@ test('limite de envios: tenta de novo com a mesma chave; sem consulta de chaves,
   assert.deepEqual(result, { sent: 1, failed: 0 });
   assert.equal(keys[0], keys[1]);
   await assert.rejects(
-    run([email(1)], fakeDb([], { message: 'banco fora' }), async () => assert.fail('não devia enviar')),
+    run([email(1)], fakeDb([], { message: 'banco fora' }), async () =>
+      assert.fail('não devia enviar')
+    ),
     /banco fora/
   );
 });

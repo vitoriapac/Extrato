@@ -35,7 +35,9 @@ test('carga de revisões soma atrasadas à parte e mantém dias vazios como zero
 
 test('carga de revisões some sem pendências e não mostra coluna de atraso sem atrasadas', () => {
   assert.equal(renderReviewLoad(buildReviewLoad([], '2026-10-01')), '');
-  const html = renderReviewLoad(buildReviewLoad([{ date: '2026-10-02', status: 'Pendente' }], '2026-10-01'));
+  const html = renderReviewLoad(
+    buildReviewLoad([{ date: '2026-10-02', status: 'Pendente' }], '2026-10-01')
+  );
   assert.doesNotMatch(html, /chart-columns__bar--attention/);
   assert.match(html, /nenhuma atrasada/);
 });
@@ -48,7 +50,10 @@ test('a carga de revisões diz de quantas pendências as atrasadas fazem parte (
     ],
     '2026-11-20'
   );
-  assert.match(renderReviewLoad(load, { overduePending: 9 }), /2 revisões atrasadas, de 9 pendências/);
+  assert.match(
+    renderReviewLoad(load, { overduePending: 9 }),
+    /2 revisões atrasadas, de 9 pendências/
+  );
   assert.doesNotMatch(renderReviewLoad(load, { overduePending: 2 }), /de 2 pendências/);
   assert.doesNotMatch(renderReviewLoad(load), /pendências/);
 });

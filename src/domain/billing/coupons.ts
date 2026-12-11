@@ -43,7 +43,10 @@ export type CouponValidationResult =
 
 export function normalizeCouponCode(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
-  const normalized = raw.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  const normalized = raw
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9_-]/g, '');
   return COUPON_CODE_REGEX.test(normalized) ? normalized : null;
 }
 

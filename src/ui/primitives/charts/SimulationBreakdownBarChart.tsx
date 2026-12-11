@@ -67,18 +67,14 @@ export function SimulationBreakdownBarChart({
                     class={`w-2 h-2 rounded-full flex-shrink-0 subject-bg-${row.colorSlot}`}
                     aria-hidden="true"
                   />
-                  <span class="font-medium text-content-primary truncate">
-                    {row.subjectName}
-                  </span>
+                  <span class="font-medium text-content-primary truncate">{row.subjectName}</span>
                 </div>
 
                 <div class="flex items-center gap-2 flex-shrink-0 text-xs font-mono">
                   <span class="text-content-secondary text-xs">
                     {row.correct}/{row.total}
                   </span>
-                  <span class="font-semibold text-content-primary">
-                    {row.score}%
-                  </span>
+                  <span class="font-semibold text-content-primary">{row.score}%</span>
                   <span
                     class={`text-xs font-medium px-2 py-1 rounded ${
                       isAbove

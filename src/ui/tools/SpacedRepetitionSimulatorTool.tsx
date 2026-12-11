@@ -44,7 +44,9 @@ export function SpacedRepetitionSimulatorTool() {
           step={1}
           label="Novos tópicos por semana"
           value={String(newTopicsPerWeek)}
-          onInput={e => setNewTopicsPerWeek(Number((e.currentTarget as HTMLInputElement).value) || 1)}
+          onInput={e =>
+            setNewTopicsPerWeek(Number((e.currentTarget as HTMLInputElement).value) || 1)
+          }
         />
         <InputField
           id="tool-sr-minutes"
@@ -54,7 +56,9 @@ export function SpacedRepetitionSimulatorTool() {
           step={1}
           label="Minutos médios por revisão"
           value={String(minutesPerReview)}
-          onInput={e => setMinutesPerReview(Number((e.currentTarget as HTMLInputElement).value) || 5)}
+          onInput={e =>
+            setMinutesPerReview(Number((e.currentTarget as HTMLInputElement).value) || 5)
+          }
         />
         <InputField
           id="tool-sr-weeks"
@@ -70,7 +74,9 @@ export function SpacedRepetitionSimulatorTool() {
           id="tool-sr-difficulty"
           label="Dificuldade média do edital"
           value={difficulty}
-          onChange={e => setDifficulty((e.currentTarget as HTMLSelectElement).value as SpacedDifficulty)}
+          onChange={e =>
+            setDifficulty((e.currentTarget as HTMLSelectElement).value as SpacedDifficulty)
+          }
           options={[
             { value: 'facil', label: 'Base forte (fácil)' },
             { value: 'medio', label: 'Equilibrada (média)' },
@@ -94,7 +100,8 @@ export function SpacedRepetitionSimulatorTool() {
             <span class="tool-kpi-label">Modelo fixo 24h/7d/30d</span>
             <strong class="tool-kpi-value">{simulation.totalFixedReviews} revisões</strong>
             <span class="note">
-              Pico de {simulation.peakFixedReviews} rev ({formatHours(simulation.peakFixedMinutes)}/sem)
+              Pico de {simulation.peakFixedReviews} rev ({formatHours(simulation.peakFixedMinutes)}
+              /sem)
             </span>
           </div>
           <div class="tool-kpi">
@@ -116,9 +123,15 @@ export function SpacedRepetitionSimulatorTool() {
             <thead>
               <tr>
                 <th scope="col">Semana</th>
-                <th scope="col" class="num">Tópicos acum.</th>
-                <th scope="col" class="num">Fixo (24h/7d/30d)</th>
-                <th scope="col" class="num">SM-2 adaptativo</th>
+                <th scope="col" class="num">
+                  Tópicos acum.
+                </th>
+                <th scope="col" class="num">
+                  Fixo (24h/7d/30d)
+                </th>
+                <th scope="col" class="num">
+                  SM-2 adaptativo
+                </th>
                 <th scope="col">Comparativo visual</th>
               </tr>
             </thead>

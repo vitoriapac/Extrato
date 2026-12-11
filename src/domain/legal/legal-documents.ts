@@ -50,14 +50,16 @@ export interface LegalDocument {
 export const TERMS_OF_SERVICE: LegalDocument = {
   id: 'terms',
   title: 'Termos e Condições de Uso',
-  subtitle: 'Diretrizes contratuais claras, transparentes e em total conformidade com o Código de Defesa do Consumidor.',
+  subtitle:
+    'Diretrizes contratuais claras, transparentes e em total conformidade com o Código de Defesa do Consumidor.',
   version: CURRENT_LEGAL_VERSION,
   lastUpdated: LEGAL_METADATA.lastUpdated,
   sections: [
     {
       id: 'natureza-servico',
       title: '1. Objeto e Natureza do Serviço (Obrigação de Meio)',
-      simpleSummary: 'O Extrato de Estudos é uma ferramenta de organização e planejamento algorítmico; não garantimos aprovação em exames.',
+      simpleSummary:
+        'O Extrato de Estudos é uma ferramenta de organização e planejamento algorítmico; não garantimos aprovação em exames.',
       content: [
         'O Extrato de Estudos, operado por Extrato de Estudos Tecnologia Ltda. (CNPJ 69.987.492/0001-57), é uma plataforma tecnológica de organização pessoal de estudos, análise de métricas de aprendizado, caderno de erros e planejamento baseado em evidências.',
         'A plataforma constitui estrita obrigação de meio. Não oferecemos garantia, promessa implícita ou explícita de aprovação em concursos públicos, exames da OAB, ENEM ou vestibulares.',
@@ -67,7 +69,8 @@ export const TERMS_OF_SERVICE: LegalDocument = {
     {
       id: 'licenca-planos',
       title: '2. Licença de Uso e Planos (Gratuito, Pro e Mentor)',
-      simpleSummary: 'Sua conta é individual e intransferível. Os limites de cada plano são objetivos e respeitados pela plataforma.',
+      simpleSummary:
+        'Sua conta é individual e intransferível. Os limites de cada plano são objetivos e respeitados pela plataforma.',
       content: [
         'A plataforma concede ao usuário uma licença de uso pessoal, não exclusiva, revogável e intransferível.',
         'O plano Gratuito permite a gestão de até 8 disciplinas ativas, 1 concurso configurado e 30 flashcards de revisão no caderno de erros, funcionando inteiramente no navegador local.',
@@ -78,7 +81,8 @@ export const TERMS_OF_SERVICE: LegalDocument = {
     {
       id: 'faturamento-pix-cartao',
       title: '3. Faturamento: Pagamentos via PIX e Cartão de Crédito',
-      simpleSummary: 'PIX é pré-pago sem renovação surpresa; Cartão possui renovação automática mensal ou parcelamento anual em até 12x.',
+      simpleSummary:
+        'PIX é pré-pago sem renovação surpresa; Cartão possui renovação automática mensal ou parcelamento anual em até 12x.',
       content: [
         'Pagamentos via PIX possuem caráter pré-pago avulso (acesso de 31 dias no Pro Mensal ou 366 dias no Pro Anual). O PIX não renova automaticamente e não gera cobranças futuras indesejadas.',
         'Pagamentos via Cartão de Crédito Mensal constituem assinatura recorrente automatizada (auto-renovável a cada ciclo de 30 dias até manifestação de cancelamento).',
@@ -89,7 +93,8 @@ export const TERMS_OF_SERVICE: LegalDocument = {
     {
       id: 'direito-arrependimento-7d',
       title: '4. Direito de Arrependimento de 7 Dias (Art. 49 do CDC)',
-      simpleSummary: 'Você tem 7 dias corridos para testar e pedir reembolso integral pelo botão "Pedir reembolso" da sua conta.',
+      simpleSummary:
+        'Você tem 7 dias corridos para testar e pedir reembolso integral pelo botão "Pedir reembolso" da sua conta.',
       content: [
         'Em estrito cumprimento ao Art. 49 do Código de Defesa do Consumidor (Lei nº 8.078/1990), o assinante tem o direito de desistir imotivadamente da contratação no prazo de até 7 (sete) dias corridos a contar da confirmação do pagamento.',
         'A solicitação de reembolso pode ser feita pelo botão "Pedir reembolso", no painel da conta, ou pelo suporte (suporte@extratoestudos.com.br). A confirmação do pedido chega por e-mail.',
@@ -99,7 +104,8 @@ export const TERMS_OF_SERVICE: LegalDocument = {
     {
       id: 'garantia-local-first',
       title: '5. Garantia de Não-Sequestro de Dados (Local-First Guarantee)',
-      simpleSummary: 'Mesmo cancelando o plano pago, seus registros de estudo continuam no seu computador e podem ser exportados livremente.',
+      simpleSummary:
+        'Mesmo cancelando o plano pago, seus registros de estudo continuam no seu computador e podem ser exportados livremente.',
       content: [
         'Assumimos o compromisso contratual de não-sequestro de dados. Caso sua assinatura Pro expire ou seja cancelada, seus registros locais de estudo permanecem integralmente funcionais no seu dispositivo.',
         'Você mantém o direito irrevogável de exportar todos os seus dados em formatos abertos e estruturados (JSON e CSV) a qualquer momento.',
@@ -108,7 +114,8 @@ export const TERMS_OF_SERVICE: LegalDocument = {
     {
       id: 'cancelamento-recorrencia',
       title: '6. Cancelamento da Recorrência sem Multas',
-      simpleSummary: 'Cancele a renovação futura do cartão quando quiser com 1 clique, mantendo o acesso até o fim do período já pago.',
+      simpleSummary:
+        'Cancele a renovação futura do cartão quando quiser com 1 clique, mantendo o acesso até o fim do período já pago.',
       content: [
         'O cancelamento da renovação automática de cartão de crédito pode ser realizado a qualquer momento em "Minha conta" com 1 clique (marcando cancel_at_period_end).',
         'Não há incidência de taxas rescisórias, multas ou fidelidade contratual oculta.',
@@ -124,14 +131,16 @@ export const TERMS_OF_SERVICE: LegalDocument = {
 export const PRIVACY_POLICY: LegalDocument = {
   id: 'privacy',
   title: 'Política de Privacidade e Proteção de Dados',
-  subtitle: 'Arquitetura Privacy-by-Design, conformidade integral com a LGPD e o Marco Civil da Internet.',
+  subtitle:
+    'Arquitetura Privacy-by-Design, conformidade integral com a LGPD e o Marco Civil da Internet.',
   version: CURRENT_LEGAL_VERSION,
   lastUpdated: LEGAL_METADATA.lastUpdated,
   sections: [
     {
       id: 'arquitetura-privacy-by-design',
       title: '1. Arquitetura Privacy-by-Design e Modo Local-First',
-      simpleSummary: 'No plano Gratuito, tudo fica no seu navegador. No modo Pro, seus dados são isolados por RLS e criptografia.',
+      simpleSummary:
+        'No plano Gratuito, tudo fica no seu navegador. No modo Pro, seus dados são isolados por RLS e criptografia.',
       content: [
         'O Extrato de Estudos (Extrato de Estudos Tecnologia Ltda., CNPJ 69.987.492/0001-57) atua como controlador dos dados pessoais tratados e adota o princípio de Privacidade desde a Concepção (Privacy-by-Design).',
         'No plano Gratuito, 100% dos seus dados (matérias, tópicos, sessões, notas pessoais e erros) são gravados exclusivamente no banco de dados do seu navegador (IndexedDB e localStorage). Nenhum byte do seu conteúdo de estudo é enviado aos nossos servidores.',
@@ -141,7 +150,8 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       id: 'bases-legais-e-inventario',
       title: '2. Dados Coletados e Bases Legais da LGPD (Art. 7º)',
-      simpleSummary: 'Coletamos apenas o essencial para autenticar sua conta, emitir recibos fiscais e sincronizar seus estudos.',
+      simpleSummary:
+        'Coletamos apenas o essencial para autenticar sua conta, emitir recibos fiscais e sincronizar seus estudos.',
       content: [
         'Execução de Contrato (Art. 7º, V): nome, e-mail, identificador de autenticação Clerk (sub), foto/avatar opcional e estado de estudo sincronizado para entrega do serviço.',
         'Cumprimento de Obrigação Legal e Regulatória (Art. 7º, II): CPF/CNPJ (taxId), telefone e registros fiscais de pagamento exigidos pelas autoridades tributárias, bem como registros de acesso à aplicação mantidos pelo prazo legal de 6 meses (Art. 15 da Lei nº 12.965/2014 - Marco Civil da Internet).',
@@ -154,7 +164,8 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       id: 'subprocessadores',
       title: '3. Operadores Técnicos e Subprocessadores Homologados',
-      simpleSummary: 'Trabalhamos com Clerk, Google (login opcional), Supabase, AbacatePay, Resend, PostHog e Cloudflare. Alguns ficam fora do Brasil.',
+      simpleSummary:
+        'Trabalhamos com Clerk, Google (login opcional), Supabase, AbacatePay, Resend, PostHog e Cloudflare. Alguns ficam fora do Brasil.',
       content: [
         'Clerk: fornecedor de gestão de identidade, autenticação multifator (MFA), gerenciamento de sessões e perfil.',
         'Google: login opcional com a conta Google. Se você escolher entrar assim, o Google compartilha com o Clerk seu nome, e-mail e foto de perfil, e nada além disso é pedido. Você também pode entrar só com e-mail.',
@@ -169,7 +180,8 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       id: 'zero-comercializacao',
       title: '4. Declaração Estrita de Zero Comercialização de Dados',
-      simpleSummary: 'Nunca vendemos nem compartilhamos seus dados pessoais com redes de anúncios ou terceiros.',
+      simpleSummary:
+        'Nunca vendemos nem compartilhamos seus dados pessoais com redes de anúncios ou terceiros.',
       content: [
         'Não vendemos, alugamos, licenciamos ou comercializamos dados de usuários sob nenhuma circunstância.',
         'A plataforma não contém rastreadores publicitários, pixels de redes sociais ou perfilamento comercial. A única análise de uso (PostHog) depende do seu consentimento e serve só para melhorar o produto.',
@@ -178,7 +190,8 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       id: 'seguranca-retencao',
       title: '5. Segurança da Informação e Prazo de Retenção',
-      simpleSummary: 'Seus dados são protegidos por criptografia moderna e mantidos apenas enquanto você mantiver sua conta ativa.',
+      simpleSummary:
+        'Seus dados são protegidos por criptografia moderna e mantidos apenas enquanto você mantiver sua conta ativa.',
       content: [
         'Todas as comunicações entre o cliente e a nuvem utilizam TLS 1.3 com certificados válidos.',
         'Os dados de estudo sincronizados são armazenados enquanto o titular mantiver a conta ativa na plataforma.',
@@ -194,14 +207,16 @@ export const PRIVACY_POLICY: LegalDocument = {
 export const USER_RIGHTS_LGPD: LegalDocument = {
   id: 'rights',
   title: 'Seus Direitos como Titular (Art. 18 da LGPD)',
-  subtitle: 'Transparência ativa e controle total sobre seus dados pessoais com ferramentas de autoatendimento.',
+  subtitle:
+    'Transparência ativa e controle total sobre seus dados pessoais com ferramentas de autoatendimento.',
   version: CURRENT_LEGAL_VERSION,
   lastUpdated: LEGAL_METADATA.lastUpdated,
   sections: [
     {
       id: 'acesso-portabilidade',
       title: '1. Confirmação, Acesso e Portabilidade (Art. 18, I, II e V)',
-      simpleSummary: 'Você pode baixar 100% dos seus dados a qualquer momento em arquivo JSON interoperável.',
+      simpleSummary:
+        'Você pode baixar 100% dos seus dados a qualquer momento em arquivo JSON interoperável.',
       content: [
         'Você tem o direito de obter a confirmação da existência de tratamento dos seus dados e acessá-los integralmente.',
         'A qualquer instante, você pode utilizar a ferramenta de Backup e Portabilidade do Extrato de Estudos para baixar uma cópia completa de suas matérias, sessões, métricas e histórico em formato aberto (JSON).',
@@ -218,7 +233,8 @@ export const USER_RIGHTS_LGPD: LegalDocument = {
     {
       id: 'eliminacao-esquecimento',
       title: '3. Eliminação e Direito ao Esquecimento (Art. 18, VI)',
-      simpleSummary: 'Apague seus dados locais limpando o navegador e exclua sua conta na nuvem pelo botão em Minha conta.',
+      simpleSummary:
+        'Apague seus dados locais limpando o navegador e exclua sua conta na nuvem pelo botão em Minha conta.',
       content: [
         'Você pode apagar todos os dados armazenados no navegador do seu dispositivo atual limpando o armazenamento local.',
         'Para eliminar a conta e todos os dados na nuvem, use "Excluir conta e dados na nuvem" em Minha conta. A exclusão é imediata, remove o login do Clerk e é confirmada por e-mail. Se preferir, peça pelo e-mail do Encarregado (privacidade@extratoestudos.com.br).',
@@ -228,7 +244,8 @@ export const USER_RIGHTS_LGPD: LegalDocument = {
     {
       id: 'contato-dpo',
       title: '4. Encarregado pelo Tratamento de Dados Pessoais (DPO — Art. 41)',
-      simpleSummary: 'Nosso canal exclusivo para dúvidas ou requisições sobre privacidade está à sua disposição.',
+      simpleSummary:
+        'Nosso canal exclusivo para dúvidas ou requisições sobre privacidade está à sua disposição.',
       content: [
         'Encarregado pelo Tratamento de Dados (DPO): Equipe de Privacidade e Governança do Extrato de Estudos.',
         'E-mail oficial para requisições de titulares: privacidade@extratoestudos.com.br.',
@@ -257,9 +274,14 @@ export function getLegalDocument(type: 'terms' | 'privacy' | 'rights'): LegalDoc
 /**
  * Verifica se o usuário aceitou a versão vigente dos termos
  */
-export function hasUserAcceptedCurrentLegalVersion(userProfile: {
-  termsAcceptedVersion?: string | null;
-} | null | undefined): boolean {
+export function hasUserAcceptedCurrentLegalVersion(
+  userProfile:
+    | {
+        termsAcceptedVersion?: string | null;
+      }
+    | null
+    | undefined
+): boolean {
   if (!userProfile) return false;
   return userProfile.termsAcceptedVersion === CURRENT_LEGAL_VERSION;
 }

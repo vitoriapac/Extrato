@@ -740,7 +740,8 @@ export const STARTER_PACKS: readonly StarterPack[] = Object.freeze([
     id: 'policia_federal',
     name: 'Polícia Federal (Agente e Escrivão)',
     badge: 'Polícia Federal',
-    description: 'Português, RLM, Informática/TI, Contabilidade Geral, Penal, Processo Penal e Legislação',
+    description:
+      'Português, RLM, Informática/TI, Contabilidade Geral, Penal, Processo Penal e Legislação',
     subjects: Object.freeze([
       {
         name: 'Informática e Tecnologia',

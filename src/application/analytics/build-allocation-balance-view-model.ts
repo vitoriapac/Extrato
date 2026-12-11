@@ -92,7 +92,9 @@ export function buildAllocationBalanceViewModel({
 
     let subId = session.subjectId;
     if (!subId && session.subject) {
-      const match = activeSubjects.find(s => s.name.toLowerCase() === session.subject?.toLowerCase());
+      const match = activeSubjects.find(
+        s => s.name.toLowerCase() === session.subject?.toLowerCase()
+      );
       if (match) subId = match.id;
     }
     if (subId) {
@@ -115,7 +117,9 @@ export function buildAllocationBalanceViewModel({
 
   for (const s of activeSubjects) {
     const bpConfig = bpSubjects.find(b => b.subjectId === s.id);
-    const weightVal = Number(bpConfig?.examWeightPercent ?? bpConfig?.weight ?? s.examWeightPercent ?? s.weight ?? 0);
+    const weightVal = Number(
+      bpConfig?.examWeightPercent ?? bpConfig?.weight ?? s.examWeightPercent ?? s.weight ?? 0
+    );
     rawWeights[s.id] = weightVal;
     totalRawWeight += weightVal;
   }
@@ -199,7 +203,8 @@ export function buildAllocationBalanceViewModel({
   } else if (totalSeconds === 0) {
     summary = 'Sem horas de estudo registradas nos últimos 30 dias.';
   } else if (!hasExplicitWeights) {
-    summary = 'Pesos do edital não configurados: sem base para dizer se a dedicação está equilibrada.';
+    summary =
+      'Pesos do edital não configurados: sem base para dizer se a dedicação está equilibrada.';
   }
 
   return {

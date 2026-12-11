@@ -75,8 +75,12 @@ export function buildDemoReviews(
     subject.topics.map((topic: any) => ({ subject, topic }))
   );
   // Revisão espaçada só existe para tópico já estudado: com sessões, o pool exclui tópicos sem nenhuma (T22).
-  const studied = new Set(((sessions || []) as Array<{ topicId?: string }>).map(session => session.topicId));
-  const withStudy = allTopics.filter((item: { topic: { id: string } }) => studied.has(item.topic.id));
+  const studied = new Set(
+    ((sessions || []) as Array<{ topicId?: string }>).map(session => session.topicId)
+  );
+  const withStudy = allTopics.filter((item: { topic: { id: string } }) =>
+    studied.has(item.topic.id)
+  );
   const topics = sessions && withStudy.length ? withStudy : allTopics,
     states = scenario.reviews.states;
   const groups = [

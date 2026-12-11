@@ -23,7 +23,12 @@ export interface DomListSpec {
   exception?: string;
 }
 
-const more = (selector: string, items: string, ceiling: number, extra: Partial<DomListSpec> = {}): DomListSpec => ({
+const more = (
+  selector: string,
+  items: string,
+  ceiling: number,
+  extra: Partial<DomListSpec> = {}
+): DomListSpec => ({
   selector,
   items,
   mode: 'more',
@@ -39,7 +44,8 @@ const pages = (
 ): DomListSpec => ({ selector, items, mode: 'pages', label, ceiling, limit });
 
 const DISCIPLINAS = 'disciplinas do concurso (até ~30); revisar se o catálogo passar disso';
-const SEMANAL = 'um registro por semana; passa de 20 em cerca de cinco meses de uso. Fica em "Mostrar mais" por decisão do plano de listas, a rever';
+const SEMANAL =
+  'um registro por semana; passa de 20 em cerca de cinco meses de uso. Fica em "Mostrar mais" por decisão do plano de listas, a rever';
 
 export const DOM_LISTS: DomListSpec[] = [
   more('.sustainability-exclusions', ':scope > li', 10),
@@ -139,14 +145,17 @@ export const CONTROLLER_PAGED: ControllerPagedSpec[] = [
 export const OUTSIDE_THE_MOUNTER: Array<{ file: string; reason: string }> = [
   {
     file: 'src/ui/tabs/dashboard/AllocationBalanceGrid.tsx',
-    reason: 'botão em Preact com estado próprio; no máximo uma linha por disciplina do concurso (~30)',
+    reason:
+      'botão em Preact com estado próprio; no máximo uma linha por disciplina do concurso (~30)',
   },
   {
     file: 'src/ui/performance/performance-questions-renderer.ts',
-    reason: '"Mostrar todas as N disciplinas" é uma dobra com memória (data-fold-key), não um limite de itens',
+    reason:
+      '"Mostrar todas as N disciplinas" é uma dobra com memória (data-fold-key), não um limite de itens',
   },
   {
     file: 'src/ui/tabs/calendar/EssayEvolutionCard.tsx',
-    reason: 'botão em Preact com estado próprio para expandir histórico curto de redações na Agenda',
+    reason:
+      'botão em Preact com estado próprio para expandir histórico curto de redações na Agenda',
   },
 ];

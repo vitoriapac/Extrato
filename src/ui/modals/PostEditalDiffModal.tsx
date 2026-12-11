@@ -96,7 +96,9 @@ export function PostEditalDiffModal({
           size="compact"
           fullWidth
           textareaClassName="h-36 font-mono text-xs"
-          placeholder={'DIREITO ADMINISTRATIVO:\nAtos administrativos; Lei nº 8.112/1990; Processo administrativo (Lei nº 9.784/1999).'}
+          placeholder={
+            'DIREITO ADMINISTRATIVO:\nAtos administrativos; Lei nº 8.112/1990; Processo administrativo (Lei nº 9.784/1999).'
+          }
           value={rawText}
           onInput={e => setRawText((e.currentTarget as HTMLTextAreaElement).value)}
         />
@@ -134,7 +136,9 @@ export function PostEditalDiffModal({
               </div>
               <div class="p-3 rounded-default border border-border-subtle bg-surface-subtle">
                 <div class="text-xs text-content-secondary">Equivalências candidatas</div>
-                <strong class="text-lg text-content-primary">{diff.equivalentCandidateCount}</strong>
+                <strong class="text-lg text-content-primary">
+                  {diff.equivalentCandidateCount}
+                </strong>
                 <div class="text-xs text-content-secondary">
                   Temas similares para vincular histórico
                 </div>

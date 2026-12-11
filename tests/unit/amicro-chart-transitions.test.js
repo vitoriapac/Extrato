@@ -67,9 +67,7 @@ test('DonutChart renderiza arcos com classe de transição fluida', () => {
 
 test('ErrorParetoChart e ActivityHeatmap incorporam transições de elevação', () => {
   const paretoVisual = buildErrorParetoVisual({
-    items: [
-      { id: 'c1', label: 'Falta de atenção', value: 10 },
-    ],
+    items: [{ id: 'c1', label: 'Falta de atenção', value: 10 }],
     totalErrors: 10,
   });
 

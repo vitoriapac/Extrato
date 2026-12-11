@@ -17,21 +17,24 @@ const OG_CARDS = [
     file: 'og-editais.png',
     pill: 'Catálogo público · 226 editais verticalizados',
     title: 'Editais verticalizados com pesos, tópicos e plano de estudos',
-    subtitle: 'Confira a distribuição da banca, veja onde concentrar o foco e importe no Extrato grátis.',
+    subtitle:
+      'Confira a distribuição da banca, veja onde concentrar o foco e importe no Extrato grátis.',
     badges: ['8 carreiras', 'Distribuição oficial', 'Importação em 1 clique'],
   },
   {
     file: 'og-ferramentas.png',
     pill: 'Calculadoras gratuitas · Sem cadastro',
     title: 'Ferramentas gratuitas para planejar seu concurso',
-    subtitle: 'Ciclo de estudos ponderado, horas até a prova, nota líquida Cebraspe, SM-2 e folha A4.',
+    subtitle:
+      'Ciclo de estudos ponderado, horas até a prova, nota líquida Cebraspe, SM-2 e folha A4.',
     badges: ['8 ferramentas', 'Resultado imediato', 'Handoff para o app'],
   },
   {
     file: 'og-guias.png',
     pill: 'Guias práticos e comparativos',
     title: 'Estratégias objetivas de ciclo, revisão SM-2 e bancas',
-    subtitle: 'Passo a passo calculado para montar rotina, dominar o Cebraspe/FGV/FCC e evitar atrasos.',
+    subtitle:
+      'Passo a passo calculado para montar rotina, dominar o Cebraspe/FGV/FCC e evitar atrasos.',
     badges: ['Sem fórmulas mágicas', 'Comparativos honestos', 'Checklist acionável'],
   },
 ];
@@ -201,9 +204,15 @@ function buildOgHtml(card, fontsCss) {
 
 async function main() {
   await mkdir(ogDir, { recursive: true });
-  const plexBase64 = (await readFile(resolve(projectRoot, 'fonts/ibm-plex-sans-latin-400-normal.woff2'))).toString('base64');
-  const plexSemiBase64 = (await readFile(resolve(projectRoot, 'fonts/ibm-plex-sans-latin-600-normal.woff2'))).toString('base64');
-  const frauncesBase64 = (await readFile(resolve(projectRoot, 'fonts/fraunces-latin-opsz-normal.woff2'))).toString('base64');
+  const plexBase64 = (
+    await readFile(resolve(projectRoot, 'fonts/ibm-plex-sans-latin-400-normal.woff2'))
+  ).toString('base64');
+  const plexSemiBase64 = (
+    await readFile(resolve(projectRoot, 'fonts/ibm-plex-sans-latin-600-normal.woff2'))
+  ).toString('base64');
+  const frauncesBase64 = (
+    await readFile(resolve(projectRoot, 'fonts/fraunces-latin-opsz-normal.woff2'))
+  ).toString('base64');
 
   const fontsCss = `
     @font-face {
@@ -225,7 +234,10 @@ async function main() {
 
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({
+      viewport: { width: 1200, height: 630 },
+      deviceScaleFactor: 1,
+    });
 
     for (const card of OG_CARDS) {
       await page.setContent(buildOgHtml(card, fontsCss), { waitUntil: 'load' });
@@ -258,9 +270,13 @@ async function main() {
       const webpBuf = Buffer.from(webpBase64, 'base64');
       await writeFile(webpPath, webpBuf);
       if (webpBuf.length >= pngStat.size) {
-        throw new Error(`WebP maior ou igual ao PNG em ${pngName}: ${webpBuf.length} >= ${pngStat.size}`);
+        throw new Error(
+          `WebP maior ou igual ao PNG em ${pngName}: ${webpBuf.length} >= ${pngStat.size}`
+        );
       }
-      console.log(`WebP gerado: assets/landing/${webpName} (${pngStat.size} -> ${webpBuf.length} bytes)`);
+      console.log(
+        `WebP gerado: assets/landing/${webpName} (${pngStat.size} -> ${webpBuf.length} bytes)`
+      );
     }
   } finally {
     await browser.close();

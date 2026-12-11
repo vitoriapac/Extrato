@@ -13,7 +13,10 @@ test('cor por disciplina: oito nomes, faixa válida e atribuição pela menos us
   assert.equal(isSubjectColor(1), true);
   assert.equal(isSubjectColor(8), true);
   for (const bad of [0, 9, 1.5, '2', null, undefined]) assert.equal(isSubjectColor(bad), false);
-  const subjects = Array.from({ length: 10 }, (_, i) => ({ id: `s${i}`, ...(i === 0 ? { color: 3 } : {}) }));
+  const subjects = Array.from({ length: 10 }, (_, i) => ({
+    id: `s${i}`,
+    ...(i === 0 ? { color: 3 } : {}),
+  }));
   assignSubjectColors(subjects);
   assert.deepEqual(
     subjects.map(s => s.color),

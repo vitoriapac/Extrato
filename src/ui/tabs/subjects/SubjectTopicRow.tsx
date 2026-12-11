@@ -3,7 +3,10 @@ import { BookmarkBadge } from '../../components/BookmarkBadge.js';
 import { Icon } from '../../primitives/icon.js';
 import { InputField, TextareaField } from '../../primitives/input-field.js';
 import { SelectField } from '../../primitives/select-field.js';
-import { TopicAnalyticsStateCard, type TopicAnalyticsStateModel } from './TopicAnalyticsStateCard.js';
+import {
+  TopicAnalyticsStateCard,
+  type TopicAnalyticsStateModel,
+} from './TopicAnalyticsStateCard.js';
 import { TopicStrategyEditorCard } from './TopicStrategyEditorCard.js';
 
 export interface SubjectTopicRowProps {
@@ -177,7 +180,9 @@ export function SubjectTopicRow({
               e.preventDefault();
               const toggleBtn =
                 typeof document !== 'undefined'
-                  ? document.querySelector<HTMLButtonElement>(`#topic-row-${topic.id} .notes-toggle-btn`)
+                  ? document.querySelector<HTMLButtonElement>(
+                      `#topic-row-${topic.id} .notes-toggle-btn`
+                    )
                   : null;
               toggleBtn?.click();
               toggleBtn?.focus();

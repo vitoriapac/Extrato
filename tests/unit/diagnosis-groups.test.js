@@ -1059,7 +1059,10 @@ test('Auditoria 4.2/4.5/4.6: seleção de até 3 disciplinas em Questões, açã
 });
 
 test('explica que só entram tópicos do concurso ativo e não arquivados (contagem × Disciplinas)', () => {
-  assert.match(render({}), /data-diagnosis-scope-note>Só entram na fila os tópicos do concurso ativo que têm algum sinal de diagnóstico/);
+  assert.match(
+    render({}),
+    /data-diagnosis-scope-note>Só entram na fila os tópicos do concurso ativo que têm algum sinal de diagnóstico/
+  );
 });
 
 test('cabeçalho da disciplina diz quantos tópicos do escopo entram na fila (N de M)', () => {
@@ -1073,7 +1076,8 @@ test('cabeçalho da disciplina diz quantos tópicos do escopo entram na fila (N 
 });
 
 test('o tópico da sugestão sai da lista mas continua no total da disciplina', async () => {
-  const { dropSuggestedTopic } = await import('../../src/application/diagnostics/drop-suggested-topic.js');
+  const { dropSuggestedTopic } =
+    await import('../../src/application/diagnostics/drop-suggested-topic.js');
   const model = dropSuggestedTopic({ consolidated: { topics } }, { subjectId: 'a', topicId: 't1' });
   const html = renderConsolidatedDiagnosis(model.consolidated, {
     studyActionForItem: () => null,

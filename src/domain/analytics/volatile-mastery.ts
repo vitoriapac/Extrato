@@ -82,7 +82,9 @@ export function analyzeTopicVolatileMastery({
     if (
       initialEvents.length > 0 &&
       (initialTotal >= TARGET_WINDOW_QUESTIONS ||
-        (firstDay !== null && evDay !== null && Math.round(evDay - firstDay) >= MIN_SPACED_DAYS_THRESHOLD))
+        (firstDay !== null &&
+          evDay !== null &&
+          Math.round(evDay - firstDay) >= MIN_SPACED_DAYS_THRESHOLD))
     ) {
       break;
     }
@@ -113,7 +115,9 @@ export function analyzeTopicVolatileMastery({
     const spacedCorrect = spacedEvents.reduce((sum, ev) => sum + Number(ev.correct), 0);
     const lastSpacedDay = parseDayTimestamp(spacedCandidates[spacedCandidates.length - 1].date);
     const daysBetween =
-      initialLastDay !== null && lastSpacedDay !== null ? Math.round(lastSpacedDay - initialLastDay) : 0;
+      initialLastDay !== null && lastSpacedDay !== null
+        ? Math.round(lastSpacedDay - initialLastDay)
+        : 0;
 
     if (initialTotal < MIN_SPACED_WINDOW_QUESTIONS || spacedTotal < MIN_SPACED_WINDOW_QUESTIONS) {
       return {
@@ -184,7 +188,8 @@ export function analyzeTopicVolatileMastery({
 
   const lastEvent = topicEvents[topicEvents.length - 1];
   const lastDay = parseDayTimestamp(lastEvent.date);
-  const daysBetween = initialLastDay !== null && lastDay !== null ? Math.round(lastDay - initialLastDay) : 0;
+  const daysBetween =
+    initialLastDay !== null && lastDay !== null ? Math.round(lastDay - initialLastDay) : 0;
   const initialAccuracy = Math.round((initialCorrect / initialTotal) * 100);
   const spacedAccuracy = Math.round((Number(lastEvent.correct) / Number(lastEvent.total)) * 100);
   const drop = initialAccuracy - spacedAccuracy;

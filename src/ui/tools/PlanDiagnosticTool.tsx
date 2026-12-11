@@ -133,8 +133,8 @@ export function PlanDiagnosticTool() {
             <ol class="guide-list">
               {result.bottlenecks.map(item => (
                 <li key={item.id}>
-                  <strong>{item.title}:</strong> {item.impact} <em>O que ajustar:</em>{' '}
-                  {item.action} <span class="tag">({item.appFeature})</span>
+                  <strong>{item.title}:</strong> {item.impact} <em>O que ajustar:</em> {item.action}{' '}
+                  <span class="tag">({item.appFeature})</span>
                 </li>
               ))}
             </ol>

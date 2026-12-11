@@ -4,9 +4,11 @@ import { renderBulletBar } from '../primitives/charts/charts.js';
 type Row = Record<string, any>;
 const TOP = 5;
 const MIN_TOPICS = 3;
-const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+const finite = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
 const metric = (item: Row, key: 'mastery' | 'impact') => {
-  for (const signal of item.signals || []) if (finite(signal?.metrics?.[key])) return signal.metrics[key] as number;
+  for (const signal of item.signals || [])
+    if (finite(signal?.metrics?.[key])) return signal.metrics[key] as number;
   return null;
 };
 

@@ -229,9 +229,7 @@ export function applyDailyPlanProposal({
         statusIcon: 'calendar',
         statusLabel: 'Plano semanal',
         reason:
-          source.origin === 'review'
-            ? 'Revisão prevista para o período'
-            : WEEKLY_PLAN_ITEM_REASON,
+          source.origin === 'review' ? 'Revisão prevista para o período' : WEEKLY_PLAN_ITEM_REASON,
         action:
           source.type === 'questions'
             ? 'Resolver questões'

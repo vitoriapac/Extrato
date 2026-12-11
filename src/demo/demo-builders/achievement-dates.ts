@@ -1,7 +1,19 @@
-interface Session { date?: string; topicId?: string }
-interface Feedback { date?: string; completed?: boolean; outcome?: { state?: string; measuredAt?: string } }
-interface Exam { date?: string }
-interface Topic { id: string; examImportance?: number }
+interface Session {
+  date?: string;
+  topicId?: string;
+}
+interface Feedback {
+  date?: string;
+  completed?: boolean;
+  outcome?: { state?: string; measuredAt?: string };
+}
+interface Exam {
+  date?: string;
+}
+interface Topic {
+  id: string;
+  examImportance?: number;
+}
 interface DemoState {
   studySessions?: Session[];
   recommendationFeedback?: Feedback[];
@@ -35,7 +47,9 @@ const nth = (dates: Array<string | null>, n: number) => {
  * A demo controla seus dados, então grava a data real em vez de "desbloqueada antes de hoje" (T22).
  * Só devolve as que o histórico da demo cumpre.
  */
-export function buildDemoAchievementUnlocks(state: DemoState): Record<string, { unlockedAt: string; source: 'migrated' }> {
+export function buildDemoAchievementUnlocks(
+  state: DemoState
+): Record<string, { unlockedAt: string; source: 'migrated' }> {
   const sessions = state.studySessions || [];
   const feedback = state.recommendationFeedback || [];
   const exams = state.exams || [];
@@ -58,9 +72,18 @@ export function buildDemoAchievementUnlocks(state: DemoState): Record<string, { 
 
   const completedFeedback = feedback.filter(item => item.completed);
   const found: Record<string, string | null> = {
-    streak3: streakCompletionDate(sessions.map(item => dateOf(item.date) || ''), 3),
-    streak7: streakCompletionDate(sessions.map(item => dateOf(item.date) || ''), 7),
-    recommendation1: nth(completedFeedback.map(item => dateOf(item.date)), 1),
+    streak3: streakCompletionDate(
+      sessions.map(item => dateOf(item.date) || ''),
+      3
+    ),
+    streak7: streakCompletionDate(
+      sessions.map(item => dateOf(item.date) || ''),
+      7
+    ),
+    recommendation1: nth(
+      completedFeedback.map(item => dateOf(item.date)),
+      1
+    ),
     recommendationPositive: nth(
       feedback
         .filter(item => item.outcome?.state === 'positive')
@@ -68,7 +91,10 @@ export function buildDemoAchievementUnlocks(state: DemoState): Record<string, { 
       1
     ),
     strategist: nth(highImpactDates, 10),
-    mappedExam: nth(exams.map(item => dateOf(item.date)), 4),
+    mappedExam: nth(
+      exams.map(item => dateOf(item.date)),
+      4
+    ),
   };
   return Object.fromEntries(
     Object.entries(found)

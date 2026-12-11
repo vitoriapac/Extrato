@@ -144,7 +144,10 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
       dismissed,
     });
 
-    slot.setAttribute('data-first-session-pending', String(missionModel.visible && sessionsCount === 0));
+    slot.setAttribute(
+      'data-first-session-pending',
+      String(missionModel.visible && sessionsCount === 0)
+    );
     mountFirstStepsMission(slot, missionModel);
   }
 

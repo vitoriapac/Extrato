@@ -32,7 +32,14 @@ const goalWeeks = [
 ];
 
 test('uma série: agendado e estudado por semana, mais antiga à esquerda, semana atual com os números do Resumo', () => {
-  const html = renderWeeklyHistorySeries({ execution, goalWeeks, metas, formatMinutes, formatDate, escapeHtml: esc });
+  const html = renderWeeklyHistorySeries({
+    execution,
+    goalWeeks,
+    metas,
+    formatMinutes,
+    formatDate,
+    escapeHtml: esc,
+  });
   assert.equal((html.match(/chart-columns__bar--/g) || []).length, 6);
   assert.ok(html.indexOf('26/10 a 01/11') < html.indexOf('02/11 a 08/11'));
   assert.ok(html.indexOf('02/11 a 08/11') < html.indexOf('09/11 a 15/11'));
@@ -42,19 +49,40 @@ test('uma série: agendado e estudado por semana, mais antiga à esquerda, seman
 });
 
 test('semana em andamento é tracejada e separada; as encerradas não', () => {
-  const html = renderWeeklyHistorySeries({ execution, goalWeeks, metas, formatMinutes, formatDate, escapeHtml: esc });
+  const html = renderWeeklyHistorySeries({
+    execution,
+    goalWeeks,
+    metas,
+    formatMinutes,
+    formatDate,
+    escapeHtml: esc,
+  });
   assert.equal((html.match(/is-dashed/g) || []).length, 2);
 });
 
 test('metas cumpridas viram marca por semana encerrada; a atual diz "em andamento"', () => {
-  const html = renderWeeklyHistorySeries({ execution, goalWeeks, metas, formatMinutes, formatDate, escapeHtml: esc });
+  const html = renderWeeklyHistorySeries({
+    execution,
+    goalWeeks,
+    metas,
+    formatMinutes,
+    formatDate,
+    escapeHtml: esc,
+  });
   assert.match(html, /<b>2\/3<\/b>/);
   assert.match(html, /<b>3\/3<\/b>/);
   assert.match(html, /em andamento<\/b>/);
 });
 
 test('tabela fica numa única dobra "Ver dados"; sem semanas encerradas só há o estado vazio', () => {
-  const html = renderWeeklyHistorySeries({ execution, goalWeeks, metas, formatMinutes, formatDate, escapeHtml: esc });
+  const html = renderWeeklyHistorySeries({
+    execution,
+    goalWeeks,
+    metas,
+    formatMinutes,
+    formatDate,
+    escapeHtml: esc,
+  });
   assert.equal((html.match(/<details/g) || []).length, 1);
   const empty = renderWeeklyHistorySeries({
     execution: { days: [{ date: '2026-11-09' }], history: [] },

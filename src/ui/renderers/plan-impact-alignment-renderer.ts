@@ -3,15 +3,19 @@ import { renderIconSvg } from '../primitives/icon.js';
 
 export function renderPlanImpactAlignment(
   model: Record<string, any>,
-  { escapeHtml = (s: string) => s, subjects = [] }: { escapeHtml?: (s: string) => string; subjects?: any[] } = {}
+  {
+    escapeHtml = (s: string) => s,
+    subjects = [],
+  }: { escapeHtml?: (s: string) => string; subjects?: any[] } = {}
 ): string {
   if (model.state !== 'ready' || !model.rows || model.rows.length === 0) {
     return `<div class="ui-state--empty">${escapeHtml(model.reason || 'Nenhuma disciplina com plano e impacto cadastrados.')}</div>`;
   }
 
-  const subjectsList = subjects && subjects.length > 0
-    ? subjects
-    : model.rows.map((r: any) => ({ id: r.subjectId, name: r.name }));
+  const subjectsList =
+    subjects && subjects.length > 0
+      ? subjects
+      : model.rows.map((r: any) => ({ id: r.subjectId, name: r.name }));
 
   const visual = buildPlanImpactAlignmentVisual({
     alignmentRows: model.rows,
@@ -22,21 +26,22 @@ export function renderPlanImpactAlignment(
   const alertIcon = renderIconSvg('alert-triangle', { size: 12 });
   const trendingIcon = renderIconSvg('trending-up', { size: 12 });
 
-  const rowsHtml = visual.rows.map(row => {
-    let statusBadge = '';
-    if (row.alignmentStatus === 'underallocated') {
-      statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-warning-emphasis bg-warning-subtle" title="Menos tempo planejado do que o peso proporcional no edital">${alertIcon} Subalocada (${row.gapShare}% p.p.)</span>`;
-    } else if (row.alignmentStatus === 'overallocated') {
-      statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-accent-emphasis bg-accent-subtle" title="Mais tempo planejado do que o peso proporcional no edital">${trendingIcon} Sobrealocada (+${row.gapShare}% p.p.)</span>`;
-    } else {
-      statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-success-emphasis bg-success-subtle">${checkIcon} Alinhada</span>`;
-    }
+  const rowsHtml = visual.rows
+    .map(row => {
+      let statusBadge = '';
+      if (row.alignmentStatus === 'underallocated') {
+        statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-warning-emphasis bg-warning-subtle" title="Menos tempo planejado do que o peso proporcional no edital">${alertIcon} Subalocada (${row.gapShare}% p.p.)</span>`;
+      } else if (row.alignmentStatus === 'overallocated') {
+        statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-accent-emphasis bg-accent-subtle" title="Mais tempo planejado do que o peso proporcional no edital">${trendingIcon} Sobrealocada (+${row.gapShare}% p.p.)</span>`;
+      } else {
+        statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-success-emphasis bg-success-subtle">${checkIcon} Alinhada</span>`;
+      }
 
-    const maxShare = Math.max(1, row.plannedShare, row.impactShare);
-    const plannedPct = Math.min(100, (row.plannedShare / Math.max(50, maxShare)) * 100);
-    const impactPct = Math.min(100, (row.impactShare / Math.max(50, maxShare)) * 100);
+      const maxShare = Math.max(1, row.plannedShare, row.impactShare);
+      const plannedPct = Math.min(100, (row.plannedShare / Math.max(50, maxShare)) * 100);
+      const impactPct = Math.min(100, (row.impactShare / Math.max(50, maxShare)) * 100);
 
-    return `
+      return `
       <div class="p-3 rounded-default border border-border-subtle bg-surface-elevated/40 space-y-2">
         <div class="flex items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
@@ -75,7 +80,8 @@ export function renderPlanImpactAlignment(
         </div>
       </div>
     `;
-  }).join('');
+    })
+    .join('');
 
   const adjustActionHtml =
     visual.underallocatedCount > 0 || visual.overallocatedCount > 0

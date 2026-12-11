@@ -3,11 +3,7 @@
  * Sem dependências de DOM, Preact, window ou timezone implícito.
  */
 
-import {
-  addLocalDays,
-  daysBetweenCalendarDates,
-  parseLocalDate,
-} from '../../core/date-utils.js';
+import { addLocalDays, daysBetweenCalendarDates, parseLocalDate } from '../../core/date-utils.js';
 
 export interface HoursUntilExamInput {
   startDate: string;
@@ -145,7 +141,8 @@ export function generateWeightedStudyCycle(input: {
       name: subject.name.trim() || 'Disciplina sem nome',
       weight: clampNumber(subject.weight, 0.1, 100),
       difficulty: subject.difficulty,
-      score: clampNumber(subject.weight, 0.1, 100) * (DIFFICULTY_MULTIPLIER[subject.difficulty] ?? 1),
+      score:
+        clampNumber(subject.weight, 0.1, 100) * (DIFFICULTY_MULTIPLIER[subject.difficulty] ?? 1),
     }))
     .filter(item => item.name.length > 0);
 
@@ -162,7 +159,10 @@ export function generateWeightedStudyCycle(input: {
   }
 
   const totalScore = cleanSubjects.reduce((sum, item) => sum + item.score, 0);
-  const targetBlocks = Math.max(cleanSubjects.length, Math.round((weeklyHours * 60) / blockMinutes));
+  const targetBlocks = Math.max(
+    cleanSubjects.length,
+    Math.round((weeklyHours * 60) / blockMinutes)
+  );
 
   const rawBlocks = cleanSubjects.map(item => {
     const share = item.score / totalScore;
@@ -211,7 +211,8 @@ export function generateWeightedStudyCycle(input: {
     const candidates = remaining
       .filter(item => item.left > 0 && item.name !== lastPicked)
       .sort((a, b) => b.left - a.left);
-    const chosen = candidates[0] ?? remaining.filter(item => item.left > 0).sort((a, b) => b.left - a.left)[0];
+    const chosen =
+      candidates[0] ?? remaining.filter(item => item.left > 0).sort((a, b) => b.left - a.left)[0];
     if (!chosen) break;
     sequence.push(chosen.name);
     chosen.left -= 1;
@@ -397,7 +398,8 @@ export function calculateWeightedExamScore(
     weightedMaxPoints: round1(weightedMaxPoints),
     weightedAccuracyPercent: round1((weightedPointsEarned / weightedMaxPoints) * 100),
     rows,
-    topLeverageSubject: bestLeverage && bestLeverage.marginalGain10pp > 0 ? bestLeverage.name : null,
+    topLeverageSubject:
+      bestLeverage && bestLeverage.marginalGain10pp > 0 ? bestLeverage.name : null,
   };
 }
 
@@ -484,36 +486,44 @@ const BOTTLENECK_CATALOG: Record<keyof PlanDiagnosticAnswers, Omit<DiagnosticBot
   weeklyHoursRealism: {
     title: 'Meta semanal acima da rotina real',
     impact: 'Gera acúmulo crônico de atrasos já na segunda semana e derruba a constância.',
-    action: 'Recalibre para as horas líquidas que você entrega em semana normal, não no cenário ideal.',
+    action:
+      'Recalibre para as horas líquidas que você entrega em semana normal, não no cenário ideal.',
     appFeature: 'Simulador "E se?" e acompanhamento de aderência semanal no Extrato.',
   },
   weightAllocation: {
     title: 'Distribuição sem considerar peso e dificuldade',
-    impact: 'Consome energia em disciplinas de poucos pontos enquanto gargalos decisivos ficam sub-representados.',
-    action: 'Divida os blocos semanais pelo percentual de pontos da prova ajustado pelo seu acerto.',
+    impact:
+      'Consome energia em disciplinas de poucos pontos enquanto gargalos decisivos ficam sub-representados.',
+    action:
+      'Divida os blocos semanais pelo percentual de pontos da prova ajustado pelo seu acerto.',
     appFeature: 'Ciclo ponderado automático e importação de editais com distribuição oficial.',
   },
   spacedReview: {
     title: 'Revisão sem critério espaçado (ou só no fim do mês)',
-    impact: 'Conteúdo estudado há 3–4 semanas evapora antes dos simulados e força reestudo do zero.',
+    impact:
+      'Conteúdo estudado há 3–4 semanas evapora antes dos simulados e força reestudo do zero.',
     action: 'Substitua o "revisar quando der" por fila automática ajustada pelo seu desempenho.',
     appFeature: 'Agenda de revisão espaçada SM-2 integrada ao registro de sessões.',
   },
   errorNotebook: {
     title: 'Questões erradas sem registro e reteste',
-    impact: 'Você resolve centenas de questões repetindo as mesmas pegadinhas e lacunas conceituais.',
-    action: 'Extraia só a regra que faltou em formato curto de pergunta e resposta após cada bateria.',
+    impact:
+      'Você resolve centenas de questões repetindo as mesmas pegadinhas e lacunas conceituais.',
+    action:
+      'Extraia só a regra que faltou em formato curto de pergunta e resposta após cada bateria.',
     appFeature: 'Caderno de erros em flashcards direto no app (30 grátis / 5.000 Pro).',
   },
   syllabusTracking: {
     title: 'Edital verticalizado guiado só por teoria lida',
-    impact: 'Dá falsa sensação de progresso ao marcar tópicos sem validar taxa de acerto em questões.',
+    impact:
+      'Dá falsa sensação de progresso ao marcar tópicos sem validar taxa de acerto em questões.',
     action: 'Associe percentual de acerto e volume mínimo de questões a cada tópico concluído.',
     appFeature: 'Edital verticalizado conectado ao histórico real de questões por tópico.',
   },
   restConsistency: {
     title: 'Rotina sem folga planejada ou recuperação de imprevistos',
-    impact: 'Qualquer dia atípico quebra o planejamento fixo e provoca pausas longas por frustração.',
+    impact:
+      'Qualquer dia atípico quebra o planejamento fixo e provoca pausas longas por frustração.',
     action: 'Deixe margem semanal de respiro e use um ciclo sequencial em vez de dias rígidos.',
     appFeature: 'Modo recuperação em prévia segura e aba Hoje sem acúmulo punitivo.',
   },
@@ -693,7 +703,12 @@ export function simulateSpacedRepetitionLoad(
       let relapsed = false;
       while (currentDay < totalDays) {
         sm2Daily[currentDay]++;
-        if (input.difficulty === 'dificil' && !relapsed && rep === 2 && cumulativeTopics % 3 === 0) {
+        if (
+          input.difficulty === 'dificil' &&
+          !relapsed &&
+          rep === 2 &&
+          cumulativeTopics % 3 === 0
+        ) {
           relapsed = true;
           interval = 1;
           rep = 1;

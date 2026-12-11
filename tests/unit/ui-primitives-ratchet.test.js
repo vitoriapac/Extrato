@@ -64,10 +64,7 @@ test('catraca visual: <select>, <details> crus e innerHTML não aumentam em src/
 
   const rawSelect = count(tsxFiles, /<select\b/g);
   const rawTextarea = count(tsxFiles, /<textarea\b/g);
-  const rawInput = count(
-    tsxFiles,
-    /<input\b(?![^>]*type=["'](?:checkbox|radio|file|range)["'])/g
-  );
+  const rawInput = count(tsxFiles, /<input\b(?![^>]*type=["'](?:checkbox|radio|file|range)["'])/g);
   const rawDetails = count(tsxFiles, /<details\b/g);
   const innerHTML = count(tsFiles, /\.innerHTML\s*[+=]?=/g);
 
@@ -95,7 +92,10 @@ test('catraca visual: <select>, <details> crus e innerHTML não aumentam em src/
   const sideTabCount = [
     join(root, 'styles', 'app.css'),
     join(root, 'styles', 'tailwind.input.css'),
-  ].reduce((sum, file) => sum + (readFileSync(file, 'utf8').match(/border-left:\s*3px\b/g) || []).length, 0);
+  ].reduce(
+    (sum, file) => sum + (readFileSync(file, 'utf8').match(/border-left:\s*3px\b/g) || []).length,
+    0
+  );
 
   assert.ok(
     sideTabCount <= SIDE_TAB_CSS_BASELINE,

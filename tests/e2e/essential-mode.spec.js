@@ -44,7 +44,9 @@ test('estado vazio no Essencial: "Ver mesmo assim" abre o bloco e ele fica abert
   await page.locator('#testReport').evaluate(node => node.remove());
   await page.evaluate(() => document.documentElement.setAttribute('data-essential', 'on'));
   await activateTab(page, 'questoes');
-  await page.evaluate(() => document.getElementById('questionsPart-analises').removeAttribute('hidden'));
+  await page.evaluate(() =>
+    document.getElementById('questionsPart-analises').removeAttribute('hidden')
+  );
   const card = page.locator('#topicPerformanceCard');
   const lock = page.locator('.advanced-locked', { hasText: 'Análise por tópico e erros' });
   await expect(card).toBeHidden();

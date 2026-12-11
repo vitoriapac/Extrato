@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { renderLastWeeklyCloseBanner } from '../../src/ui/renderers/last-weekly-close-banner.ts';
 
 const escapeHtml = value =>
-  String(value || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  String(value || '').replace(
+    /[&<>"']/g,
+    ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]
+  );
 
 const formatMinutes = mins => `${Math.floor(mins / 60)}h ${mins % 60}min`;
 

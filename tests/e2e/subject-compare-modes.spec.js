@@ -10,7 +10,9 @@ test('Disciplinas: a comparação tem quatro modos, um por vez, com o acerto com
   await openPerformanceSection(page, 'subjects');
   const modes = page.locator('.performance-modes:not(.performance-view-toggle) button');
   await expect(modes).toHaveText(['Acerto', 'Tendência', 'Progresso', 'Radar']);
-  await expect(page.locator('.performance-modes:not(.performance-view-toggle) [aria-pressed="true"]')).toHaveText('Acerto');
+  await expect(
+    page.locator('.performance-modes:not(.performance-view-toggle) [aria-pressed="true"]')
+  ).toHaveText('Acerto');
   await expect(page.locator('#bloco-comparacao')).toBeVisible();
   await expect(page.locator('#bloco-estabilidade')).toBeHidden();
 
@@ -30,5 +32,7 @@ test('Disciplinas: a comparação tem quatro modos, um por vez, com o acerto com
   // O modo escolhido acompanha a pessoa ao trocar de subaba e voltar.
   await openPerformanceSection(page, 'consistency');
   await openPerformanceSection(page, 'subjects');
-  await expect(page.locator('.performance-modes:not(.performance-view-toggle) [aria-pressed="true"]')).toHaveText('Radar');
+  await expect(
+    page.locator('.performance-modes:not(.performance-view-toggle) [aria-pressed="true"]')
+  ).toHaveText('Radar');
 });

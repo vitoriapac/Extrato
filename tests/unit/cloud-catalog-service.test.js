@@ -62,7 +62,10 @@ test('filterCatalogItems — filtra por categoria corretamente', () => {
   assert.ok(bancarios.every(item => item.category === 'bancario'));
 
   const fiscais = filterCatalogItems(BUILTIN_EXAM_CATALOG, { category: 'fiscal' });
-  assert.deepEqual(fiscais.map(item => item.slug).sort(), ['rfb-analista-tributario-2022', 'rfb-auditor-fiscal-2022']);
+  assert.deepEqual(fiscais.map(item => item.slug).sort(), [
+    'rfb-analista-tributario-2022',
+    'rfb-auditor-fiscal-2022',
+  ]);
 
   const todos = filterCatalogItems(BUILTIN_EXAM_CATALOG, { category: 'todos' });
   assert.equal(todos.length, BUILTIN_EXAM_CATALOG.length);
@@ -78,7 +81,9 @@ test('filterCatalogItems — filtra por termo de busca insensível a maiúsculas
   assert.ok(slugs.includes('pf-agente-policia-2025'));
   assert.ok(slugs.includes('pcsp-delegado-2023'));
 
-  const termoInexistente = filterCatalogItems(BUILTIN_EXAM_CATALOG, { query: 'concurso_inexistente_xyz' });
+  const termoInexistente = filterCatalogItems(BUILTIN_EXAM_CATALOG, {
+    query: 'concurso_inexistente_xyz',
+  });
   assert.equal(termoInexistente.length, 0);
 });
 
@@ -129,7 +134,7 @@ test('createExamImportService — importa blueprint em memória preservando hist
   };
 
   const subjectService = {
-    create: (name) => {
+    create: name => {
       const newSubject = { id: `subj_${Date.now()}_${Math.random()}`, name, topics: [] };
       localState.subjects.push(newSubject);
       return newSubject;
@@ -253,16 +258,38 @@ test('fetchExamBlueprint — recupera blueprint de slug conhecido', async () => 
 });
 
 test('fetchExamBlueprint — editais TJSP, PC-SP, PRF e PF saem do catálogo mestre, grátis e com as contagens da lista', async () => {
-  const slugs = ['tjsp-escrevente-2026', 'tjsp-oficial-justica-2026', 'pcsp-escrivao-2023', 'pcsp-investigador-2023', 'pcsp-delegado-2023', 'pcsp-perito-criminal-2023', 'prf-policial-2021', 'pf-agente-administrativo-2025',
-    'pf-delegado-2025', 'pf-escrivao-2025', 'pf-agente-policia-2025', 'pf-papiloscopista-2025', 'pf-perito-informatica-2025', 'pf-perito-contabil-2025',
-    'bb-agente-tecnologia-2022', 'inss-tecnico-2022', 'rfb-auditor-fiscal-2022', 'rfb-analista-tributario-2022', 'tse-analista-judiciario-2024', 'tse-tecnico-administrativo-2024'];
+  const slugs = [
+    'tjsp-escrevente-2026',
+    'tjsp-oficial-justica-2026',
+    'pcsp-escrivao-2023',
+    'pcsp-investigador-2023',
+    'pcsp-delegado-2023',
+    'pcsp-perito-criminal-2023',
+    'prf-policial-2021',
+    'pf-agente-administrativo-2025',
+    'pf-delegado-2025',
+    'pf-escrivao-2025',
+    'pf-agente-policia-2025',
+    'pf-papiloscopista-2025',
+    'pf-perito-informatica-2025',
+    'pf-perito-contabil-2025',
+    'bb-agente-tecnologia-2022',
+    'inss-tecnico-2022',
+    'rfb-auditor-fiscal-2022',
+    'rfb-analista-tributario-2022',
+    'tse-analista-judiciario-2024',
+    'tse-tecnico-administrativo-2024',
+  ];
   for (const slug of slugs) {
     const item = BUILTIN_EXAM_CATALOG.find(i => i.slug === slug);
     assert.equal(item.isPremium, false);
     const bp = await fetchExamBlueprint(slug);
     assert.equal(bp.id, slug);
     assert.equal(bp.subjects.length, item.subjectsCount);
-    assert.equal(bp.subjects.reduce((n, s) => n + s.topics.length, 0), item.topicsCount);
+    assert.equal(
+      bp.subjects.reduce((n, s) => n + s.topics.length, 0),
+      item.topicsCount
+    );
   }
   assert.ok(!BUILTIN_EXAM_CATALOG.some(i => i.slug === 'tjsp-escrevente-2024'));
 });
@@ -286,5 +313,9 @@ test('CloudExamCatalogModal — renderiza com Lucide Icons e conformidade estrit
   // PROIBIÇÃO ESTRITA DE EMOJIS (Zero Emojis Policy)
   const emojiRegex = /\p{Extended_Pictographic}/u;
   const hasEmoji = emojiRegex.test(html);
-  assert.equal(hasEmoji, false, `Violação detectada: a UI gerada contém emojis proibidos: ${html.match(emojiRegex)?.[0]}`);
+  assert.equal(
+    hasEmoji,
+    false,
+    `Violação detectada: a UI gerada contém emojis proibidos: ${html.match(emojiRegex)?.[0]}`
+  );
 });

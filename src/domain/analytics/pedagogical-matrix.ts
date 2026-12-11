@@ -1,10 +1,6 @@
 import { subjectColorOf } from '../subjects/subject-color.js';
 
-export type PedagogicalQuadrant =
-  | 'consolidated'
-  | 'forgetting_risk'
-  | 'building'
-  | 'critical';
+export type PedagogicalQuadrant = 'consolidated' | 'forgetting_risk' | 'building' | 'critical';
 
 export interface PedagogicalMatrixItem {
   id: string;

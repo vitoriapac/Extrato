@@ -84,7 +84,8 @@ export function buildPlateauDetectorViewModel({
   minQuestions = 40,
 }: BuildPlateauDetectorParams = {}): PlateauDetectorViewModel {
   // Mapear tópicos ativos e suas disciplinas
-  const topicMap: Record<string, { topicName: string; subjectId: string; subjectName: string }> = {};
+  const topicMap: Record<string, { topicName: string; subjectId: string; subjectName: string }> =
+    {};
 
   for (const s of subjects) {
     if (s.archived) continue;
@@ -165,7 +166,9 @@ export function buildPlateauDetectorViewModel({
         strategyVariant: STRATEGY_VARIANTS[strategy] || 'warning',
         headline: diag.prescribedAction.headline,
         rationale: diag.prescribedAction.rationale,
-        trendAccuracies: topicQuestions.slice(-4).map(q => Math.round((q.correct / q.resolved) * 100)),
+        trendAccuracies: topicQuestions
+          .slice(-4)
+          .map(q => Math.round((q.correct / q.resolved) * 100)),
       });
     }
   }
@@ -174,7 +177,8 @@ export function buildPlateauDetectorViewModel({
   stagnantTopics.sort((a, b) => b.questionCount - a.questionCount);
 
   const hasPlateauDetected = stagnantTopics.length > 0;
-  let summary = 'Nenhum platô de rendimento identificado. A curva de acertos está respondendo ao volume de estudo.';
+  let summary =
+    'Nenhum platô de rendimento identificado. A curva de acertos está respondendo ao volume de estudo.';
   if (hasPlateauDetected) {
     summary = `${stagnantTopics.length} ${stagnantTopics.length === 1 ? 'tópico apresenta' : 'tópicos apresentam'} estagnação em faixa intermediária (< 75%) mesmo com alto volume de questões.`;
   }

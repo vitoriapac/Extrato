@@ -163,9 +163,7 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
           .filter(Boolean);
         draft.blockOrder = parsedOrder.length ? parsedOrder : null;
       } else if (Array.isArray(draft.blockOrder)) {
-        const clean = draft.blockOrder
-          .map((s: unknown) => String(s ?? '').trim())
-          .filter(Boolean);
+        const clean = draft.blockOrder.map((s: unknown) => String(s ?? '').trim()).filter(Boolean);
         draft.blockOrder = clean.length ? clean : null;
       } else {
         draft.blockOrder = null;
@@ -264,8 +262,9 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
   function updateSimulationDraft(field: string, value: any): void {
     simulationEditController.update(
       field,
-      ['wrong', 'durationMinutes', 'guessed', 'guessedCorrect', 'blankByTimeCount'].includes(field) &&
-        String(value).trim() === ''
+      ['wrong', 'durationMinutes', 'guessed', 'guessedCorrect', 'blankByTimeCount'].includes(
+        field
+      ) && String(value).trim() === ''
         ? null
         : [
               'correct',

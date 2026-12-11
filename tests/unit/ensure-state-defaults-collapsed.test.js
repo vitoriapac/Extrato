@@ -7,7 +7,9 @@ function normalizeSubjects(subjects) {
   let state = { subjects };
   ensureStateDefaultsWithDeps({
     getState: () => state,
-    setState: (next) => { state = next; },
+    setState: next => {
+      state = next;
+    },
     nowISO: () => '2026-11-07T00:00:00.000Z',
     todayISO: () => '2026-11-07',
     normalizeHistoryEvent: () => {},

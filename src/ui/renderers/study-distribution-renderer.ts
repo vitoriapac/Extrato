@@ -6,15 +6,19 @@ const fmt = formatPlanMinutes;
 
 export function renderStudyDistribution(
   model: Record<string, any>,
-  { escapeHtml = (s: string) => String(s ?? ''), subjects = [] }: { escapeHtml?: (s: string) => string; subjects?: any[] } = {}
+  {
+    escapeHtml = (s: string) => String(s ?? ''),
+    subjects = [],
+  }: { escapeHtml?: (s: string) => string; subjects?: any[] } = {}
 ): string {
   if (model.state !== 'ready' || !model.rows || model.rows.length === 0) {
     return '<div class="ui-state--empty">Registre planos ou sessões para comparar a distribuição do tempo entre disciplinas.</div>';
   }
 
-  const subjectsList = subjects && subjects.length > 0
-    ? subjects
-    : model.rows.map((r: any) => ({ id: r.subjectId, name: r.name }));
+  const subjectsList =
+    subjects && subjects.length > 0
+      ? subjects
+      : model.rows.map((r: any) => ({ id: r.subjectId, name: r.name }));
 
   const visual = buildSubjectStudyDistributionVisual({
     distributionRows: model.rows,

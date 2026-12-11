@@ -49,7 +49,8 @@ function buildSixMonthScenario(baseScenario) {
   const scenario = structuredClone(baseScenario);
   scenario.meta.seed = 'studytrack-6months-v1';
   scenario.meta.historyDays = 190;
-  scenario.meta.description = 'Cenário denso de 6+ meses (190 dias / 27 semanas) para auditoria analítica.';
+  scenario.meta.description =
+    'Cenário denso de 6+ meses (190 dias / 27 semanas) para auditoria analítica.';
 
   scenario.profile.phases = [
     { name: 'Adaptação', days: [1, 35], weeklyHours: 8 },
@@ -94,8 +95,8 @@ function buildSixMonthScenario(baseScenario) {
 
   scenario.weeklyClose = {
     strategicFocusPct: [
-      48, 51, 54, 56, 55, 59, 62, 60, 64, 67, 65, 68,
-      70, 66, 63, 61, 65, 69, 72, 74, 73, 76, 78, 81,
+      48, 51, 54, 56, 55, 59, 62, 60, 64, 67, 65, 68, 70, 66, 63, 61, 65, 69, 72, 74, 73, 76, 78,
+      81,
     ],
   };
 
@@ -128,7 +129,8 @@ function enrichAnalyticalState(state, today, scenario) {
     subjectId: session.subjectId || null,
     topicId: session.topicId || null,
     note: `Síntese da sessão ${idx + 1}: revisei pontos de incidência alta da banca e anotei pegadinhas recorrentes.`,
-    nextStep: idx % 2 === 0 ? 'Refazer bateria de 15 questões em 7 dias' : 'Revisar resumo e artigos-chave',
+    nextStep:
+      idx % 2 === 0 ? 'Refazer bateria de 15 questões em 7 dias' : 'Revisar resumo e artigos-chave',
     tags: [journalTags[idx % journalTags.length], journalTags[(idx + 2) % journalTags.length]],
     difficultyRating: difficulties[idx % difficulties.length],
     energyRating: energies[idx % energies.length],
@@ -141,7 +143,12 @@ function enrichAnalyticalState(state, today, scenario) {
     .filter(({ topic }) => topic.status === 'Em andamento' && !topic.archived)
     .slice(0, 3);
   const bookmarkTemplates = [
-    { resourceType: 'pdf', label: 'Aula 04 - Questões Comentadas.pdf', currentUnit: 48, totalUnits: 120 },
+    {
+      resourceType: 'pdf',
+      label: 'Aula 04 - Questões Comentadas.pdf',
+      currentUnit: 48,
+      totalUnits: 120,
+    },
     { resourceType: 'video', label: 'Bloco 02 - Revisão Dirigida', currentUnit: 3, totalUnits: 8 },
     { resourceType: 'law', label: 'Lei Seca Comentada', positionText: 'Art. 37, § 6º' },
   ];
@@ -156,7 +163,13 @@ function enrichAnalyticalState(state, today, scenario) {
   // 4. Caderno de Lei Seca e Jurisprudência com itens reais para revisão.
   const findSubject = (...needles) =>
     needles
-      .map(needle => subjects.find(s => String(s.name || '').toLowerCase().includes(needle)))
+      .map(needle =>
+        subjects.find(s =>
+          String(s.name || '')
+            .toLowerCase()
+            .includes(needle)
+        )
+      )
       .find(Boolean) || null;
   const sLaw =
     findSubject('compliance', 'legisla', 'ética', 'etica', 'banc', 'consumidor', 'direito') ||
@@ -211,7 +224,8 @@ function enrichAnalyticalState(state, today, scenario) {
       kind: 'sumula_stj',
       code: 'Súmula 479 STJ',
       title: 'Responsabilidade objetiva dos bancos por fortuito interno',
-      thesisSummary: 'As instituições financeiras respondem objetivamente pelos danos gerados por fortuito interno relativo a fraudes e delitos praticados por terceiros no âmbito de operações bancárias.',
+      thesisSummary:
+        'As instituições financeiras respondem objetivamente pelos danos gerados por fortuito interno relativo a fraudes e delitos praticados por terceiros no âmbito de operações bancárias.',
       subjectId: sLaw?.id || null,
       topicId: sLaw?.topics?.[0]?.id || null,
       laps: 1,
@@ -223,7 +237,8 @@ function enrichAnalyticalState(state, today, scenario) {
       kind: 'informativo_stf',
       code: 'Info 1120 STF',
       title: 'Direito à proteção de dados pessoais como garantia autônoma',
-      thesisSummary: 'A proteção de dados pessoais exige base legal específica e observância dos princípios da finalidade e necessidade.',
+      thesisSummary:
+        'A proteção de dados pessoais exige base legal específica e observância dos princípios da finalidade e necessidade.',
       subjectId: sTech?.id || null,
       topicId: sTech?.topics?.[0]?.id || null,
       laps: 0,
@@ -321,15 +336,23 @@ async function main() {
 
   console.log('Backup de 6+ meses gerado e validado com sucesso!');
   console.log(`- Arquivo: ${outPath} (${sizeKb} KB, Schema v${validation.version})`);
-  console.log(`- Janela: ${addLocalDays(today, -(scenario6m.meta.historyDays - 1))} até ${today} (${scenario6m.meta.historyDays} dias)`);
+  console.log(
+    `- Janela: ${addLocalDays(today, -(scenario6m.meta.historyDays - 1))} até ${today} (${scenario6m.meta.historyDays} dias)`
+  );
   console.log(`- Disciplinas / Tópicos: ${s.subjects.length} / ${totalTopics}`);
   console.log(`- Sessões de estudo: ${s.studySessions.length}`);
   console.log(`- Questões registradas: ${totalQuestions} (${s.questoes.length} lotes)`);
   console.log(`- Simulados / Provas históricas: ${s.simulados.length} / ${s.exams.length}`);
   console.log(`- Revisões / Flashcards: ${s.reviewAgenda.length} / ${s.errorFlashcards.length}`);
-  console.log(`- Fechamentos semanais / Recomendações: ${s.weeklyCloseSnapshots.length} / ${s.recommendationFeedback.length}`);
-  console.log(`- Sono / Diário / Leis / Jurisprudência: ${s.sleepLog.length} / ${s.learningJournal.length} / ${s.lawNotebook.length} / ${s.jurisprudenceNotebook.length}`);
-  console.log('Como carregar no app: abra "Dados" no cabeçalho -> "Restaurar / Importar backup" e selecione este arquivo.');
+  console.log(
+    `- Fechamentos semanais / Recomendações: ${s.weeklyCloseSnapshots.length} / ${s.recommendationFeedback.length}`
+  );
+  console.log(
+    `- Sono / Diário / Leis / Jurisprudência: ${s.sleepLog.length} / ${s.learningJournal.length} / ${s.lawNotebook.length} / ${s.jurisprudenceNotebook.length}`
+  );
+  console.log(
+    'Como carregar no app: abra "Dados" no cabeçalho -> "Restaurar / Importar backup" e selecione este arquivo.'
+  );
 }
 
 main().catch(err => {

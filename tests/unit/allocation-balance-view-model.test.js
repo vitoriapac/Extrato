@@ -72,7 +72,10 @@ test('buildAllocationBalanceViewModel não chama de equilibrada quando falta evi
   assert.match(semHoras.summary, /Sem horas de estudo/);
 
   const semPesos = buildAllocationBalanceViewModel({
-    subjects: [{ id: 's1', name: 'Constitucional' }, { id: 's2', name: 'Administrativo' }],
+    subjects: [
+      { id: 's1', name: 'Constitucional' },
+      { id: 's2', name: 'Administrativo' },
+    ],
     sessions: [{ date: '2026-10-19', durationSeconds: 3600, subjectId: 's1' }],
     today: '2026-10-20',
   });

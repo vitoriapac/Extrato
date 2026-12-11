@@ -45,9 +45,7 @@ export function formatStudyDuration(totalMinutes: number): string {
 
 function computeStreakDays(studiedDates: Set<string>, todayLocalDate: string): number {
   if (studiedDates.size === 0) return 0;
-  let cursor = studiedDates.has(todayLocalDate)
-    ? todayLocalDate
-    : addLocalDays(todayLocalDate, -1);
+  let cursor = studiedDates.has(todayLocalDate) ? todayLocalDate : addLocalDays(todayLocalDate, -1);
 
   let streak = 0;
   while (cursor && studiedDates.has(cursor)) {
@@ -73,10 +71,7 @@ export function buildWeeklyShareCardData(input: WeeklyShareCardInput): WeeklySha
     const date = typeof session?.date === 'string' ? session.date.trim() : '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
 
-    const mins = Math.max(
-      0,
-      Number(session.durationMinutes ?? session.minutes ?? 0) || 0
-    );
+    const mins = Math.max(0, Number(session.durationMinutes ?? session.minutes ?? 0) || 0);
     const qTotal = Math.max(0, Number(session.questionsTotal ?? 0) || 0);
     const qCorrect = Math.max(0, Math.min(qTotal, Number(session.questionsCorrect ?? 0) || 0));
 

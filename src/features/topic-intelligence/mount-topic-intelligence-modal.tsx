@@ -60,7 +60,11 @@ export function mountTopicIntelligenceModal(opts: MountTopicIntelligenceModalOpt
           renderModal(true);
         }}
         onSetPrimary={(materialId: string) => {
-          const updated = setPrimaryStudyMaterial(opts.getAllMaterials(), materialId, opts.nowISO());
+          const updated = setPrimaryStudyMaterial(
+            opts.getAllMaterials(),
+            materialId,
+            opts.nowISO()
+          );
           opts.onUpdateMaterials(updated);
           renderModal(true);
         }}

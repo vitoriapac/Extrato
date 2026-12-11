@@ -41,7 +41,10 @@ export interface ApplyPublishEditalResult {
   addedTopicsCount: number;
 }
 
-const norm = (value: unknown) => String(value ?? '').trim().toLowerCase();
+const norm = (value: unknown) =>
+  String(value ?? '')
+    .trim()
+    .toLowerCase();
 
 /**
  * Gera uma prévia em memória da transição `preEdital` → pós-edital sem alterar o estado real.
@@ -68,11 +71,17 @@ export function previewPublishEditalTransition({
     const parsed = parseRawSyllabusText(rawSyllabusText);
     diff = buildPostEditalDiff({
       incomingSubjects: parsed.subjects,
-      existingSubjects: (state.subjects || []) as Parameters<typeof buildPostEditalDiff>[0]['existingSubjects'],
+      existingSubjects: (state.subjects || []) as Parameters<
+        typeof buildPostEditalDiff
+      >[0]['existingSubjects'],
       equivalences: state.topicEquivalences || [],
-      sessions: (state.studySessions || []) as Parameters<typeof buildPostEditalDiff>[0]['sessions'],
+      sessions: (state.studySessions || []) as Parameters<
+        typeof buildPostEditalDiff
+      >[0]['sessions'],
       questions: (state.questoes || []) as Parameters<typeof buildPostEditalDiff>[0]['questions'],
-      blueprintSubjects: (state.examBlueprint?.subjects || []) as Parameters<typeof buildPostEditalDiff>[0]['blueprintSubjects'],
+      blueprintSubjects: (state.examBlueprint?.subjects || []) as Parameters<
+        typeof buildPostEditalDiff
+      >[0]['blueprintSubjects'],
       daysToExam,
       weeklyAvailableMinutes,
     });

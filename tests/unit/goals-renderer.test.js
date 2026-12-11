@@ -94,11 +94,30 @@ test('rótulos de meta concordam no plural e dizem que a porcentagem é da meta'
 });
 
 test('metas enxutas: sem meta mensal na tela; só acerto, dias e questões ficam fora de "Mostrar …"', () => {
-  const goals = { semanal: 5, mensal: 20, questoesSemanal: 100, simuladosSemanal: 1, consistenciaSemanal: 5, metaAprovacao: 80 };
-  const model = buildResultGoalsViewModel({ goals, achieved: { weeklyTopics: 2, monthlyTopics: 7, questions: 50, simulations: 1, studyDays: 3, accuracy: null } });
+  const goals = {
+    semanal: 5,
+    mensal: 20,
+    questoesSemanal: 100,
+    simuladosSemanal: 1,
+    consistenciaSemanal: 5,
+    metaAprovacao: 80,
+  };
+  const model = buildResultGoalsViewModel({
+    goals,
+    achieved: {
+      weeklyTopics: 2,
+      monthlyTopics: 7,
+      questions: 50,
+      simulations: 1,
+      studyDays: 3,
+      accuracy: null,
+    },
+  });
   const html = renderGoals(model, { adherenceTarget: 80, escapeHtml });
   assert.doesNotMatch(html, /Tópicos no mês/);
-  const cards = [...html.matchAll(/<article class="meta-card"([^>]*)>.*?meta-name">([^<]+)</g)].map(m => [m[2], /data-advanced/.test(m[1])]);
+  const cards = [...html.matchAll(/<article class="meta-card"([^>]*)>.*?meta-name">([^<]+)</g)].map(
+    m => [m[2], /data-advanced/.test(m[1])]
+  );
   assert.deepEqual(cards, [
     ['Meta de acerto', false],
     ['Dias com estudo', false],

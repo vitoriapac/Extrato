@@ -132,7 +132,10 @@ test('resumo de sessão curta mostra segundos em vez de 0 min', () => {
 });
 
 test('resultado mostra variação da prontidão e revisões agendadas pela sessão (F5)', () => {
-  const outcome = { readiness: { before: 46, after: 48 }, reviewDates: ['2026-11-03', '2026-11-09'] };
+  const outcome = {
+    readiness: { before: 46, after: 48 },
+    reviewDates: ['2026-11-03', '2026-11-09'],
+  };
   const model = buildSessionResultViewModel(session, null, false, {
     ...options,
     outcome,
@@ -146,17 +149,33 @@ test('resultado mostra variação da prontidão e revisões agendadas pela sess�
   const withGoal = buildSessionResultViewModel(session, null, false, {
     ...options,
     outcome,
-    day: { before: { studiedMinutes: 35 }, after: { studiedMinutes: 80, plannedMinutes: 80 }, total: 1 },
+    day: {
+      before: { studiedMinutes: 35 },
+      after: { studiedMinutes: 80, plannedMinutes: 80 },
+      total: 1,
+    },
   });
   assert.equal(withGoal.effects.goal, '80 min de 80 min · cumprida');
-  const subMinuteGoal = buildSessionResultViewModel({ ...session, durationSeconds: 15 }, null, false, {
-    ...options,
-    outcome,
-    day: { before: { studiedMinutes: 0 }, after: { studiedMinutes: 0.25, plannedMinutes: 60 }, total: 1 },
-  });
+  const subMinuteGoal = buildSessionResultViewModel(
+    { ...session, durationSeconds: 15 },
+    null,
+    false,
+    {
+      ...options,
+      outcome,
+      day: {
+        before: { studiedMinutes: 0 },
+        after: { studiedMinutes: 0.25, plannedMinutes: 60 },
+        total: 1,
+      },
+    }
+  );
   assert.equal(subMinuteGoal.effects.goal, '< 1 min de 60 min');
   const html = renderSessionResult(model, { escapeHtml: String });
-  assert.match(html, /Prontidão de hoje \(prévia\)<\/dt><dd>46 → 48\/100 <span class="session-effects__delta">\(\+2\)/);
+  assert.match(
+    html,
+    /Prontidão de hoje \(prévia\)<\/dt><dd>46 → 48\/100 <span class="session-effects__delta">\(\+2\)/
+  );
   assert.match(html, /O índice reúne diferentes sinais/);
   assert.match(html, /não representa probabilidade de aprovação/);
   assert.match(html, /Revisões agendadas<\/dt><dd>2 revisões · próxima em 03\/11\/2026/);
@@ -174,14 +193,27 @@ test('resultado mostra variação da prontidão e revisões agendadas pela sess�
 });
 
 test('resultado explica fatores comparáveis e não inventa variação quando a base muda', () => {
-  const snapshot = (value, factors) => ({ value, factors, algorithmVersion: 1, availableFactors: Object.keys(factors).filter(key => factors[key] != null) });
+  const snapshot = (value, factors) => ({
+    value,
+    factors,
+    algorithmVersion: 1,
+    availableFactors: Object.keys(factors).filter(key => factors[key] != null),
+  });
   const before = snapshot(50, { coverage: 50, mastery: 50, consistency: null });
   const after = snapshot(55, { coverage: 60, mastery: 50, consistency: null });
-  const model = buildSessionResultViewModel(session, null, false, { ...options, outcome: { readiness: { before, after } } });
+  const model = buildSessionResultViewModel(session, null, false, {
+    ...options,
+    outcome: { readiness: { before, after } },
+  });
   const html = renderSessionResult(model, { escapeHtml: String });
   assert.match(html, /Cobertura/);
   assert.match(html, /50 → 60/);
-  const changed = buildSessionResultViewModel(session, null, false, { ...options, outcome: { readiness: { before, after: snapshot(55, { coverage: 60, mastery: 50, consistency: 40 }) } } });
+  const changed = buildSessionResultViewModel(session, null, false, {
+    ...options,
+    outcome: {
+      readiness: { before, after: snapshot(55, { coverage: 60, mastery: 50, consistency: 40 }) },
+    },
+  });
   const changedHtml = renderSessionResult(changed, { escapeHtml: String });
   assert.match(changedHtml, /disponibilidade dos fatores mudou/i);
   assert.doesNotMatch(changedHtml, /50 → 55\/100/);
@@ -211,7 +243,6 @@ test('resultado de sessão teórica ou revisão expõe ação de encadeamento pa
   assert.doesNotMatch(questionsHtml, /chainQuestionsForTopic/);
 });
 
-
 test('a sessão que conclui a última atividade fecha o dia, uma vez só', () => {
   const closingDay = {
     before: { studiedMinutes: 80, progress: 75, completedActivities: 2 },
@@ -231,7 +262,13 @@ test('a sessão que conclui a última atividade fecha o dia, uma vez só', () =>
     after: { ...closingDay.after, studiedMinutes: 170 },
     total: 3,
   };
-  assert.equal(buildSessionResultViewModel(session, null, false, { ...options, day: extra }).dayClosed, null);
+  assert.equal(
+    buildSessionResultViewModel(session, null, false, { ...options, day: extra }).dayClosed,
+    null
+  );
   // No meio do dia, nada de fechamento.
-  assert.equal(buildSessionResultViewModel(session, null, false, { ...options, day }).dayClosed, null);
+  assert.equal(
+    buildSessionResultViewModel(session, null, false, { ...options, day }).dayClosed,
+    null
+  );
 });

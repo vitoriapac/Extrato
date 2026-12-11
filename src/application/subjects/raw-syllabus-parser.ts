@@ -113,7 +113,8 @@ function mergeWrappedPdfLines(rawLines: string[]): string[] {
   const merged: string[] = [];
   const endsWithSentenceStop = /[.:;?!]$/;
   const startsWithBulletOrCode = /^(?:[-*•–]\s+|\d+(?:\.\d+)*[-.)]?\s+|\([a-z0-9]+\)\s+)/i;
-  const endsWithConnector = /\b(?:de|da|do|das|dos|e|ou|em|no|na|nos|nas|para|por|com|a|o|as|os|,)$/i;
+  const endsWithConnector =
+    /\b(?:de|da|do|das|dos|e|ou|em|no|na|nos|nas|para|por|com|a|o|as|os|,)$/i;
 
   for (const current of rawLines) {
     if (!merged.length) {

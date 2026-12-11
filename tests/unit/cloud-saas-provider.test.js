@@ -191,7 +191,11 @@ test('createCloudSaaSProvider — reconcileWithRemote aciona backup e aplica est
   let backupTriggered = false;
   let remoteStateReceived = null;
 
-  const localState = /** @type {any} */ ({ schemaVersion: 28, updatedAt: '2026-11-08T10:00:00Z', subjects: [] });
+  const localState = /** @type {any} */ ({
+    schemaVersion: 28,
+    updatedAt: '2026-11-08T10:00:00Z',
+    subjects: [],
+  });
   const remoteState = {
     schemaVersion: 28,
     updatedAt: '2026-11-08T12:00:00Z',
@@ -476,7 +480,11 @@ test('reconcile: aparelho vazio editado depois do último envio baixa a nuvem em
   });
   let applied = null;
   const pulled = await provider.reconcileWithRemote({
-    localState: /** @type {any} */ ({ schemaVersion: 40, updatedAt: '2026-12-10T10:21:33Z', subjects: [] }),
+    localState: /** @type {any} */ ({
+      schemaVersion: 40,
+      updatedAt: '2026-12-10T10:21:33Z',
+      subjects: [],
+    }),
     onRemoteStateApplied: state => {
       applied = state;
     },
@@ -526,7 +534,10 @@ test('reconcile: falha ao consultar a versão da nuvem rejeita, para ninguém en
     fetch: mockFetch,
   });
   await assert.rejects(
-    provider.reconcileWithRemote({ localState: /** @type {any} */ ({}), onRemoteStateApplied: () => {} }),
+    provider.reconcileWithRemote({
+      localState: /** @type {any} */ ({}),
+      onRemoteStateApplied: () => {},
+    }),
     /remote_version_unavailable/
   );
 });
@@ -578,7 +589,9 @@ test('envio que encolhe muito a nuvem: confirmado reenvia com confirmReplace; re
   storageNo.setItem('extrato_last_cloud_synced_at_v1:u1', '2026-12-10T12:00:00Z');
   const no = make(storageNo);
   no.provider.setReplaceConfirmer(async () => false);
-  const declined = await no.provider.pushState(/** @type {any} */ ({ schemaVersion: 40, subjects: [] }));
+  const declined = await no.provider.pushState(
+    /** @type {any} */ ({ schemaVersion: 40, subjects: [] })
+  );
   assert.equal(declined.success, false);
   assert.equal(no.bodies.length, 1);
   assert.equal(no.provider.hasPendingSync(), false);

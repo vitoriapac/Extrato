@@ -24,13 +24,19 @@ await writeFile(resolve(outDir, 'ferramentas.html'), renderToolIndexHtml(TOOL_PA
 
 for (const tool of TOOL_PAGES) {
   const presetsForTool = tool.usesExamPresets ? examPresets : [];
-  const ssrToolHtml = renderToString(h(FreeToolApp, { slug: tool.slug, examPresets: presetsForTool }));
+  const ssrToolHtml = renderToString(
+    h(FreeToolApp, { slug: tool.slug, examPresets: presetsForTool })
+  );
   const html = renderToolPageHtml(
     tool,
     ssrToolHtml,
     tool.usesExamPresets ? { examPresets: presetsForTool } : undefined
   );
-  await writeFile(resolve(outDir, 'ferramentas', `${tool.slug}.html`), html.replace('/src/tools.bundle.js"', `/src/tools.bundle.js?v=${version}"`), 'utf8');
+  await writeFile(
+    resolve(outDir, 'ferramentas', `${tool.slug}.html`),
+    html.replace('/src/tools.bundle.js"', `/src/tools.bundle.js?v=${version}"`),
+    'utf8'
+  );
 }
 
 console.log(`Páginas de ferramentas: ${TOOL_PAGES.length + 1} em ${outDir}`);

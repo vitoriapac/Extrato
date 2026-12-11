@@ -55,7 +55,8 @@ export function createIndexedDbProvider({
   };
   return {
     get: (key: string) => transaction('readonly', store => store.get(key)),
-    set: (key: string, value: unknown) => transaction<boolean>('readwrite', store => store.put(value, key)),
+    set: (key: string, value: unknown) =>
+      transaction<boolean>('readwrite', store => store.put(value, key)),
     remove: (key: string) => transaction<boolean>('readwrite', store => store.delete(key)),
   };
 }

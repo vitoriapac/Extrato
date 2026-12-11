@@ -9,8 +9,20 @@ test('buildCompositeScoreProjection combina faixa objetiva e média das discursi
     essayMaxScore: 40,
     essayMinPercent: 60,
     essayRecords: [
-      { kind: 'essay', essayStatus: 'graded', essayScore: 32, essayMaxScore: 40, date: '2026-11-20' },
-      { kind: 'essay', essayStatus: 'graded', essayScore: 36, essayMaxScore: 40, date: '2026-11-24' },
+      {
+        kind: 'essay',
+        essayStatus: 'graded',
+        essayScore: 32,
+        essayMaxScore: 40,
+        date: '2026-11-20',
+      },
+      {
+        kind: 'essay',
+        essayStatus: 'graded',
+        essayScore: 36,
+        essayMaxScore: 40,
+        date: '2026-11-24',
+      },
       { kind: 'essay', essayStatus: 'written', essayScore: null, date: '2026-11-25' },
     ],
   });

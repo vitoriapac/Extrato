@@ -45,11 +45,16 @@ export function MentorNoteForm({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(SAAS_PUBLIC_CONFIG.supabaseAnonKey ? { apikey: SAAS_PUBLIC_CONFIG.supabaseAnonKey } : {}),
+          ...(SAAS_PUBLIC_CONFIG.supabaseAnonKey
+            ? { apikey: SAAS_PUBLIC_CONFIG.supabaseAnonKey }
+            : {}),
         },
         body: JSON.stringify({ token, note }),
       });
-      const body = (await res.json().catch(() => ({}))) as { error?: string; mentorNoteAt?: string | null };
+      const body = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        mentorNoteAt?: string | null;
+      };
       if (!res.ok) throw new Error(body.error || 'Não foi possível enviar o recado agora.');
       setSavedAt(body.mentorNoteAt ?? null);
       setState('idle');

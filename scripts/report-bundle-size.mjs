@@ -18,8 +18,12 @@ const rows = [...readdirSync(srcDir).filter(name => name.endsWith('.bundle.js'))
 
 const width = Math.max(...rows.map(row => row.name.length));
 for (const row of rows) {
-  console.log(`${row.name.padEnd(width)}  ${format(row.bytes).padStart(11)} bytes  ${format(row.gzip).padStart(9)} gzip`);
+  console.log(
+    `${row.name.padEnd(width)}  ${format(row.bytes).padStart(11)} bytes  ${format(row.gzip).padStart(9)} gzip`
+  );
 }
 const total = rows.reduce((sum, row) => sum + row.bytes, 0);
 const totalGzip = rows.reduce((sum, row) => sum + row.gzip, 0);
-console.log(`${'total'.padEnd(width)}  ${format(total).padStart(11)} bytes  ${format(totalGzip).padStart(9)} gzip`);
+console.log(
+  `${'total'.padEnd(width)}  ${format(total).padStart(11)} bytes  ${format(totalGzip).padStart(9)} gzip`
+);

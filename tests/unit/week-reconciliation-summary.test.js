@@ -216,8 +216,14 @@ test('o excesso vira uma sublinha com ação para ajustar a disponibilidade', as
   const out = renderPlanExecution(model, { formatDate: d => d.split('-').reverse().join('/') });
   // 5 h marcadas para 2 h de capacidade: excesso de 3 h, com a ação ao lado.
   assert.match(out, /Você marcou <strong>3 h<\/strong> além da disponibilidade/);
-  assert.match(out, /data-delegated-click="openAvailabilityAdjust\(\)"[^>]*>\s*Ajustar disponibilidade/);
-  assert.doesNotMatch(out, /context-note--attention|tempo planejado nos dias|Só .* de capacidade têm tarefa marcada/);
+  assert.match(
+    out,
+    /data-delegated-click="openAvailabilityAdjust\(\)"[^>]*>\s*Ajustar disponibilidade/
+  );
+  assert.doesNotMatch(
+    out,
+    /context-note--attention|tempo planejado nos dias|Só .* de capacidade têm tarefa marcada/
+  );
 });
 
 test('fechamento e resumo mostram os mesmos valores e rótulos para a mesma semana', async () => {
@@ -325,25 +331,51 @@ test('saldo da semana acima da capacidade marca o excedente e não cria parte li
 });
 
 test('saldo da semana separa estudado com e sem vínculo', async () => {
-  const { buildWeekReconciliation } = await import('../../src/ui/tabs/goals/week-reconciliation.js');
+  const { buildWeekReconciliation } =
+    await import('../../src/ui/tabs/goals/week-reconciliation.js');
   const { weekBalanceParts } = await import('../../src/ui/tabs/goals/WeekReconciliationSummary.js');
   const data = buildWeekReconciliation({
-    capacityMin: 600, plannedMin: 300, studiedMin: 240, periodLabel: '09/11 a 15/11',
-    links: { studiedMinutes: 240, linkedMinutes: 150, additionalMinutes: 90, incompatibleMinutes: 0, otherPeriodMinutes: 0 },
+    capacityMin: 600,
+    plannedMin: 300,
+    studiedMin: 240,
+    periodLabel: '09/11 a 15/11',
+    links: {
+      studiedMinutes: 240,
+      linkedMinutes: 150,
+      additionalMinutes: 90,
+      incompatibleMinutes: 0,
+      otherPeriodMinutes: 0,
+    },
   });
   const { parts } = weekBalanceParts(data);
-  assert.deepEqual(parts.map(p => [p.label, p.value]), [
-    ['Estudado ligado a tarefa', 150], ['Estudado avulso', 90], ['Marcado, ainda não estudado', 150], ['Livre', 210],
-  ]);
+  assert.deepEqual(
+    parts.map(p => [p.label, p.value]),
+    [
+      ['Estudado ligado a tarefa', 150],
+      ['Estudado avulso', 90],
+      ['Marcado, ainda não estudado', 150],
+      ['Livre', 210],
+    ]
+  );
 });
 
 test('frase-resumo diz o estudado contra a capacidade em três situações', async () => {
-  const { weekSummarySentence } = await import('../../src/ui/tabs/goals/WeekReconciliationSummary.js');
+  const { weekSummarySentence } =
+    await import('../../src/ui/tabs/goals/WeekReconciliationSummary.js');
   const d = (capacityMin, studiedMin) =>
     buildWeekReconciliation({ periodLabel: 'x', capacityMin, plannedMin: 0, studiedMin });
-  assert.equal(weekSummarySentence(d(720, 623)), 'Estudado 10 h 23 min de 12 h disponíveis; falta 1 h 37 min.');
-  assert.equal(weekSummarySentence(d(720, 720)), 'Estudado 12 h de 12 h disponíveis: capacidade completa.');
-  assert.equal(weekSummarySentence(d(720, 810)), 'Estudado 13 h 30 min de 12 h disponíveis: 1 h 30 min a mais.');
+  assert.equal(
+    weekSummarySentence(d(720, 623)),
+    'Estudado 10 h 23 min de 12 h disponíveis; falta 1 h 37 min.'
+  );
+  assert.equal(
+    weekSummarySentence(d(720, 720)),
+    'Estudado 12 h de 12 h disponíveis: capacidade completa.'
+  );
+  assert.equal(
+    weekSummarySentence(d(720, 810)),
+    'Estudado 13 h 30 min de 12 h disponíveis: 1 h 30 min a mais.'
+  );
   assert.equal(weekSummarySentence(d(0, 0)), null);
   assert.equal(weekSummarySentence(d(0, 30)), 'Estudado 30 min até hoje.');
 });
@@ -357,11 +389,15 @@ test('o resumo mostra a frase antes das linhas e não repete "só X dos Y" com o
 
 test('a frase-resumo destaca o que falta em um único elemento forte', () => {
   const out = html(160, 623, 720);
-  assert.match(out, /week-reconciliation__sentence">Estudado 10 h 23 min de 12 h disponíveis; <strong>falta 1 h 37 min<\/strong>\./);
+  assert.match(
+    out,
+    /week-reconciliation__sentence">Estudado 10 h 23 min de 12 h disponíveis; <strong>falta 1 h 37 min<\/strong>\./
+  );
 });
 
 test('a execução das prioridades vira texto: sem número grande nem segunda barra', async () => {
-  const { renderStrategicExecution } = await import('../../src/ui/renderers/strategic-execution-renderer.js');
+  const { renderStrategicExecution } =
+    await import('../../src/ui/renderers/strategic-execution-renderer.js');
   const out = renderStrategicExecution(
     { priorityPlannedMinutes: 326, priorityExecutedMinutes: 236, strategicAdherence: 72 },
     '09/11 a 15/11'
@@ -371,10 +407,20 @@ test('a execução das prioridades vira texto: sem número grande nem segunda ba
 });
 
 test('o excesso não usa caixa de alerta e o estudo avulso zerado não ocupa linha', async () => {
-  const { buildWeekReconciliation } = await import('../../src/ui/tabs/goals/week-reconciliation.js');
+  const { buildWeekReconciliation } =
+    await import('../../src/ui/tabs/goals/week-reconciliation.js');
   const data = buildWeekReconciliation({
-    capacityMin: 120, plannedMin: 300, studiedMin: 60, periodLabel: 'x',
-    links: { studiedMinutes: 60, linkedMinutes: 60, additionalMinutes: 0, incompatibleMinutes: 0, otherPeriodMinutes: 0 },
+    capacityMin: 120,
+    plannedMin: 300,
+    studiedMin: 60,
+    periodLabel: 'x',
+    links: {
+      studiedMinutes: 60,
+      linkedMinutes: 60,
+      additionalMinutes: 0,
+      incompatibleMinutes: 0,
+      otherPeriodMinutes: 0,
+    },
   });
   const out = render(h(WeekReconciliationSummary, { data }));
   assert.match(out, /class="week-reconciliation__excess" role="note"/);
@@ -383,12 +429,20 @@ test('o excesso não usa caixa de alerta e o estudo avulso zerado não ocupa lin
 });
 
 test('capacidade não informada aparece como "Não informada", sem excesso nem sentença inventada', async () => {
-  const { buildWeekReconciliationFromExecution } = await import('../../src/ui/tabs/goals/week-reconciliation.js');
+  const { buildWeekReconciliationFromExecution } =
+    await import('../../src/ui/tabs/goals/week-reconciliation.js');
   const model = {
-    capacityMinutes: 1050, capacityInformed: false, plannedMinutes: 300, studiedMinutes: 0,
+    capacityMinutes: 1050,
+    capacityInformed: false,
+    plannedMinutes: 300,
+    studiedMinutes: 0,
     days: [{ date: '2026-11-09' }, { date: '2026-11-15' }],
   };
-  const out = render(h(WeekReconciliationSummary, { data: buildWeekReconciliationFromExecution(model, d => d.split('-').reverse().join('/')) }));
+  const out = render(
+    h(WeekReconciliationSummary, {
+      data: buildWeekReconciliationFromExecution(model, d => d.split('-').reverse().join('/')),
+    })
+  );
   assert.match(out, /Capacidade da semana[\s\S]*?Informe as horas por dia[\s\S]*?Não informada/);
   assert.doesNotMatch(out, /17 h 30 min|week-reconciliation__excess|falta /);
 });

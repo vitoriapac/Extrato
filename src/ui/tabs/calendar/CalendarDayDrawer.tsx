@@ -1,6 +1,9 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import type { DailyCalendarLoad, UnifiedCalendarItem } from '../../../domain/calendar/calendar-projection.js';
+import type {
+  DailyCalendarLoad,
+  UnifiedCalendarItem,
+} from '../../../domain/calendar/calendar-projection.js';
 import { formatPlanMinutes } from '../../../core/format-duration.js';
 import { CALENDAR_ACTIVITY_LABELS } from '../../../state/schema.js';
 import type { StudyDaySummary } from '../../../domain/calendar/study-day-summary.js';
@@ -86,7 +89,8 @@ export function CalendarDayDrawer({
             {formattedDate}
           </h4>
           <p class="text-xs font-mono tabular-nums text-content-secondary m-0">
-            {items.length} {items.length === 1 ? 'atividade' : 'atividades'} · {formatLoadMinutes(load.totalMinutes)}
+            {items.length} {items.length === 1 ? 'atividade' : 'atividades'} ·{' '}
+            {formatLoadMinutes(load.totalMinutes)}
             {availableMinutes > 0 ? ` · Disponível: ${formatPlanMinutes(availableMinutes)}` : ''}
           </p>
         </div>
@@ -113,37 +117,30 @@ export function CalendarDayDrawer({
       </div>
 
       {allActionableDone && (
-        <div
-          role="status"
-          class="status-badge status-badge--success block px-3 py-2 text-xs"
-        >
+        <div role="status" class="status-badge status-badge--success block px-3 py-2 text-xs">
           Dia em dia — todas as atividades acionáveis desta data foram concluídas.
         </div>
       )}
 
       {isOverloaded && (
-        <div
-          role="status"
-          class="status-badge status-badge--warning block px-3 py-2 text-xs"
-        >
-          Carga estimada acima da sua disponibilidade declarada para este dia da semana. Considere reagendar alguma atividade.
+        <div role="status" class="status-badge status-badge--warning block px-3 py-2 text-xs">
+          Carga estimada acima da sua disponibilidade declarada para este dia da semana. Considere
+          reagendar alguma atividade.
         </div>
       )}
 
       {load.conflicts.length > 0 && (
-        <div
-          role="status"
-          class="status-badge status-badge--warning block px-3 py-2 text-xs"
-        >
-          Conflito de horário detectado entre{' '}
-          <strong>{load.conflicts[0].first.title}</strong> e{' '}
+        <div role="status" class="status-badge status-badge--warning block px-3 py-2 text-xs">
+          Conflito de horário detectado entre <strong>{load.conflicts[0].first.title}</strong> e{' '}
           <strong>{load.conflicts[0].second.title}</strong>.
         </div>
       )}
 
       {showStudied && (
         <div class="cal-studied-section space-y-1 border-t border-border-subtle pt-2">
-          <h5 class="m-0 text-xs font-semibold uppercase tracking-wide text-content-secondary">Estudado</h5>
+          <h5 class="m-0 text-xs font-semibold uppercase tracking-wide text-content-secondary">
+            Estudado
+          </h5>
           {studied && (studied.minutes || studied.questions || studied.simulations.length) ? (
             <ul class="m-0 p-0 list-none text-sm text-content-primary space-y-0.5">
               {(studied.minutes > 0 || studied.questions > 0) && (
@@ -178,10 +175,7 @@ export function CalendarDayDrawer({
             const isCompleted = item.status === 'Concluído';
             const canEdit = item.origem === 'Calendário';
             return (
-              <li
-                key={item.key}
-                class="flex flex-wrap items-center justify-between gap-2 py-2.5"
-              >
+              <li key={item.key} class="flex flex-wrap items-center justify-between gap-2 py-2.5">
                 <div class="min-w-0 flex-1 space-y-0.5">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="inline-flex items-center rounded border border-border-default bg-surface-subtle px-2 py-0.5 text-xs font-medium text-content-secondary">
@@ -200,7 +194,9 @@ export function CalendarDayDrawer({
                       {item.title}
                     </strong>
                   </div>
-                  {(item.subject || item.location || (item.kind === 'essay' && (item.essayTheme || item.essayScore != null))) && (
+                  {(item.subject ||
+                    item.location ||
+                    (item.kind === 'essay' && (item.essayTheme || item.essayScore != null))) && (
                     <div class="text-xs text-content-secondary">
                       {[
                         item.subject,
@@ -242,7 +238,12 @@ export function CalendarDayDrawer({
                   {reschedulingId !== item.id &&
                     (() => {
                       const moreItems: DropdownMenuItem[] = [];
-                      if (!isCompleted && !item.isEvent && item.kind !== 'mock_exam' && onStartTimer) {
+                      if (
+                        !isCompleted &&
+                        !item.isEvent &&
+                        item.kind !== 'mock_exam' &&
+                        onStartTimer
+                      ) {
                         moreItems.push({
                           id: 'timer',
                           label: 'Iniciar cronômetro',

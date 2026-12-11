@@ -86,18 +86,27 @@ export function TodayExecutionSummary({
 
       {progressPercent !== null && (
         <div class="today-statement-ledger">
-          {reconciliation.rows.map((row) => (
+          {reconciliation.rows.map(row => (
             <LedgerLine
               key={row.key}
               label={row.label}
-              value={row.key === 'overrun' ? `−${formatPlanMinutes(row.minutes)}` : formatPlanMinutes(row.minutes)}
+              value={
+                row.key === 'overrun'
+                  ? `−${formatPlanMinutes(row.minutes)}`
+                  : formatPlanMinutes(row.minutes)
+              }
               tone={row.key === 'overrun' ? 'negative' : 'neutral'}
               total={row.key === 'overrun' || row.key === 'free'}
             />
           ))}
         </div>
       )}
-      {needsPlanReview && <p class="context-note context-note--info">Há atividades preservadas que não estão vinculadas ao plano semanal atual. Confira a distribuição em Planejamento.</p>}
+      {needsPlanReview && (
+        <p class="context-note context-note--info">
+          Há atividades preservadas que não estão vinculadas ao plano semanal atual. Confira a
+          distribuição em Planejamento.
+        </p>
+      )}
       {progressPercent !== null && reconciliation.status !== 'within' && (
         <p class="today-progress-status">
           {reconciliation.status === 'over'
@@ -146,7 +155,12 @@ export function TodayExecutionSummary({
       {hasStackedData && (
         <div class="today-execution-budget-track" aria-label="Distribuição do orçamento de tempo">
           {/* Os valores já estão no extrato acima: a barra mostra só a proporção, sem repetir Planejado e Livre. */}
-          <StackedBar parts={stackedParts} label="Distribuição do tempo de hoje" unit="min" showLegend={false} />
+          <StackedBar
+            parts={stackedParts}
+            label="Distribuição do tempo de hoje"
+            unit="min"
+            showLegend={false}
+          />
         </div>
       )}
     </section>

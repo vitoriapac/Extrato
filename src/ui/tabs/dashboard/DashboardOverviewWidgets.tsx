@@ -52,11 +52,7 @@ export function OverviewKpiGrid({
         <div class="n">{lateCount}</div>
         <div class="l">Pendências atrasadas · hoje</div>
       </button>
-      <button
-        type="button"
-        class="kpi-cell kpi-link"
-        data-delegated-click="navigateKpi('metas')"
-      >
+      <button type="button" class="kpi-cell kpi-link" data-delegated-click="navigateKpi('metas')">
         <div class="n">{targetPercent}%</div>
         <div class="l">Meta de acerto · atual</div>
       </button>

@@ -39,24 +39,42 @@ test('redistribuição: dias sem estudo ficam de fora e o que não cabe é infor
     hoursByDay,
     horizonDays: 2,
   });
-  assert.deepEqual(plan.moves.map(move => move.to), ['2026-11-07', '2026-11-07', '2026-11-07']);
+  assert.deepEqual(
+    plan.moves.map(move => move.to),
+    ['2026-11-07', '2026-11-07', '2026-11-07']
+  );
   assert.deepEqual(plan.unplaced, ['o3', 'o4']);
   const none = buildReviewRedistribution({ reviews, today: '2026-11-07', hoursByDay: {} });
   assert.equal(none.hasCapacity, false);
   assert.equal(none.moves.length, 0);
-  assert.equal(buildReviewRedistribution({ reviews: [], today: '2026-11-07', hoursByDay }).overdue, 0);
+  assert.equal(
+    buildReviewRedistribution({ reviews: [], today: '2026-11-07', hoursByDay }).overdue,
+    0
+  );
 });
 
 test('redistribuição: aplicar só depois da prévia, desfazer volta as datas e ignora o que mudou', () => {
   const reviews = [review('a', '2026-10-20'), review('b', '2026-10-21')];
   const plan = buildReviewRedistribution({ reviews, today: '2026-11-02', hoursByDay });
   // Building the plan does not touch the agenda.
-  assert.deepEqual(reviews.map(item => item.date), ['2026-10-20', '2026-10-21']);
+  assert.deepEqual(
+    reviews.map(item => item.date),
+    ['2026-10-20', '2026-10-21']
+  );
   const applied = applyReviewMoves(reviews, plan.moves);
   assert.equal(applied.length, 2);
-  assert.deepEqual(reviews.map(item => item.date), ['2026-11-02', '2026-11-02']);
+  assert.deepEqual(
+    reviews.map(item => item.date),
+    ['2026-11-02', '2026-11-02']
+  );
   reviews[1].date = '2026-11-10';
   const reverted = revertReviewMoves(reviews, applied);
-  assert.deepEqual(reverted.map(move => move.id), ['a']);
-  assert.deepEqual(reviews.map(item => item.date), ['2026-10-20', '2026-11-10']);
+  assert.deepEqual(
+    reverted.map(move => move.id),
+    ['a']
+  );
+  assert.deepEqual(
+    reviews.map(item => item.date),
+    ['2026-10-20', '2026-11-10']
+  );
 });

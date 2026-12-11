@@ -21,10 +21,16 @@ test('descadastro: token assinado vale só para o mesmo perfil, lista e segredo'
 });
 
 test('descadastro: página com confirmação e cabeçalho de um clique', async () => {
-  assert.equal(await buildUnsubscribeLinks('perfil-1', 'digest', '', 'https://x.supabase.co'), null);
+  assert.equal(
+    await buildUnsubscribeLinks('perfil-1', 'digest', '', 'https://x.supabase.co'),
+    null
+  );
   const links = await buildUnsubscribeLinks('perfil-1', 'digest', SECRET, 'https://x.supabase.co/');
   const token = await signUnsubscribeToken('perfil-1', 'digest', SECRET);
-  assert.equal(links.pageUrl, `https://extratoestudos.com.br/descadastrar.html?u=perfil-1&l=digest&t=${token}`);
+  assert.equal(
+    links.pageUrl,
+    `https://extratoestudos.com.br/descadastrar.html?u=perfil-1&l=digest&t=${token}`
+  );
   assert.equal(
     links.headers['List-Unsubscribe'],
     `<https://x.supabase.co/functions/v1/email-unsubscribe?u=perfil-1&l=digest&t=${token}>`

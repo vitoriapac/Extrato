@@ -6,11 +6,7 @@
  */
 
 export type CareerClusterId =
-  | 'fiscal-controle'
-  | 'policial'
-  | 'tribunais-juridica'
-  | 'bancaria-administrativa'
-  | 'geral';
+  'fiscal-controle' | 'policial' | 'tribunais-juridica' | 'bancaria-administrativa' | 'geral';
 
 export interface CareerBenchmark {
   readonly id: CareerClusterId;
@@ -101,7 +97,7 @@ export const CAREER_BENCHMARKS: Readonly<Record<CareerClusterId, CareerBenchmark
       reviewPercent: 20,
     }),
   }),
-  'policial': Object.freeze({
+  policial: Object.freeze({
     id: 'policial',
     name: 'Policial & Segurança',
     description: 'Polícia Federal, PRF, Polícias Civis, Militares e Penais',
@@ -182,7 +178,7 @@ export const CAREER_BENCHMARKS: Readonly<Record<CareerClusterId, CareerBenchmark
       reviewPercent: 20,
     }),
   }),
-  'geral': Object.freeze({
+  geral: Object.freeze({
     id: 'geral',
     name: 'Concursos Gerais',
     description: 'Concursos municipais, estaduais, conselhos e cargos gerais',
@@ -215,8 +211,12 @@ export const CAREER_BENCHMARKS: Readonly<Record<CareerClusterId, CareerBenchmark
  * Detecta a carreira provável com base no concurso ativo ou disciplinas do estudante.
  */
 export function detectCareerCluster(state: any): CareerClusterId {
-  const activeTags = (state?.examBlueprint?.activeExamTags || []).map((t: any) => String(t).toLowerCase());
-  const presetId = String(state?.uiState?.onboarding?.presetId || state?.presetId || '').toLowerCase();
+  const activeTags = (state?.examBlueprint?.activeExamTags || []).map((t: any) =>
+    String(t).toLowerCase()
+  );
+  const presetId = String(
+    state?.uiState?.onboarding?.presetId || state?.presetId || ''
+  ).toLowerCase();
   const subjects = (state?.subjects || []).map((s: any) => String(s.name || '').toLowerCase());
   const customTitle = String(state?.examBlueprint?.customTitle || '').toLowerCase();
 
@@ -342,9 +342,7 @@ export function aggregateRecentActivity(
 
   // Se não houver questões nos últimos 7 dias, estende a janela de precisão para 28 dias
   let accuracyPercent: number | null =
-    totalQuestions > 0
-      ? Math.round((Math.max(0, correctQuestions) / totalQuestions) * 100)
-      : null;
+    totalQuestions > 0 ? Math.round((Math.max(0, correctQuestions) / totalQuestions) * 100) : null;
 
   if (accuracyPercent === null) {
     const extendedStart = new Date(todayISO);
@@ -377,7 +375,10 @@ export function aggregateRecentActivity(
   };
 }
 
-function buildPlanCapacityNote(career: CareerBenchmark, capacityHours: number | null): string | null {
+function buildPlanCapacityNote(
+  career: CareerBenchmark,
+  capacityHours: number | null
+): string | null {
   if (capacityHours === null || !Number.isFinite(capacityHours) || capacityHours <= 0) return null;
   const { competitiveMin, competitiveMax } = career.weeklyHours;
   const capacity = String(Math.round(capacityHours * 10) / 10).replace('.', ',');
@@ -408,7 +409,8 @@ export function calculateCareerBenchmarkComparison(
   const hours = aggregates.studiedHours;
   let hoursStatus: BenchmarkStatus = 'insufficient';
   let hoursStatusLabel = 'Abaixo da referência mínima';
-  let hoursCommentary = 'Abaixo da faixa mínima de referência; pode ser fase inicial ou semana atípica.';
+  let hoursCommentary =
+    'Abaixo da faixa mínima de referência; pode ser fase inicial ou semana atípica.';
 
   if (hours >= career.weeklyHours.advanced) {
     hoursStatus = 'advanced';
@@ -448,7 +450,8 @@ export function calculateCareerBenchmarkComparison(
   if (questions >= career.weeklyQuestions.advanced) {
     qStatus = 'advanced';
     qStatusLabel = 'Acima da faixa de referência';
-    qCommentary = 'Volume na faixa avançada de referência. Vale conferir se há tempo para revisar os erros.';
+    qCommentary =
+      'Volume na faixa avançada de referência. Vale conferir se há tempo para revisar os erros.';
   } else if (questions >= career.weeklyQuestions.competitiveMin) {
     qStatus = 'competitive';
     qStatusLabel = 'Na faixa de referência';
@@ -525,9 +528,7 @@ export function calculateCareerBenchmarkComparison(
   const questionsPercent =
     totalStudyMins > 0 ? Math.round((aggregates.questionsMinutes / totalStudyMins) * 100) : 0;
   const reviewPercent =
-    totalStudyMins > 0
-      ? Math.max(0, 100 - theoryPercent - questionsPercent)
-      : 0;
+    totalStudyMins > 0 ? Math.max(0, 100 - theoryPercent - questionsPercent) : 0;
 
   // 5. Status Geral
   const statusScores: Record<BenchmarkStatus, number> = {
@@ -553,8 +554,7 @@ export function calculateCareerBenchmarkComparison(
   } else if (avgScore >= 1.6) {
     overallStatus = 'competitive';
     overallLabel = 'Ritmo competitivo de referência';
-    guidanceNote =
-      'Horas, questões e acerto estão dentro das faixas de referência desta carreira.';
+    guidanceNote = 'Horas, questões e acerto estão dentro das faixas de referência desta carreira.';
   } else if (avgScore >= 0.8) {
     overallStatus = 'building';
     overallLabel = 'Ritmo em construção';

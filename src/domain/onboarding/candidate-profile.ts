@@ -15,7 +15,8 @@ export const CANDIDATE_PROFILES: Readonly<Record<CandidateProfileId, CandidatePr
     iniciante: Object.freeze({
       id: 'iniciante',
       label: 'Iniciante',
-      description: 'Primeiro contato com a maior parte do edital; base teórica com questões desde o dia 1 (45/40/15).',
+      description:
+        'Primeiro contato com a maior parte do edital; base teórica com questões desde o dia 1 (45/40/15).',
       initialPhaseOverride: null,
       constructionRatios: Object.freeze({ theory: 0.45, questions: 0.4, reviews: 0.15 }),
     }),

@@ -122,7 +122,11 @@ test('leitura da preparação: a Prontidão traz barra e tendência, sem causa',
 test('ação aparece com motivo e ressalvas antes dos controles e da análise detalhada', () => {
   const reading = buildPreparationReading({
     model: { readiness: { value: 46, availableFactors: ['coverage', 'mastery', 'retention'] } },
-    nextBestAction: action({ reasons: ['Revisão prevista para hoje'], evidence: 'Baixa', currentAllocationMinutes: null }),
+    nextBestAction: action({
+      reasons: ['Revisão prevista para hoje'],
+      evidence: 'Baixa',
+      currentAllocationMinutes: null,
+    }),
   });
   const html = renderPreparationReading(reading);
   assert.match(html, /Revisão prevista para hoje/);
@@ -133,7 +137,11 @@ test('ação aparece com motivo e ressalvas antes dos controles e da análise de
 
 test('projeção mantém intervalo, confiança e limite juntos; conteúdo da ação é escapado', () => {
   const reading = buildPreparationReading({
-    projection: { projection: { calibratedSimulationBand: { low: 69, high: 93 } }, confidence: { level: 'low' }, current: { targetScore: 80 } },
+    projection: {
+      projection: { calibratedSimulationBand: { low: 69, high: 93 } },
+      confidence: { level: 'low' },
+      current: { targetScore: 80 },
+    },
     nextBestAction: action({ topicName: '<script>conteúdo</script>', reasons: ['<img src=x>'] }),
   });
   const html = renderPreparationReading(reading);
@@ -186,20 +194,27 @@ test('"o que mais pesa" conta os tópicos fracos de alto impacto e leva à fila 
   assert.equal(texts.length, 1);
   assert.match(texts[0], /2 tópicos fracos de alto impacto na prova puxam a Prontidão/);
   assert.doesNotMatch(texts[0], /Tópico [abc]/);
-  assert.deepEqual(reading.pulling.map(item => item.link.target), ['diagnosis']);
+  assert.deepEqual(
+    reading.pulling.map(item => item.link.target),
+    ['diagnosis']
+  );
   const single = buildPreparationReading({ candidates: [gap('a')] }).pulling[0].text;
   assert.match(single, /1 tópico fraco de alto impacto na prova puxa a Prontidão/);
 });
 
 test('"o que mais pesa" não cria um segundo critério de pior disciplina', () => {
   const reading = buildPreparationReading({
-    weeklyBrief: { current: week(), weakestSubject: { id: 's9', name: 'Direito', accuracy: 30, resolved: 40 } },
+    weeklyBrief: {
+      current: week(),
+      weakestSubject: { id: 's9', name: 'Direito', accuracy: 30, resolved: 40 },
+    },
   });
   assert.ok(!reading.pulling.some(item => /Direito/.test(item.text)));
 });
 
 test('uma prioridade só: a Leitura não nomeia tópicos que concorrem com a Próxima ação', async () => {
-  const { buildProjectionTopicRisks } = await import('../../src/application/projection/build-projection-topic-risks.js');
+  const { buildProjectionTopicRisks } =
+    await import('../../src/application/projection/build-projection-topic-risks.js');
   const item = (id, score) => ({
     topicId: id,
     subjectId: 's1',
@@ -211,8 +226,9 @@ test('uma prioridade só: a Leitura não nomeia tópicos que concorrem com a Pr�
   });
   const candidates = [item('zz1', 10), item('zz2', 90), item('zz3', 50)];
   const risks = buildProjectionTopicRisks(candidates).map(risk => risk.topicId);
-  const reading = buildPreparationReading({ candidates: candidates.map(c => ({ ...c, subjectName: 'D' })) })
-    .pulling.map(p => p.text);
+  const reading = buildPreparationReading({
+    candidates: candidates.map(c => ({ ...c, subjectName: 'D' })),
+  }).pulling.map(p => p.text);
   assert.deepEqual(risks, ['zz2', 'zz3', 'zz1']);
   assert.doesNotMatch(reading.join(' '), /zz[123]/);
   assert.match(reading[0], /3 tópicos fracos/);
@@ -228,7 +244,10 @@ test('a contagem só inclui tópicos que estão na fila do Diagnóstico', () => 
 
 test('T56: a tendência da Prontidão usa os dois últimos fechamentos, não o delta do período', () => {
   const readiness = { value: 46, availableFactors: ['coverage', 'mastery', 'retention'] };
-  const pair = { previous: { date: '2026-11-01', score: 56 }, current: { date: '2026-11-08', score: 53 } };
+  const pair = {
+    previous: { date: '2026-11-01', score: 56 },
+    current: { date: '2026-11-08', score: 53 },
+  };
   // Com um período longo, o delta por período seria +10; a tendência continua −3 (os mesmos fechamentos).
   const reading = buildPreparationReading({
     model: { readiness, readinessDelta: 10, readinessClosingDelta: -3, readinessPair: pair },
@@ -247,7 +266,13 @@ test('leitura da preparação: com plano ativo e sem tempo planejado, a falta de
 });
 
 test('uma Próxima ação só: com outro item pendente no Plano de hoje, a sugestão do diagnóstico vira apoio', () => {
-  const planned = { subjectId: 'p', topicId: 'pt', subjectName: 'Português', topicName: 'Crase', plannedMinutes: 45 };
+  const planned = {
+    subjectId: 'p',
+    topicId: 'pt',
+    subjectName: 'Português',
+    topicName: 'Crase',
+    plannedMinutes: 45,
+  };
   const html = renderPreparationReading(
     buildPreparationReading({ nextBestAction: action(), plannedItem: planned })
   );
@@ -267,7 +292,10 @@ test('um número só de Prontidão: o fechamento é o principal e a prévia de h
     readiness: { value: 49, availableFactors: ['coverage', 'mastery', 'retention'] },
     readinessPair: { current: { date: '2026-12-06', score: 59 } },
   };
-  const { readiness } = buildPreparationReading({ model, lastClose: { score: 59, date: '2026-12-06' } }).howAmI;
+  const { readiness } = buildPreparationReading({
+    model,
+    lastClose: { score: 59, date: '2026-12-06' },
+  }).howAmI;
   assert.equal(readiness.value, 59);
   assert.match(readiness.asOf, /^fechamento de 06\/12/);
   assert.equal(readiness.preview, 'Prévia de hoje: 49 (10 pontos abaixo)');

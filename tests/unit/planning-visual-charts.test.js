@@ -232,7 +232,11 @@ test('alocação não repete a lista de disciplinas e mostra a divisão por tipo
   const subjects = Array.from({ length: 7 }, (_, i) => ({ id: `s${i}`, name: `Disciplina ${i}` }));
   const visual = buildWeeklyAllocationBarVisual({
     subjects,
-    planItems: subjects.map((subject, i) => ({ subjectId: subject.id, minutes: (i + 1) * 10, activityMix: { theory: (i + 1) * 5, questions: (i + 1) * 3, reviews: (i + 1) * 2 } })),
+    planItems: subjects.map((subject, i) => ({
+      subjectId: subject.id,
+      minutes: (i + 1) * 10,
+      activityMix: { theory: (i + 1) * 5, questions: (i + 1) * 3, reviews: (i + 1) * 2 },
+    })),
     weeklyCapacityMinutes: 280,
   });
   const html = renderAllocationBar({ visual });
@@ -243,13 +247,26 @@ test('alocação não repete a lista de disciplinas e mostra a divisão por tipo
 
 test('plano × estudado: ordem do plano, cinco maiores na lista, zeradas só em "Ver outras"', () => {
   const subjects = Array.from({ length: 8 }, (_, i) => ({ id: `s${i}`, name: `Disciplina ${i}` }));
-  const rows = subjects.map((s, i) => ({ subjectId: s.id, name: s.name, plannedMinutes: i < 6 ? (i + 1) * 10 : 0, studiedMinutes: i === 6 ? 25 : 0 }));
+  const rows = subjects.map((s, i) => ({
+    subjectId: s.id,
+    name: s.name,
+    plannedMinutes: i < 6 ? (i + 1) * 10 : 0,
+    studiedMinutes: i === 6 ? 25 : 0,
+  }));
   const visual = buildSubjectStudyDistributionVisual({ distributionRows: rows, subjects });
-  assert.deepEqual(visual.rows.slice(0, 3).map(r => r.name), ['Disciplina 5', 'Disciplina 4', 'Disciplina 3']);
+  assert.deepEqual(
+    visual.rows.slice(0, 3).map(r => r.name),
+    ['Disciplina 5', 'Disciplina 4', 'Disciplina 3']
+  );
   const html = renderGroupedBarChart({ rows: visual.rows, maxMinutes: visual.maxMinutes });
   const [main, more] = html.split('<details');
-  for (const n of [5, 4, 3, 2, 1]) assert.ok(main.includes(`Disciplina ${n}`), `Disciplina ${n} na lista`);
-  assert.ok(!main.includes('Disciplina 0') && !main.includes('Disciplina 7') && !main.includes('Disciplina 6'));
+  for (const n of [5, 4, 3, 2, 1])
+    assert.ok(main.includes(`Disciplina ${n}`), `Disciplina ${n} na lista`);
+  assert.ok(
+    !main.includes('Disciplina 0') &&
+      !main.includes('Disciplina 7') &&
+      !main.includes('Disciplina 6')
+  );
   assert.match(more, /Ver outras 3 disciplinas/);
   assert.match(more, /Disciplina 7/);
   assert.match(html, /Extra/);
@@ -280,8 +297,10 @@ test('renderGroupedBarChart — o texto de cada linha segue a ordem da legenda: 
 });
 
 test('distribuição identifica negligência mascarada, status distintos, ação Ajustar ciclo, alerta de mix e orientação de fase', async () => {
-  const { renderStudyDistribution } = await import('../../src/ui/renderers/study-distribution-renderer.js');
-  const { renderPlanImpactAlignment } = await import('../../src/ui/renderers/plan-impact-alignment-renderer.js');
+  const { renderStudyDistribution } =
+    await import('../../src/ui/renderers/study-distribution-renderer.js');
+  const { renderPlanImpactAlignment } =
+    await import('../../src/ui/renderers/plan-impact-alignment-renderer.js');
 
   const distHtml = renderStudyDistribution(
     {
@@ -289,11 +308,30 @@ test('distribuição identifica negligência mascarada, status distintos, ação
       plannedMinutes: 180,
       studiedMinutes: 240,
       rows: [
-        { subjectId: 's1', name: 'Português', plannedMinutes: 60, studiedMinutes: 240, plannedShare: 33, studiedShare: 100 },
-        { subjectId: 's2', name: 'Direito Penal', plannedMinutes: 120, studiedMinutes: 0, plannedShare: 67, studiedShare: 0 },
+        {
+          subjectId: 's1',
+          name: 'Português',
+          plannedMinutes: 60,
+          studiedMinutes: 240,
+          plannedShare: 33,
+          studiedShare: 100,
+        },
+        {
+          subjectId: 's2',
+          name: 'Direito Penal',
+          plannedMinutes: 120,
+          studiedMinutes: 0,
+          plannedShare: 67,
+          studiedShare: 0,
+        },
       ],
     },
-    { subjects: [{ id: 's1', name: 'Português' }, { id: 's2', name: 'Direito Penal' }] }
+    {
+      subjects: [
+        { id: 's1', name: 'Português' },
+        { id: 's2', name: 'Direito Penal' },
+      ],
+    }
   );
   assert.match(distHtml, /data-masked-negligence="true"/);
   assert.match(distHtml, /Direito Penal/);
@@ -303,8 +341,22 @@ test('distribuição identifica negligência mascarada, status distintos, ação
     {
       state: 'ready',
       rows: [
-        { subjectId: 's1', name: 'Português', plannedShare: 70, impactShare: 40, impactCount: 5, topicCount: 5 },
-        { subjectId: 's2', name: 'Penal', plannedShare: 30, impactShare: 60, impactCount: 5, topicCount: 5 },
+        {
+          subjectId: 's1',
+          name: 'Português',
+          plannedShare: 70,
+          impactShare: 40,
+          impactCount: 5,
+          topicCount: 5,
+        },
+        {
+          subjectId: 's2',
+          name: 'Penal',
+          plannedShare: 30,
+          impactShare: 60,
+          impactCount: 5,
+          topicCount: 5,
+        },
       ],
     },
     {}
@@ -313,7 +365,9 @@ test('distribuição identifica negligência mascarada, status distintos, ação
   assert.match(alignHtml, /não é fórmula automática de carga horária/);
 
   const allocVisual = buildWeeklyAllocationBarVisual({
-    planItems: [{ subjectId: 's1', minutes: 120, activityMix: { theory: 120, questions: 0, reviews: 0 } }],
+    planItems: [
+      { subjectId: 's1', minutes: 120, activityMix: { theory: 120, questions: 0, reviews: 0 } },
+    ],
     subjects: [{ id: 's1', name: 'Português' }],
     weeklyCapacityMinutes: 180,
   });

@@ -12,7 +12,10 @@ export interface AnalyticsLoginViewProps {
   hasBackendConfigured: boolean;
   hasClerkConfigured: boolean;
   allowLocalSandbox: boolean;
-  onSubmitCredentials: (identifier: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  onSubmitCredentials: (
+    identifier: string,
+    password: string
+  ) => Promise<{ ok: boolean; error?: string }>;
   onClerkSignIn?: () => Promise<void>;
   onEnterSandbox?: () => void;
   onSwitchAccount?: () => Promise<void>;
@@ -153,7 +156,8 @@ export function AnalyticsLoginView({
             </form>
           )}
 
-          {(hasClerkConfigured && onClerkSignIn) || (!hasBackendConfigured && allowLocalSandbox && onEnterSandbox) ? (
+          {(hasClerkConfigured && onClerkSignIn) ||
+          (!hasBackendConfigured && allowLocalSandbox && onEnterSandbox) ? (
             <div className="pt-4 border-t border-border-default space-y-2">
               {hasClerkConfigured && onClerkSignIn ? (
                 <Button

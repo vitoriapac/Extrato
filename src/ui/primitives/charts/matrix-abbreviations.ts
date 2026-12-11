@@ -21,7 +21,8 @@ export function matrixAbbreviations(names: string[]): Map<string, string> {
           sigla = `${key}·${letters(last).charAt(0)}`;
         }
         // Último recurso: o prefixo vai crescendo até a sigla ser única.
-        for (let size = 4; taken.has(sigla) && size <= 24; size++) sigla = letters(name).slice(0, size);
+        for (let size = 4; taken.has(sigla) && size <= 24; size++)
+          sigla = letters(name).slice(0, size);
         taken.add(sigla);
         result.set(name, sigla);
       });

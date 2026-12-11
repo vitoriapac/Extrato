@@ -141,7 +141,9 @@ export function AnalyticsPortalShell({ authService, backendConfig }: AnalyticsPo
               <Icon name="trending-up" size={20} />
               Portal de Analytics
             </span>
-            <Badge variant={session.isSandbox || viewModel.source === 'sandbox' ? 'warning' : 'success'}>
+            <Badge
+              variant={session.isSandbox || viewModel.source === 'sandbox' ? 'warning' : 'success'}
+            >
               {session.isSandbox
                 ? 'Sandbox local'
                 : viewModel.source === 'api'

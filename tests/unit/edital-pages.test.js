@@ -24,7 +24,10 @@ test('editais: só presets que o app importa, com a distribuição oficial da pr
   const bb = buildEditalPageModel('bb-escriturario');
   assert.equal(bb.official, true);
   assert.equal(bb.totalQuestions, 70);
-  assert.equal(bb.distribution.reduce((sum, row) => sum + row.questions, 0), 70);
+  assert.equal(
+    bb.distribution.reduce((sum, row) => sum + row.questions, 0),
+    70
+  );
   assert.equal(Math.round(bb.distribution.reduce((sum, row) => sum + row.sharePercent, 0)), 100);
   // Horas proporcionais aos pontos, em meias horas, perto da semana de referência.
   const hours = bb.distribution.reduce((sum, row) => sum + row.hoursPerWeek, 0);
@@ -37,7 +40,8 @@ test('editais: só presets que o app importa, com a distribuição oficial da pr
 });
 
 test('editais TJSP 2026: 70 questões por bloco, como nos editais 01 e 02/2026', () => {
-  const byName = model => Object.fromEntries(model.distribution.map(row => [row.name, row.questions]));
+  const byName = model =>
+    Object.fromEntries(model.distribution.map(row => [row.name, row.questions]));
   const oficial = buildEditalPageModel('tjsp-oficial-justica');
   assert.deepEqual(byName(oficial), {
     'Língua Portuguesa': 15,
@@ -59,7 +63,9 @@ test('editais TJSP 2026: 70 questões por bloco, como nos editais 01 e 02/2026',
   for (const model of [oficial, escrevente]) {
     assert.equal(model.totalQuestions, 70);
     // Sem estimativa de incidência: a de BB/Caixa não vaza para tópicos compartilhados.
-    assert.ok(model.subjects.every(subject => subject.topics.every(topic => topic.incidence === null)));
+    assert.ok(
+      model.subjects.every(subject => subject.topics.every(topic => topic.incidence === null))
+    );
     const html = renderEditalPageHtml(model);
     assert.match(html, /a nota vai de 0 a 10/);
     assert.doesNotMatch(html, /A incidência é uma estimativa/);
@@ -71,7 +77,8 @@ test('editais TJSP 2026: 70 questões por bloco, como nos editais 01 e 02/2026',
 });
 
 test('editais PC-SP 2023 e PRF 2021: distribuição oficial de cada prova', () => {
-  const byName = id => Object.fromEntries(buildEditalPageModel(id).distribution.map(row => [row.name, row.questions]));
+  const byName = id =>
+    Object.fromEntries(buildEditalPageModel(id).distribution.map(row => [row.name, row.questions]));
   const escrivao = {
     'Noções de Direito': 30,
     'Noções de Criminologia': 14,
@@ -83,8 +90,17 @@ test('editais PC-SP 2023 e PRF 2021: distribuição oficial de cada prova', () =
   assert.deepEqual(byName('pcsp-investigador'), escrivao);
   assert.equal(byName('pcsp-delegado')['Direitos Humanos'], 12);
   assert.equal(byName('pcsp-perito-criminal').Criminalística, 5);
-  assert.deepEqual(byName('prf-policial'), { 'Bloco I': 55, 'Legislação de Trânsito': 30, 'Bloco III': 35 });
-  for (const id of /** @type {const} */ (['pcsp-escrivao', 'pcsp-investigador', 'pcsp-delegado', 'pcsp-perito-criminal'])) {
+  assert.deepEqual(byName('prf-policial'), {
+    'Bloco I': 55,
+    'Legislação de Trânsito': 30,
+    'Bloco III': 35,
+  });
+  for (const id of /** @type {const} */ ([
+    'pcsp-escrivao',
+    'pcsp-investigador',
+    'pcsp-delegado',
+    'pcsp-perito-criminal',
+  ])) {
     const model = buildEditalPageModel(id);
     assert.equal(model.totalQuestions, 80);
     assert.match(renderEditalPageHtml(model), /a nota vai de 0 a 100/);
@@ -126,18 +142,33 @@ test('editais do lote 2 (PF 2025, BB TI, INSS, Receita, TSE): total e distribui�
   for (const [id, total, subject] of cases) {
     const model = buildEditalPageModel(id);
     assert.equal(model.totalQuestions, total, id);
-    assert.equal(model.distribution.reduce((n, row) => n + row.questions, 0), total, id);
-    assert.ok(model.subjects.some(s => s.name === subject), `${id}: falta ${subject}`);
+    assert.equal(
+      model.distribution.reduce((n, row) => n + row.questions, 0),
+      total,
+      id
+    );
+    assert.ok(
+      model.subjects.some(s => s.name === subject),
+      `${id}: falta ${subject}`
+    );
   }
 });
 
 test('editais: HTML com canônico, JSON-LD válido, botão de importar e sem quebrar a tag', () => {
   for (const id of EDITAL_PAGE_IDS) {
     const html = renderEditalPageHtml(buildEditalPageModel(id));
-    assert.match(html, new RegExp(`<link rel="canonical" href="https://extratoestudos.com.br/editais/${id}">`));
+    assert.match(
+      html,
+      new RegExp(`<link rel="canonical" href="https://extratoestudos.com.br/editais/${id}">`)
+    );
     assert.match(html, new RegExp(`href="/app\\?edital=${id}"`));
-    const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1]));
-    assert.deepEqual(blocks.map(block => block['@type']), ['Course', 'BreadcrumbList', 'FAQPage']);
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(
+      m => JSON.parse(m[1])
+    );
+    assert.deepEqual(
+      blocks.map(block => block['@type']),
+      ['Course', 'BreadcrumbList', 'FAQPage']
+    );
     assert.doesNotMatch(html, /<script(?! type="application\/ld\+json")/);
   }
   const index = renderEditalIndexHtml(EDITAL_PAGE_IDS.map(buildEditalPageModel));
@@ -152,7 +183,8 @@ test('editais: HTML com canônico, JSON-LD válido, botão de importar e sem que
 test('editais: todas as páginas estão no sitemap', () => {
   const sitemap = readFileSync(new URL('../../sitemap.xml', import.meta.url), 'utf8');
   assert.ok(sitemap.includes('<loc>https://extratoestudos.com.br/editais</loc>'));
-  for (const id of EDITAL_PAGE_IDS) assert.ok(sitemap.includes(`<loc>https://extratoestudos.com.br/editais/${id}</loc>`), id);
+  for (const id of EDITAL_PAGE_IDS)
+    assert.ok(sitemap.includes(`<loc>https://extratoestudos.com.br/editais/${id}</loc>`), id);
 });
 
 test('editais: ?edital= só aceita os publicados', () => {
@@ -179,7 +211,9 @@ test('editais: hubs por carreira cobrem 100% dos editais sem colisão de slug', 
     const hubHtml = renderEditalCareerHubHtml(hub, careerModels);
     assert.match(
       hubHtml,
-      new RegExp(`<link rel="canonical" href="https://extratoestudos\\.com\\.br/editais/${hub.slug}">`)
+      new RegExp(
+        `<link rel="canonical" href="https://extratoestudos\\.com\\.br/editais/${hub.slug}">`
+      )
     );
     assert.doesNotMatch(hubHtml, /<script(?! type="application\/ld\+json")/);
     assert.equal(emojiRegex.test(hubHtml), false);
@@ -210,7 +244,10 @@ test('editais: hubs por carreira cobrem 100% dos editais sem colisão de slug', 
   assert.ok(tjspModel);
   const related = selectRelatedEditais(tjspModel.id, models, 6);
   assert.equal(related.length, 6);
-  assert.equal(related.some(item => item.id === tjspModel.id), false);
+  assert.equal(
+    related.some(item => item.id === tjspModel.id),
+    false
+  );
   assert.equal(related[0].id, 'tjsp-oficial-justica');
 
   const relatedPageHtml = renderEditalPageHtml(tjspModel, models);
@@ -228,7 +265,10 @@ test('SEO #7 e exames nacionais (OAB e ENEM): foco nas top 3 matérias, <details
 
   const oab = buildEditalPageModel('oab-exame-ordem');
   assert.equal(oab.totalQuestions, 80);
-  assert.equal(oab.distribution.reduce((sum, r) => sum + r.questions, 0), 80);
+  assert.equal(
+    oab.distribution.reduce((sum, r) => sum + r.questions, 0),
+    80
+  );
   assert.equal(careerSlugForEditalId('oab-exame-ordem'), 'exames-nacionais');
   const oabHtml = renderEditalPageHtml(oab);
   assert.match(oabHtml, /Onde concentrar o foco nesta prova/);
@@ -236,7 +276,10 @@ test('SEO #7 e exames nacionais (OAB e ENEM): foco nas top 3 matérias, <details
 
   const enem = buildEditalPageModel('enem-matriz');
   assert.equal(enem.totalQuestions, 180);
-  assert.equal(enem.distribution.reduce((sum, r) => sum + r.questions, 0), 180);
+  assert.equal(
+    enem.distribution.reduce((sum, r) => sum + r.questions, 0),
+    180
+  );
   assert.equal(careerSlugForEditalId('enem-matriz'), 'exames-nacionais');
 
   const curadoTi = buildEditalPageModel('caixa-tbn-ti');

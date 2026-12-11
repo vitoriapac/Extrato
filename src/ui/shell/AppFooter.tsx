@@ -178,10 +178,8 @@ export function AppFooter({ onOpenLegal }: AppFooterProps) {
           <span>Planejamento, revisão e diagnóstico para concursos</span>
         </p>
         <p class="app-footer__signature-origin">
-          Feito com{' '}
-          <Icon name="heart" size={14} class="icon-inline app-footer__heart" />
-          <span class="sr-only">amor</span>{' '}
-          para estudantes brasileiros
+          Feito com <Icon name="heart" size={14} class="icon-inline app-footer__heart" />
+          <span class="sr-only">amor</span> para estudantes brasileiros
         </p>
       </div>
     </div>

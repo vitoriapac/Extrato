@@ -63,41 +63,59 @@ export const EXAM_TAGS = Object.freeze({
   TRT4_TECNICO_TECNOLOGIA_INFORMACAO: 'trt4-tecnico-tecnologia-informacao',
   TRT4_TECNICO_POLICIA_JUDICIAL: 'trt4-tecnico-policia-judicial',
   PETROBRAS_TECNICO_ENFERMAGEM_DO_TRABALHO: 'petrobras-tecnico-enfermagem-do-trabalho',
-  PETROBRAS_TECNICO_INSPECAO_DE_EQUIPAMENTOS_E_INSTALACOES: 'petrobras-tecnico-inspecao-de-equipamentos-e-instalacoes',
-  PETROBRAS_TECNICO_LOGISTICA_DE_TRANSPORTES_CONTROLE: 'petrobras-tecnico-logistica-de-transportes-controle',
+  PETROBRAS_TECNICO_INSPECAO_DE_EQUIPAMENTOS_E_INSTALACOES:
+    'petrobras-tecnico-inspecao-de-equipamentos-e-instalacoes',
+  PETROBRAS_TECNICO_LOGISTICA_DE_TRANSPORTES_CONTROLE:
+    'petrobras-tecnico-logistica-de-transportes-controle',
   PETROBRAS_TECNICO_MANUTENCAO_CALDEIRARIA: 'petrobras-tecnico-manutencao-caldeiraria',
   PETROBRAS_TECNICO_MANUTENCAO_ELETRICA: 'petrobras-tecnico-manutencao-eletrica',
   PETROBRAS_TECNICO_MANUTENCAO_INSTRUMENTACAO: 'petrobras-tecnico-manutencao-instrumentacao',
   PETROBRAS_TECNICO_MANUTENCAO_MECANICA: 'petrobras-tecnico-manutencao-mecanica',
   PETROBRAS_TECNICO_OPERACAO: 'petrobras-tecnico-operacao',
   PETROBRAS_TECNICO_LASTRO: 'petrobras-tecnico-lastro',
-  PETROBRAS_TECNICO_PROJETOS_CONSTRUCAO_E_MONTAGEM_EDIFICACOES: 'petrobras-tecnico-projetos-construcao-e-montagem-edificacoes',
-  PETROBRAS_TECNICO_PROJETOS_CONSTRUCAO_E_MONTAGEM_ELETRICA: 'petrobras-tecnico-projetos-construcao-e-montagem-eletrica',
-  PETROBRAS_TECNICO_PROJETOS_CONSTRUCAO_E_MONTAGEM_INSTRUMENTACAO: 'petrobras-tecnico-projetos-construcao-e-montagem-instrumentacao',
-  PETROBRAS_TECNICO_PROJETOS_CONSTRUCAO_E_MONTAGEM_MECANICA: 'petrobras-tecnico-projetos-construcao-e-montagem-mecanica',
+  PETROBRAS_TECNICO_PROJETOS_CONSTRUCAO_E_MONTAGEM_EDIFICACOES:
+    'petrobras-tecnico-projetos-construcao-e-montagem-edificacoes',
+  PETROBRAS_TECNICO_PROJETOS_CONSTRUCAO_E_MONTAGEM_ELETRICA:
+    'petrobras-tecnico-projetos-construcao-e-montagem-eletrica',
+  PETROBRAS_TECNICO_PROJETOS_CONSTRUCAO_E_MONTAGEM_INSTRUMENTACAO:
+    'petrobras-tecnico-projetos-construcao-e-montagem-instrumentacao',
+  PETROBRAS_TECNICO_PROJETOS_CONSTRUCAO_E_MONTAGEM_MECANICA:
+    'petrobras-tecnico-projetos-construcao-e-montagem-mecanica',
   PETROBRAS_TECNICO_QUIMICA_DE_PETROLEO: 'petrobras-tecnico-quimica-de-petroleo',
   PETROBRAS_TECNICO_SEGURANCA_DO_TRABALHO: 'petrobras-tecnico-seguranca-do-trabalho',
-  PETROBRAS_TECNICO_SUPRIMENTO_DE_BENS_E_SERVICOS_ADMINISTRACAO: 'petrobras-tecnico-suprimento-de-bens-e-servicos-administracao',
+  PETROBRAS_TECNICO_SUPRIMENTO_DE_BENS_E_SERVICOS_ADMINISTRACAO:
+    'petrobras-tecnico-suprimento-de-bens-e-servicos-administracao',
   PETROBRAS_SUPERIOR_ADMINISTRACAO: 'petrobras-superior-administracao',
-  PETROBRAS_SUPERIOR_ANALISE_COMERCIO_E_SUPRIMENTO: 'petrobras-superior-analise-comercio-e-suprimento',
+  PETROBRAS_SUPERIOR_ANALISE_COMERCIO_E_SUPRIMENTO:
+    'petrobras-superior-analise-comercio-e-suprimento',
   PETROBRAS_SUPERIOR_ANALISE_TRANSPORTE_MARITIMO: 'petrobras-superior-analise-transporte-maritimo',
-  PETROBRAS_SUPERIOR_ANALISTA_DE_SISTEMAS_ENGENHARIA_DE_SOFTWARE: 'petrobras-superior-analista-de-sistemas-engenharia-de-software',
-  PETROBRAS_SUPERIOR_ANALISTA_DE_SISTEMAS_INFRAESTRUTURA: 'petrobras-superior-analista-de-sistemas-infraestrutura',
-  PETROBRAS_SUPERIOR_ANALISTA_DE_SISTEMAS_PROCESSOS_DE_NEGOCIO: 'petrobras-superior-analista-de-sistemas-processos-de-negocio',
+  PETROBRAS_SUPERIOR_ANALISTA_DE_SISTEMAS_ENGENHARIA_DE_SOFTWARE:
+    'petrobras-superior-analista-de-sistemas-engenharia-de-software',
+  PETROBRAS_SUPERIOR_ANALISTA_DE_SISTEMAS_INFRAESTRUTURA:
+    'petrobras-superior-analista-de-sistemas-infraestrutura',
+  PETROBRAS_SUPERIOR_ANALISTA_DE_SISTEMAS_PROCESSOS_DE_NEGOCIO:
+    'petrobras-superior-analista-de-sistemas-processos-de-negocio',
   PETROBRAS_SUPERIOR_CIENCIA_DE_DADOS: 'petrobras-superior-ciencia-de-dados',
   PETROBRAS_SUPERIOR_ECONOMIA: 'petrobras-superior-economia',
   PETROBRAS_SUPERIOR_ENGENHARIA_AMBIENTAL: 'petrobras-superior-engenharia-ambiental',
   PETROBRAS_SUPERIOR_ENGENHARIA_CIVIL: 'petrobras-superior-engenharia-civil',
-  PETROBRAS_SUPERIOR_ENGENHARIA_DE_EQUIPAMENTOS_ELETRICA: 'petrobras-superior-engenharia-de-equipamentos-eletrica',
-  PETROBRAS_SUPERIOR_ENGENHARIA_DE_EQUIPAMENTOS_ELETRONICA: 'petrobras-superior-engenharia-de-equipamentos-eletronica',
-  PETROBRAS_SUPERIOR_ENGENHARIA_DE_EQUIPAMENTOS_INSPECAO: 'petrobras-superior-engenharia-de-equipamentos-inspecao',
-  PETROBRAS_SUPERIOR_ENGENHARIA_DE_EQUIPAMENTOS_MECANICA: 'petrobras-superior-engenharia-de-equipamentos-mecanica',
-  PETROBRAS_SUPERIOR_ENGENHARIA_DE_EQUIPAMENTOS_TERMINAIS_E_DUTOS: 'petrobras-superior-engenharia-de-equipamentos-terminais-e-dutos',
+  PETROBRAS_SUPERIOR_ENGENHARIA_DE_EQUIPAMENTOS_ELETRICA:
+    'petrobras-superior-engenharia-de-equipamentos-eletrica',
+  PETROBRAS_SUPERIOR_ENGENHARIA_DE_EQUIPAMENTOS_ELETRONICA:
+    'petrobras-superior-engenharia-de-equipamentos-eletronica',
+  PETROBRAS_SUPERIOR_ENGENHARIA_DE_EQUIPAMENTOS_INSPECAO:
+    'petrobras-superior-engenharia-de-equipamentos-inspecao',
+  PETROBRAS_SUPERIOR_ENGENHARIA_DE_EQUIPAMENTOS_MECANICA:
+    'petrobras-superior-engenharia-de-equipamentos-mecanica',
+  PETROBRAS_SUPERIOR_ENGENHARIA_DE_EQUIPAMENTOS_TERMINAIS_E_DUTOS:
+    'petrobras-superior-engenharia-de-equipamentos-terminais-e-dutos',
   PETROBRAS_SUPERIOR_ENGENHARIA_DE_PETROLEO: 'petrobras-superior-engenharia-de-petroleo',
   PETROBRAS_SUPERIOR_ENGENHARIA_DE_PROCESSAMENTO: 'petrobras-superior-engenharia-de-processamento',
   PETROBRAS_SUPERIOR_ENGENHARIA_DE_PRODUCAO: 'petrobras-superior-engenharia-de-producao',
-  PETROBRAS_SUPERIOR_ENGENHARIA_DE_SEGURANCA_DE_PROCESSO: 'petrobras-superior-engenharia-de-seguranca-de-processo',
-  PETROBRAS_SUPERIOR_ENGENHARIA_DE_SEGURANCA_DO_TRABALHO: 'petrobras-superior-engenharia-de-seguranca-do-trabalho',
+  PETROBRAS_SUPERIOR_ENGENHARIA_DE_SEGURANCA_DE_PROCESSO:
+    'petrobras-superior-engenharia-de-seguranca-de-processo',
+  PETROBRAS_SUPERIOR_ENGENHARIA_DE_SEGURANCA_DO_TRABALHO:
+    'petrobras-superior-engenharia-de-seguranca-do-trabalho',
   PETROBRAS_SUPERIOR_ENGENHARIA_NAVAL: 'petrobras-superior-engenharia-naval',
   PETROBRAS_SUPERIOR_GEOFISICA_FISICA: 'petrobras-superior-geofisica-fisica',
   PETROBRAS_SUPERIOR_GEOFISICA_GEOLOGIA: 'petrobras-superior-geofisica-geologia',
@@ -118,30 +136,41 @@ export const EXAM_TAGS = Object.freeze({
   TRANSPETRO_TECNICO_DUTOS_E_TERMINAIS: 'transpetro-tecnico-dutos-e-terminais',
   TRANSPETRO_TECNICO_ENFERMAGEM_DO_TRABALHO: 'transpetro-tecnico-enfermagem-do-trabalho',
   TRANSPETRO_TECNICO_FAIXA_DE_DUTOS: 'transpetro-tecnico-faixa-de-dutos',
-  TRANSPETRO_TECNICO_INSPECAO_DE_EQUIPAMENTOS_E_INSTALACOES: 'transpetro-tecnico-inspecao-de-equipamentos-e-instalacoes',
+  TRANSPETRO_TECNICO_INSPECAO_DE_EQUIPAMENTOS_E_INSTALACOES:
+    'transpetro-tecnico-inspecao-de-equipamentos-e-instalacoes',
   TRANSPETRO_TECNICO_MANUTENCAO_ELETRICA: 'transpetro-tecnico-manutencao-eletrica',
   TRANSPETRO_TECNICO_MANUTENCAO_ELETRONICA: 'transpetro-tecnico-manutencao-eletronica',
   TRANSPETRO_TECNICO_MANUTENCAO_INSTRUMENTACAO: 'transpetro-tecnico-manutencao-instrumentacao',
   TRANSPETRO_TECNICO_MANUTENCAO_MECANICA: 'transpetro-tecnico-manutencao-mecanica',
   TRANSPETRO_TECNICO_MONITORAMENTO_LOGISTICO: 'transpetro-tecnico-monitoramento-logistico',
   TRANSPETRO_TECNICO_NAVAL: 'transpetro-tecnico-naval',
-  TRANSPETRO_TECNICO_PROJETO_CONSTRUCAO_E_MONTAGEM_EDIFICACOES: 'transpetro-tecnico-projeto-construcao-e-montagem-edificacoes',
-  TRANSPETRO_TECNICO_PROJETO_CONSTRUCAO_E_MONTAGEM_MECANICA: 'transpetro-tecnico-projeto-construcao-e-montagem-mecanica',
+  TRANSPETRO_TECNICO_PROJETO_CONSTRUCAO_E_MONTAGEM_EDIFICACOES:
+    'transpetro-tecnico-projeto-construcao-e-montagem-edificacoes',
+  TRANSPETRO_TECNICO_PROJETO_CONSTRUCAO_E_MONTAGEM_MECANICA:
+    'transpetro-tecnico-projeto-construcao-e-montagem-mecanica',
   TRANSPETRO_TECNICO_QUIMICA_DO_PETROLEO: 'transpetro-tecnico-quimica-do-petroleo',
   TRANSPETRO_TECNICO_SEGURANCA: 'transpetro-tecnico-seguranca',
-  TRANSPETRO_TECNICO_SUPRIMENTO_DE_BENS_E_SERVICOS: 'transpetro-tecnico-suprimento-de-bens-e-servicos',
+  TRANSPETRO_TECNICO_SUPRIMENTO_DE_BENS_E_SERVICOS:
+    'transpetro-tecnico-suprimento-de-bens-e-servicos',
   TRANSPETRO_SUPERIOR_ADMINISTRACAO: 'transpetro-superior-administracao',
   TRANSPETRO_SUPERIOR_ADVOCACIA: 'transpetro-superior-advocacia',
   TRANSPETRO_SUPERIOR_ANALISE_AMBIENTAL: 'transpetro-superior-analise-ambiental',
-  TRANSPETRO_SUPERIOR_ANALISE_DE_SISTEMAS_INFRAESTRUTURA: 'transpetro-superior-analise-de-sistemas-infraestrutura',
-  TRANSPETRO_SUPERIOR_ANALISE_DE_SISTEMAS_PROCESSOS_DE_NEGOCIOS: 'transpetro-superior-analise-de-sistemas-processos-de-negocios',
+  TRANSPETRO_SUPERIOR_ANALISE_DE_SISTEMAS_INFRAESTRUTURA:
+    'transpetro-superior-analise-de-sistemas-infraestrutura',
+  TRANSPETRO_SUPERIOR_ANALISE_DE_SISTEMAS_PROCESSOS_DE_NEGOCIOS:
+    'transpetro-superior-analise-de-sistemas-processos-de-negocios',
   TRANSPETRO_SUPERIOR_ANALISE_DE_SISTEMAS_SAP: 'transpetro-superior-analise-de-sistemas-sap',
-  TRANSPETRO_SUPERIOR_ANALISE_DE_SISTEMAS_SEGURANCA_CIBERNETICA_E_DA_INFORMACAO: 'transpetro-superior-analise-de-sistemas-seguranca-cibernetica-e-da-informacao',
+  TRANSPETRO_SUPERIOR_ANALISE_DE_SISTEMAS_SEGURANCA_CIBERNETICA_E_DA_INFORMACAO:
+    'transpetro-superior-analise-de-sistemas-seguranca-cibernetica-e-da-informacao',
   TRANSPETRO_SUPERIOR_CIENCIA_DE_DADOS: 'transpetro-superior-ciencia-de-dados',
-  TRANSPETRO_SUPERIOR_COMERCIALIZACAO_E_LOGISTICA_COMERCIO_E_SUPRIMENTOS: 'transpetro-superior-comercializacao-e-logistica-comercio-e-suprimentos',
-  TRANSPETRO_SUPERIOR_COMERCIALIZACAO_E_LOGISTICA_TRANSPORTE_MARITIMO: 'transpetro-superior-comercializacao-e-logistica-transporte-maritimo',
-  TRANSPETRO_SUPERIOR_COMUNICACAO_SOCIAL_JORNALISMO: 'transpetro-superior-comunicacao-social-jornalismo',
-  TRANSPETRO_SUPERIOR_COMUNICACAO_SOCIAL_RELACOES_PUBLICAS: 'transpetro-superior-comunicacao-social-relacoes-publicas',
+  TRANSPETRO_SUPERIOR_COMERCIALIZACAO_E_LOGISTICA_COMERCIO_E_SUPRIMENTOS:
+    'transpetro-superior-comercializacao-e-logistica-comercio-e-suprimentos',
+  TRANSPETRO_SUPERIOR_COMERCIALIZACAO_E_LOGISTICA_TRANSPORTE_MARITIMO:
+    'transpetro-superior-comercializacao-e-logistica-transporte-maritimo',
+  TRANSPETRO_SUPERIOR_COMUNICACAO_SOCIAL_JORNALISMO:
+    'transpetro-superior-comunicacao-social-jornalismo',
+  TRANSPETRO_SUPERIOR_COMUNICACAO_SOCIAL_RELACOES_PUBLICAS:
+    'transpetro-superior-comunicacao-social-relacoes-publicas',
   TRANSPETRO_SUPERIOR_CONTABILIDADE: 'transpetro-superior-contabilidade',
   TRANSPETRO_SUPERIOR_ENFERMAGEM_DO_TRABALHO: 'transpetro-superior-enfermagem-do-trabalho',
   TRANSPETRO_SUPERIOR_ENGENHARIA_AMBIENTAL: 'transpetro-superior-engenharia-ambiental',
@@ -149,9 +178,12 @@ export const EXAM_TAGS = Object.freeze({
   TRANSPETRO_SUPERIOR_ENGENHARIA_DE_AUTOMACAO: 'transpetro-superior-engenharia-de-automacao',
   TRANSPETRO_SUPERIOR_ENGENHARIA_DE_INSPECAO: 'transpetro-superior-engenharia-de-inspecao',
   TRANSPETRO_SUPERIOR_ENGENHARIA_DE_PRODUCAO: 'transpetro-superior-engenharia-de-producao',
-  TRANSPETRO_SUPERIOR_ENGENHARIA_DE_SEGURANCA_DE_PROCESSO: 'transpetro-superior-engenharia-de-seguranca-de-processo',
-  TRANSPETRO_SUPERIOR_ENGENHARIA_DE_SEGURANCA_DO_TRABALHO: 'transpetro-superior-engenharia-de-seguranca-do-trabalho',
-  TRANSPETRO_SUPERIOR_ENGENHARIA_DE_TELECOMUNICACOES: 'transpetro-superior-engenharia-de-telecomunicacoes',
+  TRANSPETRO_SUPERIOR_ENGENHARIA_DE_SEGURANCA_DE_PROCESSO:
+    'transpetro-superior-engenharia-de-seguranca-de-processo',
+  TRANSPETRO_SUPERIOR_ENGENHARIA_DE_SEGURANCA_DO_TRABALHO:
+    'transpetro-superior-engenharia-de-seguranca-do-trabalho',
+  TRANSPETRO_SUPERIOR_ENGENHARIA_DE_TELECOMUNICACOES:
+    'transpetro-superior-engenharia-de-telecomunicacoes',
   TRANSPETRO_SUPERIOR_ENGENHARIA_ELETRICA: 'transpetro-superior-engenharia-eletrica',
   TRANSPETRO_SUPERIOR_ENGENHARIA_GEOTECNICA: 'transpetro-superior-engenharia-geotecnica',
   TRANSPETRO_SUPERIOR_ENGENHARIA_MECANICA: 'transpetro-superior-engenharia-mecanica',
@@ -254,7 +286,8 @@ export const EXAM_TAG_LABELS: Readonly<Record<string, string>> = Object.freeze({
   'correios-carteiro': 'Correios — Carteiro',
   'correios-analista-advogado': 'Correios — Advogado',
   'correios-analista-desenvolvimento': 'Correios — Analista de Sistemas — Desenvolvimento',
-  'correios-analista-infraestrutura-ti': 'Correios — Analista de Sistemas — Produção, Redes, Banco de Dados e Suporte',
+  'correios-analista-infraestrutura-ti':
+    'Correios — Analista de Sistemas — Produção, Redes, Banco de Dados e Suporte',
   'correios-analista-arquiteto': 'Correios — Arquiteto',
   'correios-analista-arquivologia': 'Correios — Arquivista',
   'correios-analista-assistente-social': 'Correios — Assistente Social',
@@ -263,7 +296,8 @@ export const EXAM_TAG_LABELS: Readonly<Record<string, string>> = Object.freeze({
   'correios-analista-eng-eletrica': 'Correios — Engenheiro Eletricista',
   'correios-analista-eng-eletronica': 'Correios — Engenheiro Eletrônico',
   'correios-analista-eng-mecanica': 'Correios — Engenheiro Mecânico',
-  'correios-analista-eng-telecom': 'Correios — Engenheiro de Redes de Comunicação e Telecomunicações',
+  'correios-analista-eng-telecom':
+    'Correios — Engenheiro de Redes de Comunicação e Telecomunicações',
   'camara-analista-legislativo': 'Câmara — Analista Legislativo',
   'camara-tecnico-legislativo': 'Câmara — Técnico Legislativo',
   'camara-policial-legislativo': 'Câmara — Policial Legislativo',
@@ -291,41 +325,58 @@ export const EXAM_TAG_LABELS: Readonly<Record<string, string>> = Object.freeze({
   'trt4-tecnico-tecnologia-informacao': 'TRT-4 — Tecnologia da Informação',
   'trt4-tecnico-policia-judicial': 'TRT-4 — Agente de Polícia Judicial',
   'petrobras-tecnico-enfermagem-do-trabalho': 'Petrobras — Técnico Enfermagem do Trabalho',
-  'petrobras-tecnico-inspecao-de-equipamentos-e-instalacoes': 'Petrobras — Técnico Inspeção de Equipamentos e Instalações',
-  'petrobras-tecnico-logistica-de-transportes-controle': 'Petrobras — Técnico Logística de Transportes – Controle',
+  'petrobras-tecnico-inspecao-de-equipamentos-e-instalacoes':
+    'Petrobras — Técnico Inspeção de Equipamentos e Instalações',
+  'petrobras-tecnico-logistica-de-transportes-controle':
+    'Petrobras — Técnico Logística de Transportes – Controle',
   'petrobras-tecnico-manutencao-caldeiraria': 'Petrobras — Técnico Manutenção – Caldeiraria',
   'petrobras-tecnico-manutencao-eletrica': 'Petrobras — Técnico Manutenção – Elétrica',
   'petrobras-tecnico-manutencao-instrumentacao': 'Petrobras — Técnico Manutenção – Instrumentação',
   'petrobras-tecnico-manutencao-mecanica': 'Petrobras — Técnico Manutenção – Mecânica',
   'petrobras-tecnico-operacao': 'Petrobras — Técnico Operação',
   'petrobras-tecnico-lastro': 'Petrobras — Técnico Operação de Lastro',
-  'petrobras-tecnico-projetos-construcao-e-montagem-edificacoes': 'Petrobras — Técnico Projetos, Construção e Montagem – Edificações',
-  'petrobras-tecnico-projetos-construcao-e-montagem-eletrica': 'Petrobras — Técnico Projetos, Construção e Montagem – Elétrica',
-  'petrobras-tecnico-projetos-construcao-e-montagem-instrumentacao': 'Petrobras — Técnico Projetos, Construção e Montagem – Instrumentação',
-  'petrobras-tecnico-projetos-construcao-e-montagem-mecanica': 'Petrobras — Técnico Projetos, Construção e Montagem – Mecânica',
+  'petrobras-tecnico-projetos-construcao-e-montagem-edificacoes':
+    'Petrobras — Técnico Projetos, Construção e Montagem – Edificações',
+  'petrobras-tecnico-projetos-construcao-e-montagem-eletrica':
+    'Petrobras — Técnico Projetos, Construção e Montagem – Elétrica',
+  'petrobras-tecnico-projetos-construcao-e-montagem-instrumentacao':
+    'Petrobras — Técnico Projetos, Construção e Montagem – Instrumentação',
+  'petrobras-tecnico-projetos-construcao-e-montagem-mecanica':
+    'Petrobras — Técnico Projetos, Construção e Montagem – Mecânica',
   'petrobras-tecnico-quimica-de-petroleo': 'Petrobras — Técnico Química de Petróleo',
   'petrobras-tecnico-seguranca-do-trabalho': 'Petrobras — Técnico Segurança do Trabalho',
-  'petrobras-tecnico-suprimento-de-bens-e-servicos-administracao': 'Petrobras — Técnico Suprimento de Bens e Serviços – Administração',
+  'petrobras-tecnico-suprimento-de-bens-e-servicos-administracao':
+    'Petrobras — Técnico Suprimento de Bens e Serviços – Administração',
   'petrobras-superior-administracao': 'Petrobras — Administração',
   'petrobras-superior-analise-comercio-e-suprimento': 'Petrobras — Análise – Comércio e Suprimento',
   'petrobras-superior-analise-transporte-maritimo': 'Petrobras — Análise – Transporte Marítimo',
-  'petrobras-superior-analista-de-sistemas-engenharia-de-software': 'Petrobras — Analista de Sistemas – Engenharia de Software',
-  'petrobras-superior-analista-de-sistemas-infraestrutura': 'Petrobras — Analista de Sistemas – Infraestrutura',
-  'petrobras-superior-analista-de-sistemas-processos-de-negocio': 'Petrobras — Analista de Sistemas – Processos de Negócio',
+  'petrobras-superior-analista-de-sistemas-engenharia-de-software':
+    'Petrobras — Analista de Sistemas – Engenharia de Software',
+  'petrobras-superior-analista-de-sistemas-infraestrutura':
+    'Petrobras — Analista de Sistemas – Infraestrutura',
+  'petrobras-superior-analista-de-sistemas-processos-de-negocio':
+    'Petrobras — Analista de Sistemas – Processos de Negócio',
   'petrobras-superior-ciencia-de-dados': 'Petrobras — Ciência de Dados',
   'petrobras-superior-economia': 'Petrobras — Economia',
   'petrobras-superior-engenharia-ambiental': 'Petrobras — Engenharia Ambiental',
   'petrobras-superior-engenharia-civil': 'Petrobras — Engenharia Civil',
-  'petrobras-superior-engenharia-de-equipamentos-eletrica': 'Petrobras — Engenharia de Equipamentos – Elétrica',
-  'petrobras-superior-engenharia-de-equipamentos-eletronica': 'Petrobras — Engenharia de Equipamentos – Eletrônica',
-  'petrobras-superior-engenharia-de-equipamentos-inspecao': 'Petrobras — Engenharia de Equipamentos – Inspeção',
-  'petrobras-superior-engenharia-de-equipamentos-mecanica': 'Petrobras — Engenharia de Equipamentos – Mecânica',
-  'petrobras-superior-engenharia-de-equipamentos-terminais-e-dutos': 'Petrobras — Engenharia de Equipamentos – Terminais e Dutos',
+  'petrobras-superior-engenharia-de-equipamentos-eletrica':
+    'Petrobras — Engenharia de Equipamentos – Elétrica',
+  'petrobras-superior-engenharia-de-equipamentos-eletronica':
+    'Petrobras — Engenharia de Equipamentos – Eletrônica',
+  'petrobras-superior-engenharia-de-equipamentos-inspecao':
+    'Petrobras — Engenharia de Equipamentos – Inspeção',
+  'petrobras-superior-engenharia-de-equipamentos-mecanica':
+    'Petrobras — Engenharia de Equipamentos – Mecânica',
+  'petrobras-superior-engenharia-de-equipamentos-terminais-e-dutos':
+    'Petrobras — Engenharia de Equipamentos – Terminais e Dutos',
   'petrobras-superior-engenharia-de-petroleo': 'Petrobras — Engenharia de Petróleo',
   'petrobras-superior-engenharia-de-processamento': 'Petrobras — Engenharia de Processamento',
   'petrobras-superior-engenharia-de-producao': 'Petrobras — Engenharia de Produção',
-  'petrobras-superior-engenharia-de-seguranca-de-processo': 'Petrobras — Engenharia de Segurança de Processo',
-  'petrobras-superior-engenharia-de-seguranca-do-trabalho': 'Petrobras — Engenharia de Segurança do Trabalho',
+  'petrobras-superior-engenharia-de-seguranca-de-processo':
+    'Petrobras — Engenharia de Segurança de Processo',
+  'petrobras-superior-engenharia-de-seguranca-do-trabalho':
+    'Petrobras — Engenharia de Segurança do Trabalho',
   'petrobras-superior-engenharia-naval': 'Petrobras — Engenharia Naval',
   'petrobras-superior-geofisica-fisica': 'Petrobras — Geofísica – Física',
   'petrobras-superior-geofisica-geologia': 'Petrobras — Geofísica – Geologia',
@@ -346,30 +397,40 @@ export const EXAM_TAG_LABELS: Readonly<Record<string, string>> = Object.freeze({
   'transpetro-tecnico-dutos-e-terminais': 'Transpetro — Dutos e Terminais',
   'transpetro-tecnico-enfermagem-do-trabalho': 'Transpetro — Enfermagem do Trabalho',
   'transpetro-tecnico-faixa-de-dutos': 'Transpetro — Faixa de Dutos',
-  'transpetro-tecnico-inspecao-de-equipamentos-e-instalacoes': 'Transpetro — Inspeção de Equipamentos e Instalações',
+  'transpetro-tecnico-inspecao-de-equipamentos-e-instalacoes':
+    'Transpetro — Inspeção de Equipamentos e Instalações',
   'transpetro-tecnico-manutencao-eletrica': 'Transpetro — Manutenção – Elétrica',
   'transpetro-tecnico-manutencao-eletronica': 'Transpetro — Manutenção – Eletrônica',
   'transpetro-tecnico-manutencao-instrumentacao': 'Transpetro — Manutenção – Instrumentação',
   'transpetro-tecnico-manutencao-mecanica': 'Transpetro — Manutenção – Mecânica',
   'transpetro-tecnico-monitoramento-logistico': 'Transpetro — Monitoramento Logístico',
   'transpetro-tecnico-naval': 'Transpetro — Naval',
-  'transpetro-tecnico-projeto-construcao-e-montagem-edificacoes': 'Transpetro — Projeto, Construção e Montagem – Edificações',
-  'transpetro-tecnico-projeto-construcao-e-montagem-mecanica': 'Transpetro — Projeto, Construção e Montagem – Mecânica',
+  'transpetro-tecnico-projeto-construcao-e-montagem-edificacoes':
+    'Transpetro — Projeto, Construção e Montagem – Edificações',
+  'transpetro-tecnico-projeto-construcao-e-montagem-mecanica':
+    'Transpetro — Projeto, Construção e Montagem – Mecânica',
   'transpetro-tecnico-quimica-do-petroleo': 'Transpetro — Química do Petróleo',
   'transpetro-tecnico-seguranca': 'Transpetro — Segurança',
   'transpetro-tecnico-suprimento-de-bens-e-servicos': 'Transpetro — Suprimento de Bens e Serviços',
   'transpetro-superior-administracao': 'Transpetro — Administração',
   'transpetro-superior-advocacia': 'Transpetro — Advocacia',
   'transpetro-superior-analise-ambiental': 'Transpetro — Análise Ambiental',
-  'transpetro-superior-analise-de-sistemas-infraestrutura': 'Transpetro — Análise de Sistemas – Infraestrutura',
-  'transpetro-superior-analise-de-sistemas-processos-de-negocios': 'Transpetro — Análise de Sistemas – Processos de Negócios',
+  'transpetro-superior-analise-de-sistemas-infraestrutura':
+    'Transpetro — Análise de Sistemas – Infraestrutura',
+  'transpetro-superior-analise-de-sistemas-processos-de-negocios':
+    'Transpetro — Análise de Sistemas – Processos de Negócios',
   'transpetro-superior-analise-de-sistemas-sap': 'Transpetro — Análise de Sistemas – SAP',
-  'transpetro-superior-analise-de-sistemas-seguranca-cibernetica-e-da-informacao': 'Transpetro — Análise de Sistemas – Segurança Cibernética e da Informação',
+  'transpetro-superior-analise-de-sistemas-seguranca-cibernetica-e-da-informacao':
+    'Transpetro — Análise de Sistemas – Segurança Cibernética e da Informação',
   'transpetro-superior-ciencia-de-dados': 'Transpetro — Ciência de Dados',
-  'transpetro-superior-comercializacao-e-logistica-comercio-e-suprimentos': 'Transpetro — Comercialização e Logística – Comércio e Suprimentos',
-  'transpetro-superior-comercializacao-e-logistica-transporte-maritimo': 'Transpetro — Comercialização e Logística – Transporte Marítimo',
-  'transpetro-superior-comunicacao-social-jornalismo': 'Transpetro — Comunicação Social – Jornalismo',
-  'transpetro-superior-comunicacao-social-relacoes-publicas': 'Transpetro — Comunicação Social – Relações Públicas',
+  'transpetro-superior-comercializacao-e-logistica-comercio-e-suprimentos':
+    'Transpetro — Comercialização e Logística – Comércio e Suprimentos',
+  'transpetro-superior-comercializacao-e-logistica-transporte-maritimo':
+    'Transpetro — Comercialização e Logística – Transporte Marítimo',
+  'transpetro-superior-comunicacao-social-jornalismo':
+    'Transpetro — Comunicação Social – Jornalismo',
+  'transpetro-superior-comunicacao-social-relacoes-publicas':
+    'Transpetro — Comunicação Social – Relações Públicas',
   'transpetro-superior-contabilidade': 'Transpetro — Contabilidade',
   'transpetro-superior-enfermagem-do-trabalho': 'Transpetro — Enfermagem do Trabalho',
   'transpetro-superior-engenharia-ambiental': 'Transpetro — Engenharia Ambiental',
@@ -377,9 +438,12 @@ export const EXAM_TAG_LABELS: Readonly<Record<string, string>> = Object.freeze({
   'transpetro-superior-engenharia-de-automacao': 'Transpetro — Engenharia de Automação',
   'transpetro-superior-engenharia-de-inspecao': 'Transpetro — Engenharia de Inspeção',
   'transpetro-superior-engenharia-de-producao': 'Transpetro — Engenharia de Produção',
-  'transpetro-superior-engenharia-de-seguranca-de-processo': 'Transpetro — Engenharia de Segurança de Processo',
-  'transpetro-superior-engenharia-de-seguranca-do-trabalho': 'Transpetro — Engenharia de Segurança do Trabalho',
-  'transpetro-superior-engenharia-de-telecomunicacoes': 'Transpetro — Engenharia de Telecomunicações',
+  'transpetro-superior-engenharia-de-seguranca-de-processo':
+    'Transpetro — Engenharia de Segurança de Processo',
+  'transpetro-superior-engenharia-de-seguranca-do-trabalho':
+    'Transpetro — Engenharia de Segurança do Trabalho',
+  'transpetro-superior-engenharia-de-telecomunicacoes':
+    'Transpetro — Engenharia de Telecomunicações',
   'transpetro-superior-engenharia-eletrica': 'Transpetro — Engenharia Elétrica',
   'transpetro-superior-engenharia-geotecnica': 'Transpetro — Engenharia Geotécnica',
   'transpetro-superior-engenharia-mecanica': 'Transpetro — Engenharia Mecânica',
@@ -455,7 +519,14 @@ export const EXAM_TAG_LABELS: Readonly<Record<string, string>> = Object.freeze({
   'oab-exame-ordem': 'OAB — Exame de Ordem 1ª Fase',
   'enem-matriz': 'ENEM — Matriz de Referência',
 });
-export const INSTITUTIONS = Object.freeze({ BB: 'bb', CAIXA: 'caixa', TJSP: 'tjsp', PCSP: 'pcsp', PRF: 'prf', PF: 'pf' });
+export const INSTITUTIONS = Object.freeze({
+  BB: 'bb',
+  CAIXA: 'caixa',
+  TJSP: 'tjsp',
+  PCSP: 'pcsp',
+  PRF: 'prf',
+  PF: 'pf',
+});
 export const EXAM_SOURCES = Object.freeze({
   'bb-escriturario-2023': Object.freeze({
     institution: 'bb',
@@ -1408,13 +1479,14 @@ export const EXAM_SOURCES = Object.freeze({
     official: true,
     label: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio)',
   }),
-  'transpetro-superior-analise-de-sistemas-seguranca-cibernetica-e-da-informacao-2026': Object.freeze({
-    institution: 'transpetro',
-    year: 2026,
-    role: 'Profissional Transpetro de Nível Superior — Análise de Sistemas – Segurança Cibernética e da Informação',
-    official: true,
-    label: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio)',
-  }),
+  'transpetro-superior-analise-de-sistemas-seguranca-cibernetica-e-da-informacao-2026':
+    Object.freeze({
+      institution: 'transpetro',
+      year: 2026,
+      role: 'Profissional Transpetro de Nível Superior — Análise de Sistemas – Segurança Cibernética e da Informação',
+      official: true,
+      label: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio)',
+    }),
   'transpetro-superior-ciencia-de-dados-2026': Object.freeze({
     institution: 'transpetro',
     year: 2026,
@@ -2051,7 +2123,7 @@ export const INSTITUTION_BADGES: Readonly<Record<string, string>> = Object.freez
   tse: 'TSE',
   correios: 'Correios',
   camara: 'Câmara',
-  'trt4': 'TRT-4',
+  trt4: 'TRT-4',
   petrobras: 'Petrobras',
   transpetro: 'Transpetro',
   cnu: 'CNU',

@@ -121,9 +121,11 @@ test('confirmar a demonstração solicita reinicialização na visão geral', ()
     },
     document = {
       getElementById: id =>
-        ({ demoIntroDialog: dialog, enterDemoBtn: enterButton, confirmDemoIntroBtn: confirmButton })[
-          id
-        ],
+        ({
+          demoIntroDialog: dialog,
+          enterDemoBtn: enterButton,
+          confirmDemoIntroBtn: confirmButton,
+        })[id],
       querySelectorAll: () => [],
     },
     controller = createDemoController({
@@ -199,7 +201,10 @@ test('?demo=1 abre a apresentação ao montar, e não reabre dentro da demo', ()
   const mountWith = isDemo => {
     const dialog = makeDialog();
     createDemoController({
-      document: { getElementById: id => (id === 'demoIntroDialog' ? dialog : null), querySelectorAll: () => [] },
+      document: {
+        getElementById: id => (id === 'demoIntroDialog' ? dialog : null),
+        querySelectorAll: () => [],
+      },
       storage: {},
       isDemo,
       getState: () => ({ subjects: [], studySessions: [] }),

@@ -207,7 +207,10 @@ test('validateBackupData aceita as metas de texto gravadas pelo início guiado (
       orcamentoRevisaoPct: null,
     },
   };
-  const ok = validateBackupData(payload, { ensureDefaults: () => {}, migrateState: (/** @type {any} */ state) => state });
+  const ok = validateBackupData(payload, {
+    ensureDefaults: () => {},
+    migrateState: (/** @type {any} */ state) => state,
+  });
   assert.equal(ok.valid, true, ok.valid === false ? ok.message : '');
 
   const bad = validateBackupData(

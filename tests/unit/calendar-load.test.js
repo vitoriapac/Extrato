@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderCalendarMonth } from '../../src/ui/renderers/calendar-renderer.js';
 
-const event = (date, status = 'Pendente') => ({ date, status, subject: 'S', label: 'Revisão', origem: 'Agenda' });
+const event = (date, status = 'Pendente') => ({
+  date,
+  status,
+  subject: 'S',
+  label: 'Revisão',
+  origem: 'Agenda',
+});
 
 test('calendário do mês: intensidade pelas revisões pendentes, com texto no nome do dia', () => {
   const { html } = renderCalendarMonth({
@@ -19,7 +25,12 @@ test('calendário do mês: intensidade pelas revisões pendentes, com texto no n
     escapeHtml: String,
     escapeAttr: String,
   });
-  const day = n => html.match(new RegExp(`<div class="month-day[^"]*"[^>]*><div class="day-number">${n}(<span[^<]*</span>)?</div>`))[0];
+  const day = n =>
+    html.match(
+      new RegExp(
+        `<div class="month-day[^"]*"[^>]*><div class="day-number">${n}(<span[^<]*</span>)?</div>`
+      )
+    )[0];
   assert.match(day(5), /load-3/);
   assert.match(day(5), /3 atividades pendentes/);
   assert.match(day(6), /load-1/);

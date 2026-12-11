@@ -1,7 +1,6 @@
 import { renderColumnChart } from '../primitives/charts/charts.js';
 import { renderChartFrame } from '../chart-components.js';
 
-
 interface GoalWeek {
   weekStart: string;
   weekEnd: string;
@@ -48,7 +47,10 @@ export function renderWeeklyHistorySeries({
     .filter(week => !week.beforeStart)
     .map(week => {
       const source = week.current
-        ? { plannedMinutes: execution.plannedMinutes || 0, studiedMinutes: execution.studiedMinutes || 0 }
+        ? {
+            plannedMinutes: execution.plannedMinutes || 0,
+            studiedMinutes: execution.studiedMinutes || 0,
+          }
         : closed.get(week.weekStart);
       return {
         label: `${formatDate(week.weekStart).slice(0, 5)} a ${formatDate(week.weekEnd).slice(0, 5)}`,
@@ -62,11 +64,7 @@ export function renderWeeklyHistorySeries({
     .filter(week => week.current || week.planned > 0 || week.studied > 0);
   const hasClosed = weeks.some(week => !week.current);
   const marks = (week: (typeof weeks)[number]) =>
-    !targets.length
-      ? '—'
-      : week.current
-        ? 'em andamento'
-        : `${week.met}/${targets.length}`;
+    !targets.length ? '—' : week.current ? 'em andamento' : `${week.met}/${targets.length}`;
   const columns = weeks.flatMap((week, index) => [
     {
       value: week.planned,
@@ -130,8 +128,7 @@ export function renderWeeklyHistorySeries({
       { label: 'Estudado', tone: 'primary' },
     ],
     chart,
-    emptyMessage:
-      'As semanas encerradas aparecem aqui à medida que você agenda e registra estudo.',
+    emptyMessage: 'As semanas encerradas aparecem aqui à medida que você agenda e registra estudo.',
     records: hasClosed
       ? `<details class="chart-frame__data"><summary>Ver dados</summary><table class="plan-execution-table"><caption class="sr-only">Agendado, estudado e metas cumpridas por semana</caption><thead><tr><th scope="col">Semana</th><th scope="col">Agendado</th><th scope="col">Estudado</th><th scope="col">Metas cumpridas</th></tr></thead><tbody>${rows}</tbody></table></details>`
       : '',

@@ -115,9 +115,7 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
     if (section.hidden) return;
 
     const active = getActiveTimer();
-    const subject = active.subjectId
-      ? getSubjectName(active.subjectId)
-      : 'Sessão livre';
+    const subject = active.subjectId ? getSubjectName(active.subjectId) : 'Sessão livre';
     const topic = active.topicId ? getTopicName(active.topicId) : '';
     const activityLabels: Record<string, string> = {
       study: 'Estudo teórico',
@@ -158,7 +156,9 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
       return;
     }
     mountPreact(
-      h(HtmlSlot, { html: renderGuidedStrategyHtml(strategy, active.strategyStep || 0, escapeHtml) }),
+      h(HtmlSlot, {
+        html: renderGuidedStrategyHtml(strategy, active.strategyStep || 0, escapeHtml),
+      }),
       el
     );
   }

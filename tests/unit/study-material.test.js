@@ -11,8 +11,14 @@ import { validateBackupData } from '../../src/storage/backup-validator.ts';
 import { createDefaultState } from '../../src/state/defaults.ts';
 
 test('sanitizeMaterialUrl aceita apenas http e https e bloqueia esquemas inseguros (MAT-07)', () => {
-  assert.equal(sanitizeMaterialUrl('https://example.com/aula-01.pdf'), 'https://example.com/aula-01.pdf');
-  assert.equal(sanitizeMaterialUrl('http://localhost:3000/material'), 'http://localhost:3000/material');
+  assert.equal(
+    sanitizeMaterialUrl('https://example.com/aula-01.pdf'),
+    'https://example.com/aula-01.pdf'
+  );
+  assert.equal(
+    sanitizeMaterialUrl('http://localhost:3000/material'),
+    'http://localhost:3000/material'
+  );
   assert.equal(sanitizeMaterialUrl('javascript:alert(1)'), null);
   assert.equal(sanitizeMaterialUrl('data:text/html,<script>alert(1)</script>'), null);
   assert.equal(sanitizeMaterialUrl('not-a-url'), null);

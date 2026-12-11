@@ -65,10 +65,7 @@ function buildRangeCellProps(score: ExamTodaySignals['score']): SignalCellProps 
       ? score.central - score.questionAccuracy
       : 0;
   // Simulados bem acima das questões costumam ser mais fáceis que a prova.
-  const questionsNote =
-    gap >= 10
-      ? 'simulados bem acima do acerto em questões'
-      : null;
+  const questionsNote = gap >= 10 ? 'simulados bem acima do acerto em questões' : null;
   const tone = !ref
     ? 'neutral'
     : high < ref.value

@@ -64,10 +64,7 @@ export const RECENCY_PLATEAU_DAYS = 150;
 export const RECENCY_HALF_LIFE_DAYS = 120;
 export const MIN_RECENCY_WEIGHT = 0.35;
 
-export function recencyWeight(
-  recordDate?: string | null,
-  referenceDate?: string | null
-): number {
+export function recencyWeight(recordDate?: string | null, referenceDate?: string | null): number {
   if (!recordDate || !referenceDate) return 1;
   const rec = parseLocalDate(recordDate);
   const ref = parseLocalDate(referenceDate);
@@ -142,9 +139,7 @@ export function calculateWeightedTopicPerformance(
     const rWeight = recencyWeight(q.date, referenceDate);
     if (rWeight < 1) recencyWeighted = true;
     const weight =
-      retryWeight *
-      rWeight *
-      (bancaWeighted && isTarget(q) ? TARGET_BANCA_QUESTION_WEIGHT : 1);
+      retryWeight * rWeight * (bancaWeighted && isTarget(q) ? TARGET_BANCA_QUESTION_WEIGHT : 1);
     if (q.retry) retryQuestions += resolved;
 
     const hasExplicitBlank = q.blank != null && String(q.blank) !== '';

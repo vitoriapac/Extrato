@@ -54,7 +54,11 @@ export function ConfirmPromptModal({
           {message}
         </p>
 
-        <div id="modalPromptGroup" hidden={!hasPrompt} class={hasPrompt ? 'flex flex-col gap-2 mt-4' : 'hidden'}>
+        <div
+          id="modalPromptGroup"
+          hidden={!hasPrompt}
+          class={hasPrompt ? 'flex flex-col gap-2 mt-4' : 'hidden'}
+        >
           {hasPrompt && (
             <>
               <InputField

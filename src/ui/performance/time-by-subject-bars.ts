@@ -15,8 +15,15 @@ export function renderTimeBySubjectBars(
   const all = (distribution?.slices || []).filter(slice => slice.seconds > 0);
   if (!all.length) return '';
   // O modelo já agrupa as menores em "Outras disciplinas" (id `__outras`); ela fica sempre por último.
-  const named = all.filter(slice => slice.subjectId !== '__outras').sort((a, b) => b.seconds - a.seconds);
-  const top = named.slice(0, TOP).map(slice => ({ name: slice.subjectName, seconds: slice.seconds, percentage: slice.percentage, colorSlot: slice.colorSlot as number | null }));
+  const named = all
+    .filter(slice => slice.subjectId !== '__outras')
+    .sort((a, b) => b.seconds - a.seconds);
+  const top = named.slice(0, TOP).map(slice => ({
+    name: slice.subjectName,
+    seconds: slice.seconds,
+    percentage: slice.percentage,
+    colorSlot: slice.colorSlot as number | null,
+  }));
   const rest = [...named.slice(TOP), ...all.filter(slice => slice.subjectId === '__outras')];
   if (rest.length)
     top.push({

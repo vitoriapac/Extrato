@@ -361,7 +361,10 @@ export function reorderStudyCycleBlocks(
   }));
 
   const resolvedIndex = activeBlockId
-    ? Math.max(0, renumbered.findIndex(b => b.id === activeBlockId))
+    ? Math.max(
+        0,
+        renumbered.findIndex(b => b.id === activeBlockId)
+      )
     : 0;
 
   return {
@@ -381,8 +384,7 @@ export function applyStudyCycleVersion(
   nowISO = new Date().toISOString()
 ): StudyCycleQueue {
   const prevVersion = Math.max(0, Number(currentCycle?.version) || 0);
-  const previousActiveId =
-    currentCycle?.blocks?.[currentCycle.currentBlockIndex]?.id || null;
+  const previousActiveId = currentCycle?.blocks?.[currentCycle.currentBlockIndex]?.id || null;
   const matchedIndex = previousActiveId
     ? nextDraft.blocks.findIndex(block => block.id === previousActiveId)
     : -1;
@@ -391,10 +393,7 @@ export function applyStudyCycleVersion(
       ? matchedIndex
       : Math.max(
           0,
-          Math.min(
-            Math.max(0, nextDraft.blocks.length - 1),
-            currentCycle?.currentBlockIndex || 0
-          )
+          Math.min(Math.max(0, nextDraft.blocks.length - 1), currentCycle?.currentBlockIndex || 0)
         );
   const totalDurationMinutes = nextDraft.blocks.reduce(
     (sum, block) => sum + (block.enabled === false ? 0 : block.durationMinutes),

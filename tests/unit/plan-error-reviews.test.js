@@ -37,13 +37,26 @@ test('erros viram revisão: um tópico por dia a partir de amanhã, sem duplicar
 });
 
 test('erros viram revisão: botão com plural e exclusivo do Pro', () => {
-  assert.match(renderToString(h(ErrorReviewAction, { count: 3, onSchedule: () => {} })), /Agendar revisão destes 3 tópicos/);
-  assert.match(renderToString(h(ErrorReviewAction, { count: 1, onSchedule: () => {} })), /Agendar revisão deste tópico/);
-  assert.equal(isEntitlementAllowed({ kind: 'error_review_plan', profile: null, isDemoMode: false }), false);
+  assert.match(
+    renderToString(h(ErrorReviewAction, { count: 3, onSchedule: () => {} })),
+    /Agendar revisão destes 3 tópicos/
+  );
+  assert.match(
+    renderToString(h(ErrorReviewAction, { count: 1, onSchedule: () => {} })),
+    /Agendar revisão deste tópico/
+  );
+  assert.equal(
+    isEntitlementAllowed({ kind: 'error_review_plan', profile: null, isDemoMode: false }),
+    false
+  );
   assert.equal(
     isEntitlementAllowed({
       kind: 'error_review_plan',
-      profile: { planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: '2099-01-01T00:00:00Z' },
+      profile: {
+        planTier: 'pro',
+        subscriptionStatus: 'active',
+        subscriptionPeriodEnd: '2099-01-01T00:00:00Z',
+      },
       isDemoMode: false,
     }),
     true

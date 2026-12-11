@@ -10,7 +10,10 @@ export const REFERRAL_CODE_REGEX = /^[A-Z0-9]{6,12}$/;
  */
 export function normalizeReferralCode(raw: string | null | undefined): string | null {
   if (typeof raw !== 'string') return null;
-  const cleaned = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const cleaned = raw
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
   if (!REFERRAL_CODE_REGEX.test(cleaned)) return null;
   return cleaned;
 }
@@ -35,10 +38,7 @@ export function extractReferralCodeFromSearch(search: string | null | undefined)
   if (!search) return null;
   const query = search.startsWith('?') ? search.slice(1) : search;
   const params = new URLSearchParams(query);
-  return (
-    normalizeReferralCode(params.get('ref')) ||
-    normalizeReferralCode(params.get('indicacao'))
-  );
+  return normalizeReferralCode(params.get('ref')) || normalizeReferralCode(params.get('indicacao'));
 }
 
 /**

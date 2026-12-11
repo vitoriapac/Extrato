@@ -54,8 +54,11 @@ export function createNavigationController({
     moreMenu = usePreactMobileMore ? null : document.getElementById('mobileMoreMenu');
   let activeMoreTab = 'dashboard';
   let mobileMoreOpen = false;
-  let activateTabRef: (requestedTab: string, updateHash?: boolean, reuse?: boolean) => boolean =
-    () => false;
+  let activateTabRef: (
+    requestedTab: string,
+    updateHash?: boolean,
+    reuse?: boolean
+  ) => boolean = () => false;
 
   const renderMobileMore = () => {
     if (!usePreactMobileMore || !mobileMoreMount) return;

@@ -135,7 +135,9 @@ export function catalogForExamTags(examTags: string[] = []) {
   const selected = new Set(examTags),
     // filtra antes de clonar: clonar a disciplina inteira por preset ficava quadrático com ~300 presets
     result = EXAM_CATALOG.flatMap(({ topics, ...group }) => {
-      const picked = topics.filter((item: Row) => item.examTags.some((tag: string) => selected.has(tag)));
+      const picked = topics.filter((item: Row) =>
+        item.examTags.some((tag: string) => selected.has(tag))
+      );
       return picked.length ? [{ ...clone(group), topics: picked.map(clone) }] : [];
     });
   if (selected.has(EXAM_TAGS.CAIXA_TI)) {

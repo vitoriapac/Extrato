@@ -61,7 +61,8 @@ export function buildVolatileMasteryViewModel({
   limit = 4,
 }: BuildVolatileMasteryParams = {}): VolatileMasteryViewModel {
   // Mapear tópicos e disciplinas
-  const topicMap: Record<string, { topicName: string; subjectId: string; subjectName: string }> = {};
+  const topicMap: Record<string, { topicName: string; subjectId: string; subjectName: string }> =
+    {};
 
   for (const sub of subjects) {
     if (sub.archived) continue;
@@ -111,7 +112,8 @@ export function buildVolatileMasteryViewModel({
 
     // Detecta volatilidade: status 'volatile' ou queda substancial >= 15 p.p.
     const drop = diagnostic.accuracyDrop ?? 0;
-    const isVolatile = diagnostic.status === 'volatile' || (drop >= 15 && (diagnostic.initialAccuracy ?? 0) >= 75);
+    const isVolatile =
+      diagnostic.status === 'volatile' || (drop >= 15 && (diagnostic.initialAccuracy ?? 0) >= 75);
 
     if (isVolatile && diagnostic.initialAccuracy !== null && diagnostic.spacedAccuracy !== null) {
       const isSevere = drop >= 25;

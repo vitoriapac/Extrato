@@ -33,7 +33,11 @@ export function buildPerformanceTrendViewModel(
   { questions }: { questions?: any[] } = {}
 ): PerformanceTrendViewModel {
   const targetScore = Number(state?.metas?.metaAprovacao) || 80;
-  const questoes = Array.isArray(questions) ? questions : Array.isArray(state?.questoes) ? state.questoes : [];
+  const questoes = Array.isArray(questions)
+    ? questions
+    : Array.isArray(state?.questoes)
+      ? state.questoes
+      : [];
   const simulados = Array.isArray(state?.simulados) ? state.simulados : [];
 
   // Filtrar questões válidas até hoje

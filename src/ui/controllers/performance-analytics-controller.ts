@@ -94,9 +94,7 @@ export function renderRadarSvg({
       const colorAttr = model.colorSlot
         ? `data-subject-color="${model.colorSlot}" class="radar-shape radar-series-${seriesIndex + 1} subject-color-${model.colorSlot}"`
         : `class="radar-shape radar-series-${seriesIndex + 1}"`;
-      const shape = complete
-        ? `<polygon ${colorAttr} points="${points.join(' ')}"></polygon>`
-        : '';
+      const shape = complete ? `<polygon ${colorAttr} points="${points.join(' ')}"></polygon>` : '';
       const dots = values
         .map((value, index) => {
           if (value === null) return '';
@@ -150,26 +148,22 @@ export function renderRadarAnalysisHtml(
   escapeHtml: (s: string) => string = defaultEscapeHtml
 ): string {
   return `<div class="radar-analysis">${selected
-    .map(
-      (model, index) => {
-        const keyColorClass = model.colorSlot
-          ? `subject-color-${model.colorSlot}`
-          : `radar-key-${index + 1}`;
-        const keyDataAttr = model.colorSlot
-          ? `data-subject-color="${model.colorSlot}"`
-          : '';
-        return `<section><h4><span class="radar-key ${keyColorClass}" ${keyDataAttr}></span>${escapeHtml(
-          model.name
-        )}</h4><p>${escapeHtml(model.interpretation)}</p><small>${model.availableAxes} de 5 eixos · evidência ${model.confidenceLabel.toLowerCase()}</small><dl>${axisMeta
-          .map(
-            ([key, label]) =>
-              `<div><dt>${label}</dt><dd>${
-                model.axes[key] === null ? 'Aguardando dados' : model.axes[key] + '/100'
-              }</dd></div>`
-          )
-          .join('')}</dl></section>`;
-      }
-    )
+    .map((model, index) => {
+      const keyColorClass = model.colorSlot
+        ? `subject-color-${model.colorSlot}`
+        : `radar-key-${index + 1}`;
+      const keyDataAttr = model.colorSlot ? `data-subject-color="${model.colorSlot}"` : '';
+      return `<section><h4><span class="radar-key ${keyColorClass}" ${keyDataAttr}></span>${escapeHtml(
+        model.name
+      )}</h4><p>${escapeHtml(model.interpretation)}</p><small>${model.availableAxes} de 5 eixos · evidência ${model.confidenceLabel.toLowerCase()}</small><dl>${axisMeta
+        .map(
+          ([key, label]) =>
+            `<div><dt>${label}</dt><dd>${
+              model.axes[key] === null ? 'Aguardando dados' : model.axes[key] + '/100'
+            }</dd></div>`
+        )
+        .join('')}</dl></section>`;
+    })
     .join('')}</div>`;
 }
 

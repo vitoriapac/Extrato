@@ -109,9 +109,14 @@ function findBookmarkTarget(
     ? allTopics.find(entry => entry.topic.id === preferredTopicId && entry.topic.bookmark)
     : null;
   const bookmarked = preferred || allTopics.find(entry => entry.topic.bookmark) || null;
-  const latestSession = [...sessions]
-    .filter(s => s && s.date)
-    .sort((a, b) => String(b.endedAt || b.createdAt || b.date).localeCompare(String(a.endedAt || a.createdAt || a.date)))[0] || null;
+  const latestSession =
+    [...sessions]
+      .filter(s => s && s.date)
+      .sort((a, b) =>
+        String(b.endedAt || b.createdAt || b.date).localeCompare(
+          String(a.endedAt || a.createdAt || a.date)
+        )
+      )[0] || null;
 
   return { bookmarked, latestSession };
 }
@@ -143,13 +148,17 @@ export function buildStudyCycleCopilotHint({
   } else if (mode === 'balanced') {
     parts.push('Modo Equilibrado distribui blocos iguais entre as disciplinas ativas.');
   } else if (mode === 'manual') {
-    parts.push('Modo Manual preserva a ordem personalizada dos blocos sem alterar voltas passadas.');
+    parts.push(
+      'Modo Manual preserva a ordem personalizada dos blocos sem alterar voltas passadas.'
+    );
   }
 
   const cycleMinutes = Number(totalDurationMinutes || cycle?.totalDurationMinutes || 0);
   if (weeklyCapacityMinutes > 0 && cycleMinutes > 0) {
     const daysPerLap = Math.max(1, Math.round((cycleMinutes / weeklyCapacityMinutes) * 7));
-    parts.push(`Com sua disponibilidade semanal, 1 volta completa leva cerca de ${daysPerLap} ${daysPerLap === 1 ? 'dia' : 'dias'}.`);
+    parts.push(
+      `Com sua disponibilidade semanal, 1 volta completa leva cerca de ${daysPerLap} ${daysPerLap === 1 ? 'dia' : 'dias'}.`
+    );
   }
 
   const currentBlock = cycle ? getCurrentCycleBlock(cycle) : null;
@@ -213,21 +222,26 @@ export function buildStudyCopilotViewModel(input: BuildStudyCopilotInput): Copil
 
   const limitations: string[] = [];
   if (!hasAnySubjects) {
-    limitations.push('Nenhuma disciplina cadastrada ainda; comece adicionando matérias ou um modelo de prova.');
+    limitations.push(
+      'Nenhuma disciplina cadastrada ainda; comece adicionando matérias ou um modelo de prova.'
+    );
   } else if (totalQuestions < 30) {
     limitations.push(
       `Amostra de ${totalQuestions} ${totalQuestions === 1 ? 'questão' : 'questões'} — abaixo de 30, domínio/100 e retenção/100 usam cautela estatística.`
     );
   }
   if (isDemo) {
-    limitations.push('Você está explorando o perfil de demonstração; nenhuma leitura altera seus dados.');
+    limitations.push(
+      'Você está explorando o perfil de demonstração; nenhuma leitura altera seus dados.'
+    );
   }
 
   // COP-01: O que estudar agora? Prioriza item planejado explícito (Visão Geral) ou bloco atual do Ciclo em Hoje.
   const hasPlannedNext = Boolean(plannedNextItem?.subjectId && plannedNextItem?.topicId);
   const currentCycleBlock =
     studyCycle && studyCycle.status !== 'paused' ? getCurrentCycleBlock(studyCycle) : null;
-  const preferCycleNow = executionMode === 'sequence' && Boolean(currentCycleBlock) && !hasPlannedNext;
+  const preferCycleNow =
+    executionMode === 'sequence' && Boolean(currentCycleBlock) && !hasPlannedNext;
 
   const whatNowHeadline = hasPlannedNext
     ? `${plannedNextItem!.subjectName || 'Disciplina'} — ${plannedNextItem!.topicName || 'Tópico'}`
@@ -240,7 +254,7 @@ export function buildStudyCopilotViewModel(input: BuildStudyCopilotInput): Copil
           : 'Sem ação prioritária elegível agora';
 
   const cycleBlockMinutes = currentCycleBlock
-    ? currentCycleBlock.remainingMinutes ?? currentCycleBlock.durationMinutes
+    ? (currentCycleBlock.remainingMinutes ?? currentCycleBlock.durationMinutes)
     : 0;
 
   const whatNowBody = hasPlannedNext
@@ -257,11 +271,12 @@ export function buildStudyCopilotViewModel(input: BuildStudyCopilotInput): Copil
     question: 'O que estudar agora?',
     headline: whatNowHeadline,
     body: whatNowBody,
-    evidenceSummary: preferCycleNow && currentCycleBlock
-      ? `Volta ${(studyCycle?.completedCyclesCount || 0) + 1} · ${formatPlanMinutes(cycleBlockMinutes)} na fila do ciclo.`
-      : canonicalAction
-        ? `Prioridade ${Math.round(Number(canonicalAction.priority) || 0)}/100 · ${/^(alta|média|baixa)$/i.test(nextBest.evidence) ? `evidência ${nextBest.evidence.toLowerCase()}` : nextBest.evidence}`
-        : null,
+    evidenceSummary:
+      preferCycleNow && currentCycleBlock
+        ? `Volta ${(studyCycle?.completedCyclesCount || 0) + 1} · ${formatPlanMinutes(cycleBlockMinutes)} na fila do ciclo.`
+        : canonicalAction
+          ? `Prioridade ${Math.round(Number(canonicalAction.priority) || 0)}/100 · ${/^(alta|média|baixa)$/i.test(nextBest.evidence) ? `evidência ${nextBest.evidence.toLowerCase()}` : nextBest.evidence}`
+          : null,
     limitations: [...limitations],
     actionLabel: hasPlannedNext
       ? 'Seguir próximo bloco do plano'
@@ -292,9 +307,10 @@ export function buildStudyCopilotViewModel(input: BuildStudyCopilotInput): Copil
   // COP-02: Por quê? (prova x você x ação)
   const masteryVal = canonicalAction?.evidence?.mastery;
   const retentionVal = canonicalAction?.evidence?.retention;
-  const reasons = Array.isArray(nextBest.reasons) && nextBest.reasons.length
-    ? nextBest.reasons.join(' · ')
-    : topRec?.reasons?.join(' · ') || null;
+  const reasons =
+    Array.isArray(nextBest.reasons) && nextBest.reasons.length
+      ? nextBest.reasons.join(' · ')
+      : topRec?.reasons?.join(' · ') || null;
 
   const whyThis: CopilotAnswer = {
     key: 'why_this',
@@ -476,11 +492,18 @@ export function buildStudyCopilotViewModel(input: BuildStudyCopilotInput): Copil
     recommendationId: canonicalAction?.recommendationId || topRec?.recommendationId || null,
     title: whatNow.headline,
     evidence: hasEvidence
-      ? whatNow.evidenceSummary || `${sessions.length} sessões · ${formatDecimal(totalQuestions)} questões`
+      ? whatNow.evidenceSummary ||
+        `${sessions.length} sessões · ${formatDecimal(totalQuestions)} questões`
       : 'Sem dados suficientes para recomendação personalizada.',
     limitations,
     action: canonicalAction,
-    source: preferCycleNow ? 'cycle' : canonicalAction ? 'today' : !hasAnySubjects ? 'empty' : 'diagnosis',
+    source: preferCycleNow
+      ? 'cycle'
+      : canonicalAction
+        ? 'today'
+        : !hasAnySubjects
+          ? 'empty'
+          : 'diagnosis',
     generatedAt: nowISO,
     confidence: {
       level: confidenceLevel,
@@ -532,9 +555,7 @@ export function revalidateCopilotAction(
     };
   }
 
-  const subject = action.subjectId
-    ? subjects.find(s => s && s.id === action.subjectId)
-    : null;
+  const subject = action.subjectId ? subjects.find(s => s && s.id === action.subjectId) : null;
   if (action.subjectId && (!subject || subject.archived)) {
     return {
       valid: false,
@@ -555,9 +576,7 @@ export function revalidateCopilotAction(
     };
   }
 
-  const candidate = action.topicId
-    ? candidates.find(c => c.topicId === action.topicId)
-    : null;
+  const candidate = action.topicId ? candidates.find(c => c.topicId === action.topicId) : null;
   if (candidate && candidate.blockedPrerequisites?.length) {
     return {
       valid: false,
@@ -572,7 +591,10 @@ export function revalidateCopilotAction(
   return {
     valid: true,
     changed: Boolean(currentTop && !matchesTop),
-    reason: currentTop && !matchesTop ? 'A prioridade principal mudou desde a última leitura.' : undefined,
+    reason:
+      currentTop && !matchesTop
+        ? 'A prioridade principal mudou desde a última leitura.'
+        : undefined,
     currentTop,
   };
 }

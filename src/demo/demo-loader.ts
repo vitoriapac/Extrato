@@ -5,9 +5,9 @@ let pending: Promise<DemoGenerator> | null = null;
 
 /** Loads src/demo.bundle.js once (precached by the service worker) and returns its generator. */
 export function loadDemoGenerator(doc: Document = document): Promise<DemoGenerator> {
-  const ready = () => (globalThis as Record<string, any>).StudyTrackDemo?.generateDemoData as
-    | DemoGenerator
-    | undefined;
+  const ready = () =>
+    (globalThis as Record<string, any>).StudyTrackDemo?.generateDemoData as
+      DemoGenerator | undefined;
   if (ready()) return Promise.resolve(ready()!);
   if (!pending) {
     const version =
@@ -22,7 +22,9 @@ export function loadDemoGenerator(doc: Document = document): Promise<DemoGenerat
           : reject(new Error('A demonstração não carregou corretamente.'));
       script.onerror = () =>
         reject(
-          new Error('Não foi possível carregar a demonstração. Conecte-se à internet e tente novamente.')
+          new Error(
+            'Não foi possível carregar a demonstração. Conecte-se à internet e tente novamente.'
+          )
         );
       doc.head.appendChild(script);
     }).catch(error => {

@@ -45,8 +45,7 @@ export function buildCompositeScoreProjection({
   essayMinPercent = null,
 }: CompositeScoreProjectionInput): CompositeScoreProjectionResult {
   const rawWeight = Number(essayWeightPercent);
-  const essayW =
-    Number.isFinite(rawWeight) && rawWeight > 0 && rawWeight < 100 ? rawWeight : 0;
+  const essayW = Number.isFinite(rawWeight) && rawWeight > 0 && rawWeight < 100 ? rawWeight : 0;
   const objW = 100 - essayW;
 
   if (!objectiveBand || essayW <= 0) {

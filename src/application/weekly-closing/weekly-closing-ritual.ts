@@ -307,9 +307,7 @@ export function buildWeeklyClosingRitualViewModel(options: BuildWeeklyClosingRit
       needsAttention.push(weeklyClose.mainRisk.message);
     }
     if (window.isPartialCurrentWeek && needsAttention.length < 2) {
-      needsAttention.push(
-        'Semana em andamento: os números vão só até hoje.'
-      );
+      needsAttention.push('Semana em andamento: os números vão só até hoje.');
     } else if (resolved > 0 && resolved < 30 && needsAttention.length < 2) {
       needsAttention.push(
         'Amostra de questões ainda curta na semana; acompanhe junto ao resumo dos últimos 7 dias antes de concluir tendência.'

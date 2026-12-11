@@ -23,7 +23,9 @@ test('dados antigos ganham cor por disciplina, editável e persistida, com o nom
       name,
       archived: false,
       createdAt: '2026-10-01T12:00:00-03:00',
-      topics: [{ id: `color-topic-${index}`, name: 'Tópico', status: 'Não iniciado', archived: false }],
+      topics: [
+        { id: `color-topic-${index}`, name: 'Tópico', status: 'Não iniciado', archived: false },
+      ],
     })),
   };
   await page.addInitScript(value => {

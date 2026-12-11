@@ -1,5 +1,9 @@
 import { formatInteger } from '../../core/format-number.js';
-import { renderChartEmptyState, renderChartFrame, renderChartTooltip } from '../chart-components.js';
+import {
+  renderChartEmptyState,
+  renderChartFrame,
+  renderChartTooltip,
+} from '../chart-components.js';
 import { formatPercent } from '../../core/format-number.js';
 import { chartSize } from '../primitives/charts/chart-size.js';
 type FormatDate = (date: string) => string;
@@ -41,7 +45,9 @@ export function renderQuestionEvolution(
       ? 0
       : ((times[index] - times[0]) / span) * (width - left - right));
   // Escala ajustada aos dados (como nos simulados): com 2 ou 3 pontos, 0 a 100 deixaria a linha achatada.
-  const goal = Number.isFinite(targetPercent) ? Math.max(0, Math.min(100, targetPercent as number)) : null;
+  const goal = Number.isFinite(targetPercent)
+    ? Math.max(0, Math.min(100, targetPercent as number))
+    : null;
   const values: number[] = [
     ...model.buckets
       .map((item: any) => item.movingAccuracy)
@@ -119,11 +125,17 @@ export function renderQuestionEvolution(
         ' a ' +
         label(model.buckets.at(-1), model.monthly, formatDate)
       : '',
-    evidence: formatInteger(model.resolved) + ' questões no recorte · ' + formatPercent(model.accuracy) + ' de acerto',
+    evidence:
+      formatInteger(model.resolved) +
+      ' questões no recorte · ' +
+      formatPercent(model.accuracy) +
+      ' de acerto',
     legend: [
       { label: 'Acerto (média móvel)', tone: 'primary' },
       ...(goal === null ? [] : [{ label: `Meta de acerto (${goal}%)`, tone: 'target' }]),
-      ...(model.buckets.some((item: any) => item.movingAccuracy === null) ? [{ label: 'Amostra pequena (menos de 30 questões)', tone: 'muted' }] : []),
+      ...(model.buckets.some((item: any) => item.movingAccuracy === null)
+        ? [{ label: 'Amostra pequena (menos de 30 questões)', tone: 'muted' }]
+        : []),
     ],
     chart: model.state === 'ready' ? chart : expandActionHtml ? chart : '',
     emptyMessage:

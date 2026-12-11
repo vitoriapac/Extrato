@@ -23,7 +23,9 @@ const build = (/** @type {any} */ o) =>
   buildPreEditalSummary({ state: mk(), today: '2026-12-01', topics: [], retention: null, ...o });
 
 test('cobertura conta Em andamento, Revisão e Concluído', () => {
-  const topics = ['Não iniciado', 'Em andamento', 'Revisão', 'Concluído'].map((status) => ({ status }));
+  const topics = ['Não iniciado', 'Em andamento', 'Revisão', 'Concluído'].map(status => ({
+    status,
+  }));
   assert.deepEqual(build({ topics }).coverage, { studied: 3, total: 4, pct: 75 });
 });
 

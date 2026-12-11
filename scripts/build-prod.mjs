@@ -47,7 +47,14 @@ const STYLE_FILES = [
 ];
 
 // src/chunks: pedaços do app (ESM com divisão de código), nomes com hash.
-const STATIC_DIRECTORIES = ['icons', 'fonts', 'assets/landing', 'assets/og', 'assets/achievements', 'src/chunks'];
+const STATIC_DIRECTORIES = [
+  'icons',
+  'fonts',
+  'assets/landing',
+  'assets/og',
+  'assets/achievements',
+  'src/chunks',
+];
 
 const cloudflareHeaders = csp => `/*
   Content-Security-Policy: ${csp}; frame-ancestors 'none'
@@ -130,25 +137,45 @@ export async function buildProductionDist({
 
   execFileSync(
     process.execPath,
-    ['--import', './scripts/ts-resolve-hook.mjs', resolve(rootDir, 'scripts/build-edital-pages.mjs'), outDir],
+    [
+      '--import',
+      './scripts/ts-resolve-hook.mjs',
+      resolve(rootDir, 'scripts/build-edital-pages.mjs'),
+      outDir,
+    ],
     { cwd: rootDir, stdio: 'inherit' }
   );
 
   execFileSync(
     process.execPath,
-    ['--import', './scripts/ts-resolve-hook.mjs', resolve(rootDir, 'scripts/build-guide-pages.mjs'), outDir],
+    [
+      '--import',
+      './scripts/ts-resolve-hook.mjs',
+      resolve(rootDir, 'scripts/build-guide-pages.mjs'),
+      outDir,
+    ],
     { cwd: rootDir, stdio: 'inherit' }
   );
 
   execFileSync(
     process.execPath,
-    ['--import', './scripts/ts-resolve-hook.mjs', resolve(rootDir, 'scripts/build-tool-pages.mjs'), outDir],
+    [
+      '--import',
+      './scripts/ts-resolve-hook.mjs',
+      resolve(rootDir, 'scripts/build-tool-pages.mjs'),
+      outDir,
+    ],
     { cwd: rootDir, stdio: 'inherit' }
   );
 
   execFileSync(
     process.execPath,
-    ['--import', './scripts/ts-resolve-hook.mjs', resolve(rootDir, 'scripts/build-catalog-presets.mjs'), outDir],
+    [
+      '--import',
+      './scripts/ts-resolve-hook.mjs',
+      resolve(rootDir, 'scripts/build-catalog-presets.mjs'),
+      outDir,
+    ],
     { cwd: rootDir, stdio: 'inherit' }
   );
 

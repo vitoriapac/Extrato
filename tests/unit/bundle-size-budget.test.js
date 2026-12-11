@@ -24,7 +24,10 @@ const BUDGET_GZIP = {
 for (const [name, limit] of Object.entries(BUDGET_GZIP)) {
   test(`${name} cabe no orçamento de ${limit.toLocaleString('pt-BR')} bytes gzip`, () => {
     const gzip = gzipOf(resolve(src, name));
-    assert.ok(gzip <= limit, `${name} está com ${gzip} bytes gzip (limite ${limit}). Rode npm run report:bundle.`);
+    assert.ok(
+      gzip <= limit,
+      `${name} está com ${gzip} bytes gzip (limite ${limit}). Rode npm run report:bundle.`
+    );
   });
 }
 
@@ -37,18 +40,36 @@ const STARTUP_BUDGET_GZIP = 664_000;
 
 test(`abertura do app (principal + pré-carregados) cabe em ${STARTUP_BUDGET_GZIP.toLocaleString('pt-BR')} bytes gzip`, () => {
   const index = readFileSync(resolve(root, 'index.html'), 'utf8');
-  const preloaded = [...index.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map(match => match[1]);
+  const preloaded = [...index.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map(
+    match => match[1]
+  );
   assert.ok(preloaded.length > 0, 'index.html sem modulepreload: rode npm run build.');
-  const total = gzipOf(resolve(src, 'app.bundle.js')) + preloaded.reduce((sum, path) => sum + gzipOf(resolve(root, path)), 0);
-  assert.ok(total <= STARTUP_BUDGET_GZIP, `abertura está com ${total} bytes gzip (limite ${STARTUP_BUDGET_GZIP}).`);
+  const total =
+    gzipOf(resolve(src, 'app.bundle.js')) +
+    preloaded.reduce((sum, path) => sum + gzipOf(resolve(root, path)), 0);
+  assert.ok(
+    total <= STARTUP_BUDGET_GZIP,
+    `abertura está com ${total} bytes gzip (limite ${STARTUP_BUDGET_GZIP}).`
+  );
 });
 
 test('service-worker.js não pré-carrega o catálogo pesado de editais no install do PWA', () => {
   const sw = readFileSync(resolve(root, 'service-worker.js'), 'utf8');
   const shell = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/)?.[1] || '';
-  assert.ok(shell.includes('src/demo.bundle.js'), 'APP_SHELL deve preservar demo.bundle.js para offline F11.');
-  assert.equal(/exam-catalog\.bundle\.js/.test(shell), false, 'exam-catalog.bundle.js não pode entrar no pré-cache síncrono.');
-  assert.equal(/chunks\/exam-presets-/.test(shell), false, 'chunks/exam-presets-* não pode entrar no pré-cache síncrono.');
+  assert.ok(
+    shell.includes('src/demo.bundle.js'),
+    'APP_SHELL deve preservar demo.bundle.js para offline F11.'
+  );
+  assert.equal(
+    /exam-catalog\.bundle\.js/.test(shell),
+    false,
+    'exam-catalog.bundle.js não pode entrar no pré-cache síncrono.'
+  );
+  assert.equal(
+    /chunks\/exam-presets-/.test(shell),
+    false,
+    'chunks/exam-presets-* não pode entrar no pré-cache síncrono.'
+  );
 });
 
 test('src/chunks/ não contém monolitos exam-presets-*.js nem chunks acima de 300 KB gzip', () => {
@@ -65,4 +86,3 @@ test('src/chunks/ não contém monolitos exam-presets-*.js nem chunks acima de 3
     assert.ok(gzip <= 300_000, `src/chunks/${name} excedeu 300.000 bytes gzip (${gzip}).`);
   }
 });
-

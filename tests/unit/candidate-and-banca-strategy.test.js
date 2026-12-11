@@ -23,7 +23,11 @@ test('candidate-profile — veterano pula Construção e inicia direto em Consol
 });
 
 test('banca-strategy-policy — sugere proporções por banca e preserva Reta Final', () => {
-  const fcc = suggestBancaRatios({ banca: 'FCC', phaseState: 'construction', candidateProfile: 'iniciante' });
+  const fcc = suggestBancaRatios({
+    banca: 'FCC',
+    phaseState: 'construction',
+    candidateProfile: 'iniciante',
+  });
   assert.equal(fcc.banca, 'FCC');
   assert.ok(fcc.recommendedBlocks.includes('Bloco de Lei Seca'));
   assert.equal(fcc.editable, true);

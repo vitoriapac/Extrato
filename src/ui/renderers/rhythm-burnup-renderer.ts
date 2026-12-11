@@ -18,7 +18,8 @@ export interface BurnupInput {
  */
 export function renderRhythmBurnup(input: BurnupInput) {
   const { totalTopics: total, completedTopics: done, history, daysToExam } = input;
-  if (!total || done >= total || daysToExam == null || daysToExam <= 0 || !history.length) return '';
+  if (!total || done >= total || daysToExam == null || daysToExam <= 0 || !history.length)
+    return '';
   const rate = Math.max(0, Number(input.ratePerDay) || 0);
   const past = Math.max(...history.map(point => point.daysAgo));
   const span = past + daysToExam;
@@ -26,12 +27,15 @@ export function renderRhythmBurnup(input: BurnupInput) {
     H = 120,
     padY = 6;
   const x = (dayFromToday: number) => +(((dayFromToday + past) / span) * W).toFixed(2);
-  const y = (topics: number) => +(H - padY - (Math.min(topics, total) / total) * (H - padY * 2)).toFixed(2);
+  const y = (topics: number) =>
+    +(H - padY - (Math.min(topics, total) / total) * (H - padY * 2)).toFixed(2);
   const real = history.map(point => `${x(-point.daysAgo)},${y(point.completed)}`).join(' ');
   const required = `${x(0)},${y(done)} ${x(daysToExam)},${y(total)}`;
   // Where the current pace gets by the exam (or to the total, if it gets there earlier).
   const projectedEnd = rate ? Math.min(daysToExam, (total - done) / rate) : 0;
-  const projection = rate ? `${x(0)},${y(done)} ${x(projectedEnd)},${y(done + rate * projectedEnd)}` : '';
+  const projection = rate
+    ? `${x(0)},${y(done)} ${x(projectedEnd)},${y(done + rate * projectedEnd)}`
+    : '';
   const atExam = Math.min(total, Math.round(done + rate * daysToExam));
   const needed = (total - done) / daysToExam;
   const behind = rate < needed;

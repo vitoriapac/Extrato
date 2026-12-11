@@ -203,7 +203,15 @@ test('relatório rotula erro naoSabia, usa o número do plano e não imprime pro
   const state = {
     examDate: '2026-12-01',
     subjects: [{ id: 's', name: 'Direito', topics: [{ id: 't', status: 'Concluído' }] }],
-    questoes: [{ date: '2026-09-02', subjectId: 's', resolved: 10, correct: 5, errorBreakdown: { naoSabia: 3 } }],
+    questoes: [
+      {
+        date: '2026-09-02',
+        subjectId: 's',
+        resolved: 10,
+        correct: 5,
+        errorBreakdown: { naoSabia: 3 },
+      },
+    ],
   };
   const report = buildStrategicReport({
     state,

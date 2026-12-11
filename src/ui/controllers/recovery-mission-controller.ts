@@ -12,7 +12,8 @@ export interface RecoveryMissionControllerContext {
 
 export function createRecoveryMissionController(context: RecoveryMissionControllerContext) {
   let isOpen = false;
-  let loadedModal: typeof import('../components/RecoveryMissionModal.js').RecoveryMissionModal | null = null;
+  let loadedModal:
+    typeof import('../components/RecoveryMissionModal.js').RecoveryMissionModal | null = null;
   let loadingModal: Promise<void> | null = null;
 
   function renderModal() {

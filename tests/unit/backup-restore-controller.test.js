@@ -131,7 +131,9 @@ test('Backup & Restore Controller — applyImportedBackup realiza rollback em ca
   assert.equal(toastMessage, 'Backup importado com sucesso.');
 
   // Teste de falha com rollback
-  const failure = coordinator.applyImportedBackup(/** @type {any} */ ({ id: 'corrupt', shouldFail: true }));
+  const failure = coordinator.applyImportedBackup(
+    /** @type {any} */ ({ id: 'corrupt', shouldFail: true })
+  );
   assert.equal(failure, false);
   assert.equal(currentState.id, 'imported-valid'); // Voltou para o estado anterior
   assert.equal(renderCalled, true);

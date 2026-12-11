@@ -324,31 +324,35 @@ export function buildDemoWeeklyCloses(
       }),
     });
     const topicPriorities = candidates
-      .filter((c: { mastery?: number | null; coverage?: number }) => c.mastery != null || (c.coverage || 0) > 0)
+      .filter(
+        (c: { mastery?: number | null; coverage?: number }) =>
+          c.mastery != null || (c.coverage || 0) > 0
+      )
       .slice(0, 60)
-      .map((c: {
-        topicId?: string;
-        subjectId?: string;
-        topicName?: string;
-        subjectName?: string;
-        examImpact?: number;
-        mastery?: number | null;
-        evidenceStrength?: number;
-        retention?: number | null;
-        coverage?: number;
-      }) =>
-        captureTopicPriorityProfile(
-          {
-            ...c,
-            algorithmVersion: 1,
-            score: Math.round((c.examImpact || 50) * (1 - ((c.mastery ?? 40) / 100))),
-            reasons:
-              c.mastery != null
-                ? [`Domínio histórico de ${c.mastery}/100`]
-                : ['Cobertura inicial do tópico'],
-          },
-          { capturedAt: end, activeExamTags: [EXAM_TAGS.BB] }
-        )
+      .map(
+        (c: {
+          topicId?: string;
+          subjectId?: string;
+          topicName?: string;
+          subjectName?: string;
+          examImpact?: number;
+          mastery?: number | null;
+          evidenceStrength?: number;
+          retention?: number | null;
+          coverage?: number;
+        }) =>
+          captureTopicPriorityProfile(
+            {
+              ...c,
+              algorithmVersion: 1,
+              score: Math.round((c.examImpact || 50) * (1 - (c.mastery ?? 40) / 100)),
+              reasons:
+                c.mastery != null
+                  ? [`Domínio histórico de ${c.mastery}/100`]
+                  : ['Cobertura inicial do tópico'],
+            },
+            { capturedAt: end, activeExamTags: [EXAM_TAGS.BB] }
+          )
       );
     const model = {
       period: { start, end },

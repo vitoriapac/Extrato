@@ -101,14 +101,7 @@ const RESULT_WRONG = new Set([
   'n',
   'false',
 ]);
-const RESULT_BLANK = new Set([
-  'em branco',
-  'branco',
-  'branca',
-  'pulou',
-  'pulei',
-  'sem resposta',
-]);
+const RESULT_BLANK = new Set(['em branco', 'branco', 'branca', 'pulou', 'pulei', 'sem resposta']);
 
 // Valores do CSV (já normalizados por normalizeKey) → chaves de ERROR_CATEGORIES do app.
 const ERROR_CATEGORY_MAP: Record<string, string> = {

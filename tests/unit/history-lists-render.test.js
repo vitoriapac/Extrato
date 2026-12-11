@@ -73,7 +73,8 @@ test('histórico de prioridades: tópicos em páginas de 10 e observações sem 
 });
 
 test('replanejamento pós-simulado: o título diz de qual replanejamento se trata em cada estado', async () => {
-  const { renderPostSimulationReplan } = await import('../../src/ui/renderers/studytrack32-renderer.js');
+  const { renderPostSimulationReplan } =
+    await import('../../src/ui/renderers/studytrack32-renderer.js');
   const opts = { escapeHtml: String };
   assert.match(
     renderPostSimulationReplan({ state: 'insufficient_capacity', message: 'x' }, opts),

@@ -81,10 +81,7 @@ export function renderPerformanceChromeHtml({
   const restText = [
     // Com a barra de filtros visível, o escopo já aparece nela.
     hasToolbar ? '' : scopeLabel,
-    !hasToolbar ||
-    !viewState.comparePrevious ||
-    !prevStart ||
-    !prevEnd
+    !hasToolbar || !viewState.comparePrevious || !prevStart || !prevEnd
       ? ''
       : 'comparação: período anterior ' + escapeHtml(formatPeriodBR(prevStart, prevEnd)),
   ]
@@ -121,7 +118,9 @@ export function renderPerformancePage({
   const body = sectionHtml || renderPerformanceDefaultBody({ viewState, escapeHtml, escapeAttr });
 
   const labelledTab =
-    viewState.section === 'simulations' || viewState.section === 'exam' ? 'questions' : viewState.section;
+    viewState.section === 'simulations' || viewState.section === 'exam'
+      ? 'questions'
+      : viewState.section;
 
   return `<div class="performance-page"><header class="page-header"><div class="page-header__text"><h2>Desempenho</h2></div></header>
     ${navHtml}

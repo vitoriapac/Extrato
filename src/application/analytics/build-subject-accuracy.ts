@@ -74,7 +74,11 @@ export function buildSubjectWeeklyAccuracy(
     const resolved = Math.max(0, Number(item.resolved) || 0);
     if (!resolved) continue;
     let rows = sums.get(item.subjectId);
-    if (!rows) sums.set(item.subjectId, (rows = Array.from({ length: weeks }, () => ({ resolved: 0, correct: 0 }))));
+    if (!rows)
+      sums.set(
+        item.subjectId,
+        (rows = Array.from({ length: weeks }, () => ({ resolved: 0, correct: 0 })))
+      );
     const week = rows[weeks - 1 - Math.floor(age / 7)];
     week.resolved += resolved;
     week.correct += Math.min(resolved, Math.max(0, Number(item.correct) || 0));

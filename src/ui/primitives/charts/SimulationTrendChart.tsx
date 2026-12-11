@@ -50,7 +50,9 @@ export function SimulationTrendChart({
       {/* Cards de KPIs Rápidos */}
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
         <div class="p-3 rounded-default bg-surface-subtle border border-border-subtle">
-          <span class="text-content-secondary text-xs block font-medium mb-1">Média de todos os simulados</span>
+          <span class="text-content-secondary text-xs block font-medium mb-1">
+            Média de todos os simulados
+          </span>
           <div class="text-base font-semibold font-data text-content-primary">
             {averageScore !== null ? formatPercent(averageScore) : '—'}
           </div>
@@ -64,9 +66,7 @@ export function SimulationTrendChart({
         </div>
 
         <div class="p-3 rounded-default bg-surface-subtle border border-border-subtle">
-          <span class="text-content-secondary text-xs block font-medium mb-1">
-            Último Simulado
-          </span>
+          <span class="text-content-secondary text-xs block font-medium mb-1">Último Simulado</span>
           <div class="flex items-center gap-2">
             <span class="text-base font-semibold font-data text-content-primary">
               {latestScore !== null ? formatPercent(latestScore) : '—'}
@@ -83,10 +83,7 @@ export function SimulationTrendChart({
                 title="Variação em relação ao simulado anterior"
               >
                 {scoreDelta !== 0 && (
-                  <Icon
-                    name={scoreDelta > 0 ? 'trending-up' : 'trending-down'}
-                    size={12}
-                  />
+                  <Icon name={scoreDelta > 0 ? 'trending-up' : 'trending-down'} size={12} />
                 )}
                 {formatPoints(scoreDelta)}
               </span>
@@ -252,7 +249,9 @@ export function SimulationTrendChart({
                     text-anchor="middle"
                     class="text-xs fill-content-secondary font-mono truncate"
                   >
-                    {/^\d{4}-\d{2}-\d{2}$/.test(pt.date) ? `${pt.date.slice(8, 10)}/${pt.date.slice(5, 7)}` : `S${pt.index + 1}`}
+                    {/^\d{4}-\d{2}-\d{2}$/.test(pt.date)
+                      ? `${pt.date.slice(8, 10)}/${pt.date.slice(5, 7)}`
+                      : `S${pt.index + 1}`}
                   </text>
                 )}
               </g>

@@ -7,7 +7,9 @@ const read = path => readFile(new URL(`../../${path}`, import.meta.url), 'utf8')
 const stripFrameAncestors = csp => csp.replace(/;\s*frame-ancestors[^;]*/, '').trim();
 
 test('CSP do cabeçalho (_headers do build) igual à meta do index.html', async () => {
-  const meta = (await read('index.html')).match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
+  const meta = (await read('index.html')).match(
+    /http-equiv="Content-Security-Policy" content="([^"]+)"/
+  )?.[1];
   assert.ok(meta, 'CSP não encontrada no index.html');
   const scriptSrc = meta
     .split(';')

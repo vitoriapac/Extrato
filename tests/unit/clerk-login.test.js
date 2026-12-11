@@ -231,7 +231,11 @@ test('Core 3: initializeClerk passa a UI do @clerk/ui ao load()', async () => {
   };
   try {
     const service = createSaaSAuthService({
-      config: { supabaseUrl: '', supabaseAnonKey: '', clerkPublishableKey: 'pk_live_Y2xlcmsuZXh0cmF0b2VzdHVkb3MuY29tLmJyJA' },
+      config: {
+        supabaseUrl: '',
+        supabaseAnonKey: '',
+        clerkPublishableKey: 'pk_live_Y2xlcmsuZXh0cmF0b2VzdHVkb3MuY29tLmJyJA',
+      },
       storage: createMemoryStorage(),
       loadClerk: async () => fakeClerk,
     });
@@ -285,8 +289,13 @@ test('AuthAccountModal SSR com showMagicLink=false e estados do Clerk sem emojis
 });
 
 test('config pública: produção só no domínio próprio; staging nos outros hosts quando preenchido', async () => {
-  const { selectSaaSPublicConfig, PRODUCTION_CONFIG } = await import('../../src/config/saas-public-config.ts');
-  const staging = { supabaseUrl: 'https://stg.supabase.co', supabaseAnonKey: 'k', clerkPublishableKey: 'pk_test_x' };
+  const { selectSaaSPublicConfig, PRODUCTION_CONFIG } =
+    await import('../../src/config/saas-public-config.ts');
+  const staging = {
+    supabaseUrl: 'https://stg.supabase.co',
+    supabaseAnonKey: 'k',
+    clerkPublishableKey: 'pk_test_x',
+  };
   assert.equal(selectSaaSPublicConfig('extratoestudos.com.br', staging), PRODUCTION_CONFIG);
   assert.equal(selectSaaSPublicConfig('www.extratoestudos.com.br', staging), PRODUCTION_CONFIG);
   assert.equal(selectSaaSPublicConfig('extratoestudos.com.br.evil.com', staging), staging);

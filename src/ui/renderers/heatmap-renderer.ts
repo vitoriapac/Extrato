@@ -44,7 +44,8 @@ export function renderHeatmap({
     goalStreak,
     selectedDate,
     selectedTooltip,
-    hasActivity: hasActivity !== undefined ? hasActivity : cells.some((c: any) => (c.level ?? 0) > 0),
+    hasActivity:
+      hasActivity !== undefined ? hasActivity : cells.some((c: any) => (c.level ?? 0) > 0),
     controls: { subjects, subjectId, weeks, onlyActiveDays },
   });
 }

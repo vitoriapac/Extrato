@@ -35,9 +35,7 @@ export function createKeyboardShortcutsController(opts: KeyboardShortcutsOptions
       return;
     }
     if (event.key !== 'Tab') return;
-    const focusSurface = document.querySelector?.(
-      'body.timer-focus-active #study-timer'
-    );
+    const focusSurface = document.querySelector?.('body.timer-focus-active #study-timer');
     const focusable = [
       ...(focusSurface?.querySelectorAll?.(
         'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
@@ -110,8 +108,7 @@ export function createKeyboardShortcutsController(opts: KeyboardShortcutsOptions
     // Do not trigger if user is typing in an input, textarea or select
     const active = document.activeElement;
     const typing =
-      ['INPUT', 'TEXTAREA', 'SELECT'].includes(active?.tagName) ||
-      active?.isContentEditable;
+      ['INPUT', 'TEXTAREA', 'SELECT'].includes(active?.tagName) || active?.isContentEditable;
     if (typing) return;
 
     // Check if on dashboard panel

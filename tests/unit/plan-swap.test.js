@@ -79,5 +79,9 @@ test('aplicar a troca marca o bloco como substituído e ajusta o tempo planejado
   assert.equal(result.replaced.replacedByItemId, 'new');
   assert.equal(result.added.position, 2);
   assert.equal(p.plannedMinutes, 70);
-  assert.equal(applyPlanSwap(p, 'en', { id: 'again', status: 'planned' }, 'x'), null, 'não troca duas vezes');
+  assert.equal(
+    applyPlanSwap(p, 'en', { id: 'again', status: 'planned' }, 'x'),
+    null,
+    'não troca duas vezes'
+  );
 });

@@ -71,7 +71,9 @@ export interface ClerkClient {
   openSignUp?: (options?: any) => Promise<void> | void;
   openUserProfile?: (options?: any) => Promise<void> | void;
   signOut?: () => Promise<void>;
-  addListener?: (listener: (emission: { user: ClerkUser | null; session: any }) => void) => () => void;
+  addListener?: (
+    listener: (emission: { user: ClerkUser | null; session: any }) => void
+  ) => () => void;
 }
 
 export interface SaaSAuthConfig {
@@ -330,9 +332,7 @@ export function createSaaSAuthService({
       '';
 
     const displayName =
-      clerkUser.fullName ||
-      clerkUser.firstName ||
-      (email ? email.split('@')[0] : 'Estudante');
+      clerkUser.fullName || clerkUser.firstName || (email ? email.split('@')[0] : 'Estudante');
 
     const role = resolveClerkUserRole(clerkUser);
     const existingTier = cachedProfile?.planTier || 'free';
@@ -492,7 +492,9 @@ export function createSaaSAuthService({
   }
 
   async function requestMagicLink(email: string): Promise<MagicLinkResult> {
-    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const normalizedEmail = String(email || '')
+      .trim()
+      .toLowerCase();
     if (!normalizedEmail || !normalizedEmail.includes('@')) {
       return { success: false, error: 'Informe um endereço de e-mail válido.' };
     }
@@ -542,7 +544,9 @@ export function createSaaSAuthService({
    * O id do perfil é derivado do `sub` do token no banco; o cliente não precisa conhecê-lo.
    * Devolve null se o servidor não respondeu (o cache local continua valendo).
    */
-  async function fetchSubscriptionProfile(accessToken: string): Promise<UserSubscriptionProfile | null> {
+  async function fetchSubscriptionProfile(
+    accessToken: string
+  ): Promise<UserSubscriptionProfile | null> {
     if (!baseUrl || !accessToken) return null;
 
     try {
@@ -641,8 +645,7 @@ export function createSaaSAuthService({
     couponCode?: string | null;
   }): Promise<AbacatePayCheckoutResult> {
     const endpoint =
-      config.checkoutEndpoint ||
-      (baseUrl ? `${baseUrl}/functions/v1/abacatepay-checkout` : '');
+      config.checkoutEndpoint || (baseUrl ? `${baseUrl}/functions/v1/abacatepay-checkout` : '');
 
     if (!endpoint) {
       return {
@@ -708,7 +711,11 @@ export function createSaaSAuthService({
     }
   }
 
-  async function callRpc(name: string, body: Record<string, unknown>, requireAuth: boolean): Promise<boolean> {
+  async function callRpc(
+    name: string,
+    body: Record<string, unknown>,
+    requireAuth: boolean
+  ): Promise<boolean> {
     if (!baseUrl) return false;
     const token = (await getClerkToken()) || undefined;
     if (requireAuth && !token) return false;
@@ -725,14 +732,20 @@ export function createSaaSAuthService({
   }
 
   /** Pré-reserva do Pro: o e-mail vai para public.pro_waitlist (aceita visitante sem login). */
-  const joinProWaitlist = (email: string) => callRpc('join_pro_waitlist', { p_email: email }, false);
+  const joinProWaitlist = (email: string) =>
+    callRpc('join_pro_waitlist', { p_email: email }, false);
 
   /** Opt-in do resumo semanal; com opt-in, envia só os totais da semana calculados no aparelho. */
   const saveWeeklyDigest = (optIn: boolean, summary?: Record<string, unknown> | null) =>
-    callRpc('set_weekly_digest', { p_opt_in: optIn, p_summary: optIn ? summary || null : null }, true);
+    callRpc(
+      'set_weekly_digest',
+      { p_opt_in: optIn, p_summary: optIn ? summary || null : null },
+      true
+    );
 
   /** E-mails de acompanhamento (ligados por padrão no servidor); desligar apaga o retrato de estudo. */
-  const saveEngagementEmails = (optIn: boolean) => callRpc('set_engagement_emails', { p_opt_in: optIn }, true);
+  const saveEngagementEmails = (optIn: boolean) =>
+    callRpc('set_engagement_emails', { p_opt_in: optIn }, true);
 
   /** Pede ao servidor um e-mail de evento da conta (cada um sai uma vez só; o servidor confere). */
   async function sendAccountEmail(event: 'welcome' | 'first_session'): Promise<boolean> {
@@ -793,8 +806,12 @@ export function createSaaSAuthService({
           }
           return { ok: false, error: 'O teste grátis já foi usado nesta conta.' };
         }
-        if (reason.includes('already_pro')) return { ok: false, error: 'Sua conta já tem o Pro ativo.' };
-        return { ok: false, error: 'Não foi possível ativar o teste agora. Tente de novo em instantes.' };
+        if (reason.includes('already_pro'))
+          return { ok: false, error: 'Sua conta já tem o Pro ativo.' };
+        return {
+          ok: false,
+          error: 'Não foi possível ativar o teste agora. Tente de novo em instantes.',
+        };
       }
       if (cachedProfile) {
         cachedProfile = {
@@ -815,16 +832,23 @@ export function createSaaSAuthService({
   }
 
   /** Portabilidade (LGPD art. 18, V): o que o banco guarda sobre o titular. */
-  async function exportAccountData(): Promise<{ ok: boolean; data?: Record<string, unknown>; error?: string }> {
+  async function exportAccountData(): Promise<{
+    ok: boolean;
+    data?: Record<string, unknown>;
+    error?: string;
+  }> {
     const token = await getClerkToken();
-    if (!baseUrl || !token) return { ok: false, error: 'Entre na sua conta para baixar os dados da nuvem.' };
+    if (!baseUrl || !token)
+      return { ok: false, error: 'Entre na sua conta para baixar os dados da nuvem.' };
     try {
       const response = await fetchImpl(`${baseUrl}/functions/v1/account-export`, {
         method: 'POST',
         headers: buildSupabaseHeaders(token),
         body: '{}',
       });
-      const data = (await response.json().catch(() => ({}))) as Record<string, unknown> & { error?: string };
+      const data = (await response.json().catch(() => ({}))) as Record<string, unknown> & {
+        error?: string;
+      };
       if (response.ok) return { ok: true, data };
       return { ok: false, error: data.error || 'Não foi possível reunir seus dados agora.' };
     } catch {
@@ -851,9 +875,12 @@ export function createSaaSAuthService({
   }
 
   /** Reembolso em 7 dias (CDC art. 49): registra o pedido; o estorno sai pelo painel da AbacatePay. */
-  async function requestRefund(reasonCode?: CancelReasonCode): Promise<{ ok: boolean; error?: string }> {
+  async function requestRefund(
+    reasonCode?: CancelReasonCode
+  ): Promise<{ ok: boolean; error?: string }> {
     const token = await getClerkToken();
-    if (!baseUrl || !token) return { ok: false, error: 'Entre na sua conta para pedir o reembolso.' };
+    if (!baseUrl || !token)
+      return { ok: false, error: 'Entre na sua conta para pedir o reembolso.' };
     try {
       const response = await fetchImpl(`${baseUrl}/functions/v1/refund-request`, {
         method: 'POST',
@@ -947,8 +974,7 @@ export function createSaaSAuthService({
   /** Valida um código de cupom antes do checkout sem alterar estado. */
   async function validateCoupon(code: string, cycle: BillingCycle): Promise<CouponPreviewResult> {
     const endpoint =
-      config.checkoutEndpoint ||
-      (baseUrl ? `${baseUrl}/functions/v1/abacatepay-checkout` : '');
+      config.checkoutEndpoint || (baseUrl ? `${baseUrl}/functions/v1/abacatepay-checkout` : '');
     const token = (await getClerkToken()) || currentSession?.accessToken;
     if (!endpoint || !token) {
       return { valid: false, error: 'Entre na sua conta para validar um cupom.' };
@@ -994,7 +1020,9 @@ export function createSaaSAuthService({
         mentorNoteAt: (row.mentor_note_at ?? null) as string | null,
         mentorNoteHistory: Array.isArray(row.note_history)
           ? (row.note_history as Array<Record<string, unknown>>).flatMap(item =>
-              typeof item?.note === 'string' && typeof item?.at === 'string' ? [{ note: item.note, at: item.at }] : []
+              typeof item?.note === 'string' && typeof item?.at === 'string'
+                ? [{ note: item.note, at: item.at }]
+                : []
             )
           : [],
       }));

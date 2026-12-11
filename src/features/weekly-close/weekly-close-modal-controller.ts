@@ -668,7 +668,9 @@ export function createWeeklyCloseModalController(deps: WeeklyCloseModalControlle
       if (!series.dataset?.weeksWired) {
         if (series.dataset) series.dataset.weeksWired = 'true';
         series.addEventListener?.('click', (event: Event) => {
-          const btn = (event.target as HTMLElement | null)?.closest?.('[data-weekly-history-weeks]');
+          const btn = (event.target as HTMLElement | null)?.closest?.(
+            '[data-weekly-history-weeks]'
+          );
           const next = Number(btn?.getAttribute('data-weekly-history-weeks'));
           if ([8, 16, 26].includes(next) && next !== weeklyHistoryWeeks) {
             weeklyHistoryWeeks = next;

@@ -92,7 +92,7 @@ test('createSaaSAuthService com Clerk — login, token, sincronização de perfi
       publicMetadata: { role: 'admin' },
     },
     session: {
-      getToken: async (opts) => {
+      getToken: async opts => {
         tokenRequestedTemplate = opts?.template || 'default';
         return 'clerk_jwt_token_sample';
       },
@@ -109,7 +109,7 @@ test('createSaaSAuthService com Clerk — login, token, sincronização de perfi
         listenerCallback({ user: null, session: null });
       }
     },
-    addListener: (callback) => {
+    addListener: callback => {
       listenerCallback = callback;
       return () => {
         listenerCallback = null;

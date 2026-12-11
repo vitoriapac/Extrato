@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { getRetentionDates, getWeeklyShareCardData } from '../../application/analytics/get-weekly-share-card.js';
+import {
+  getRetentionDates,
+  getWeeklyShareCardData,
+} from '../../application/analytics/get-weekly-share-card.js';
 import { STORAGE_KEY } from '../../state/schema.js';
 import { repositoryReadLocalState } from '../../storage/repository.js';
 import {
@@ -19,10 +22,11 @@ import {
 import type { TelemetryEventName } from '../../application/telemetry/posthog-client.js';
 import { setTelemetryTokenProvider } from '../../application/telemetry/telemetry-auth.js';
 import { SAAS_PUBLIC_CONFIG } from '../../config/saas-public-config.js';
-import type { WeeklyShareCardData, WeeklyShareSessionInput } from '../../domain/analytics/weekly-share-card.js';
-import {
-  guardEntitlementLimit,
-} from '../../application/billing/paywall-triggers.js';
+import type {
+  WeeklyShareCardData,
+  WeeklyShareSessionInput,
+} from '../../domain/analytics/weekly-share-card.js';
+import { guardEntitlementLimit } from '../../application/billing/paywall-triggers.js';
 import { captureReferralCodeFromLocation } from '../../application/billing/referral-storage.js';
 import {
   parseBillingCycle,
@@ -46,7 +50,10 @@ import {
   readCurrentCloudSummary,
 } from '../../bootstrap/wire-cloud-saas-sync.js';
 import type { PaywallModalProps, PixCheckoutData } from './PaywallModal.js';
-import type { PdfReportPreviewModalProps, PdfReportPreviewSummary } from './PdfReportPreviewModal.js';
+import type {
+  PdfReportPreviewModalProps,
+  PdfReportPreviewSummary,
+} from './PdfReportPreviewModal.js';
 import { SubscriptionStatusBanner } from './SubscriptionStatusBanner.js';
 import { TelemetryConsentBanner } from './TelemetryConsentBanner.js';
 import type { WeeklyShareCardModalProps } from './WeeklyShareCardModal.js';
@@ -121,9 +128,7 @@ export function CheckoutReturnNotice({
         : 'border-highlight-strong/40 bg-surface-card';
 
   const iconBoxClass =
-    state === 'activated'
-      ? 'bg-green-bg text-green'
-      : 'bg-highlight-bg text-highlight-text';
+    state === 'activated' ? 'bg-green-bg text-green' : 'bg-highlight-bg text-highlight-text';
 
   const iconName =
     state === 'activated' ? 'circle-check' : state === 'pending' ? 'alert-triangle' : 'loader-2';
@@ -136,11 +141,7 @@ export function CheckoutReturnNotice({
     >
       <div class="flex items-start gap-3">
         <span class={`grid size-8 place-items-center rounded-full shrink-0 ${iconBoxClass}`}>
-          <Icon
-            name={iconName}
-            size={16}
-            class={state === 'confirming' ? 'animate-spin' : ''}
-          />
+          <Icon name={iconName} size={16} class={state === 'confirming' ? 'animate-spin' : ''} />
         </span>
         <div class="flex flex-col gap-0.5">
           <strong class="text-sm font-semibold text-content-primary">{copy.title}</strong>
@@ -184,10 +185,14 @@ function countLocalDueReviews(todayIso: string): number {
       errorFlashcards?: Array<{ dueDate?: string; status?: string }>;
     } | null;
     const agendaDue = Array.isArray(parsed?.reviewAgenda)
-      ? parsed!.reviewAgenda.filter(r => !r?.completedAt && r?.scheduledDate && r.scheduledDate <= todayIso).length
+      ? parsed!.reviewAgenda.filter(
+          r => !r?.completedAt && r?.scheduledDate && r.scheduledDate <= todayIso
+        ).length
       : 0;
     const cardsDue = Array.isArray(parsed?.errorFlashcards)
-      ? parsed!.errorFlashcards.filter(c => c?.status !== 'mastered' && c?.dueDate && c.dueDate <= todayIso).length
+      ? parsed!.errorFlashcards.filter(
+          c => c?.status !== 'mastered' && c?.dueDate && c.dueDate <= todayIso
+        ).length
       : 0;
     return agendaDue + cardsDue;
   } catch {
@@ -250,8 +255,11 @@ function studySnapshot() {
   const card = getWeeklyShareCardData();
   let sessions: WeeklyShareSessionInput[] = [];
   try {
-    const parsed = JSON.parse(repositoryReadLocalState(STORAGE_KEY) || 'null') as { studySessions?: unknown } | null;
-    if (Array.isArray(parsed?.studySessions)) sessions = parsed.studySessions as WeeklyShareSessionInput[];
+    const parsed = JSON.parse(repositoryReadLocalState(STORAGE_KEY) || 'null') as {
+      studySessions?: unknown;
+    } | null;
+    if (Array.isArray(parsed?.studySessions))
+      sessions = parsed.studySessions as WeeklyShareSessionInput[];
   } catch {
     sessions = [];
   }
@@ -313,14 +321,18 @@ export function SaaSAccountIsland() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
   // Volta da página de pagamento da AbacatePay: confirmando, Pro ativado ou ainda sem confirmação.
-  const [checkoutReturn, setCheckoutReturn] = useState<'confirming' | 'activated' | 'pending' | null>(null);
+  const [checkoutReturn, setCheckoutReturn] = useState<
+    'confirming' | 'activated' | 'pending' | null
+  >(null);
   const [paywallFeatureTitle, setPaywallFeatureTitle] = useState<string | undefined>(undefined);
   const [paywallFeatureDescription, setPaywallFeatureDescription] = useState<string | undefined>(
     undefined
   );
   const [checkoutSubmitting, setCheckoutSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  const [checkoutIntent, setCheckoutIntent] = useState<'subscribe' | 'update_payment_method'>('subscribe');
+  const [checkoutIntent, setCheckoutIntent] = useState<'subscribe' | 'update_payment_method'>(
+    'subscribe'
+  );
   const [preferredPaywallMethod, setPreferredPaywallMethod] = useState<PaymentMethod>('pix');
   const [paywallCouponCode, setPaywallCouponCode] = useState<string | null>(() =>
     typeof window !== 'undefined'
@@ -485,7 +497,9 @@ export function SaaSAccountIsland() {
       if (event.lastSyncedAt !== undefined) setLastSyncedAt(event.lastSyncedAt);
       setSyncError(event.error ?? null);
     });
-    document.dispatchEvent(new CustomEvent(CLOUD_PROVIDER_EVENT, { detail: { provider: cloudProvider } }));
+    document.dispatchEvent(
+      new CustomEvent(CLOUD_PROVIDER_EVENT, { detail: { provider: cloudProvider } })
+    );
     return () => {
       unsubscribeSync();
       document.dispatchEvent(new CustomEvent(CLOUD_PROVIDER_EVENT, { detail: { provider: null } }));
@@ -510,9 +524,8 @@ export function SaaSAccountIsland() {
     }
 
     const onOpenPaywall = (event: Event) => {
-      const detail = (
-        event as CustomEvent<{ featureTitle?: string; featureDescription?: string }>
-      ).detail;
+      const detail = (event as CustomEvent<{ featureTitle?: string; featureDescription?: string }>)
+        .detail;
       setPaywallFeatureTitle(detail?.featureTitle);
       setPaywallFeatureDescription(detail?.featureDescription);
       setCheckoutIntent('subscribe');
@@ -539,7 +552,10 @@ export function SaaSAccountIsland() {
       setPaywallOpen(true);
     }
     // Link "desligar avisos" dos e-mails de retenção: abre Minha conta.
-    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('conta') === '1') {
+    if (
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('conta') === '1'
+    ) {
       onOpenAccount();
     }
 
@@ -552,9 +568,8 @@ export function SaaSAccountIsland() {
 
   useEffect(() => {
     const onOpenShareCard = (event: Event) => {
-      const detail = (
-        event as CustomEvent<{ sessions?: ReadonlyArray<WeeklyShareSessionInput> }>
-      ).detail;
+      const detail = (event as CustomEvent<{ sessions?: ReadonlyArray<WeeklyShareSessionInput> }>)
+        .detail;
       setShareCardData(
         getWeeklyShareCardData({
           displayName: displayNameRef.current,
@@ -793,7 +808,9 @@ export function SaaSAccountIsland() {
       localState = null;
     }
     const payload = { app: 'Extrato de Estudos', format: 1, localState, cloud: cloud.data };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+    );
     const link = document.createElement('a');
     link.href = url;
     link.download = `extrato-meus-dados-${new Date().toISOString().slice(0, 10)}.json`;
@@ -981,7 +998,9 @@ export function SaaSAccountIsland() {
                   if (!state) return false;
                   return new Promise<boolean>(resolve => {
                     document.dispatchEvent(
-                      new CustomEvent(CLOUD_RESTORE_VERSION_EVENT, { detail: { state, label, done: resolve } })
+                      new CustomEvent(CLOUD_RESTORE_VERSION_EVENT, {
+                        detail: { state, label, done: resolve },
+                      })
                     );
                   });
                 }

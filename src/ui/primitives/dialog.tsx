@@ -41,7 +41,8 @@ const FOCUSABLE_SELECTOR = [
 ].join(',');
 
 function getDialogFocusableElements(container: HTMLElement): HTMLElement[] {
-  const hasLayout = typeof container.getClientRects === 'function' && container.getClientRects().length > 0;
+  const hasLayout =
+    typeof container.getClientRects === 'function' && container.getClientRects().length > 0;
   return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(el => {
     if (el.hidden) return false;
     if (el.closest?.('[hidden], [inert], [aria-hidden="true"]')) return false;
@@ -100,9 +101,7 @@ export function restoreFocusTo(target: HTMLElement): void {
   }
   for (let node = target.parentElement; node; node = node.parentElement) {
     if (!node.id) continue;
-    const owner = node.ownerDocument?.querySelector<HTMLElement>(
-      `[aria-controls~="${node.id}"]`
-    );
+    const owner = node.ownerDocument?.querySelector<HTMLElement>(`[aria-controls~="${node.id}"]`);
     if (owner && isShown(owner)) {
       owner.focus();
       return;
@@ -218,8 +217,7 @@ export function Dialog({
       previousFocusRef.current = null;
       const active = document.activeElement;
       const shouldRestore =
-        restoreFocusOnClose &&
-        (!active || active === document.body || dialog.contains(active));
+        restoreFocusOnClose && (!active || active === document.body || dialog.contains(active));
       if (shouldRestore && targetToFocus && typeof targetToFocus.focus === 'function') {
         restoreFocusTo(targetToFocus);
         queueMicrotask(() => {
@@ -258,8 +256,7 @@ export function Dialog({
   const resolvedAriaLabelledBy =
     ariaLabelledBy ??
     (!ariaLabel && (customTitleId || (showHeader && title)) ? resolvedTitleId : undefined);
-  const resolvedAriaDescribedBy =
-    ariaDescribedBy ?? (description ? resolvedDescId : undefined);
+  const resolvedAriaDescribedBy = ariaDescribedBy ?? (description ? resolvedDescId : undefined);
 
   const handleCancel: NonNullable<JSX.IntrinsicElements['dialog']['onCancel']> = event => {
     event.preventDefault();
@@ -318,7 +315,9 @@ export function Dialog({
         children
       ) : (
         <div class={['ui-dialog__inner', innerClassName].filter(Boolean).join(' ')}>
-          {variant === 'saas' && <div class="h-1 w-full bg-highlight shrink-0" aria-hidden="true" />}
+          {variant === 'saas' && (
+            <div class="h-1 w-full bg-highlight shrink-0" aria-hidden="true" />
+          )}
           {showHeader && (
             <header class="ui-dialog__header">
               <div class="min-w-0 flex items-center gap-3">
@@ -354,9 +353,7 @@ export function Dialog({
               )}
             </header>
           )}
-          <div class={['ui-dialog__body', bodyClassName].filter(Boolean).join(' ')}>
-            {children}
-          </div>
+          <div class={['ui-dialog__body', bodyClassName].filter(Boolean).join(' ')}>{children}</div>
           {footer && (
             <footer class={['ui-dialog__footer', footerClassName].filter(Boolean).join(' ')}>
               {footer}

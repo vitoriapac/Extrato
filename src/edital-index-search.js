@@ -54,9 +54,7 @@
 
     if (countEl) {
       countEl.textContent =
-        visibleCount === 1
-          ? '1 edital encontrado'
-          : visibleCount + ' editais encontrados';
+        visibleCount === 1 ? '1 edital encontrado' : visibleCount + ' editais encontrados';
     }
     if (emptyEl instanceof HTMLElement) {
       emptyEl.hidden = visibleCount > 0;

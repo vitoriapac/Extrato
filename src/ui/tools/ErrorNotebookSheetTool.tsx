@@ -79,7 +79,9 @@ export function ErrorNotebookSheetTool({ examPresets = [] }: ErrorNotebookSheetT
             label="Linhas na folha A4"
             options={ROW_COUNT_OPTIONS}
             value={String(rowsPerPage)}
-            onChange={e => setRowsPerPage(Number((e.currentTarget as HTMLSelectElement).value) || 10)}
+            onChange={e =>
+              setRowsPerPage(Number((e.currentTarget as HTMLSelectElement).value) || 10)
+            }
           />
           <InputField
             id="sheet-title"
@@ -134,12 +136,16 @@ export function ErrorNotebookSheetTool({ examPresets = [] }: ErrorNotebookSheetT
         <table class="print-sheet-table">
           <thead>
             <tr>
-              <th scope="col" class="num">#</th>
+              <th scope="col" class="num">
+                #
+              </th>
               <th scope="col">Data</th>
               <th scope="col">Matéria / Tópico</th>
               <th scope="col">Causa</th>
               <th scope="col">Regra exata ou armadilha (1 frase)</th>
-              <th scope="col" class="num">Reteste</th>
+              <th scope="col" class="num">
+                Reteste
+              </th>
             </tr>
           </thead>
           <tbody>

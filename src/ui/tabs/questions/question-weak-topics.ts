@@ -38,29 +38,37 @@ export function selectWeakTopics({
   records: Array<{ topicId?: string | null; date?: string }>;
   limit?: number;
 }): WeakTopic[] {
-  return topics
-    .filter(topic => topic.resolved > 0 && topic.accuracy !== null)
-    .map((topic, index) => ({ topic, index }))
-    // Array.prototype.sort is stable, the index tie-break just makes it explicit.
-    .sort((a, b) => Number(a.topic.resolved < MIN_TOPIC_EVIDENCE_QUESTIONS) - Number(b.topic.resolved < MIN_TOPIC_EVIDENCE_QUESTIONS) || a.topic.accuracy! - b.topic.accuracy! || a.index - b.index)
-    .slice(0, limit)
-    .map(({ topic }) => {
-      const dates = records
-        .filter(record => record.topicId === topic.id && record.date)
-        .map(record => record.date!)
-        .sort();
-      return {
-        topicId: topic.id,
-        subjectId: topic.subjectId ?? null,
-        name: topic.name,
-        subjectName: topic.subjectName || '',
-        accuracy: topic.accuracy!,
-        sampleSize: topic.resolved,
-        periodStart: dates[0] ?? null,
-        periodEnd: dates[dates.length - 1] ?? null,
-        insufficient: topic.resolved < MIN_TOPIC_EVIDENCE_QUESTIONS,
-      };
-    });
+  return (
+    topics
+      .filter(topic => topic.resolved > 0 && topic.accuracy !== null)
+      .map((topic, index) => ({ topic, index }))
+      // Array.prototype.sort is stable, the index tie-break just makes it explicit.
+      .sort(
+        (a, b) =>
+          Number(a.topic.resolved < MIN_TOPIC_EVIDENCE_QUESTIONS) -
+            Number(b.topic.resolved < MIN_TOPIC_EVIDENCE_QUESTIONS) ||
+          a.topic.accuracy! - b.topic.accuracy! ||
+          a.index - b.index
+      )
+      .slice(0, limit)
+      .map(({ topic }) => {
+        const dates = records
+          .filter(record => record.topicId === topic.id && record.date)
+          .map(record => record.date!)
+          .sort();
+        return {
+          topicId: topic.id,
+          subjectId: topic.subjectId ?? null,
+          name: topic.name,
+          subjectName: topic.subjectName || '',
+          accuracy: topic.accuracy!,
+          sampleSize: topic.resolved,
+          periodStart: dates[0] ?? null,
+          periodEnd: dates[dates.length - 1] ?? null,
+          insufficient: topic.resolved < MIN_TOPIC_EVIDENCE_QUESTIONS,
+        };
+      })
+  );
 }
 
 export function renderWeakTopics({

@@ -65,7 +65,8 @@ const PRO_HIGHLIGHTS: ReadonlyArray<{ label: string; detail: string }> = [
   },
   {
     label: 'Entenda onde melhorar',
-    detail: 'Simulador "E se?", análise por banca, rendimento por turno, tópicos estagnados e relatório em PDF.',
+    detail:
+      'Simulador "E se?", análise por banca, rendimento por turno, tópicos estagnados e relatório em PDF.',
   },
 ];
 
@@ -202,7 +203,9 @@ export function PaywallModal({
     onSelectCheckout(
       selectedCycle,
       paymentMethod,
-      hasInstallments && isCard ? (installmentOption?.installments ?? selectedPlan.maxCardInstallments) : 1,
+      hasInstallments && isCard
+        ? (installmentOption?.installments ?? selectedPlan.maxCardInstallments)
+        : 1,
       appliedCoupon?.valid ? appliedCoupon.couponCode || null : null
     );
   }
@@ -502,7 +505,11 @@ export function PaywallModal({
               Forma de Pagamento
             </span>
 
-            <div role="group" aria-label="Forma de pagamento" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div
+              role="group"
+              aria-label="Forma de pagamento"
+              class="grid grid-cols-1 sm:grid-cols-2 gap-3"
+            >
               <button
                 type="button"
                 aria-pressed={paymentMethod === 'pix'}
@@ -554,7 +561,9 @@ export function PaywallModal({
                   label="Número de parcelas no cartão:"
                   inline
                   size="compact"
-                  value={String(installmentOption?.installments ?? selectedPlan.maxCardInstallments)}
+                  value={String(
+                    installmentOption?.installments ?? selectedPlan.maxCardInstallments
+                  )}
                   onChange={e =>
                     setSelectedInstallments(Number((e.target as HTMLSelectElement).value))
                   }

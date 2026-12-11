@@ -244,8 +244,9 @@ export function ErrorFlashcardDeck({
         <div class="max-w-2xl mx-auto space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-content-secondary px-1">
             <span>
-              Card <strong class="font-mono tabular-nums text-content-primary">{safeIndex + 1}</strong> de{' '}
-              <strong class="font-mono tabular-nums text-content-primary">{cards.length}</strong>
+              Card{' '}
+              <strong class="font-mono tabular-nums text-content-primary">{safeIndex + 1}</strong>{' '}
+              de <strong class="font-mono tabular-nums text-content-primary">{cards.length}</strong>
             </span>
             <span class="flex flex-wrap items-center gap-2">
               <Badge variant="default">{resolveSubjectName(activeCard.subjectId)}</Badge>
@@ -505,11 +506,7 @@ export function ErrorFlashcardDeck({
                     </p>
                   </>
                 ) : (
-                  <Button
-                    variant="primary"
-                    iconLeft="search"
-                    onClick={() => setIsRevealed(true)}
-                  >
+                  <Button variant="primary" iconLeft="search" onClick={() => setIsRevealed(true)}>
                     <span>Revelar pegadinha e resposta</span>
                     <span class="hidden sm:inline text-xs opacity-75 ml-1">(Espaço)</span>
                   </Button>

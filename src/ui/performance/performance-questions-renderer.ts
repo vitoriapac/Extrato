@@ -14,8 +14,7 @@ import {
 } from './performance-story.js';
 
 const percent = (value: number | null | undefined) => formatPercent(value);
-const delta = (value: number) =>
-  value == null ? 'Sem base anterior' : formatPoints(value);
+const delta = (value: number) => (value == null ? 'Sem base anterior' : formatPoints(value));
 
 export function renderPerformanceQuestions({
   evolution,

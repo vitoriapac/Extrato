@@ -158,8 +158,8 @@ export function VerticalizedSyllabusView({
             <span>Edital verticalizado interativo</span>
           </h3>
           <p class="text-xs text-content-secondary mt-1">
-            Acompanhe cada etapa opcional (Teoria, Resumo, Lei Seca e Questões). O status do
-            tópico (Concluído/Em andamento) é independente do checklist.
+            Acompanhe cada etapa opcional (Teoria, Resumo, Lei Seca e Questões). O status do tópico
+            (Concluído/Em andamento) é independente do checklist.
           </p>
         </div>
 
@@ -202,7 +202,11 @@ export function VerticalizedSyllabusView({
               aria-pressed={allFilteredExpanded}
               onClick={toggleAllExpanded}
             >
-              <Icon name={allFilteredExpanded ? 'chevron-up' : 'chevron-down'} size={14} class="shrink-0" />
+              <Icon
+                name={allFilteredExpanded ? 'chevron-up' : 'chevron-down'}
+                size={14}
+                class="shrink-0"
+              />
               <span>{allFilteredExpanded ? 'Recolher todas' : 'Expandir todas'}</span>
             </Button>
           )}
@@ -249,285 +253,294 @@ export function VerticalizedSyllabusView({
           const doneCount = subject.topics.filter(topic => topic.status === 'Concluído').length;
           const panelId = `verticalized-subject-panel-${subject.id}`;
           return (
-          <div
-            key={subject.id}
-            class="rounded-default border border-border-default bg-surface-card overflow-hidden"
-          >
-            {/* Cabeçalho da Disciplina */}
-            <button
-              type="button"
-              class={`w-full text-left bg-surface-subtle px-4 py-3 flex justify-between items-center gap-3 cursor-pointer border-0 transition-colors hover:bg-surface-elevated ${isExpanded ? 'border-b border-border-subtle' : ''}`}
-              aria-expanded={isExpanded}
-              aria-controls={panelId}
-              onClick={() => toggleSubjectExpanded(subject.id)}
+            <div
+              key={subject.id}
+              class="rounded-default border border-border-default bg-surface-card overflow-hidden"
             >
-              <span class="flex items-center gap-2 min-w-0">
-                <Icon
-                  name={isExpanded ? 'chevron-down' : 'chevron-right'}
-                  size={16}
-                  class="text-content-secondary shrink-0"
-                />
-                <span class="font-semibold text-sm text-primary truncate">{subject.name}</span>
-              </span>
-              <span class="text-xs text-secondary font-medium shrink-0 font-data">
-                {doneCount}/{subject.topics.length} concluídos · {subject.topics.length} tópicos
-              </span>
-            </button>
+              {/* Cabeçalho da Disciplina */}
+              <button
+                type="button"
+                class={`w-full text-left bg-surface-subtle px-4 py-3 flex justify-between items-center gap-3 cursor-pointer border-0 transition-colors hover:bg-surface-elevated ${isExpanded ? 'border-b border-border-subtle' : ''}`}
+                aria-expanded={isExpanded}
+                aria-controls={panelId}
+                onClick={() => toggleSubjectExpanded(subject.id)}
+              >
+                <span class="flex items-center gap-2 min-w-0">
+                  <Icon
+                    name={isExpanded ? 'chevron-down' : 'chevron-right'}
+                    size={16}
+                    class="text-content-secondary shrink-0"
+                  />
+                  <span class="font-semibold text-sm text-primary truncate">{subject.name}</span>
+                </span>
+                <span class="text-xs text-secondary font-medium shrink-0 font-data">
+                  {doneCount}/{subject.topics.length} concluídos · {subject.topics.length} tópicos
+                </span>
+              </button>
 
-            {/* Lista Vertical de Tópicos (montada somente quando expandida) */}
-            {isExpanded && (
-            <div id={panelId} class="divide-y divide-border-subtle">
-              {subject.topics.map((topic, index) => {
-                const checklist = topic.stageChecklist || {};
-                const checkedCount = [
-                  checklist.theoryDone,
-                  checklist.summaryDone,
-                  checklist.lawOrNotesDone,
-                  checklist.questionsDone,
-                ].filter(Boolean).length;
-                const customUrl =
-                  topic.customPracticeUrl ||
-                  topic.bookmark?.customPracticeUrl ||
-                  (topic.link &&
-                  (topic.link.includes('tecconcursos') || topic.link.includes('qconcursos'))
-                    ? topic.link
-                    : undefined);
-                const practiceLinks = buildPracticeLinks({
-                  topicName: topic.name,
-                  subjectName: subject.name,
-                  customUrl,
-                });
-                const lawStatus = todayDate
-                  ? evaluateLawRecency(topic, todayDate, targetBanca)
-                  : null;
-                return (
-                  <div
-                    key={topic.id}
-                    class="p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-surface-subtle/50 transition-colors"
-                  >
-                    {/* Tópico e Código */}
-                    <div class="min-w-0 flex-1">
-                      <div class="flex items-center gap-2">
-                        <span class="text-xs text-muted font-mono shrink-0">
-                          #{String(index + 1).padStart(2, '0')}
-                        </span>
-                        <span class="text-sm font-medium text-primary break-words">
-                          {topic.name}
-                        </span>
-                      </div>
-                      {topic.bookmark && (
-                        <div class="text-xs text-secondary mt-1 flex items-center gap-1">
-                          <Icon name="bookmark" size={12} class="shrink-0" />
-                          <span>
-                            {topic.bookmark.label || 'Marcador'}:{' '}
-                            {topic.bookmark.currentUnit != null
-                              ? `pág. ${topic.bookmark.currentUnit}`
-                              : topic.bookmark.positionText || 'retomar'}
-                          </span>
-                        </div>
-                      )}
-                      {lawStatus && (lawStatus.lastLawReadAt || lawStatus.needsAttention || onMarkLawRead) && (
-                        <div class="text-xs mt-1.5 flex flex-wrap items-center gap-2">
-                          <Badge
-                            variant={
-                              lawStatus.legislativeUpdatePending
-                                ? 'danger'
-                                : lawStatus.isStale
-                                  ? 'warning'
-                                  : 'default'
-                            }
-                          >
-                            {lawStatus.label}
-                          </Badge>
-                          {onMarkLawRead && (
-                            <button
-                              type="button"
-                              class="min-h-[36px] inline-flex items-center text-xs underline text-content-secondary hover:text-content-primary cursor-pointer bg-transparent border-0 px-1 py-0"
-                              onClick={() => onMarkLawRead(topic.id)}
-                            >
-                              Li a lei hoje
-                            </button>
-                          )}
-                          {onToggleLegislativeUpdate && (
-                            <button
-                              type="button"
-                              class="min-h-[36px] inline-flex items-center text-xs underline text-content-secondary hover:text-content-primary cursor-pointer bg-transparent border-0 px-1 py-0"
-                              onClick={() =>
-                                onToggleLegislativeUpdate(
-                                  topic.id,
-                                  !topic.legislativeUpdatePending
-                                )
-                              }
-                            >
-                              {topic.legislativeUpdatePending
-                                ? 'Limpar alteração'
-                                : 'Marcar alteração'}
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Checklists das 4 Etapas: inline no desktop, recolhido em mobile */}
-                    <div class="flex flex-wrap items-center gap-3 sm:gap-4 shrink-0 text-xs">
-                      <Collapsible
-                        className="md:hidden w-full"
-                        density="compact"
-                        title={`Etapas (${checkedCount}/4)${topic.status === 'Concluído' && checkedCount === 0 ? ' · opcionais' : ''}`}
+              {/* Lista Vertical de Tópicos (montada somente quando expandida) */}
+              {isExpanded && (
+                <div id={panelId} class="divide-y divide-border-subtle">
+                  {subject.topics.map((topic, index) => {
+                    const checklist = topic.stageChecklist || {};
+                    const checkedCount = [
+                      checklist.theoryDone,
+                      checklist.summaryDone,
+                      checklist.lawOrNotesDone,
+                      checklist.questionsDone,
+                    ].filter(Boolean).length;
+                    const customUrl =
+                      topic.customPracticeUrl ||
+                      topic.bookmark?.customPracticeUrl ||
+                      (topic.link &&
+                      (topic.link.includes('tecconcursos') || topic.link.includes('qconcursos'))
+                        ? topic.link
+                        : undefined);
+                    const practiceLinks = buildPracticeLinks({
+                      topicName: topic.name,
+                      subjectName: subject.name,
+                      customUrl,
+                    });
+                    const lawStatus = todayDate
+                      ? evaluateLawRecency(topic, todayDate, targetBanca)
+                      : null;
+                    return (
+                      <div
+                        key={topic.id}
+                        class="p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-surface-subtle/50 transition-colors"
                       >
-                        <div class="flex flex-wrap gap-3 pt-2 pb-1">
-                          {(
-                            [
-                              ['theoryDone', 'Teoria'],
-                              ['summaryDone', 'Resumo'],
-                              ['lawOrNotesDone', 'Lei Seca'],
-                              ['questionsDone', 'Questões'],
-                            ] as const
-                          ).map(([key, label]) => (
-                            <label
-                              key={key}
-                              class="inline-flex items-center gap-2 cursor-pointer text-secondary select-none min-h-[36px]"
-                            >
-                              <input
-                                type="checkbox"
-                                class="rounded text-primary focus:ring-primary w-4 h-4 cursor-pointer"
-                                checked={Boolean(checklist[key])}
-                                onChange={e =>
-                                  onToggleStage?.(
-                                    topic.id,
-                                    key,
-                                    (e.target as HTMLInputElement).checked
-                                  )
-                                }
-                              />
-                              <span>{label}</span>
-                            </label>
-                          ))}
-                        </div>
-                      </Collapsible>
-
-                      <div class="hidden md:flex items-center gap-4">
-                        {topic.status === 'Concluído' && checkedCount === 0 && (
-                          <span
-                            class="text-xs text-content-secondary italic"
-                            title="Tópico já marcado como Concluído; o checklist das etapas abaixo é opcional."
-                          >
-                            etapas opcionais:
-                          </span>
-                        )}
-                        {(
-                          [
-                            ['theoryDone', 'Teoria'],
-                            ['summaryDone', 'Resumo'],
-                            ['lawOrNotesDone', 'Lei Seca'],
-                            ['questionsDone', 'Questões'],
-                          ] as const
-                        ).map(([key, label]) => (
-                          <label
-                            key={key}
-                            class="inline-flex items-center gap-2 cursor-pointer text-secondary select-none"
-                          >
-                            <input
-                              type="checkbox"
-                              class="rounded text-primary focus:ring-primary w-4 h-4 cursor-pointer"
-                              checked={Boolean(checklist[key])}
-                              onChange={e =>
-                                onToggleStage?.(
-                                  topic.id,
-                                  key,
-                                  (e.target as HTMLInputElement).checked
-                                )
-                              }
-                            />
-                            <span>{label}</span>
-                          </label>
-                        ))}
-                      </div>
-
-                      {/* Status / Ações */}
-                      <div class="flex flex-wrap items-center gap-2 md:pl-2 md:border-l border-border-subtle">
-                        {topic.status === 'Concluído' ? (
-                          <Badge variant="success">Concluído</Badge>
-                        ) : topic.status === 'Revisão' ? (
-                          <Badge variant="info">Revisão</Badge>
-                        ) : topic.status === 'Em andamento' ? (
-                          <Badge variant="warning">Em andamento</Badge>
-                        ) : (
-                          <Badge variant="default">Não iniciado</Badge>
-                        )}
-
-                        <details class="verticalized-more-actions relative">
-                          <summary class="btn-ghost small inline-flex items-center justify-center min-h-control px-2.5 py-1 rounded border border-border-default bg-transparent text-xs font-medium cursor-pointer select-none text-content-secondary hover:bg-surface-subtle hover:text-heading transition-colors">
-                            Recursos
-                          </summary>
-                          <div class="absolute right-0 mt-1 z-20 flex flex-wrap items-center gap-1.5 rounded-lg border border-border-default bg-surface-card p-2 shadow-[0_10px_24px_var(--shadow-color)] min-w-[200px]">
-                          {/* Grupo de Questões TEC / QC */}
-                          <div
-                            class="inline-flex items-center rounded-default border border-border-default bg-surface-card overflow-hidden"
-                            role="group"
-                            aria-label={`Praticar questões de ${topic.name}`}
-                          >
-                            <a
-                              href={practiceLinks.primaryUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              class="px-2 py-1 text-xs font-medium text-content-secondary hover:text-content-primary hover:bg-surface-subtle inline-flex items-center gap-1 no-underline transition-colors"
-                              title={
-                                practiceLinks.isCustom
-                                  ? 'Abrir caderno personalizado configurado'
-                                  : `Abrir caderno de ${topic.name} no TEC Concursos`
-                            }
-                            aria-label={`Praticar questões de ${topic.name} no ${
-                              practiceLinks.isCustom ? 'caderno personalizado' : 'TEC Concursos'
-                            } (abre em nova aba)`}
-                          >
-                            <Icon name="external-link" size={12} class="shrink-0 text-content-secondary" />
-                            <span>{practiceLinks.isCustom ? 'Caderno' : 'TEC'}</span>
-                          </a>
-                          <span class="w-[1px] h-3 bg-border-subtle" />
-                          <a
-                            href={practiceLinks.qcUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="px-2 py-1 text-xs font-medium text-content-secondary hover:text-content-primary hover:bg-surface-subtle inline-flex items-center no-underline transition-colors"
-                            title={`Abrir questões de ${topic.name} no QConcursos`}
-                            aria-label={`Praticar questões de ${topic.name} no QConcursos (abre em nova aba)`}
-                          >
-                            <span>QC</span>
-                          </a>
-                        </div>
-
-                        {onOpenTopicIntelligence && (
-                          <button
-                            type="button"
-                            class="min-h-[36px] px-2.5 py-1.5 rounded-default text-xs font-medium bg-surface-card hover:bg-surface-subtle border border-border-default transition-colors text-content-secondary hover:text-content-primary inline-flex items-center gap-1 cursor-pointer"
-                            onClick={() => onOpenTopicIntelligence(subject.id, topic.id)}
-                            aria-label={`Abrir Ficha Inteligente de ${topic.name}`}
-                          >
-                            <Icon name="file-text" size={12} />
-                            <span>Ficha</span>
-                          </button>
-                        )}
+                        {/* Tópico e Código */}
+                        <div class="min-w-0 flex-1">
+                          <div class="flex items-center gap-2">
+                            <span class="text-xs text-muted font-mono shrink-0">
+                              #{String(index + 1).padStart(2, '0')}
+                            </span>
+                            <span class="text-sm font-medium text-primary break-words">
+                              {topic.name}
+                            </span>
                           </div>
-                        </details>
+                          {topic.bookmark && (
+                            <div class="text-xs text-secondary mt-1 flex items-center gap-1">
+                              <Icon name="bookmark" size={12} class="shrink-0" />
+                              <span>
+                                {topic.bookmark.label || 'Marcador'}:{' '}
+                                {topic.bookmark.currentUnit != null
+                                  ? `pág. ${topic.bookmark.currentUnit}`
+                                  : topic.bookmark.positionText || 'retomar'}
+                              </span>
+                            </div>
+                          )}
+                          {lawStatus &&
+                            (lawStatus.lastLawReadAt ||
+                              lawStatus.needsAttention ||
+                              onMarkLawRead) && (
+                              <div class="text-xs mt-1.5 flex flex-wrap items-center gap-2">
+                                <Badge
+                                  variant={
+                                    lawStatus.legislativeUpdatePending
+                                      ? 'danger'
+                                      : lawStatus.isStale
+                                        ? 'warning'
+                                        : 'default'
+                                  }
+                                >
+                                  {lawStatus.label}
+                                </Badge>
+                                {onMarkLawRead && (
+                                  <button
+                                    type="button"
+                                    class="min-h-[36px] inline-flex items-center text-xs underline text-content-secondary hover:text-content-primary cursor-pointer bg-transparent border-0 px-1 py-0"
+                                    onClick={() => onMarkLawRead(topic.id)}
+                                  >
+                                    Li a lei hoje
+                                  </button>
+                                )}
+                                {onToggleLegislativeUpdate && (
+                                  <button
+                                    type="button"
+                                    class="min-h-[36px] inline-flex items-center text-xs underline text-content-secondary hover:text-content-primary cursor-pointer bg-transparent border-0 px-1 py-0"
+                                    onClick={() =>
+                                      onToggleLegislativeUpdate(
+                                        topic.id,
+                                        !topic.legislativeUpdatePending
+                                      )
+                                    }
+                                  >
+                                    {topic.legislativeUpdatePending
+                                      ? 'Limpar alteração'
+                                      : 'Marcar alteração'}
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                        </div>
 
-                        <button
-                          type="button"
-                          class="min-h-[36px] px-3 py-1.5 rounded-default text-xs font-semibold bg-action-tonal-bg hover:bg-action-tonal-hover border border-border-subtle transition-colors text-action-tonal-text inline-flex items-center gap-1 cursor-pointer"
-                          onClick={() => onStartStudy?.(subject.id, topic.id)}
-                          aria-label={`Iniciar estudo de ${topic.name}`}
-                        >
-                          <Icon name="player-play" size={12} class="shrink-0" />
-                          <span>Estudar</span>
-                        </button>
+                        {/* Checklists das 4 Etapas: inline no desktop, recolhido em mobile */}
+                        <div class="flex flex-wrap items-center gap-3 sm:gap-4 shrink-0 text-xs">
+                          <Collapsible
+                            className="md:hidden w-full"
+                            density="compact"
+                            title={`Etapas (${checkedCount}/4)${topic.status === 'Concluído' && checkedCount === 0 ? ' · opcionais' : ''}`}
+                          >
+                            <div class="flex flex-wrap gap-3 pt-2 pb-1">
+                              {(
+                                [
+                                  ['theoryDone', 'Teoria'],
+                                  ['summaryDone', 'Resumo'],
+                                  ['lawOrNotesDone', 'Lei Seca'],
+                                  ['questionsDone', 'Questões'],
+                                ] as const
+                              ).map(([key, label]) => (
+                                <label
+                                  key={key}
+                                  class="inline-flex items-center gap-2 cursor-pointer text-secondary select-none min-h-[36px]"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    class="rounded text-primary focus:ring-primary w-4 h-4 cursor-pointer"
+                                    checked={Boolean(checklist[key])}
+                                    onChange={e =>
+                                      onToggleStage?.(
+                                        topic.id,
+                                        key,
+                                        (e.target as HTMLInputElement).checked
+                                      )
+                                    }
+                                  />
+                                  <span>{label}</span>
+                                </label>
+                              ))}
+                            </div>
+                          </Collapsible>
+
+                          <div class="hidden md:flex items-center gap-4">
+                            {topic.status === 'Concluído' && checkedCount === 0 && (
+                              <span
+                                class="text-xs text-content-secondary italic"
+                                title="Tópico já marcado como Concluído; o checklist das etapas abaixo é opcional."
+                              >
+                                etapas opcionais:
+                              </span>
+                            )}
+                            {(
+                              [
+                                ['theoryDone', 'Teoria'],
+                                ['summaryDone', 'Resumo'],
+                                ['lawOrNotesDone', 'Lei Seca'],
+                                ['questionsDone', 'Questões'],
+                              ] as const
+                            ).map(([key, label]) => (
+                              <label
+                                key={key}
+                                class="inline-flex items-center gap-2 cursor-pointer text-secondary select-none"
+                              >
+                                <input
+                                  type="checkbox"
+                                  class="rounded text-primary focus:ring-primary w-4 h-4 cursor-pointer"
+                                  checked={Boolean(checklist[key])}
+                                  onChange={e =>
+                                    onToggleStage?.(
+                                      topic.id,
+                                      key,
+                                      (e.target as HTMLInputElement).checked
+                                    )
+                                  }
+                                />
+                                <span>{label}</span>
+                              </label>
+                            ))}
+                          </div>
+
+                          {/* Status / Ações */}
+                          <div class="flex flex-wrap items-center gap-2 md:pl-2 md:border-l border-border-subtle">
+                            {topic.status === 'Concluído' ? (
+                              <Badge variant="success">Concluído</Badge>
+                            ) : topic.status === 'Revisão' ? (
+                              <Badge variant="info">Revisão</Badge>
+                            ) : topic.status === 'Em andamento' ? (
+                              <Badge variant="warning">Em andamento</Badge>
+                            ) : (
+                              <Badge variant="default">Não iniciado</Badge>
+                            )}
+
+                            <details class="verticalized-more-actions relative">
+                              <summary class="btn-ghost small inline-flex items-center justify-center min-h-control px-2.5 py-1 rounded border border-border-default bg-transparent text-xs font-medium cursor-pointer select-none text-content-secondary hover:bg-surface-subtle hover:text-heading transition-colors">
+                                Recursos
+                              </summary>
+                              <div class="absolute right-0 mt-1 z-20 flex flex-wrap items-center gap-1.5 rounded-lg border border-border-default bg-surface-card p-2 shadow-[0_10px_24px_var(--shadow-color)] min-w-[200px]">
+                                {/* Grupo de Questões TEC / QC */}
+                                <div
+                                  class="inline-flex items-center rounded-default border border-border-default bg-surface-card overflow-hidden"
+                                  role="group"
+                                  aria-label={`Praticar questões de ${topic.name}`}
+                                >
+                                  <a
+                                    href={practiceLinks.primaryUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="px-2 py-1 text-xs font-medium text-content-secondary hover:text-content-primary hover:bg-surface-subtle inline-flex items-center gap-1 no-underline transition-colors"
+                                    title={
+                                      practiceLinks.isCustom
+                                        ? 'Abrir caderno personalizado configurado'
+                                        : `Abrir caderno de ${topic.name} no TEC Concursos`
+                                    }
+                                    aria-label={`Praticar questões de ${topic.name} no ${
+                                      practiceLinks.isCustom
+                                        ? 'caderno personalizado'
+                                        : 'TEC Concursos'
+                                    } (abre em nova aba)`}
+                                  >
+                                    <Icon
+                                      name="external-link"
+                                      size={12}
+                                      class="shrink-0 text-content-secondary"
+                                    />
+                                    <span>{practiceLinks.isCustom ? 'Caderno' : 'TEC'}</span>
+                                  </a>
+                                  <span class="w-[1px] h-3 bg-border-subtle" />
+                                  <a
+                                    href={practiceLinks.qcUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="px-2 py-1 text-xs font-medium text-content-secondary hover:text-content-primary hover:bg-surface-subtle inline-flex items-center no-underline transition-colors"
+                                    title={`Abrir questões de ${topic.name} no QConcursos`}
+                                    aria-label={`Praticar questões de ${topic.name} no QConcursos (abre em nova aba)`}
+                                  >
+                                    <span>QC</span>
+                                  </a>
+                                </div>
+
+                                {onOpenTopicIntelligence && (
+                                  <button
+                                    type="button"
+                                    class="min-h-[36px] px-2.5 py-1.5 rounded-default text-xs font-medium bg-surface-card hover:bg-surface-subtle border border-border-default transition-colors text-content-secondary hover:text-content-primary inline-flex items-center gap-1 cursor-pointer"
+                                    onClick={() => onOpenTopicIntelligence(subject.id, topic.id)}
+                                    aria-label={`Abrir Ficha Inteligente de ${topic.name}`}
+                                  >
+                                    <Icon name="file-text" size={12} />
+                                    <span>Ficha</span>
+                                  </button>
+                                )}
+                              </div>
+                            </details>
+
+                            <button
+                              type="button"
+                              class="min-h-[36px] px-3 py-1.5 rounded-default text-xs font-semibold bg-action-tonal-bg hover:bg-action-tonal-hover border border-border-subtle transition-colors text-action-tonal-text inline-flex items-center gap-1 cursor-pointer"
+                              onClick={() => onStartStudy?.(subject.id, topic.id)}
+                              aria-label={`Iniciar estudo de ${topic.name}`}
+                            >
+                              <Icon name="player-play" size={12} class="shrink-0" />
+                              <span>Estudar</span>
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                );
-              })}
+                    );
+                  })}
+                </div>
+              )}
             </div>
-            )}
-          </div>
           );
         })
       )}
@@ -542,19 +555,20 @@ export function VerticalizedSyllabusView({
         <div class="space-y-4 text-sm">
           <p class="text-content-secondary leading-relaxed text-xs">
             Copie o texto das matérias e tópicos diretamente do PDF do edital e cole abaixo. O
-            Extrato de Estudos identificará automaticamente as disciplinas e dividirá os tópicos numerados.
+            Extrato de Estudos identificará automaticamente as disciplinas e dividirá os tópicos
+            numerados.
           </p>
 
-            <TextareaField
-              id="rawSyllabusTextarea"
-              label="Texto bruto do edital:"
-              size="compact"
-              fullWidth
-              textareaClassName="h-44 font-mono text-xs"
-              placeholder={`DIREITO CONSTITUCIONAL: 1. Princípios fundamentais. 2. Direitos e deveres individuais. 2.1 Direitos sociais. 3. Organização do Estado.\n\nDIREITO ADMINISTRATIVO: 1. Introdução. 1.1 Regime jurídico. 2. Atos administrativos.`}
-              value={rawText}
-              onInput={e => setRawText((e.currentTarget as HTMLTextAreaElement).value)}
-            />
+          <TextareaField
+            id="rawSyllabusTextarea"
+            label="Texto bruto do edital:"
+            size="compact"
+            fullWidth
+            textareaClassName="h-44 font-mono text-xs"
+            placeholder={`DIREITO CONSTITUCIONAL: 1. Princípios fundamentais. 2. Direitos e deveres individuais. 2.1 Direitos sociais. 3. Organização do Estado.\n\nDIREITO ADMINISTRATIVO: 1. Introdução. 1.1 Regime jurídico. 2. Atos administrativos.`}
+            value={rawText}
+            onInput={e => setRawText((e.currentTarget as HTMLTextAreaElement).value)}
+          />
 
           <div class="flex justify-between items-center">
             <Button
@@ -584,8 +598,7 @@ export function VerticalizedSyllabusView({
                   class="rounded border border-border-default bg-surface-card p-2 text-xs text-status-warning"
                   role="status"
                 >
-                  <strong>Avisos do leitor:</strong>{' '}
-                  {parsedPreview.warnings.join(' · ')}
+                  <strong>Avisos do leitor:</strong> {parsedPreview.warnings.join(' · ')}
                 </div>
               )}
               {parsedPreview.subjects.map((sub, i) => (
@@ -601,7 +614,9 @@ export function VerticalizedSyllabusView({
                       </li>
                     ))}
                     {sub.topics.length > 5 && (
-                      <li class="text-content-secondary italic">+ {sub.topics.length - 5} tópicos...</li>
+                      <li class="text-content-secondary italic">
+                        + {sub.topics.length - 5} tópicos...
+                      </li>
                     )}
                   </ul>
                 </div>

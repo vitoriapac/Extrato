@@ -56,7 +56,7 @@ export function buildStudyTrack32ViewModel({
     buildCandidates,
   } = algorithmServices;
   // Semana de segunda a domingo, a mesma do Resumo da semana em Planejamento.
-  const weekday = (parseLocalDate(today)?.getDay() ?? 1),
+  const weekday = parseLocalDate(today)?.getDay() ?? 1,
     start = addDays(today, -((weekday + 6) % 7)),
     end = addDays(start, 6),
     previousEnd = addDays(start, -1),

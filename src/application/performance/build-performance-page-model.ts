@@ -42,7 +42,9 @@ function buildSubjectsMatrix({ eligibleSubjects, scope, topicMetricsFor, subject
         topicMetricsFor(sub.id, t.id)
       );
       const validMastery = topicMetrics.filter(
-        (m: { mastery?: number | null; evidence?: number } | null): m is { mastery: number; evidence?: number } =>
+        (
+          m: { mastery?: number | null; evidence?: number } | null
+        ): m is { mastery: number; evidence?: number } =>
           Number.isFinite(m?.mastery) && Number(m?.evidence) > 0
       );
       const arithmeticMastery = validMastery.length
@@ -54,8 +56,9 @@ function buildSubjectsMatrix({ eligibleSubjects, scope, topicMetricsFor, subject
       const avgMastery = arithmeticMastery ?? subjectAccuracy ?? 50;
 
       const validRetention = topicMetrics.filter(
-        (m: { retention?: number | null; evidence?: number } | null): m is { retention: number; evidence?: number } =>
-          Number.isFinite(m?.retention)
+        (
+          m: { retention?: number | null; evidence?: number } | null
+        ): m is { retention: number; evidence?: number } => Number.isFinite(m?.retention)
       );
       const arithmeticRetention = validRetention.length
         ? Math.round(
@@ -215,7 +218,8 @@ export function buildPerformancePageModel({
           const totals: Record<string, { resolved: number; correct: number }> = {};
           for (const q of scope.questions?.included || []) {
             // Mesmo período da página (30 dias por padrão), como a tabela de disciplinas.
-            if (range?.start && q.date && (q.date < range.start || q.date > (range.end || today))) continue;
+            if (range?.start && q.date && (q.date < range.start || q.date > (range.end || today)))
+              continue;
             const id = subjectIdFor?.(q);
             if (!id) continue;
             const row = (totals[id] ||= { resolved: 0, correct: 0 });

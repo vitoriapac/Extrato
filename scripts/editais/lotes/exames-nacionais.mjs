@@ -370,12 +370,18 @@ for (const exam of EXAMS) {
 
 if (process.argv.includes('--register')) {
   cat.save();
-  const counts = countsFor(cat.data, EXAMS.map(e => e.tag));
+  const counts = countsFor(
+    cat.data,
+    EXAMS.map(e => e.tag)
+  );
   console.log('counts:', counts);
   removeBuiltin('oab-exame-ordem');
   removeBuiltin('enem-matriz-2024');
   register(EXAMS, counts);
 } else {
-  const counts = countsFor(cat.data, EXAMS.map(e => e.tag));
+  const counts = countsFor(
+    cat.data,
+    EXAMS.map(e => e.tag)
+  );
   console.log('dry counts:', counts);
 }

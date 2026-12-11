@@ -96,12 +96,16 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
     fetchAdminDataHealth({ apiUrl, authToken })
       .then(setDataHealth)
       .catch((error: unknown) =>
-        setDataHealthError(error instanceof Error ? error.message : 'Falha ao carregar a saúde dos dados.')
+        setDataHealthError(
+          error instanceof Error ? error.message : 'Falha ao carregar a saúde dos dados.'
+        )
       );
     fetchAdminDashboard({ apiUrl, authToken })
       .then(next => setData(next))
       .catch((error: unknown) =>
-        setLoadError(error instanceof Error ? error.message : 'Não foi possível carregar o backoffice.')
+        setLoadError(
+          error instanceof Error ? error.message : 'Não foi possível carregar o backoffice.'
+        )
       )
       .finally(() => setLoading(false));
   };
@@ -143,7 +147,10 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
       setReason('');
       loadData();
     } catch (error) {
-      setNotice({ kind: 'error', text: error instanceof Error ? error.message : 'A operação falhou.' });
+      setNotice({
+        kind: 'error',
+        text: error instanceof Error ? error.message : 'A operação falhou.',
+      });
     } finally {
       setBusy(false);
     }
@@ -178,13 +185,22 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
           )}
           {data && <span>Atualizado às {timeBR(data.generatedAt)}</span>}
         </div>
-        <Button variant="secondary" size="small" iconLeft="refresh" onClick={loadData} disabled={loading}>
+        <Button
+          variant="secondary"
+          size="small"
+          iconLeft="refresh"
+          onClick={loadData}
+          disabled={loading}
+        >
           {loading ? 'Atualizando…' : 'Atualizar'}
         </Button>
       </div>
 
       {loadError ? (
-        <div role="alert" class="p-4 rounded-default border border-red/30 bg-red-bg text-sm flex flex-col gap-2">
+        <div
+          role="alert"
+          class="p-4 rounded-default border border-red/30 bg-red-bg text-sm flex flex-col gap-2"
+        >
           <p class="m-0 font-semibold text-red">Não foi possível carregar o backoffice.</p>
           <p class="m-0 text-text">{loadError}</p>
           <div>
@@ -212,11 +228,16 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
             <div
               role={notice.kind === 'error' ? 'alert' : 'status'}
               class={`flex items-center justify-between px-3 py-2 rounded-default text-xs border ${
-                notice.kind === 'error' ? 'bg-red-bg text-red border-red/30' : 'bg-green-bg text-green border-green/20'
+                notice.kind === 'error'
+                  ? 'bg-red-bg text-red border-red/30'
+                  : 'bg-green-bg text-green border-green/20'
               }`}
             >
               <div class="flex items-center gap-2">
-                <Icon name={notice.kind === 'error' ? 'alert-triangle' : 'circle-check'} size={16} />
+                <Icon
+                  name={notice.kind === 'error' ? 'alert-triangle' : 'circle-check'}
+                  size={16}
+                />
                 <span>{notice.text}</span>
               </div>
               <button
@@ -236,29 +257,44 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
               <div class="grid grid-cols-2 md:grid-cols-4 gap-stack-sm">
                 <div class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1">
                   <span class="text-xs font-medium text-secondary">MRR estimado</span>
-                  <span class="text-xl font-semibold font-display text-text">{formatCurrencyBRL(kpis.mrrCents)}</span>
-                  <span class="text-xs text-muted">Assinantes pagantes; anual conta R$ 14,90/mês, teste grátis não conta</span>
+                  <span class="text-xl font-semibold font-display text-text">
+                    {formatCurrencyBRL(kpis.mrrCents)}
+                  </span>
+                  <span class="text-xs text-muted">
+                    Assinantes pagantes; anual conta R$ 14,90/mês, teste grátis não conta
+                  </span>
                 </div>
 
                 <div class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1">
                   <span class="text-xs font-medium text-secondary">Recebido neste mês</span>
-                  <span class="text-xl font-semibold font-display text-brand dark:text-accent">{formatCurrencyBRL(kpis.receivedThisMonthCents)}</span>
+                  <span class="text-xl font-semibold font-display text-brand dark:text-accent">
+                    {formatCurrencyBRL(kpis.receivedThisMonthCents)}
+                  </span>
                   <span class="text-xs text-muted">
-                    {formatCurrencyBRL(kpis.receivedThisMonthNetCents)} líquido · mês passado {formatCurrencyBRL(kpis.receivedLastMonthCents)} ({formatCurrencyBRL(kpis.receivedLastMonthNetCents)} líquido)
+                    {formatCurrencyBRL(kpis.receivedThisMonthNetCents)} líquido · mês passado{' '}
+                    {formatCurrencyBRL(kpis.receivedLastMonthCents)} (
+                    {formatCurrencyBRL(kpis.receivedLastMonthNetCents)} líquido)
                   </span>
                 </div>
 
                 <div class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1">
                   <span class="text-xs font-medium text-secondary">Assinantes Pro / Alunos</span>
                   <span class="text-xl font-semibold font-display text-text">
-                    {kpis.proUsers} <span class="text-xs font-normal font-body text-secondary">/ {kpis.totalUsers}</span>
+                    {kpis.proUsers}{' '}
+                    <span class="text-xs font-normal font-body text-secondary">
+                      / {kpis.totalUsers}
+                    </span>
                   </span>
                   <span class="text-xs text-muted">{kpis.freeUsers} no plano Free</span>
                 </div>
 
                 <div class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1">
-                  <span class="text-xs font-medium text-secondary">Sincronizaram nos últimos 7 dias</span>
-                  <span class="text-xl font-semibold font-display text-text">{kpis.activePast7DaysPercent}%</span>
+                  <span class="text-xs font-medium text-secondary">
+                    Sincronizaram nos últimos 7 dias
+                  </span>
+                  <span class="text-xl font-semibold font-display text-text">
+                    {kpis.activePast7DaysPercent}%
+                  </span>
                   <span class="text-xs text-muted">{kpis.activePast7DaysCount} contas</span>
                 </div>
               </div>
@@ -266,15 +302,34 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
               {/* Receita do período (5.1): pedidos pagos e estados das assinaturas */}
               <dl class="m-0 grid grid-cols-2 md:grid-cols-3 gap-stack-sm text-xs">
                 {[
-                  ['Assinaturas novas (30 dias)', kpis.newSubscriptions30d, 'Primeiro pagamento no período'],
+                  [
+                    'Assinaturas novas (30 dias)',
+                    kpis.newSubscriptions30d,
+                    'Primeiro pagamento no período',
+                  ],
                   ['Estornos (30 dias)', kpis.refunds30d, `${kpis.refundedOrdersCount} no total`],
-                  ['Anual / semestral / mensal', `${kpis.annualSubscribers} / ${kpis.semiannualSubscribers} / ${kpis.monthlySubscribers}`, 'Pelo último pedido pago'],
+                  [
+                    'Anual / semestral / mensal',
+                    `${kpis.annualSubscribers} / ${kpis.semiannualSubscribers} / ${kpis.monthlySubscribers}`,
+                    'Pelo último pedido pago',
+                  ],
                   ['Em carência', kpis.inGracePeriod, 'Vencidos há até 3 dias, ainda com acesso'],
                   ['Testes grátis em andamento', kpis.trialsActive, 'Não entram no MRR'],
-                  ['Pedidos pagos (total)', kpis.paidOrdersCount, `${formatCurrencyBRL(kpis.netRevenueCents)} líquido acumulado`],
-                  ['Cupons resgatados', kpis.couponRedemptions, 'Pedidos pagos com cupom promocional ou retenção'],
+                  [
+                    'Pedidos pagos (total)',
+                    kpis.paidOrdersCount,
+                    `${formatCurrencyBRL(kpis.netRevenueCents)} líquido acumulado`,
+                  ],
+                  [
+                    'Cupons resgatados',
+                    kpis.couponRedemptions,
+                    'Pedidos pagos com cupom promocional ou retenção',
+                  ],
                 ].map(([label, value, hint]) => (
-                  <div key={String(label)} class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1">
+                  <div
+                    key={String(label)}
+                    class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1"
+                  >
                     <dt class="font-medium text-secondary">{label}</dt>
                     <dd class="m-0 text-lg font-semibold font-display text-text">{value}</dd>
                     <dd class="m-0 text-muted">{hint}</dd>
@@ -296,12 +351,14 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                     </span>
                     <div class="flex-1">
                       <p class="font-semibold">
-                        {retentionRadar.pastDueCard.length} aluno(s) com falha na renovação do cartão (Janela de Tolerância de 3 Dias ativa):
+                        {retentionRadar.pastDueCard.length} aluno(s) com falha na renovação do
+                        cartão (Janela de Tolerância de 3 Dias ativa):
                       </p>
                       <ul class="mt-1 list-disc list-inside text-text/80 space-y-1">
                         {retentionRadar.pastDueCard.map(u => (
                           <li key={u.id}>
-                            <strong>{u.displayName}</strong> ({u.email}) — Cartão final •••• {u.cardLast4 || '****'}
+                            <strong>{u.displayName}</strong> ({u.email}) — Cartão final ••••{' '}
+                            {u.cardLast4 || '****'}
                           </li>
                         ))}
                       </ul>
@@ -322,12 +379,14 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                     </span>
                     <div class="flex-1">
                       <p class="font-semibold">
-                        {retentionRadar.expiringSoonPix.length} aluno(s) PIX com plano vencendo nos próximos 7 dias:
+                        {retentionRadar.expiringSoonPix.length} aluno(s) PIX com plano vencendo nos
+                        próximos 7 dias:
                       </p>
                       <ul class="mt-1 list-disc list-inside text-text/80 space-y-1">
                         {retentionRadar.expiringSoonPix.map(u => (
                           <li key={u.id}>
-                            <strong>{u.displayName}</strong> — Vence em: {formatDateBR(u.subscriptionPeriodEnd)}
+                            <strong>{u.displayName}</strong> — Vence em:{' '}
+                            {formatDateBR(u.subscriptionPeriodEnd)}
                           </li>
                         ))}
                       </ul>
@@ -347,21 +406,27 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                   <span class="font-semibold text-text flex items-center gap-2">
                     <Icon name="building-bank" size={15} /> Pagamentos via PIX
                   </span>
-                  <span class="text-secondary">{kpis.pixOrdersPaid} liquidados (Tarifa fixa R$ 0,80)</span>
+                  <span class="text-secondary">
+                    {kpis.pixOrdersPaid} liquidados (Tarifa fixa R$ 0,80)
+                  </span>
                 </div>
 
                 <div class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1 text-xs">
                   <span class="font-semibold text-text flex items-center gap-2">
                     <Icon name="credit-card" size={15} /> Pagamentos via Cartão
                   </span>
-                  <span class="text-secondary">{kpis.cardOrdersPaid} aprovados (Recorrência e parcelas)</span>
+                  <span class="text-secondary">
+                    {kpis.cardOrdersPaid} aprovados (Recorrência e parcelas)
+                  </span>
                 </div>
 
                 <div class="p-card rounded-default bg-surface-card border border-border-default flex flex-col gap-1 text-xs">
                   <span class="font-semibold text-text flex items-center gap-2">
                     <Icon name="trending-down" size={15} /> Taxa de Churn
                   </span>
-                  <span class="text-secondary">{kpis.churnRatePercent}% de cancelamentos acumulados</span>
+                  <span class="text-secondary">
+                    {kpis.churnRatePercent}% de cancelamentos acumulados
+                  </span>
                 </div>
               </div>
 
@@ -376,8 +441,9 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                       .sort((a, b) => b[1] - a[1])
                       .map(([code, count]) => (
                         <li key={code} class="text-secondary">
-                          {CANCEL_REASONS.find(reason => reason.code === code)?.label || 'Não informado'}:{' '}
-                          <strong class="text-text">{count}</strong>
+                          {CANCEL_REASONS.find(reason => reason.code === code)?.label ||
+                            'Não informado'}
+                          : <strong class="text-text">{count}</strong>
                         </li>
                       ))}
                   </ul>
@@ -462,29 +528,40 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                           <tr key={user.id} class="hover:bg-surface-subtle/50 transition-colors">
                             <td class="px-3 py-2">
                               <div class="flex flex-col min-w-0">
-                                <span class="font-medium truncate">{user.displayName || 'Sem nome'}</span>
+                                <span class="font-medium truncate">
+                                  {user.displayName || 'Sem nome'}
+                                </span>
                                 <span class="text-xs text-secondary truncate">{user.email}</span>
                               </div>
                             </td>
-                            <td class="px-3 py-2 text-secondary">{ROLE_LABELS[user.role as Role] ?? user.role}</td>
+                            <td class="px-3 py-2 text-secondary">
+                              {ROLE_LABELS[user.role as Role] ?? user.role}
+                            </td>
                             <td class="px-3 py-2">
                               <div class="flex items-center gap-2 flex-wrap">
-                                <Badge variant={isPro ? 'success' : 'default'}>{user.planTier.toUpperCase()}</Badge>
+                                <Badge variant={isPro ? 'success' : 'default'}>
+                                  {user.planTier.toUpperCase()}
+                                </Badge>
                                 <span class="text-secondary">
-                                  {STATUS_LABELS[user.subscriptionStatus] ?? user.subscriptionStatus}
+                                  {STATUS_LABELS[user.subscriptionStatus] ??
+                                    user.subscriptionStatus}
                                 </span>
                               </div>
                             </td>
                             <td class="px-3 py-2">
                               {user.paymentMethod === 'card' ? (
-                                <span class="text-secondary">Cartão •••• {user.cardLast4 || '****'}</span>
+                                <span class="text-secondary">
+                                  Cartão •••• {user.cardLast4 || '****'}
+                                </span>
                               ) : user.paymentMethod === 'pix' ? (
                                 <span class="text-secondary">PIX</span>
                               ) : (
                                 <span class="text-muted">—</span>
                               )}
                             </td>
-                            <td class="px-3 py-2 text-secondary">{formatDateBR(user.subscriptionPeriodEnd)}</td>
+                            <td class="px-3 py-2 text-secondary">
+                              {formatDateBR(user.subscriptionPeriodEnd)}
+                            </td>
                             <td class="px-3 py-2 text-right">
                               <Button
                                 variant={managing ? 'secondary' : 'ghost'}
@@ -517,7 +594,13 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                                       disabled={busy}
                                       onClick={() =>
                                         void runAction(
-                                          () => adminExtendUserSubscription(user.id, Number(days), reason, { apiUrl, authToken }),
+                                          () =>
+                                            adminExtendUserSubscription(
+                                              user.id,
+                                              Number(days),
+                                              reason,
+                                              { apiUrl, authToken }
+                                            ),
                                           `Pro concedido a ${user.email} por ${days} dias.`
                                         )
                                       }
@@ -531,7 +614,11 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                                         disabled={busy}
                                         onClick={() =>
                                           void runAction(
-                                            () => adminRevokePro(user.id, reason, { apiUrl, authToken }),
+                                            () =>
+                                              adminRevokePro(user.id, reason, {
+                                                apiUrl,
+                                                authToken,
+                                              }),
                                             `${user.email} voltou ao plano Free.`
                                           )
                                         }
@@ -545,7 +632,9 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                                       label="Papel"
                                       size="compact"
                                       value={newRole}
-                                      onChange={e => setNewRole((e.target as HTMLSelectElement).value as Role)}
+                                      onChange={e =>
+                                        setNewRole((e.target as HTMLSelectElement).value as Role)
+                                      }
                                       options={[
                                         { value: 'student', label: 'Aluno' },
                                         { value: 'mentor', label: 'Mentor' },
@@ -558,7 +647,11 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                                       disabled={busy || newRole === user.role}
                                       onClick={() =>
                                         void runAction(
-                                          () => adminChangeUserRole(user.id, newRole, reason, { apiUrl, authToken }),
+                                          () =>
+                                            adminChangeUserRole(user.id, newRole, reason, {
+                                              apiUrl,
+                                              authToken,
+                                            }),
                                           `Papel de ${user.email} alterado para ${ROLE_LABELS[newRole]}.`
                                         )
                                       }
@@ -614,11 +707,17 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                           <span class="truncate block max-w-[180px]">{order.customerEmail}</span>
                         </td>
                         <td class="px-3 py-2">
-                          {order.paymentMethod === 'card' ? `Cartão (${order.installments}x)` : 'PIX'}
+                          {order.paymentMethod === 'card'
+                            ? `Cartão (${order.installments}x)`
+                            : 'PIX'}
                         </td>
-                        <td class="px-3 py-2 font-medium">{formatCurrencyBRL(order.amountCents)}</td>
+                        <td class="px-3 py-2 font-medium">
+                          {formatCurrencyBRL(order.amountCents)}
+                        </td>
                         <td class="px-3 py-2 text-red">-{formatCurrencyBRL(order.feeCents)}</td>
-                        <td class="px-3 py-2 font-semibold text-green">{formatCurrencyBRL(order.netAmountCents)}</td>
+                        <td class="px-3 py-2 font-semibold text-green">
+                          {formatCurrencyBRL(order.netAmountCents)}
+                        </td>
                         <td class="px-3 py-2">
                           <Badge
                             variant={
@@ -659,8 +758,9 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                           <td colspan={8} class="px-3 py-3">
                             <div class="flex flex-col gap-3 max-w-3xl">
                               <p class="m-0 text-xs text-text">
-                                Só marque depois de estornar {formatCurrencyBRL(order.amountCents)} no painel da
-                                AbacatePay. A conta de {order.customerEmail} volta ao Free.
+                                Só marque depois de estornar {formatCurrencyBRL(order.amountCents)}{' '}
+                                no painel da AbacatePay. A conta de {order.customerEmail} volta ao
+                                Free.
                               </p>
                               {reasonField}
                               <div>
@@ -670,7 +770,8 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                                   disabled={busy}
                                   onClick={() =>
                                     void runAction(
-                                      () => adminRefundOrder(order.id, reason, { apiUrl, authToken }),
+                                      () =>
+                                        adminRefundOrder(order.id, reason, { apiUrl, authToken }),
                                       `Pedido ${order.id} marcado como estornado.`
                                     )
                                   }
@@ -711,13 +812,21 @@ export function AdminDashboardView({ apiUrl, authToken }: AdminDashboardViewProp
                   ) : (
                     auditLogs.map(log => (
                       <tr key={log.id} class="hover:bg-surface-subtle/50 transition-colors">
-                        <td class="px-3 py-2 text-secondary whitespace-nowrap">{formatDateBR(log.createdAt)}</td>
-                        <td class="px-3 py-2">{emailById.get(log.adminUserId) || log.adminUserId}</td>
-                        <td class="px-3 py-2">
-                          <Badge variant="default">{AUDIT_ACTION_LABELS[log.action] ?? log.action}</Badge>
+                        <td class="px-3 py-2 text-secondary whitespace-nowrap">
+                          {formatDateBR(log.createdAt)}
                         </td>
                         <td class="px-3 py-2">
-                          {log.targetUserId ? emailById.get(log.targetUserId) || log.targetUserId : '—'}
+                          {emailById.get(log.adminUserId) || log.adminUserId}
+                        </td>
+                        <td class="px-3 py-2">
+                          <Badge variant="default">
+                            {AUDIT_ACTION_LABELS[log.action] ?? log.action}
+                          </Badge>
+                        </td>
+                        <td class="px-3 py-2">
+                          {log.targetUserId
+                            ? emailById.get(log.targetUserId) || log.targetUserId
+                            : '—'}
                         </td>
                         <td class="px-3 py-2 max-w-xs">{log.reason}</td>
                       </tr>

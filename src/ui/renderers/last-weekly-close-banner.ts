@@ -23,9 +23,10 @@ export function renderLastWeeklyCloseBanner({
   const candidates = (snapshots || [])
     .filter(item => item?.period?.start && item?.period?.end)
     .filter(item => !currentPeriodStart || item.period.start !== currentPeriodStart)
-    .sort((a, b) =>
-      String(b.period.end).localeCompare(String(a.period.end)) ||
-      String(b.savedAt || '').localeCompare(String(a.savedAt || ''))
+    .sort(
+      (a, b) =>
+        String(b.period.end).localeCompare(String(a.period.end)) ||
+        String(b.savedAt || '').localeCompare(String(a.savedAt || ''))
     );
 
   const last = candidates[0];

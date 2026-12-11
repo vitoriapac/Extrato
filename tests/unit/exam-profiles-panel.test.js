@@ -99,7 +99,9 @@ test('ExamProfilesPanel — marca do foco e Voltar para automática', () => {
 });
 
 test('ExamProfilesPanel — foco realizado mantém o status na linha', () => {
-  const html = panel([profile('a', { status: 'realizada' }), profile('b')], 'a', { manualFocus: true });
+  const html = panel([profile('a', { status: 'realizada' }), profile('b')], 'a', {
+    manualFocus: true,
+  });
   assert.match(html, /Em foco · escolhida · Realizada/);
 });
 
@@ -200,8 +202,18 @@ test('deleteExamProfile — só remove depois da confirmação', () => {
 /** Simula o perfil Pro em cache (o plano Free só permite 1 prova ativa). */
 function withProPlan(fn) {
   const previous = globalThis.localStorage;
-  const pro = { userId: 'u', email: 'a@b.c', role: 'user', planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: null, cachedAt: '' };
-  globalThis.localStorage = /** @type {any} */ ({ getItem: key => (key === CLERK_PROFILE_CACHE_KEY ? JSON.stringify(pro) : null) });
+  const pro = {
+    userId: 'u',
+    email: 'a@b.c',
+    role: 'user',
+    planTier: 'pro',
+    subscriptionStatus: 'active',
+    subscriptionPeriodEnd: null,
+    cachedAt: '',
+  };
+  globalThis.localStorage = /** @type {any} */ ({
+    getItem: key => (key === CLERK_PROFILE_CACHE_KEY ? JSON.stringify(pro) : null),
+  });
   try {
     return fn();
   } finally {
@@ -213,7 +225,15 @@ test('addExamProfile — plano Free com uma prova ativa abre o paywall e não cr
   const state = baseState();
   const before = state.examProfiles.length;
   const { controller, toasts } = controllerFor(state);
-  controller.addExamProfile({ name: 'Caixa', examDate: '2027-06-01', preEdital: false, banca: '', interest: 'normal', allContent: true, subjectIds: [] });
+  controller.addExamProfile({
+    name: 'Caixa',
+    examDate: '2027-06-01',
+    preEdital: false,
+    banca: '',
+    interest: 'normal',
+    allContent: true,
+    subjectIds: [],
+  });
   assert.equal(state.examProfiles.length, before);
   assert.deepEqual(toasts, []);
 });
@@ -221,15 +241,17 @@ test('addExamProfile — plano Free com uma prova ativa abre o paywall e não cr
 test('addExamProfile — marca os tópicos das disciplinas escolhidas sem tirar outras tags', () => {
   const state = baseState();
   const { controller, toasts } = controllerFor(state);
-  withProPlan(() => controller.addExamProfile({
-    name: 'Caixa',
-    examDate: '2027-06-01',
-    preEdital: false,
-    banca: 'Cesgranrio',
-    interest: 'normal',
-    allContent: false,
-    subjectIds: ['s1'],
-  }));
+  withProPlan(() =>
+    controller.addExamProfile({
+      name: 'Caixa',
+      examDate: '2027-06-01',
+      preEdital: false,
+      banca: 'Cesgranrio',
+      interest: 'normal',
+      allContent: false,
+      subjectIds: ['s1'],
+    })
+  );
   const created = state.examProfiles.find(p => p.id === 'exam-new');
   assert.equal(created.name, 'Caixa');
   assert.equal(created.banca, 'Cesgranrio');

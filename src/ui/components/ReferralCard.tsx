@@ -55,8 +55,8 @@ export function ReferralCard({
               Indique colegas e ganhe +{REFERRAL_BONUS_DAYS} dias de Pro
             </span>
             <span class="text-xs text-content-secondary leading-relaxed">
-              Quando um colega assinar pelo seu link, os dois ganham {REFERRAL_BONUS_DAYS} dias extras
-              no Plano Pro automaticamente.
+              Quando um colega assinar pelo seu link, os dois ganham {REFERRAL_BONUS_DAYS} dias
+              extras no Plano Pro automaticamente.
             </span>
           </div>
         </div>

@@ -6,9 +6,7 @@ import { orderByDiagnosisQueue } from '../../../application/diagnostics/build-ne
 import { dropSuggestedTopic } from '../../../application/diagnostics/drop-suggested-topic.js';
 import { countRemainingTopics, renderTopicUniverse } from '../../performance/topic-universe.js';
 import { buildExecutiveSummary as defaultBuildExecutiveSummary } from '../../../application/build-executive-summary.js';
-import {
-  renderIntelligentAlerts as defaultRenderIntelligentAlerts,
-} from '../../renderers/overview-renderer.js';
+import { renderIntelligentAlerts as defaultRenderIntelligentAlerts } from '../../renderers/overview-renderer.js';
 import {
   reconcileAlerts as defaultReconcileAlerts,
   dismissAlert as defaultDismissAlert,
@@ -286,7 +284,8 @@ export function createDiagnosticsTabController(opts: DiagnosticsTabControllerOpt
       controlled: consolidated?.summary?.topics?.controlled ?? null,
       inNextAction: Math.max(
         0,
-        signalCount(diagnosis?.consolidated) - signalCount(dropSuggestedTopic(diagnosis, nextAction?.action)?.consolidated)
+        signalCount(diagnosis?.consolidated) -
+          signalCount(dropSuggestedTopic(diagnosis, nextAction?.action)?.consolidated)
       ),
     });
 
@@ -312,7 +311,10 @@ export function createDiagnosticsTabController(opts: DiagnosticsTabControllerOpt
     // Sem questões registradas o domínio é um valor neutro: "1 h vale +0,17 pt" seria inventado.
     const subjectsWithQuestions = new Set(
       (state.questoes || [])
-        .filter((item: { subjectId?: string; resolved?: unknown }) => item?.subjectId && Number(item.resolved) > 0)
+        .filter(
+          (item: { subjectId?: string; resolved?: unknown }) =>
+            item?.subjectId && Number(item.resolved) > 0
+        )
         .map((item: { subjectId: string }) => item.subjectId)
     );
     if (bpSubjectWeights.size > 0 && subjectsWithQuestions.size > 0) {
@@ -331,7 +333,8 @@ export function createDiagnosticsTabController(opts: DiagnosticsTabControllerOpt
       }
       const weightedSubjects = (opts.examScopedSubjects() || [])
         .filter(
-          (s: { id: string; name: string }) => bpSubjectWeights.has(s.id) && subjectsWithQuestions.has(s.id)
+          (s: { id: string; name: string }) =>
+            bpSubjectWeights.has(s.id) && subjectsWithQuestions.has(s.id)
         )
         .map((s: { id: string; name: string }) => ({
           id: s.id,

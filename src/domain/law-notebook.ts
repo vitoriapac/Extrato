@@ -30,7 +30,9 @@ const positiveInt = (value: unknown): number | null => {
 };
 
 /** Intervalo efetivo da leitura: recorte [startArticle, endArticle] ou [1, totalArticles]. */
-export function lawEffectiveRange(law: Pick<LawRecord, 'startArticle' | 'endArticle' | 'totalArticles'>): {
+export function lawEffectiveRange(
+  law: Pick<LawRecord, 'startArticle' | 'endArticle' | 'totalArticles'>
+): {
   start: number;
   end: number | null;
   span: number | null;
@@ -42,12 +44,12 @@ export function lawEffectiveRange(law: Pick<LawRecord, 'startArticle' | 'endArti
       ? law.totalArticles != null
         ? Math.min(law.endArticle, law.totalArticles)
         : law.endArticle
-      : law.totalArticles ?? null;
+      : (law.totalArticles ?? null);
   const end = endCandidate != null && endCandidate >= start ? endCandidate : null;
   const span = end != null ? end - start + 1 : null;
   const isRange = Boolean(
     (law.startArticle != null && law.startArticle >= 1) ||
-      (law.endArticle != null && law.endArticle >= start)
+    (law.endArticle != null && law.endArticle >= start)
   );
   return { start, end, span, isRange };
 }

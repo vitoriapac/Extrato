@@ -24,11 +24,13 @@ export function renderPedagogicalMatrixSection(
     const thresholdRetention = Number(matrix.thresholdRetention) || 60;
     // Com todas as disciplinas no quadrante crítico a dispersão não distingue nada: a lista basta.
     const scattered = counts.consolidated + counts.forgetting_risk + counts.building > 0;
-    const matrixChart = !scattered ? '' : renderPedagogicalMatrixChart({
-      items: matrix.items,
-      thresholdMastery,
-      thresholdRetention,
-    });
+    const matrixChart = !scattered
+      ? ''
+      : renderPedagogicalMatrixChart({
+          items: matrix.items,
+          thresholdMastery,
+          thresholdRetention,
+        });
     // No celular a dispersão não cabe com rótulos legíveis: a lista ordena as disciplinas de menor domínio.
     const abbreviations = matrixAbbreviations(matrix.items.map((item: Row) => item.name));
     const matrixRanked = `<ol class="matrix-ranked" aria-label="Nomes completos das disciplinas, do menor para o maior domínio">${[

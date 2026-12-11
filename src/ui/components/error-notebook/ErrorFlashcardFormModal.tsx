@@ -49,7 +49,9 @@ export interface ErrorFlashcardFormModalProps {
   todayDate?: string;
   onCreate: (input: CreateFlashcardInput) => void;
   onUpdate?: (cardId: string, patch: UpdateFlashcardInput) => void;
-  onSaveCardImage?: (blob: Blob) => Promise<{ imageId: string; width: number; height: number } | null>;
+  onSaveCardImage?: (
+    blob: Blob
+  ) => Promise<{ imageId: string; width: number; height: number } | null>;
   onLoadCardImage?: (imageId: string) => Promise<Blob | null>;
   onDeleteCardImage?: (imageId: string) => Promise<void>;
 }
@@ -113,9 +115,7 @@ export function ErrorFlashcardFormModal({
       setBancaTrap(editingCard.bancaTrap || '');
       setCorrectConcept(editingCard.correctConcept || '');
       setQuestionType(editingCard.questionType || 'open');
-      setAlternatives(
-        MULTIPLE_CHOICE_CODES.map((_, idx) => editingCard.alternatives?.[idx] || '')
-      );
+      setAlternatives(MULTIPLE_CHOICE_CODES.map((_, idx) => editingCard.alternatives?.[idx] || ''));
       setCorrectOption(editingCard.correctOption || '');
       setMarkedOption(editingCard.markedOption || '');
       setTagsText((editingCard.tags || []).join(', '));
@@ -126,8 +126,7 @@ export function ErrorFlashcardFormModal({
       return;
     }
 
-    const initialSubj =
-      subjects.find(s => s.id === initialDraft?.subjectId) || subjects[0] || null;
+    const initialSubj = subjects.find(s => s.id === initialDraft?.subjectId) || subjects[0] || null;
     const initialTopic =
       initialSubj?.topics.find(t => t.id === initialDraft?.topicId) ||
       initialSubj?.topics[0] ||
@@ -168,13 +167,11 @@ export function ErrorFlashcardFormModal({
   }, [pendingBlob]);
 
   const currentTopics = subjects.find(s => s.id === subjectId)?.topics || [];
-  const recurrenceCountBeforeEdit = recurrenceMap.get(getTopicRecurrenceKey(subjectId, topicId)) || 0;
+  const recurrenceCountBeforeEdit =
+    recurrenceMap.get(getTopicRecurrenceKey(subjectId, topicId)) || 0;
   const samePairAsEditing =
     editingCard && editingCard.subjectId === subjectId && editingCard.topicId === topicId;
-  const existingTopicErrors = Math.max(
-    0,
-    recurrenceCountBeforeEdit - (samePairAsEditing ? 1 : 0)
-  );
+  const existingTopicErrors = Math.max(0, recurrenceCountBeforeEdit - (samePairAsEditing ? 1 : 0));
 
   const hasVisualQuestion = Boolean(pendingBlob || imageId);
   const missingStatement = !statementSummary.trim() && !hasVisualQuestion;
@@ -447,7 +444,11 @@ export function ErrorFlashcardFormModal({
           fullWidth
           textareaClassName="h-20"
           aria-describedby={submitAttempted && missingStatement ? 'errCardRequiredHint' : undefined}
-          error={submitAttempted && missingStatement ? 'Informe o enunciado ou anexe uma imagem.' : undefined}
+          error={
+            submitAttempted && missingStatement
+              ? 'Informe o enunciado ou anexe uma imagem.'
+              : undefined
+          }
           placeholder="Ex.: Em contratos administrativos, a alteração unilateral quantitativa pode ultrapassar 25%?"
           value={statementSummary}
           onInput={e => setStatementSummary((e.target as HTMLTextAreaElement).value)}
@@ -582,7 +583,11 @@ export function ErrorFlashcardFormModal({
 
               <div class="space-y-1">
                 <span class="block text-xs font-semibold text-red">Eu marquei no dia do erro</span>
-                <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Alternativa marcada no erro">
+                <div
+                  class="flex flex-wrap gap-1.5"
+                  role="radiogroup"
+                  aria-label="Alternativa marcada no erro"
+                >
                   <button
                     type="button"
                     role="radio"

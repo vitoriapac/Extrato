@@ -50,9 +50,7 @@ export function StudyCycleDonut({
     };
   });
 
-  const visibleShares = showAll
-    ? positiveShares
-    : positiveShares.slice(0, maxVisibleLegend);
+  const visibleShares = showAll ? positiveShares : positiveShares.slice(0, maxVisibleLegend);
 
   return (
     <div

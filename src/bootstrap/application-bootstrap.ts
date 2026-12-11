@@ -19,7 +19,10 @@ import { SAAS_PUBLIC_CONFIG } from '../config/saas-public-config.js';
 import { createAppTelemetryCoordinator } from '../application/telemetry/app-telemetry-coordinator.js';
 import { getTelemetryAccessToken } from '../application/telemetry/telemetry-auth.js';
 import { loadCachedProfile } from '../auth/saas-auth-service.js';
-import { createClientErrorReporter, type TelemetryEventName } from '../application/telemetry/posthog-client.js';
+import {
+  createClientErrorReporter,
+  type TelemetryEventName,
+} from '../application/telemetry/posthog-client.js';
 import { markFirstOpen } from '../application/telemetry/first-session-timing.js';
 import {
   acquisitionEventProperties,
@@ -52,7 +55,11 @@ export function setupApplicationLifecycle(config: ApplicationLifecycleConfig): v
     document: config.document,
   });
 
-  if (!config.isTestMode && config.document && typeof config.document.addEventListener === 'function') {
+  if (
+    !config.isTestMode &&
+    config.document &&
+    typeof config.document.addEventListener === 'function'
+  ) {
     const telemetry = createAppTelemetryCoordinator({
       config: SAAS_PUBLIC_CONFIG,
       getAuthContext: async () => ({
@@ -100,7 +107,9 @@ export function setupApplicationLifecycle(config: ApplicationLifecycleConfig): v
     ]);
 
     config.document.addEventListener('extrato:telemetry', (event: Event) => {
-      const detail = (event as CustomEvent<{ event?: TelemetryEventName; properties?: Record<string, unknown> }>).detail;
+      const detail = (
+        event as CustomEvent<{ event?: TelemetryEventName; properties?: Record<string, unknown> }>
+      ).detail;
       if (detail?.event) {
         const props = funnelEvents.has(detail.event)
           ? { ...attributionProps, ...(detail.properties || {}) }

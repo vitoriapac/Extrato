@@ -49,7 +49,12 @@ test('getPersistentStorageStatus e formatPersistentStorageSummary — retornam l
   assert.equal(status.quotaMb, 500);
   assert.match(formatPersistentStorageSummary(status), /Armazenamento persistente ativo/);
   assert.match(
-    formatPersistentStorageSummary({ supported: true, persisted: false, usageMb: null, quotaMb: null }),
+    formatPersistentStorageSummary({
+      supported: true,
+      persisted: false,
+      usageMb: null,
+      quotaMb: null,
+    }),
     /Armazenamento temporário/
   );
 });

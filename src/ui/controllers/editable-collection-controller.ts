@@ -34,7 +34,8 @@ export function createEditableCollectionController({
       if (!state.draft || !service.find(state.editingId)) return null;
       const changes = normalize(clone(state.draft));
       // Registrar confirma a linha nova: sem a marca, ela passa a ser gravada.
-      if (changes && typeof changes === 'object' && 'unsaved' in changes) changes.unsaved = undefined;
+      if (changes && typeof changes === 'object' && 'unsaved' in changes)
+        changes.unsaved = undefined;
       const saved = service.update(state.editingId, changes);
       reset();
       onSaved(saved);

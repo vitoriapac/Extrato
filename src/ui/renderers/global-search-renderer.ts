@@ -24,7 +24,10 @@ export function renderGlobalSearchPanel({
     `</div>`;
 
   if (results.length === 0 && commands.length === 0) {
-    const emptyIcon = renderIconSvg('search', { size: 28, className: 'command-palette-empty-icon' });
+    const emptyIcon = renderIconSvg('search', {
+      size: 28,
+      className: 'command-palette-empty-icon',
+    });
     return (
       `<div class="search-result-empty">` +
       emptyIcon +

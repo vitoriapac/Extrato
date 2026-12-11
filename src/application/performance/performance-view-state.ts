@@ -11,7 +11,11 @@ export const PERFORMANCE_SECTIONS = Object.freeze([
   'history',
 ]);
 /** Seções de uma página só ("Provas"): a do estado é a âncora para a qual a página rola. */
-export const PROOF_SECTIONS: readonly string[] = Object.freeze(['questions', 'simulations', 'exam']);
+export const PROOF_SECTIONS: readonly string[] = Object.freeze([
+  'questions',
+  'simulations',
+  'exam',
+]);
 /** Modos da Comparação entre disciplinas (Disciplinas): precisão, tendência, progresso e radar. */
 export const COMPARE_MODES = Object.freeze(['accuracy', 'trend', 'progress', 'radar']);
 /** Formato da comparação entre disciplinas: tabela (padrão) ou barras. */
@@ -95,7 +99,9 @@ export function updatePerformanceViewState(
     next.adherenceWeeks = Number(patch.adherenceWeeks);
   if (Array.isArray(patch.selectedQuestionSubjects)) {
     next.selectedQuestionSubjects = Array.from(
-      new Set<string>(patch.selectedQuestionSubjects.map((id: unknown) => String(id)).filter(Boolean))
+      new Set<string>(
+        patch.selectedQuestionSubjects.map((id: unknown) => String(id)).filter(Boolean)
+      )
     ).slice(0, 3);
   }
   if (typeof patch.toggleQuestionSubject === 'string' && patch.toggleQuestionSubject) {

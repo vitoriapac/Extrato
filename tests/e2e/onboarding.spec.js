@@ -127,7 +127,9 @@ test('primeiro acesso sem dados salvos mostra boas-vindas, 0 etapas e pacotes', 
   await context.close();
 });
 
-test('primeira visita real: sem modal e com um só botão Explorar demonstração por tela (D-J)', async ({ browser }) => {
+test('primeira visita real: sem modal e com um só botão Explorar demonstração por tela (D-J)', async ({
+  browser,
+}) => {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto('/');
@@ -394,10 +396,13 @@ test('importação CSV retorna à prévia do onboarding sem sobrepor diálogos',
   );
 });
 
-test('cadastro manual preserva rascunhos e adiciona matérias ao continuar', async ({ page }, testInfo) => {
+test('cadastro manual preserva rascunhos e adiciona matérias ao continuar', async ({
+  page,
+}, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => {
-    const api = window.__EXTRATO_TEST__, state = structuredClone(api.getState());
+    const api = window.__EXTRATO_TEST__,
+      state = structuredClone(api.getState());
     state.subjects = [];
     api.setState(state);
     api.renderAll();
@@ -427,17 +432,24 @@ test('cadastro manual preserva rascunhos e adiciona matérias ao continuar', asy
   await page.screenshot({ path: testInfo.outputPath('cadastro-manual-mobile.png') });
   await page.locator('#guidedOnboardingOverlay [data-guided-action="back"]').click();
   await page.locator('#guidedOnboardingOverlay [data-guided-action="next"]').click();
-  await expect(page.locator('[data-manual-subjects-mount]').getByLabel('Tópico 2', { exact: true })).toHaveValue('Segundo tópico');
+  await expect(
+    page.locator('[data-manual-subjects-mount]').getByLabel('Tópico 2', { exact: true })
+  ).toHaveValue('Segundo tópico');
   expect(await page.evaluate(() => window.__EXTRATO_TEST__.getState().subjects.length)).toBe(0);
   await next.click();
-  await expect(page.locator('#guidedOnboardingOverlay')).toContainText('Distribuição semanal por tópico');
-  expect(await page.evaluate(() => window.__EXTRATO_TEST__.getState().subjects[0].topics.length)).toBe(2);
+  await expect(page.locator('#guidedOnboardingOverlay')).toContainText(
+    'Distribuição semanal por tópico'
+  );
+  expect(
+    await page.evaluate(() => window.__EXTRATO_TEST__.getState().subjects[0].topics.length)
+  ).toBe(2);
 });
 
 test('prazo longo mantém coerência entre prévia semanal e atividade diária', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-11-06T15:00:00Z') });
   await page.evaluate(() => {
-    const api = window.__EXTRATO_TEST__, state = structuredClone(api.getState());
+    const api = window.__EXTRATO_TEST__,
+      state = structuredClone(api.getState());
     state.subjects = [];
     state.studyPlans = [];
     state.dailyPlans = [];
@@ -462,8 +474,15 @@ test('prazo longo mantém coerência entre prévia semanal e atividade diária',
   await overlay.locator('[data-guided-action="create-plan"]').click();
   await expect(page.locator('#panel-hoje')).toBeVisible();
   const result = await page.evaluate(() => {
-    const state = window.__EXTRATO_TEST__.getState(), weekly = state.studyPlans.at(-1);
-    return { weekly: weekly.items[0].minutes, daily: state.dailyPlans.flatMap(plan => plan.items).map(item => ({ minutes: item.plannedMinutes, planId: item.studyPlanId })) , weeklyId: weekly.id };
+    const state = window.__EXTRATO_TEST__.getState(),
+      weekly = state.studyPlans.at(-1);
+    return {
+      weekly: weekly.items[0].minutes,
+      daily: state.dailyPlans
+        .flatMap(plan => plan.items)
+        .map(item => ({ minutes: item.plannedMinutes, planId: item.studyPlanId })),
+      weeklyId: weekly.id,
+    };
   });
   expect(result.weekly).toBe(15);
   expect(result.daily.reduce((sum, item) => sum + item.minutes, 0)).toBe(result.weekly);
@@ -472,9 +491,13 @@ test('prazo longo mantém coerência entre prévia semanal e atividade diária',
 
 test('sem data, explorar preserva matérias sem criar plano semanal ou diário', async ({ page }) => {
   await page.evaluate(() => {
-    const api = window.__EXTRATO_TEST__, state = structuredClone(api.getState());
-    state.subjects = []; state.studyPlans = []; state.dailyPlans = [];
-    api.setState(state); api.renderAll();
+    const api = window.__EXTRATO_TEST__,
+      state = structuredClone(api.getState());
+    state.subjects = [];
+    state.studyPlans = [];
+    state.dailyPlans = [];
+    api.setState(state);
+    api.renderAll();
   });
   await page.locator(OPEN_GUIDED).first().click();
   const overlay = page.locator('#guidedOnboardingOverlay');
@@ -489,7 +512,11 @@ test('sem data, explorar preserva matérias sem criar plano semanal ou diário',
   await overlay.getByRole('button', { name: 'Explorar o app sem criar plano' }).click();
   const result = await page.evaluate(() => {
     const state = window.__EXTRATO_TEST__.getState();
-    return { subjects: state.subjects.map(subject => subject.name), weekly: state.studyPlans.length, daily: state.dailyPlans.length };
+    return {
+      subjects: state.subjects.map(subject => subject.name),
+      weekly: state.studyPlans.length,
+      daily: state.dailyPlans.length,
+    };
   });
   expect(result.subjects).toContain('Matéria sem data');
   expect(result.weekly).toBe(0);
@@ -649,7 +676,9 @@ test('tour guiado interativo percorre as 3 paradas contextuais de novo usuário 
   await expect(tourPopover).toContainText('1 de 3 · Hoje');
   await expect(tourPopover).toContainText('Comece pelo plano de hoje');
   await expect(page.locator('#panel-hoje')).toBeVisible();
-  await expect(page.locator('.plano-hoje-card .is-tour-highlighted, .plano-hoje-card.is-tour-highlighted')).toHaveCount(1);
+  await expect(
+    page.locator('.plano-hoje-card .is-tour-highlighted, .plano-hoje-card.is-tour-highlighted')
+  ).toHaveCount(1);
 
   // Avança para Parada 2: Primeiros Passos / Aquecimento 15 min
   const nextBtn = tourPopover.locator('[data-guided-tour-next="true"]');
@@ -781,9 +810,10 @@ test('aquecimento de 15 min abre cronômetro com meta de 15 min e perfil do cand
   await overlay.locator('[data-guided-action="next"]').click();
   await overlay.locator('[data-guided-action="create-plan"]').click();
 
-  const warmupBtn = page.locator('#firstStepsMissionCard [data-first-steps-action="start-quick-warmup"]');
+  const warmupBtn = page.locator(
+    '#firstStepsMissionCard [data-first-steps-action="start-quick-warmup"]'
+  );
   await expect(warmupBtn).toBeVisible();
   await warmupBtn.click();
   await expect(page.locator('#timerFocusSubtitle')).toContainText('Aquecimento · Meta de 15 min');
 });
-

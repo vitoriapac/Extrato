@@ -63,7 +63,9 @@ export function buildBatchQuestionRecords(
     };
   }
 
-  const normalizedBanca = input.banca ? normalizeBanca(input.banca) || String(input.banca).trim() : null;
+  const normalizedBanca = input.banca
+    ? normalizeBanca(input.banca) || String(input.banca).trim()
+    : null;
   const retry = Boolean(input.retry);
   const isCertoErrado = input.scoringMode === 'certo-errado';
 

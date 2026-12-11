@@ -15,7 +15,11 @@ test('evaluateLawRecency usa janela de 21d para bancas literalistas e sinaliza a
   assert.equal(okCebraspe.needsAttention, false);
 
   const pendingUpdate = evaluateLawRecency(
-    { lastLawReadAt: '2026-11-24', legislativeUpdatePending: true, legislativeUpdateNote: 'Lei 14.900' },
+    {
+      lastLawReadAt: '2026-11-24',
+      legislativeUpdatePending: true,
+      legislativeUpdateNote: 'Lei 14.900',
+    },
     '2026-11-25',
     'Cebraspe'
   );

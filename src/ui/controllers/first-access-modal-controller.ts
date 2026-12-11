@@ -206,7 +206,8 @@ export function createFirstAccessModalController(context: FirstAccessModalContro
     if (activeView !== 'closed') return;
     const win = context.window || (typeof window !== 'undefined' ? window : null);
     const active = win?.document?.activeElement;
-    opener = active && active !== win.document.body && typeof active.focus === 'function' ? active : null;
+    opener =
+      active && active !== win.document.body && typeof active.focus === 'function' ? active : null;
   }
 
   function open() {

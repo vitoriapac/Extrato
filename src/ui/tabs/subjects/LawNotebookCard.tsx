@@ -76,7 +76,10 @@ function LawRow({
           {range.isRange && (
             <span class="law-row__subject">
               {' '}
-              · {range.end != null ? `Arts. ${range.start}–${range.end}` : `A partir do art. ${range.start}`}
+              ·{' '}
+              {range.end != null
+                ? `Arts. ${range.start}–${range.end}`
+                : `A partir do art. ${range.start}`}
             </span>
           )}
         </div>
@@ -236,79 +239,79 @@ export function LawNotebookCard({
         title="Nova lei"
       >
         <form class="law-notebook__add mt-2" onSubmit={add}>
-        <InputField
-          label="Lei"
-          size="compact"
-          type="text"
-          value={name}
-          maxLength={120}
-          placeholder="Ex.: CF/88 ou Lei 8.112/1990"
-          required
-          onInput={event => setName((event.target as HTMLInputElement).value)}
-        />
-        <SelectField
-          label="Disciplina"
-          size="compact"
-          value={subjectId}
-          onChange={event => setSubjectId((event.target as HTMLSelectElement).value)}
-          options={[
-            { value: '', label: 'Sem disciplina' },
-            ...subjects.map(subject => ({ value: subject.id, label: subject.name })),
-          ]}
-        />
-        <InputField
-          label="Total de artigos"
-          size="compact"
-          type="number"
-          min="1"
-          inputMode="numeric"
-          value={total}
-          placeholder="Opcional"
-          onInput={event => setTotal((event.target as HTMLInputElement).value)}
-        />
-        <div class="col-span-full pt-2 border-t border-border-subtle space-y-2">
-          <div class="text-xs font-medium text-content-secondary">
-            Recorte e artigos quentes (opcional)
+          <InputField
+            label="Lei"
+            size="compact"
+            type="text"
+            value={name}
+            maxLength={120}
+            placeholder="Ex.: CF/88 ou Lei 8.112/1990"
+            required
+            onInput={event => setName((event.target as HTMLInputElement).value)}
+          />
+          <SelectField
+            label="Disciplina"
+            size="compact"
+            value={subjectId}
+            onChange={event => setSubjectId((event.target as HTMLSelectElement).value)}
+            options={[
+              { value: '', label: 'Sem disciplina' },
+              ...subjects.map(subject => ({ value: subject.id, label: subject.name })),
+            ]}
+          />
+          <InputField
+            label="Total de artigos"
+            size="compact"
+            type="number"
+            min="1"
+            inputMode="numeric"
+            value={total}
+            placeholder="Opcional"
+            onInput={event => setTotal((event.target as HTMLInputElement).value)}
+          />
+          <div class="col-span-full pt-2 border-t border-border-subtle space-y-2">
+            <div class="text-xs font-medium text-content-secondary">
+              Recorte e artigos quentes (opcional)
+            </div>
+            <div class="law-notebook__add">
+              <InputField
+                label="Do art. (recorte)"
+                size="compact"
+                type="number"
+                min="1"
+                inputMode="numeric"
+                value={startArt}
+                placeholder="Ex.: 37"
+                aria-label="Artigo inicial do recorte"
+                onInput={event => setStartArt((event.target as HTMLInputElement).value)}
+              />
+              <InputField
+                label="Até o art. (recorte)"
+                size="compact"
+                type="number"
+                min="1"
+                inputMode="numeric"
+                value={endArt}
+                placeholder="Ex.: 41"
+                aria-label="Artigo final do recorte"
+                onInput={event => setEndArt((event.target as HTMLInputElement).value)}
+              />
+              <InputField
+                label="Artigos quentes"
+                size="compact"
+                type="text"
+                maxLength={120}
+                value={hotArticles}
+                placeholder="Ex.: Arts. 37 §6º, 41"
+                aria-label="Artigos quentes mais cobrados"
+                onInput={event => setHotArticles((event.target as HTMLInputElement).value)}
+              />
+            </div>
           </div>
-          <div class="law-notebook__add">
-            <InputField
-              label="Do art. (recorte)"
-              size="compact"
-              type="number"
-              min="1"
-              inputMode="numeric"
-              value={startArt}
-              placeholder="Ex.: 37"
-              aria-label="Artigo inicial do recorte"
-              onInput={event => setStartArt((event.target as HTMLInputElement).value)}
-            />
-            <InputField
-              label="Até o art. (recorte)"
-              size="compact"
-              type="number"
-              min="1"
-              inputMode="numeric"
-              value={endArt}
-              placeholder="Ex.: 41"
-              aria-label="Artigo final do recorte"
-              onInput={event => setEndArt((event.target as HTMLInputElement).value)}
-            />
-            <InputField
-              label="Artigos quentes"
-              size="compact"
-              type="text"
-              maxLength={120}
-              value={hotArticles}
-              placeholder="Ex.: Arts. 37 §6º, 41"
-              aria-label="Artigos quentes mais cobrados"
-              onInput={event => setHotArticles((event.target as HTMLInputElement).value)}
-            />
-          </div>
-        </div>
-        <button type="submit" class="btn small">
-          Adicionar lei
-        </button>
-      </form>
+          <button type="submit" class="btn small">
+            Adicionar lei
+          </button>
+        </form>
       </Collapsible>
       {rangeError && (
         <p class="text-xs text-status-danger m-0" role="alert">
@@ -330,11 +333,7 @@ export function LawNotebookCard({
             onInput={event => setSearchQuery((event.target as HTMLInputElement).value)}
           />
           {searchQuery && (
-            <button
-              type="button"
-              class="btn ghost small"
-              onClick={() => setSearchQuery('')}
-            >
+            <button type="button" class="btn ghost small" onClick={() => setSearchQuery('')}>
               Limpar busca
             </button>
           )}

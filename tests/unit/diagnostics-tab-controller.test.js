@@ -103,7 +103,10 @@ test('createDiagnosticsTabController — renderAlertasInteligentes reconcilia e 
 
   controller.renderExecutiveSummary();
   // Dias e tópicos restantes ficam no cabeçalho do Extrato; não há cartão "Situação do preparo".
-  assert.equal(mockDoc.getElementById('diagnosisHeaderMeta').textContent, '90 dias até a prova · 194 tópicos restantes');
+  assert.equal(
+    mockDoc.getElementById('diagnosisHeaderMeta').textContent,
+    '90 dias até a prova · 194 tópicos restantes'
+  );
 
   controller.renderDiagnosisCenter();
   const diag = mockDoc.getElementById('diagnosisCenter');
@@ -112,7 +115,8 @@ test('createDiagnosticsTabController — renderAlertasInteligentes reconcilia e 
 });
 
 test('a sugestão fora do plano não volta como item da lista do Diagnóstico', async () => {
-  const { dropSuggestedTopic } = await import('../../src/application/diagnostics/drop-suggested-topic.js');
+  const { dropSuggestedTopic } =
+    await import('../../src/application/diagnostics/drop-suggested-topic.js');
   const diagnosis = {
     consolidated: {
       topics: [
@@ -123,7 +127,10 @@ test('a sugestão fora do plano não volta como item da lista do Diagnóstico', 
     },
   };
   const out = dropSuggestedTopic(diagnosis, { subjectId: 's1', topicId: 't1' });
-  assert.deepEqual(out.consolidated.topics.map(item => item.name), ['B']);
+  assert.deepEqual(
+    out.consolidated.topics.map(item => item.name),
+    ['B']
+  );
   assert.equal(dropSuggestedTopic(diagnosis, null), diagnosis);
   assert.equal(diagnosis.consolidated.topics.length, 2);
 });

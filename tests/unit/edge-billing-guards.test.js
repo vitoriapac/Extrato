@@ -23,53 +23,86 @@ test('parseCardPaymentsEnabled: padrão conservador false e aceita somente true 
 
 test('isPaidSyncAllowed: active, trialing e janela de carência de 3 dias para past_due', () => {
   assert.equal(
-    isPaidSyncAllowed({ planTier: 'free', subscriptionStatus: 'active', subscriptionPeriodEnd: isoAt(86_400_000) }, NOW_MS),
+    isPaidSyncAllowed(
+      { planTier: 'free', subscriptionStatus: 'active', subscriptionPeriodEnd: isoAt(86_400_000) },
+      NOW_MS
+    ),
     false
   );
   assert.equal(
-    isPaidSyncAllowed({ planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: null }, NOW_MS),
+    isPaidSyncAllowed(
+      { planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: null },
+      NOW_MS
+    ),
     true
   );
   assert.equal(
-    isPaidSyncAllowed({ planTier: 'mentor', subscriptionStatus: 'trialing', subscriptionPeriodEnd: isoAt(60_000) }, NOW_MS),
+    isPaidSyncAllowed(
+      { planTier: 'mentor', subscriptionStatus: 'trialing', subscriptionPeriodEnd: isoAt(60_000) },
+      NOW_MS
+    ),
     true
   );
   assert.equal(
-    isPaidSyncAllowed({ planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: isoAt(-1) }, NOW_MS),
+    isPaidSyncAllowed(
+      { planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: isoAt(-1) },
+      NOW_MS
+    ),
     false
   );
   assert.equal(
-    isPaidSyncAllowed({ planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: 'data-invalida' }, NOW_MS),
+    isPaidSyncAllowed(
+      { planTier: 'pro', subscriptionStatus: 'active', subscriptionPeriodEnd: 'data-invalida' },
+      NOW_MS
+    ),
     false
   );
 
   // past_due dentro de 3 dias mantém sync; no limite exato ou após, bloqueia.
   assert.equal(
     isPaidSyncAllowed(
-      { planTier: 'pro', subscriptionStatus: 'past_due', subscriptionPeriodEnd: isoAt(-(GRACE_PERIOD_MS - 1_000)) },
+      {
+        planTier: 'pro',
+        subscriptionStatus: 'past_due',
+        subscriptionPeriodEnd: isoAt(-(GRACE_PERIOD_MS - 1_000)),
+      },
       NOW_MS
     ),
     true
   );
   assert.equal(
     isPaidSyncAllowed(
-      { planTier: 'pro', subscriptionStatus: 'past_due', subscriptionPeriodEnd: isoAt(-GRACE_PERIOD_MS) },
+      {
+        planTier: 'pro',
+        subscriptionStatus: 'past_due',
+        subscriptionPeriodEnd: isoAt(-GRACE_PERIOD_MS),
+      },
       NOW_MS
     ),
     false
   );
   assert.equal(
-    isPaidSyncAllowed({ planTier: 'pro', subscriptionStatus: 'past_due', subscriptionPeriodEnd: null }, NOW_MS),
+    isPaidSyncAllowed(
+      { planTier: 'pro', subscriptionStatus: 'past_due', subscriptionPeriodEnd: null },
+      NOW_MS
+    ),
     false
   );
   assert.equal(
-    isPaidSyncAllowed({ planTier: 'pro', subscriptionStatus: 'canceled', subscriptionPeriodEnd: isoAt(86_400_000) }, NOW_MS),
+    isPaidSyncAllowed(
+      { planTier: 'pro', subscriptionStatus: 'canceled', subscriptionPeriodEnd: isoAt(86_400_000) },
+      NOW_MS
+    ),
     false
   );
 });
 
 test('validateCheckoutEligibility: bloqueia cartão desabilitado e checkout duplicado de Pro ativo', () => {
-  const freeProfile = { planTier: 'free', subscriptionStatus: 'inactive', subscriptionPeriodEnd: null };
+  const freeProfile = {
+    planTier: 'free',
+    subscriptionStatus: 'inactive',
+    subscriptionPeriodEnd: null,
+  };
 
   const blockedCard = validateCheckoutEligibility({
     paymentMethod: 'card',

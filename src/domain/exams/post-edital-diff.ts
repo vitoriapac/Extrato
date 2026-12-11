@@ -180,7 +180,7 @@ export function buildPostEditalDiff({
   }
 
   // Mapa de equivalências confirmadas: nome preservado ou canônico -> tópico existente estudado
-  const equivalenceByNormName = new Map<string, typeof existingCatalog[number]>();
+  const equivalenceByNormName = new Map<string, (typeof existingCatalog)[number]>();
   for (const eq of equivalences || []) {
     if (!eq?.confirmedAt || !eq.topicId) continue;
     const target = existingCatalog.find(item => item.topicId === eq.topicId);
@@ -200,9 +200,7 @@ export function buildPostEditalDiff({
   for (const incomingSub of incomingSubjects || []) {
     const normIncomingSub = normalizeTopicTitle(incomingSub.name || '');
     const mappedExistingSub = existingSubjectByNormName.get(normIncomingSub);
-    const weight = mappedExistingSub
-      ? (bpWeightBySubjectId.get(mappedExistingSub.id) ?? 1)
-      : 1;
+    const weight = mappedExistingSub ? (bpWeightBySubjectId.get(mappedExistingSub.id) ?? 1) : 1;
 
     for (const topic of incomingSub.topics || []) {
       const normTitle = normalizeTopicTitle(topic.name || '');
@@ -227,7 +225,7 @@ export function buildPostEditalDiff({
       }
 
       const incomingTokens = significantTokens(topic.name || '');
-      let bestMatch: typeof existingCatalog[number] | null = null;
+      let bestMatch: (typeof existingCatalog)[number] | null = null;
       let bestScore = 0;
 
       for (const candidate of existingCatalog) {
@@ -236,7 +234,10 @@ export function buildPostEditalDiff({
           bestScore = 1;
           break;
         }
-        let score = candidate.normTitle === normTitle ? 0.95 : jaccardSimilarity(incomingTokens, candidate.tokens);
+        let score =
+          candidate.normTitle === normTitle
+            ? 0.95
+            : jaccardSimilarity(incomingTokens, candidate.tokens);
         if (score > bestScore) {
           bestScore = score;
           bestMatch = candidate;
@@ -288,8 +289,7 @@ export function buildPostEditalDiff({
   const equivalentCandidates = items.filter(i => i.category === 'equivalent_candidate');
   const deltaNew = items.filter(i => i.category === 'delta_new');
 
-  const baggageReusePercent =
-    totalWeight > 0 ? Math.round((coveredWeight / totalWeight) * 100) : 0;
+  const baggageReusePercent = totalWeight > 0 ? Math.round((coveredWeight / totalWeight) * 100) : 0;
 
   const topicStats = new Map<string, { resolved: number; correct: number }>();
   for (const q of questions || []) {
@@ -319,7 +319,7 @@ export function buildPostEditalDiff({
   if (daysToExam != null && Number.isFinite(Number(daysToExam))) {
     const usableDays = Math.max(0, Number(daysToExam) - 15);
     const weeklyHours = Math.max(0, Number(weeklyAvailableMinutes) || 0) / 60;
-    availableHoursUntilD15 = Math.round(((usableDays / 7) * weeklyHours) * 10) / 10;
+    availableHoursUntilD15 = Math.round((usableDays / 7) * weeklyHours * 10) / 10;
     viable = deltaEstimatedHours <= availableHoursUntilD15;
   }
 

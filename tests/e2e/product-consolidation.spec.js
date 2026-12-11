@@ -4,7 +4,11 @@ import {
   openDemo,
   expectNoPageOverflow,
   openSessionLog,
-  openPlanningSubtab, openPerformanceSection, openPerformanceFilters, openPerformanceFold } from './helpers.js';
+  openPlanningSubtab,
+  openPerformanceSection,
+  openPerformanceFilters,
+  openPerformanceFold,
+} from './helpers.js';
 import { createDefaultState } from '../../src/state/defaults.js';
 import { generateDemoData } from '../../src/demo/demo-generator.js';
 import { DEMO_EXPERIENCE_PROFILES } from '../../src/demo/demo-preparation-profiles.js';
@@ -307,9 +311,7 @@ test('iniciante sem falsa precisão encontra configuração e coleta de evidênc
   await activateTab(page, 'desempenho');
   await openPerformanceSection(page, 'simulations');
   const projection = page.locator('.achievement-projection');
-  await expect(projection.locator('.achievement-projection__status')).toHaveText(
-    'Sem evidência'
-  );
+  await expect(projection.locator('.achievement-projection__status')).toHaveText('Sem evidência');
   const metric = label =>
     projection
       .locator('.achievement-projection__metrics > div')

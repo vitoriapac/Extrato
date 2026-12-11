@@ -17,7 +17,9 @@ interface StorageManagerLike {
   estimate?: () => Promise<{ usage?: number; quota?: number }>;
 }
 
-function resolveStorageManager(navigatorObj?: { storage?: StorageManagerLike } | null): StorageManagerLike | null {
+function resolveStorageManager(
+  navigatorObj?: { storage?: StorageManagerLike } | null
+): StorageManagerLike | null {
   if (!navigatorObj?.storage) return null;
   return navigatorObj.storage;
 }
@@ -27,7 +29,9 @@ function resolveStorageManager(navigatorObj?: { storage?: StorageManagerLike } |
  * limpar o IndexedDB em situações de pouco espaço ou inatividade (ex.: Safari/iOS).
  */
 export async function ensurePersistentStorage(
-  navigatorObj: { storage?: StorageManagerLike } | null | undefined = (globalThis as { navigator?: { storage?: StorageManagerLike } }).navigator
+  navigatorObj: { storage?: StorageManagerLike } | null | undefined = (
+    globalThis as { navigator?: { storage?: StorageManagerLike } }
+  ).navigator
 ): Promise<PersistentStorageResult> {
   const storage = resolveStorageManager(navigatorObj);
   if (!storage || typeof storage.persist !== 'function') {
@@ -51,7 +55,9 @@ export async function ensurePersistentStorage(
  * Consulta o estado atual de persistência e uso estimado do armazenamento local.
  */
 export async function getPersistentStorageStatus(
-  navigatorObj: { storage?: StorageManagerLike } | null | undefined = (globalThis as { navigator?: { storage?: StorageManagerLike } }).navigator
+  navigatorObj: { storage?: StorageManagerLike } | null | undefined = (
+    globalThis as { navigator?: { storage?: StorageManagerLike } }
+  ).navigator
 ): Promise<PersistentStorageStatus> {
   const storage = resolveStorageManager(navigatorObj);
   if (!storage || typeof storage.persisted !== 'function') {

@@ -26,11 +26,9 @@ const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'ut
 const emojiRegex = /\p{Extended_Pictographic}/u;
 
 test('renderSitemapXml gera todas as rotas públicas, guias e editais com lastmod', () => {
-  const xml = renderSitemapXml(
-    ['bb-escriturario', 'tjsp-escrevente'],
-    '2026-12-05',
-    ['como-montar-ciclo-de-estudos']
-  );
+  const xml = renderSitemapXml(['bb-escriturario', 'tjsp-escrevente'], '2026-12-05', [
+    'como-montar-ciclo-de-estudos',
+  ]);
   assert.match(xml, /<loc>https:\/\/extratoestudos\.com\.br\/<\/loc>/);
   assert.match(xml, /<loc>https:\/\/extratoestudos\.com\.br\/privacidade<\/loc>/);
   assert.match(xml, /<loc>https:\/\/extratoestudos\.com\.br\/termos<\/loc>/);
@@ -49,7 +47,10 @@ test('páginas legais estáticas (/privacidade e /termos) têm canonical, OG, JS
     [renderPrivacyPageHtml(), '/privacidade'],
     [renderTermsPageHtml(), '/termos'],
   ]) {
-    assert.match(html, new RegExp(`<link rel="canonical" href="https://extratoestudos\\.com\\.br${path}">`));
+    assert.match(
+      html,
+      new RegExp(`<link rel="canonical" href="https://extratoestudos\\.com\\.br${path}">`)
+    );
     assert.match(html, /property="og:image"/);
     assert.match(html, /name="twitter:card" content="summary_large_image"/);
     assert.match(html, /href="\/privacidade"/);
@@ -70,15 +71,21 @@ test('páginas legais estáticas (/privacidade e /termos) têm canonical, OG, JS
 
 test('edital-pages inclui og:image dedicado, twitter card, offers gratuito e FAQPage', () => {
   const html = renderEditalPageHtml(buildEditalPageModel(EDITAL_PAGE_IDS[0]));
-  assert.match(html, /property="og:image" content="https:\/\/extratoestudos\.com\.br\/assets\/og\/og-editais\.png"/);
+  assert.match(
+    html,
+    /property="og:image" content="https:\/\/extratoestudos\.com\.br\/assets\/og\/og-editais\.png"/
+  );
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /href="\/privacidade"/);
   assert.match(html, /href="\/termos"/);
 
-  const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m =>
-    JSON.parse(m[1])
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(
+    m => JSON.parse(m[1])
   );
-  assert.deepEqual(blocks.map(b => b['@type']), ['Course', 'BreadcrumbList', 'FAQPage']);
+  assert.deepEqual(
+    blocks.map(b => b['@type']),
+    ['Course', 'BreadcrumbList', 'FAQPage']
+  );
   assert.equal(blocks[0].dateModified, PUBLIC_SEO_LASTMOD);
   assert.equal(blocks[0].offers.price, 0);
   assert.equal(blocks[0].offers.priceCurrency, 'BRL');
@@ -90,11 +97,14 @@ test('ajuda.html e robots.txt trazem metadados SEO e diretivas explícitas de bu
   assert.match(ajuda, /property="og:image"/);
   assert.match(ajuda, /href="\/privacidade"/);
   assert.match(ajuda, /href="\/termos"/);
-  const ajudaJson = [...ajuda.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(
-    m => JSON.parse(m[1])
-  );
+  const ajudaJson = [
+    ...ajuda.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+  ].map(m => JSON.parse(m[1]));
   assert.equal(ajudaJson.length, 1);
-  assert.deepEqual(ajudaJson[0]['@graph'].map(item => item['@type']), ['WebPage', 'BreadcrumbList']);
+  assert.deepEqual(
+    ajudaJson[0]['@graph'].map(item => item['@type']),
+    ['WebPage', 'BreadcrumbList']
+  );
 
   const robots = read('robots.txt');
   assert.match(robots, /User-agent: OAI-SearchBot/);
@@ -148,8 +158,14 @@ test('buildProductionDist empacota privacidade.html, termos.html, sitemap.xml e 
 
 test('landing.html contém SSR pré-renderizado, tabela comparativa, preloads de fonte e Schema completo', () => {
   const landingHtml = read('landing.html');
-  assert.match(landingHtml, /<link rel="preload" href="\/fonts\/ibm-plex-sans-latin-400-normal\.woff2"/);
-  assert.match(landingHtml, /<link rel="preload" href="\/fonts\/fraunces-latin-opsz-normal\.woff2"/);
+  assert.match(
+    landingHtml,
+    /<link rel="preload" href="\/fonts\/ibm-plex-sans-latin-400-normal\.woff2"/
+  );
+  assert.match(
+    landingHtml,
+    /<link rel="preload" href="\/fonts\/fraunces-latin-opsz-normal\.woff2"/
+  );
   assert.match(landingHtml, /Seu estudo merece/);
   assert.match(landingHtml, /Comparativo Gratuito vs\. Pro/);
   assert.match(landingHtml, /Comece direto por um concurso/);
@@ -183,9 +199,9 @@ test('guias práticos (/guias e /guias/<slug>) têm SEO, JSON-LD válido, zero e
   assert.doesNotMatch(hubHtml, /<script(?! type="application\/ld\+json")/);
   assert.equal(emojiRegex.test(hubHtml), false);
 
-  const hubBlocks = [...hubHtml.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(
-    m => JSON.parse(m[1])
-  );
+  const hubBlocks = [
+    ...hubHtml.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs),
+  ].map(m => JSON.parse(m[1]));
   assert.equal(hubBlocks.length, 1);
   assert.deepEqual(
     hubBlocks[0]['@graph'].map(item => item['@type']),
@@ -197,7 +213,9 @@ test('guias práticos (/guias e /guias/<slug>) têm SEO, JSON-LD válido, zero e
     const html = renderGuidePageHtml(guide);
     assert.match(
       html,
-      new RegExp(`<link rel="canonical" href="https://extratoestudos\\.com\\.br/guias/${guide.slug}">`)
+      new RegExp(
+        `<link rel="canonical" href="https://extratoestudos\\.com\\.br/guias/${guide.slug}">`
+      )
     );
     assert.match(html, /property="og:type" content="article"/);
     assert.match(html, /property="og:image"/);

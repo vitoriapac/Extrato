@@ -13,13 +13,19 @@ const weekOf = date => {
 
 test('spreadVolumes soma exatamente o total, com volumes variados e mínimo por sessão', () => {
   const volumes = spreadVolumes(1000, 53);
-  assert.equal(volumes.reduce((a, b) => a + b, 0), 1000);
+  assert.equal(
+    volumes.reduce((a, b) => a + b, 0),
+    1000
+  );
   assert.ok(Math.min(...volumes) >= 8);
   assert.ok(new Set(volumes).size >= 6, 'precisa de vários tamanhos de sessão');
 });
 
 test('demo: o total de questões segue o blueprint, mas as sessões não têm todas o mesmo tamanho', () => {
-  assert.equal(state.questoes.reduce((sum, row) => sum + row.resolved, 0), 1750);
+  assert.equal(
+    state.questoes.reduce((sum, row) => sum + row.resolved, 0),
+    1750
+  );
   const sizes = new Set(state.questoes.map(row => row.resolved));
   assert.ok(sizes.size >= 8, `só ${sizes.size} tamanhos de sessão`);
 });
@@ -27,8 +33,14 @@ test('demo: o total de questões segue o blueprint, mas as sessões não têm to
 test('demo: semanas de estudo têm tempos diferentes (sem 4 semanas seguidas iguais)', () => {
   const minutes = new Map();
   for (const session of state.studySessions)
-    minutes.set(weekOf(session.date), (minutes.get(weekOf(session.date)) || 0) + session.durationSeconds / 60);
-  const weeks = [...minutes.entries()].sort().slice(0, -1).map(([, value]) => Math.round(value));
+    minutes.set(
+      weekOf(session.date),
+      (minutes.get(weekOf(session.date)) || 0) + session.durationSeconds / 60
+    );
+  const weeks = [...minutes.entries()]
+    .sort()
+    .slice(0, -1)
+    .map(([, value]) => Math.round(value));
   let run = 1;
   for (let index = 1; index < weeks.length; index++) {
     run = weeks[index] === weeks[index - 1] ? run + 1 : 1;

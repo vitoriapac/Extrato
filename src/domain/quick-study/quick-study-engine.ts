@@ -6,7 +6,12 @@
  * executor canônico (`buildStudyAction`), sem criar planejamento ou fila paralela.
  */
 
-import type { JurisprudenceRecord, LawRecord, StudyActivityType, TimerStrategy } from '../../core/types.js';
+import type {
+  JurisprudenceRecord,
+  LawRecord,
+  StudyActivityType,
+  TimerStrategy,
+} from '../../core/types.js';
 import { buildStudyAction } from '../../application/recommendations/recommendation-action.js';
 import { formatBookmarkLabel } from '../topic-bookmark.js';
 import { canStudy } from '../study-eligibility.js';
@@ -18,13 +23,7 @@ import { lawEffectiveRange, lawStatus, sortLawsForReview } from '../law-notebook
 import { jurisprudenceStatus, sortJurisprudenceForReview } from '../jurisprudence-notebook.js';
 import type { StudyCycleBlock } from '../planning/study-cycle-engine.js';
 
-export type QuickStudyFocusMode =
-  | 'priority'
-  | 'review'
-  | 'questions'
-  | 'resume'
-  | 'cycle'
-  | 'law';
+export type QuickStudyFocusMode = 'priority' | 'review' | 'questions' | 'resume' | 'cycle' | 'law';
 
 export interface QuickStudyProposalOptions {
   durationMinutes: number;
@@ -137,16 +136,12 @@ function isEligibleCandidate(candidate: Record<string, any> | null | undefined):
   return canStudy(candidate, { ignoreToday: true });
 }
 
-export function buildQuickStudyProposal(
-  options: QuickStudyProposalOptions
-): QuickStudyProposal {
+export function buildQuickStudyProposal(options: QuickStudyProposalOptions): QuickStudyProposal {
   const plannedMinutes = clampMinutes(options.durationMinutes);
   const focusMode: QuickStudyFocusMode = options.focusMode || 'priority';
   const source = options.source || 'today';
   const subjects = Array.isArray(options.subjects) ? options.subjects : [];
-  const activeSubjectIds = new Set(
-    subjects.filter(s => s && !s.archived).map(s => String(s.id))
-  );
+  const activeSubjectIds = new Set(subjects.filter(s => s && !s.archived).map(s => String(s.id)));
 
   const eligibleCandidates = (options.candidates || [])
     .filter(isEligibleCandidate)
@@ -169,7 +164,9 @@ export function buildQuickStudyProposal(
     const sessionMinutes = Math.min(plannedMinutes, remainingBlock);
     const willFinish = sessionMinutes >= remainingBlock;
     const match =
-      eligibleCandidates.find(c => c.subjectId === block.subjectId && (!block.topicId || c.topicId === block.topicId)) ||
+      eligibleCandidates.find(
+        c => c.subjectId === block.subjectId && (!block.topicId || c.topicId === block.topicId)
+      ) ||
       eligibleCandidates.find(c => c.subjectId === block.subjectId) ||
       null;
     const activityType: StudyActivityType = block.preferredActivity || 'study';
@@ -215,7 +212,8 @@ export function buildQuickStudyProposal(
 
   // RAP-07: Aquecimento de 15 min ou modo Revisão compartilham motor de resgate de revisões
   const shouldUseRecovery =
-    focusMode === 'review' || (focusMode === 'priority' && plannedMinutes <= 15 && overdueReviews.length > 0);
+    focusMode === 'review' ||
+    (focusMode === 'priority' && plannedMinutes <= 15 && overdueReviews.length > 0);
   if (shouldUseRecovery && overdueReviews.length > 0) {
     const blockDuration = Math.min(plannedMinutes, Math.max(10, Math.min(15, plannedMinutes)));
     const recoveryPlan = buildRecoveryMissionPlan({
@@ -230,7 +228,10 @@ export function buildQuickStudyProposal(
         eligibleCandidates.find(c => c.topicId === topBlock.topicId) ||
         eligibleCandidates.find(c => c.subjectId === topBlock.subjectId) ||
         null;
-      const totalMinutes = Math.min(plannedMinutes, recoveryPlan.totalAllocatedMinutes || blockDuration);
+      const totalMinutes = Math.min(
+        plannedMinutes,
+        recoveryPlan.totalAllocatedMinutes || blockDuration
+      );
       const action = buildCanonicalAction(
         match,
         {
@@ -284,8 +285,7 @@ export function buildQuickStudyProposal(
     const sortedJuris = sortJurisprudenceForReview([...(options.jurisprudence || [])], todayRef);
     const topLaw = sortedLaws[0] || null;
     const topJuris = sortedJuris[0] || null;
-    const topLawUrgent =
-      topLaw && ['stalled', 'due'].includes(lawStatus(topLaw, todayRef).key);
+    const topLawUrgent = topLaw && ['stalled', 'due'].includes(lawStatus(topLaw, todayRef).key);
     const topJurisUrgent =
       topJuris && ['due', 'new'].includes(jurisprudenceStatus(topJuris, todayRef).key);
 
@@ -350,7 +350,12 @@ export function buildQuickStudyProposal(
 
   // Modo Retomar assunto com bookmark ("Onde você parou")
   if (focusMode === 'resume') {
-    const resumeTopics: Array<{ candidate: Record<string, any> | null; subject: any; topic: any; bookmarkLabel: string }> = [];
+    const resumeTopics: Array<{
+      candidate: Record<string, any> | null;
+      subject: any;
+      topic: any;
+      bookmarkLabel: string;
+    }> = [];
     for (const subject of subjects) {
       if (!subject || subject.archived) continue;
       for (const topic of subject.topics || []) {
@@ -412,7 +417,8 @@ export function buildQuickStudyProposal(
   } else if (focusMode === 'review') {
     picked =
       eligibleCandidates.find(
-        c => c.studyType === 'review' || (c.reviewUrgency ?? 0) >= 20 || (c.retentionRisk ?? 0) >= 20
+        c =>
+          c.studyType === 'review' || (c.reviewUrgency ?? 0) >= 20 || (c.retentionRisk ?? 0) >= 20
       ) ||
       eligibleCandidates[0] ||
       null;
@@ -437,7 +443,9 @@ export function buildQuickStudyProposal(
         topicId: picked.topicId || null,
         activityType: resolvedType,
         estimatedMinutes: plannedMinutes,
-        reasons: Array.isArray(picked.reasons) ? picked.reasons : ['Melhor prioridade elegível para o tempo informado.'],
+        reasons: Array.isArray(picked.reasons)
+          ? picked.reasons
+          : ['Melhor prioridade elegível para o tempo informado.'],
       },
       source
     );
@@ -475,7 +483,8 @@ export function buildQuickStudyProposal(
     subjectName: 'Sessão de estudo livre',
     topicId: null,
     topicName: 'Escolha disciplina e tópico no cronômetro',
-    activityType: focusMode === 'questions' ? 'questions' : focusMode === 'review' ? 'review' : 'study',
+    activityType:
+      focusMode === 'questions' ? 'questions' : focusMode === 'review' ? 'review' : 'study',
     action: null,
     strategy: null,
     cycleBlockId: null,

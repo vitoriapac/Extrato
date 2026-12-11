@@ -347,7 +347,8 @@ test('renderCalTarefasHoje separa simulados de hoje entre Hoje (sem duplicar) e 
     state,
     clock: { today: () => '2026-11-19' },
     document: {
-      getElementById: id => (id === 'hojeTarefasHoje' ? hojeEl : id === 'calTarefasHoje' ? calEl : null),
+      getElementById: id =>
+        id === 'hojeTarefasHoje' ? hojeEl : id === 'calTarefasHoje' ? calEl : null,
     },
   });
 

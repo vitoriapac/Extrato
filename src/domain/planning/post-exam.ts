@@ -350,7 +350,8 @@ export function buildHistoricalExamFromPostExam(input: HistoricalExamFromPostExa
     source: 'manual',
     coverage: 'unknown',
     declaredCoverage: 'unknown',
-    expectedQuestionCount: input.totalQuestions && input.totalQuestions > 0 ? input.totalQuestions : null,
+    expectedQuestionCount:
+      input.totalQuestions && input.totalQuestions > 0 ? input.totalQuestions : null,
     examTags: Array.isArray(input.examTags) ? input.examTags : [],
   });
 }

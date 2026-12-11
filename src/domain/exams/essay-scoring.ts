@@ -76,8 +76,7 @@ export interface MultibancaEssayScoreResult {
   formulaNote: string;
 }
 
-const clampScore = (val: unknown, max: number) =>
-  Math.max(0, Math.min(max, Number(val) || 0));
+const clampScore = (val: unknown, max: number) => Math.max(0, Math.min(max, Number(val) || 0));
 
 /**
  * Calcula a nota de prova discursiva adaptada ao critério de cada banca examinadora
@@ -115,7 +114,7 @@ export function calculateMultibancaEssayScore(
     const estrutura = clampScore(c.estrutura ?? conteudo, 100);
     const expressao = clampScore(c.expressao ?? conteudo, 100);
     const weightedPct = conteudo * 0.5 + estrutura * 0.3 + expressao * 0.2;
-    const netScore = Math.round(((weightedPct / 100) * max) * 100) / 100;
+    const netScore = Math.round((weightedPct / 100) * max * 100) / 100;
     return {
       banca: 'FCC',
       maxScore: max,
@@ -128,7 +127,9 @@ export function calculateMultibancaEssayScore(
   if (key.includes('fgv')) {
     // FGV: soma direta dos critérios (abordagem do tema, estrutura, coesão, norma culta) limitada a maxScore
     const values = Object.values(c).map(v => Math.max(0, Number(v) || 0));
-    const sum = values.length ? values.reduce((a, b) => a + b, 0) : clampScore(input.contentScore, max);
+    const sum = values.length
+      ? values.reduce((a, b) => a + b, 0)
+      : clampScore(input.contentScore, max);
     const netScore = Math.round(Math.min(max, sum) * 100) / 100;
     return {
       banca: 'FGV',
@@ -142,7 +143,9 @@ export function calculateMultibancaEssayScore(
   if (key.includes('cesgranrio')) {
     // Cesgranrio: média ponderada/direta dos critérios em escala de 0 a maxScore
     const values = Object.values(c).map(v => Math.max(0, Number(v) || 0));
-    const total = values.length ? values.reduce((a, b) => a + b, 0) : clampScore(input.contentScore, max);
+    const total = values.length
+      ? values.reduce((a, b) => a + b, 0)
+      : clampScore(input.contentScore, max);
     const netScore = Math.round(Math.min(max, total) * 100) / 100;
     return {
       banca: 'Cesgranrio',

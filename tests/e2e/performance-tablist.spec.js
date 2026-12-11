@@ -12,7 +12,13 @@ test('subabas de Desempenho são tablist com setas, Home e End', async ({ page }
   await expect(tabs.nth(3)).toHaveText('Análise de resultados');
   await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
   // Nomes que não repetem as abas de topo "Visão geral" e "Disciplinas".
-  await expect(tabs).toHaveText(['Resumo', 'Por disciplina', 'Diagnóstico', 'Análise de resultados', 'Ritmo e aderência']);
+  await expect(tabs).toHaveText([
+    'Resumo',
+    'Por disciplina',
+    'Diagnóstico',
+    'Análise de resultados',
+    'Ritmo e aderência',
+  ]);
   await expect(tabs.first()).toHaveAttribute('tabindex', '0');
   await expect(tabs.nth(1)).toHaveAttribute('tabindex', '-1');
   await expect(page.locator('#performanceSectionContent')).toHaveAttribute('role', 'tabpanel');
@@ -49,7 +55,11 @@ test('Análise de resultados mostra um painel por vez, sem segundo nível de aba
   const titles = page.locator('#performanceSectionContent .performance-proof__title');
   await expect(titles).toHaveText(['Questões']);
   const index = page.locator('.performance-proof-index');
-  await expect(index.getByRole('button')).toHaveText(['Questões', 'Simulados', 'Inteligência da prova']);
+  await expect(index.getByRole('button')).toHaveText([
+    'Questões',
+    'Simulados',
+    'Inteligência da prova',
+  ]);
   await expect(index.locator('[aria-pressed="true"]')).toHaveText('Questões');
   await index.getByRole('button', { name: 'Simulados' }).click();
   await expect(titles).toHaveText(['Simulados']);
@@ -58,17 +68,25 @@ test('Análise de resultados mostra um painel por vez, sem segundo nível de aba
   await index.getByRole('button', { name: 'Inteligência da prova' }).click();
   await expect(titles).toHaveText(['Inteligência da prova']);
   await expect(page.locator('#examIntelligenceHub')).toBeVisible();
-  for (const [route, key] of [['simulations', 'simulations'], ['exam', 'exam'], ['questions', 'questions']]) {
+  for (const [route, key] of [
+    ['simulations', 'simulations'],
+    ['exam', 'exam'],
+    ['questions', 'questions'],
+  ]) {
     await page.evaluate(hash => {
       window.location.hash = hash;
     }, `#desempenho/${route}`);
-    await expect(page.getByRole('tab', { name: 'Análise de resultados', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(
+      page.getByRole('tab', { name: 'Análise de resultados', exact: true })
+    ).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator(`#prova-${key}`)).toBeVisible();
     await expect(titles).toHaveCount(1);
   }
 });
 
-test('endereços novos e antigos levam a Análise de resultados e o endereço mostrado é o novo', async ({ page }) => {
+test('endereços novos e antigos levam a Análise de resultados e o endereço mostrado é o novo', async ({
+  page,
+}) => {
   await openDemo(page);
   await activateTab(page, 'desempenho');
   const cases = [
@@ -86,7 +104,9 @@ test('endereços novos e antigos levam a Análise de resultados e o endereço mo
       window.location.hash = '#desempenho/diagnosis';
       window.location.hash = hash;
     }, `#desempenho/${route}`);
-    await expect(page.getByRole('tab', { name: 'Análise de resultados', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(
+      page.getByRole('tab', { name: 'Análise de resultados', exact: true })
+    ).toHaveAttribute('aria-selected', 'true');
     await expect.poll(() => page.evaluate(() => window.location.hash)).toBe(`#desempenho/${shown}`);
   }
 });
@@ -116,26 +136,36 @@ test('Ritmo e aderência: nenhum alvo interativo menor que 24 px (WCAG 2.5.8)', 
   }
 });
 
-test('celular: subabas em uma linha, heatmap vira lista de 12 semanas e o contraste passa no axe nos dois temas', async ({ page }) => {
+test('celular: subabas em uma linha, heatmap vira lista de 12 semanas e o contraste passa no axe nos dois temas', async ({
+  page,
+}) => {
   test.setTimeout(150_000);
   await page.setViewportSize({ width: 375, height: 812 });
   await openDemo(page);
   await activateTab(page, 'desempenho');
-  const heights = await page.locator('.performance-section-nav [role=tab]').evaluateAll(tabs => tabs.map(tab => Math.round(tab.getBoundingClientRect().height)));
+  const heights = await page
+    .locator('.performance-section-nav [role=tab]')
+    .evaluateAll(tabs => tabs.map(tab => Math.round(tab.getBoundingClientRect().height)));
   expect(new Set(heights).size).toBe(1);
   expect(heights[0]).toBeLessThanOrEqual(48);
   await openPerformanceSection(page, 'consistency');
   const list = page.locator('.heatmap-weekly-mobile');
   await expect(list).toBeVisible();
   await expect(list.locator('li')).toHaveCount(12);
-  const rowHeight = await list.locator('li').first().evaluate(row => row.getBoundingClientRect().height);
+  const rowHeight = await list
+    .locator('li')
+    .first()
+    .evaluate(row => row.getBoundingClientRect().height);
   expect(rowHeight).toBeGreaterThanOrEqual(44);
   await expect(page.locator('.heatmap-grid-wrap')).toBeHidden();
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') await page.locator('#themeToggleBtn').evaluate(node => node.click());
     for (const section of ['overview', 'consistency']) {
       await openPerformanceSection(page, section);
-      const axe = await new AxeBuilder({ page }).include('#panel-desempenho').withRules(['color-contrast']).analyze();
+      const axe = await new AxeBuilder({ page })
+        .include('#panel-desempenho')
+        .withRules(['color-contrast'])
+        .analyze();
       expect(axe.violations).toEqual([]);
     }
   }

@@ -149,7 +149,9 @@ test('Alex (Power User) — encadeamento pós-sessão de estudo para questões d
 test.describe('estudar pelo celular', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test('o cronômetro aparece na barra em qualquer aba e leva de volta à sessão', async ({ page }) => {
+  test('o cronômetro aparece na barra em qualquer aba e leva de volta à sessão', async ({
+    page,
+  }) => {
     await openDemo(page);
     const center = page.locator('#mobileRegisterButton');
     await expect(center).toHaveAccessibleName('Registrar');

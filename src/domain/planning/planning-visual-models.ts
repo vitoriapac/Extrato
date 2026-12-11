@@ -426,11 +426,21 @@ export function buildPhaseRoadmapVisual({
     phaseLabel = 'Consolidação e Fixação';
   }
 
-  const start = planStartDate && planStartDate < today ? planStartDate : addLocalDays(today, -30) || today;
+  const start =
+    planStartDate && planStartDate < today ? planStartDate : addLocalDays(today, -30) || today;
   const startObj = parseLocalDate(start);
-  const totalDurationDays = Math.max(1, Math.round(((examObj?.getTime() || 0) - (startObj?.getTime() || 0)) / (1000 * 60 * 60 * 24)));
-  const elapsedDays = Math.max(0, Math.round(((todayObj?.getTime() || 0) - (startObj?.getTime() || 0)) / (1000 * 60 * 60 * 24)));
-  const progressPercentage = Math.min(100, Math.max(0, Math.round((elapsedDays / totalDurationDays) * 100)));
+  const totalDurationDays = Math.max(
+    1,
+    Math.round(((examObj?.getTime() || 0) - (startObj?.getTime() || 0)) / (1000 * 60 * 60 * 24))
+  );
+  const elapsedDays = Math.max(
+    0,
+    Math.round(((todayObj?.getTime() || 0) - (startObj?.getTime() || 0)) / (1000 * 60 * 60 * 24))
+  );
+  const progressPercentage = Math.min(
+    100,
+    Math.max(0, Math.round((elapsedDays / totalDurationDays) * 100))
+  );
 
   // Fronteiras das fases em dias restantes: início do plano > 90 > 30 > 14 > 7 > 0.
   const phaseStartRemaining = {
@@ -447,7 +457,15 @@ export function buildPhaseRoadmapVisual({
     final_stretch: 7,
     final_review: 0,
   }[phase];
-  const phaseProgressPercentage = Math.min(100, Math.max(0, Math.round(((phaseStartRemaining - daysRemaining) / (phaseStartRemaining - phaseEndRemaining)) * 100)));
+  const phaseProgressPercentage = Math.min(
+    100,
+    Math.max(
+      0,
+      Math.round(
+        ((phaseStartRemaining - daysRemaining) / (phaseStartRemaining - phaseEndRemaining)) * 100
+      )
+    )
+  );
 
   const phasesList = [
     {

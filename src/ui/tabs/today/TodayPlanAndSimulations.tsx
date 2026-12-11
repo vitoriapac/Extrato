@@ -65,8 +65,8 @@ export function TodayPlannedSimulationsList({
   if (items.length === 0) {
     return (
       <li class="upcoming-empty">
-        Nenhum simulado planejado. Agende na Agenda ou registre um simulado futuro em Questões
-        &amp; Simulados.
+        Nenhum simulado planejado. Agende na Agenda ou registre um simulado futuro em Questões &amp;
+        Simulados.
       </li>
     );
   }

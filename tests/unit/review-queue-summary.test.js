@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAgendaBuckets, describeBucket } from '../../src/application/reviews/build-agenda-buckets.js';
+import {
+  buildAgendaBuckets,
+  describeBucket,
+} from '../../src/application/reviews/build-agenda-buckets.js';
 import { createCalendarState, initialCalendarView } from '../../src/ui/calendar/calendar-state.js';
 import { createCalendarController } from '../../src/ui/calendar/calendar-controller.js';
 
@@ -8,7 +11,12 @@ const TODAY = '2026-11-07';
 const R = 'Agenda de Revisões';
 const T = 'Calendário';
 const make = (n, date, origem, status = 'Pendente') =>
-  Array.from({ length: n }, (_, i) => ({ id: `${origem}-${date}-${status}-${i}`, date, origem, status }));
+  Array.from({ length: n }, (_, i) => ({
+    id: `${origem}-${date}-${status}-${i}`,
+    date,
+    origem,
+    status,
+  }));
 
 // 74 itens como na auditoria: 9 atrasados (7 revisões + 2 tarefas), 1 hoje, 14 nos próximos 7 dias.
 const items = [
@@ -32,7 +40,12 @@ test('filas da Agenda separam atrasadas, hoje e próximos 7 dias por tipo', () =
 });
 
 test('em toda fila total === revisões + tarefas', () => {
-  for (const list of [items, [], make(3, TODAY, T), [...make(2, '2026-11-14', R), ...make(5, '2026-11-08', T)]]) {
+  for (const list of [
+    items,
+    [],
+    make(3, TODAY, T),
+    [...make(2, '2026-11-14', R), ...make(5, '2026-11-08', T)],
+  ]) {
     for (const bucket of Object.values(buildAgendaBuckets(list, TODAY))) {
       assert.equal(bucket.total, bucket.reviews + bucket.tasks);
     }
@@ -40,18 +53,27 @@ test('em toda fila total === revisões + tarefas', () => {
 });
 
 test('limite de 7 dias é inclusivo e datas inválidas ficam de fora', () => {
-  const b = buildAgendaBuckets([
-    { date: '2026-11-14', origem: R, status: 'Pendente' },
-    { date: '2026-11-15', origem: R, status: 'Pendente' },
-    { date: '', origem: R, status: 'Pendente' },
-  ], TODAY);
+  const b = buildAgendaBuckets(
+    [
+      { date: '2026-11-14', origem: R, status: 'Pendente' },
+      { date: '2026-11-15', origem: R, status: 'Pendente' },
+      { date: '', origem: R, status: 'Pendente' },
+    ],
+    TODAY
+  );
   assert.equal(b.next7.total, 1);
 });
 
 test('rótulo traz tipo e período', () => {
-  assert.equal(describeBucket({ total: 9, reviews: 7, tasks: 2 }, 'atrasadas'), '7 revisões + 2 tarefas atrasadas');
+  assert.equal(
+    describeBucket({ total: 9, reviews: 7, tasks: 2 }, 'atrasadas'),
+    '7 revisões + 2 tarefas atrasadas'
+  );
   assert.equal(describeBucket({ total: 1, reviews: 1, tasks: 0 }, 'hoje'), '1 revisão hoje');
-  assert.equal(describeBucket({ total: 0, reviews: 0, tasks: 0 }, 'nos próximos 7 dias'), 'Nada nos próximos 7 dias');
+  assert.equal(
+    describeBucket({ total: 0, reviews: 0, tasks: 0 }, 'nos próximos 7 dias'),
+    'Nada nos próximos 7 dias'
+  );
 });
 
 test('visão inicial: 1280 abre em Mês, abaixo de 760 abre em Lista, escolha lembrada vence', () => {
@@ -65,9 +87,15 @@ test('visão inicial: 1280 abre em Mês, abaixo de 760 abre em Lista, escolha le
 });
 
 test('fila vazia usa texto próprio', () => {
-  assert.equal(describeBucket({ total: 0, reviews: 0, tasks: 0 }, 'atrasadas', 'Nada atrasado'), 'Nada atrasado');
+  assert.equal(
+    describeBucket({ total: 0, reviews: 0, tasks: 0 }, 'atrasadas', 'Nada atrasado'),
+    'Nada atrasado'
+  );
 });
 
 test('singular concorda com o período', () => {
-  assert.equal(describeBucket({ total: 1, reviews: 1, tasks: 0 }, 'atrasadas', 'Nada atrasado', 'atrasada'), '1 revisão atrasada');
+  assert.equal(
+    describeBucket({ total: 1, reviews: 1, tasks: 0 }, 'atrasadas', 'Nada atrasado', 'atrasada'),
+    '1 revisão atrasada'
+  );
 });

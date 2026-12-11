@@ -70,7 +70,13 @@ export function createStudyMaterial({
   isPrimary?: boolean;
   nowISO: string;
 }): StudyMaterial | null {
-  const cleanTitle = typeof title === 'string' ? title.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 160) : '';
+  const cleanTitle =
+    typeof title === 'string'
+      ? title
+          .replace(/[\u0000-\u001F\u007F]/g, '')
+          .trim()
+          .slice(0, 160)
+      : '';
   if (!id || !subjectId || !cleanTitle) return null;
 
   const cleanUrl = url ? sanitizeMaterialUrl(url) : null;
@@ -100,7 +106,8 @@ export function setPrimaryStudyMaterial(
   if (!target) return [...materials];
 
   return materials.map(m => {
-    const sameScope = m.subjectId === target.subjectId && (m.topicId || null) === (target.topicId || null);
+    const sameScope =
+      m.subjectId === target.subjectId && (m.topicId || null) === (target.topicId || null);
     if (!sameScope) return m;
     const isPrimary = m.id === targetId;
     if (m.isPrimary === isPrimary) return m;

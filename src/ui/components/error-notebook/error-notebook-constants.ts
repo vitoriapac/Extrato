@@ -45,7 +45,9 @@ export function formatOptionDisplay(
   questionType: ErrorFlashcardQuestionType | undefined,
   code?: string | null
 ): string {
-  const clean = String(code || '').trim().toUpperCase();
+  const clean = String(code || '')
+    .trim()
+    .toUpperCase();
   if (!clean) return '';
   if (questionType === 'true_false') {
     return clean === 'C' ? 'Certo' : clean === 'E' ? 'Errado' : clean;

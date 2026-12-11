@@ -55,7 +55,10 @@ export function sanitizeJournalText(
     .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
     .replace(/<\/?[a-z][^>]*>/gi, '')
     .replace(/javascript\s*:/gi, '');
-  const withoutControl = withoutScripts.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+  const withoutControl = withoutScripts.replace(
+    /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,
+    ''
+  );
   return withoutControl.replace(/\r\n/g, '\n').trim().slice(0, Math.max(0, maxLength));
 }
 
@@ -121,14 +124,19 @@ export function upsertLearningJournalEntry(
 
   const entry: LearningJournalEntry = {
     id: existing?.id || (payload.id ? String(payload.id) : idGenerator('journal')),
-    examId: payload.examId !== undefined ? (payload.examId ? String(payload.examId) : null) : existing?.examId ?? null,
+    examId:
+      payload.examId !== undefined
+        ? payload.examId
+          ? String(payload.examId)
+          : null
+        : (existing?.examId ?? null),
     sessionId: sessionId ?? existing?.sessionId ?? null,
     subjectId:
       payload.subjectId !== undefined
         ? payload.subjectId
           ? String(payload.subjectId)
           : null
-        : existing?.subjectId ?? null,
+        : (existing?.subjectId ?? null),
     subjectNameSnapshot: sanitizeJournalText(
       payload.subjectNameSnapshot ?? existing?.subjectNameSnapshot ?? '',
       200
@@ -138,7 +146,7 @@ export function upsertLearningJournalEntry(
         ? payload.topicId
           ? String(payload.topicId)
           : null
-        : existing?.topicId ?? null,
+        : (existing?.topicId ?? null),
     topicNameSnapshot: sanitizeJournalText(
       payload.topicNameSnapshot ?? existing?.topicNameSnapshot ?? '',
       300
@@ -147,17 +155,14 @@ export function upsertLearningJournalEntry(
     difficultyRating:
       payload.difficultyRating !== undefined
         ? normalizeDifficulty(payload.difficultyRating)
-        : existing?.difficultyRating ?? null,
+        : (existing?.difficultyRating ?? null),
     energyRating:
       payload.energyRating !== undefined
         ? normalizeEnergy(payload.energyRating)
-        : existing?.energyRating ?? null,
-    tags:
-      payload.tags !== undefined
-        ? normalizeTags(payload.tags)
-        : existing?.tags ?? [],
-    note: payload.note !== undefined ? sanitizedNote : existing?.note ?? '',
-    nextStep: payload.nextStep !== undefined ? sanitizedNextStep : existing?.nextStep ?? '',
+        : (existing?.energyRating ?? null),
+    tags: payload.tags !== undefined ? normalizeTags(payload.tags) : (existing?.tags ?? []),
+    note: payload.note !== undefined ? sanitizedNote : (existing?.note ?? ''),
+    nextStep: payload.nextStep !== undefined ? sanitizedNextStep : (existing?.nextStep ?? ''),
     createdAt: existing?.createdAt || now,
     updatedAt: now,
   };
@@ -199,7 +204,10 @@ export function filterLearningJournalEntries(
   const query = typeof filters.query === 'string' ? filters.query.trim().toLowerCase() : '';
   return entries.filter(entry => {
     if (filters.subjectId && entry.subjectId !== filters.subjectId) return false;
-    if (filters.tag && (!Array.isArray(entry.tags) || !entry.tags.includes(filters.tag as LearningJournalTag)))
+    if (
+      filters.tag &&
+      (!Array.isArray(entry.tags) || !entry.tags.includes(filters.tag as LearningJournalTag))
+    )
       return false;
     if (filters.startDate && entry.localDate < filters.startDate) return false;
     if (filters.endDate && entry.localDate > filters.endDate) return false;
@@ -236,7 +244,9 @@ export function buildJournalReviewProposal(
   if (!entry || !entry.topicId) return null;
   const actionable =
     Array.isArray(entry.tags) &&
-    (entry.tags.includes('duvida') || entry.tags.includes('revisar') || entry.tags.includes('pegadinha'));
+    (entry.tags.includes('duvida') ||
+      entry.tags.includes('revisar') ||
+      entry.tags.includes('pegadinha'));
   if (!actionable && !entry.note) return null;
 
   const today = todayISO();

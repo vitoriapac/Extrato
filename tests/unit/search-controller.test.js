@@ -149,8 +149,12 @@ test('GlobalCommandPalette — renderiza dialog modal unificado com status live,
     h(GlobalCommandPalette, {
       open: true,
       query: 'controle',
-      actionCommands: [{ label: 'Abrir cronômetro', keywords: 'timer', action: 'timer', icon: 'clock' }],
-      navCommands: [{ label: 'Visão Geral', keywords: 'inicio', tab: 'dashboard', icon: 'layout-dashboard' }],
+      actionCommands: [
+        { label: 'Abrir cronômetro', keywords: 'timer', action: 'timer', icon: 'clock' },
+      ],
+      navCommands: [
+        { label: 'Visão Geral', keywords: 'inicio', tab: 'dashboard', icon: 'layout-dashboard' },
+      ],
       topics: [
         {
           topicId: 't1',
@@ -188,13 +192,23 @@ test('performRecordSearch acha simulados por nome ou data e ordena do mais recen
     { id: 's3', nome: 'Prova antiga', date: '2026-09-05', correct: 30, total: 40 },
   ];
   const byName = performRecordSearch('cesgranrio', simulados);
-  assert.deepEqual(byName.map(item => item.id), ['s2', 's1']);
+  assert.deepEqual(
+    byName.map(item => item.id),
+    ['s2', 's1']
+  );
   assert.equal(byName[0].description, '10/11/2026 · 60/80 acertos');
-  assert.deepEqual(performRecordSearch('05/09', simulados).map(item => item.id), ['s3']);
+  assert.deepEqual(
+    performRecordSearch('05/09', simulados).map(item => item.id),
+    ['s3']
+  );
   assert.deepEqual(performRecordSearch('  ', simulados), []);
 });
 
 test('a paleta tem o comando Registrar simulado', async () => {
   const { SEARCH_COMMANDS } = await import('../../src/ui/controllers/search-controller.js');
-  assert.ok(SEARCH_COMMANDS.some(item => item.label === 'Registrar simulado' && item.action === 'add-simulation'));
+  assert.ok(
+    SEARCH_COMMANDS.some(
+      item => item.label === 'Registrar simulado' && item.action === 'add-simulation'
+    )
+  );
 });

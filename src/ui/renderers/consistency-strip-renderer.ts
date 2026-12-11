@@ -22,8 +22,13 @@ export function buildConsistencyStrip({
   const minutes = new Map<string, number>();
   for (const session of sessions)
     if (session.date)
-      minutes.set(session.date, (minutes.get(session.date) || 0) + (Number(session.durationSeconds) || 0) / 60);
-  const answered = new Set(questions.filter(item => Number(item.resolved) > 0).map(item => item.date));
+      minutes.set(
+        session.date,
+        (minutes.get(session.date) || 0) + (Number(session.durationSeconds) || 0) / 60
+      );
+  const answered = new Set(
+    questions.filter(item => Number(item.resolved) > 0).map(item => item.date)
+  );
   const cells = Array.from({ length: days }, (_, index) => {
     const date = shiftDate(today, index - days + 1);
     const total = Math.round(minutes.get(date) || 0);

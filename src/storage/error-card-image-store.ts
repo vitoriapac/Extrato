@@ -76,7 +76,12 @@ function canvasToBlob(
   });
 }
 
-function loadBitmapFromBlob(file: Blob): Promise<{ width: number; height: number; draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void; cleanup: () => void }> {
+function loadBitmapFromBlob(file: Blob): Promise<{
+  width: number;
+  height: number;
+  draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+  cleanup: () => void;
+}> {
   return new Promise((resolve, reject) => {
     if (typeof URL === 'undefined' || typeof Image === 'undefined') {
       reject(new Error('Canvas/Image API indisponível'));

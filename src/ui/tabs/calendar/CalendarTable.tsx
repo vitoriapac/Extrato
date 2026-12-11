@@ -125,7 +125,13 @@ export function CalendarTable({
   const renderPageButton = (
     text: string,
     target: number,
-    opts: { ariaLabel: string; isCurrent?: boolean; dir?: 'prev' | 'next'; hideSm?: boolean; disabled?: boolean }
+    opts: {
+      ariaLabel: string;
+      isCurrent?: boolean;
+      dir?: 'prev' | 'next';
+      hideSm?: boolean;
+      disabled?: boolean;
+    }
   ) => (
     <button
       key={`${opts.dir || 'page'}-${text}`}
@@ -136,12 +142,10 @@ export function CalendarTable({
       aria-disabled={opts.disabled ? 'true' : undefined}
       data-page-dir={opts.dir}
       data-hide-sm={opts.hideSm ? '' : undefined}
-      data-delegated-click={!opts.disabled && !onGoToPage ? `goToListPage('calendar',${target})` : undefined}
-      onClick={
-        !opts.disabled && onGoToPage
-          ? () => onGoToPage(target)
-          : undefined
+      data-delegated-click={
+        !opts.disabled && !onGoToPage ? `goToListPage('calendar',${target})` : undefined
       }
+      onClick={!opts.disabled && onGoToPage ? () => onGoToPage(target) : undefined}
     >
       {text}
     </button>
@@ -185,8 +189,7 @@ export function CalendarTable({
                 renderPageButton(String(entry), entry, {
                   ariaLabel: `Página ${entry}`,
                   isCurrent: entry === current,
-                  hideSm:
-                    pageCount > 5 && entry !== 1 && entry !== pageCount && entry !== current,
+                  hideSm: pageCount > 5 && entry !== 1 && entry !== pageCount && entry !== current,
                 })
               )
             )}
@@ -230,9 +233,7 @@ export function CalendarTable({
                         label="Disciplina"
                         size="compact"
                         value={draft.subjectId || ''}
-                        onChange={e =>
-                          onUpdateDraft?.('subjectId', e.currentTarget.value || null)
-                        }
+                        onChange={e => onUpdateDraft?.('subjectId', e.currentTarget.value || null)}
                         options={[
                           { value: '', label: 'Sem disciplina' },
                           ...subjects.map(sub => ({ value: sub.id, label: sub.name })),

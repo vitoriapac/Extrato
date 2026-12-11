@@ -41,9 +41,7 @@ test('buildCriticalVulnerabilitiesViewModel retorna vazio quando todo domínio e
     {
       id: 's1',
       name: 'Direito Constitucional',
-      topics: [
-        { id: 't1', name: 'Direitos Fundamentais', incidence: 'Alta' },
-      ],
+      topics: [{ id: 't1', name: 'Direitos Fundamentais', incidence: 'Alta' }],
     },
   ];
 

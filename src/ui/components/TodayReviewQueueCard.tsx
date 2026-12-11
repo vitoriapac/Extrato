@@ -30,8 +30,7 @@ export function TodayReviewQueueCard({
     >
       <p class="m-0 text-content-primary">
         <strong>
-          Revisão de hoje:{' '}
-          {formatMinutes(load.overCap ? load.capMinutes! : load.totalMinutes)}
+          Revisão de hoje: {formatMinutes(load.overCap ? load.capMinutes! : load.totalMinutes)}
         </strong>
         {load.capMinutes != null && (
           <span class="text-content-secondary">
@@ -83,7 +82,9 @@ export function TodayReviewQueueCard({
           class="text-content-secondary m-0 pt-2 border-t border-border-subtle"
           data-testid="today-combined-load"
         >
-          Total de hoje: <strong class="text-content-primary">{formatMinutes(combinedMinutes)}</strong> ({formatMinutes(cleanPlannedMinutes)} plano + {formatMinutes(reviewMinutesToday)} revisão)
+          Total de hoje:{' '}
+          <strong class="text-content-primary">{formatMinutes(combinedMinutes)}</strong> (
+          {formatMinutes(cleanPlannedMinutes)} plano + {formatMinutes(reviewMinutesToday)} revisão)
         </p>
       )}
     </section>

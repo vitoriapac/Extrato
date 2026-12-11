@@ -8,7 +8,10 @@ import {
 import { buildReadinessChangeExplanation } from '../../src/application/readiness/build-readiness-change-explanation.js';
 import { renderPerformanceOverview } from '../../src/ui/performance/performance-overview-renderer.js';
 import { createPerformanceController } from '../../src/ui/controllers/performance-controller.js';
-import { renderReadinessOverview, renderReadinessInvestigation } from '../../src/ui/renderers/readiness-overview-renderer.js';
+import {
+  renderReadinessOverview,
+  renderReadinessInvestigation,
+} from '../../src/ui/renderers/readiness-overview-renderer.js';
 import { renderWeeklyCloseSummary } from '../../src/ui/renderers/overview-renderer.js';
 
 test('resumos de Prontidão e fechamento preservam valores, insuficiência e detalhe acessível', () => {
@@ -32,8 +35,11 @@ test('resumos de Prontidão e fechamento preservam valores, insuficiência e det
     getMetricDataState: () => {},
     metricStateLabel: () => {},
   });
-    // A faixa projetada não se repete no card: mora no topo e em Simulados.
-  assert.doesNotMatch(html, /Projeção atual|readiness-projection-summary|Ver projeção em Simulados/);
+  // A faixa projetada não se repete no card: mora no topo e em Simulados.
+  assert.doesNotMatch(
+    html,
+    /Projeção atual|readiness-projection-summary|Ver projeção em Simulados/
+  );
   assert.doesNotMatch(html, /<details[^>]* open/);
   // A calibração da faixa mora em Simulados, não no card.
   assert.doesNotMatch(html, /readiness-investigation|Investigar a faixa/);
@@ -147,8 +153,21 @@ test('visão geral de desempenho orienta investigação antes do histórico sem 
 });
 
 test('desempenho separa volume de questões e sinaliza amostra pequena', () => {
-  const model = { current: { resolved: 10, accuracy: 70 }, previous: { resolved: 10, accuracy: 60 }, weekly: [], changes: [], history: [], readiness: null };
-  const html = renderPerformanceOverview(model, { range: { comparePrevious: true }, today: '2026-10-05', activeExamTags: [], formatDate: String, escapeHtml: String });
+  const model = {
+    current: { resolved: 10, accuracy: 70 },
+    previous: { resolved: 10, accuracy: 60 },
+    weekly: [],
+    changes: [],
+    history: [],
+    readiness: null,
+  };
+  const html = renderPerformanceOverview(model, {
+    range: { comparePrevious: true },
+    today: '2026-10-05',
+    activeExamTags: [],
+    formatDate: String,
+    escapeHtml: String,
+  });
   assert.ok(html.indexOf('Tempo estudado') < html.indexOf('Questões respondidas'));
   assert.ok(html.indexOf('Questões respondidas') < html.indexOf('Acerto em questões'));
   assert.match(html, /10 questões · amostra pequena/);
@@ -301,7 +320,8 @@ test('contrato: a mesma fila dá a mesma sugestão na Visão geral, em Hoje, no 
     { ...recommendation, id: 'r-c', topicId: 'c', score: 40 },
   ];
   const queue = ['c', 'b'];
-  const fromNextBestAction = buildNextBestAction({ recommendations: recs, queueOrder: queue }).action.topicId;
+  const fromNextBestAction = buildNextBestAction({ recommendations: recs, queueOrder: queue })
+    .action.topicId;
   const fromOverviewCard = orderByDiagnosisQueue(recs, queue)[0].topicId;
   const fromTimer = orderByDiagnosisQueue(recs, queue)[0].topicId;
   assert.equal(fromNextBestAction, 'c');

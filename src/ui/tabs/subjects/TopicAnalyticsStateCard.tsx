@@ -81,8 +81,7 @@ export function buildTopicAnalyticsStateModel({
     label = 'Estudado, mas precisa consolidação';
   }
 
-  const trendText =
-    !trend || trend.key === 'insufficient' ? 'Aguardando dados' : `${trend.label}`;
+  const trendText = !trend || trend.key === 'insufficient' ? 'Aguardando dados' : `${trend.label}`;
   const eligibility = blockers.length
     ? `Aguarda ${blockers.map(id => getTopicName(id) || id).join(', ')}`
     : coverage === 100 &&
@@ -128,12 +127,14 @@ export function buildTopicAnalyticsStateModel({
     {
       kind: 'text',
       name: 'Último contato',
-      value: lastContact === null ? 'Sem registro' : lastContact === 0 ? 'Hoje' : `${lastContact} dias`,
+      value:
+        lastContact === null ? 'Sem registro' : lastContact === 0 ? 'Hoje' : `${lastContact} dias`,
     },
     {
       kind: 'text',
       name: 'Última revisão',
-      value: lastReview === null ? 'Sem registro' : lastReview === 0 ? 'Hoje' : `${lastReview} dias`,
+      value:
+        lastReview === null ? 'Sem registro' : lastReview === 0 ? 'Hoje' : `${lastReview} dias`,
     },
     {
       kind: 'pct',
@@ -147,10 +148,7 @@ export function buildTopicAnalyticsStateModel({
       kind: 'text',
       name: 'Tendência',
       value: trendText,
-      detail:
-        trend?.delta == null
-          ? ''
-          : `${trend.delta >= 0 ? '+' : ''}${trend.delta} p.p.`,
+      detail: trend?.delta == null ? '' : `${trend.delta >= 0 ? '+' : ''}${trend.delta} p.p.`,
     },
   ];
 
@@ -174,7 +172,9 @@ export function TopicAnalyticsStateCard({
             <div key={metric.name} class="topic-metric">
               <span>{metric.name}</span>
               <strong>
-                {metric.value === null ? 'Aguardando dados' : `${Math.round(Number(metric.value))}%`}
+                {metric.value === null
+                  ? 'Aguardando dados'
+                  : `${Math.round(Number(metric.value))}%`}
               </strong>
               <div class="topic-metric-track">
                 <i

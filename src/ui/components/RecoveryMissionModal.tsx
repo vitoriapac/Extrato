@@ -142,7 +142,11 @@ export function RecoveryMissionModal({
             </div>
 
             {/* Seletores rápidos de tempo */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1" role="group" aria-label="Opções de tempo disponível">
+            <div
+              className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"
+              role="group"
+              aria-label="Opções de tempo disponível"
+            >
               {[30, 45, 60, 90].map(mins => {
                 const count = Math.min(overdueItems.length, Math.floor(mins / 15));
                 const isSelected = availableMinutes === mins;
@@ -170,11 +174,13 @@ export function RecoveryMissionModal({
             {/* Painel do Plano de Resgate */}
             {plan.blocks.length === 0 ? (
               <div className="p-6 text-center rounded-default border border-border-subtle bg-surface-subtle text-content-secondary">
-                <Icon name="circle-check" size={24} class="mx-auto mb-2 text-brand dark:text-accent" />
+                <Icon
+                  name="circle-check"
+                  size={24}
+                  class="mx-auto mb-2 text-brand dark:text-accent"
+                />
                 <p className="font-medium m-0">Nenhuma revisão atrasada pendente!</p>
-                <p className="text-xs mt-1 m-0">
-                  Seu cronograma de revisões está 100% em dia.
-                </p>
+                <p className="text-xs mt-1 m-0">Seu cronograma de revisões está 100% em dia.</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -252,9 +258,7 @@ export function RecoveryMissionModal({
                     {currentBlock.subjectName} · {currentBlock.urgencyReason}
                   </p>
                 </div>
-                <Badge variant="default">
-                  {currentBlock.origin}
-                </Badge>
+                <Badge variant="default">{currentBlock.origin}</Badge>
               </div>
 
               {/* Timer do Bloco */}
@@ -326,8 +330,9 @@ export function RecoveryMissionModal({
                 Missão de Resgate Cumprida!
               </h3>
               <p className="text-xs text-content-secondary m-0 leading-relaxed">
-                Você investiu tempo focado nas matérias mais vulneráveis e reduziu significativamente
-                sua dívida de revisões sem desorganizar o restante do seu cronograma.
+                Você investiu tempo focado nas matérias mais vulneráveis e reduziu
+                significativamente sua dívida de revisões sem desorganizar o restante do seu
+                cronograma.
               </p>
             </div>
 

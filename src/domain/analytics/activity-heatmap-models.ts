@@ -51,8 +51,18 @@ export interface ActivityHoursHeatmapVisualModel {
 }
 
 const MONTH_NAMES = [
-  'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
-  'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'
+  'Jan',
+  'Fev',
+  'Mar',
+  'Abr',
+  'Mai',
+  'Jun',
+  'Jul',
+  'Ago',
+  'Set',
+  'Out',
+  'Nov',
+  'Dez',
 ];
 
 const WEEKDAY_NAMES_PT = [
@@ -62,7 +72,7 @@ const WEEKDAY_NAMES_PT = [
   'Quinta-feira',
   'Sexta-feira',
   'Sábado',
-  'Domingo'
+  'Domingo',
 ];
 
 const WEEKDAY_SHORT_PT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
@@ -104,7 +114,9 @@ export function buildActivityCalendarHeatmapVisual({
   }
 
   // Ordena cronologicamente (mais antigo ao mais recente)
-  const sortedCells = [...cells].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  const sortedCells = [...cells].sort((a, b) =>
+    String(a.date || '').localeCompare(String(b.date || ''))
+  );
 
   // Primeiro dia para calcular o alinhamento de colunas de semanas
   const firstDate = parseLocalDate(sortedCells[0].date);
@@ -162,7 +174,9 @@ export function buildActivityCalendarHeatmapVisual({
       dayOfWeek,
       weekIndex,
       level,
-      value: Number(summary.seconds || summary.questions || summary.reviews || summary.simulations || 0),
+      value: Number(
+        summary.seconds || summary.questions || summary.reviews || summary.simulations || 0
+      ),
       selected: Boolean(summary.selected),
       tooltip: tooltipForSummary(summary),
       summary,
@@ -208,7 +222,8 @@ export function buildActivityHoursHeatmapVisual({
 
   for (const session of sessions) {
     const rawSeconds = Number(session.durationSeconds ?? session.seconds ?? 0);
-    const durationMins = rawSeconds > 0 ? Math.round(rawSeconds / 60) : Number(session.durationMinutes ?? 0);
+    const durationMins =
+      rawSeconds > 0 ? Math.round(rawSeconds / 60) : Number(session.durationMinutes ?? 0);
     if (durationMins <= 0) continue;
 
     const timeOrDate = session.startedAt || session.timestamp || session.date;

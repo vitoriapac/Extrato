@@ -6,7 +6,10 @@ test('plano maior que a disponibilidade vira excedente', () => {
   const r = buildDayReconciliation({ available: 60, planned: 80, executed: 0 });
   assert.equal(r.status, 'over');
   assert.equal(r.overrunMinutes, 20);
-  assert.deepEqual(r.rows.map((x) => x.key), ['available', 'planned', 'executed', 'overrun']);
+  assert.deepEqual(
+    r.rows.map(x => x.key),
+    ['available', 'planned', 'executed', 'overrun']
+  );
   const last = r.rows.at(-1);
   assert.equal(last.label, 'Excedente');
   assert.equal(last.minutes, 20);
@@ -23,16 +26,27 @@ test('sem disponibilidade não tem linha de excedente numérica', () => {
   const r = buildDayReconciliation({ available: 0, planned: 80, executed: 0 });
   assert.equal(r.status, 'no-availability');
   assert.equal(r.overrunMinutes, 0);
-  assert.deepEqual(r.rows.map((x) => x.key), ['available', 'planned', 'executed']);
+  assert.deepEqual(
+    r.rows.map(x => x.key),
+    ['available', 'planned', 'executed']
+  );
 });
 
 test('negativos e NaN valem 0', () => {
   const r = buildDayReconciliation({ available: -5, planned: Number.NaN, executed: -1 });
   assert.equal(r.status, 'no-availability');
-  assert.deepEqual(r.rows.map((x) => x.minutes), [0, 0, 0]);
+  assert.deepEqual(
+    r.rows.map(x => x.minutes),
+    [0, 0, 0]
+  );
 });
 
 test('Livre desconta o restante do plano quando informado (igual ao gráfico)', () => {
-  const r = buildDayReconciliation({ available: 120, planned: 60, executed: 45, remainingPlanned: 30 });
+  const r = buildDayReconciliation({
+    available: 120,
+    planned: 60,
+    executed: 45,
+    remainingPlanned: 30,
+  });
   assert.equal(r.rows.find(x => x.key === 'free').minutes, 45);
 });

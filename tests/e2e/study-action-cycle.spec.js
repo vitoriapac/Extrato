@@ -49,13 +49,18 @@ for (const source of ['overview', 'today', 'diagnosis'])
       await page.evaluate(() => {
         const api = window.__EXTRATO_TEST__,
           state = structuredClone(api.getState());
-        state.questoes = [{ id: 'cycle-q', date: new Date().toISOString().slice(0, 10), resolved: 30, correct: 18 }];
+        state.questoes = [
+          { id: 'cycle-q', date: new Date().toISOString().slice(0, 10), resolved: 30, correct: 18 },
+        ];
         api.setState(state);
         api.renderAll();
       });
       await openPerformanceSection(page, 'diagnosis');
       // Ações de estudo da demo vêm de tópicos "sem evidência": o aviso do topo tem o botão que os mostra nos grupos.
-      await page.locator('.diagnosis-unseen-note').getByRole('button', { name: /^Ver os / }).click();
+      await page
+        .locator('.diagnosis-unseen-note')
+        .getByRole('button', { name: /^Ver os / })
+        .click();
       await page.evaluate(() => {
         const root = document.querySelector('#diagnosisCenter');
         for (let i = 0; i < 3; i++)

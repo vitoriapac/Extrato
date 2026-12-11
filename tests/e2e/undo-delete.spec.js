@@ -4,12 +4,17 @@ import { openDemo, activateTab } from './helpers.js';
 // "Exibindo 5 de 81 registros" → 81
 const questionTotal = async page =>
   Number(
-    (await page.locator('#questoesBody').innerText()).match(/de\s+([\d.]+)\s+registros/)[1].replace('.', '')
+    (await page.locator('#questoesBody').innerText())
+      .match(/de\s+([\d.]+)\s+registros/)[1]
+      .replace('.', '')
   );
 
 async function deleteFirstQuestion(page) {
   await page.locator('#questoesBody').getByRole('button', { name: 'Editar' }).first().click();
-  await page.locator('#questoesBody tr.row-editing').getByRole('button', { name: 'Excluir' }).click();
+  await page
+    .locator('#questoesBody tr.row-editing')
+    .getByRole('button', { name: 'Excluir' })
+    .click();
 }
 
 test('excluir registro de questões não pergunta e o Desfazer restaura depois do salvamento', async ({
@@ -18,7 +23,10 @@ test('excluir registro de questões não pergunta e o Desfazer restaura depois d
   await openDemo(page);
   await activateTab(page, 'questoes');
   const total = await questionTotal(page);
-  const firstRow = (await page.locator('#questoesBody tr').first().textContent()).replace(/s+/g, ' ');
+  const firstRow = (await page.locator('#questoesBody tr').first().textContent()).replace(
+    /s+/g,
+    ' '
+  );
   await deleteFirstQuestion(page);
   await expect(page.locator('#modalOverlay')).toBeHidden();
   const toast = page.locator('#toast');
@@ -30,7 +38,9 @@ test('excluir registro de questões não pergunta e o Desfazer restaura depois d
   await expect(toast).toContainText('Exclusão desfeita.');
   await expect.poll(() => questionTotal(page)).toBe(total);
   await expect
-    .poll(async () => (await page.locator('#questoesBody tr').first().textContent()).replace(/s+/g, ' '))
+    .poll(async () =>
+      (await page.locator('#questoesBody tr').first().textContent()).replace(/s+/g, ' ')
+    )
     .toBe(firstRow);
 });
 

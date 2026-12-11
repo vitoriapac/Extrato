@@ -65,10 +65,7 @@ export function WeeklyReplanDefaultView({
           <Icon name="refresh" size={14} class="icon-inline" /> Redistribuir saldo pendente
         </button>
         {latest && !latest.undoneAt && latest.status !== 'undone' && latest.changes?.length && (
-          <button
-            class="btn ghost"
-            data-delegated-click={`undoPlanAdjustment('${latest.id}')`}
-          >
+          <button class="btn ghost" data-delegated-click={`undoPlanAdjustment('${latest.id}')`}>
             Desfazer redistribuição
           </button>
         )}

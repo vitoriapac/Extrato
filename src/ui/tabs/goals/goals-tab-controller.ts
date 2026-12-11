@@ -201,7 +201,9 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     let activeCount = state.subjects.filter((s: any) => !s.archived).length;
     for (const row of examWeightsToolDraft.rows) {
       const targetNorm = norm(row.name);
-      let subj = state.subjects.find((s: any) => !s.archived && norm(String(s.name || '')) === targetNorm);
+      let subj = state.subjects.find(
+        (s: any) => !s.archived && norm(String(s.name || '')) === targetNorm
+      );
       if (!subj && activeCount < 8) {
         const baseId = targetNorm.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'materia';
         subj = {
@@ -836,7 +838,9 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
               if (created?.id) realIdByPending.set(pendingSubjectId(i), created.id);
             });
             if (realIdByPending.size !== pendingNames.length) {
-              ctx.showToast?.('Não foi possível criar todas as disciplinas do ciclo. Tente de novo.');
+              ctx.showToast?.(
+                'Não foi possível criar todas as disciplinas do ciclo. Tente de novo.'
+              );
               return;
             }
             draft = {

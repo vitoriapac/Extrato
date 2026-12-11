@@ -113,7 +113,11 @@ export function buildStudyTimelineModel({
   const MAX_NAMED = 6;
   const OTHER_ID = '__outras';
   const ranked = [...totalPerSubject.entries()].sort((a, b) => b[1] - a[1]);
-  const named = new Set(ranked.length > MAX_NAMED + 1 ? ranked.slice(0, MAX_NAMED).map(([id]) => id) : ranked.map(([id]) => id));
+  const named = new Set(
+    ranked.length > MAX_NAMED + 1
+      ? ranked.slice(0, MAX_NAMED).map(([id]) => id)
+      : ranked.map(([id]) => id)
+  );
   const foldId = (id: string) => (named.has(id) ? id : OTHER_ID);
   subjectMap.set(OTHER_ID, { name: 'Outras disciplinas', colorSlot: 0 });
   let maxDaySeconds = 0;
@@ -124,7 +128,8 @@ export function buildStudyTimelineModel({
     const segments: TimelineSegment[] = [];
 
     const folded = new Map<string, number>();
-    for (const [id, secs] of dayMap.entries()) folded.set(foldId(id), (folded.get(foldId(id)) || 0) + secs);
+    for (const [id, secs] of dayMap.entries())
+      folded.set(foldId(id), (folded.get(foldId(id)) || 0) + secs);
     for (const [subId, secs] of folded.entries()) {
       if (secs <= 0) continue;
       dayTotal += secs;
@@ -160,7 +165,8 @@ export function buildStudyTimelineModel({
   // Resumo de disciplinas ordenado por tempo decrescente
   const subjectSummaries: TimelineSubjectSummary[] = [];
   const foldedTotals = new Map<string, number>();
-  for (const [id, secs] of totalPerSubject.entries()) foldedTotals.set(foldId(id), (foldedTotals.get(foldId(id)) || 0) + secs);
+  for (const [id, secs] of totalPerSubject.entries())
+    foldedTotals.set(foldId(id), (foldedTotals.get(foldId(id)) || 0) + secs);
   for (const [subId, totalSecs] of foldedTotals.entries()) {
     const meta = subjectMap.get(subId) || {
       name: subId === '__sem_disciplina' ? 'Sem disciplina' : 'Outra',

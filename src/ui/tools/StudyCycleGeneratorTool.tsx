@@ -52,7 +52,11 @@ function openCycleInApp(blockMinutes: number, sequence: readonly string[]) {
   location.assign(`/app?${CYCLE_HANDOFF_PARAM}=1`);
 }
 
-function cycleDurationNote(cycleHours: number, weeksPerCycle: number, blockMinutes: number): string {
+function cycleDurationNote(
+  cycleHours: number,
+  weeksPerCycle: number,
+  blockMinutes: number
+): string {
   const base = `Volta de ${fmt(cycleHours)} h (blocos de ${blockMinutes} min)`;
   if (weeksPerCycle <= 1) return `${base} · cabe na semana`;
   return `${base} · fecha em ${fmt(weeksPerCycle)} semanas; reduza os blocos para caber em uma`;
@@ -153,7 +157,9 @@ export function StudyCycleGeneratorTool({ examPresets = [] }: StudyCycleGenerato
           label="Duração de cada bloco"
           options={BLOCK_OPTIONS}
           value={String(blockMinutes)}
-          onChange={e => setBlockMinutes(Number((e.currentTarget as HTMLSelectElement).value) || 60)}
+          onChange={e =>
+            setBlockMinutes(Number((e.currentTarget as HTMLSelectElement).value) || 60)
+          }
         />
       </div>
 
@@ -190,9 +196,7 @@ export function StudyCycleGeneratorTool({ examPresets = [] }: StudyCycleGenerato
               onChange={e =>
                 updateSubject(index, {
                   difficulty: (Number((e.currentTarget as HTMLSelectElement).value) || 2) as
-                    | 1
-                    | 2
-                    | 3,
+                    1 | 2 | 3,
                 })
               }
             />
@@ -240,9 +244,15 @@ export function StudyCycleGeneratorTool({ examPresets = [] }: StudyCycleGenerato
             <thead>
               <tr>
                 <th scope="col">Disciplina</th>
-                <th scope="col" class="num">% do ciclo</th>
-                <th scope="col" class="num">Blocos / volta</th>
-                <th scope="col" class="num">Horas / volta</th>
+                <th scope="col" class="num">
+                  % do ciclo
+                </th>
+                <th scope="col" class="num">
+                  Blocos / volta
+                </th>
+                <th scope="col" class="num">
+                  Horas / volta
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -259,7 +269,9 @@ export function StudyCycleGeneratorTool({ examPresets = [] }: StudyCycleGenerato
         </div>
 
         <div class="tool-sequence-box">
-          <p class="tool-sequence-title">Sequência intercalada sugerida (sem repetir matéria seguida)</p>
+          <p class="tool-sequence-title">
+            Sequência intercalada sugerida (sem repetir matéria seguida)
+          </p>
           <ol class="tool-sequence">
             {cycle.sequence.map((subjectName, i) => (
               <li class="tool-pill" key={`${subjectName}-${i}`}>
@@ -279,9 +291,7 @@ export function StudyCycleGeneratorTool({ examPresets = [] }: StudyCycleGenerato
             >
               Usar este ciclo no meu plano
             </button>
-            <span class="note">
-              Abre uma prévia no Extrato. Nada é salvo até você confirmar.
-            </span>
+            <span class="note">Abre uma prévia no Extrato. Nada é salvo até você confirmar.</span>
           </div>
         )}
       </div>

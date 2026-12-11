@@ -27,16 +27,17 @@ export interface EntitlementGateResult {
   featureDescription?: string;
 }
 
-const GATE_COPY: Record<Exclude<EntitlementGateKind, 'subject'>, { title: string; description: string }> = {
+const GATE_COPY: Record<
+  Exclude<EntitlementGateKind, 'subject'>,
+  { title: string; description: string }
+> = {
   exam: {
     title: `Limite de ${FREE_TIER_LIMITS.maxActiveExams} concurso ativo no plano Gratuito`,
-    description:
-      `O plano Gratuito acompanha ${FREE_TIER_LIMITS.maxActiveExams} concurso ativo por vez. No Pro você acompanha até ${PRO_TIER_LIMITS.maxActiveExams} concursos ao mesmo tempo.`,
+    description: `O plano Gratuito acompanha ${FREE_TIER_LIMITS.maxActiveExams} concurso ativo por vez. No Pro você acompanha até ${PRO_TIER_LIMITS.maxActiveExams} concursos ao mesmo tempo.`,
   },
   flashcard: {
     title: `Limite de ${FREE_TIER_LIMITS.maxErrorFlashcards} flashcards no plano Gratuito`,
-    description:
-      `Você chegou aos ${FREE_TIER_LIMITS.maxErrorFlashcards} cartões do Caderno de Erros. No Pro, o caderno guarda até ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} cartões.`,
+    description: `Você chegou aos ${FREE_TIER_LIMITS.maxErrorFlashcards} cartões do Caderno de Erros. No Pro, o caderno guarda até ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} cartões.`,
   },
   what_if: {
     title: 'Compare todos os cenários com o Pro',
@@ -65,8 +66,7 @@ const GATE_COPY: Record<Exclude<EntitlementGateKind, 'subject'>, { title: string
   },
   pdf_syllabus: {
     title: 'Importação de edital em PDF (Plano Pro)',
-    description:
-      'Extraia disciplinas e tópicos automaticamente de editais em PDF com o plano Pro.',
+    description: 'Extraia disciplinas e tópicos automaticamente de editais em PDF com o plano Pro.',
   },
 };
 
@@ -113,7 +113,9 @@ export function isEntitlementAllowed({
 export function planReleasedAdvancedKeys({
   profile = loadCachedProfile(),
   isDemoMode = readAppMode(globalThis.sessionStorage) === APP_MODES.DEMO,
-}: { profile?: GateInput['profile']; isDemoMode?: boolean } = {}): Array<'e-se' | 'banca-ritmo' | 'cronobiologia'> {
+}: { profile?: GateInput['profile']; isDemoMode?: boolean } = {}): Array<
+  'e-se' | 'banca-ritmo' | 'cronobiologia'
+> {
   const entitlements = resolveEntitlements(profile, Date.now(), { isDemoMode });
   const keys: Array<'e-se' | 'banca-ritmo' | 'cronobiologia'> = [];
   if (entitlements.canUseWhatIfSimulator) keys.push('e-se');
@@ -135,7 +137,10 @@ export function remainingSubjectSlots(
 type CatalogSubject = {
   id: string;
   name: string;
-  examMetrics?: Record<string, { expectedQuestions?: number | null; questionWeight?: number | null }>;
+  examMetrics?: Record<
+    string,
+    { expectedQuestions?: number | null; questionWeight?: number | null }
+  >;
 };
 
 /** Peso na prova: questões × peso da maior fonte. Disciplina que é só parte de outra fica com 0. */
@@ -186,9 +191,7 @@ export function getFreePlanUsageMeter(
     return null;
   }
   const limit =
-    kind === 'subject'
-      ? FREE_TIER_LIMITS.maxActiveSubjects
-      : FREE_TIER_LIMITS.maxErrorFlashcards;
+    kind === 'subject' ? FREE_TIER_LIMITS.maxActiveSubjects : FREE_TIER_LIMITS.maxErrorFlashcards;
   const current = Math.max(0, Math.round(Number(currentCount) || 0));
   const percent = Math.min(100, Math.round((current / limit) * 100));
   return {

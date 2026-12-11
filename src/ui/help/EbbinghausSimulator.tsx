@@ -139,8 +139,8 @@ export function EbbinghausSimulator(): JSX.Element {
           </span>
           <span>
             <strong>Por que isso importa?</strong> Sem revisões programadas, você precisará
-            reaprender a matéria do zero perto da prova. O Extrato de Estudos calcula automaticamente esses
-            ciclos para você na aba <em>Agenda</em>.
+            reaprender a matéria do zero perto da prova. O Extrato de Estudos calcula
+            automaticamente esses ciclos para você na aba <em>Agenda</em>.
           </span>
         </p>
       </div>

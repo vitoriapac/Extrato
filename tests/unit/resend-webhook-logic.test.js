@@ -25,10 +25,16 @@ test('verifySvixSignature aceita assinatura válida, inclusive entre várias (ro
 
 test('verifySvixSignature recusa corpo alterado, segredo errado, replay e cabeçalhos ausentes', async () => {
   const sig = `v1,${sign('msg_1', now, body)}`;
-  assert.equal(await verifySvixSignature({ ...base, signature: sig, rawBody: body.replace('m1', 'm2') }), false);
+  assert.equal(
+    await verifySvixSignature({ ...base, signature: sig, rawBody: body.replace('m1', 'm2') }),
+    false
+  );
   const other = `whsec_${Buffer.from('outro-segredo').toString('base64')}`;
   assert.equal(await verifySvixSignature({ ...base, signature: sig, secret: other }), false);
-  assert.equal(await verifySvixSignature({ ...base, signature: sig, nowSeconds: now + 301 }), false);
+  assert.equal(
+    await verifySvixSignature({ ...base, signature: sig, nowSeconds: now + 301 }),
+    false
+  );
   assert.equal(await verifySvixSignature({ ...base, signature: sig, id: null }), false);
   assert.equal(await verifySvixSignature({ ...base, signature: null }), false);
   assert.equal(await verifySvixSignature({ ...base, signature: sig.replace('v1,', 'v2,') }), false);

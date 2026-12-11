@@ -43,8 +43,7 @@ export function renderSitemapXml(
   toolSlugs: readonly string[] = [],
   editalCareerSlugs: readonly string[] = []
 ): string {
-  const dates: SitemapLastmodOptions =
-    typeof lastmod === 'string' ? { default: lastmod } : lastmod;
+  const dates: SitemapLastmodOptions = typeof lastmod === 'string' ? { default: lastmod } : lastmod;
   const staticPaths = ['/', '/ajuda', '/privacidade', '/termos', '/editais'];
   const toolPaths = toolSlugs.length
     ? ['/ferramentas', ...toolSlugs.map(slug => `/ferramentas/${slug}`)]

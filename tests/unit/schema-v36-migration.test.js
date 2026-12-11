@@ -41,7 +41,9 @@ test('migração v1 e v35 para v36 preserva snapshots congelados e inicializa no
   assert.deepEqual(migrated.jurisprudenceNotebook, []);
   assert.equal(migrated.metas.orcamentoRevisaoPct, null);
   assert.deepEqual(migrated.readinessSnapshots, frozenReadiness);
-  assert.deepEqual(migrated.weeklyCloseSnapshots, [{ id: 'wc-1', weekStart: '2026-10-01', adherencePct: 82 }]);
+  assert.deepEqual(migrated.weeklyCloseSnapshots, [
+    { id: 'wc-1', weekStart: '2026-10-01', adherencePct: 82 },
+  ]);
 
   const v1 = migrateState({
     subjects: [{ name: 'Português', topics: [{ name: 'Crase' }] }],

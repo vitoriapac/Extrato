@@ -54,7 +54,13 @@ export function createAppTelemetryCoordinator({
     auth: AppTelemetryAuthContext
   ): Promise<boolean> {
     // LGPD: o canal próprio respeita o mesmo consentimento do PostHog.
-    if (!posthog.hasConsent() || !supabaseUrl || !supabaseAnonKey || !auth.accessToken || !fetchImpl) {
+    if (
+      !posthog.hasConsent() ||
+      !supabaseUrl ||
+      !supabaseAnonKey ||
+      !auth.accessToken ||
+      !fetchImpl
+    ) {
       return false;
     }
 

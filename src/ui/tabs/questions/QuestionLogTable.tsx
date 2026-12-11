@@ -91,9 +91,9 @@ export function QuestionLogTable({
               Nenhuma sessão de questões registrada ainda.
             </p>
             <p class="text-xs text-content-secondary max-w-md mx-auto leading-relaxed mt-1 mb-1">
-              Use "Registrar" ou "Outras formas de registrar", acima, para cadastrar os acertos e erros das baterias feitas
-              nos seus bancos favoritos (QConcursos, Tec, Gran) para calibrar seu índice de
-              prontidão e mapa de lacunas.
+              Use "Registrar" ou "Outras formas de registrar", acima, para cadastrar os acertos e
+              erros das baterias feitas nos seus bancos favoritos (QConcursos, Tec, Gran) para
+              calibrar seu índice de prontidão e mapa de lacunas.
             </p>
           </div>
         </td>
@@ -427,8 +427,8 @@ export function QuestionLogTable({
                       ))}
                     </div>
                     <small>
-                      As categorias não alteram o acerto; servem para diagnosticar a origem
-                      dos erros.
+                      As categorias não alteram o acerto; servem para diagnosticar a origem dos
+                      erros.
                     </small>
                   </div>
                 </td>

@@ -327,7 +327,9 @@ export function PostExamCard({
                     setRegisterHistorical((event.target as HTMLInputElement).checked)
                   }
                 />
-                <span>Registrar também na Inteligência de Provas (para importar o caderno depois)</span>
+                <span>
+                  Registrar também na Inteligência de Provas (para importar o caderno depois)
+                </span>
               </label>
               {registerHistorical && (
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -378,11 +380,7 @@ export function PostExamCard({
                 <button type="submit" class="btn small" disabled={archiving}>
                   Confirmar arquivamento
                 </button>
-                <button
-                  type="button"
-                  class="btn ghost small"
-                  onClick={() => setArchiveOpen(false)}
-                >
+                <button type="button" class="btn ghost small" onClick={() => setArchiveOpen(false)}>
                   Cancelar
                 </button>
               </div>

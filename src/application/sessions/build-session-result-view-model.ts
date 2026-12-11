@@ -67,7 +67,10 @@ export function buildSessionResultViewModel(
   // The day closes once, on the session that finishes the last planned activity.
   const total = Number(day?.total) || 0;
   const dayClosed =
-    ledger && total > 0 && day.after.completedActivities >= total && day.before.completedActivities < total
+    ledger &&
+    total > 0 &&
+    day.after.completedActivities >= total &&
+    day.before.completedActivities < total
       ? {
           activities: total,
           studied: formatMinutes(Math.round(day.after.studiedMinutes)),
@@ -136,9 +139,10 @@ function sessionEffects(
   const { before: rawBefore, after: rawAfter } = outcome.readiness || {};
   const before = typeof rawBefore === 'object' && rawBefore !== null ? rawBefore.value : rawBefore;
   const after = typeof rawAfter === 'object' && rawAfter !== null ? rawAfter.value : rawAfter;
-  const comparison = rawBefore && rawAfter && typeof rawBefore === 'object' && typeof rawAfter === 'object'
-    ? compareReadinessSnapshots({ ...rawBefore, score: before }, { ...rawAfter, score: after })
-    : null;
+  const comparison =
+    rawBefore && rawAfter && typeof rawBefore === 'object' && typeof rawAfter === 'object'
+      ? compareReadinessSnapshots({ ...rawBefore, score: before }, { ...rawAfter, score: after })
+      : null;
   const readiness =
     after == null
       ? { text: 'Índice em formação', delta: null }
@@ -146,8 +150,16 @@ function sessionEffects(
         ? { text: `${after}/100`, delta: null }
         : comparison && comparison.state !== 'comparable'
           ? { text: `${after}/100`, delta: null, reason: comparison.reason }
-          : { text: `${before} → ${after}/100`, delta: after - before,
-              ...(comparison ? { factors: comparison.factors.filter(item => item.delta !== 0), confidence: rawAfter.confidenceLabel } : {}) };
+          : {
+              text: `${before} → ${after}/100`,
+              delta: after - before,
+              ...(comparison
+                ? {
+                    factors: comparison.factors.filter(item => item.delta !== 0),
+                    confidence: rawAfter.confidenceLabel,
+                  }
+                : {}),
+            };
   const dates: string[] = outcome.reviewDates || [];
   const reviews = dates.length
     ? {

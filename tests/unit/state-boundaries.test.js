@@ -26,6 +26,9 @@ test('linha nova ainda não registrada (unsaved) não é gravada; a registrada �
     simulados: [{ id: 'a', unsaved: true }, { id: 'b' }, { id: 'c', unsaved: undefined }],
     questoes: [{ id: 'q', unsaved: true }],
   });
-  assert.deepEqual(picked.simulados.map(item => item.id), ['b', 'c']);
+  assert.deepEqual(
+    picked.simulados.map(item => item.id),
+    ['b', 'c']
+  );
   assert.deepEqual(picked.questoes, []);
 });

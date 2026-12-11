@@ -159,9 +159,7 @@ export function recordUsageEvent(
   let nextDays = prevFeature.activeDays;
   if (validDate && !prevFeature.activeDays.includes(validDate)) {
     const hadPreviousDays = prevFeature.activeDays.length > 0;
-    nextDays = [...prevFeature.activeDays, validDate]
-      .sort()
-      .slice(-MAX_ACTIVE_DAYS_PER_FEATURE);
+    nextDays = [...prevFeature.activeDays, validDate].sort().slice(-MAX_ACTIVE_DAYS_PER_FEATURE);
     if (hadPreviousDays && kind !== 'feature_return') {
       nextCounts.feature_return += 1;
       nextTotals.feature_return += 1;
@@ -203,7 +201,9 @@ export function buildVoluntaryTelemetryExport(
         lastUsedDate: entry.lastUsedDate,
       };
     })
-    .sort((a, b) => b.totalInteractions - a.totalInteractions || a.feature.localeCompare(b.feature));
+    .sort(
+      (a, b) => b.totalInteractions - a.totalInteractions || a.feature.localeCompare(b.feature)
+    );
 
   return {
     schemaVersion: 1,

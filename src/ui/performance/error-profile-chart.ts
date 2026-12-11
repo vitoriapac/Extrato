@@ -28,7 +28,13 @@ export function renderErrorProfileChart({
     'var(--red)',
     'var(--brand-secondary)',
   ];
-  const allParts: Array<{ label: string; count: number; tone: string; color: string; opacity: string }> = categories
+  const allParts: Array<{
+    label: string;
+    count: number;
+    tone: string;
+    color: string;
+    opacity: string;
+  }> = categories
     .filter(c => c.count > 0)
     .sort((a, b) => b.count - a.count)
     .map((c, index) => ({
@@ -64,7 +70,7 @@ export function renderErrorProfileChart({
   // Linhas detalhadas de cada categoria
   const rowsHtml = allParts
     .map(part => {
-      const share = Math.round(((part.count / totalErrors) * 100) * 10) / 10;
+      const share = Math.round((part.count / totalErrors) * 100 * 10) / 10;
       return `<div class="error-profile-row flex items-center justify-between text-xs py-2 border-b border-surface-subtle last:border-0">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${part.color}; opacity:${part.opacity}"></span>

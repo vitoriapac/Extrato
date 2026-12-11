@@ -8,7 +8,12 @@ export interface PlanRoadmapProps {
 }
 
 /** Roteiro do perfil vazio: os mesmos 4 passos do assistente de primeiro acesso. Só o passo atual tem ação. */
-export function PlanRoadmap({ hasExamDate, hasHours, hasContent = false, hasPlan }: PlanRoadmapProps) {
+export function PlanRoadmap({
+  hasExamDate,
+  hasHours,
+  hasContent = false,
+  hasPlan,
+}: PlanRoadmapProps) {
   const steps = [
     {
       done: hasExamDate,

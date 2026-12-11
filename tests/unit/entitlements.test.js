@@ -346,14 +346,20 @@ test('AuthAccountModal — autoatendimento de assinatura com cartão e grace per
 });
 
 test('Cartão desligado (conta AbacatePay só PIX): paywall e catálogo oferecem só PIX', async () => {
-  const { CARD_PAYMENTS_ENABLED, PRICING_PLANS: plans } = await import('../../src/domain/billing/entitlements.ts');
+  const { CARD_PAYMENTS_ENABLED, PRICING_PLANS: plans } =
+    await import('../../src/domain/billing/entitlements.ts');
   if (CARD_PAYMENTS_ENABLED) return;
   for (const plan of Object.values(plans)) {
     assert.deepEqual([...plan.availablePaymentMethods], ['pix']);
     assert.doesNotMatch(plan.billingNotice, /Cart[aã]o|12x/i);
   }
   const html = renderToString(
-    h(PaywallModal, { open: true, onClose: () => {}, defaultPaymentMethod: 'card', onSelectCheckout: () => {} })
+    h(PaywallModal, {
+      open: true,
+      onClose: () => {},
+      defaultPaymentMethod: 'card',
+      onSelectCheckout: () => {},
+    })
   );
   assert.ok(html.includes('PIX Instantâneo'));
   assert.ok(!html.includes('Cartão de Crédito'));
@@ -372,7 +378,11 @@ test('teste grátis: startProTrial liga o trialing no cache e trata o segundo us
   let reply = {
     ok: true,
     status: 200,
-    json: async () => ({ planTier: 'pro', subscriptionStatus: 'trialing', subscriptionPeriodEnd: '2026-12-12T00:00:00Z' }),
+    json: async () => ({
+      planTier: 'pro',
+      subscriptionStatus: 'trialing',
+      subscriptionPeriodEnd: '2026-12-12T00:00:00Z',
+    }),
   };
   const calls = [];
   const fakeClerk = /** @type {any} */ ({ session: { getToken: async () => 'tok' } });
@@ -385,7 +395,14 @@ test('teste grátis: startProTrial liga o trialing no cache e trata o segundo us
     storage: fakeStorage,
     clerkClient: fakeClerk,
   });
-  authService.setCachedProfile({ userId: 'u1', email: 'a@b.c', role: 'user', planTier: 'free', subscriptionStatus: 'inactive', cachedAt: '' });
+  authService.setCachedProfile({
+    userId: 'u1',
+    email: 'a@b.c',
+    role: 'user',
+    planTier: 'free',
+    subscriptionStatus: 'inactive',
+    cachedAt: '',
+  });
 
   assert.deepEqual(await authService.startProTrial(), { ok: true });
   assert.ok(String(calls[0].url).endsWith('/rest/v1/rpc/start_pro_trial'));
@@ -402,16 +419,30 @@ test('teste grátis: startProTrial liga o trialing no cache e trata o segundo us
   assert.equal(again.error, 'O teste grátis já foi usado nesta conta.');
 
   const withTrial = renderToString(
-    h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {}, onStartTrial: async () => ({ ok: true }) })
+    h(PaywallModal, {
+      open: true,
+      onClose: () => {},
+      onSelectCheckout: () => {},
+      onStartTrial: async () => ({ ok: true }),
+    })
   );
   assert.ok(withTrial.includes('Testar 7 dias grátis'));
-  const noTrial = renderToString(h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {} }));
+  const noTrial = renderToString(
+    h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {} })
+  );
   assert.ok(!noTrial.includes('Testar 7 dias grátis'));
 });
 
 test('AuthAccountModal — Pro pago mostra "Pedir reembolso"; teste grátis e Free não', () => {
-  const base = { open: true, onClose: () => {}, userEmail: 'a@b.com', onRequestRefund: async () => ({ ok: true }) };
-  const paid = renderToString(h(AuthAccountModal, { ...base, planTier: 'pro', paymentMethod: 'pix' }));
+  const base = {
+    open: true,
+    onClose: () => {},
+    userEmail: 'a@b.com',
+    onRequestRefund: async () => ({ ok: true }),
+  };
+  const paid = renderToString(
+    h(AuthAccountModal, { ...base, planTier: 'pro', paymentMethod: 'pix' })
+  );
   assert.ok(paid.includes('Pedir reembolso'));
   assert.ok(paid.includes('Reembolso integral em até 7 dias após o pagamento.'));
   const trial = renderToString(h(AuthAccountModal, { ...base, planTier: 'pro', isTrial: true }));
@@ -439,8 +470,12 @@ test('parseBillingCycle e billingCycleParam — ?ciclo= da landing chega ao payw
 });
 
 test('PaywallModal — anual e semestral mostram o total à vista antes da equivalência mensal; ciclo inicial respeitado', () => {
-  const annual = renderToString(h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {} }));
-  const monthlyHint = CARD_PAYMENTS_ENABLED ? 'até 12x de R$ 14,90 no Cartão' : 'Equivale a R$ 14,90/mês';
+  const annual = renderToString(
+    h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {} })
+  );
+  const monthlyHint = CARD_PAYMENTS_ENABLED
+    ? 'até 12x de R$ 14,90 no Cartão'
+    : 'Equivale a R$ 14,90/mês';
   assert.ok(annual.includes(monthlyHint));
   assert.ok(annual.indexOf('R$ 178,80') < annual.indexOf(monthlyHint));
   assert.ok(annual.includes('à vista por 12 meses'));
@@ -449,11 +484,21 @@ test('PaywallModal — anual e semestral mostram o total à vista antes da equiv
   assert.ok(annual.includes('R$ 99,90'));
   assert.ok(annual.includes('Reta Final · 6 meses'));
   const semiannual = renderToString(
-    h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {}, defaultCycle: 'semiannual' })
+    h(PaywallModal, {
+      open: true,
+      onClose: () => {},
+      onSelectCheckout: () => {},
+      defaultCycle: 'semiannual',
+    })
   );
   assert.ok(semiannual.includes('Assinar por R$ 99,90 no PIX'));
   const monthly = renderToString(
-    h(PaywallModal, { open: true, onClose: () => {}, onSelectCheckout: () => {}, defaultCycle: 'monthly' })
+    h(PaywallModal, {
+      open: true,
+      onClose: () => {},
+      onSelectCheckout: () => {},
+      defaultCycle: 'monthly',
+    })
   );
   assert.ok(monthly.includes('Assinar por R$ 19,90 no PIX'));
 });

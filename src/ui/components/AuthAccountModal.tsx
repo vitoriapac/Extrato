@@ -55,8 +55,12 @@ export interface AuthAccountModalProps {
   onRestoreCloudVersion?: (id: string, label: string) => Promise<boolean>;
   onOpenUpgrade?: () => void;
   onChangePaymentMethod?: () => void;
-  onCancelAutoRenew?: (reasonCode?: CancelReasonCode) => Promise<{ ok: boolean; error?: string }> | void;
-  onPauseAutoRenew?: (reasonCode?: CancelReasonCode) => Promise<{ ok: boolean; error?: string }> | void;
+  onCancelAutoRenew?: (
+    reasonCode?: CancelReasonCode
+  ) => Promise<{ ok: boolean; error?: string }> | void;
+  onPauseAutoRenew?: (
+    reasonCode?: CancelReasonCode
+  ) => Promise<{ ok: boolean; error?: string }> | void;
   onClaimRetentionDiscount?: (
     reasonCode: CancelReasonCode
   ) => Promise<{ ok: boolean; couponCode?: string; error?: string }>;
@@ -79,7 +83,9 @@ export interface AuthAccountModalProps {
   onCopyReferral?: (url: string) => void;
   mentorLinks?: readonly MentorLinkSummary[];
   mentorLinksLoading?: boolean;
-  onCreateMentorLink?: (label?: string) => Promise<{ ok: boolean; shareUrl?: string; error?: string }>;
+  onCreateMentorLink?: (
+    label?: string
+  ) => Promise<{ ok: boolean; shareUrl?: string; error?: string }>;
   onRevokeMentorLink?: (linkId: string) => Promise<{ ok: boolean; error?: string }>;
 }
 
@@ -176,12 +182,16 @@ export function AuthAccountModal({
   const [deleting, setDeleting] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [refundState, setRefundState] = useState<'idle' | 'choosing' | 'confirming' | 'sending' | 'sent'>('idle');
+  const [refundState, setRefundState] = useState<
+    'idle' | 'choosing' | 'confirming' | 'sending' | 'sent'
+  >('idle');
   const [selectedRefundReason, setSelectedRefundReason] = useState<CancelReasonCode | null>(null);
   const [refundError, setRefundError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
-  const [renewManageState, setRenewManageState] = useState<'idle' | 'choosing' | 'submitting' | 'done'>('idle');
+  const [renewManageState, setRenewManageState] = useState<
+    'idle' | 'choosing' | 'submitting' | 'done'
+  >('idle');
   const [renewReason, setRenewReason] = useState<CancelReasonCode | null>(null);
   const [renewMessage, setRenewMessage] = useState<string | null>(null);
   const [renewError, setRenewError] = useState<string | null>(null);
@@ -206,7 +216,9 @@ export function AuthAccountModal({
     });
     if (!offer) return null;
     const hasDiscountPrimary = Boolean(offer.discountPercent && onClaimRetentionDiscount);
-    const hasDiscountSecondary = Boolean(offer.secondaryDiscountPercent && onClaimRetentionDiscount);
+    const hasDiscountSecondary = Boolean(
+      offer.secondaryDiscountPercent && onClaimRetentionDiscount
+    );
     if (!offer.primaryCtaLabel && !hasDiscountSecondary) return null;
 
     return (
@@ -442,7 +454,8 @@ export function AuthAccountModal({
                     Libere a nuvem e editais completos no Pro
                   </strong>
                   <span class="text-xs text-content-secondary leading-relaxed">
-                    Sincronize dois aparelhos, cadastre até 100 disciplinas e use o simulador "E se?".
+                    Sincronize dois aparelhos, cadastre até 100 disciplinas e use o simulador "E
+                    se?".
                   </span>
                 </div>
               </div>
@@ -471,8 +484,8 @@ export function AuthAccountModal({
                 <strong class="font-semibold text-sm">Período de tolerância ativo (3 dias)</strong>
                 <p class="m-0 leading-relaxed">
                   Identificamos uma pendência na renovação do seu cartão. Seus recursos Pro
-                  continuam liberados, mas atualize sua forma de pagamento ou quite via PIX para
-                  não perder a sincronização na nuvem.
+                  continuam liberados, mas atualize sua forma de pagamento ou quite via PIX para não
+                  perder a sincronização na nuvem.
                 </p>
                 {onChangePaymentMethod && (
                   <button
@@ -545,25 +558,32 @@ export function AuthAccountModal({
                       Trocar método
                     </Button>
                   )}
-                  {autoRenew && (onCancelAutoRenew || onPauseAutoRenew) && renewManageState === 'idle' && (
-                    <Button
-                      variant="ghost"
-                      size="small"
-                      onClick={() => {
-                        setRenewError(null);
-                        setRenewManageState('choosing');
-                      }}
-                      className="rounded"
-                    >
-                      Cancelar renovação
-                    </Button>
-                  )}
+                  {autoRenew &&
+                    (onCancelAutoRenew || onPauseAutoRenew) &&
+                    renewManageState === 'idle' && (
+                      <Button
+                        variant="ghost"
+                        size="small"
+                        onClick={() => {
+                          setRenewError(null);
+                          setRenewManageState('choosing');
+                        }}
+                        className="rounded"
+                      >
+                        Cancelar renovação
+                      </Button>
+                    )}
                 </div>
               </div>
 
               <div class="flex flex-col gap-1.5 border-t border-border-default pt-3">
-                <span class="text-xs font-semibold text-content-primary">O que o seu Pro libera</span>
-                <ul aria-label="Recursos do seu Pro" class="m-0 p-0 list-none grid gap-1 sm:grid-cols-2">
+                <span class="text-xs font-semibold text-content-primary">
+                  O que o seu Pro libera
+                </span>
+                <ul
+                  aria-label="Recursos do seu Pro"
+                  class="m-0 p-0 list-none grid gap-1 sm:grid-cols-2"
+                >
                   {PRO_INCLUDED_FEATURES.map(item => (
                     <li key={item.label} class="flex gap-1.5 text-xs leading-snug">
                       <Icon name="check" size={14} class="mt-0.5 shrink-0 text-highlight-text" />
@@ -583,7 +603,8 @@ export function AuthAccountModal({
                   class="p-3.5 rounded-default border border-border-default bg-surface-subtle flex flex-col gap-2.5"
                 >
                   <span id="renew-manage-label" class="text-xs font-medium text-content-primary">
-                    Quer pausar a próxima cobrança ou cancelar a renovação automática? Seu acesso atual segue até o vencimento.
+                    Quer pausar a próxima cobrança ou cancelar a renovação automática? Seu acesso
+                    atual segue até o vencimento.
                   </span>
                   <div class="flex flex-wrap gap-1.5">
                     {CANCEL_REASONS.map(reason => (
@@ -824,9 +845,9 @@ export function AuthAccountModal({
                   E-mails de acompanhamento
                 </span>
                 <span class="text-xs text-content-secondary">
-                  Primeira sessão, revisões acumuladas, marcos, retomada após 7 dias parado e reta final da prova.
-                  Para isso, o app envia só contagens (horas, sessões, sequência, revisões) e as datas do último
-                  estudo e da prova.
+                  Primeira sessão, revisões acumuladas, marcos, retomada após 7 dias parado e reta
+                  final da prova. Para isso, o app envia só contagens (horas, sessões, sequência,
+                  revisões) e as datas do último estudo e da prova.
                 </span>
               </div>
               <button
@@ -1029,9 +1050,7 @@ export function AuthAccountModal({
 
           {onClerkSignIn ? (
             <div class="p-4 rounded-default border border-highlight-strong/40 bg-surface-highlight flex flex-col gap-3">
-              <span class="text-xs font-semibold text-content-primary">
-                Acesso Rápido e Seguro
-              </span>
+              <span class="text-xs font-semibold text-content-primary">Acesso Rápido e Seguro</span>
               <Button
                 variant="cta"
                 size="touch"

@@ -59,12 +59,15 @@ export function DataManagementModal({ open, onClose }: DataManagementModalProps)
         reais. Saia da demonstração para usá-los.
       </p>
       <section class="flex flex-col gap-2 mb-4" aria-labelledby="dataLocationTitle">
-        <h3 id="dataLocationTitle" class="m-0 text-sm font-semibold text-text">Onde ficam seus estudos</h3>
+        <h3 id="dataLocationTitle" class="m-0 text-sm font-semibold text-text">
+          Onde ficam seus estudos
+        </h3>
         <ul class="m-0 p-0 list-none grid gap-2 sm:grid-cols-3">
           <li class="p-3 rounded-default border border-border-default bg-surface-card flex flex-col gap-1">
             <strong class="text-sm text-text">Neste navegador</strong>
             <span class="text-xs text-content-secondary">
-              Sempre ativo, sem conta. Limpar os dados do navegador apaga os estudos: exporte um backup de vez em quando.
+              Sempre ativo, sem conta. Limpar os dados do navegador apaga os estudos: exporte um
+              backup de vez em quando.
             </span>
           </li>
           <li class="p-3 rounded-default border border-border-default bg-surface-card flex flex-col gap-1 items-start">
@@ -110,7 +113,11 @@ export function DataManagementModal({ open, onClose }: DataManagementModalProps)
             importe para restaurar em outro aparelho.
           </div>
           {storageStatusText ? (
-            <p class="text-xs text-content-secondary mt-1" id="persistentStorageStatus" role="status">
+            <p
+              class="text-xs text-content-secondary mt-1"
+              id="persistentStorageStatus"
+              role="status"
+            >
               {storageStatusText}
             </p>
           ) : null}

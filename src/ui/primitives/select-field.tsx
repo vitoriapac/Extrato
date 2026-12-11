@@ -427,7 +427,6 @@ export function Combobox({
   );
 }
 
-
 /**
  * Lista declarativa de `<option>` para popular `<select>` via `mountPreact`.
  */

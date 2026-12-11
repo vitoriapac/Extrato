@@ -133,8 +133,15 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           'Suponha uma preparação de 15 horas semanais com blocos padrão de 60 minutos, distribuídos proporcionalmente entre cinco disciplinas com pesos diferentes na prova e níveis distintos de base:',
         ],
         table: {
-          caption: 'Distribuição semanal sugerida para 15 blocos de 1 hora por volta completa do ciclo',
-          headers: ['Disciplina', 'Peso na prova', 'Base atual', 'Blocos por volta', 'Horas / semana'],
+          caption:
+            'Distribuição semanal sugerida para 15 blocos de 1 hora por volta completa do ciclo',
+          headers: [
+            'Disciplina',
+            'Peso na prova',
+            'Base atual',
+            'Blocos por volta',
+            'Horas / semana',
+          ],
           rows: [
             ['Língua Portuguesa', '25%', 'Intermediária (72%)', '4 blocos de 60 min', '4 h'],
             ['Direito Constitucional', '20%', 'Boa (81%)', '2 blocos de 60 min', '2 h'],
@@ -143,7 +150,12 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
             ['Informática', '15%', 'Intermediária (69%)', '2 blocos de 60 min', '2 h'],
           ],
         },
-        links: [{ href: '/ferramentas/ciclo-de-estudos?horas=15', label: 'Testar este exemplo no gerador de ciclo (editável, grátis)' }],
+        links: [
+          {
+            href: '/ferramentas/ciclo-de-estudos?horas=15',
+            label: 'Testar este exemplo no gerador de ciclo (editável, grátis)',
+          },
+        ],
       },
       {
         id: 'quando-recalibrar',
@@ -222,14 +234,35 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           'A tabela abaixo resume o comportamento prático dos dois métodos ao longo de um ciclo de 12 semanas com 60 tópicos ativos:',
         ],
         table: {
-          caption: 'Diferença operacional entre revisão por calendário fixo e SM-2 guiado por desempenho',
+          caption:
+            'Diferença operacional entre revisão por calendário fixo e SM-2 guiado por desempenho',
           headers: ['Critério', 'Fixo (24h / 7d / 30d)', 'SM-2 adaptativo por tópico'],
           rows: [
-            ['Intervalo para tema fácil (90% acerto)', 'Igual ao tema difícil', 'Espaça mais rápido, poupando tempo'],
-            ['Intervalo para tema difícil (50% acerto)', 'Espera os mesmos 7 ou 30 dias', 'Retorna antes para estancar esquecimento'],
-            ['Carga diária após 60 dias', 'Acúmulo rígido em dias cheios', 'Distribuída pela dificuldade real'],
-            ['Critério de agendamento', 'Apenas data no papel', 'Histórico de acertos + facilidade do tópico'],
-            ['Esforço manual de controle', 'Alto em planilhas e anotações', 'Calculado automaticamente após registrar sessão'],
+            [
+              'Intervalo para tema fácil (90% acerto)',
+              'Igual ao tema difícil',
+              'Espaça mais rápido, poupando tempo',
+            ],
+            [
+              'Intervalo para tema difícil (50% acerto)',
+              'Espera os mesmos 7 ou 30 dias',
+              'Retorna antes para estancar esquecimento',
+            ],
+            [
+              'Carga diária após 60 dias',
+              'Acúmulo rígido em dias cheios',
+              'Distribuída pela dificuldade real',
+            ],
+            [
+              'Critério de agendamento',
+              'Apenas data no papel',
+              'Histórico de acertos + facilidade do tópico',
+            ],
+            [
+              'Esforço manual de controle',
+              'Alto em planilhas e anotações',
+              'Calculado automaticamente após registrar sessão',
+            ],
           ],
         },
       },
@@ -313,10 +346,26 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           caption: 'Classificação prática dos erros em simulados e baterias',
           headers: ['Causa identificada', 'Sinal típico', 'Ação que resolve mais rápido'],
           rows: [
-            ['Lacuna teórica', 'Não reconheceu o conceito ou o artigo citado', 'Criar flashcard + rever trecho exato da lei/resumo'],
-            ['Confusão entre pares', 'Trocou prazo, competência ou exceção parecida', 'Card comparativo direto ("X vs Y") lado a lado'],
-            ['Pegadinha da banca', 'Banca cobra sempre o mesmo detalhe de jurisprudência', 'Card com a palavra-chave que denuncia a armadilha'],
-            ['Desatenção / comando', 'Sabia a matéria, mas pulou um "não" ou "exceto"', 'Marcar no registro da bateria; não infla flashcard'],
+            [
+              'Lacuna teórica',
+              'Não reconheceu o conceito ou o artigo citado',
+              'Criar flashcard + rever trecho exato da lei/resumo',
+            ],
+            [
+              'Confusão entre pares',
+              'Trocou prazo, competência ou exceção parecida',
+              'Card comparativo direto ("X vs Y") lado a lado',
+            ],
+            [
+              'Pegadinha da banca',
+              'Banca cobra sempre o mesmo detalhe de jurisprudência',
+              'Card com a palavra-chave que denuncia a armadilha',
+            ],
+            [
+              'Desatenção / comando',
+              'Sabia a matéria, mas pulou um "não" ou "exceto"',
+              'Marcar no registro da bateria; não infla flashcard',
+            ],
           ],
         },
       },
@@ -391,14 +440,46 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           caption: 'Planilha tradicional vs. Extrato de Estudos (Gratuito e Pro)',
           headers: ['Critério', 'Planilha (Excel / Sheets)', 'Extrato de Estudos'],
           rows: [
-            ['Montagem inicial do edital', 'Digitar ou copiar tópicos na mão', 'Importação pronta de editais publicados + tópicos'],
-            ['Ciclo e metas semanais', 'Fórmulas manuais de horas/peso', 'Ciclo ponderado automático na aba Hoje'],
-            ['Recálculo ao perder um dia', 'Requer ajustar datas e metas à mão', 'Modo recuperação e simulador "E se?" sem perder histórico'],
-            ['Revisão espaçada (SM-2)', 'Difícil manter fator de facilidade sem script', 'Agenda automática por tópico baseada no acerto'],
-            ['Caderno de erros integrado', 'Aba separada estática sem fila de treino', `Flashcards ativos (${FREE_TIER_LIMITS.maxErrorFlashcards} grátis / ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} Pro)`],
-            ['Uso no celular e offline', 'Edição desconfortável em telas pequenas', 'PWA responsivo e funcional offline (Local-First)'],
-            ['Posse e backup dos dados', 'Arquivo XLSX/CSV sob seu controle', 'Exportação integral JSON + nuvem/WebDAV opcional'],
-            ['Custo', 'Grátis (ou assinatura Office)', `Gratuito sem cadastro (${FREE_TIER_LIMITS.maxActiveSubjects} matérias) ou Pro ${monthlyPrice}/mês / ${annualPrice}/ano`],
+            [
+              'Montagem inicial do edital',
+              'Digitar ou copiar tópicos na mão',
+              'Importação pronta de editais publicados + tópicos',
+            ],
+            [
+              'Ciclo e metas semanais',
+              'Fórmulas manuais de horas/peso',
+              'Ciclo ponderado automático na aba Hoje',
+            ],
+            [
+              'Recálculo ao perder um dia',
+              'Requer ajustar datas e metas à mão',
+              'Modo recuperação e simulador "E se?" sem perder histórico',
+            ],
+            [
+              'Revisão espaçada (SM-2)',
+              'Difícil manter fator de facilidade sem script',
+              'Agenda automática por tópico baseada no acerto',
+            ],
+            [
+              'Caderno de erros integrado',
+              'Aba separada estática sem fila de treino',
+              `Flashcards ativos (${FREE_TIER_LIMITS.maxErrorFlashcards} grátis / ${PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} Pro)`,
+            ],
+            [
+              'Uso no celular e offline',
+              'Edição desconfortável em telas pequenas',
+              'PWA responsivo e funcional offline (Local-First)',
+            ],
+            [
+              'Posse e backup dos dados',
+              'Arquivo XLSX/CSV sob seu controle',
+              'Exportação integral JSON + nuvem/WebDAV opcional',
+            ],
+            [
+              'Custo',
+              'Grátis (ou assinatura Office)',
+              `Gratuito sem cadastro (${FREE_TIER_LIMITS.maxActiveSubjects} matérias) ou Pro ${monthlyPrice}/mês / ${annualPrice}/ano`,
+            ],
           ],
         },
       },
@@ -477,12 +558,32 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
         ],
         table: {
           caption: 'Matriz prática de priorização dentro do edital verticalizado',
-          headers: ['Peso da matéria + incidência', 'Seu acerto atual', 'Decisão prática na semana'],
+          headers: [
+            'Peso da matéria + incidência',
+            'Seu acerto atual',
+            'Decisão prática na semana',
+          ],
           rows: [
-            ['Peso alto + tema frequente', 'Abaixo de 65%', 'Prioridade máxima: mais blocos no ciclo + caderno de erros'],
-            ['Peso alto + tema frequente', 'Acima de 80%', 'Manutenção: revisões espaçadas SM-2 e baterias rápidas'],
-            ['Peso baixo ou tópico raro', 'Abaixo de 60%', 'Entra após estabilizar os blocos principais do edital'],
-            ['Peso baixo ou tópico raro', 'Acima de 80%', 'Apenas revisão leve periódica; não roubar horas do núcleo'],
+            [
+              'Peso alto + tema frequente',
+              'Abaixo de 65%',
+              'Prioridade máxima: mais blocos no ciclo + caderno de erros',
+            ],
+            [
+              'Peso alto + tema frequente',
+              'Acima de 80%',
+              'Manutenção: revisões espaçadas SM-2 e baterias rápidas',
+            ],
+            [
+              'Peso baixo ou tópico raro',
+              'Abaixo de 60%',
+              'Entra após estabilizar os blocos principais do edital',
+            ],
+            [
+              'Peso baixo ou tópico raro',
+              'Acima de 80%',
+              'Apenas revisão leve periódica; não roubar horas do núcleo',
+            ],
           ],
         },
       },
@@ -572,10 +673,22 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           headers: ['Critério', 'Notion / Trello (template)', 'Extrato de Estudos'],
           rows: [
             ['Ciclo ponderado por peso', 'Configuração manual', 'Calculado por peso e dificuldade'],
-            ['Agenda de revisões SM-2', 'Datas manuais ou fórmulas complexas', 'Fila automática por desempenho'],
-            ['Edital verticalizado', 'Copiar e colar tópico a tópico', '226 editais prontos em 1 clique'],
+            [
+              'Agenda de revisões SM-2',
+              'Datas manuais ou fórmulas complexas',
+              'Fila automática por desempenho',
+            ],
+            [
+              'Edital verticalizado',
+              'Copiar e colar tópico a tópico',
+              '226 editais prontos em 1 clique',
+            ],
             ['Caderno de erros', 'Base de dados avulsa', 'Flashcards integrados à revisão diária'],
-            ['Resumo de aulas e PDFs', 'Excelente para anotações longas', 'Foco em execução e métricas'],
+            [
+              'Resumo de aulas e PDFs',
+              'Excelente para anotações longas',
+              'Foco em execução e métricas',
+            ],
           ],
         },
       },
@@ -586,7 +699,10 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           'Se você já guarda mapas mentais ou anotações extensas no Notion, não precisa apagar nada. Deixe o Notion apenas como biblioteca de consulta e transfira a execução diária, o controle de tópicos do edital e as revisões para o Extrato.',
         ],
         links: [
-          { href: '/ferramentas/diagnostico-plano-estudos', label: 'Diagnosticar meu plano de estudos atual' },
+          {
+            href: '/ferramentas/diagnostico-plano-estudos',
+            label: 'Diagnosticar meu plano de estudos atual',
+          },
           { href: '/ferramentas/ciclo-de-estudos', label: 'Gerar ciclo ponderado grátis' },
         ],
       },
@@ -644,9 +760,21 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           headers: ['Critério', 'Anki', 'Extrato de Estudos'],
           rows: [
             ['Algoritmo base', 'SM-2 / FSRS configurável', 'SM-2 calibrado para tópicos e erros'],
-            ['Visão do edital verticalizado', 'Não nativa (só por tags manuais)', 'Nativa por disciplina e tópico'],
-            ['Integração com metas semanais', 'Separada do cronograma', 'Revisões cabem dentro do tempo semanal'],
-            ['Milhares de cartões de idioma/mídia', 'Ponto mais forte do Anki', 'Focado em erros e pontos-chave'],
+            [
+              'Visão do edital verticalizado',
+              'Não nativa (só por tags manuais)',
+              'Nativa por disciplina e tópico',
+            ],
+            [
+              'Integração com metas semanais',
+              'Separada do cronograma',
+              'Revisões cabem dentro do tempo semanal',
+            ],
+            [
+              'Milhares de cartões de idioma/mídia',
+              'Ponto mais forte do Anki',
+              'Focado em erros e pontos-chave',
+            ],
           ],
         },
       },
@@ -657,8 +785,14 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           'Antes de criar dezenas de cartões por dia, vale projetar a curva de revisões acumuladas em 8 a 16 semanas usando o simulador gratuito.',
         ],
         links: [
-          { href: '/ferramentas/simulador-revisao-espacada', label: 'Simular carga de revisões SM-2' },
-          { href: '/ferramentas/modelo-caderno-de-erros', label: 'Gerar folha A4 de caderno de erros' },
+          {
+            href: '/ferramentas/simulador-revisao-espacada',
+            label: 'Simular carga de revisões SM-2',
+          },
+          {
+            href: '/ferramentas/modelo-caderno-de-erros',
+            label: 'Gerar folha A4 de caderno de erros',
+          },
         ],
       },
     ],
@@ -695,7 +829,8 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
   {
     slug: 'como-estudar-banca-cebraspe',
     title: 'Como estudar para a banca Cebraspe (Cespe): Certo/Errado e nota líquida',
-    seoTitle: 'Como estudar para a banca Cebraspe (Certo/Errado) e nota líquida · Extrato de Estudos',
+    seoTitle:
+      'Como estudar para a banca Cebraspe (Certo/Errado) e nota líquida · Extrato de Estudos',
     description:
       'Entenda a matemática da penalidade na banca Cebraspe, quando vale deixar itens em branco e como montar seu ciclo para PF, PRF e INSS.',
     category: 'Bancas',
@@ -715,7 +850,10 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           'Se seus itens de dúvida rendem abaixo de 52% de acerto, ajuste seu filtro antes de chegar ao dia da prova.',
         ],
         links: [
-          { href: '/ferramentas/nota-liquida-cebraspe', label: 'Abrir calculadora de nota líquida Cebraspe' },
+          {
+            href: '/ferramentas/nota-liquida-cebraspe',
+            label: 'Abrir calculadora de nota líquida Cebraspe',
+          },
         ],
       },
       {
@@ -726,8 +864,14 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           'Ao anotar um erro, copie exatamente a expressão que tornou o item errado e crie um flashcard curto testando aquela exceção.',
         ],
         links: [
-          { href: '/editais/policiais', label: 'Explorar editais de Carreiras Policiais (PF, PRF)' },
-          { href: '/editais/pf-agente-policia', label: 'Edital verticalizado Polícia Federal — Agente' },
+          {
+            href: '/editais/policiais',
+            label: 'Explorar editais de Carreiras Policiais (PF, PRF)',
+          },
+          {
+            href: '/editais/pf-agente-policia',
+            label: 'Edital verticalizado Polícia Federal — Agente',
+          },
           { href: '/editais/inss-tecnico', label: 'Edital verticalizado INSS — Técnico' },
         ],
       },
@@ -786,7 +930,10 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           'Registre no caderno de erros os padrões recorrentes de Português da FGV sem misturar com questões de outras bancas.',
         ],
         links: [
-          { href: '/ferramentas/meta-questoes-concurso', label: 'Calcular meta diária de questões até a prova' },
+          {
+            href: '/ferramentas/meta-questoes-concurso',
+            label: 'Calcular meta diária de questões até a prova',
+          },
         ],
       },
       {
@@ -796,7 +943,10 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           'Você já encontra no catálogo do Extrato modelos de provas organizadas pela FGV para testar a divisão de pesos e montar o seu ciclo semanal.',
         ],
         links: [
-          { href: '/editais/oab-exame-ordem', label: 'Edital OAB — Exame de Ordem (FGV, 80 questões)' },
+          {
+            href: '/editais/oab-exame-ordem',
+            label: 'Edital OAB — Exame de Ordem (FGV, 80 questões)',
+          },
           { href: '/editais/rfb-auditor-fiscal', label: 'Edital Receita Federal — Auditor-Fiscal' },
           { href: '/editais/exames-nacionais', label: 'Ver hub de Exames Nacionais' },
         ],
@@ -836,7 +986,8 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
   {
     slug: 'como-estudar-banca-fcc',
     title: 'Como estudar para a banca FCC: lei seca, ritmo e foco em tribunais',
-    seoTitle: 'Como estudar para a banca FCC em tribunais e carreiras administrativas · Extrato de Estudos',
+    seoTitle:
+      'Como estudar para a banca FCC em tribunais e carreiras administrativas · Extrato de Estudos',
     description:
       'Estratégia objetiva para provas da Fundação Carlos Chagas (FCC): peso da letra da lei, súmulas em blocos específicos e distribuição de revisões.',
     category: 'Bancas',
@@ -856,8 +1007,14 @@ export const GUIDE_PAGES: readonly GuidePageModel[] = [
           'Respeite os pesos de Conhecimentos Específicos na hora de dividir as horas semanais.',
         ],
         links: [
-          { href: '/ferramentas/ciclo-de-estudos', label: 'Gerar ciclo semanal ponderado por peso' },
-          { href: '/ferramentas/calculadora-peso-edital', label: 'Simular nota ponderada em tribunais' },
+          {
+            href: '/ferramentas/ciclo-de-estudos',
+            label: 'Gerar ciclo semanal ponderado por peso',
+          },
+          {
+            href: '/ferramentas/calculadora-peso-edital',
+            label: 'Simular nota ponderada em tribunais',
+          },
         ],
       },
       {
@@ -953,7 +1110,9 @@ function renderSectionBlock(section: GuideSection): string {
     : '';
   const table = section.table
     ? `\n      <div class="table-wrap">\n        <table>${
-        section.table.caption ? `\n          <caption class="note">${escapeHtml(section.table.caption)}</caption>` : ''
+        section.table.caption
+          ? `\n          <caption class="note">${escapeHtml(section.table.caption)}</caption>`
+          : ''
       }\n          <thead><tr>${section.table.headers
         .map(header => `<th scope="col">${escapeHtml(header)}</th>`)
         .join('')}</tr></thead>\n          <tbody>\n${section.table.rows
@@ -968,7 +1127,10 @@ function renderSectionBlock(section: GuideSection): string {
     : '';
   const links = section.links?.length
     ? `\n      <ul class="cards">\n${section.links
-        .map(link => `        <li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`)
+        .map(
+          link =>
+            `        <li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`
+        )
         .join('\n')}\n      </ul>`
     : '';
 

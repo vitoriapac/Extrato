@@ -20,7 +20,7 @@ export function buildPreEditalSummary(input: {
 }): PreEditalSummary {
   const { state, today, topics, retention } = input;
   const total = topics.length;
-  const studied = topics.filter((t) => STUDIED.has(String(t.status))).length;
+  const studied = topics.filter(t => STUDIED.has(String(t.status))).length;
 
   const [y, m] = today.split('-').map(Number);
   const first = `${today.slice(0, 7)}-01`;
@@ -35,8 +35,7 @@ export function buildPreEditalSummary(input: {
   return {
     coverage: total ? { studied, total, pct: Math.round((studied / total) * 100) } : null,
     month: { minutes, targetMinutes },
-    retentionPct:
-      retention?.available && retention.raw != null ? Math.round(retention.raw) : null,
+    retentionPct: retention?.available && retention.raw != null ? Math.round(retention.raw) : null,
   };
 }
 

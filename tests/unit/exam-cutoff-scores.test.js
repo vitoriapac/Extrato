@@ -17,7 +17,8 @@ const entry = {
   scale: 100,
   sourceUrl: 'https://www.cesgranrio.org.br/concursos/resultado',
 };
-const validate = overrides => validateCutoffScores({ p: { cutoffScores: [{ ...entry, ...overrides }] } });
+const validate = overrides =>
+  validateCutoffScores({ p: { cutoffScores: [{ ...entry, ...overrides }] } });
 
 test('nota de corte com link oficial e campos completos é aceita', () => {
   assert.deepEqual(validate({}).errors, []);
@@ -26,7 +27,10 @@ test('nota de corte com link oficial e campos completos é aceita', () => {
 
 test('nota de corte sem link oficial é recusada', () => {
   assert.match(validate({ sourceUrl: '' }).errors[0], /sem link oficial/);
-  assert.match(validate({ sourceUrl: 'https://blogdoconcurso.com.br/nota' }).errors[0], /sem link oficial/);
+  assert.match(
+    validate({ sourceUrl: 'https://blogdoconcurso.com.br/nota' }).errors[0],
+    /sem link oficial/
+  );
   assert.match(validate({ sourceUrl: 'http://www.gov.br/x' }).errors[0], /sem link oficial/);
   assert.equal(isOfficialSourceUrl('https://evilgov.br/x'), false);
   assert.equal(isOfficialSourceUrl('https://gov.br.evil.com/x'), false);

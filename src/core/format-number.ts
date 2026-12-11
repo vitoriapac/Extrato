@@ -52,4 +52,6 @@ export const ratioPercent = (part: number, total: number): number =>
 
 /** Inteiro com separador de milhar do pt-BR (1.750). */
 export const formatInteger = (value: unknown): string =>
-  Number.isFinite(Number(value)) ? new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(Number(value)) : '—';
+  Number.isFinite(Number(value))
+    ? new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(Number(value))
+    : '—';

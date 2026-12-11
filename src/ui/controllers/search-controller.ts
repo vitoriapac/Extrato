@@ -251,7 +251,11 @@ export interface SearchRecordItem {
 }
 
 /** Simulados registrados, por nome ou data (dd/mm ou dd/mm/aaaa); os mais recentes primeiro. */
-type RecordSimulation = ScoredSimulation & { id?: unknown; nome?: string | null; date?: string | null };
+type RecordSimulation = ScoredSimulation & {
+  id?: unknown;
+  nome?: string | null;
+  date?: string | null;
+};
 
 export function performRecordSearch(
   query: string,
@@ -326,14 +330,18 @@ export function createSearchController(options: SearchControllerOptions) {
   function openSimulationRecord(id: string): void {
     activateTab('questoes');
     showQuestionsSection(document, 'simulados');
-    const row = [...document.querySelectorAll<HTMLElement>(`#simuladosBody tr[data-id="${CSS.escape(id)}"]`)].find(
-      item => item.offsetParent !== null
-    );
+    const row = [
+      ...document.querySelectorAll<HTMLElement>(`#simuladosBody tr[data-id="${CSS.escape(id)}"]`),
+    ].find(item => item.offsetParent !== null);
     if (!row) return;
-    const toggle = row.querySelector<HTMLElement>('[aria-expanded="false"][data-delegated-click^="toggleBreakdown"]');
+    const toggle = row.querySelector<HTMLElement>(
+      '[aria-expanded="false"][data-delegated-click^="toggleBreakdown"]'
+    );
     toggle?.click();
     const target =
-      document.querySelector<HTMLElement>(`#simuladosBody tr[data-id="${CSS.escape(id)}"]:not([hidden])`) || row;
+      document.querySelector<HTMLElement>(
+        `#simuladosBody tr[data-id="${CSS.escape(id)}"]:not([hidden])`
+      ) || row;
     target.tabIndex = -1;
     target.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
     target.focus({ preventScroll: true });
@@ -374,7 +382,9 @@ export function createSearchController(options: SearchControllerOptions) {
     } else if (typeof action === 'string' && action.startsWith('performance:')) {
       activateTab('desempenho');
       openPerformanceSection(document, action.slice('performance:'.length));
-      const sectionTarget = document.getElementById('performanceSectionContent') as HTMLElement | null;
+      const sectionTarget = document.getElementById(
+        'performanceSectionContent'
+      ) as HTMLElement | null;
       if (sectionTarget) {
         sectionTarget.tabIndex = -1;
         sectionTarget.focus({ preventScroll: true });
@@ -419,7 +429,9 @@ export function createSearchController(options: SearchControllerOptions) {
       } else {
         activateTab('hoje');
         (
-          document.querySelector('[data-today-assistant-bar="true"] [aria-controls="todayQuickStudyPanel"]') as HTMLElement | null
+          document.querySelector(
+            '[data-today-assistant-bar="true"] [aria-controls="todayQuickStudyPanel"]'
+          ) as HTMLElement | null
         )?.click();
       }
     } else if (action === 'copilot') {
@@ -428,7 +440,9 @@ export function createSearchController(options: SearchControllerOptions) {
       } else {
         activateTab('hoje');
         (
-          document.querySelector('[data-today-assistant-bar="true"] [aria-controls="todayCopilotPanel"]') as HTMLElement | null
+          document.querySelector(
+            '[data-today-assistant-bar="true"] [aria-controls="todayCopilotPanel"]'
+          ) as HTMLElement | null
         )?.click();
       }
     } else if (action === 'learning-journal') {

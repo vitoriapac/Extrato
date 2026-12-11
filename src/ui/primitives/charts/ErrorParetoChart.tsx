@@ -43,7 +43,8 @@ export function ErrorParetoChart({
         <div>
           <span class="font-semibold text-content-primary">Distribuição de Falhas (Pareto)</span>
           <div class="text-xs text-content-secondary">
-            {totalErrors} {totalErrors === 1 ? 'erro categorizado' : 'erros categorizados'} no período
+            {totalErrors} {totalErrors === 1 ? 'erro categorizado' : 'erros categorizados'} no
+            período
           </div>
         </div>
 
@@ -57,8 +58,8 @@ export function ErrorParetoChart({
 
       {vitalSummary && (
         <p class="analytics-note text-xs text-content-secondary">
-          Cada barra mostra a parcela dos {totalErrors} erros registrados no recorte; o traço marca o acumulado até aquela categoria.{' '}
-          <strong>{vitalSummary}</strong>
+          Cada barra mostra a parcela dos {totalErrors} erros registrados no recorte; o traço marca
+          o acumulado até aquela categoria. <strong>{vitalSummary}</strong>
         </p>
       )}
 
@@ -78,7 +79,8 @@ export function ErrorParetoChart({
                     <Icon name={item.icon || 'alert-circle'} size={14} />
                   </span>
                   <span class="font-medium text-content-primary break-words min-w-0 error-profile-label">
-                    {' '}{item.label}
+                    {' '}
+                    {item.label}
                   </span>
                   {item.isVital && (
                     <span
@@ -91,9 +93,7 @@ export function ErrorParetoChart({
                 </div>
 
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 max-w-full text-xs">
-                  <span class="font-mono font-semibold text-content-primary">
-                    {item.count}
-                  </span>
+                  <span class="font-mono font-semibold text-content-primary">{item.count}</span>
                   <span class="text-content-secondary font-mono text-xs whitespace-nowrap shrink-0">
                     ({formatPercent(item.share)})
                   </span>
@@ -133,7 +133,9 @@ export function ErrorParetoChart({
 
               <div class="flex justify-between items-center text-xs text-content-secondary mt-1">
                 <span>Parcela relativa</span>
-                <span class="error-profile-cumulative-text font-mono text-content-secondary">acumulado {formatPercent(item.cumulativeShare)}</span>
+                <span class="error-profile-cumulative-text font-mono text-content-secondary">
+                  acumulado {formatPercent(item.cumulativeShare)}
+                </span>
               </div>
             </div>
           );

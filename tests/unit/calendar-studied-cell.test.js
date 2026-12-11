@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderCalendarMonth } from '../../src/ui/renderers/calendar-renderer.js';
 
-const event = (date, label) => ({ date, status: 'Pendente', subject: 'S', label, origem: 'Agenda' });
+const event = (date, label) => ({
+  date,
+  status: 'Pendente',
+  subject: 'S',
+  label,
+  origem: 'Agenda',
+});
 const render = studied =>
   renderCalendarMonth({
     month: new Date(2026, 9, 1),
@@ -14,9 +20,20 @@ const render = studied =>
     studied,
   }).html;
 const cell = (html, n) =>
-  html.match(new RegExp(`<div class="month-day[^"]*"[^>]*><div class="day-number">${n}(?:<span[^<]*</span>)?</div>.*?</div></div>(?=<div class="month-day|</div>)`, 's'))[0];
+  html.match(
+    new RegExp(
+      `<div class="month-day[^"]*"[^>]*><div class="day-number">${n}(?:<span[^<]*</span>)?</div>.*?</div></div>(?=<div class="month-day|</div>)`,
+      's'
+    )
+  )[0];
 const summary = (date, over = {}) => ({
-  date, minutes: 130, questions: 35, correct: 24, subjects: [], simulations: [], ...over,
+  date,
+  minutes: 130,
+  questions: 35,
+  correct: 24,
+  subjects: [],
+  simulations: [],
+  ...over,
 });
 
 test('célula com estudo: linha curta, 2 atividades, +1 mais e aria-label com o estudo', () => {
@@ -39,7 +56,14 @@ test('dia só de questões cai no texto completo no celular; só simulado não g
   const html = render(
     new Map([
       ['2026-10-05', summary('2026-10-05', { minutes: 0 })],
-      ['2026-10-06', summary('2026-10-06', { minutes: 0, questions: 0, simulations: [{ id: 's', scorePct: 70 }] })],
+      [
+        '2026-10-06',
+        summary('2026-10-06', {
+          minutes: 0,
+          questions: 0,
+          simulations: [{ id: 's', scorePct: 70 }],
+        }),
+      ],
     ])
   );
   assert.match(cell(html, 5), /cal-studied-compact">35q</);

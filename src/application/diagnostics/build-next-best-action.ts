@@ -35,7 +35,10 @@ export function buildNextBestAction({
   queueOrder = null,
 }: any = {}) {
   const normalizedExamTags = Array.isArray(activeExamTags)
-    ? activeExamTags.map(tag => String(tag).trim()).filter(Boolean).sort()
+    ? activeExamTags
+        .map(tag => String(tag).trim())
+        .filter(Boolean)
+        .sort()
     : [];
   const examScopeKey = normalizedExamTags.join('|') || 'all';
 
@@ -64,7 +67,9 @@ export function buildNextBestAction({
       normalizedExamTags.length > 0 &&
       Array.isArray(recommendation.examTags) &&
       recommendation.examTags.length > 0 &&
-      !recommendation.examTags.some((tag: string) => normalizedExamTags.includes(String(tag).trim()))
+      !recommendation.examTags.some((tag: string) =>
+        normalizedExamTags.includes(String(tag).trim())
+      )
     ) {
       continue;
     }
@@ -163,12 +168,20 @@ export function revalidateNextBestAction({
   dismissedIds = [],
 }: RevalidateNextBestActionInput): RevalidateNextBestActionResult {
   if (!action || !action.id || !action.topicId) {
-    return { valid: false, reason: 'Ação inválida ou sem tópico associado.', refreshedAction: null };
+    return {
+      valid: false,
+      reason: 'Ação inválida ou sem tópico associado.',
+      refreshedAction: null,
+    };
   }
 
   const currentScopeKey =
     (Array.isArray(activeExamTags)
-      ? activeExamTags.map(tag => String(tag).trim()).filter(Boolean).sort().join('|')
+      ? activeExamTags
+          .map(tag => String(tag).trim())
+          .filter(Boolean)
+          .sort()
+          .join('|')
       : '') || 'all';
   if (expectedExamScopeKey && expectedExamScopeKey !== currentScopeKey) {
     return {
@@ -191,7 +204,10 @@ export function revalidateNextBestAction({
   if (recommendations.length > 0) {
     const match = recommendations.find(rec => {
       const candidateId = String(rec.recommendationId || rec.id || '');
-      return candidateId === recId || (rec.subjectId === action.subjectId && rec.topicId === action.topicId);
+      return (
+        candidateId === recId ||
+        (rec.subjectId === action.subjectId && rec.topicId === action.topicId)
+      );
     });
     if (
       !match ||
@@ -207,7 +223,11 @@ export function revalidateNextBestAction({
       };
     }
     const refreshed = buildStudyAction(match, { source: action.source || 'diagnosis' });
-    return { valid: Boolean(refreshed), reason: refreshed ? null : 'Ação indisponível.', refreshedAction: refreshed };
+    return {
+      valid: Boolean(refreshed),
+      reason: refreshed ? null : 'Ação indisponível.',
+      refreshedAction: refreshed,
+    };
   }
 
   return { valid: true, reason: null, refreshedAction: action };

@@ -46,7 +46,8 @@ export function ErrorFlashcardDetailModal({
   const recurrence = recurrenceMap.get(getTopicRecurrenceKey(card.subjectId, card.topicId)) || 0;
   const difficultyMeta = DIFFICULTY_OPTIONS.find(d => d.value === (card.difficulty || 'medium'));
   const siblings = allCards.filter(
-    item => item.id !== card.id && item.subjectId === card.subjectId && item.topicId === card.topicId
+    item =>
+      item.id !== card.id && item.subjectId === card.subjectId && item.topicId === card.topicId
   );
   const selectable =
     card.questionType && card.questionType !== 'open' ? getSelectableOptionsForCard(card) : [];
@@ -222,7 +223,9 @@ export function ErrorFlashcardDetailModal({
                 {history.slice(-6).map((entry, idx) => (
                   <li key={`${entry.date}-${idx}`}>
                     {formatCardDateBr(entry.date)}:{' '}
-                    <span class={entry.correct ? 'text-green font-semibold' : 'text-red font-semibold'}>
+                    <span
+                      class={entry.correct ? 'text-green font-semibold' : 'text-red font-semibold'}
+                    >
                       {entry.wasGuess ? 'chute' : entry.correct ? 'acertou' : 'errou'}
                     </span>
                     {entry.pickedOption

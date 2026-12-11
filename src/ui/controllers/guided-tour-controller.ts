@@ -93,10 +93,7 @@ export function createGuidedTourController({
     return measured > 80 ? Math.ceil(measured) : 236;
   }
 
-  function calculatePosition(
-    target: HTMLElement,
-    popoverHeight = 236
-  ): Record<string, string> {
+  function calculatePosition(target: HTMLElement, popoverHeight = 236): Record<string, string> {
     const rect = target.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -184,9 +181,9 @@ export function createGuidedTourController({
 
     const showWarmupCta = Boolean(
       tourState.isLast &&
-        startedFromNewUserFlow &&
-        step.ctaAction === 'start-warmup' &&
-        onCompleteAction
+      startedFromNewUserFlow &&
+      step.ctaAction === 'start-warmup' &&
+      onCompleteAction
     );
 
     const vnode = h(GuidedTourPopoverComponent, {

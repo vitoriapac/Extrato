@@ -11,7 +11,13 @@ import { syncExamProfiles } from '../../src/application/exams/exam-profiles-sync
 import { createDefaultState } from '../../src/state/defaults.js';
 
 const round1 = v => Math.round(v * 10) / 10;
-const base = { examDate: '2026-11-20', appealDeadline: null, total: null, correct: null, wrong: null };
+const base = {
+  examDate: '2026-11-20',
+  appealDeadline: null,
+  total: null,
+  correct: null,
+  wrong: null,
+};
 const subj = (subjectId, extra = {}) => ({
   subjectId,
   expectedQuestions: 10,
@@ -46,7 +52,10 @@ test('descarta linha sem subjectId ou com total zero', () => {
       { subjectId: 'mat', total: 10, correct: 5 },
     ],
   });
-  assert.deepEqual(r.breakdown.map(i => i.subjectId), ['mat']);
+  assert.deepEqual(
+    r.breakdown.map(i => i.subjectId),
+    ['mat']
+  );
 });
 
 test('recurso sem questão é descartado e status inválido também', () => {
@@ -84,18 +93,20 @@ for (const scoring of ['padrao', 'certo-errado']) {
 test('parcial com 3 de 5 disciplinas', () => {
   const ids = ['a', 'b', 'c', 'd', 'e'];
   const subjects = ids.map(id => subj(id));
-  const rows = n => ids.slice(0, n).map(subjectId => ({ subjectId, total: 10, correct: 5, wrong: 5 }));
-  const m3 = model(normalizePostExam({ ...base, breakdown: rows(3) }), { blueprintSubjects: subjects });
+  const rows = n =>
+    ids.slice(0, n).map(subjectId => ({ subjectId, total: 10, correct: 5, wrong: 5 }));
+  const m3 = model(normalizePostExam({ ...base, breakdown: rows(3) }), {
+    blueprintSubjects: subjects,
+  });
   assert.deepEqual(m3.partial, { filled: 3, total: 5 });
-  const m5 = model(normalizePostExam({ ...base, breakdown: rows(5) }), { blueprintSubjects: subjects });
+  const m5 = model(normalizePostExam({ ...base, breakdown: rows(5) }), {
+    blueprintSubjects: subjects,
+  });
   assert.equal(m5.partial, null);
 });
 
 test('abaixo do mínimo por disciplina e por bloco', () => {
-  const subjects = [
-    subj('pt', { minScore: 50, blockId: 'b1' }),
-    subj('mat', { blockId: 'b2' }),
-  ];
+  const subjects = [subj('pt', { minScore: 50, blockId: 'b1' }), subj('mat', { blockId: 'b2' })];
   const record = normalizePostExam({
     ...base,
     breakdown: [
@@ -143,10 +154,17 @@ test('arquivamento leva detalhamento e recursos', () => {
     breakdown: [{ subjectId: 'pt', total: 10, correct: 5, wrong: 5 }],
     appeals: [{ id: 'a1', question: '7', status: 'enviado' }],
   });
-  const cycle = buildArchivedExamCycle({ examDate: '2026-11-20', archivedAt: '2026-11-30', record });
+  const cycle = buildArchivedExamCycle({
+    examDate: '2026-11-20',
+    archivedAt: '2026-11-30',
+    record,
+  });
   assert.deepEqual(cycle.breakdown, record.breakdown);
   assert.deepEqual(cycle.appeals, record.appeals);
-  assert.deepEqual(buildArchivedExamCycle({ examDate: '2026-11-20', archivedAt: '2026-11-30' }).appeals, []);
+  assert.deepEqual(
+    buildArchivedExamCycle({ examDate: '2026-11-20', archivedAt: '2026-11-30' }).appeals,
+    []
+  );
 });
 
 test('perfil preserva detalhamento após syncExamProfiles', () => {

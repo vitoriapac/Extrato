@@ -391,7 +391,10 @@ export function NextActionCard({
         </div>
 
         {/* Sugestão contextual (fora do plano ou alternativa) */}
-        {suggestionNotice ?? (suggestionNoticeHtml ? <div dangerouslySetInnerHTML={{ __html: suggestionNoticeHtml }} /> : null)}
+        {suggestionNotice ??
+          (suggestionNoticeHtml ? (
+            <div dangerouslySetInnerHTML={{ __html: suggestionNoticeHtml }} />
+          ) : null)}
 
         {/* 2. Motivos adicionais: só quando não há a explicação detalhada, que já os traz (um disclose por decisão). */}
         {Boolean(why.additionalReasons?.length) && !explanationNode && !explanationHtml && (
@@ -410,7 +413,8 @@ export function NextActionCard({
         )}
 
         {/* Explicação detalhada da recomendação (Provas, Você, Metodologia) */}
-        {explanationNode ?? (explanationHtml ? <div dangerouslySetInnerHTML={{ __html: explanationHtml }} /> : null)}
+        {explanationNode ??
+          (explanationHtml ? <div dangerouslySetInnerHTML={{ __html: explanationHtml }} /> : null)}
       </article>
     </div>
   );

@@ -21,9 +21,19 @@ const records = [
 ];
 
 test('ordena por menor acerto, limita a 3 e ignora tópicos sem questões', () => {
-  const topics = [topic('x', 100, 90), topic('a', 40, 10), topic('b', 50, 20), topic('c', 60, 30), topic('z', 0, 0), topic('d', 70, 60)];
+  const topics = [
+    topic('x', 100, 90),
+    topic('a', 40, 10),
+    topic('b', 50, 20),
+    topic('c', 60, 30),
+    topic('z', 0, 0),
+    topic('d', 70, 60),
+  ];
   const result = selectWeakTopics({ topics, records });
-  assert.deepEqual(result.map(t => t.topicId), ['a', 'b', 'c']);
+  assert.deepEqual(
+    result.map(t => t.topicId),
+    ['a', 'b', 'c']
+  );
 });
 
 test('traz sampleSize e período de cada tópico', () => {
@@ -53,12 +63,21 @@ test('lista vazia vira estado vazio útil, não texto mudo', () => {
 
 test('empates de acerto mantêm a ordem de entrada', () => {
   const topics = [topic('p', 40, 20), topic('q', 40, 20), topic('r', 40, 20), topic('s', 40, 20)];
-  assert.deepEqual(selectWeakTopics({ topics, records: [] }).map(t => t.topicId), ['p', 'q', 'r']);
+  assert.deepEqual(
+    selectWeakTopics({ topics, records: [] }).map(t => t.topicId),
+    ['p', 'q', 'r']
+  );
 });
 
 test('prioriza tópicos com amostra suficiente antes dos sinais provisórios', () => {
-  const result = selectWeakTopics({ topics: [topic('small', 2, 0), topic('enough', 40, 16)], records });
-  assert.deepEqual(result.map(t => t.topicId), ['enough', 'small']);
+  const result = selectWeakTopics({
+    topics: [topic('small', 2, 0), topic('enough', 40, 16)],
+    records,
+  });
+  assert.deepEqual(
+    result.map(t => t.topicId),
+    ['enough', 'small']
+  );
   const html = renderWeakTopics({ topics: result, formatDate: d => d, escapeHtml: s => s });
   assert.match(html, /Amostra a ampliar/);
   assert.match(html, /Período não informado/);

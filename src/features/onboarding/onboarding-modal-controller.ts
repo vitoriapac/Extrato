@@ -16,7 +16,10 @@ import { mountPreact, unmountPreact } from '../../ui/preact-mount.js';
 import { GuidedOnboardingModal } from '../../ui/modals/GuidedOnboardingModal.js';
 import { syncDialogOpen } from '../../ui/primitives/dialog.js';
 import { ManualSubjects } from './ManualSubjects.js';
-import { validateManualSubjects, type ManualSubjectDraft } from '../../application/onboarding/manual-subject-drafts.js';
+import {
+  validateManualSubjects,
+  type ManualSubjectDraft,
+} from '../../application/onboarding/manual-subject-drafts.js';
 import {
   renderOnboardingEntry,
   renderOnboardingProgress,
@@ -173,9 +176,14 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     const model = buildOnboardingViewModel({
       examDate: state.examDate,
       hoursByDay: state.metas?.horasPorDia || {},
-      subjects: [...(state.subjects || []), ...manualDrafts.map((draft, index) => ({
-        id: `manual-draft-${index}`, name: draft.name, topics: draft.topics.map((name, topicIndex) => ({ id: `draft-${topicIndex}`, name })),
-      }))],
+      subjects: [
+        ...(state.subjects || []),
+        ...manualDrafts.map((draft, index) => ({
+          id: `manual-draft-${index}`,
+          name: draft.name,
+          topics: draft.topics.map((name, topicIndex) => ({ id: `draft-${topicIndex}`, name })),
+        })),
+      ],
       sessions: state.studySessions || [],
       questions: state.questoes || [],
       dailyPlans: state.dailyPlans || [],
@@ -190,7 +198,13 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       examBanca: state.metas?.examBanca || state.examBlueprint?.banca || null,
       activityMixOverride: state.metas?.activityMixOverride || null,
     });
-    return { ...model, manualDraftError: validateManualSubjects(manualDrafts, (state.subjects || []).map((subject: any) => subject.name || '')) };
+    return {
+      ...model,
+      manualDraftError: validateManualSubjects(
+        manualDrafts,
+        (state.subjects || []).map((subject: any) => subject.name || '')
+      ),
+    };
   }
 
   function syncGuidedNext(model?: Record<string, any>) {
@@ -254,7 +268,7 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     const inTest = typeof window !== 'undefined' && Boolean((window as any).__EXTRATO_TEST__);
     const wasOpen = Boolean(uiState.onboarding.open);
     // Keep entry hidden as static card when modal mode is preferred
-    entry.hidden = inTest ? !visible : (!visible || uiState.onboarding.open);
+    entry.hidden = inTest ? !visible : !visible || uiState.onboarding.open;
     // Sem etapa concluída, as boas-vindas já oferecem a ação; o roteiro de 4 etapas vive no assistente.
     entry.setAttribute?.('data-fresh', String(!model.completed));
     const entryInner = document.getElementById('guidedOnboardingEntry');
@@ -308,19 +322,24 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
         const mount = document.createElement('div');
         mount.setAttribute('data-manual-subjects-mount', '');
         contentEl.appendChild(mount);
-        const renderManual = () => mountPreact(h(ManualSubjects, {
-          drafts: manualDrafts,
-          onChange: (drafts: ManualSubjectDraft[]) => {
-            manualDrafts = drafts;
-            renderManual();
-            syncGuidedNext(onboardingModel());
-          },
-        }), mount);
+        const renderManual = () =>
+          mountPreact(
+            h(ManualSubjects, {
+              drafts: manualDrafts,
+              onChange: (drafts: ManualSubjectDraft[]) => {
+                manualDrafts = drafts;
+                renderManual();
+                syncGuidedNext(onboardingModel());
+              },
+            }),
+            mount
+          );
         renderManual();
       }
       if (model.current.id === 'content' && pasteSyllabusOpen) {
         const mount = document.createElement('div');
-        mount.className = 'guided-paste-syllabus-box grid gap-3 border-t border-border-default pt-3 mt-3';
+        mount.className =
+          'guided-paste-syllabus-box grid gap-3 border-t border-border-default pt-3 mt-3';
         contentEl.appendChild(mount);
         mountPreact(
           h('div', { class: 'grid gap-3' }, [
@@ -756,7 +775,9 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       return;
     }
     if (action === 'parse-syllabus-submit') {
-      const textarea = document.getElementById('guidedPasteSyllabusText') as HTMLTextAreaElement | null;
+      const textarea = document.getElementById(
+        'guidedPasteSyllabusText'
+      ) as HTMLTextAreaElement | null;
       const text = textarea?.value || '';
       if (!text.trim()) {
         showToast('Cole o texto do edital antes de interpretar.');
@@ -764,7 +785,9 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       }
       const parsed = parseRawSyllabusText(text);
       if (!parsed.subjects.length) {
-        showToast('Nenhuma disciplina identificada. Verifique se os títulos de matérias estão no texto.');
+        showToast(
+          'Nenhuma disciplina identificada. Verifique se os títulos de matérias estão no texto.'
+        );
         return;
       }
       manualDrafts = parsed.subjects.map(s => ({
@@ -774,7 +797,9 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       pasteSyllabusOpen = false;
       manualOpen = true;
       renderGuidedOnboarding();
-      showToast(`${parsed.totalSubjects} disciplinas e ${parsed.totalTopics} tópicos extraídos! Revise abaixo.`);
+      showToast(
+        `${parsed.totalSubjects} disciplinas e ${parsed.totalTopics} tópicos extraídos! Revise abaixo.`
+      );
       return;
     }
     if (action === 'parse-syllabus-cancel') {
@@ -906,7 +931,8 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
             (document.getElementById('guidedRatioTheory') as HTMLInputElement | null)?.value ?? 45
           );
           const questions = Number(
-            (document.getElementById('guidedRatioQuestions') as HTMLInputElement | null)?.value ?? 40
+            (document.getElementById('guidedRatioQuestions') as HTMLInputElement | null)?.value ??
+              40
           );
           const reviews = Number(
             (document.getElementById('guidedRatioReviews') as HTMLInputElement | null)?.value ?? 15

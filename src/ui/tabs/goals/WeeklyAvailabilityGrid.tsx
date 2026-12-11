@@ -79,19 +79,15 @@ export function WeeklyAvailabilityGrid({
             </strong>
             <p class="m-0 text-xs text-content-secondary leading-relaxed">
               Prova em <strong>{formatDateIsoBr(hoursToolDraft.examDate)}</strong> ·{' '}
-              {hoursToolDraft.weeklyHours.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h/sem
-              realistas ({hoursToolDraft.netHours.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h
+              {hoursToolDraft.weeklyHours.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}{' '}
+              h/sem realistas (
+              {hoursToolDraft.netHours.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h
               líquidas com margem de {hoursToolDraft.bufferPercent}%). Nada foi salvo ainda.
             </p>
           </div>
           <div class="flex flex-wrap gap-2">
             {onApplyHoursDraft && (
-              <Button
-                variant="cta"
-                size="small"
-                onClick={onApplyHoursDraft}
-                className="rounded"
-              >
+              <Button variant="cta" size="small" onClick={onApplyHoursDraft} className="rounded">
                 Aplicar ao meu plano
               </Button>
             )}
@@ -121,10 +117,12 @@ export function WeeklyAvailabilityGrid({
               Prévia da Meta de Questões até a Prova
             </strong>
             <p class="m-0 text-xs text-content-secondary leading-relaxed">
-              Sugestão de <strong>{questionGoalToolDraft.questionsPerWeek} questões/semana</strong> (~
+              Sugestão de <strong>{questionGoalToolDraft.questionsPerWeek} questões/semana</strong>{' '}
+              (~
               {questionGoalToolDraft.questionsPerStudyDay}/dia em{' '}
               {questionGoalToolDraft.studyDaysPerWeek} dias, total de{' '}
-              {questionGoalToolDraft.totalQuestions.toLocaleString('pt-BR')} questões). Nada foi salvo ainda.
+              {questionGoalToolDraft.totalQuestions.toLocaleString('pt-BR')} questões). Nada foi
+              salvo ainda.
             </p>
           </div>
           <div class="flex flex-wrap gap-2">

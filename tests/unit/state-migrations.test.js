@@ -25,7 +25,9 @@ test('createStateMigrator — estado v1 chega à versão atual com vínculos por
   assert.deepEqual(migrated.questoes[0].errorBreakdown, { naoSabia: 0, chute: 2 });
   assert.equal(migrated.reviewAgenda[0].baseIntervalDays, 30);
   assert.equal(migrated.metas.horasPorDia['0'], 3);
-  const completed = /** @type {any[]} */ (migrated.topicHistory).find(event => event.type === 'topic_completed');
+  const completed = /** @type {any[]} */ (migrated.topicHistory).find(
+    event => event.type === 'topic_completed'
+  );
   assert.equal(completed.topicId, topic.id);
   assert.equal(completed.localDate, '2026-01-10');
 });
@@ -48,11 +50,19 @@ test('migração v28 → v29 dá cor às disciplinas sem cor e preserva as váli
 });
 
 test('migração v29 → v30 registra que backup antigo nunca exportou arquivo (F7)', () => {
-  const migrated = migrateState({ schemaVersion: 29, subjects: [], lastBackupAt: '2026-10-01T10:00:00.000Z' });
+  const migrated = migrateState({
+    schemaVersion: 29,
+    subjects: [],
+    lastBackupAt: '2026-10-01T10:00:00.000Z',
+  });
   assert.equal(migrated.schemaVersion, CURRENT_SCHEMA_VERSION);
   assert.equal(migrated.lastExportAt, null);
   assert.equal(migrated.lastBackupAt, '2026-10-01T10:00:00.000Z');
-  const kept = migrateState({ schemaVersion: 29, subjects: [], lastExportAt: '2026-10-20T10:00:00.000Z' });
+  const kept = migrateState({
+    schemaVersion: 29,
+    subjects: [],
+    lastExportAt: '2026-10-20T10:00:00.000Z',
+  });
   assert.equal(kept.lastExportAt, '2026-10-20T10:00:00.000Z');
   // A v1 backup walks every migration and still ends with the field.
   assert.equal(migrateState({ subjects: [] }).lastExportAt, null);
@@ -81,7 +91,16 @@ test('migração v34 → v35 normaliza campos especializados de redação sem pe
     subjects: [],
     calendar: [
       { id: 'e1', date: '2026-11-19', kind: 'essay', title: 'Redação 1', status: 'Não iniciado' },
-      { id: 'e2', date: '2026-11-18', kind: 'essay', title: 'Redação 2', status: 'Concluído', essayTheme: 'IA', essayScore: '920', essayMaxScore: 1000 },
+      {
+        id: 'e2',
+        date: '2026-11-18',
+        kind: 'essay',
+        title: 'Redação 2',
+        status: 'Concluído',
+        essayTheme: 'IA',
+        essayScore: '920',
+        essayMaxScore: 1000,
+      },
       { id: 't1', date: '2026-11-20', kind: 'task', title: 'Tarefa comum', status: 'Não iniciado' },
     ],
   });

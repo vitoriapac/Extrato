@@ -3,7 +3,9 @@ import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 
-const projectRoot = resolve(new URL('..', import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, '$1'));
+const projectRoot = resolve(
+  new URL('..', import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, '$1')
+);
 const production = process.argv.includes('--dist');
 const root = production ? resolve(projectRoot, 'dist') : projectRoot;
 const port = Number(process.env.PORT) || 4173;
@@ -51,7 +53,9 @@ createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     if (pathname === '/app/') {
-      response.writeHead(308, { Location: `/app${new URL(request.url, 'http://localhost').search}` });
+      response.writeHead(308, {
+        Location: `/app${new URL(request.url, 'http://localhost').search}`,
+      });
       return response.end();
     }
     if (pathname === '/app') {
@@ -101,7 +105,12 @@ createServer(async (request, response) => {
       const page = resolve(projectRoot, 'dist', '.' + pathname + '.html');
       if (page.startsWith(resolve(projectRoot, 'dist') + sep)) {
         response.setHeader('Content-Type', types['.html']);
-        return createReadStream(page).on('error', () => { response.writeHead(404); response.end('Nao encontrado'); }).pipe(response);
+        return createReadStream(page)
+          .on('error', () => {
+            response.writeHead(404);
+            response.end('Nao encontrado');
+          })
+          .pipe(response);
       }
     }
     let file = resolve(root, '.' + pathname);

@@ -14,15 +14,35 @@ import {
 
 test('local-usage-telemetry registra os 6 indicadores e conta retorno em dias distintos', () => {
   let state = createEmptyUsageTelemetry();
-  state = recordUsageEvent(state, { kind: 'tab_open', feature: 'desempenho:overview', date: '2026-11-10' });
-  state = recordUsageEvent(state, { kind: 'chart_filter_interaction', feature: 'desempenho:overview', date: '2026-11-10' });
+  state = recordUsageEvent(state, {
+    kind: 'tab_open',
+    feature: 'desempenho:overview',
+    date: '2026-11-10',
+  });
+  state = recordUsageEvent(state, {
+    kind: 'chart_filter_interaction',
+    feature: 'desempenho:overview',
+    date: '2026-11-10',
+  });
   // Mesmo dia não dispara feature_return automático
   assert.equal(state.totals.feature_return, 0);
 
   // Novo dia no mesmo recurso registra retorno automático
-  state = recordUsageEvent(state, { kind: 'detail_access', feature: 'desempenho:overview', date: '2026-11-12' });
-  state = recordUsageEvent(state, { kind: 'recommendation_click', feature: 'desempenho:overview', date: '2026-11-12' });
-  state = recordUsageEvent(state, { kind: 'plan_adjust_after_analysis', feature: 'desempenho:overview', date: '2026-11-12' });
+  state = recordUsageEvent(state, {
+    kind: 'detail_access',
+    feature: 'desempenho:overview',
+    date: '2026-11-12',
+  });
+  state = recordUsageEvent(state, {
+    kind: 'recommendation_click',
+    feature: 'desempenho:overview',
+    date: '2026-11-12',
+  });
+  state = recordUsageEvent(state, {
+    kind: 'plan_adjust_after_analysis',
+    feature: 'desempenho:overview',
+    date: '2026-11-12',
+  });
 
   assert.equal(state.totals.tab_open, 1);
   assert.equal(state.totals.chart_filter_interaction, 1);

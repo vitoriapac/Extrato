@@ -14,20 +14,38 @@ import { createTodayTabController } from '../../src/ui/tabs/today/today-tab-cont
 test('Hoje não cria um plano paralelo quando há plano semanal confirmado', () => {
   const state = { dailyPlans: [], studyPlans: [{ id: 'weekly' }] };
   const controller = createTodayTabController({
-    getState: () => state, latestStudyPlan: () => state.studyPlans[0],
-    todayISO: () => '2026-11-06', formatPlanMinutes: String, formatDatePt: String,
+    getState: () => state,
+    latestStudyPlan: () => state.studyPlans[0],
+    todayISO: () => '2026-11-06',
+    formatPlanMinutes: String,
+    formatDatePt: String,
   });
-  assert.equal(controller.ensureTodayDailyStudyPlan([{ subjectId: 's', topicId: 't', estimatedMinutes: 35 }], 120), null);
+  assert.equal(
+    controller.ensureTodayDailyStudyPlan(
+      [{ subjectId: 's', topicId: 't', estimatedMinutes: 35 }],
+      120
+    ),
+    null
+  );
   assert.deepEqual(state.dailyPlans, []);
 });
 
 test('Hoje não salva atividades automáticas durante o primeiro acesso sem plano', () => {
   const state = { dailyPlans: [], studyPlans: [], studySessions: [], questoes: [] };
   const controller = createTodayTabController({
-    getState: () => state, latestStudyPlan: () => null,
-    todayISO: () => '2026-11-06', formatPlanMinutes: String, formatDatePt: String,
+    getState: () => state,
+    latestStudyPlan: () => null,
+    todayISO: () => '2026-11-06',
+    formatPlanMinutes: String,
+    formatDatePt: String,
   });
-  assert.equal(controller.ensureTodayDailyStudyPlan([{ subjectId: 's', topicId: 't', estimatedMinutes: 35 }], 120), null);
+  assert.equal(
+    controller.ensureTodayDailyStudyPlan(
+      [{ subjectId: 's', topicId: 't', estimatedMinutes: 35 }],
+      120
+    ),
+    null
+  );
   assert.deepEqual(state.dailyPlans, []);
 });
 
@@ -52,7 +70,10 @@ test('TodayExecutionSummary Preact Component — renderiza métricas e anel de p
   assert.match(html, /Estudado/);
   assert.match(html, /50% do plano executado/);
   assert.match(html, /<strong>45m de 1h 30m<\/strong>/);
-  assert.match(html, /class="chart-ring chart-ring--ok"[^>]*aria-label="Progresso do plano de hoje: 50 de 100"/);
+  assert.match(
+    html,
+    /class="chart-ring chart-ring--ok"[^>]*aria-label="Progresso do plano de hoje: 50 de 100"/
+  );
   assert.doesNotMatch(html, /<progress/);
 });
 
@@ -72,11 +93,19 @@ test('TodayExecutionSummary Preact Component — exibe estado sem plano diário'
 });
 
 test('resumo separa tempo estudado do tempo creditado ao plano', () => {
-  const html = render(h(TodayExecutionSummary, {
-    plannedMinutesFormatted: '1h', executedMinutesFormatted: '45m',
-    dateFormatted: 'Hoje', progressPercent: 25, availableMinutes: 120, plannedMinutes: 60,
-    executedMinutes: 45, planCompletedMinutes: 15, planRemainingMinutes: 45,
-  }));
+  const html = render(
+    h(TodayExecutionSummary, {
+      plannedMinutesFormatted: '1h',
+      executedMinutesFormatted: '45m',
+      dateFormatted: 'Hoje',
+      progressPercent: 25,
+      availableMinutes: 120,
+      plannedMinutes: 60,
+      executedMinutes: 45,
+      planCompletedMinutes: 15,
+      planRemainingMinutes: 45,
+    })
+  );
   assert.match(html, /15 min de 1h/);
   assert.match(html, /Disponível/);
   assert.match(html, /Planejado/);
@@ -87,10 +116,15 @@ test('resumo separa tempo estudado do tempo creditado ao plano', () => {
 });
 
 test('resumo avisa quando existem atividades anteriores ao plano atual', () => {
-  const html = render(h(TodayExecutionSummary, {
-    plannedMinutesFormatted: '1h', executedMinutesFormatted: '0m',
-    dateFormatted: 'Hoje', progressPercent: 0, needsPlanReview: true,
-  }));
+  const html = render(
+    h(TodayExecutionSummary, {
+      plannedMinutesFormatted: '1h',
+      executedMinutesFormatted: '0m',
+      dateFormatted: 'Hoje',
+      progressPercent: 0,
+      needsPlanReview: true,
+    })
+  );
   assert.match(html, /atividades preservadas que não estão vinculadas ao plano semanal atual/);
 });
 
@@ -207,23 +241,44 @@ test('TodayGoalsCard Preact Component — renderiza metas diárias com BulletBar
 });
 
 test('revisões sem previsão não anunciam uma meta artificial', () => {
-  const html = render(h(TodayGoalsCard, {
-    topicosHoje: 0, metaTopicosHoje: 1, questoesHoje: 0, metaQuestoesHoje: 1,
-    revisoesConcluidasHoje: 0, totalRevisoesHoje: 0, tempoHojeSegundos: 0,
-    tempoHojeFormatado: '0m', metaHorasHoje: 0, metaHorasFormatado: '0h',
-    pctTempo: 0, todayDayOfWeek: 0,
-  }));
+  const html = render(
+    h(TodayGoalsCard, {
+      topicosHoje: 0,
+      metaTopicosHoje: 1,
+      questoesHoje: 0,
+      metaQuestoesHoje: 1,
+      revisoesConcluidasHoje: 0,
+      totalRevisoesHoje: 0,
+      tempoHojeSegundos: 0,
+      tempoHojeFormatado: '0m',
+      metaHorasHoje: 0,
+      metaHorasFormatado: '0h',
+      pctTempo: 0,
+      todayDayOfWeek: 0,
+    })
+  );
   assert.match(html, /Nenhuma revisão prevista para hoje/);
   assert.doesNotMatch(html, /Tarefas e revisões de hoje concluídas: [^"<]*meta 1/);
 });
 
 test('TodayGoalsCard — renderiza páginas lidas quando informado', () => {
-  const html = render(h(TodayGoalsCard, {
-    topicosHoje: 1, metaTopicosHoje: 2, questoesHoje: 10, metaQuestoesHoje: 20,
-    revisoesConcluidasHoje: 1, totalRevisoesHoje: 1, tempoHojeSegundos: 3600,
-    tempoHojeFormatado: '1h', metaHorasHoje: 2, metaHorasFormatado: '2h',
-    pctTempo: 50, todayDayOfWeek: 1, paginasHoje: 35,
-  }));
+  const html = render(
+    h(TodayGoalsCard, {
+      topicosHoje: 1,
+      metaTopicosHoje: 2,
+      questoesHoje: 10,
+      metaQuestoesHoje: 20,
+      revisoesConcluidasHoje: 1,
+      totalRevisoesHoje: 1,
+      tempoHojeSegundos: 3600,
+      tempoHojeFormatado: '1h',
+      metaHorasHoje: 2,
+      metaHorasFormatado: '2h',
+      pctTempo: 50,
+      todayDayOfWeek: 1,
+      paginasHoje: 35,
+    })
+  );
   assert.match(html, /35 páginas lidas/);
 });
 
@@ -258,13 +313,62 @@ test('createTodayTabController — renderTodayGoalsHtml gera marcação acessív
 
 test('TodayWeeklyRhythmCard Preact Component — renderiza gráfico de colunas para os 7 dias', () => {
   const days = [
-    { dayName: 'Seg', dateISO: '2026-11-02', studiedMinutes: 120, studiedFormatted: '2h', isToday: false, isPast: true },
-    { dayName: 'Ter', dateISO: '2026-11-03', studiedMinutes: 90, studiedFormatted: '1h 30m', isToday: true, isPast: false },
-    { dayName: 'Qua', dateISO: '2026-11-04', studiedMinutes: 0, studiedFormatted: '0m', isToday: false, isPast: false },
-    { dayName: 'Qui', dateISO: '2026-11-05', studiedMinutes: 0, studiedFormatted: '0m', isToday: false, isPast: false },
-    { dayName: 'Sex', dateISO: '2026-11-06', studiedMinutes: 0, studiedFormatted: '0m', isToday: false, isPast: false },
-    { dayName: 'Sáb', dateISO: '2026-11-07', studiedMinutes: 0, studiedFormatted: '0m', isToday: false, isPast: false },
-    { dayName: 'Dom', dateISO: '2026-11-08', studiedMinutes: 0, studiedFormatted: '0m', isToday: false, isPast: false },
+    {
+      dayName: 'Seg',
+      dateISO: '2026-11-02',
+      studiedMinutes: 120,
+      studiedFormatted: '2h',
+      isToday: false,
+      isPast: true,
+    },
+    {
+      dayName: 'Ter',
+      dateISO: '2026-11-03',
+      studiedMinutes: 90,
+      studiedFormatted: '1h 30m',
+      isToday: true,
+      isPast: false,
+    },
+    {
+      dayName: 'Qua',
+      dateISO: '2026-11-04',
+      studiedMinutes: 0,
+      studiedFormatted: '0m',
+      isToday: false,
+      isPast: false,
+    },
+    {
+      dayName: 'Qui',
+      dateISO: '2026-11-05',
+      studiedMinutes: 0,
+      studiedFormatted: '0m',
+      isToday: false,
+      isPast: false,
+    },
+    {
+      dayName: 'Sex',
+      dateISO: '2026-11-06',
+      studiedMinutes: 0,
+      studiedFormatted: '0m',
+      isToday: false,
+      isPast: false,
+    },
+    {
+      dayName: 'Sáb',
+      dateISO: '2026-11-07',
+      studiedMinutes: 0,
+      studiedFormatted: '0m',
+      isToday: false,
+      isPast: false,
+    },
+    {
+      dayName: 'Dom',
+      dateISO: '2026-11-08',
+      studiedMinutes: 0,
+      studiedFormatted: '0m',
+      isToday: false,
+      isPast: false,
+    },
   ];
 
   const html = renderTodayWeeklyRhythmHtml({
@@ -286,10 +390,17 @@ test('TodayWeeklyRhythmCard Preact Component — renderiza gráfico de colunas p
 });
 
 test('resumo mostra excedente com texto quando o plano passa da disponibilidade', () => {
-  const html = render(h(TodayExecutionSummary, {
-    plannedMinutesFormatted: '1h 20m', executedMinutesFormatted: '0m',
-    dateFormatted: 'Hoje', progressPercent: 0, availableMinutes: 60, plannedMinutes: 80, executedMinutes: 0,
-  }));
+  const html = render(
+    h(TodayExecutionSummary, {
+      plannedMinutesFormatted: '1h 20m',
+      executedMinutesFormatted: '0m',
+      dateFormatted: 'Hoje',
+      progressPercent: 0,
+      availableMinutes: 60,
+      plannedMinutes: 80,
+      executedMinutes: 0,
+    })
+  );
   assert.match(html, /Excedente/);
   assert.match(html, /−20 min/);
   assert.match(html, /O plano passa 20 min da sua disponibilidade\./);
@@ -297,24 +408,43 @@ test('resumo mostra excedente com texto quando o plano passa da disponibilidade'
 });
 
 test('resumo sem disponibilidade declarada avisa em texto', () => {
-  const html = render(h(TodayExecutionSummary, {
-    plannedMinutesFormatted: '1h', executedMinutesFormatted: '0m',
-    dateFormatted: 'Hoje', progressPercent: 0, availableMinutes: 0, plannedMinutes: 60, executedMinutes: 0,
-  }));
+  const html = render(
+    h(TodayExecutionSummary, {
+      plannedMinutesFormatted: '1h',
+      executedMinutesFormatted: '0m',
+      dateFormatted: 'Hoje',
+      progressPercent: 0,
+      availableMinutes: 0,
+      plannedMinutes: 60,
+      executedMinutes: 0,
+    })
+  );
   assert.match(html, /Sem disponibilidade declarada para hoje./);
 });
 
 test('sem progresso calculado (progressPercent nulo) não gera conciliação nem Excedente', () => {
-  const html = render(h(TodayExecutionSummary, {
-    plannedMinutesFormatted: '1h 20m', executedMinutesFormatted: '0m',
-    dateFormatted: 'Hoje', progressPercent: null, availableMinutes: 60, plannedMinutes: 80, executedMinutes: 0,
-  }));
+  const html = render(
+    h(TodayExecutionSummary, {
+      plannedMinutesFormatted: '1h 20m',
+      executedMinutesFormatted: '0m',
+      dateFormatted: 'Hoje',
+      progressPercent: null,
+      availableMinutes: 60,
+      plannedMinutes: 80,
+      executedMinutes: 0,
+    })
+  );
   assert.doesNotMatch(html, /Excedente|Disponível/);
 });
 
 test('TodayTabController — coordena renderRealWeekBanner e permite dispensar por sessão', () => {
   const elements = {
-    todayRealWeekBannerSlot: { innerHTML: '', replaceChildren() { this.innerHTML = ''; } },
+    todayRealWeekBannerSlot: {
+      innerHTML: '',
+      replaceChildren() {
+        this.innerHTML = '';
+      },
+    },
     todayExecutionSummary: { innerHTML: '' },
   };
   const doc = {
@@ -354,7 +484,6 @@ test('TodayTabController — coordena renderRealWeekBanner e permite dispensar p
   assert.equal(controller.isRealWeekBannerDismissed(), false);
   assert.match(elements.todayRealWeekBannerSlot.innerHTML, /Replanejamento/);
 });
-
 
 test('TodayExecutionSummary — o plano conta atividades; o tempo fica na meta diária', () => {
   const html = render(

@@ -73,7 +73,11 @@ test('generateWeightedStudyCycle pondera por peso × dificuldade e evita repeti�
   assert.equal(res.allocations.length, 3);
   assert.ok(res.allocations[1].blocks >= res.allocations[2].blocks);
   for (let i = 1; i < res.sequence.length; i++) {
-    assert.notEqual(res.sequence[i], res.sequence[i - 1], 'Não deve repetir disciplina consecutiva');
+    assert.notEqual(
+      res.sequence[i],
+      res.sequence[i - 1],
+      'Não deve repetir disciplina consecutiva'
+    );
   }
 });
 
@@ -193,7 +197,10 @@ test('páginas SSR de /ferramentas e todas as 8 ferramentas têm Schema válido,
   assert.equal(getToolPageBySlug('nao-existe'), null);
 
   const hubHtml = renderToolIndexHtml();
-  assert.match(hubHtml, /<link rel="canonical" href="https:\/\/extratoestudos\.com\.br\/ferramentas">/);
+  assert.match(
+    hubHtml,
+    /<link rel="canonical" href="https:\/\/extratoestudos\.com\.br\/ferramentas">/
+  );
   assert.doesNotMatch(hubHtml, /<script(?! type="application\/ld\+json")/);
   assert.equal(emojiRegex.test(hubHtml), false);
 
@@ -211,7 +218,9 @@ test('páginas SSR de /ferramentas e todas as 8 ferramentas têm Schema válido,
   for (const tool of TOOL_PAGES) {
     assert.ok(getToolPageBySlug(tool.slug));
     const presetsForTool = tool.usesExamPresets ? presets : [];
-    const ssrHtml = renderToString(h(FreeToolApp, { slug: tool.slug, examPresets: presetsForTool }));
+    const ssrHtml = renderToString(
+      h(FreeToolApp, { slug: tool.slug, examPresets: presetsForTool })
+    );
     const html = renderToolPageHtml(
       tool,
       ssrHtml,
@@ -220,9 +229,14 @@ test('páginas SSR de /ferramentas e todas as 8 ferramentas têm Schema válido,
 
     assert.match(
       html,
-      new RegExp(`<link rel="canonical" href="https://extratoestudos\\.com\\.br/ferramentas/${tool.slug}">`)
+      new RegExp(
+        `<link rel="canonical" href="https://extratoestudos\\.com\\.br/ferramentas/${tool.slug}">`
+      )
     );
-    assert.match(html, /property="og:image" content="https:\/\/extratoestudos\.com\.br\/assets\/og\/og-ferramentas\.png"/);
+    assert.match(
+      html,
+      /property="og:image" content="https:\/\/extratoestudos\.com\.br\/assets\/og\/og-ferramentas\.png"/
+    );
     assert.match(html, /<script src="\/src\/tools\.bundle\.js" defer><\/script>/);
     assert.doesNotMatch(
       html,
@@ -234,7 +248,10 @@ test('páginas SSR de /ferramentas e todas as 8 ferramentas têm Schema válido,
       assert.ok(GUIDE_PAGE_SLUGS.includes(/** @type {any} */ (m[1])), `Guia inexistente: ${m[1]}`);
     }
     for (const m of html.matchAll(/href="\/ferramentas\/([a-z0-9-]+)"/g)) {
-      assert.ok(TOOL_PAGE_SLUGS.includes(/** @type {any} */ (m[1])), `Ferramenta inexistente: ${m[1]}`);
+      assert.ok(
+        TOOL_PAGE_SLUGS.includes(/** @type {any} */ (m[1])),
+        `Ferramenta inexistente: ${m[1]}`
+      );
     }
     for (const m of html.matchAll(/href="\/editais\/([a-z0-9-]+)"/g)) {
       assert.ok(EDITAL_PAGE_IDS.includes(/** @type {any} */ (m[1])), `Edital inexistente: ${m[1]}`);
@@ -251,10 +268,18 @@ test('páginas SSR de /ferramentas e todas as 8 ferramentas têm Schema válido,
 });
 
 test('renderSitemapXml e buildProductionDist empacotam /ferramentas, os 8 HTMLs e tools.bundle.js', async () => {
-  const xml = renderSitemapXml(['bb-escriturario'], '2026-12-05', ['como-montar-ciclo-de-estudos'], TOOL_PAGE_SLUGS);
+  const xml = renderSitemapXml(
+    ['bb-escriturario'],
+    '2026-12-05',
+    ['como-montar-ciclo-de-estudos'],
+    TOOL_PAGE_SLUGS
+  );
   assert.match(xml, /<loc>https:\/\/extratoestudos\.com\.br\/ferramentas<\/loc>/);
   for (const slug of TOOL_PAGE_SLUGS) {
-    assert.match(xml, new RegExp(`<loc>https://extratoestudos\\.com\\.br/ferramentas/${slug}</loc>`));
+    assert.match(
+      xml,
+      new RegExp(`<loc>https://extratoestudos\\.com\\.br/ferramentas/${slug}</loc>`)
+    );
   }
 
   const { buildProductionDist } = await import('../../scripts/build-prod.mjs');
@@ -299,7 +324,9 @@ test('simulateSpacedRepetitionLoad compara modelo fixo vs SM-2 e HoursUntilExamT
   });
   assert.ok(hard.totalSm2Reviews >= easy.totalSm2Reviews);
 
-  const simSsr = renderToString(h(FreeToolApp, { slug: 'simulador-revisao-espacada', examPresets: [] }));
+  const simSsr = renderToString(
+    h(FreeToolApp, { slug: 'simulador-revisao-espacada', examPresets: [] })
+  );
   assert.match(simSsr, /Simulador de carga de revisão espaçada/);
   assert.match(simSsr, /Aplicar revisão SM-2 grátis no Extrato/);
 
@@ -313,7 +340,9 @@ test('simulateSpacedRepetitionLoad compara modelo fixo vs SM-2 e HoursUntilExamT
   );
   assert.match(cycleSsr, /Carregar matérias de um edital/);
 
-  const qgoalSsr = renderToString(h(FreeToolApp, { slug: 'meta-questoes-concurso', examPresets: [] }));
+  const qgoalSsr = renderToString(
+    h(FreeToolApp, { slug: 'meta-questoes-concurso', examPresets: [] })
+  );
   assert.match(qgoalSsr, /Abrir meta de questões grátis no Extrato/);
 
   const weightsSsr = renderToString(

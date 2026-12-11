@@ -1,6 +1,9 @@
 import { h } from 'preact';
 import { render as renderToString } from 'preact-render-to-string';
-import { ReadinessInvestigationView, ReadinessOverviewView } from '../components/readiness-overview.js';
+import {
+  ReadinessInvestigationView,
+  ReadinessOverviewView,
+} from '../components/readiness-overview.js';
 
 // Presentation only: the application supplies measured values and frozen history.
 // Marcação declarativa em Preact; o contrato de string dos controllers permanece. escapeHtml/escapeAttr

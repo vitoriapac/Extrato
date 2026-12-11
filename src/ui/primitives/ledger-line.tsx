@@ -7,7 +7,13 @@ export type LedgerLineProps = {
 };
 
 /** Linha de razão: rótulo, guia pontilhada decorativa e valor em texto (cor nunca é o único indicador). */
-export function LedgerLine({ label, value, hint, tone = 'neutral', total = false }: LedgerLineProps) {
+export function LedgerLine({
+  label,
+  value,
+  hint,
+  tone = 'neutral',
+  total = false,
+}: LedgerLineProps) {
   const cls = ['ledger-line', total && 'ledger-line--total', tone !== 'neutral' && `is-${tone}`]
     .filter(Boolean)
     .join(' ');

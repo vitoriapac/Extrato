@@ -34,8 +34,14 @@ export function assignSubjectColors<T extends { color?: unknown }>(subjects: T[]
 }
 
 /** Color slot to render; a subject created since the last load falls back to its list position. */
-export function subjectColorOf(subject: { id?: string; color?: unknown }, subjects: Array<{ id?: string }> = []) {
+export function subjectColorOf(
+  subject: { id?: string; color?: unknown },
+  subjects: Array<{ id?: string }> = []
+) {
   if (isSubjectColor(subject.color)) return subject.color;
-  const index = Math.max(0, subjects.findIndex(item => item.id === subject.id));
+  const index = Math.max(
+    0,
+    subjects.findIndex(item => item.id === subject.id)
+  );
   return (index % SUBJECT_COLOR_COUNT) + 1;
 }

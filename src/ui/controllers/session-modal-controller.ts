@@ -198,7 +198,9 @@ export function createSessionModalController(opts: SessionModalControllerOptions
   function durationError(): string {
     const raw = viewState.durationMinutesValue.trim();
     if (!raw)
-      return viewState.manual && viewState.saveAttempted ? 'Informe quantos minutos você estudou.' : '';
+      return viewState.manual && viewState.saveAttempted
+        ? 'Informe quantos minutos você estudou.'
+        : '';
     const minutes = Number(raw);
     return minutes >= 1 && minutes <= 720 ? '' : 'Use de 1 a 720 minutos (12 h).';
   }

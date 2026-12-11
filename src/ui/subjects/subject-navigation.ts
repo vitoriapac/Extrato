@@ -31,7 +31,9 @@ export function createSubjectSearchController({
     input?.setSelectionRange(position, position);
   });
   return {
-    clear() { query = ''; },
+    clear() {
+      query = '';
+    },
     get query() {
       return query;
     },

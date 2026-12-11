@@ -5,26 +5,43 @@
 // O preset de cada slug é o próprio slug sem o ano (ex.: pf-delegado-2025 → pf-delegado).
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-const { getExamPreset } = await import(pathToFileURL(process.cwd() + '/src/domain/exams/exam-presets.ts').href);
-const { BUILTIN_EXAM_CATALOG } = await import(pathToFileURL(process.cwd() + '/src/application/subjects/cloud-catalog-service.ts').href);
+const { getExamPreset } = await import(
+  pathToFileURL(process.cwd() + '/src/domain/exams/exam-presets.ts').href
+);
+const { BUILTIN_EXAM_CATALOG } = await import(
+  pathToFileURL(process.cwd() + '/src/application/subjects/cloud-catalog-service.ts').href
+);
 
 const args = process.argv.slice(2);
 const removeAt = args.indexOf('--remover');
 const remove = removeAt >= 0 ? args.splice(removeAt, 2)[1].split(',').filter(Boolean) : [];
 const [out, header, ...slugs] = args;
-if (!out || !header || !slugs.length) throw new Error('uso: gerar-migration.mjs <saida.sql> "<descrição>" <slug> [...] [--remover a,b]');
+if (!out || !header || !slugs.length)
+  throw new Error(
+    'uso: gerar-migration.mjs <saida.sql> "<descrição>" <slug> [...] [--remover a,b]'
+  );
 const exams = slugs.map(slug => [slug, slug.replace(/-\d{4}$/, '')]);
 const q = value => `'${String(value).replaceAll("'", "''")}'`;
 const rows = exams.map(([slug, presetId]) => {
-  if (!BUILTIN_EXAM_CATALOG.some(i => i.slug === slug)) throw new Error(`slug fora do BUILTIN_EXAM_CATALOG: ${slug}`);
+  if (!BUILTIN_EXAM_CATALOG.some(i => i.slug === slug))
+    throw new Error(`slug fora do BUILTIN_EXAM_CATALOG: ${slug}`);
   const preset = getExamPreset(presetId);
   const item = BUILTIN_EXAM_CATALOG.find(i => i.slug === slug);
   const blueprint = {
-    id: slug, name: preset.name, version: item.version, sources: [...preset.sources], description: preset.description,
-    subjects: preset.subjects.map(s => ({ id: s.id, name: s.name, topics: s.topics.map(t => ({ id: t.id, name: t.name })) })),
+    id: slug,
+    name: preset.name,
+    version: item.version,
+    sources: [...preset.sources],
+    description: preset.description,
+    subjects: preset.subjects.map(s => ({
+      id: s.id,
+      name: s.name,
+      topics: s.topics.map(t => ({ id: t.id, name: t.name })),
+    })),
   };
   const topics = blueprint.subjects.reduce((n, s) => n + s.topics.length, 0);
-  if (blueprint.subjects.length !== item.subjectsCount || topics !== item.topicsCount) throw new Error(`contagem divergente: ${slug}`);
+  if (blueprint.subjects.length !== item.subjectsCount || topics !== item.topicsCount)
+    throw new Error(`contagem divergente: ${slug}`);
   const json = JSON.stringify(blueprint);
   if (json.includes('$bp$')) throw new Error('delimitador no JSON');
   return `(

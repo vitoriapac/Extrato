@@ -209,7 +209,13 @@ test('first-access-modal-controller — ao fechar, devolve o foco a quem abriu (
   const body = { tagName: 'BODY' };
   const doc = { body, activeElement: null, getElementById: () => null, querySelector: () => null };
   let focused = 0;
-  const plansButton = { isConnected: true, focus: () => { focused++; doc.activeElement = plansButton; } };
+  const plansButton = {
+    isConnected: true,
+    focus: () => {
+      focused++;
+      doc.activeElement = plansButton;
+    },
+  };
   doc.activeElement = plansButton;
   const controller = createFirstAccessModalController({
     getContainer: () => null,
@@ -280,7 +286,11 @@ test('first-access-modal-controller — ?start=onboarding abre assistente mesmo 
   let started = 0;
   let replacedUrl = '';
   const mockWindow = {
-    location: { search: '?start=onboarding', pathname: '/app', href: 'http://localhost/app?start=onboarding' },
+    location: {
+      search: '?start=onboarding',
+      pathname: '/app',
+      href: 'http://localhost/app?start=onboarding',
+    },
     history: {
       state: null,
       replaceState: (_s, _t, next) => {

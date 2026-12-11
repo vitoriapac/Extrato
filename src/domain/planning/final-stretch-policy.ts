@@ -34,10 +34,7 @@ export interface FinalStretchTopicInput {
 }
 
 function resolveEffectivePresence(topic: FinalStretchTopicInput): number {
-  if (
-    topic.historicalPresencePercent != null &&
-    Number.isFinite(topic.historicalPresencePercent)
-  ) {
+  if (topic.historicalPresencePercent != null && Number.isFinite(topic.historicalPresencePercent)) {
     return topic.historicalPresencePercent;
   }
   if (topic.examImportance != null && Number.isFinite(topic.examImportance)) {

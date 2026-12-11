@@ -4,12 +4,7 @@ import { formatReadableMinutes } from './build-weekly-performance-brief.js';
 type Row = Record<string, any>;
 
 export type WeekSummaryCase =
-  | 'no_study'
-  | 'normal'
-  | 'above_plan'
-  | 'below_plan'
-  | 'small_sample'
-  | 'no_plan';
+  'no_study' | 'normal' | 'above_plan' | 'below_plan' | 'small_sample' | 'no_plan';
 
 export interface WeekSummary {
   periodLabel: string;

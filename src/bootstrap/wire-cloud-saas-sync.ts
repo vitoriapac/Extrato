@@ -104,7 +104,8 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
     unbind?.();
     unbind = null;
     provider?.cancelScheduledPush();
-    const next = (event as CustomEvent<{ provider?: CloudSaaSProvider | null }>).detail?.provider ?? null;
+    const next =
+      (event as CustomEvent<{ provider?: CloudSaaSProvider | null }>).detail?.provider ?? null;
     provider = next && !deps.isDisabled() ? next : null;
     if (!provider) return;
     const confirm = deps.confirm;

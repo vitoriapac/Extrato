@@ -25,7 +25,12 @@ export function latestUnseenMentorNote(
     .sort((a, b) => Date.parse(b.mentorNoteAt!) - Date.parse(a.mentorNoteAt!))[0];
   if (!latest) return null;
   if (seenAt && Date.parse(seenAt) >= Date.parse(latest.mentorNoteAt!)) return null;
-  return { linkId: latest.id, label: latest.label, note: latest.mentorNote!, noteAt: latest.mentorNoteAt! };
+  return {
+    linkId: latest.id,
+    label: latest.label,
+    note: latest.mentorNote!,
+    noteAt: latest.mentorNoteAt!,
+  };
 }
 
 function formatDateBr(iso: string): string {
@@ -62,7 +67,9 @@ export function MentorNoteNotice({ note, onSeen }: { note: MentorNote; onSeen: (
           </Button>
         }
       >
-        <p class="m-0 whitespace-pre-line text-sm leading-relaxed text-content-primary">{note.note}</p>
+        <p class="m-0 whitespace-pre-line text-sm leading-relaxed text-content-primary">
+          {note.note}
+        </p>
       </Dialog>
     </>
   );

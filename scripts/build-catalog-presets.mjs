@@ -32,7 +32,9 @@ for (const preset of EXAM_PRESETS) {
   const payload = JSON.stringify(preset);
   const byteLength = Buffer.byteLength(payload, 'utf8');
   if (byteLength > MAX_PRESET_FILE_BYTES) {
-    throw new Error(`Preset ${preset.id} excedeu ${MAX_PRESET_FILE_BYTES} bytes (${byteLength} bytes).`);
+    throw new Error(
+      `Preset ${preset.id} excedeu ${MAX_PRESET_FILE_BYTES} bytes (${byteLength} bytes).`
+    );
   }
   if (byteLength > maxBytes) maxBytes = byteLength;
 

@@ -156,7 +156,14 @@ test('archivePostExamCycle preserva histórico, cria backup, registra prova hist
     wrong: 28,
     appealDeadline: null,
   };
-  state.questoes.push({ id: 'q1', date: '2026-11-01', subjectId: 's1', topicId: null, resolved: 30, correct: 24 });
+  state.questoes.push({
+    id: 'q1',
+    date: '2026-11-01',
+    subjectId: 's1',
+    topicId: null,
+    resolved: 30,
+    correct: 24,
+  });
 
   let backupCalls = 0;
   const res = await archivePostExamCycle({

@@ -178,9 +178,7 @@ export function normalizeExamBlueprint(
             .slice(0, 30)
             .map((item, idx) => ({
               id: typeof item.id === 'string' && item.id ? item.id : `phase-${idx + 1}`,
-              kind: (['taf', 'titulos', 'oral', 'psicotecnico', 'outro'].includes(
-                String(item.kind)
-              )
+              kind: (['taf', 'titulos', 'oral', 'psicotecnico', 'outro'].includes(String(item.kind))
                 ? String(item.kind)
                 : 'outro') as 'taf' | 'titulos' | 'oral' | 'psicotecnico' | 'outro',
               title: String(item.title).trim().slice(0, 80),

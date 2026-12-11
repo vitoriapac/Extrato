@@ -23,7 +23,10 @@ export function AppUsageAnalyticsView({
 
   return (
     <div className="space-y-6">
-      <section aria-label="Indicadores principais de uso do app" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section
+        aria-label="Indicadores principais de uso do app"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+      >
         <MetricCard
           label="Usuários ativos hoje (DAU)"
           value={kpis.dau.toLocaleString('pt-BR')}
@@ -101,7 +104,8 @@ export function AppUsageAnalyticsView({
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-primary">{step.label}</span>
                   <span className="text-secondary font-data">
-                    {step.usersCount.toLocaleString('pt-BR')} ({step.conversionFromPreviousPct}% da etapa anterior)
+                    {step.usersCount.toLocaleString('pt-BR')} ({step.conversionFromPreviousPct}% da
+                    etapa anterior)
                   </span>
                 </div>
                 <ProgressBar value={step.conversionFromPreviousPct} variant="default" />
@@ -114,7 +118,9 @@ export function AppUsageAnalyticsView({
       <Card as="section" className="p-5 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-heading">Funcionalidades Mais Utilizadas</h2>
-          <span className="text-xs text-secondary">Participação sobre MAU ({kpis.mau.toLocaleString('pt-BR')})</span>
+          <span className="text-xs text-secondary">
+            Participação sobre MAU ({kpis.mau.toLocaleString('pt-BR')})
+          </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm border-collapse">
@@ -128,7 +134,10 @@ export function AppUsageAnalyticsView({
             </thead>
             <tbody>
               {features.map(item => (
-                <tr key={item.featureKey} className="border-b border-border-default last:border-b-0">
+                <tr
+                  key={item.featureKey}
+                  className="border-b border-border-default last:border-b-0"
+                >
                   <td className="py-2.5 pr-4 font-medium text-primary">{item.label}</td>
                   <td className="py-2.5 px-4 text-right font-data text-secondary">
                     {item.usersCount.toLocaleString('pt-BR')}

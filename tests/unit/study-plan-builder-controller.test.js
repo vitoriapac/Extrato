@@ -199,18 +199,27 @@ test('plano confirmado mostra a linha de estado com as medidas da semana, sem te
   const { html } = confirmedCard();
   assert.match(html, /Plano 120 min\/semana/);
   assert.match(html, /com tarefa marcada 0 min · falta marcar 120 min/);
-  assert.doesNotMatch(html, /divisões de atividades propostas|preservadas|Ver resumo da semana|Distribua o plano/);
+  assert.doesNotMatch(
+    html,
+    /divisões de atividades propostas|preservadas|Ver resumo da semana|Distribua o plano/
+  );
 });
 
 test('plano confirmado tem uma ação principal e no máximo duas secundárias, com os nomes novos', () => {
   const { html } = confirmedCard();
   const actions = html.match(/<div class="study-plan-actions">([\s\S]*?)<\/div>/)[1];
-  const buttons = [...actions.matchAll(/<button class="btn( ghost| tertiary)?"[^>]*>([^<]*)<\/button>/g)];
+  const buttons = [
+    ...actions.matchAll(/<button class="btn( ghost| tertiary)?"[^>]*>([^<]*)<\/button>/g),
+  ];
   assert.equal(buttons.filter(b => !b[1]).length, 1);
   assert.ok(buttons.filter(b => b[1]).length <= 2);
   assert.deepEqual(
     buttons.map(b => b[2]),
-    ['Agendar nos próximos 7 dias', 'Recalcular plano', 'Simular "E se?"'.replace('"', '&quot;').replace('"', '&quot;')]
+    [
+      'Agendar nos próximos 7 dias',
+      'Recalcular plano',
+      'Simular "E se?"'.replace('"', '&quot;').replace('"', '&quot;'),
+    ]
   );
 });
 
@@ -231,7 +240,6 @@ test('plano confirmado rebaixa as ações secundárias a terciárias e não repe
   assert.match(html, /class="btn tertiary"[^>]*>Simular &quot;E se\?&quot;/);
   assert.doesNotMatch(html, /chart-allocation-bar|Capacidade semanal alocada/);
 });
-
 
 test('o roteiro avança: com prova e horas o passo atual é calcular a proposta; com plano ele some', () => {
   const { deps, elements } = createMockDeps();
@@ -261,7 +269,10 @@ test('perfil sem plano mostra o roteiro de 4 passos; o passo 1 é o campo de dat
   assert.match(html, /Monte seu plano em 4 passos/);
   assert.match(html, /aria-current="step"/);
   // O campo do cabeçalho fica oculto fora da Visão geral: a data se define dentro do roteiro.
-  assert.match(html, /<input\b[^>]*type="date"[^>]*data-delegated-change="setRoadmapExamDate\(this\.value\)"/);
+  assert.match(
+    html,
+    /<input\b[^>]*type="date"[^>]*data-delegated-change="setRoadmapExamDate\(this\.value\)"/
+  );
   assert.equal((html.match(/class="btn"/g) || []).length, 0);
 });
 
@@ -282,7 +293,13 @@ test('o card só é repintado quando o HTML muda (o blur de um campo não troca 
   const writes = [];
   const el = elements['examStudyPlan'];
   let html = el.innerHTML;
-  Object.defineProperty(el, 'innerHTML', { get: () => html, set: value => { writes.push(value); html = value; } });
+  Object.defineProperty(el, 'innerHTML', {
+    get: () => html,
+    set: value => {
+      writes.push(value);
+      html = value;
+    },
+  });
   el.childNodes = [{}];
   controller.renderStudyPlanBuilder();
   controller.renderStudyPlanBuilder();

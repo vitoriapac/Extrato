@@ -37,7 +37,9 @@ export function TopicIntelligenceModal({
         title="Ficha Inteligente do Tópico"
         maxWidth="lg"
       >
-        <p class="text-sm text-content-secondary">Selecione um tópico para visualizar os detalhes.</p>
+        <p class="text-sm text-content-secondary">
+          Selecione um tópico para visualizar os detalhes.
+        </p>
       </Dialog>
     );
   }

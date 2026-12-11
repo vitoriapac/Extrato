@@ -60,8 +60,13 @@ export function TodayGoalsCard({
     return (
       <div class="metas-hoje-grid">
         <div class="meta-hoje-card" role="status">
-          <p>Você ainda não definiu metas. Defina as metas de tópicos, questões e horas para acompanhar o dia.</p>
-          <a class="btn tertiary" href="#planejamento/semana">Definir metas</a>
+          <p>
+            Você ainda não definiu metas. Defina as metas de tópicos, questões e horas para
+            acompanhar o dia.
+          </p>
+          <a class="btn tertiary" href="#planejamento/semana">
+            Definir metas
+          </a>
         </div>
       </div>
     );
@@ -105,15 +110,19 @@ export function TodayGoalsCard({
         <div class="meta-hoje-value">
           {revisoesConcluidasHoje} <span>/ {totalRevisoesHoje}</span>
         </div>
-        {totalRevisoesHoje === 0 ? <p>Nenhuma revisão prevista para hoje.</p> : <div class="meta-hoje-chart mt-2">
-          <BulletBar
-            value={revisoesConcluidasHoje}
-            target={totalRevisoesHoje}
-            max={Math.max(totalRevisoesHoje, revisoesConcluidasHoje, 1)}
-            unit=""
-            label="Tarefas e revisões de hoje concluídas"
-          />
-        </div>}
+        {totalRevisoesHoje === 0 ? (
+          <p>Nenhuma revisão prevista para hoje.</p>
+        ) : (
+          <div class="meta-hoje-chart mt-2">
+            <BulletBar
+              value={revisoesConcluidasHoje}
+              target={totalRevisoesHoje}
+              max={Math.max(totalRevisoesHoje, revisoesConcluidasHoje, 1)}
+              unit=""
+              label="Tarefas e revisões de hoje concluídas"
+            />
+          </div>
+        )}
       </div>
 
       <div class="meta-hoje-card">
@@ -147,14 +156,18 @@ export function TodayGoalsCard({
               value={metaHorasHoje}
               data-delegated-blur={`updateMetaHoursDay(${todayDayOfWeek},this.value)`}
               onBlur={showSavedFeedback}
-              onKeyDown={(event) => {
+              onKeyDown={event => {
                 if (event.key === 'Enter') (event.currentTarget as HTMLInputElement).blur();
               }}
               title="Ajuste rápido da meta de hoje"
               aria-label="Meta de horas de hoje"
             />
             {savedGoalFeedback && (
-              <span class="text-xs text-status-success font-medium ml-2" role="status" aria-live="polite">
+              <span
+                class="text-xs text-status-success font-medium ml-2"
+                role="status"
+                aria-live="polite"
+              >
                 Salvo
               </span>
             )}

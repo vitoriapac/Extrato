@@ -112,7 +112,8 @@ export function buildExamTodaySignals({
   );
   let comparabilityNote: string | null = null;
   if (available && comparableCount > 0 && scopedSimulations.length > comparableCount) {
-    const windowDays = Number(calibration!.evidence?.windowDays) || PROJECTION_EVIDENCE_POLICY.windowDays;
+    const windowDays =
+      Number(calibration!.evidence?.windowDays) || PROJECTION_EVIDENCE_POLICY.windowDays;
     const windowCutoff = today ? addLocalDays(today, 1 - windowDays) : null;
     const computedOutsideWindow = windowCutoff
       ? scopedSimulations.filter(sim => {

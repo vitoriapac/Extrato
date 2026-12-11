@@ -195,10 +195,7 @@ export function SimulatedRemediationModal({
           ) : (
             <ul class="divide-y divide-border-subtle border-t border-border-subtle m-0 p-0 list-none">
               {diagnostic.topBleedingTopics.map((topic, index) => (
-                <li
-                  key={topic.id}
-                  class="py-2.5 flex flex-wrap items-center justify-between gap-2"
-                >
+                <li key={topic.id} class="py-2.5 flex flex-wrap items-center justify-between gap-2">
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="font-mono tabular-nums text-xs font-semibold text-status-danger">
@@ -259,48 +256,48 @@ export function SimulatedRemediationModal({
           title="Passo 3 · Plano de remediação — 7 dias e ação imediata"
         >
           <div class="pt-1">
-          <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
-            <div>
-              <p class="text-xs text-content-muted m-0">
-                Realocação estratégica de 60% da carga horária para priorizar os tópicos com maior
-                perda de pontos.
-              </p>
+            <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+              <div>
+                <p class="text-xs text-content-muted m-0">
+                  Realocação estratégica de 60% da carga horária para priorizar os tópicos com maior
+                  perda de pontos.
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <Badge variant="info">
+                  60% Foco Crítico (
+                  {formatDecimal(diagnostic.remediationPlan7Days.bleedAllocationHours)}h)
+                </Badge>
+                <Badge variant="default">
+                  40% Manutenção (
+                  {formatDecimal(diagnostic.remediationPlan7Days.maintenanceAllocationHours)}h)
+                </Badge>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <Badge variant="info">
-                60% Foco Crítico (
-                {formatDecimal(diagnostic.remediationPlan7Days.bleedAllocationHours)}h)
-              </Badge>
-              <Badge variant="default">
-                40% Manutenção (
-                {formatDecimal(diagnostic.remediationPlan7Days.maintenanceAllocationHours)}h)
-              </Badge>
-            </div>
-          </div>
 
-          <ul class="divide-y divide-border-subtle border-t border-border-subtle m-0 p-0 list-none">
-            {diagnostic.remediationPlan7Days.dailySchedule.map((item: RemediationDailyAction) => (
-              <li
-                key={item.day}
-                class="py-2 text-xs flex flex-wrap items-center justify-between gap-2"
-              >
-                <div class="flex items-center gap-2 min-w-0 flex-1">
-                  <span class="font-semibold text-content-primary shrink-0">{item.dayLabel}</span>
-                  <Badge variant={item.activityType === 'statute' ? 'warning' : 'info'}>
-                    {item.activityType === 'statute'
-                      ? 'Lei Seca'
-                      : item.activityType === 'questions'
-                        ? 'Questões'
-                        : 'Revisão'}
-                  </Badge>
-                  <span class="text-content-secondary truncate">{item.focusHeadline}</span>
-                </div>
-                <span class="font-mono tabular-nums text-xs text-content-muted shrink-0">
-                  {item.allocatedMinutes} min
-                </span>
-              </li>
-            ))}
-          </ul>
+            <ul class="divide-y divide-border-subtle border-t border-border-subtle m-0 p-0 list-none">
+              {diagnostic.remediationPlan7Days.dailySchedule.map((item: RemediationDailyAction) => (
+                <li
+                  key={item.day}
+                  class="py-2 text-xs flex flex-wrap items-center justify-between gap-2"
+                >
+                  <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <span class="font-semibold text-content-primary shrink-0">{item.dayLabel}</span>
+                    <Badge variant={item.activityType === 'statute' ? 'warning' : 'info'}>
+                      {item.activityType === 'statute'
+                        ? 'Lei Seca'
+                        : item.activityType === 'questions'
+                          ? 'Questões'
+                          : 'Revisão'}
+                    </Badge>
+                    <span class="text-content-secondary truncate">{item.focusHeadline}</span>
+                  </div>
+                  <span class="font-mono tabular-nums text-xs text-content-muted shrink-0">
+                    {item.allocatedMinutes} min
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </Collapsible>
 

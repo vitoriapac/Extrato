@@ -53,7 +53,9 @@ export interface Sm2Handoff {
 }
 
 function isFreshTimestamp(value: unknown, nowMs: number): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && nowMs - value <= FREE_TOOL_HANDOFF_TTL_MS;
+  return (
+    typeof value === 'number' && Number.isFinite(value) && nowMs - value <= FREE_TOOL_HANDOFF_TTL_MS
+  );
 }
 
 function parseJsonRecord(raw: string | null | undefined): Record<string, unknown> | null {
@@ -130,7 +132,9 @@ export function serializeExamWeightHandoff(
   const payload: ExamWeightHandoff = {
     version: 1,
     presetId: input.presetId ? String(input.presetId).trim() : null,
-    examTitle: String(input.examTitle || 'Edital simulado').trim().slice(0, 120),
+    examTitle: String(input.examTitle || 'Edital simulado')
+      .trim()
+      .slice(0, 120),
     rows: input.rows
       .filter(r => String(r.name || '').trim().length > 0)
       .slice(0, 30)
@@ -155,10 +159,18 @@ export function parseExamWeightHandoff(
   for (const item of parsed.rows) {
     if (!item || typeof item !== 'object') continue;
     const rec = item as Record<string, unknown>;
-    const name = String(rec.name || '').trim().slice(0, 120);
+    const name = String(rec.name || '')
+      .trim()
+      .slice(0, 120);
     const questions = Number(rec.questions);
     const questionWeight = Number(rec.questionWeight);
-    if (!name || !Number.isFinite(questions) || questions <= 0 || !Number.isFinite(questionWeight) || questionWeight <= 0) {
+    if (
+      !name ||
+      !Number.isFinite(questions) ||
+      questions <= 0 ||
+      !Number.isFinite(questionWeight) ||
+      questionWeight <= 0
+    ) {
       continue;
     }
     rows.push({ name, questions: Math.round(questions), questionWeight });
@@ -166,8 +178,12 @@ export function parseExamWeightHandoff(
   if (!rows.length) return null;
   return {
     version: 1,
-    presetId: typeof parsed.presetId === 'string' && parsed.presetId.trim() ? parsed.presetId.trim() : null,
-    examTitle: typeof parsed.examTitle === 'string' && parsed.examTitle.trim() ? parsed.examTitle.trim().slice(0, 120) : 'Edital simulado',
+    presetId:
+      typeof parsed.presetId === 'string' && parsed.presetId.trim() ? parsed.presetId.trim() : null,
+    examTitle:
+      typeof parsed.examTitle === 'string' && parsed.examTitle.trim()
+        ? parsed.examTitle.trim().slice(0, 120)
+        : 'Edital simulado',
     rows,
     createdAt: parsed.createdAt as number,
   };

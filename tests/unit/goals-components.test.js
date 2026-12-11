@@ -141,5 +141,4 @@ test('createGoalsTabController — renderMetas e metas por disciplina montam HTM
   assert.match(container.innerHTML, /Direito/);
   assert.match(container.innerHTML, /10 \/ 20/);
   assert.match(container.innerHTML, /50% da meta/);
-
 });

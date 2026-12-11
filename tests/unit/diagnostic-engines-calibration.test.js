@@ -18,7 +18,12 @@ test('ERROR_CATEGORIES inclui letraLei e jurisprudencia com ícones Lucide e pla
   const questions = [
     { date: '2026-10-01', resolved: 25, correct: 15, errorBreakdown: { letraLei: 8, naoSabia: 2 } },
     { date: '2026-10-08', resolved: 25, correct: 15, errorBreakdown: { letraLei: 7, naoSabia: 3 } },
-    { date: '2026-10-15', resolved: 25, correct: 16, errorBreakdown: { letraLei: 6, jurisprudencia: 3 } },
+    {
+      date: '2026-10-15',
+      resolved: 25,
+      correct: 16,
+      errorBreakdown: { letraLei: 6, jurisprudencia: 3 },
+    },
   ];
   const windows = buildWeeklyRollingWindows(questions, 28);
   assert.equal(windows.length, 3);

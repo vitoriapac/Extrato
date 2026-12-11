@@ -6,14 +6,7 @@ test('inicializa e navega pelas áreas principais', async ({ page }) => {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
   await expect(page).toHaveTitle(/Extrato de Estudos/);
-  for (const name of [
-    'hoje',
-    'disciplinas',
-    'agenda',
-    'questoes',
-    'metas',
-    'dashboard',
-  ]) {
+  for (const name of ['hoje', 'disciplinas', 'agenda', 'questoes', 'metas', 'dashboard']) {
     await page.locator(`[data-tab="${name}"]`).evaluate(button => button.click());
     await expect(page.locator(`#panel-${name}`)).toBeVisible();
   }

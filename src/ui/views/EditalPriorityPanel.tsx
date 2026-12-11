@@ -43,7 +43,9 @@ export function EditalPriorityPanel({
 
   const visibleRows =
     filter === 'priority'
-      ? rows.filter(r => r.combinedActionLabel === 'Priorizar' || r.combinedActionLabel === 'Praticar')
+      ? rows.filter(
+          r => r.combinedActionLabel === 'Priorizar' || r.combinedActionLabel === 'Praticar'
+        )
       : rows;
 
   const contextLabel = [boardLabel, roleLabel].filter(Boolean).join(' · ');
@@ -108,12 +110,15 @@ export function EditalPriorityPanel({
                   <span>
                     Importância na prova:{' '}
                     <strong class="text-heading">
-                      {row.insufficientEvidence ? 'Incidência não estimada' : row.externalImpactLabel}
+                      {row.insufficientEvidence
+                        ? 'Incidência não estimada'
+                        : row.externalImpactLabel}
                     </strong>
                     {row.externalSourceLabel ? ` (${row.externalSourceLabel})` : ''}
                   </span>
                   <span>
-                    Necessidade pessoal: <strong class="text-heading">{row.personalNeedLabel}</strong>
+                    Necessidade pessoal:{' '}
+                    <strong class="text-heading">{row.personalNeedLabel}</strong>
                   </span>
                 </div>
                 <p class="text-xs text-secondary">{row.explanation}</p>

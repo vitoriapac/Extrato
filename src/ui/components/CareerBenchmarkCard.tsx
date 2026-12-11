@@ -44,10 +44,13 @@ function MetricBulletBar({
         <span class="font-medium text-content-primary">{comparison.label}</span>
         <div class="flex items-center gap-2 font-mono">
           <span class="font-semibold text-sm text-content-primary">
-            {formatDecimal(currentValue)}{unit}
+            {formatDecimal(currentValue)}
+            {unit}
           </span>
           <span class="text-content-secondary text-xs">
-            (alvo: {formatDecimal(targetMin)}{unit === '%' ? '%' : ''} a {formatDecimal(targetMax)}{unit})
+            (alvo: {formatDecimal(targetMin)}
+            {unit === '%' ? '%' : ''} a {formatDecimal(targetMax)}
+            {unit})
           </span>
           <Tooltip
             content={`Faixa de referência: ${formatDecimal(targetMin)} a ${formatDecimal(targetMax)}${unit}`}
@@ -144,17 +147,14 @@ export function CareerBenchmarkCard({
           <Icon name="chart-bar" size={18} class="text-accent shrink-0 mt-0.5" />
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h3
-                id="careerBenchmarkTitle"
-                class="module-heading__title m-0"
-              >
+              <h3 id="careerBenchmarkTitle" class="module-heading__title m-0">
                 Referência interna de ritmo
               </h3>
               <Badge variant={overallBadgeVariant}>{overallLabel}</Badge>
             </div>
             <p class="text-xs text-content-secondary m-0 mt-1">
-              Referência geral de carga para <strong>{career.name}</strong>, sem pesquisa com aprovados
-              nem fonte oficial · últimos 7 dias · 100% privado no seu aparelho
+              Referência geral de carga para <strong>{career.name}</strong>, sem pesquisa com
+              aprovados nem fonte oficial · últimos 7 dias · 100% privado no seu aparelho
             </p>
           </div>
         </div>
@@ -217,7 +217,8 @@ export function CareerBenchmarkCard({
           </span>
           <span class="text-content-secondary text-xs">
             Referência para {career.name}: {career.targetMix.theoryPercent}% Teoria /{' '}
-            {career.targetMix.questionsPercent}% Questões / {career.targetMix.reviewPercent}% Revisão
+            {career.targetMix.questionsPercent}% Questões / {career.targetMix.reviewPercent}%
+            Revisão
           </span>
         </div>
 

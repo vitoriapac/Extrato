@@ -159,7 +159,19 @@ test('Período Tudo mantém linha do tempo diária e aderência alinhada ao reco
     executionSource: {
       dailyPlans: [
         ...input.dailyPlans,
-        { id: 'extra-plan', date: '2026-10-03', items: [{ id: 'extra-item', plannedMinutes: 600, subjectId: 'other', topicId: 'other-t', status: 'planned' }] },
+        {
+          id: 'extra-plan',
+          date: '2026-10-03',
+          items: [
+            {
+              id: 'extra-item',
+              plannedMinutes: 600,
+              subjectId: 'other',
+              topicId: 'other-t',
+              status: 'planned',
+            },
+          ],
+        },
       ],
       sessions: input.sessions,
       subjects: input.subjects,

@@ -113,7 +113,13 @@ export function HelpVisualRenderer({ visual }: HelpVisualProps): JSX.Element | n
             </div>
           </div>
           <div class="daily-execution-progress">
-            <RingGauge value={num(visual.progress)} label="Exemplo de progresso do plano" size={44} stroke={7} showValue={false} />
+            <RingGauge
+              value={num(visual.progress)}
+              label="Exemplo de progresso do plano"
+              size={44}
+              stroke={7}
+              showValue={false}
+            />
             <p>
               <strong>
                 {num(visual.actual)} min de {num(visual.planned)} min

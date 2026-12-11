@@ -89,8 +89,7 @@ export const ESSENTIAL_TOUR_STEPS: readonly GuidedTourStep[] = Object.freeze([
     tab: 'dashboard',
     selector: '#overviewNextAction',
     title: 'Veja a próxima ação',
-    message:
-      'A Visão geral resume a próxima ação e os pontos de atenção da sua preparação.',
+    message: 'A Visão geral resume a próxima ação e os pontos de atenção da sua preparação.',
     badgeLabel: '2 de 3 · Visão Geral',
   },
   {

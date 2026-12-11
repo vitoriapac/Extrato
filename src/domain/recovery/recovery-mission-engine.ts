@@ -78,10 +78,10 @@ export function calculateReviewUrgencyScore(
     Boolean(item.isCriticalRisk) ||
     Boolean(
       item.topicId &&
-        criticalTopicIds &&
-        (Array.isArray(criticalTopicIds)
-          ? criticalTopicIds.includes(item.topicId)
-          : (criticalTopicIds as ReadonlySet<string>).has(item.topicId))
+      criticalTopicIds &&
+      (Array.isArray(criticalTopicIds)
+        ? criticalTopicIds.includes(item.topicId)
+        : (criticalTopicIds as ReadonlySet<string>).has(item.topicId))
     );
 
   if (isCritical) {

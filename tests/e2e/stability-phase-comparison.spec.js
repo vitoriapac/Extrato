@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { activateTab, openDemo, expectNoPageOverflow, openPlanningSubtab, openPerformanceSection } from './helpers.js';
+import {
+  activateTab,
+  openDemo,
+  expectNoPageOverflow,
+  openPlanningSubtab,
+  openPerformanceSection,
+} from './helpers.js';
 
 test('Demo mostra mapa de estabilidade e fases gravadas sem perder o concurso', async ({
   page,

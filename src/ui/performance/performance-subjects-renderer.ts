@@ -17,7 +17,11 @@ import { renderPerformanceSampleState } from './performance-sample-state.js';
 type Row = Record<string, any>;
 type Esc = (value: any) => string;
 const value = (number: number | null | undefined, suffix = '') =>
-  number == null ? 'Sem dados' : suffix === '%' ? formatPercent(number) : `${formatDecimal(number)}${suffix}`;
+  number == null
+    ? 'Sem dados'
+    : suffix === '%'
+      ? formatPercent(number)
+      : `${formatDecimal(number)}${suffix}`;
 const signed = (number: number | null | undefined) =>
   number == null ? 'Sem comparação' : formatPoints(number);
 const topicRows = (items: Row[], escapeHtml: Esc, escapeAttr: Esc) =>

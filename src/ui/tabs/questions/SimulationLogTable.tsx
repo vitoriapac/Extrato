@@ -233,9 +233,8 @@ export function SimulationLogTable({
                         options={[
                           { value: '', label: 'Não faltou' },
                           ...(subjects || [])
-                            .filter(
-                              (s): s is { id: string; name: string; archived?: boolean } =>
-                                Boolean(s && typeof s === 'object' && !s.archived && s.id)
+                            .filter((s): s is { id: string; name: string; archived?: boolean } =>
+                              Boolean(s && typeof s === 'object' && !s.archived && s.id)
                             )
                             .map(s => ({ value: s.id, label: s.name })),
                         ]}

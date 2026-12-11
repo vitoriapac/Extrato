@@ -66,8 +66,21 @@ test('FinalStretchBanner — renderiza badge, dias restantes e botão de simula�
 });
 
 test('WhatIfSimulatorModal — prévia do Free: cenário padrão completo, demais bloqueados e borrados', () => {
-  const metrics = { readinessScore: 62, coverageScore: 45, masteryScore: 55, weeklyStudyMinutes: 720 };
-  const preview = render(h(WhatIfSimulatorModal, { open: true, onClose: () => {}, currentMetrics: metrics, previewOnly: true, onUnlock: () => {} }));
+  const metrics = {
+    readinessScore: 62,
+    coverageScore: 45,
+    masteryScore: 55,
+    weeklyStudyMinutes: 720,
+  };
+  const preview = render(
+    h(WhatIfSimulatorModal, {
+      open: true,
+      onClose: () => {},
+      currentMetrics: metrics,
+      previewOnly: true,
+      onUnlock: () => {},
+    })
+  );
   assert.match(preview, /Prontidão Geral/, 'o cenário padrão aparece inteiro');
   assert.match(preview, /\+60 min \(disponível no Pro\)/);
   assert.match(preview, /15 dias \(disponível no Pro\)/);
@@ -76,7 +89,9 @@ test('WhatIfSimulatorModal — prévia do Free: cenário padrão completo, demai
   assert.match(preview, /blur-sm/);
   assert.match(preview, /Ver todos os cenários com o Pro/);
 
-  const full = render(h(WhatIfSimulatorModal, { open: true, onClose: () => {}, currentMetrics: metrics }));
+  const full = render(
+    h(WhatIfSimulatorModal, { open: true, onClose: () => {}, currentMetrics: metrics })
+  );
   assert.doesNotMatch(full, /disponível no Pro|Ver todos os cenários/);
   assert.match(full, /ui-dialog__inner exam-import-box/);
   assert.match(full, /exam-import-body/);

@@ -39,8 +39,9 @@ test('Governança Zero Emojis — index.html não deve conter emojis Unicode', (
 });
 
 test('Governança Zero Emojis — src/ (código-fonte) não deve conter emojis Unicode', () => {
-  const sourceFiles = scanFiles('src', name =>
-    /\.(ts|tsx|js|jsx|html|css)$/.test(name) && !name.endsWith('.bundle.js')
+  const sourceFiles = scanFiles(
+    'src',
+    name => /\.(ts|tsx|js|jsx|html|css)$/.test(name) && !name.endsWith('.bundle.js')
   );
 
   const allViolations = [];

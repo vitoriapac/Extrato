@@ -311,7 +311,8 @@ export function buildExamCountImport(
     const topic = subject?.topics?.find(
       (entry: Row) => entry.id === item.topicId && !entry.archived
     );
-    if (!subject || !topic) throw new TypeError('Um dos tópicos não existe mais. Abra a contagem de novo.');
+    if (!subject || !topic)
+      throw new TypeError('Um dos tópicos não existe mais. Abra a contagem de novo.');
     for (let i = 0; i < count; i++)
       rows.push({
         subject: subject.name,

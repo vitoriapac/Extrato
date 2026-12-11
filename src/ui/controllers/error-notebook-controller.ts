@@ -161,10 +161,7 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
       h(ErrorNotebookView, {
         flashcards: flashcardsList,
         subjects: subjectsData,
-        questionDrafts: findQuestionsAwaitingFlashcard(
-          state.questoes || [],
-          flashcardsList
-        ),
+        questionDrafts: findQuestionsAwaitingFlashcard(state.questoes || [], flashcardsList),
         todayDate: context.todayISO(),
         finalStretchSweep: isFinalStretchSweepActive(state),
         flashcardLimitMeter,
@@ -172,7 +169,8 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
           guardEntitlementLimit({ kind: 'flashcard', currentCount: flashcardsList.length }),
         onSaveFlashcard: (input: CreateFlashcardInput) => {
           const cardCount = (state.errorFlashcards || []).length;
-          if (!guardEntitlementLimit({ kind: 'flashcard', currentCount: cardCount }).allowed) return;
+          if (!guardEntitlementLimit({ kind: 'flashcard', currentCount: cardCount }).allowed)
+            return;
           const result = addErrorFlashcard(state.errorFlashcards || [], {
             ...input,
             todayDate: context.todayISO(),

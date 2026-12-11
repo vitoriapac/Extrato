@@ -84,11 +84,7 @@ export function StudyCycleBlockList({
             >
               <span class="flex items-center gap-2 min-w-0 truncate text-content-primary">
                 {isManualMode && (
-                  <Icon
-                    name="grip-vertical"
-                    size={14}
-                    class="text-content-secondary shrink-0"
-                  />
+                  <Icon name="grip-vertical" size={14} class="text-content-secondary shrink-0" />
                 )}
                 <span class="truncate">
                   <span class="font-data text-content-secondary">{index + 1}.</span>{' '}
@@ -123,18 +119,11 @@ export function StudyCycleBlockList({
       </ul>
 
       <div class="flex flex-wrap items-center gap-4">
-        {typeof maxVisible === 'number' &&
-          blocks.length > maxVisible &&
-          onToggleShowAll && (
-            <Button
-              variant="tertiary"
-              size="small"
-              aria-expanded={showAll}
-              onClick={onToggleShowAll}
-            >
-              {showAll ? 'Recolher blocos' : `Mostrar todos os ${blocks.length} blocos`}
-            </Button>
-          )}
+        {typeof maxVisible === 'number' && blocks.length > maxVisible && onToggleShowAll && (
+          <Button variant="tertiary" size="small" aria-expanded={showAll} onClick={onToggleShowAll}>
+            {showAll ? 'Recolher blocos' : `Mostrar todos os ${blocks.length} blocos`}
+          </Button>
+        )}
 
         {!isManualMode && onEnableManualMode && (
           <Button variant="tertiary" size="small" onClick={onEnableManualMode}>

@@ -73,12 +73,8 @@ export function buildSanitizedMentorSnapshot(
     !activeExamTags.length ||
     (Boolean(record) &&
       typeof record === 'object' &&
-      classifyEvidenceScope(
-        record as Row,
-        rawSubjects as Row[],
-        activeExamTags,
-        examIndex
-      ).includedInExamMetrics);
+      classifyEvidenceScope(record as Row, rawSubjects as Row[], activeExamTags, examIndex)
+        .includedInExamMetrics);
   const allSessions = Array.isArray(state.studySessions) ? state.studySessions : [];
   const rawSessions = allSessions.filter(inExamScope);
   const rawQuestions = (Array.isArray(state.questoes) ? state.questoes : []).filter(inExamScope);
@@ -100,7 +96,9 @@ export function buildSanitizedMentorSnapshot(
     const s = entry as Record<string, unknown>;
     if (s.archived) continue;
     const id = String(s.id || '').trim();
-    const name = String(s.name || '').trim().slice(0, 80);
+    const name = String(s.name || '')
+      .trim()
+      .slice(0, 80);
     if (!id || !name) continue;
     const topics = Array.isArray(s.topics) ? s.topics : [];
     const topicsCompleted = topics.filter(
@@ -167,7 +165,8 @@ export function buildSanitizedMentorSnapshot(
       name: b.name,
       minutes30d: b.minutes30d,
       questions30d: b.questions30d,
-      accuracyPercent30d: b.questions30d > 0 ? Math.round((b.correct30d / b.questions30d) * 100) : null,
+      accuracyPercent30d:
+        b.questions30d > 0 ? Math.round((b.correct30d / b.questions30d) * 100) : null,
       topicsTotal: b.topicsTotal,
       topicsCompleted: b.topicsCompleted,
     }))
@@ -187,11 +186,16 @@ export function buildSanitizedMentorSnapshot(
         p => p && p.id && p.id === state.examFocusId
       )
     : null;
-  const examTitle = rawFocusProfile?.name ? String(rawFocusProfile.name).trim().slice(0, 100) : null;
+  const examTitle = rawFocusProfile?.name
+    ? String(rawFocusProfile.name).trim().slice(0, 100)
+    : null;
 
   return {
     version: 1,
-    displayName: String(options.displayName || 'Estudante').trim().slice(0, 60) || 'Estudante',
+    displayName:
+      String(options.displayName || 'Estudante')
+        .trim()
+        .slice(0, 60) || 'Estudante',
     examTitle,
     examDateIso: ISO_DATE_RE.test(rawExamDate) ? rawExamDate : null,
     generatedAtIso: options.generatedAtIso,

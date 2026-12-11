@@ -62,7 +62,9 @@ export function renderDiagnosticSummary(
   // Sem medidas, sem sinais de apoio e sem metodologia, não há o que abrir: a dobra vazia sai.
   const hasDetail = primaryMeasurements.length > 0 || supporting.length > 0 || Boolean(method);
   // "Lacuna · Lacuna de 64/100" diz a palavra duas vezes: o rótulo só entra quando o motivo não começa por ele.
-  const lead = reason?.startsWith(label) ? '' : `<strong>${escapeHtml(label)}</strong>${reason ? ' · ' : ''}`;
+  const lead = reason?.startsWith(label)
+    ? ''
+    : `<strong>${escapeHtml(label)}</strong>${reason ? ' · ' : ''}`;
   return `<div class="diagnostic-reading">${headingHTML}<p class="diagnostic-primary-reason">${lead}${escapeHtml(reason || '')}</p>
     <p class="diagnostic-quality">${['Evidência: ' + escapeHtml(item.evidence?.label || 'Não avaliada'), ...notes].join(' · ')}</p></div>
     ${actionHTML}

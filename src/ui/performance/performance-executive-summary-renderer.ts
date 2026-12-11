@@ -21,9 +21,7 @@ function situationText(situation: PerformanceExecutiveSummary['situation']): str
   const label = statusLabels[situation.status];
   if (!label || situation.target == null || situation.simulationAccuracy == null)
     return 'Dados insuficientes para projetar a meta: faltam simulados comparáveis.';
-  const band = situation.band
-    ? '; faixa estimada em “Projeção até a prova”'
-    : '';
+  const band = situation.band ? '; faixa estimada em “Projeção até a prova”' : '';
   const confidence = confidenceLabels[situation.confidence || ''];
   const countNote =
     situation.simulationCount != null

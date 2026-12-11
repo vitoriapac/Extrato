@@ -107,7 +107,11 @@ export function readRemoteSyncPreferences(storage: Storage | null | undefined): 
  */
 export function writeRemoteSyncPreferences(
   storage: Storage | null | undefined,
-  { serverUrl = '', username = '', lastSync = null }: { serverUrl?: string; username?: string; lastSync?: RemoteSyncMarker | null } = {}
+  {
+    serverUrl = '',
+    username = '',
+    lastSync = null,
+  }: { serverUrl?: string; username?: string; lastSync?: RemoteSyncMarker | null } = {}
 ) {
   if (!storage) return false;
   const marker = validLastSync(lastSync);

@@ -67,7 +67,11 @@ export function renderPerformanceConsistency(
     model.plannedMinutes > 0 && model.adherence != null
       ? `<section class="performance-synthesis" id="bloco-sintese" aria-label="Síntese de ritmo e aderência"><p class="performance-synthesis__lead">${renderWindowBadge('period', range?.label || '')} ${escapeHtml(range?.label || 'No período')}: ${escapeHtml(formatStudyMinutes(model.studiedMinutes))} estudados de ${escapeHtml(formatStudyMinutes(model.plannedMinutes))} planejados (${formatDecimal(model.adherence)}% do tempo planejado), em ${pluralize(model.activeDays, 'dia', 'dias')} com estudo.</p><p class="analytics-note m-0">Inclui todo o tempo estudado; o cumprimento por tarefa fica em "Como o plano foi cumprido", logo abaixo.</p>${model.plannedMinutes > model.studiedMinutes ? `<p class="analytics-note m-0">Faltam ${escapeHtml(formatStudyMinutes(model.plannedMinutes - model.studiedMinutes))} para igualar o planejado neste período.</p><div class="performance-reading__actions"><button type="button" class="btn ghost small" data-performance-adjust-plan>Ajustar plano</button></div>` : ''}</section>`
       : '';
-  const weeklyChart = renderPlannedVsActualChart(model.weekly || [], { formatDate, escapeHtml, capacityMinutes });
+  const weeklyChart = renderPlannedVsActualChart(model.weekly || [], {
+    formatDate,
+    escapeHtml,
+    capacityMinutes,
+  });
   const weeklyHtml = weeklyChart
     ? `<section class="performance-block" aria-label="Planejado e realizado por semana"><h3>Planejado × realizado por semana</h3><p class="analytics-note">Tempo estudado frente ao tempo planejado em cada semana${capacityMinutes > 0 ? ', com a capacidade semanal do plano como referência' : ''}.</p>${weeklyChart}</section>`
     : '';

@@ -32,7 +32,10 @@ export function renderPlannedVsActualChart(
   const chartWidth = width - left - right;
   const chartHeight = height - top - bottom;
 
-  const capacity = Number.isFinite(capacityMinutes) && (capacityMinutes as number) > 0 ? (capacityMinutes as number) : null;
+  const capacity =
+    Number.isFinite(capacityMinutes) && (capacityMinutes as number) > 0
+      ? (capacityMinutes as number)
+      : null;
   const rawMax = Math.max(
     ...validWeeks.map(w => Math.max(w.plannedMinutes, w.studiedMinutes)),
     capacity ?? 0
@@ -108,8 +111,12 @@ export function renderPlannedVsActualChart(
     <div class="planned-actual-chart__legend flex items-center justify-end gap-4 text-xs text-content-secondary mb-2" aria-hidden="true">
       <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-xs bg-accent/30"></span> Planejado</span>
       <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-xs bg-primary"></span> Realizado (na meta)</span>
-      <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-xs bg-warning-emphasis"></span> Em curso / abaixo</span>${capacity === null ? '' : `
-      <span class="inline-flex items-center gap-2"><span class="chart-capacity-key"></span> Capacidade do plano (${formatStudyMinutes(capacity)}/sem)</span>`}
+      <span class="inline-flex items-center gap-2"><span class="w-3 h-3 rounded-xs bg-warning-emphasis"></span> Em curso / abaixo</span>${
+        capacity === null
+          ? ''
+          : `
+      <span class="inline-flex items-center gap-2"><span class="chart-capacity-key"></span> Capacidade do plano (${formatStudyMinutes(capacity)}/sem)</span>`
+      }
     </div>
     <div class="planned-actual-chart__canvas overflow-x-auto">
       <svg viewBox="0 0 ${width} ${height}" style="min-width:${width}px" class="w-full h-auto" role="img" aria-label="Comparação semanal entre carga planejada e realizada">

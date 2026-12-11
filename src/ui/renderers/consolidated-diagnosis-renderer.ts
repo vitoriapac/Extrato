@@ -27,8 +27,13 @@ export function renderConsolidatedDiagnosis(
       ${renderDiagnosticSummary(item, primary, {
         escapeHtml,
         headingHTML: `<div class="diagnostic-row-heading"><strong>${escapeHtml(item.name || 'Conteúdo sem nome')}</strong><span class="status-badge status-badge--${badgeVariant}"${provisional ? ' title="Evidência baixa: a prioridade pode mudar com mais registros."' : ''}>${badgeVariant === 'danger' ? renderBadgeIcon(badgeVariant) : ''}${escapeHtml(badgeLabel)}</span></div>`,
-        notes: [`${index + 1}º na fila`, ...(item.granularity === 'subject' ? ['disciplina inteira'] : [])],
-        actionHTML: action ? `<div class="diagnostic-row-action"><button class="btn tonal small" type="button" aria-label="${escapeAttr(`${action.label}: ${item.name || 'conteúdo sem nome'}`)}" data-study-action-source="${escapeAttr(action.source)}" data-study-action-id="${escapeAttr(action.id)}" data-activity-type="${escapeAttr(action.activityType)}" data-delegated-click="executeStudyRecommendation('${escapeAttr(action.id)}','${escapeAttr(action.source)}')">${escapeHtml(action.label)}</button></div>` : '',
+        notes: [
+          `${index + 1}º na fila`,
+          ...(item.granularity === 'subject' ? ['disciplina inteira'] : []),
+        ],
+        actionHTML: action
+          ? `<div class="diagnostic-row-action"><button class="btn tonal small" type="button" aria-label="${escapeAttr(`${action.label}: ${item.name || 'conteúdo sem nome'}`)}" data-study-action-source="${escapeAttr(action.source)}" data-study-action-id="${escapeAttr(action.id)}" data-activity-type="${escapeAttr(action.activityType)}" data-delegated-click="executeStudyRecommendation('${escapeAttr(action.id)}','${escapeAttr(action.source)}')">${escapeHtml(action.label)}</button></div>`
+          : '',
         moreHTML: `<div class="diagnostic-row-buttons"><button class="btn tertiary small" type="button" data-analysis-nav="desempenho" data-subject-id="${escapeAttr(item.subjectId)}" ${item.topicId ? `data-topic-id="${escapeAttr(item.topicId)}"` : ''}>Ver evolução</button><button class="btn tertiary small" type="button" data-analysis-nav="metas" data-subject-id="${escapeAttr(item.subjectId)}" ${item.topicId ? `data-topic-id="${escapeAttr(item.topicId)}"` : ''}>Planejar ação</button></div>`,
       })}
     </article>`;
@@ -52,22 +57,59 @@ export function renderConsolidatedDiagnosis(
   const visible = ranked.filter(matches);
   const filtering = severity !== 'all' || evidence !== 'all' || Boolean(needle);
   // Sem filtro, os tópicos sem registro ficam fora dos grupos: o contador diz quantos aparecem e quantos estão ocultos.
-  const hiddenNoData = filtering ? 0 : visible.filter(({ item }) => item.primarySignal === 'collect-evidence').length;
+  const hiddenNoData = filtering
+    ? 0
+    : visible.filter(({ item }) => item.primarySignal === 'collect-evidence').length;
   const countText =
     hiddenNoData > 0
       ? `${visible.length - hiddenNoData} de ${rows.length} itens com registro (${hiddenNoData} sem registro, ocultos)`
       : `${visible.length} de ${rows.length} itens com sinal de diagnóstico`;
-  const options = (key: 'severity' | 'evidenceQuality', label: (item: Record<string, any>) => string) => {
+  const options = (
+    key: 'severity' | 'evidenceQuality',
+    label: (item: Record<string, any>) => string
+  ) => {
     const seen = new Map<string, string>();
     rows.forEach(item => seen.has(item[key]) || seen.set(item[key], label(item)));
     return [...seen];
   };
-  const select = (name: string, title: string, current: string, entries: [string, string][], all = 'Todas') =>
+  const select = (
+    name: string,
+    title: string,
+    current: string,
+    entries: [string, string][],
+    all = 'Todas'
+  ) =>
     `<label class="diagnosis-filter">${title}<select class="select-control" data-diagnosis-filter="${name}"><option value="${name === 'sort' ? 'queue' : 'all'}">${all}</option>${entries.map(([value, text]) => `<option value="${escapeAttr(value)}"${value === current ? ' selected' : ''}>${escapeHtml(text)}</option>`).join('')}</select></label>`;
   // No topo só a busca, a contagem e o controle "Filtros" (≤ 4 opções à vista); os três filtros ficam na dobra.
-  const activeFilters = [severity !== 'all', evidence !== 'all', sort !== 'queue', Boolean(search)].filter(Boolean).length;
-  const controls = `<div class="diagnosis-toolbar"><label class="diagnosis-search">Buscar tópico<input type="search" class="select-control" data-diagnosis-search value="${escapeAttr(search)}" placeholder="Nome do tópico ou da disciplina" autocomplete="off"></label><details class="diagnosis-filters-fold" data-fold-key="diagnosis-filters"${activeFilters ? ' open' : ''}><summary>Filtros${activeFilters ? ` (${activeFilters} ${activeFilters === 1 ? 'ativo' : 'ativos'})` : ''}</summary><div class="diagnosis-filters">${select('severity', 'Prioridade', severity, options('severity', item => item.severityLabel))}${select('evidence', 'Evidência', evidence, [['high', 'Alta'], ['moderate', 'Média'], ['low', 'Baixa']] as [string, string][])}${select('sort', 'Ordenar disciplinas', sort, [['allocation', 'Tempo × peso no edital'], ['vulnerable', 'Mais vulneráveis']], 'Fila geral')}</div></details>${activeFilters ? '<button type="button" class="btn ghost small" data-diagnosis-reset>Restaurar padrão</button>' : ''}<span class="diagnosis-filters__count" role="status">${countText}</span></div>`;
-  const groups = new Map<string, { name: string; items: { item: Record<string, any>; rank: number }[] }>();
+  const activeFilters = [
+    severity !== 'all',
+    evidence !== 'all',
+    sort !== 'queue',
+    Boolean(search),
+  ].filter(Boolean).length;
+  const controls = `<div class="diagnosis-toolbar"><label class="diagnosis-search">Buscar tópico<input type="search" class="select-control" data-diagnosis-search value="${escapeAttr(search)}" placeholder="Nome do tópico ou da disciplina" autocomplete="off"></label><details class="diagnosis-filters-fold" data-fold-key="diagnosis-filters"${activeFilters ? ' open' : ''}><summary>Filtros${activeFilters ? ` (${activeFilters} ${activeFilters === 1 ? 'ativo' : 'ativos'})` : ''}</summary><div class="diagnosis-filters">${select(
+    'severity',
+    'Prioridade',
+    severity,
+    options('severity', item => item.severityLabel)
+  )}${select('evidence', 'Evidência', evidence, [
+    ['high', 'Alta'],
+    ['moderate', 'Média'],
+    ['low', 'Baixa'],
+  ] as [string, string][])}${select(
+    'sort',
+    'Ordenar disciplinas',
+    sort,
+    [
+      ['allocation', 'Tempo × peso no edital'],
+      ['vulnerable', 'Mais vulneráveis'],
+    ],
+    'Fila geral'
+  )}</div></details>${activeFilters ? '<button type="button" class="btn ghost small" data-diagnosis-reset>Restaurar padrão</button>' : ''}<span class="diagnosis-filters__count" role="status">${countText}</span></div>`;
+  const groups = new Map<
+    string,
+    { name: string; items: { item: Record<string, any>; rank: number }[] }
+  >();
   visible.forEach(entry => {
     const { item } = entry;
     const group = groups.get(item.subjectId) || {

@@ -134,7 +134,10 @@ export function createQuestionAnalyticsController(opts: QuestionAnalyticsControl
             }),
           }),
           schedule && weakTopics.length > 0
-            ? h(ErrorReviewAction, { count: weakTopics.length, onSchedule: () => schedule(weakTopics) })
+            ? h(ErrorReviewAction, {
+                count: weakTopics.length,
+                onSchedule: () => schedule(weakTopics),
+              })
             : null
         ),
         weakMount

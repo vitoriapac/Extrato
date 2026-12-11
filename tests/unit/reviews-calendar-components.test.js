@@ -222,9 +222,11 @@ test('ReviewsTable — não aninha tbody nem tr quando renderReadRow/renderGroup
         completed: [],
       },
       totalCount: 1,
-      renderReadRow: item => `<tr class="history-read-row" data-id="${item.id}"><td>${item.id}</td></tr>`,
+      renderReadRow: item =>
+        `<tr class="history-read-row" data-id="${item.id}"><td>${item.id}</td></tr>`,
       renderEditRow: () => '',
-      renderGroupHeader: ({ title }) => `<tr class="review-group-row"><td colspan="8">${title}</td></tr>`,
+      renderGroupHeader: ({ title }) =>
+        `<tr class="review-group-row"><td colspan="8">${title}</td></tr>`,
       renderFooter: () => '<tr class="list-view-footer"><td colspan="8">paginação</td></tr>',
     })
   );

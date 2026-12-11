@@ -36,8 +36,9 @@ test('buildMixedReviewBatches agrupa >= 3 revisões devidas por disciplina e pri
     blueprintSubjects: [{ subjectId: 's2', questionWeight: 2, priority: 'high' }],
     today: '2026-10-20',
     getTopicName: id =>
-      ({ t1: 'Crase', t2: 'Controle Concentrado', t3: 'Direitos Sociais', t4: 'Organização' })[id] ||
-      id,
+      ({ t1: 'Crase', t2: 'Controle Concentrado', t3: 'Direitos Sociais', t4: 'Organização' })[
+        id
+      ] || id,
   });
 
   assert.equal(batches.length, 1);

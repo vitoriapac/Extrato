@@ -47,7 +47,8 @@ export function MixedReviewBudgetPanel({
               </>
             ) : (
               <>
-                limite de <strong class="font-mono tabular-nums">{budget.budgetPct}%</strong> da carga semanal
+                limite de <strong class="font-mono tabular-nums">{budget.budgetPct}%</strong> da
+                carga semanal
               </>
             )}
           </span>
@@ -89,7 +90,10 @@ export function MixedReviewBudgetPanel({
                 <span>
                   Você tem <strong class="font-mono tabular-nums">{batch.count} revisões</strong> de{' '}
                   <strong>{batch.subjectName}</strong> — Quitar em 1 bateria mista (
-                  <span class="font-mono tabular-nums">{batch.recommendedQuestions} questões · ~{batch.estimatedMinutes} min</span>)
+                  <span class="font-mono tabular-nums">
+                    {batch.recommendedQuestions} questões · ~{batch.estimatedMinutes} min
+                  </span>
+                  )
                 </span>
               </div>
               <Button
@@ -228,8 +232,8 @@ export function MixedReviewBatchSheet({
           <div class="p-3 rounded-default border border-border-subtle bg-surface-subtle text-xs flex flex-wrap items-center justify-between gap-2">
             {suggestion ? (
               <span>
-                Aproveitamento do lote: <strong>{suggestion.accuracy}%</strong> · Avaliação sugerida:{' '}
-                <strong>{RATING_LABELS[suggestion.rating]}</strong>
+                Aproveitamento do lote: <strong>{suggestion.accuracy}%</strong> · Avaliação
+                sugerida: <strong>{RATING_LABELS[suggestion.rating]}</strong>
               </span>
             ) : (
               <SelectField
@@ -261,7 +265,10 @@ export function MixedReviewBatchSheet({
                     <strong class="block truncate text-content-primary">{item.topicName}</strong>
                     <span class="text-content-secondary">
                       {item.type} · {item.isOverdue ? 'Atrasada' : 'Para hoje'} (
-                      <span class="font-mono tabular-nums">{item.date.split('-').reverse().join('/')}</span>)
+                      <span class="font-mono tabular-nums">
+                        {item.date.split('-').reverse().join('/')}
+                      </span>
+                      )
                     </span>
                   </div>
                   <SelectField

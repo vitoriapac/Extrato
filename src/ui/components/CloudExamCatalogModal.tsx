@@ -18,7 +18,10 @@ export interface CloudExamCatalogModalProps {
   onClose: () => void;
   isPro: boolean;
   onUpgradeRequired?: (item: CloudExamCatalogItem) => void;
-  onImportBlueprint: (blueprint: ExamCatalogBlueprint, item: CloudExamCatalogItem) => Promise<void> | void;
+  onImportBlueprint: (
+    blueprint: ExamCatalogBlueprint,
+    item: CloudExamCatalogItem
+  ) => Promise<void> | void;
   apiUrl?: string;
 }
 
@@ -88,9 +91,18 @@ export function CloudExamCatalogModal({
         return false;
       }
       if (q) {
-        const titleNorm = item.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-        const bancaNorm = item.organizerBanca.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-        const descNorm = item.description.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const titleNorm = item.title
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase();
+        const bancaNorm = item.organizerBanca
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase();
+        const descNorm = item.description
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase();
         if (!titleNorm.includes(q) && !bancaNorm.includes(q) && !descNorm.includes(q)) {
           return false;
         }

@@ -12,7 +12,10 @@ const SECTION_TARGETS: Record<QuestionsSectionKey, string> = {
 const ORDER: readonly QuestionsSectionKey[] = ['questoes', 'simulados', 'analises'];
 
 /** Mostra uma seção de Questões & Simulados e esconde as outras. */
-export function showQuestionsSection(doc: Document | null | undefined, key: QuestionsSectionKey): void {
+export function showQuestionsSection(
+  doc: Document | null | undefined,
+  key: QuestionsSectionKey
+): void {
   doc?.querySelectorAll?.<HTMLElement>('#panel-questoes [data-questions-part]').forEach(part => {
     part.hidden = part.dataset.questionsPart !== key;
   });
@@ -29,10 +32,7 @@ export function showQuestionsSection(doc: Document | null | undefined, key: Ques
 /**
  * Conecta navegação por teclado e ARIA `role="tab"` entre as sub-seções de Questões & Simulados.
  */
-export function wireQuestionsSectionNav(
-  doc: Document,
-  onEnsureMainView?: () => void
-): void {
+export function wireQuestionsSectionNav(doc: Document, onEnsureMainView?: () => void): void {
   const tablist = doc.getElementById('questionsSectionTablist');
   if (!tablist || tablist.dataset.wired === 'true') return;
   tablist.dataset.wired = 'true';

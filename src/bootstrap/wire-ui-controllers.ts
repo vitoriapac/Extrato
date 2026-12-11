@@ -167,7 +167,11 @@ export function wireUiControllers(deps: WireUiControllersDeps) {
   // Link para "#questoes/caderno" com a aba já aberta: o roteador não reativa a aba, então o Caderno abre aqui.
   window.addEventListener?.('hashchange', () => {
     const notebook = practiceUi?.errorNotebookController;
-    if (window.location.hash === NOTEBOOK_HASH && tabRouter.activeTabName() === 'questoes' && !notebook?.isActive())
+    if (
+      window.location.hash === NOTEBOOK_HASH &&
+      tabRouter.activeTabName() === 'questoes' &&
+      !notebook?.isActive()
+    )
       notebook?.open();
   });
   const activeTabName = () => tabRouter.activeTabName();

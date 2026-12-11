@@ -59,8 +59,8 @@ export function HelpTab({
                 <span class="section-eyebrow">O que torna o Extrato de Estudos diferente</span>
                 <h3>Da prova à Sugestão do diagnóstico</h3>
                 <p>
-                  O Extrato de Estudos combina a importância do conteúdo na prova com sua situação de
-                  aprendizagem para orientar o próximo estudo.
+                  O Extrato de Estudos combina a importância do conteúdo na prova com sua situação
+                  de aprendizagem para orientar o próximo estudo.
                 </p>
                 <div
                   class="help-principle-flow"

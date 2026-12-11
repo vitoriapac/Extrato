@@ -179,6 +179,7 @@ export function buildMultiSubjectPerformanceModel({
     series,
     totalResolved,
     totalCorrect,
-    overallAccuracy: totalResolved > 0 ? Math.round((totalCorrect / totalResolved) * 1000) / 10 : null,
+    overallAccuracy:
+      totalResolved > 0 ? Math.round((totalCorrect / totalResolved) * 1000) / 10 : null,
   };
 }

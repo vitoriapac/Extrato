@@ -150,9 +150,8 @@ test.describe('concurseiro elite flows', () => {
       .poll(() =>
         page.evaluate(
           () =>
-            window.__EXTRATO_TEST__
-              .getState()
-              .reviewAgenda.filter(r => r.status === 'Concluído').length
+            window.__EXTRATO_TEST__.getState().reviewAgenda.filter(r => r.status === 'Concluído')
+              .length
         )
       )
       .toBe(3);
@@ -164,9 +163,8 @@ test.describe('concurseiro elite flows', () => {
       .poll(() =>
         page.evaluate(
           () =>
-            window.__EXTRATO_TEST__
-              .getState()
-              .reviewAgenda.filter(r => r.status === 'Concluído').length
+            window.__EXTRATO_TEST__.getState().reviewAgenda.filter(r => r.status === 'Concluído')
+              .length
         )
       )
       .toBe(0);

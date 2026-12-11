@@ -57,7 +57,10 @@ export function TelemetryConsentBanner({ onConsentChange }: TelemetryConsentBann
         <Icon name="shield-check" size={16} class="text-accent shrink-0 sm:mt-0.5" />
         <p class="m-0 text-secondary leading-snug sm:leading-relaxed">
           <span class="sm:hidden">Métricas anônimas de uso. </span>
-          <span class="hidden sm:inline">Usamos métricas anônimas de uso (PostHog) para melhorar o Extrato. Seus dados de estudo nunca são compartilhados. </span>
+          <span class="hidden sm:inline">
+            Usamos métricas anônimas de uso (PostHog) para melhorar o Extrato. Seus dados de estudo
+            nunca são compartilhados.{' '}
+          </span>
           <a href="/privacidade" class="underline text-primary hover:text-accent">
             Privacidade
           </a>

@@ -103,9 +103,7 @@ export function SubjectsTab({
             : []
         )
       ),
-      ...(subjectExamFilter !== 'all' && subjectExamFilter !== 'common'
-        ? [subjectExamFilter]
-        : []),
+      ...(subjectExamFilter !== 'all' && subjectExamFilter !== 'common' ? [subjectExamFilter] : []),
     ])
   );
   const EXAM_FILTER_BUTTONS = [
@@ -247,8 +245,7 @@ export function SubjectsTab({
               <div>
                 <div class="archived-item-name">{s.name}</div>
                 <div class="archived-item-date">
-                  Arquivada em{' '}
-                  {s.archivedAt ? formatDateBR(s.archivedAt) : '—'} ·{' '}
+                  Arquivada em {s.archivedAt ? formatDateBR(s.archivedAt) : '—'} ·{' '}
                   {pluralizeFn(s.topics.length, 'tópico')}
                 </div>
               </div>

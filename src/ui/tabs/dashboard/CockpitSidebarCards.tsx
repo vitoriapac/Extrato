@@ -17,7 +17,16 @@ export function TodayGoalCard({
   data: TodayGoalData;
   variant?: 'card' | 'inline';
 }): JSX.Element | null {
-  const { hasConfiguredPlan, percent, studiedFormatted, plannedFormatted, planFormatted, questionsDone, questionsTarget, dateLabel } = data;
+  const {
+    hasConfiguredPlan,
+    percent,
+    studiedFormatted,
+    plannedFormatted,
+    planFormatted,
+    questionsDone,
+    questionsTarget,
+    dateLabel,
+  } = data;
 
   // Inline: dentro do card "Próxima ação", só o que "Execução de hoje" não mostra (meta diária e questões).
   if (variant === 'inline') {
@@ -25,7 +34,11 @@ export function TodayGoalCard({
     return (
       <p class="today-goal-inline" aria-label="Meta diária e questões de hoje">
         Meta diária <span class="font-data">{plannedFormatted}</span>
-        {' · '}Questões <span class="font-data">{questionsDone} de {questionsTarget}</span> previstas
+        {' · '}Questões{' '}
+        <span class="font-data">
+          {questionsDone} de {questionsTarget}
+        </span>{' '}
+        previstas
       </p>
     );
   }
@@ -40,14 +53,16 @@ export function TodayGoalCard({
           <span class="text-xs font-data text-content-secondary">{dateLabel}</span>
         </div>
         <p class="text-sm text-content-secondary m-0 leading-relaxed">
-          Nenhuma meta ativa hoje. Configure seu plano de estudos para definir sua disponibilidade diária e metas de questões.
+          Nenhuma meta ativa hoje. Configure seu plano de estudos para definir sua disponibilidade
+          diária e metas de questões.
         </p>
       </article>
     );
   }
 
   const circumference = 163.36; // 2 * Math.PI * 26
-  const strokeDashoffset = circumference - (circumference * Math.min(100, Math.max(0, percent))) / 100;
+  const strokeDashoffset =
+    circumference - (circumference * Math.min(100, Math.max(0, percent))) / 100;
 
   return (
     <article class="chart-card p-card" aria-labelledby="todayGoalTitle">
@@ -93,7 +108,9 @@ export function TodayGoalCard({
             <span class="text-content-secondary">Estudo realizado:</span>
             <div class="font-data font-semibold text-sm text-content-primary">
               {studiedFormatted}{' '}
-              <span class="text-content-secondary text-xs font-normal">/ {plannedFormatted} de meta diária</span>
+              <span class="text-content-secondary text-xs font-normal">
+                / {plannedFormatted} de meta diária
+              </span>
             </div>
           </div>
           {planFormatted && (
@@ -109,7 +126,9 @@ export function TodayGoalCard({
             <span class="text-content-secondary">Questões resolvidas:</span>
             <div class="font-data font-semibold text-sm text-content-primary">
               {questionsDone}{' '}
-              <span class="text-content-secondary text-xs font-normal">/ {questionsTarget} previstas</span>
+              <span class="text-content-secondary text-xs font-normal">
+                / {questionsTarget} previstas
+              </span>
             </div>
           </div>
         </div>

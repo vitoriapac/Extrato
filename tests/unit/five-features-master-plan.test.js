@@ -56,7 +56,15 @@ const SUBJECTS = [
     archived: false,
     archivedAt: null,
     createdAt: '2026-10-01T12:00:00.000Z',
-    topics: [{ id: 't1', name: 'Crase', status: /** @type {const} */ ('Em andamento'), archived: false, prerequisites: [] }],
+    topics: [
+      {
+        id: 't1',
+        name: 'Crase',
+        status: /** @type {const} */ ('Em andamento'),
+        archived: false,
+        prerequisites: [],
+      },
+    ],
   },
   {
     id: 's2',
@@ -65,7 +73,15 @@ const SUBJECTS = [
     archived: false,
     archivedAt: null,
     createdAt: '2026-10-01T12:00:00.000Z',
-    topics: [{ id: 't2', name: 'Atos', status: /** @type {const} */ ('Em andamento'), archived: false, prerequisites: [] }],
+    topics: [
+      {
+        id: 't2',
+        name: 'Atos',
+        status: /** @type {const} */ ('Em andamento'),
+        archived: false,
+        prerequisites: [],
+      },
+    ],
   },
 ];
 
@@ -412,7 +428,10 @@ test('DIA-01..08: sanitiza HTML, mantém 1 entrada por sessão, preserva snapsho
   assert.equal(entries[0].subjectNameSnapshot, 'Português');
 
   // Filtro por tag e busca textual (DIA-05)
-  assert.equal(filterLearningJournalEntries(entries, { tag: 'revisar', query: 'pronome' }).length, 1);
+  assert.equal(
+    filterLearningJournalEntries(entries, { tag: 'revisar', query: 'pronome' }).length,
+    1
+  );
   assert.equal(filterLearningJournalEntries(entries, { tag: 'entendi' }).length, 0);
 
   // Proposta de revisão requer confirmação (DIA-07)
@@ -445,7 +464,9 @@ test('SEM-01..09: separa janela parcial de fechamento concluído, bloqueia compa
       { id: 's0', date: '2026-11-04', durationSeconds: 2400, subjectId: 's1' },
     ],
     questions: [{ id: 'q1', date: '2026-11-10', resolved: 35, correct: 28, subjectId: 's1' }],
-    dailyPlans: [{ date: '2026-11-10', items: [{ id: 'p1', plannedMinutes: 60, status: 'completed' }] }],
+    dailyPlans: [
+      { date: '2026-11-10', items: [{ id: 'p1', plannedMinutes: 60, status: 'completed' }] },
+    ],
     subjects: SUBJECTS,
     weeklyCloseSnapshots: [],
   });
@@ -519,15 +540,33 @@ test('COP-01..10: mantém coerência com Hoje, não muta dados em leitura e reva
 
 test('UI: renderSessionResult oferece prompt opcional só com sessionId e TodayStudyAssistantBar não contém emojis', () => {
   const withoutId = buildSessionResultViewModel(
-    { subjectId: 's1', topicId: 't1', type: 'study', durationSeconds: 1800, questionsResolved: 0, correctAnswers: 0 },
+    {
+      subjectId: 's1',
+      topicId: 't1',
+      type: 'study',
+      durationSeconds: 1800,
+      questionsResolved: 0,
+      correctAnswers: 0,
+    },
     null,
     false,
     { subjectName: () => 'Português', topicName: () => 'Crase', formatMinutes: v => `${v} min` }
   );
-  assert.doesNotMatch(renderSessionResult(withoutId, { escapeHtml: String }), /openSessionJournalEntry/);
+  assert.doesNotMatch(
+    renderSessionResult(withoutId, { escapeHtml: String }),
+    /openSessionJournalEntry/
+  );
 
   const withId = buildSessionResultViewModel(
-    { id: 'ses_99', subjectId: 's1', topicId: 't1', type: 'study', durationSeconds: 1800, questionsResolved: 0, correctAnswers: 0 },
+    {
+      id: 'ses_99',
+      subjectId: 's1',
+      topicId: 't1',
+      type: 'study',
+      durationSeconds: 1800,
+      questionsResolved: 0,
+      correctAnswers: 0,
+    },
     null,
     false,
     { subjectName: () => 'Português', topicName: () => 'Crase', formatMinutes: v => `${v} min` }
@@ -537,7 +576,11 @@ test('UI: renderSessionResult oferece prompt opcional só com sessionId e TodayS
     /openSessionJournalEntry\('ses_99'\)/
   );
 
-  const quick = buildQuickStudyProposal({ durationMinutes: 30, candidates: SAMPLE_CANDIDATES, subjects: SUBJECTS });
+  const quick = buildQuickStudyProposal({
+    durationMinutes: 30,
+    candidates: SAMPLE_CANDIDATES,
+    subjects: SUBJECTS,
+  });
   const copilot = buildStudyCopilotViewModel({
     today: '2026-11-16',
     nowISO: '2026-11-16T16:00:00.000Z',
@@ -638,8 +681,36 @@ test('UI distribuída: StudyCycleCenterCard, TodayJournalSidebarCard e SEARCH_CO
     cycle: {
       ...cyclePreview.cycle,
       executions: [
-        { id: 'e1', cycleId: 'c1', cycleVersion: 1, blockId: 'b1', subjectId: 's1', round: 1, sessionId: null, plannedMinutes: 60, actualMinutes: 0, status: 'skipped', reason: null, timestamp: '2026-11-16T10:00:00Z', source: 'cycle' },
-        { id: 'e2', cycleId: 'c1', cycleVersion: 1, blockId: 'b2', subjectId: 's2', round: 1, sessionId: null, plannedMinutes: 60, actualMinutes: 20, status: 'partial', reason: null, timestamp: '2026-11-16T11:00:00Z', source: 'cycle' },
+        {
+          id: 'e1',
+          cycleId: 'c1',
+          cycleVersion: 1,
+          blockId: 'b1',
+          subjectId: 's1',
+          round: 1,
+          sessionId: null,
+          plannedMinutes: 60,
+          actualMinutes: 0,
+          status: 'skipped',
+          reason: null,
+          timestamp: '2026-11-16T10:00:00Z',
+          source: 'cycle',
+        },
+        {
+          id: 'e2',
+          cycleId: 'c1',
+          cycleVersion: 1,
+          blockId: 'b2',
+          subjectId: 's2',
+          round: 1,
+          sessionId: null,
+          plannedMinutes: 60,
+          actualMinutes: 20,
+          status: 'partial',
+          reason: null,
+          timestamp: '2026-11-16T11:00:00Z',
+          source: 'cycle',
+        },
       ],
     },
     mode: 'adaptive',
@@ -653,7 +724,15 @@ test('UI distribuída: StudyCycleCenterCard, TodayJournalSidebarCard e SEARCH_CO
     executionMode: 'sequence',
     studyCycle: cyclePreview.cycle,
     subjects: SUBJECTS,
-    recommendations: [{ subjectId: 's2', subjectName: 'Direito Constitucional', topicId: 't2', topicName: 'Direitos Fundamentais', priority: 90 }],
+    recommendations: [
+      {
+        subjectId: 's2',
+        subjectName: 'Direito Constitucional',
+        topicId: 't2',
+        topicName: 'Direitos Fundamentais',
+        priority: 90,
+      },
+    ],
   });
   assert.equal(cycleCopilot.source, 'cycle');
   assert.equal(cycleCopilot.answers.what_now.actionKind, 'start_cycle_block');
@@ -697,7 +776,10 @@ test('UI distribuída: StudyCycleCenterCard, TodayJournalSidebarCard e SEARCH_CO
   assert.match(cycleCenterHtml, /chart-donut/);
   assert.match(cycleCenterHtml, /chart-donut__slice/);
   assert.ok(cycleCenterHtml.indexOf('Ciclo de estudos') < cycleCenterHtml.indexOf('Agenda do dia'));
-  assert.doesNotMatch(cycleCenterHtml, /subject-distribution-row|plan-impact-row|plan-execution-table/);
+  assert.doesNotMatch(
+    cycleCenterHtml,
+    /subject-distribution-row|plan-impact-row|plan-execution-table/
+  );
   assert.doesNotMatch(cycleCenterHtml, /\p{Extended_Pictographic}/u);
 
   const manualCycleCenterHtml = render(
@@ -742,7 +824,11 @@ test('UI distribuída: StudyCycleCenterCard, TodayJournalSidebarCard e SEARCH_CO
       tags: ['duvida'],
       note: 'Revisar casos proibidos de crase.',
     },
-    { nowISO: () => '2026-11-16T12:00:00.000Z', todayISO: () => '2026-11-16', idGenerator: () => 'j_1' }
+    {
+      nowISO: () => '2026-11-16T12:00:00.000Z',
+      todayISO: () => '2026-11-16',
+      idGenerator: () => 'j_1',
+    }
   ).entries;
 
   const sidebarHtml = render(
@@ -776,13 +862,20 @@ test('UI distribuída: StudyCycleCenterCard, TodayJournalSidebarCard e SEARCH_CO
   assert.doesNotMatch(sidebarHtml, /\p{Extended_Pictographic}/u);
 
   for (const action of ['quick-study', 'copilot', 'learning-journal', 'study-cycle-center']) {
-    assert.ok(SEARCH_COMMANDS.some(c => c.action === action), `Comando global ausente: ${action}`);
+    assert.ok(
+      SEARCH_COMMANDS.some(c => c.action === action),
+      `Comando global ausente: ${action}`
+    );
   }
   assert.ok(SEARCH_COMMANDS.some(c => c.action === 'achievements' && c.label === 'Ver conquistas'));
 });
 
 test('Hoje resume o ciclo e leva à Central: sem gráfico de distribuição e com um único CTA de criação (D-H)', () => {
-  const quick = buildQuickStudyProposal({ durationMinutes: 30, candidates: SAMPLE_CANDIDATES, subjects: SUBJECTS });
+  const quick = buildQuickStudyProposal({
+    durationMinutes: 30,
+    candidates: SAMPLE_CANDIDATES,
+    subjects: SUBJECTS,
+  });
   const copilot = buildStudyCopilotViewModel({
     today: '2026-11-16',
     nowISO: '2026-11-16T16:00:00.000Z',
@@ -795,8 +888,23 @@ test('Hoje resume o ciclo e leva à Central: sem gráfico de distribuição e co
     activePanel: 'none',
     executionMode: 'sequence',
     subjects: SUBJECTS,
-    cycleLap: { round: 1, totalBlocks: 2, completedBlocks: 0, skippedBlocks: 0, partialBlocks: 0, resolvedBlocks: 0, executedCoveragePct: 0, actualMinutesInRound: 0 },
-    cycleDivergence: { diverges: false, currentBlockSubject: 'Português', recommendedSubject: 'Português', urgentReview: false, explanation: '' },
+    cycleLap: {
+      round: 1,
+      totalBlocks: 2,
+      completedBlocks: 0,
+      skippedBlocks: 0,
+      partialBlocks: 0,
+      resolvedBlocks: 0,
+      executedCoveragePct: 0,
+      actualMinutesInRound: 0,
+    },
+    cycleDivergence: {
+      diverges: false,
+      currentBlockSubject: 'Português',
+      recommendedSubject: 'Português',
+      urgentReview: false,
+      explanation: '',
+    },
     cycleSkipReason: '',
     quickMinutes: 30,
     quickFocus: 'priority',
@@ -805,20 +913,47 @@ test('Hoje resume o ciclo e leva à Central: sem gráfico de distribuição e co
     copilotQuestion: 'what_now',
     journalEntries: [],
     journalFilters: { subjectId: '', tag: '', query: '' },
-    journalForm: { sessionId: null, subjectId: '', topicId: '', difficultyRating: '', energyRating: '', tags: [], note: '', nextStep: '' },
+    journalForm: {
+      sessionId: null,
+      subjectId: '',
+      topicId: '',
+      difficultyRating: '',
+      energyRating: '',
+      tags: [],
+      note: '',
+      nextStep: '',
+    },
     weeklyClosing: null,
     onOpenPlanningCycle: noop,
-    onTogglePanel: noop, onStartCycleBlock: noop, onToggleCyclePause: noop, onSkipReasonChange: noop,
-    onSkipCycleBlock: noop, onChangeCycleDraftConfig: noop, onMoveCycleDraftBlock: noop, onConfirmCycleDraft: noop,
-    onChangeQuickConfig: noop, onStartQuickStudy: noop, onSelectCopilotQuestion: noop, onExecuteCopilotAnswer: noop,
-    onChangeJournalFilter: noop, onChangeJournalForm: noop, onSaveJournalEntry: noop, onDeleteJournalEntry: noop,
-    onCreateReviewFromJournal: noop, onConfirmWeeklyClosingSnapshot: noop, onTestWeeklyImprovement: noop,
+    onTogglePanel: noop,
+    onStartCycleBlock: noop,
+    onToggleCyclePause: noop,
+    onSkipReasonChange: noop,
+    onSkipCycleBlock: noop,
+    onChangeCycleDraftConfig: noop,
+    onMoveCycleDraftBlock: noop,
+    onConfirmCycleDraft: noop,
+    onChangeQuickConfig: noop,
+    onStartQuickStudy: noop,
+    onSelectCopilotQuestion: noop,
+    onExecuteCopilotAnswer: noop,
+    onChangeJournalFilter: noop,
+    onChangeJournalForm: noop,
+    onSaveJournalEntry: noop,
+    onDeleteJournalEntry: noop,
+    onCreateReviewFromJournal: noop,
+    onConfirmWeeklyClosingSnapshot: noop,
+    onTestWeeklyImprovement: noop,
   };
   const withoutCycle = render(
     h(TodayStudyAssistantBar, {
       ...props,
       cycle: null,
-      cycleDraft: { mode: 'adaptive', blockDurationMinutes: 60, preview: { valid: true, subjectShares: [] } },
+      cycleDraft: {
+        mode: 'adaptive',
+        blockDurationMinutes: 60,
+        preview: { valid: true, subjectShares: [] },
+      },
     })
   );
   assert.match(withoutCycle, /Montar o ciclo na Central do Ciclo/);

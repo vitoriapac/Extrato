@@ -22,7 +22,16 @@ export function PhaseRoadmapTimeline({
   label = 'Linha do tempo e fases de preparação para a prova',
   className = '',
 }: PhaseRoadmapTimelineProps): JSX.Element {
-  const { phase, phaseLabel, phaseGuidance, daysRemaining, examDate, progressPercentage, phaseProgressPercentage, phasesList } = visual;
+  const {
+    phase,
+    phaseLabel,
+    phaseGuidance,
+    daysRemaining,
+    examDate,
+    progressPercentage,
+    phaseProgressPercentage,
+    phasesList,
+  } = visual;
 
   if (phase === 'undated' || !examDate) {
     return (
@@ -63,7 +72,10 @@ export function PhaseRoadmapTimeline({
             </div>
             <h4 class="text-sm font-semibold text-content-primary break-words">{phaseLabel}</h4>
             {phaseGuidance && (
-              <p class="text-xs text-content-secondary break-words m-0 mt-1" data-phase-guidance="true">
+              <p
+                class="text-xs text-content-secondary break-words m-0 mt-1"
+                data-phase-guidance="true"
+              >
                 {phaseGuidance}
               </p>
             )}
@@ -91,7 +103,9 @@ export function PhaseRoadmapTimeline({
         </div>
         <div class="flex flex-wrap justify-between gap-1 text-xs text-content-secondary px-1">
           <span>Início do plano</span>
-          <span class="font-medium text-content-primary font-mono">Tempo até a prova: {progressPercentage}%</span>
+          <span class="font-medium text-content-primary font-mono">
+            Tempo até a prova: {progressPercentage}%
+          </span>
           <span>Dia da Prova</span>
         </div>
       </div>

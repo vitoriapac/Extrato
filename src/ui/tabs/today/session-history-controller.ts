@@ -12,10 +12,7 @@ import { openPerformanceSection } from '../../performance/open-performance-secti
 import { mountPreact } from '../../preact-mount.js';
 import { SelectOptionsList } from '../../primitives/select-field.js';
 import { SessionHistoryFilterToggleContent } from './SessionHistoryFilterToggleContent.js';
-import {
-  StudySessionsTableRows,
-  type StudySessionDayGroup,
-} from './StudySessionsTableRows.js';
+import { StudySessionsTableRows, type StudySessionDayGroup } from './StudySessionsTableRows.js';
 import { filterStudySessions, groupStudySessionsByDate } from '../../session-history.js';
 import { buildSessionHistoryPresentation } from '../../renderers/study-sessions-renderer.js';
 import { renderCollectionFooter } from '../../list-components.js';
@@ -313,7 +310,8 @@ export function createSessionHistoryController(opts: SessionHistoryControllerOpt
     });
     count.textContent = presentation.count;
     if (summary) {
-      const examTags = (opts.state as { examBlueprint?: { activeExamTags?: string[] } })?.examBlueprint?.activeExamTags;
+      const examTags = (opts.state as { examBlueprint?: { activeExamTags?: string[] } })
+        ?.examBlueprint?.activeExamTags;
       const hasExamScope = (examTags || []).length > 0;
       const scopeHint =
         hasExamScope && !sessionHistoryFilters.subjectId
@@ -373,7 +371,8 @@ export function createSessionHistoryController(opts: SessionHistoryControllerOpt
         sessionsCountLabel: pluralize(sessions.length, 'sessão', 'sessões'),
         durationLabel: fmtDuration(seconds),
         questionsCountLabel: pluralize(questions, 'questão', 'questões'),
-        accuracyLabel: questions > 0 ? ` · ${Math.round((correct / questions) * 100)}% de acerto` : '',
+        accuracyLabel:
+          questions > 0 ? ` · ${Math.round((correct / questions) * 100)}% de acerto` : '',
         expanded,
         rows: expanded
           ? sessions.map((session: any) => {

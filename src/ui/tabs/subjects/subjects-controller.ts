@@ -97,15 +97,9 @@ export function createSubjectsController(ctx: SubjectsControllerContext) {
       ],
       subjectProgressFn: ctx.subjectProgress,
       subjectColorFn: (subject: any) => subjectColorOf(subject, ctx.state.subjects || []),
-      accuracyTrends: buildSubjectWeeklyAccuracy(
-        ctx.state.questoes || [],
-        effectiveToday
-      ),
+      accuracyTrends: buildSubjectWeeklyAccuracy(ctx.state.questoes || [], effectiveToday),
       accuracy30: new Map(
-        buildSyllabusHealthViewModel(
-          ctx.state,
-          effectiveToday
-        ).subjects.map(item => [
+        buildSyllabusHealthViewModel(ctx.state, effectiveToday).subjects.map(item => [
           item.id,
           item.accuracySource === 'questions' ? item.accuracy : null,
         ])

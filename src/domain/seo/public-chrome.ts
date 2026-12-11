@@ -5,7 +5,9 @@
 
 export function renderPublicHeader(active: 'guias' | 'ferramentas' | 'editais'): string {
   const navItem = (href: string, label: string, isActive: boolean, extraClass = '') => {
-    const classes = ['pub-nav-link', isActive ? 'is-active' : '', extraClass].filter(Boolean).join(' ');
+    const classes = ['pub-nav-link', isActive ? 'is-active' : '', extraClass]
+      .filter(Boolean)
+      .join(' ');
     return `<a href="${href}" class="${classes}"${isActive ? ' aria-current="page"' : ''}>${label}</a>`;
   };
 

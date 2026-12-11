@@ -39,7 +39,9 @@ export function analyzeSimulationTimeCost(
       ? simulation.timeShortageId.trim()
       : null;
   const blockOrder = Array.isArray(simulation.blockOrder)
-    ? simulation.blockOrder.filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
+    ? simulation.blockOrder.filter(
+        (id): id is string => typeof id === 'string' && id.trim().length > 0
+      )
     : [];
 
   if (!blankByTime && !shortageId && !blockOrder.length) return null;
@@ -110,7 +112,9 @@ export function summarizeSimulationTimePatterns(
   if (recurringLabel) {
     summaryText = `Faltou tempo em ${recurringLabel} em ${recurringCount} dos ${simulations.length} simulados — vale testar começar por outro bloco ou ajustar o ritmo.`;
   } else if (latestCost && latestCost.blankByTimeCount > 0) {
-    const target = latestCost.timeShortageId ? ` em ${resolveLabel(latestCost.timeShortageId)}` : '';
+    const target = latestCost.timeShortageId
+      ? ` em ${resolveLabel(latestCost.timeShortageId)}`
+      : '';
     summaryText = `No último simulado, ${latestCost.blankByTimeCount} ${latestCost.blankByTimeCount === 1 ? 'item ficou' : 'itens ficaram'} sem resposta por falta de tempo${target} (até ${String(latestCost.potentialPointsLostPp).replace('.', ',')} p.p. em disputa).`;
   }
 

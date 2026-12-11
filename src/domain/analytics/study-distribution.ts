@@ -81,7 +81,12 @@ export function buildStudyDistributionModel({
     };
   }
 
-  const rawSlices: Array<{ subjectId: string; subjectName: string; colorSlot: number; seconds: number }> = [];
+  const rawSlices: Array<{
+    subjectId: string;
+    subjectName: string;
+    colorSlot: number;
+    seconds: number;
+  }> = [];
   for (const [subId, secs] of totals.entries()) {
     const meta = subjectMap.get(subId) || {
       name: subId === '__sem_disciplina' ? 'Sem disciplina' : 'Outra',

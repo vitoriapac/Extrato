@@ -88,15 +88,13 @@ export function SubjectBlock({
           aria-controls={`subject-body-${subject.id}`}
           data-delegated-click={`toggleSubject('${subject.id}')`}
         >
-          <span
-            class={`subject-color-swatch subject-color-${colorSlot}`}
-            aria-hidden="true"
-          />
+          <span class={`subject-color-swatch subject-color-${colorSlot}`} aria-hidden="true" />
           <span class="subject-name">{subject.name}</span>
         </button>
         <div class="subject-header-actions">
           <span class="subject-progress-pill">
-            {progressPercent}% de progresso · {allVisibleTopicsCount === subjectTopics.length
+            {progressPercent}% de progresso ·{' '}
+            {allVisibleTopicsCount === subjectTopics.length
               ? `${subjectTopics.length} ${subjectTopics.length === 1 ? 'tópico' : 'tópicos'}`
               : `${allVisibleTopicsCount} de ${subjectTopics.length} tópicos filtrados`}
           </span>
@@ -111,7 +109,8 @@ export function SubjectBlock({
             <span style={{ width: `${Math.max(0, Math.min(100, progressPercent))}%` }} />
           </span>
           <span class="subject-recent-accuracy">
-            Acerto · 30 dias <b>{typeof accuracy30 === 'number' ? formatPercent(accuracy30) : '—'}</b>
+            Acerto · 30 dias{' '}
+            <b>{typeof accuracy30 === 'number' ? formatPercent(accuracy30) : '—'}</b>
           </span>
           <button
             type="button"
@@ -224,156 +223,161 @@ export function SubjectBlock({
 
       <div id={`subject-body-${subject.id}`} class={`subject-body ${collapsed ? 'collapsed' : ''}`}>
         {!collapsed && (
-        <>
-        {isEmptySubject && (
-          <p class="helper-text" role="status">
-            Nenhum tópico ainda. Adicione o primeiro para começar a acompanhar esta disciplina.
-          </p>
-        )}
-        <div class="add-topic-row">
-          <button
-            type="button"
-            class="btn ghost small"
-            data-delegated-click={`addTopic('${subject.id}')`}
-          >
-            <Icon name="plus" size={14} class="icon-inline" />
-            Adicionar tópico
-          </button>
-        </div>
-
-        {!isEmptySubject && (
-        <div class="subject-topic-filters">
-          <SelectField
-            label={`Filtrar tópicos de ${subject.name} por status`}
-            hideLabel
-            size="compact"
-            aria-label={`Filtrar tópicos de ${subject.name} por status`}
-            data-delegated-change={`setSubjectTopicFilter('${subject.id}','status',this.value)`}
-            value={topicFilter.status}
-            options={[
-              { value: '', label: 'Todos os status' },
-              ...statusOptions.map(opt => ({ value: opt, label: opt })),
-            ]}
-          />
-          <SelectField
-            label={`Filtrar tópicos de ${subject.name} por dificuldade`}
-            hideLabel
-            size="compact"
-            aria-label={`Filtrar tópicos de ${subject.name} por dificuldade`}
-            data-delegated-change={`setSubjectTopicFilter('${subject.id}','difficulty',this.value)`}
-            value={topicFilter.difficulty}
-            options={[
-              { value: '', label: 'Todas as dificuldades' },
-              ...difficultyOptions.map(opt => ({ value: opt, label: opt })),
-            ]}
-          />
-        </div>
-        )}
-
-        {!isEmptySubject && visibleTopics.length === 0 ? (
-        <div class="empty-state empty-state--compact">
-          <p class="m-0">Nenhum tópico corresponde aos filtros selecionados.</p>
-          <button
-            type="button"
-            class="btn ghost small"
-            data-delegated-click={`setSubjectTopicFilter('${subject.id}','status','');setSubjectTopicFilter('${subject.id}','difficulty','')`}
-          >
-            Limpar filtros
-          </button>
-        </div>
-        ) : !isEmptySubject && (
-        <div class="ledger-scroll">
-          <table class="ledger">
-            <thead>
-              <tr>
-                <th style={{ width: '22%' }}>Tópico</th>
-                <th style={{ width: '13%' }}>Status</th>
-                <th style={{ width: '13%' }}>Dificuldade</th>
-                <th style={{ width: '9%' }}>Detalhes</th>
-                <th style={{ width: '6%' }}>
-                  <span class="sr-only">Ações</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleTopics.map(topic => {
-                const isOpenNotes = openNotesIds.has(topic.id);
-                // Analytics and the strategy editor are costly per topic and only show in the open notes row.
-                return (
-                  <SubjectTopicRow
-                    key={topic.id}
-                    subjectId={subject.id}
-                    topic={topic}
-                    isOpenNotes={isOpenNotes}
-                    statusOptions={statusOptions}
-                    statusClasses={statusClasses}
-                    difficultyOptions={difficultyOptions}
-                    difficultyClasses={difficultyClasses}
-                    analyticsStateModel={isOpenNotes ? getAnalyticsStateModel?.(subject, topic) : null}
-                    strategyEditorModel={isOpenNotes ? getStrategyEditorModel?.(subject, topic) : null}
-                  />
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        )}
-
-        {pagination &&
-          (renderFooterFn ? (
-            <div class="list-summary-footer">
-              {renderFooterFn({
-                variant: 'block',
-                total: pagination.total,
-                page: pagination.page,
-                pageSize: pagination.pageSize,
-                pageAction: (n: number) => `goToListPage('${pagination.listKey}',${n})`,
-                label: pagination.label,
-              })}
+          <>
+            {isEmptySubject && (
+              <p class="helper-text" role="status">
+                Nenhum tópico ainda. Adicione o primeiro para começar a acompanhar esta disciplina.
+              </p>
+            )}
+            <div class="add-topic-row">
+              <button
+                type="button"
+                class="btn ghost small"
+                data-delegated-click={`addTopic('${subject.id}')`}
+              >
+                <Icon name="plus" size={14} class="icon-inline" />
+                Adicionar tópico
+              </button>
             </div>
-          ) : (
-            <CollectionFooter
-              total={pagination.total}
-              page={pagination.page}
-              pageSize={pagination.pageSize}
-              pageAction={n => `goToListPage('${pagination.listKey}',${n})`}
-              label={pagination.label}
-            />
-          ))}
 
-        {archivedTopics.length > 0 && (
-          <div class="archived-section">
-            <div class="archived-section-title">Tópicos arquivados</div>
-            {archivedTopics.map(t => (
-              <div key={t.id} class="archived-item">
-                <div>
-                  <div class="archived-item-name">{t.name || 'Tópico sem nome'}</div>
-                  <div class="archived-item-date">
-                    Arquivado em{' '}
-                    {t.archivedAt ? formatDateBR(t.archivedAt) : '—'}
-                  </div>
-                </div>
-                <div class="archived-item-actions">
-                  <button
-                    type="button"
-                    class="btn ghost small"
-                    data-delegated-click={`restoreTopic('${subject.id}','${t.id}')`}
-                  >
-                    Restaurar
-                  </button>
-                  <button
-                    type="button"
-                    class="btn danger"
-                    data-delegated-click={`requestPermanentTopicDelete('${subject.id}','${t.id}')`}
-                  >
-                    Excluir definitivamente
-                  </button>
-                </div>
+            {!isEmptySubject && (
+              <div class="subject-topic-filters">
+                <SelectField
+                  label={`Filtrar tópicos de ${subject.name} por status`}
+                  hideLabel
+                  size="compact"
+                  aria-label={`Filtrar tópicos de ${subject.name} por status`}
+                  data-delegated-change={`setSubjectTopicFilter('${subject.id}','status',this.value)`}
+                  value={topicFilter.status}
+                  options={[
+                    { value: '', label: 'Todos os status' },
+                    ...statusOptions.map(opt => ({ value: opt, label: opt })),
+                  ]}
+                />
+                <SelectField
+                  label={`Filtrar tópicos de ${subject.name} por dificuldade`}
+                  hideLabel
+                  size="compact"
+                  aria-label={`Filtrar tópicos de ${subject.name} por dificuldade`}
+                  data-delegated-change={`setSubjectTopicFilter('${subject.id}','difficulty',this.value)`}
+                  value={topicFilter.difficulty}
+                  options={[
+                    { value: '', label: 'Todas as dificuldades' },
+                    ...difficultyOptions.map(opt => ({ value: opt, label: opt })),
+                  ]}
+                />
               </div>
-            ))}
-          </div>
-        )}
-        </>
+            )}
+
+            {!isEmptySubject && visibleTopics.length === 0 ? (
+              <div class="empty-state empty-state--compact">
+                <p class="m-0">Nenhum tópico corresponde aos filtros selecionados.</p>
+                <button
+                  type="button"
+                  class="btn ghost small"
+                  data-delegated-click={`setSubjectTopicFilter('${subject.id}','status','');setSubjectTopicFilter('${subject.id}','difficulty','')`}
+                >
+                  Limpar filtros
+                </button>
+              </div>
+            ) : (
+              !isEmptySubject && (
+                <div class="ledger-scroll">
+                  <table class="ledger">
+                    <thead>
+                      <tr>
+                        <th style={{ width: '22%' }}>Tópico</th>
+                        <th style={{ width: '13%' }}>Status</th>
+                        <th style={{ width: '13%' }}>Dificuldade</th>
+                        <th style={{ width: '9%' }}>Detalhes</th>
+                        <th style={{ width: '6%' }}>
+                          <span class="sr-only">Ações</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {visibleTopics.map(topic => {
+                        const isOpenNotes = openNotesIds.has(topic.id);
+                        // Analytics and the strategy editor are costly per topic and only show in the open notes row.
+                        return (
+                          <SubjectTopicRow
+                            key={topic.id}
+                            subjectId={subject.id}
+                            topic={topic}
+                            isOpenNotes={isOpenNotes}
+                            statusOptions={statusOptions}
+                            statusClasses={statusClasses}
+                            difficultyOptions={difficultyOptions}
+                            difficultyClasses={difficultyClasses}
+                            analyticsStateModel={
+                              isOpenNotes ? getAnalyticsStateModel?.(subject, topic) : null
+                            }
+                            strategyEditorModel={
+                              isOpenNotes ? getStrategyEditorModel?.(subject, topic) : null
+                            }
+                          />
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )
+            )}
+
+            {pagination &&
+              (renderFooterFn ? (
+                <div class="list-summary-footer">
+                  {renderFooterFn({
+                    variant: 'block',
+                    total: pagination.total,
+                    page: pagination.page,
+                    pageSize: pagination.pageSize,
+                    pageAction: (n: number) => `goToListPage('${pagination.listKey}',${n})`,
+                    label: pagination.label,
+                  })}
+                </div>
+              ) : (
+                <CollectionFooter
+                  total={pagination.total}
+                  page={pagination.page}
+                  pageSize={pagination.pageSize}
+                  pageAction={n => `goToListPage('${pagination.listKey}',${n})`}
+                  label={pagination.label}
+                />
+              ))}
+
+            {archivedTopics.length > 0 && (
+              <div class="archived-section">
+                <div class="archived-section-title">Tópicos arquivados</div>
+                {archivedTopics.map(t => (
+                  <div key={t.id} class="archived-item">
+                    <div>
+                      <div class="archived-item-name">{t.name || 'Tópico sem nome'}</div>
+                      <div class="archived-item-date">
+                        Arquivado em {t.archivedAt ? formatDateBR(t.archivedAt) : '—'}
+                      </div>
+                    </div>
+                    <div class="archived-item-actions">
+                      <button
+                        type="button"
+                        class="btn ghost small"
+                        data-delegated-click={`restoreTopic('${subject.id}','${t.id}')`}
+                      >
+                        Restaurar
+                      </button>
+                      <button
+                        type="button"
+                        class="btn danger"
+                        data-delegated-click={`requestPermanentTopicDelete('${subject.id}','${t.id}')`}
+                      >
+                        Excluir definitivamente
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

@@ -117,12 +117,7 @@ export function QuestionLogFilterBar({
             : `${totalCount} ${totalCount === 1 ? 'lote no histórico' : 'lotes no histórico'}`}
         </span>
         {hasActiveFilter && (
-          <Button
-            id="questionFilterResetBtn"
-            variant="ghost"
-            size="small"
-            onClick={onClearFilters}
-          >
+          <Button id="questionFilterResetBtn" variant="ghost" size="small" onClick={onClearFilters}>
             Limpar filtros
           </Button>
         )}

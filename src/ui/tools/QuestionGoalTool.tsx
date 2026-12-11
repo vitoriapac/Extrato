@@ -47,7 +47,10 @@ export function QuestionGoalTool() {
       ? { className: 'tool-badge tool-badge--good', label: 'Ritmo sustentável' }
       : result.paceStatus === 'intenso'
         ? { className: 'tool-badge tool-badge--warn', label: 'Ritmo intenso (exige foco)' }
-        : { className: 'tool-badge tool-badge--danger', label: 'Volume muito alto — reduza tópicos ou prazo' };
+        : {
+            className: 'tool-badge tool-badge--danger',
+            label: 'Volume muito alto — reduza tópicos ou prazo',
+          };
 
   return (
     <section class="tool-panel" aria-label="Calculadora de meta de questões até a prova">
@@ -153,9 +156,7 @@ export function QuestionGoalTool() {
           >
             Abrir meta de questões grátis no Extrato
           </button>
-          <span class="note">
-            Abre uma prévia na aba Metas. Nada é salvo até você confirmar.
-          </span>
+          <span class="note">Abre uma prévia na aba Metas. Nada é salvo até você confirmar.</span>
         </div>
       </div>
     </section>

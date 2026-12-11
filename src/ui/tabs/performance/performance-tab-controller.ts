@@ -186,10 +186,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
     if (!doc) return;
     const container = doc.getElementById('radarChart');
     if (!container) return;
-    mountPreact(
-      h(HtmlSlot, { html: performanceAnalyticsController.renderRadarHtml() }),
-      container
-    );
+    mountPreact(h(HtmlSlot, { html: performanceAnalyticsController.renderRadarHtml() }), container);
   }
 
   const performanceAnalyticsController = createPerformanceAnalyticsController({

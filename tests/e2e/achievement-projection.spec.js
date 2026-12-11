@@ -25,7 +25,7 @@ for (const { width, theme } of [
     if (theme === 'dark') await page.locator('#themeToggleBtn').evaluate(node => node.click());
     await activateTab(page, 'desempenho');
     // A projeção até a prova mora em Simulados.
-  await openPerformanceSection(page, 'simulations');
+    await openPerformanceSection(page, 'simulations');
     await expect(page.locator('#achievementProjectionTitle')).toHaveText('Projeção até a prova');
     await expect(page.locator('.achievement-projection__status')).toBeVisible();
     const explanation = page
@@ -224,7 +224,10 @@ test('Recovery exige confirmação, revalida e registra plano e decisão sem ree
   });
   expect(executed.sessions.at(-1).durationSeconds).toBeGreaterThanOrEqual(3600);
   await activateTab(page, 'metas');
-  await page.locator('#adaptivePlanningHistory').getByRole('button', { name: /Histórico de adaptações/ }).click();
+  await page
+    .locator('#adaptivePlanningHistory')
+    .getByRole('button', { name: /Histórico de adaptações/ })
+    .click();
   await page
     .locator('#adaptivePlanningHistory')
     .getByRole('button', { name: 'Reverter ajuste' })

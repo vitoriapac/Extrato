@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { activateTab, expectNoPageOverflow, openPlanningAdjust, openPerformanceSection } from './helpers.js';
+import {
+  activateTab,
+  expectNoPageOverflow,
+  openPlanningAdjust,
+  openPerformanceSection,
+} from './helpers.js';
 import { buildVisualDensityFixture } from '../fixtures/visual-density.js';
 
 const state = buildVisualDensityFixture();
@@ -71,7 +76,9 @@ test('cabeçalhos analíticos com dados densos em desktop', async ({ page }) => 
   await expect(page.locator('#panel-agenda > .page-header')).toBeVisible();
   await activateTab(page, 'questoes');
   await expect(
-    page.locator('#panel-questoes > .module-heading, #questionsMainContainer > [data-questions-part] > .module-heading')
+    page.locator(
+      '#panel-questoes > .module-heading, #questionsMainContainer > [data-questions-part] > .module-heading'
+    )
   ).toHaveCount(2);
   await activateTab(page, 'metas');
   await openPlanningAdjust(page);

@@ -18,11 +18,17 @@ import { buildAgendaBuckets } from '../../src/application/reviews/build-agenda-b
 
 test('isCalendarItemOverdue não marca eventos oficiais passados como atrasados', () => {
   assert.equal(
-    isCalendarItemOverdue({ kind: 'event', status: 'Não iniciado', date: '2026-11-10' }, '2026-11-17'),
+    isCalendarItemOverdue(
+      { kind: 'event', status: 'Não iniciado', date: '2026-11-10' },
+      '2026-11-17'
+    ),
     false
   );
   assert.equal(
-    isCalendarItemOverdue({ kind: 'task', status: 'Não iniciado', date: '2026-11-10' }, '2026-11-17'),
+    isCalendarItemOverdue(
+      { kind: 'task', status: 'Não iniciado', date: '2026-11-10' },
+      '2026-11-17'
+    ),
     true
   );
   assert.equal(
@@ -148,7 +154,10 @@ test('buildUnifiedCalendarItems evita duplicidade quando simulado está vinculad
   });
 
   assert.equal(items.filter(i => i.title === 'Simulado Nacional').length, 1);
-  assert.equal(items.some(i => i.id === 'sim-2' && i.origem === 'Simulado'), true);
+  assert.equal(
+    items.some(i => i.id === 'sim-2' && i.origem === 'Simulado'),
+    true
+  );
 
   const buckets = buildAgendaBuckets(items, '2026-11-17');
   assert.equal(buckets.overdue.total, 0); // evento passado não vira atrasado
@@ -158,7 +167,7 @@ test('buildUnifiedCalendarItems evita duplicidade quando simulado está vinculad
 test('getAvailableMinutesForDate lê horasPorDia da semana e usa horasDiarias como fallback', () => {
   const metas = {
     horasDiarias: 2,
-    horasPorDia: { '2': 3.5, '0': 1 },
+    horasPorDia: { 2: 3.5, 0: 1 },
   };
   assert.equal(getAvailableMinutesForDate(metas, '2026-11-17'), 210); // terça = 2
   assert.equal(getAvailableMinutesForDate(metas, '2026-11-15'), 60); // domingo = 0

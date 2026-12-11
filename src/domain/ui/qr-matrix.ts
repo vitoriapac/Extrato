@@ -132,7 +132,12 @@ function placeFinderPattern(modules: boolean[][], reserved: boolean[][], row: nu
   }
 }
 
-function placeAlignmentPattern(modules: boolean[][], reserved: boolean[][], row: number, col: number) {
+function placeAlignmentPattern(
+  modules: boolean[][],
+  reserved: boolean[][],
+  row: number,
+  col: number
+) {
   for (let dr = -2; dr <= 2; dr++) {
     for (let dc = -2; dc <= 2; dc++) {
       const r = row + dr;

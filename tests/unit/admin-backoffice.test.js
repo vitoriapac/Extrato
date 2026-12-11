@@ -135,7 +135,11 @@ test('adminExtendUserSubscription — estende dias Pro e registra log de auditor
   );
 
   // Concessão com sucesso
-  const result = await adminExtendUserSubscription('usr_mock_001', 14, 'Extensão de teste de suporte');
+  const result = await adminExtendUserSubscription(
+    'usr_mock_001',
+    14,
+    'Extensão de teste de suporte'
+  );
   assert.equal(result.success, true);
   assert.ok(result.newEnd);
 
@@ -170,7 +174,10 @@ test('adminChangeUserRole — altera papel de usuário e grava auditoria', async
 test('adminRefundOrder — estorna pedido integralmente (CDC 7 dias) e revoga plano do aluno', async () => {
   resetAdminMockState();
 
-  const res = await adminRefundOrder('ord_mock_101', 'Direito de arrependimento manifestado no 3º dia');
+  const res = await adminRefundOrder(
+    'ord_mock_101',
+    'Direito de arrependimento manifestado no 3º dia'
+  );
   assert.equal(res.success, true);
 
   const dash = await fetchAdminDashboard();
@@ -199,11 +206,21 @@ test('adminRefundOrder — com a admin-api, grava pelo mark-refunded e repassa o
   assert.equal(res.success, true);
   assert.equal(calls[0].url, 'https://x.supabase.co/functions/v1/admin-api/mark-refunded');
   assert.equal(calls[0].init.headers.Authorization, 'Bearer tok');
-  assert.deepEqual(JSON.parse(calls[0].init.body), { orderId: 'ord_real_1', reason: 'Estorno feito na AbacatePay' });
+  assert.deepEqual(JSON.parse(calls[0].init.body), {
+    orderId: 'ord_real_1',
+    reason: 'Estorno feito na AbacatePay',
+  });
 
-  const failFetch = async () => new Response(JSON.stringify({ error: 'Só um pedido pago pode ser marcado como estornado.' }), { status: 400 });
+  const failFetch = async () =>
+    new Response(JSON.stringify({ error: 'Só um pedido pago pode ser marcado como estornado.' }), {
+      status: 400,
+    });
   await assert.rejects(
-    adminRefundOrder('ord_mock_101', 'motivo', { apiUrl: 'https://x.supabase.co', authToken: 'tok', fetchImpl: failFetch }),
+    adminRefundOrder('ord_mock_101', 'motivo', {
+      apiUrl: 'https://x.supabase.co',
+      authToken: 'tok',
+      fetchImpl: failFetch,
+    }),
     /Só um pedido pago/
   );
   const dash = await fetchAdminDashboard();
@@ -211,7 +228,10 @@ test('adminRefundOrder — com a admin-api, grava pelo mark-refunded e repassa o
 });
 
 test('adminEndpoint — aceita a URL do Supabase ou a da função, sem duplicar o caminho', () => {
-  assert.equal(adminEndpoint('https://x.supabase.co/', 'dashboard'), 'https://x.supabase.co/functions/v1/admin-api/dashboard');
+  assert.equal(
+    adminEndpoint('https://x.supabase.co/', 'dashboard'),
+    'https://x.supabase.co/functions/v1/admin-api/dashboard'
+  );
   assert.equal(
     adminEndpoint('https://x.supabase.co/functions/v1/admin-api', 'dashboard'),
     'https://x.supabase.co/functions/v1/admin-api/dashboard'
@@ -225,14 +245,29 @@ test('fetchAdminDashboard — com API, falha vira erro em vez de dados fictício
     return new Response('{}', { status: 404 });
   };
   await assert.rejects(
-    fetchAdminDashboard({ apiUrl: 'https://x.supabase.co/functions/v1/admin-api', authToken: 'tok', fetchImpl: notFound }),
+    fetchAdminDashboard({
+      apiUrl: 'https://x.supabase.co/functions/v1/admin-api',
+      authToken: 'tok',
+      fetchImpl: notFound,
+    }),
     /erro 404/
   );
   assert.deepEqual(urls, ['https://x.supabase.co/functions/v1/admin-api/dashboard']);
 
   const ok = async () =>
-    new Response(JSON.stringify({ profiles: [{ id: 'u1', email: 'a@b.c', plan_tier: 'pro' }], orders: [], auditLogs: [] }), { status: 200 });
-  const dash = await fetchAdminDashboard({ apiUrl: 'https://x.supabase.co', authToken: 'tok', fetchImpl: ok });
+    new Response(
+      JSON.stringify({
+        profiles: [{ id: 'u1', email: 'a@b.c', plan_tier: 'pro' }],
+        orders: [],
+        auditLogs: [],
+      }),
+      { status: 200 }
+    );
+  const dash = await fetchAdminDashboard({
+    apiUrl: 'https://x.supabase.co',
+    authToken: 'tok',
+    fetchImpl: ok,
+  });
   assert.equal(dash.source, 'api');
   assert.equal(dash.profiles[0].planTier, 'pro');
 
@@ -247,7 +282,11 @@ test('ações do admin com API chamam a rota real e não mexem na base simulada'
     calls.push({ url, body: JSON.parse(init.body) });
     return new Response('{"ok":true}', { status: 200 });
   };
-  const api = { apiUrl: 'https://x.supabase.co/functions/v1/admin-api', authToken: 'tok', fetchImpl: okFetch };
+  const api = {
+    apiUrl: 'https://x.supabase.co/functions/v1/admin-api',
+    authToken: 'tok',
+    fetchImpl: okFetch,
+  };
   await adminExtendUserSubscription('usr_real', 31, ' conta de teste ', api);
   await adminChangeUserRole('usr_real', 'mentor', 'parceria', api);
   await adminRevokePro('usr_real', 'fim do teste', api);
@@ -257,8 +296,12 @@ test('ações do admin com API chamam a rota real e não mexem na base simulada'
   );
   assert.deepEqual(calls[0].body, { userId: 'usr_real', days: 31, reason: 'conta de teste' });
 
-  const denied = async () => new Response(JSON.stringify({ error: 'Acesso negado.' }), { status: 403 });
-  await assert.rejects(adminRevokePro('usr_real', 'x', { ...api, fetchImpl: denied }), /Acesso negado/);
+  const denied = async () =>
+    new Response(JSON.stringify({ error: 'Acesso negado.' }), { status: 403 });
+  await assert.rejects(
+    adminRevokePro('usr_real', 'x', { ...api, fetchImpl: denied }),
+    /Acesso negado/
+  );
   await assert.rejects(adminExtendUserSubscription('usr_real', 0, 'x', api), /entre 1 e 366/);
 });
 
@@ -286,7 +329,8 @@ test('fetchAdminDashboard sem fetchImpl chama o fetch global com o this certo (I
   const original = globalThis.fetch;
   /** @type {any} */
   const strictFetch = /** @this {any} */ function (/** @type {any} */ _url) {
-    if (this !== undefined && this !== globalThis) throw new TypeError("Failed to execute 'fetch' on 'Window': Illegal invocation");
+    if (this !== undefined && this !== globalThis)
+      throw new TypeError("Failed to execute 'fetch' on 'Window': Illegal invocation");
     return Promise.resolve({ ok: false, status: 500, json: async () => ({}) });
   };
   globalThis.fetch = strictFetch;
@@ -309,7 +353,10 @@ test('saúde dos dados: lê a rota data-health e trata resposta incompleta', asy
     fetchImpl: /** @type {any} */ (
       async url => {
         urls.push(url);
-        return { ok: true, json: async () => ({ events: { sync_replace_blocked: { total: 2, users: 1 } } }) };
+        return {
+          ok: true,
+          json: async () => ({ events: { sync_replace_blocked: { total: 2, users: 1 } } }),
+        };
       }
     ),
   });

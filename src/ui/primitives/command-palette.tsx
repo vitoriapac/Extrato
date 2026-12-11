@@ -219,9 +219,7 @@ export function CommandPalette({
     () => visibleItems.findIndex(item => !item.disabled),
     [visibleItems]
   );
-  const [activeIndex, setActiveIndex] = useState<number>(
-    autoSelectFirst ? firstEnabledIndex : -1
-  );
+  const [activeIndex, setActiveIndex] = useState<number>(autoSelectFirst ? firstEnabledIndex : -1);
 
   useEffect(() => {
     if (!isOpen) {
@@ -737,7 +735,8 @@ export function CommandPaletteItem({
         ctx.selectItem({ value, label, description, keywords, disabled, onSelect });
       }}
     >
-      {leading ?? (icon && <Icon name={icon} size={16} class="ui-command-palette__item-icon shrink-0" />)}
+      {leading ??
+        (icon && <Icon name={icon} size={16} class="ui-command-palette__item-icon shrink-0" />)}
       <span class="ui-command-palette__item-body">
         <span class="ui-command-palette__item-label">{children ?? label}</span>
         {description && <span class="ui-command-palette__item-description">{description}</span>}

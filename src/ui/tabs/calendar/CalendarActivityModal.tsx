@@ -95,8 +95,7 @@ const EMPTY_DRAFT: CalendarActivityDraft = {
   essayLanguage: '',
 };
 
-const LABEL_CLASS =
-  'block text-xs font-medium text-content-secondary mb-1';
+const LABEL_CLASS = 'block text-xs font-medium text-content-secondary mb-1';
 
 export function CalendarActivityModal({
   open,
@@ -295,9 +294,7 @@ export function CalendarActivityModal({
                 id="calEssayTopic"
                 label="Tópico (opcional)"
                 value={draft.topicId || ''}
-                onChange={e =>
-                  updateField('topicId', (e.currentTarget as HTMLSelectElement).value)
-                }
+                onChange={e => updateField('topicId', (e.currentTarget as HTMLSelectElement).value)}
                 options={[
                   { value: '', label: 'Sem tópico específico' },
                   ...(subjects.find(s => s.id === draft.subjectId)?.topics || []).map(top => ({
@@ -314,9 +311,7 @@ export function CalendarActivityModal({
               type="text"
               placeholder="Ex: Desafios da segurança pública digital no Brasil"
               value={draft.essayTheme || ''}
-              onInput={e =>
-                updateField('essayTheme', (e.currentTarget as HTMLInputElement).value)
-              }
+              onInput={e => updateField('essayTheme', (e.currentTarget as HTMLInputElement).value)}
             />
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <SelectField
@@ -487,7 +482,9 @@ export function CalendarActivityModal({
                         max={100}
                         step="1"
                         value={draft[field] || ''}
-                        onInput={e => updateField(field, (e.currentTarget as HTMLInputElement).value)}
+                        onInput={e =>
+                          updateField(field, (e.currentTarget as HTMLInputElement).value)
+                        }
                       />
                     );
                   })}
@@ -598,7 +595,9 @@ export function CalendarActivityModal({
                 />
                 <InputField
                   id="calActivityUrl"
-                  label={draft.kind === 'essay' ? 'Link da proposta / material' : 'Link de referência'}
+                  label={
+                    draft.kind === 'essay' ? 'Link da proposta / material' : 'Link de referência'
+                  }
                   fullWidth
                   type="url"
                   placeholder="https://..."

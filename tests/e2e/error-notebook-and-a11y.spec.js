@@ -145,9 +145,27 @@ test('Aviso de flashcards pendentes na Agenda de Revisões abre o Caderno de Err
     const sub = state.subjects[0];
     const top = sub?.topics?.[0];
     state.reviewAgenda = [
-      { id: 'review-due-test', date: '2026-10-01', status: 'Pendente', subjectId: sub.id, topicId: top.id },
-      { id: 'review-future-test', date: '2026-10-06', status: 'Pendente', subjectId: sub.id, topicId: top.id },
-      { id: 'review-done-test', date: '2026-09-30', status: 'Concluído', subjectId: sub.id, topicId: top.id },
+      {
+        id: 'review-due-test',
+        date: '2026-10-01',
+        status: 'Pendente',
+        subjectId: sub.id,
+        topicId: top.id,
+      },
+      {
+        id: 'review-future-test',
+        date: '2026-10-06',
+        status: 'Pendente',
+        subjectId: sub.id,
+        topicId: top.id,
+      },
+      {
+        id: 'review-done-test',
+        date: '2026-09-30',
+        status: 'Concluído',
+        subjectId: sub.id,
+        topicId: top.id,
+      },
     ];
     state.errorFlashcards = [
       {
@@ -185,8 +203,17 @@ test('Aviso de flashcards pendentes na Agenda de Revisões abre o Caderno de Err
   await page.locator('#reviewRatingOverlay [data-review-rating="good"]').click();
   await expect(page.locator('#reviewRatingOverlay')).toBeHidden();
   await expect(summary).toContainText('Revisões de tópicos: 0 para hoje ou atrasadas');
-  expect(await page.evaluate(() => window.__EXTRATO_TEST__.getState().reviewAgenda.find(item => item.id === 'review-due-test').status)).toBe('Concluído');
-  await page.locator('#agendaBody').getByRole('button', { name: /Histórico de revisões concluídas/ }).click();
+  expect(
+    await page.evaluate(
+      () =>
+        window.__EXTRATO_TEST__.getState().reviewAgenda.find(item => item.id === 'review-due-test')
+          .status
+    )
+  ).toBe('Concluído');
+  await page
+    .locator('#agendaBody')
+    .getByRole('button', { name: /Histórico de revisões concluídas/ })
+    .click();
   await expect(page.locator('#agendaBody [data-id="review-due-test"]')).toBeVisible();
   const notice = page.locator('#errorNotebookDueAgenda [data-testid="error-notebook-due"]');
   await expect(notice).toBeVisible();
@@ -207,11 +234,18 @@ test('resumo de revisões é acessível em 320 px nos dois temas', async ({ page
   await activateTab(page, 'agenda');
   const summary = page.getByRole('region', { name: 'Próximas revisões' });
   for (const theme of ['light', 'dark']) {
-    await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+    await page.evaluate(value => {
+      document.documentElement.dataset.theme = value;
+    }, theme);
     await expect(summary).toBeVisible();
     await expect(summary.getByRole('button', { name: 'Ver revisões de tópicos' })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-    const result = await new AxeBuilder({ page }).include('#errorNotebookDueAgenda').withRules(['color-contrast', 'button-name', 'region']).analyze();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320
+    );
+    const result = await new AxeBuilder({ page })
+      .include('#errorNotebookDueAgenda')
+      .withRules(['color-contrast', 'button-name', 'region'])
+      .analyze();
     expect(result.violations).toEqual([]);
   }
 });
@@ -219,12 +253,14 @@ test('resumo de revisões é acessível em 320 px nos dois temas', async ({ page
 test('revisões automáticas e manuais mantêm histórico e contagens coerentes', async ({ page }) => {
   await prepare(page);
   const topicId = await page.evaluate(() => {
-    const api = window.__EXTRATO_TEST__, state = api.getState();
+    const api = window.__EXTRATO_TEST__,
+      state = api.getState();
     state.reviewAgenda = [];
-    for (const subject of state.subjects) for (const topic of subject.topics) {
-      topic.status = 'Não iniciado';
-      topic.completedAt = null;
-    }
+    for (const subject of state.subjects)
+      for (const topic of subject.topics) {
+        topic.status = 'Não iniciado';
+        topic.completedAt = null;
+      }
     const topic = state.subjects[0].topics[0];
     topic.status = 'Concluído';
     topic.completedAt = '2026-09-30';
@@ -234,7 +270,14 @@ test('revisões automáticas e manuais mantêm histórico e contagens coerentes'
   await activateTab(page, 'agenda');
   await page.locator('#agendaMoreActions > summary').click();
   await page.getByRole('menuitem', { name: 'Gerar revisões espaçadas dos concluídos' }).click();
-  const generated = await page.evaluate(id => window.__EXTRATO_TEST__.getState().reviewAgenda.filter(item => item.topicId === id).map(item => item.id), topicId);
+  const generated = await page.evaluate(
+    id =>
+      window.__EXTRATO_TEST__
+        .getState()
+        .reviewAgenda.filter(item => item.topicId === id)
+        .map(item => item.id),
+    topicId
+  );
   expect(generated.length).toBeGreaterThan(0);
   await page.locator('#addAgendaRowBtn').click();
   const draft = page.locator('#agendaBody tr.row-editing');
@@ -242,9 +285,15 @@ test('revisões automáticas e manuais mantêm histórico e contagens coerentes'
   await draft.getByLabel('Tópico').fill('Revisão manual de teste');
   await draft.getByRole('button', { name: 'Salvar alterações' }).click();
   await expect(page.locator(`#agendaBody [data-id="${manualId}"]`)).toBeVisible();
-  await page.locator(`#agendaBody [data-id="${manualId}"]`).getByRole('button', { name: /Concluir revisão/ }).click();
+  await page
+    .locator(`#agendaBody [data-id="${manualId}"]`)
+    .getByRole('button', { name: /Concluir revisão/ })
+    .click();
   await expect(page.locator(`#agendaBody [data-id="${manualId}"]`)).toHaveCount(0);
-  await page.locator('#agendaBody').getByRole('button', { name: /Histórico de revisões concluídas/ }).click();
+  await page
+    .locator('#agendaBody')
+    .getByRole('button', { name: /Histórico de revisões concluídas/ })
+    .click();
   await expect(page.locator(`#agendaBody [data-id="${manualId}"]`)).toBeVisible();
   const records = await page.evaluate(() => window.__EXTRATO_TEST__.getState().reviewAgenda);
   expect(records.find(item => item.id === manualId).status).toBe('Concluído');

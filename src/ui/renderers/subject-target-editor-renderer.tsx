@@ -400,7 +400,10 @@ export function renderSubjectTargetEditor({
                         value={value('block', config.blockId || '')}
                         options={[
                           { value: '', label: 'Sem bloco' },
-                          ...blocks.map(block => ({ value: block.id, label: block.name || block.id })),
+                          ...blocks.map(block => ({
+                            value: block.id,
+                            label: block.name || block.id,
+                          })),
                         ]}
                       />
                     </td>

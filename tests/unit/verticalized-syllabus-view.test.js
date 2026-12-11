@@ -88,16 +88,12 @@ test('VerticalizedSyllabusView — recolhe disciplinas secundárias por padrão 
     {
       id: 's1',
       name: 'Português',
-      topics: [
-        { id: 't1', name: 'Ortografia Oficial', status: 'Concluído', stageChecklist: {} },
-      ],
+      topics: [{ id: 't1', name: 'Ortografia Oficial', status: 'Concluído', stageChecklist: {} }],
     },
     {
       id: 's2',
       name: 'Matemática Financeira',
-      topics: [
-        { id: 't2', name: 'Sistema PRICE', status: 'Não iniciado', stageChecklist: {} },
-      ],
+      topics: [{ id: 't2', name: 'Sistema PRICE', status: 'Não iniciado', stageChecklist: {} }],
     },
   ];
 

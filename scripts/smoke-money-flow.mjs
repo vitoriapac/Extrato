@@ -20,8 +20,10 @@ const supabaseUrl = env('STAGING_SUPABASE_URL').replace(/\/+$/, '');
 const anonKey = env('STAGING_SUPABASE_ANON_KEY');
 const clerkSecret = env('STAGING_CLERK_SECRET_KEY');
 const webhookSecret = env('STAGING_ABACATEPAY_WEBHOOK_SECRET');
-if (supabaseUrl.includes(PRODUCTION_PROJECT_REF)) throw new Error('recusado: URL do projeto de produção');
-if (!clerkSecret.startsWith('sk_test_')) throw new Error('recusado: use a chave da instância de desenvolvimento do Clerk');
+if (supabaseUrl.includes(PRODUCTION_PROJECT_REF))
+  throw new Error('recusado: URL do projeto de produção');
+if (!clerkSecret.startsWith('sk_test_'))
+  throw new Error('recusado: use a chave da instância de desenvolvimento do Clerk');
 
 const fnUrl = path => `${supabaseUrl}/functions/v1/${path}`;
 
@@ -32,7 +34,10 @@ async function clerk(method, path, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(`Clerk ${method} ${path}: HTTP ${res.status} ${JSON.stringify(json).slice(0, 300)}`);
+  if (!res.ok)
+    throw new Error(
+      `Clerk ${method} ${path}: HTTP ${res.status} ${JSON.stringify(json).slice(0, 300)}`
+    );
   return json;
 }
 
@@ -43,7 +48,11 @@ const token = async () => (await clerk('POST', `/sessions/${sessionId}/tokens`))
 async function callFn(method, path, body) {
   const res = await fetch(fnUrl(path), {
     method,
-    headers: { Authorization: `Bearer ${await token()}`, apikey: anonKey, 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: `Bearer ${await token()}`,
+      apikey: anonKey,
+      'Content-Type': 'application/json',
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
   return { status: res.status, body: await res.json().catch(() => ({})) };
@@ -55,7 +64,10 @@ async function webhook(event, billingId, cents) {
     headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': webhookSecret },
     body: JSON.stringify({
       event,
-      data: { checkout: { id: billingId, amount: cents, paidAmount: cents, platformFee: 0 }, payerInformation: { method: 'PIX' } },
+      data: {
+        checkout: { id: billingId, amount: cents, paidAmount: cents, platformFee: 0 },
+        payerInformation: { method: 'PIX' },
+      },
     }),
   });
   return { status: res.status, body: await res.json().catch(() => ({})) };
@@ -80,7 +92,10 @@ try {
   const free = await callFn('GET', 'state-sync/version');
   check('Free não sincroniza (403)', free.status === 403, free);
 
-  const checkout = await callFn('POST', 'abacatepay-checkout', { planId: 'pro_monthly', paymentMethod: 'pix' });
+  const checkout = await callFn('POST', 'abacatepay-checkout', {
+    planId: 'pro_monthly',
+    paymentMethod: 'pix',
+  });
   check('checkout criado', checkout.status === 200 && checkout.body.billingId, checkout);
   const billingId = checkout.body.billingId;
 
@@ -93,10 +108,16 @@ try {
   const replay = await webhook('checkout.completed', billingId, 1990);
   check('webhook repetido é idempotente', replay.status === 200, replay);
 
-  const push = await callFn('POST', 'state-sync/push', { stateJson: { schemaVersion: 1, smoke: true } });
+  const push = await callFn('POST', 'state-sync/push', {
+    stateJson: { schemaVersion: 1, smoke: true },
+  });
   check('Pro sincroniza (push)', push.status === 200, push);
   const pull = await callFn('GET', 'state-sync/pull');
-  check('Pro sincroniza (pull)', pull.status === 200 && JSON.stringify(pull.body).includes('smoke'), pull);
+  check(
+    'Pro sincroniza (pull)',
+    pull.status === 200 && JSON.stringify(pull.body).includes('smoke'),
+    pull
+  );
 
   const refund = await webhook('checkout.refunded', billingId, 1990);
   check('reembolso aceito', refund.status === 200, refund);

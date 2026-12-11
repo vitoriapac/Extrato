@@ -154,8 +154,7 @@ export function evaluateWeeklyReviewBudget({
   reviewMinutesThisWeek?: number;
   budgetPct?: number | null;
 } = {}): WeeklyReviewBudgetEvaluation {
-  const isCustom =
-    budgetPct != null && Number.isFinite(Number(budgetPct)) && Number(budgetPct) > 0;
+  const isCustom = budgetPct != null && Number.isFinite(Number(budgetPct)) && Number(budgetPct) > 0;
   const effectivePct = isCustom ? Math.min(60, Math.max(10, Math.round(Number(budgetPct)))) : 25;
   const totalPlanned = Math.max(0, Math.round(Number(plannedWeeklyMinutes) || 0));
   const budgetMinutes = totalPlanned > 0 ? Math.round((totalPlanned * effectivePct) / 100) : 0;

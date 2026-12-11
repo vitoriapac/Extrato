@@ -49,7 +49,18 @@ test('hero e compacto apresentam a mesma prontidão e conteúdo separado', () =>
 });
 
 test('fatores que faltam viram ações; com 5 de 5 volta o número (F8)', () => {
-  const ids = ['balanceFigure', 'balanceRing', 'balanceTrend', 'balanceSub', 'statSubjects', 'statContent', 'statAndamento', 'statConcluido', 'statRevisoes', 'statStreak'];
+  const ids = [
+    'balanceFigure',
+    'balanceRing',
+    'balanceTrend',
+    'balanceSub',
+    'statSubjects',
+    'statContent',
+    'statAndamento',
+    'statConcluido',
+    'statRevisoes',
+    'statStreak',
+  ];
   const base = {
     stats: { subjects: 1, contentPercent: 0, inProgress: 0, completed: 0, upcomingReviews: 0 },
     streak: { days: 0 },
@@ -76,7 +87,13 @@ test('fatores que faltam viram ações; com 5 de 5 volta o número (F8)', () => 
   renderHeroHeader(
     {
       ...base,
-      readiness: { value: 72, confidence: 'Alta', availableFactors: 5, totalFactors: 5, missingFactors: [] },
+      readiness: {
+        value: 72,
+        confidence: 'Alta',
+        availableFactors: 5,
+        totalFactors: 5,
+        missingFactors: [],
+      },
     },
     { document: full }
   );
@@ -233,12 +250,37 @@ test('retenção com disponibilidade inconsistente continua sem declarar zero', 
 });
 
 test('com prévia do dia, só o fechamento fica à vista; a prévia vai para a dobra', () => {
-  const ids = ['balanceFigure', 'balanceRing', 'balanceTrend', 'balanceSub', 'statSubjects', 'statContent', 'statAndamento', 'statConcluido', 'statRevisoes', 'statStreak'];
+  const ids = [
+    'balanceFigure',
+    'balanceRing',
+    'balanceTrend',
+    'balanceSub',
+    'statSubjects',
+    'statContent',
+    'statAndamento',
+    'statConcluido',
+    'statRevisoes',
+    'statStreak',
+  ];
   const document = fakeDocument(ids);
   renderHeroHeader(
     {
-      readiness: { value: 60, preview: 49, closeDate: '2026-12-06', confidence: 'Média', availableFactors: 4, totalFactors: 4, missingFactors: [] },
-      stats: { subjects: 6, contentPercent: 26, inProgress: 17, completed: 12, upcomingReviews: 43 },
+      readiness: {
+        value: 60,
+        preview: 49,
+        closeDate: '2026-12-06',
+        confidence: 'Média',
+        availableFactors: 4,
+        totalFactors: 4,
+        missingFactors: [],
+      },
+      stats: {
+        subjects: 6,
+        contentPercent: 26,
+        inProgress: 17,
+        completed: 12,
+        upcomingReviews: 43,
+      },
       streak: { days: 7 },
       exam: {},
       plan: {},

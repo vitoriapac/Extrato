@@ -329,7 +329,8 @@ export function createTopicDiagnosisService(deps: TopicDiagnosisServiceDependenc
       .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     const latestEssay = topicEssays[0];
     const essayMinPercent =
-      state.examBlueprint?.essayMinPercent != null && Number(state.examBlueprint.essayMinPercent) > 0
+      state.examBlueprint?.essayMinPercent != null &&
+      Number(state.examBlueprint.essayMinPercent) > 0
         ? Number(state.examBlueprint.essayMinPercent)
         : 60;
     const latestEssayPercent = latestEssay
@@ -345,7 +346,9 @@ export function createTopicDiagnosisService(deps: TopicDiagnosisServiceDependenc
           }
         : null;
     if (essayAlert) {
-      reasons.push(`Discursiva recente abaixo do mínimo (${essayAlert.scorePercent}% < ${essayAlert.minPercent}%)`);
+      reasons.push(
+        `Discursiva recente abaixo do mínimo (${essayAlert.scorePercent}% < ${essayAlert.minPercent}%)`
+      );
     }
 
     if (reasons.length === 0)

@@ -82,8 +82,14 @@ export const TOOL_PAGES: readonly ToolPageModel[] = [
     ],
     relatedLinks: [
       { href: '/ferramentas/ciclo-de-estudos', label: 'Gerador de ciclo de estudos por peso' },
-      { href: '/ferramentas/meta-questoes-concurso', label: 'Calculadora de meta de questões até a prova' },
-      { href: '/guias/como-montar-ciclo-de-estudos', label: 'Guia: Como montar um ciclo de estudos' },
+      {
+        href: '/ferramentas/meta-questoes-concurso',
+        label: 'Calculadora de meta de questões até a prova',
+      },
+      {
+        href: '/guias/como-montar-ciclo-de-estudos',
+        label: 'Guia: Como montar um ciclo de estudos',
+      },
     ],
   },
   {
@@ -124,9 +130,18 @@ export const TOOL_PAGES: readonly ToolPageModel[] = [
       },
     ],
     relatedLinks: [
-      { href: '/guias/como-montar-ciclo-de-estudos', label: 'Guia: Como montar um ciclo de estudos' },
-      { href: '/ferramentas/horas-ate-a-prova', label: 'Calculadora de horas líquidas até a prova' },
-      { href: '/ferramentas/calculadora-peso-edital', label: 'Calculadora de nota ponderada por edital' },
+      {
+        href: '/guias/como-montar-ciclo-de-estudos',
+        label: 'Guia: Como montar um ciclo de estudos',
+      },
+      {
+        href: '/ferramentas/horas-ate-a-prova',
+        label: 'Calculadora de horas líquidas até a prova',
+      },
+      {
+        href: '/ferramentas/calculadora-peso-edital',
+        label: 'Calculadora de nota ponderada por edital',
+      },
     ],
   },
   {
@@ -166,9 +181,15 @@ export const TOOL_PAGES: readonly ToolPageModel[] = [
       },
     ],
     relatedLinks: [
-      { href: '/editais/pf-agente-policia', label: 'Edital PF Agente de Polícia (distribuição e tópicos)' },
+      {
+        href: '/editais/pf-agente-policia',
+        label: 'Edital PF Agente de Polícia (distribuição e tópicos)',
+      },
       { href: '/editais/prf-policial', label: 'Edital PRF Policial Rodoviário Federal' },
-      { href: '/ferramentas/calculadora-peso-edital', label: 'Calculadora de nota ponderada por peso do edital' },
+      {
+        href: '/ferramentas/calculadora-peso-edital',
+        label: 'Calculadora de nota ponderada por peso do edital',
+      },
     ],
   },
   {
@@ -209,7 +230,10 @@ export const TOOL_PAGES: readonly ToolPageModel[] = [
       },
     ],
     relatedLinks: [
-      { href: '/guias/como-estudar-por-edital-verticalizado', label: 'Guia: Como estudar por edital verticalizado' },
+      {
+        href: '/guias/como-estudar-por-edital-verticalizado',
+        label: 'Guia: Como estudar por edital verticalizado',
+      },
       { href: '/ferramentas/ciclo-de-estudos', label: 'Gerador de ciclo de estudos por peso' },
       { href: '/ferramentas/nota-liquida-cebraspe', label: 'Calculadora de nota líquida Cebraspe' },
     ],
@@ -252,8 +276,14 @@ export const TOOL_PAGES: readonly ToolPageModel[] = [
     ],
     relatedLinks: [
       { href: '/guias/caderno-de-erros-pratico', label: 'Guia: Caderno de erros prático' },
-      { href: '/ferramentas/horas-ate-a-prova', label: 'Calculadora de horas líquidas até a prova' },
-      { href: '/ferramentas/modelo-caderno-de-erros', label: 'Folha A4 de caderno de erros para imprimir' },
+      {
+        href: '/ferramentas/horas-ate-a-prova',
+        label: 'Calculadora de horas líquidas até a prova',
+      },
+      {
+        href: '/ferramentas/modelo-caderno-de-erros',
+        label: 'Folha A4 de caderno de erros para imprimir',
+      },
     ],
   },
   {
@@ -293,7 +323,10 @@ export const TOOL_PAGES: readonly ToolPageModel[] = [
       },
     ],
     relatedLinks: [
-      { href: '/guias/planilha-de-estudos-vs-extrato', label: 'Planilha de estudos vs. Extrato de Estudos' },
+      {
+        href: '/guias/planilha-de-estudos-vs-extrato',
+        label: 'Planilha de estudos vs. Extrato de Estudos',
+      },
       { href: '/guias/revisao-espacada-sm2-concursos', label: 'Guia: Revisão espaçada SM-2' },
       { href: '/ferramentas/ciclo-de-estudos', label: 'Gerador de ciclo de estudos por peso' },
     ],
@@ -336,9 +369,18 @@ export const TOOL_PAGES: readonly ToolPageModel[] = [
       },
     ],
     relatedLinks: [
-      { href: '/guias/caderno-de-erros-pratico', label: 'Guia: Caderno de erros prático em 4 campos' },
-      { href: '/guias/revisao-espacada-sm2-concursos', label: 'Guia: Revisão espaçada SM-2 para concursos' },
-      { href: '/ferramentas/meta-questoes-concurso', label: 'Calculadora de meta de questões até a prova' },
+      {
+        href: '/guias/caderno-de-erros-pratico',
+        label: 'Guia: Caderno de erros prático em 4 campos',
+      },
+      {
+        href: '/guias/revisao-espacada-sm2-concursos',
+        label: 'Guia: Revisão espaçada SM-2 para concursos',
+      },
+      {
+        href: '/ferramentas/meta-questoes-concurso',
+        label: 'Calculadora de meta de questões até a prova',
+      },
     ],
   },
   {
@@ -378,9 +420,18 @@ export const TOOL_PAGES: readonly ToolPageModel[] = [
       },
     ],
     relatedLinks: [
-      { href: '/guias/revisao-espacada-sm2-concursos', label: 'Guia: Revisão espaçada SM-2 para concursos' },
-      { href: '/ferramentas/horas-ate-a-prova', label: 'Calculadora de horas líquidas até a prova' },
-      { href: '/ferramentas/modelo-caderno-de-erros', label: 'Modelo imprimível de caderno de erros' },
+      {
+        href: '/guias/revisao-espacada-sm2-concursos',
+        label: 'Guia: Revisão espaçada SM-2 para concursos',
+      },
+      {
+        href: '/ferramentas/horas-ate-a-prova',
+        label: 'Calculadora de horas líquidas até a prova',
+      },
+      {
+        href: '/ferramentas/modelo-caderno-de-erros',
+        label: 'Modelo imprimível de caderno de erros',
+      },
     ],
   },
 ];
@@ -496,7 +547,12 @@ export function renderToolIndexHtml(tools: readonly ToolPageModel[] = TOOL_PAGES
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Extrato de Estudos', item: `${SITE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: 'Ferramentas', item: `${SITE_URL}/ferramentas` },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Ferramentas',
+            item: `${SITE_URL}/ferramentas`,
+          },
         ],
       },
     ],
@@ -572,7 +628,12 @@ export function renderToolPageHtml(
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Extrato de Estudos', item: `${SITE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: 'Ferramentas', item: `${SITE_URL}/ferramentas` },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Ferramentas',
+            item: `${SITE_URL}/ferramentas`,
+          },
           { '@type': 'ListItem', position: 3, name: tool.title, item: canonical },
         ],
       },

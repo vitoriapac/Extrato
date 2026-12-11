@@ -80,7 +80,10 @@ test('overdueCount informado pelo seletor prevalece sobre o cálculo local', () 
 });
 
 test('Plano de hoje vem de planMinutes e some sem plano', () => {
-  const comPlano = buildCockpitSidebarViewModel(state, todayISO, { goalMinutes: 120, planMinutes: 80 });
+  const comPlano = buildCockpitSidebarViewModel(state, todayISO, {
+    goalMinutes: 120,
+    planMinutes: 80,
+  });
   assert.equal(comPlano.todayGoal.planFormatted, '1 h 20 min');
   assert.equal(comPlano.todayGoal.plannedFormatted, '2 h');
 

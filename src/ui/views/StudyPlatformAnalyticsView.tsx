@@ -12,15 +12,15 @@ export interface StudyPlatformAnalyticsViewProps {
 /**
  * Visão agregada de analytics de estudo da plataforma (horas, acurácia, revisões e disciplinas).
  */
-export function StudyPlatformAnalyticsView({
-  model,
-  windowDays,
-}: StudyPlatformAnalyticsViewProps) {
+export function StudyPlatformAnalyticsView({ model, windowDays }: StudyPlatformAnalyticsViewProps) {
   const { kpis, dailyTrend, topSubjects } = model;
 
   return (
     <div className="space-y-6">
-      <section aria-label="Indicadores agregados de estudo" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section
+        aria-label="Indicadores agregados de estudo"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+      >
         <MetricCard
           label={`Horas estudadas (${windowDays}d)`}
           value={`${kpis.totalHours.toLocaleString('pt-BR')}h`}

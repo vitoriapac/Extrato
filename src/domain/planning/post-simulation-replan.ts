@@ -40,7 +40,9 @@ export function buildPostSimulationReplan({
     };
   const subjectMap = new Map(subjects.map(item => [item.id, item]));
   const blueprintMap = new Map(
-    (blueprintSubjects || []).filter(item => item?.subjectId).map(item => [item.subjectId as string, item])
+    (blueprintSubjects || [])
+      .filter(item => item?.subjectId)
+      .map(item => [item.subjectId as string, item])
   );
   const failedBlockIds = new Set(
     blocksBelowMinimum((simulation || {}) as ScoredSimulation, blocks, blueprintSubjects).map(
@@ -74,18 +76,16 @@ export function buildPostSimulationReplan({
           belowMinimum = belowSubjectMin || belowBlockMin,
           isTimeShortageTarget = Boolean(
             shortageId &&
-              blankByTime > 0 &&
-              (row.subjectId === shortageId || bp?.blockId === shortageId)
+            blankByTime > 0 &&
+            (row.subjectId === shortageId || bp?.blockId === shortageId)
           ),
           rowTotal = Math.max(1, Number(row.total) || 1),
           answeredTotal = Math.max(1, rowTotal - Math.min(blankByTime, rowTotal)),
           answeredAccuracy = Math.round(((Number(row.correct) || 0) / answeredTotal) * 100),
           primarilyTimeShortage =
-            isTimeShortageTarget &&
-            (blankByTime / rowTotal >= 0.25 || answeredAccuracy >= 70),
+            isTimeShortageTarget && (blankByTime / rowTotal >= 0.25 || answeredAccuracy >= 70),
           rawRequestedMinutes = accuracy < 50 || belowMinimum ? 30 : accuracy < 70 ? 15 : 0,
-          requestedMinutes =
-            primarilyTimeShortage && !belowMinimum ? 0 : rawRequestedMinutes,
+          requestedMinutes = primarilyTimeShortage && !belowMinimum ? 0 : rawRequestedMinutes,
           weightedLoss = (100 - accuracy) * weight;
         if (primarilyTimeShortage && rawRequestedMinutes > 0) {
           pacingNotices.push(

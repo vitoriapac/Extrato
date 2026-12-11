@@ -108,6 +108,9 @@ jobs:
       - name: Static type check (JSDoc/tsc)
         if: needs.changes.outputs.docs_only != 'true' && (matrix.shard == '1/1' || matrix.shard == '1/4')
         run: npm run check:types
+      - name: Lint and format check
+        if: needs.changes.outputs.docs_only != 'true' && (matrix.shard == '1/1' || matrix.shard == '1/4')
+        run: npm run lint && npm run check:format
       - name: Cache Playwright Chromium
         if: needs.changes.outputs.docs_only != 'true'
         uses: actions/cache@v4

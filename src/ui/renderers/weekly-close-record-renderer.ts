@@ -81,7 +81,8 @@ export function renderWeeklyCloseRecord({
       // Salvar o retrato fecha a semana como um extrato carimbado: o que ficou guardado e o passo seguinte.
       const frozen = weeklyCloseFigures(previous.weeklyClose, formatMinutes)
         .map(
-          ([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`
+          ([label, value]) =>
+            `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`
         )
         .join('');
       const hasPriorities = Boolean((close.priorities || []).length);

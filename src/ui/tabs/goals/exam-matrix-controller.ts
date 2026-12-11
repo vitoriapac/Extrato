@@ -240,7 +240,8 @@ export function createExamMatrixController(ctx: ExamMatrixControllerContext) {
       topics: ctx.examScopedTopics(),
       blueprint: state.examBlueprint,
     });
-    if (quality) mountPreact(h(HtmlFragment, { html: renderExamDataQuality(qualityModel) }), quality);
+    if (quality)
+      mountPreact(h(HtmlFragment, { html: renderExamDataQuality(qualityModel) }), quality);
 
     const scopedTopics = ctx.examScopedTopics();
     const overview = ctx.document.getElementById('examIntelligenceOverview');

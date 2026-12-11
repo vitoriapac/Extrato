@@ -246,14 +246,19 @@ await writeOrCheck(
   'index.html',
   generatedIndex.replace(
     appScriptTag,
-    startupChunks.map(path => `${indentation}<link rel="modulepreload" href="${path}">\n`).join('') +
-      `${indentation}<script type="module" src="src/app.bundle.js?v=`
+    startupChunks
+      .map(path => `${indentation}<link rel="modulepreload" href="${path}">\n`)
+      .join('') + `${indentation}<script type="module" src="src/app.bundle.js?v=`
   )
 );
 const seoOutputs = JSON.parse(
   execFileSync(
     process.execPath,
-    ['--import', './scripts/ts-resolve-hook.mjs', resolve(projectRoot, 'scripts/render-public-seo.mjs')],
+    [
+      '--import',
+      './scripts/ts-resolve-hook.mjs',
+      resolve(projectRoot, 'scripts/render-public-seo.mjs'),
+    ],
     { cwd: projectRoot, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
   )
 );
@@ -267,11 +272,18 @@ await writeOrCheck('privacidade.html', seoOutputs.privacyHtml);
 await writeOrCheck('termos.html', seoOutputs.termsHtml);
 await writeOrCheck('sitemap.xml', seoOutputs.sitemapXml);
 await writeOrCheck('llms.txt', seoOutputs.llmsTxt);
-await writeOrCheck('analytics.html', normalizedAnalytics.replaceAll(versionPlaceholder, buildVersion));
+await writeOrCheck(
+  'analytics.html',
+  normalizedAnalytics.replaceAll(versionPlaceholder, buildVersion)
+);
 await writeOrCheck('mentor.html', normalizedMentor.replaceAll(versionPlaceholder, buildVersion));
 const catalogIndexJs = execFileSync(
   process.execPath,
-  ['--import', './scripts/ts-resolve-hook.mjs', resolve(projectRoot, 'scripts/build-catalog-index.mjs')],
+  [
+    '--import',
+    './scripts/ts-resolve-hook.mjs',
+    resolve(projectRoot, 'scripts/build-catalog-index.mjs'),
+  ],
   { cwd: projectRoot, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
 );
 await writeOrCheck('src/exam-catalog.bundle.js', catalogIndexJs);

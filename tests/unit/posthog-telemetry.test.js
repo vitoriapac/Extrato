@@ -91,7 +91,10 @@ test('createAppTelemetryCoordinator envia para PostHog e Supabase app_usage_even
     },
   });
 
-  const outcome = await coordinator.track('tab_viewed', { tabId: 'hoje', featureKey: 'today_plan' });
+  const outcome = await coordinator.track('tab_viewed', {
+    tabId: 'hoje',
+    featureKey: 'today_plan',
+  });
   assert.equal(outcome.posthogSent, true);
   assert.equal(outcome.supabaseSent, true);
   assert.equal(requests.length, 2);
@@ -135,9 +138,13 @@ test('createAppTelemetryCoordinator não grava no Supabase sem consentimento e a
 });
 
 test('erros do cliente: no máximo 5 por página, mensagem e origem truncadas', async () => {
-  const { createClientErrorReporter } = await import('../../src/application/telemetry/posthog-client.js');
+  const { createClientErrorReporter } =
+    await import('../../src/application/telemetry/posthog-client.js');
   const calls = [];
-  const report = createClientErrorReporter(async (event, props) => { calls.push([event, props]); return true; });
+  const report = createClientErrorReporter(async (event, props) => {
+    calls.push([event, props]);
+    return true;
+  });
   report('error', new Error('m'.repeat(300)), 'https://x.com/app.js?token=abc');
   for (let i = 0; i < 10; i++) report('unhandledrejection', 'falhou');
   assert.equal(calls.length, 5);

@@ -54,9 +54,7 @@ export function createQuestionsController(opts: QuestionsControllerOptions) {
 
   function getSortedQuestions(): QuestionItem[] {
     const source = opts.filteredQuestions ?? opts.state.questoes ?? [];
-    return [...source].sort((a, b) =>
-      (b.date || '').localeCompare(a.date || '')
-    );
+    return [...source].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }
 
   function getSortedSimulations(): SimulationItem[] {

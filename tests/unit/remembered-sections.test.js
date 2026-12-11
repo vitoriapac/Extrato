@@ -52,7 +52,14 @@ test('seções lembradas: restaura chave legada studytrack.sectionsOpen quando a
 });
 
 test('seções lembradas: armazenamento indisponível não quebra e âncora abre a seção', () => {
-  const broken = { getItem() { throw new Error('bloqueado'); }, setItem() { throw new Error('bloqueado'); } };
+  const broken = {
+    getItem() {
+      throw new Error('bloqueado');
+    },
+    setItem() {
+      throw new Error('bloqueado');
+    },
+  };
   const s = section('x', 'wide');
   initRememberedSections({ root: root([s]), storage: broken, wide: false });
   s.toggle(true);

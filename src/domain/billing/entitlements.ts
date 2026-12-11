@@ -127,7 +127,8 @@ export function calculateCardInstallments(
       installmentFormatted: perMonthFormatted,
       totalCents,
       totalFormatted,
-      label: i === 1 ? `1x de ${totalFormatted} à vista` : `${i}x de ${perMonthFormatted} sem juros`,
+      label:
+        i === 1 ? `1x de ${totalFormatted} à vista` : `${i}x de ${perMonthFormatted} sem juros`,
     });
   }
   return list;

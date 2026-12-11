@@ -8,13 +8,7 @@ import { editalPageIdFromSearch } from '../exams/edital-page-ids.js';
 export const FIRST_TOUCH_STORAGE_KEY = 'extrato:acquisition-first-touch:v1';
 
 export type EntryOrigin =
-  | 'edital_page'
-  | 'edital_hub'
-  | 'guide_page'
-  | 'tool_page'
-  | 'landing'
-  | 'external'
-  | 'direct';
+  'edital_page' | 'edital_hub' | 'guide_page' | 'tool_page' | 'landing' | 'external' | 'direct';
 
 export interface AcquisitionContext {
   entryOrigin: EntryOrigin;
@@ -30,7 +24,10 @@ type KeyValueStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 function sanitizeToken(value: string | null, maxLength = 64): string | undefined {
   if (!value) return undefined;
-  const cleaned = value.trim().replace(/[^a-zA-Z0-9._:/-]/g, '').slice(0, maxLength);
+  const cleaned = value
+    .trim()
+    .replace(/[^a-zA-Z0-9._:/-]/g, '')
+    .slice(0, maxLength);
   return cleaned || undefined;
 }
 
@@ -99,9 +96,7 @@ export function extractAcquisitionContext({
 }
 
 function hasStrongSignal(ctx: AcquisitionContext): boolean {
-  return Boolean(
-    ctx.entryOrigin !== 'direct' || ctx.utmSource || ctx.editalId || ctx.referrerHost
-  );
+  return Boolean(ctx.entryOrigin !== 'direct' || ctx.utmSource || ctx.editalId || ctx.referrerHost);
 }
 
 /**
@@ -126,9 +121,7 @@ export function resolveFirstTouchAttribution(
   }
 
   const chosen =
-    saved && (hasStrongSignal(saved) || !hasStrongSignal(currentContext))
-      ? saved
-      : currentContext;
+    saved && (hasStrongSignal(saved) || !hasStrongSignal(currentContext)) ? saved : currentContext;
 
   if (!saved || chosen !== saved) {
     try {

@@ -80,7 +80,9 @@ test('WeeklyShareCardModal renderiza prévia limpa e sem emojis', () => {
   const data = buildWeeklyShareCardData({
     displayName: 'Ana',
     todayLocalDate: '2026-12-03',
-    sessions: [{ date: '2026-12-03', durationMinutes: 75, questionsTotal: 20, questionsCorrect: 18 }],
+    sessions: [
+      { date: '2026-12-03', durationMinutes: 75, questionsTotal: 20, questionsCorrect: 18 },
+    ],
   });
   const html = renderToString(h(WeeklyShareCardModal, { open: true, onClose: () => {}, data }));
   assert.match(html, /Extrato da Semana/);

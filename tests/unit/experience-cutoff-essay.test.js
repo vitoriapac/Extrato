@@ -16,7 +16,11 @@ test('resolveExperienceDensity — alterna entre Modo Essencial e Modo Analític
   assert.equal(mature.mode, 'full');
   assert.equal(mature.showAdvancedOverviewGrids, true);
 
-  const forcedEssential = resolveExperienceDensity({ mode: 'essential', questionCount: 500, daysSinceStart: 100 });
+  const forcedEssential = resolveExperienceDensity({
+    mode: 'essential',
+    questionCount: 500,
+    daysSinceStart: 100,
+  });
   assert.equal(forcedEssential.isEssential, true);
   assert.equal(forcedEssential.label, 'Modo Essencial');
 });

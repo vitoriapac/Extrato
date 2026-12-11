@@ -39,7 +39,13 @@ test('baseline visual da ação principal no desktop', async ({ page }) => {
   expect(action.x + action.width).toBeLessThanOrEqual(attention.x + 1);
   expect(action.y).toBe(attention.y);
   if (process.platform === 'win32') {
-    await page.locator('.sticky-shell, .bottom-nav, #demoBanner, #backToTopBtn, .skip-link, #saveIndicator').evaluateAll(elements => elements.forEach(element => { element.style.visibility = 'hidden'; }));
+    await page
+      .locator('.sticky-shell, .bottom-nav, #demoBanner, #backToTopBtn, .skip-link, #saveIndicator')
+      .evaluateAll(elements =>
+        elements.forEach(element => {
+          element.style.visibility = 'hidden';
+        })
+      );
     await expect(page.locator('.overview-now')).toHaveScreenshot(
       screenshotName('agora-desktop-light.png'),
       screenshotOptions
@@ -58,7 +64,13 @@ test('baseline visual da ação principal no mobile escuro', async ({ page }) =>
     )
   ).toBeLessThanOrEqual(1);
   if (process.platform === 'win32') {
-    await page.locator('.sticky-shell, .bottom-nav, #demoBanner, #backToTopBtn, .skip-link, #saveIndicator').evaluateAll(elements => elements.forEach(element => { element.style.visibility = 'hidden'; }));
+    await page
+      .locator('.sticky-shell, .bottom-nav, #demoBanner, #backToTopBtn, .skip-link, #saveIndicator')
+      .evaluateAll(elements =>
+        elements.forEach(element => {
+          element.style.visibility = 'hidden';
+        })
+      );
     await expect(page.locator('.overview-now')).toHaveScreenshot(
       screenshotName('agora-mobile-dark.png'),
       screenshotOptions

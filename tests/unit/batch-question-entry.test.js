@@ -10,7 +10,13 @@ test('buildBatchQuestionRecords cria registros válidos por tópico ignorando li
     retry: false,
     scoringMode: 'padrao',
     rows: [
-      { topicId: 't-atos', topicName: 'Atos Administrativos', resolved: 15, correct: 12, errorCategory: 'pegadinha' },
+      {
+        topicId: 't-atos',
+        topicName: 'Atos Administrativos',
+        resolved: 15,
+        correct: 12,
+        errorCategory: 'pegadinha',
+      },
       { topicId: 't-lic', topicName: 'Licitações', resolved: 0, correct: 0 },
       { topicId: null, topicName: 'Geral', resolved: 10, correct: 10 },
     ],

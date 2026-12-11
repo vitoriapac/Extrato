@@ -66,10 +66,8 @@ export function calculateFreshVsRetryStats(
   }
 
   const totalResolved = freshResolved + retryResolved;
-  const freshPercent =
-    totalResolved > 0 ? Math.round((freshResolved / totalResolved) * 100) : null;
-  const retryPercent =
-    totalResolved > 0 ? Math.round((retryResolved / totalResolved) * 100) : null;
+  const freshPercent = totalResolved > 0 ? Math.round((freshResolved / totalResolved) * 100) : null;
+  const retryPercent = totalResolved > 0 ? Math.round((retryResolved / totalResolved) * 100) : null;
 
   return {
     windowDays: days,

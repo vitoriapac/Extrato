@@ -484,21 +484,24 @@ const activateInitialTab = () => {
   openEditalFromPublicPage();
   openCycleFromFreeTool();
   if (/(?:horas_calc|questoes_calc|pesos_calc|revisao_sim)=1/.test(location.search)) {
-    void import('./bootstrap/free-tool-handoff.js').then(({ consumeAnyFreeToolHandoffFromLocation }) =>
-      consumeAnyFreeToolHandoffFromLocation({
-        location,
-        history,
-        localStorage,
-        document,
-        isDemoMode: IS_DEMO_MODE,
-        showToast,
-        onLoadHoursDraft: handoff => uiControllers.goalsTabController?.loadHoursDraftFromTool(handoff),
-        onLoadQuestionGoalDraft: handoff =>
-          uiControllers.goalsTabController?.loadQuestionGoalDraftFromTool(handoff),
-        onLoadExamWeightsDraft: handoff =>
-          uiControllers.goalsTabController?.loadExamWeightsDraftFromTool(handoff),
-        onLoadSm2Preview: handoff => uiControllers.goalsTabController?.loadSm2PreviewFromTool(handoff),
-      })
+    void import('./bootstrap/free-tool-handoff.js').then(
+      ({ consumeAnyFreeToolHandoffFromLocation }) =>
+        consumeAnyFreeToolHandoffFromLocation({
+          location,
+          history,
+          localStorage,
+          document,
+          isDemoMode: IS_DEMO_MODE,
+          showToast,
+          onLoadHoursDraft: handoff =>
+            uiControllers.goalsTabController?.loadHoursDraftFromTool(handoff),
+          onLoadQuestionGoalDraft: handoff =>
+            uiControllers.goalsTabController?.loadQuestionGoalDraftFromTool(handoff),
+          onLoadExamWeightsDraft: handoff =>
+            uiControllers.goalsTabController?.loadExamWeightsDraftFromTool(handoff),
+          onLoadSm2Preview: handoff =>
+            uiControllers.goalsTabController?.loadSm2PreviewFromTool(handoff),
+        })
     );
   }
   scheduleAchievementCheck();
@@ -512,14 +515,22 @@ function openEditalFromPublicPage() {
   const params = new URLSearchParams(location.search);
   params.delete('edital');
   const query = params.toString();
-  history.replaceState(history.state, '', location.pathname + (query ? `?${query}` : '') + location.hash);
+  history.replaceState(
+    history.state,
+    '',
+    location.pathname + (query ? `?${query}` : '') + location.hash
+  );
   document.dispatchEvent(
     new CustomEvent('extrato:telemetry', {
-      detail: { event: 'landing_cta_click', properties: { featureKey: `edital_import:${editalId}` } },
+      detail: {
+        event: 'landing_cta_click',
+        properties: { featureKey: `edital_import:${editalId}` },
+      },
     })
   );
   // Na demo a importação fica bloqueada; o edital vale para os dados reais.
-  if (!IS_DEMO_MODE) void importControllers.examImportModalController.openExamImport(editalId, 'public_page');
+  if (!IS_DEMO_MODE)
+    void importControllers.examImportModalController.openExamImport(editalId, 'public_page');
 }
 
 // "Usar este ciclo no meu plano" do gerador público chega como ?ciclo_gerador=1 com o ciclo no
@@ -529,7 +540,11 @@ function openCycleFromFreeTool() {
   if (params.get(CYCLE_HANDOFF_PARAM) !== '1') return;
   params.delete(CYCLE_HANDOFF_PARAM);
   const query = params.toString();
-  history.replaceState(history.state, '', location.pathname + (query ? `?${query}` : '') + location.hash);
+  history.replaceState(
+    history.state,
+    '',
+    location.pathname + (query ? `?${query}` : '') + location.hash
+  );
   let raw: string | null = null;
   try {
     raw = localStorage.getItem(CYCLE_HANDOFF_STORAGE_KEY);
@@ -540,7 +555,10 @@ function openCycleFromFreeTool() {
   const handoff = parseCycleHandoff(raw, Date.now());
   document.dispatchEvent(
     new CustomEvent('extrato:telemetry', {
-      detail: { event: 'landing_cta_click', properties: { featureKey: 'tool_cycle_handoff', found: Boolean(handoff) } },
+      detail: {
+        event: 'landing_cta_click',
+        properties: { featureKey: 'tool_cycle_handoff', found: Boolean(handoff) },
+      },
     })
   );
   if (IS_DEMO_MODE) {

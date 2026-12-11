@@ -42,8 +42,7 @@ export function PerformancePageNav({
   onSelectSection,
 }: PerformancePageNavProps): JSX.Element {
   const activeGroup =
-    PERFORMANCE_GROUPS.find(group => groupHas(group, activeSection)) ||
-    PERFORMANCE_GROUPS[0];
+    PERFORMANCE_GROUPS.find(group => groupHas(group, activeSection)) || PERFORMANCE_GROUPS[0];
   lastSectionByGroup.set(activeGroup.key, activeSection);
 
   const primaryItems: TabItem[] = PERFORMANCE_GROUPS.map((group, index) => {

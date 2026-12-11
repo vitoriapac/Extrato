@@ -186,7 +186,9 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
   /** Seleção que cabe no plano: disciplinas novas além do limite ficam fora da prévia e da importação. */
   function selectionWithinLimit() {
     const full = editalImportFacade.preview(examImportState.subjectIds, examImportState.topicIds);
-    const activeCount = (ctx.state.subjects || []).filter((s: { archived?: boolean }) => !s?.archived).length;
+    const activeCount = (ctx.state.subjects || []).filter(
+      (s: { archived?: boolean }) => !s?.archived
+    ).length;
     const entries: Array<{ existing?: unknown; subject: { id: string; name: string } }> =
       full?.selection || [];
     const newSubjects = entries.filter(entry => !entry.existing).map(entry => entry.subject);
@@ -206,7 +208,8 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
     const back = ctx.document.getElementById('examImportBackBtn');
     const next = ctx.document.getElementById('examImportNextBtn') as HTMLButtonElement | null;
     const preset = selectedExamPreset();
-    const limited = examImportState.step === 2 || examImportState.step === 3 ? selectionWithinLimit() : null;
+    const limited =
+      examImportState.step === 2 || examImportState.step === 3 ? selectionWithinLimit() : null;
     const stepLimitNotice =
       limited && limited.beyondLimit.length
         ? {
@@ -269,7 +272,9 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
       const preset = ctx.EXAM_PRESETS.find(item => item.id === requestedId) || ctx.EXAM_PRESETS[0];
       // Concurso já escolhido (página pública ou passo 1 do assistente): não pedir de novo.
       const chosenPreset =
-        (origin === 'public_page' || origin === 'onboarding') && Boolean(requestedId) && preset?.id === requestedId;
+        (origin === 'public_page' || origin === 'onboarding') &&
+        Boolean(requestedId) &&
+        preset?.id === requestedId;
       if (chosenPreset && ctx.ensureExamPreset) {
         await ctx.ensureExamPreset(preset.id);
       }
@@ -279,11 +284,7 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
         preset,
         ctx.document.activeElement as HTMLElement | null
       );
-      if (
-        chosenPreset &&
-        Array.isArray(preset.subjects) &&
-        preset.subjects.length > 0
-      ) {
+      if (chosenPreset && Array.isArray(preset.subjects) && preset.subjects.length > 0) {
         examImportState.step = 2;
         selectExamTopics(examImportState, preset, () => true);
       }

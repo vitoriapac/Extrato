@@ -88,9 +88,9 @@ export function ShiftEnergyCard({
               {peakShift && <Badge variant="success">Melhor rendimento observado</Badge>}
             </div>
             <p class="text-xs text-content-secondary m-0 mt-1">
-              <WindowBadge kind="history" title="Todo o histórico registrado" /> Horas e acerto,
-              sem o filtro de período (
-              {formatStudyMinutes(totalStudyMinutes ?? totalStudyHours * 60)} no total).
+              <WindowBadge kind="history" title="Todo o histórico registrado" /> Horas e acerto, sem
+              o filtro de período ({formatStudyMinutes(totalStudyMinutes ?? totalStudyHours * 60)}{' '}
+              no total).
               {periodFocus && (
                 <>
                   {' '}
@@ -127,7 +127,8 @@ export function ShiftEnergyCard({
                 <div class="flex justify-between items-center text-xs text-content-secondary">
                   <span>Horas de estudo:</span>
                   <span class="font-mono font-medium text-content-primary">
-                    {formatStudyMinutes(shift.studyMinutes ?? shift.hoursSpent * 60)} ({shift.timePercent}%)
+                    {formatStudyMinutes(shift.studyMinutes ?? shift.hoursSpent * 60)} (
+                    {shift.timePercent}%)
                   </span>
                 </div>
                 <div

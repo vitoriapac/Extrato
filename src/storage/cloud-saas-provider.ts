@@ -8,10 +8,7 @@
  * 4. Observabilidade do estado de sincronização ('synced', 'syncing', 'pending', 'offline', 'error').
  */
 
-import {
-  decryptPayload,
-  encryptPayload,
-} from '../core/crypto-utils.js';
+import { decryptPayload, encryptPayload } from '../core/crypto-utils.js';
 import type { AppState } from '../core/types.js';
 
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'pending' | 'offline' | 'error';
@@ -79,7 +76,8 @@ export interface CloudVersionSummary {
  * shortcut: cópia de summarizeState em supabase/functions/_shared (a função não importa src/); mudar os dois juntos.
  */
 export function summarizeAppState(state: unknown): CloudVersionSummary | null {
-  if (!state || typeof state !== 'object' || (state as { encrypted?: unknown }).encrypted) return null;
+  if (!state || typeof state !== 'object' || (state as { encrypted?: unknown }).encrypted)
+    return null;
   const data = state as Record<string, unknown>;
   const list = (key: string) => (Array.isArray(data[key]) ? (data[key] as unknown[]) : []);
   const subjects = list('subjects');
@@ -159,12 +157,19 @@ export function createCloudSaaSProvider({
 
   const checkOnline =
     config.isOnline ??
-    (() => (typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean' ? navigator.onLine : true));
+    (() =>
+      typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean'
+        ? navigator.onLine
+        : true);
 
   let currentStatus: SyncStatus = 'idle';
   // Por conta: a base de outra conta no mesmo navegador faria o envio passar por cima da nuvem errada.
-  const lastSyncedKey = config.accountId ? `${LAST_SYNCED_KEY}:${config.accountId}` : LAST_SYNCED_KEY;
-  const pendingSyncKey = config.accountId ? `${PENDING_SYNC_KEY}:${config.accountId}` : PENDING_SYNC_KEY;
+  const lastSyncedKey = config.accountId
+    ? `${LAST_SYNCED_KEY}:${config.accountId}`
+    : LAST_SYNCED_KEY;
+  const pendingSyncKey = config.accountId
+    ? `${PENDING_SYNC_KEY}:${config.accountId}`
+    : PENDING_SYNC_KEY;
   let lastSyncedAt: string | null = storage?.getItem(lastSyncedKey) || null;
   let lastError: string | null = null;
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -289,10 +294,7 @@ export function createCloudSaaSProvider({
 
       let payloadJson: unknown = state;
       if (config.encryptionPassphrase) {
-        const envelope = await encryptPayload(
-          JSON.stringify(state),
-          config.encryptionPassphrase
-        );
+        const envelope = await encryptPayload(JSON.stringify(state), config.encryptionPassphrase);
         payloadJson = {
           schemaVersion: state.schemaVersion || 1,
           encrypted: true,
@@ -334,7 +336,8 @@ export function createCloudSaaSProvider({
           } catch {
             // Ignora erro
           }
-          const message = 'Envio cancelado: a nuvem tem bem mais dados que este aparelho e foi mantida.';
+          const message =
+            'Envio cancelado: a nuvem tem bem mais dados que este aparelho e foi mantida.';
           notifyStatus('error', message);
           return { success: false, error: message };
         }
@@ -364,8 +367,7 @@ export function createCloudSaaSProvider({
         checksum: data.checksum,
       };
     } catch (err) {
-      const message =
-        errorText(err, 'Falha de rede.');
+      const message = errorText(err, 'Falha de rede.');
       markPendingSync(true);
       notifyStatus(checkOnline() ? 'error' : 'offline', message);
       return { success: false, error: message };
@@ -402,19 +404,11 @@ export function createCloudSaaSProvider({
       let stateData = data.stateJson || data.state || null;
 
       // Descriptografia E2EE se aplicável
-      if (
-        stateData &&
-        typeof stateData === 'object' &&
-        stateData.encrypted &&
-        stateData.envelope
-      ) {
+      if (stateData && typeof stateData === 'object' && stateData.encrypted && stateData.envelope) {
         if (!config.encryptionPassphrase) {
           throw new Error('Estado remoto está criptografado, mas a senha E2EE não foi informada.');
         }
-        const plainJson = await decryptPayload(
-          stateData.envelope,
-          config.encryptionPassphrase
-        );
+        const plainJson = await decryptPayload(stateData.envelope, config.encryptionPassphrase);
         stateData = JSON.parse(plainJson);
       }
 
@@ -426,15 +420,17 @@ export function createCloudSaaSProvider({
         checksum: data.checksum,
       };
     } catch (err) {
-      const message =
-        errorText(err, 'Falha de rede.');
+      const message = errorText(err, 'Falha de rede.');
       notifyStatus('error', message);
       return { success: false, error: message };
     }
   }
 
   async function decryptIfNeeded(stateData: unknown): Promise<unknown> {
-    const envelope = stateData as { encrypted?: unknown; envelope?: Parameters<typeof decryptPayload>[0] } | null;
+    const envelope = stateData as {
+      encrypted?: unknown;
+      envelope?: Parameters<typeof decryptPayload>[0];
+    } | null;
     if (envelope && typeof envelope === 'object' && envelope.encrypted && envelope.envelope) {
       if (!config.encryptionPassphrase) {
         throw new Error('Estado remoto está criptografado, mas a senha E2EE não foi informada.');
@@ -447,12 +443,14 @@ export function createCloudSaaSProvider({
   async function listVersions(): Promise<CloudVersionItem[] | null> {
     if (!config.apiUrl || !checkOnline()) return null;
     try {
-      const response = await fetch(buildEndpoint('versions'), { method: 'GET', headers: await buildHeaders() });
+      const response = await fetch(buildEndpoint('versions'), {
+        method: 'GET',
+        headers: await buildHeaders(),
+      });
       if (!response.ok) return null;
       const data = await response.json();
-      const versions: Array<{ id?: unknown; createdAt?: unknown; summary?: unknown } | null> = Array.isArray(data?.versions)
-        ? data.versions
-        : [];
+      const versions: Array<{ id?: unknown; createdAt?: unknown; summary?: unknown } | null> =
+        Array.isArray(data?.versions) ? data.versions : [];
       return versions.flatMap(item =>
         item && typeof item.id === 'string' && typeof item.createdAt === 'string'
           ? [{ id: item.id, createdAt: item.createdAt, summary: readVersionSummary(item.summary) }]
@@ -470,7 +468,12 @@ export function createCloudSaaSProvider({
       const n = Number(raw[key]);
       return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
     };
-    return { subjects: count('subjects'), topics: count('topics'), sessions: count('sessions'), questions: count('questions') };
+    return {
+      subjects: count('subjects'),
+      topics: count('topics'),
+      sessions: count('sessions'),
+      questions: count('questions'),
+    };
   }
 
   async function fetchVersion(id: string): Promise<unknown> {

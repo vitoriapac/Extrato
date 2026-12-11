@@ -16,7 +16,10 @@ test('Planejamento tem 4 sub-abas e o link antigo de Metas abre "Prova e metas"'
   const { PLANNING_SUBTABS } = await import('../../src/ui/planning-subtabs.js');
   const { PLANNING_SUBTAB_DEFS } = await import('../../src/ui/components/PlanningSubtabsNav.js');
   assert.deepEqual([...PLANNING_SUBTABS], ['semana', 'prova', 'fechamento', 'historico']);
-  assert.deepEqual(PLANNING_SUBTAB_DEFS.map(item => item.id), ['semana', 'prova', 'fechamento', 'historico']);
+  assert.deepEqual(
+    PLANNING_SUBTAB_DEFS.map(item => item.id),
+    ['semana', 'prova', 'fechamento', 'historico']
+  );
   assert.equal(PLANNING_SUBTAB_DEFS.find(item => item.id === 'prova').label, 'Prova e metas');
   assert.equal(subtabFromHash('#planejamento/metas'), 'prova');
   assert.equal(subtabFromHash('#metas/metas'), 'prova');

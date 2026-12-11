@@ -17,7 +17,10 @@ const FILTER_PANELS: Readonly<Record<string, string>> = Object.freeze({
 });
 
 /** Opens or closes a list's filter panel and keeps its toggle's aria-expanded in sync. */
-export function toggleFilterPanel(doc: Pick<Document, 'getElementById' | 'querySelector'>, name: string) {
+export function toggleFilterPanel(
+  doc: Pick<Document, 'getElementById' | 'querySelector'>,
+  name: string
+) {
   const id = FILTER_PANELS[name];
   const panel = id ? doc.getElementById(id) : null;
   if (!panel) return false;

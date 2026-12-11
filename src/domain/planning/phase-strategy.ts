@@ -27,9 +27,10 @@ export function buildPhaseStrategyProposal({
   examBanca = null,
   activityMixOverride = null,
 }: Record<string, any> = {}) {
-  const phase = candidateProfile && candidateProfile !== 'iniciante'
-    ? resolveEffectiveExamPhase(daysToExam, candidateProfile)
-    : resolveExamPhase(daysToExam);
+  const phase =
+    candidateProfile && candidateProfile !== 'iniciante'
+      ? resolveEffectiveExamPhase(daysToExam, candidateProfile)
+      : resolveExamPhase(daysToExam);
   const unavailable = (reason: string) => ({ state: 'insufficient', reason, phase, version: 1 });
   if (
     !parseLocalDate(today) ||

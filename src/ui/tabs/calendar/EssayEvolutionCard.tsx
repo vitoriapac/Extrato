@@ -113,11 +113,12 @@ export function EssayEvolutionCard({
                           · {ESSAY_KIND_LABEL[entry.essayKind]}
                         </span>
                       )}
-                      {entry.essayScoringMode === 'cebraspe_linhas' && entry.errorsPerLine !== null && (
-                        <span class="ml-1.5 text-xs text-content-secondary">
-                          (Cebraspe · {entry.errorsPerLine} erros/linha)
-                        </span>
-                      )}
+                      {entry.essayScoringMode === 'cebraspe_linhas' &&
+                        entry.errorsPerLine !== null && (
+                          <span class="ml-1.5 text-xs text-content-secondary">
+                            (Cebraspe · {entry.errorsPerLine} erros/linha)
+                          </span>
+                        )}
                       {entry.essayTheme && (
                         <span class="block text-xs text-content-secondary line-clamp-2 sm:truncate">
                           Tema: {entry.essayTheme}

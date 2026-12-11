@@ -232,5 +232,7 @@ export type EditalPageId = (typeof EDITAL_PAGE_IDS)[number];
 /** Id do edital pedido em ?edital=, só se for um dos publicados. */
 export function editalPageIdFromSearch(search: string): EditalPageId | null {
   const value = new URLSearchParams(search).get('edital');
-  return (EDITAL_PAGE_IDS as readonly string[]).includes(value || '') ? (value as EditalPageId) : null;
+  return (EDITAL_PAGE_IDS as readonly string[]).includes(value || '')
+    ? (value as EditalPageId)
+    : null;
 }

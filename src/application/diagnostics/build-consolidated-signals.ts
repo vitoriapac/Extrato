@@ -195,7 +195,9 @@ export function buildConsolidatedSignals(input: any = {}) {
   // Revisão com urgência máxima (reviewUrgency 100 = 5 dias ou mais de atraso) sobe ao nível de crítico (D-B).
   const overdueReview = (row: Row) =>
     row.primarySignal === 'priority-review' &&
-    row.signals?.some((signal: Row) => signal.kind === 'priority-review' && Number(signal.metrics?.urgency) >= 100);
+    row.signals?.some(
+      (signal: Row) => signal.kind === 'priority-review' && Number(signal.metrics?.urgency) >= 100
+    );
   const queueRank = (row: Row) =>
     Math.max(SEVERITY_RANK[row.severity] ?? 0, overdueReview(row) ? SEVERITY_RANK.critical : 0);
   const needsAttention = (row: Row) => (row.state === 'attention' ? 1 : 0);

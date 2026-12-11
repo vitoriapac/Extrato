@@ -131,11 +131,7 @@ export function isFinalStretchNotebookFilter(filters: FlashcardFilters = {}): bo
  * Normaliza lista de tags: remove `#` inicial, espaços extras e duplicatas (case-insensitive).
  */
 export function normalizeFlashcardTags(tags: unknown): string[] {
-  const rawList = Array.isArray(tags)
-    ? tags
-    : typeof tags === 'string'
-      ? tags.split(',')
-      : [];
+  const rawList = Array.isArray(tags) ? tags : typeof tags === 'string' ? tags.split(',') : [];
   const out: string[] = [];
   const seen = new Set<string>();
   for (const raw of rawList) {
@@ -159,14 +155,20 @@ function normalizeAlternatives(
 ): string[] | undefined {
   if (questionType !== 'multiple_choice') return undefined;
   const list = Array.isArray(alternatives) ? alternatives : [];
-  return Array.from({ length: 5 }, (_, idx) => String(list[idx] ?? '').trim().slice(0, 2000));
+  return Array.from({ length: 5 }, (_, idx) =>
+    String(list[idx] ?? '')
+      .trim()
+      .slice(0, 2000)
+  );
 }
 
 function normalizeOptionCode(
   questionType: ErrorFlashcardQuestionType | undefined,
   value: unknown
 ): string | null {
-  const code = String(value ?? '').trim().toUpperCase();
+  const code = String(value ?? '')
+    .trim()
+    .toUpperCase();
   if (!code || questionType === 'open' || !questionType) return null;
   if (questionType === 'true_false') {
     return code === 'C' || code === 'E' ? code : null;
@@ -184,9 +186,7 @@ function addDaysToDate(dateStr: string, days: number): string {
 function getTodayString(): string {
   const now = new Date();
   return (
-    formatLocalDate(
-      new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0)
-    ) || ''
+    formatLocalDate(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0)) || ''
   );
 }
 
@@ -493,7 +493,9 @@ export function extractNormativeGroup(reference?: string | null): string | null 
   if (sumulaMatch) return `Súmula ${sumulaMatch[1].toUpperCase()}`;
   if (/\bS[uú]mula\b/i.test(raw)) return 'Súmula';
 
-  const leiMatch = raw.match(/\bLei(?:\s+(?:Complementar|Delegada|n[º°.]*))?\s*([\d.]+(?:\/\d{2,4})?)/i);
+  const leiMatch = raw.match(
+    /\bLei(?:\s+(?:Complementar|Delegada|n[º°.]*))?\s*([\d.]+(?:\/\d{2,4})?)/i
+  );
   if (leiMatch) return `Lei ${leiMatch[1]}`;
   if (/\bLei\b/i.test(raw)) return 'Lei';
 
@@ -523,7 +525,10 @@ export function groupFlashcardsByNorm(cards: ErrorFlashcard[] = []): NormativeGr
     map.set(group, entry);
   }
   return [...map.values()].sort(
-    (a, b) => b.pendingOrReviewing - a.pendingOrReviewing || b.total - a.total || a.group.localeCompare(b.group)
+    (a, b) =>
+      b.pendingOrReviewing - a.pendingOrReviewing ||
+      b.total - a.total ||
+      a.group.localeCompare(b.group)
   );
 }
 
@@ -613,7 +618,9 @@ export function filterFlashcards(
     if (filters.topicId && card.topicId !== filters.topicId) return false;
     if (filters.errorCategory && card.errorCategory !== filters.errorCategory) return false;
     if (filters.banca && filters.banca !== 'all') {
-      const cardBanca = String(card.banca || '').trim().toLowerCase();
+      const cardBanca = String(card.banca || '')
+        .trim()
+        .toLowerCase();
       if (cardBanca !== filters.banca.trim().toLowerCase()) return false;
     }
     if (filters.status && filters.status !== 'all' && card.status !== filters.status) return false;

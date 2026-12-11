@@ -74,12 +74,11 @@ export function renderOnboardingEntry(
         step.status ||
         (step.skipped
           ? 'skipped'
-          :
-        (step.complete === true || (step.complete == null && index < complete)
-          ? 'complete'
-          : step.id === next?.id
-            ? 'current'
-            : 'pending'));
+          : step.complete === true || (step.complete == null && index < complete)
+            ? 'complete'
+            : step.id === next?.id
+              ? 'current'
+              : 'pending');
       return `<li class="${status === 'complete' ? 'is-complete' : status === 'current' ? 'is-next' : ''}"${status === 'current' ? ' aria-current="step"' : ''}><span aria-hidden="true">${status === 'complete' ? '✓' : status === 'skipped' ? '—' : index + 1}</span><div class="onboarding-entry-step-copy"><em>${escapeHtml(step.label || entryStepLabels[step.id] || 'Etapa')}</em><small>${status === 'complete' ? 'Concluída' : status === 'skipped' ? 'Sem data' : status === 'current' ? 'Atual' : 'Pendente'}</small></div></li>`;
     })
     .join('');
@@ -282,9 +281,14 @@ export function renderOnboardingContent(
   const help = model.hasGoal
     ? copy.help
     : 'Sem data de prova, não dá para calcular o prazo e criar um plano semanal. Você pode abrir o app agora e informar a data depois em Planejamento.';
-  const examDate = /^\d{4}-\d{2}-\d{2}$/.test(model.examDate || '') ? model.examDate.split('-').reverse().join('/') : 'Não informada';
-  const subjectNames = (model.subjects || []).map((subject: any) => escapeHtml(subject.name)).join(', ');
-  const ratios = model.activityMixRatios || model.bancaStrategy?.ratios || { theory: 0.45, questions: 0.4, reviews: 0.15 };
+  const examDate = /^\d{4}-\d{2}-\d{2}$/.test(model.examDate || '')
+    ? model.examDate.split('-').reverse().join('/')
+    : 'Não informada';
+  const subjectNames = (model.subjects || [])
+    .map((subject: any) => escapeHtml(subject.name))
+    .join(', ');
+  const ratios = model.activityMixRatios ||
+    model.bancaStrategy?.ratios || { theory: 0.45, questions: 0.4, reviews: 0.15 };
   const tPct = Math.round((Number(ratios.theory) || 0) * 100);
   const qPct = Math.round((Number(ratios.questions) || 0) * 100);
   const rPct = Math.round((Number(ratios.reviews) || 0) * 100);
@@ -331,7 +335,11 @@ export function onboardingBlockedReason(model: Record<string, any>) {
         : id === 'plan'
           ? model.canCreatePlan || model.canExploreWithoutPlan
           : model.canAdvance;
-  return id === 'content' && model.manualDraftError ? model.manualDraftError : ready ? '' : BLOCKED_REASONS[id] || '';
+  return id === 'content' && model.manualDraftError
+    ? model.manualDraftError
+    : ready
+      ? ''
+      : BLOCKED_REASONS[id] || '';
 }
 /** Rótulo do botão de avançar; o controller o reaplica quando a data muda sem re-render. */
 export function onboardingNextLabel(model: Record<string, any>) {
@@ -359,5 +367,3 @@ function renderOnboardingButtons(model: Record<string, any>) {
     return `${previous}<button class="btn" data-guided-action="create-plan" ${model.canCreatePlan ? '' : 'disabled'}>Confirmar e criar meu plano</button>`;
   return `${previous}<button class="btn${onboardingNextLabel(model) === 'Continuar sem data' ? ' ghost' : ''}" data-guided-action="next" ${model.canAdvance ? '' : 'disabled'}>${onboardingNextLabel(model)}${renderIconSvg('arrow-right', { size: 14, className: 'icon-inline icon-inline--end' })}</button>`;
 }
-
-

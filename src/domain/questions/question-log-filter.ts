@@ -24,13 +24,17 @@ const PERIOD_DAYS: Record<Exclude<QuestionLogPeriod, 'all'>, number> = {
  * Filtra lotes de questões por período civil local, disciplina e banca mantendo o estado imutável.
  */
 export function filterQuestionLog<
-  T extends { date?: string; subjectId?: string | null; subjectRef?: string | null; banca?: string | null },
+  T extends {
+    date?: string;
+    subjectId?: string | null;
+    subjectRef?: string | null;
+    banca?: string | null;
+  },
 >(items: T[] = [], filters: QuestionLogFilters = DEFAULT_QUESTION_LOG_FILTERS, today = ''): T[] {
   const period = filters.period || 'all';
   const subjectId = filters.subjectId || '';
   const banca = filters.banca || '';
-  const cutoff =
-    period !== 'all' && today ? addLocalDays(today, 1 - PERIOD_DAYS[period]) : null;
+  const cutoff = period !== 'all' && today ? addLocalDays(today, 1 - PERIOD_DAYS[period]) : null;
 
   return items.filter(item => {
     if (cutoff && item.date) {

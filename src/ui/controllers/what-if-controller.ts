@@ -1,5 +1,8 @@
 import { h } from 'preact';
-import { guardEntitlementLimit, isEntitlementAllowed } from '../../application/billing/paywall-triggers.js';
+import {
+  guardEntitlementLimit,
+  isEntitlementAllowed,
+} from '../../application/billing/paywall-triggers.js';
 import { mountPreact, unmountPreact } from '../preact-mount.js';
 import type { WhatIfSimulatorModalProps } from '../forecasts/WhatIfSimulatorModal.js';
 
@@ -13,7 +16,8 @@ export function createWhatIfController(context: WhatIfControllerContext) {
   let isOpen = false;
   // Free: abre uma prévia com um cenário completo; os outros levam ao paywall.
   let previewOnly = false;
-  let loadedModal: typeof import('../forecasts/WhatIfSimulatorModal.js').WhatIfSimulatorModal | null = null;
+  let loadedModal:
+    typeof import('../forecasts/WhatIfSimulatorModal.js').WhatIfSimulatorModal | null = null;
   let loadingModal: Promise<void> | null = null;
 
   function renderModal() {

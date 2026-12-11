@@ -96,7 +96,10 @@ test('SessionModalSheet — usa BottomSheet + SelectField e alterna campos por a
   assert.ok(studyHtml.includes('ui-bottom-sheet--lg show'));
   assert.ok(studyHtml.includes('ui-bottom-sheet__handle'));
   assert.ok(studyHtml.includes('ui-bottom-sheet__footer'));
-  assert.equal((studyHtml.match(/<select\b[^>]*class="[^"]*ui-select-field__control/g) || []).length, 8);
+  assert.equal(
+    (studyHtml.match(/<select\b[^>]*class="[^"]*ui-select-field__control/g) || []).length,
+    8
+  );
   assert.ok(studyHtml.includes('id="sessionModalSubject"'));
   assert.ok(studyHtml.includes('id="sessionModalTopic"'));
   assert.ok(studyHtml.includes('id="sessionModalType"'));
@@ -290,7 +293,10 @@ test('Governança Onda 3 — zero emojis, zero hex solto, zero innerHTML/style e
     // Título de componente (folha, recolhível) não é tooltip nativo.
     const checkTitleSrc =
       file === 'src/ui/modals/SessionModalSheet.tsx'
-        ? src.replace("title={manual ? 'Registrar sessão manual' : 'Registrar sessão de estudo'}", '')
+        ? src.replace(
+            "title={manual ? 'Registrar sessão manual' : 'Registrar sessão de estudo'}",
+            ''
+          )
         : file === 'src/ui/tabs/today/TodayExecutionModeSwitch.tsx'
           ? src.replace('title={foldTitle}', '')
           : src;
@@ -315,7 +321,9 @@ test('Disciplinas: filtro por concurso só lista concursos configurados e some c
         name: 'Português',
         collapsed: true,
         archived: false,
-        topics: [{ id: 't1', name: 'Crase', status: 'Não iniciado', examTags: ['bb', 'tjsp', 'pc-sp'] }],
+        topics: [
+          { id: 't1', name: 'Crase', status: 'Não iniciado', examTags: ['bb', 'tjsp', 'pc-sp'] },
+        ],
       },
     ],
     archivedSubjects: [],

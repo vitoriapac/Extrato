@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { countActiveFilters, filterPanelLabel, toggleFilterPanel } from '../../src/ui/filter-panel.js';
+import {
+  countActiveFilters,
+  filterPanelLabel,
+  toggleFilterPanel,
+} from '../../src/ui/filter-panel.js';
 
 test('conta apenas filtros diferentes do estado inicial', () => {
   assert.equal(
@@ -16,7 +20,12 @@ test('conta apenas filtros diferentes do estado inicial', () => {
 
 test('botão Filtros abre e fecha o painel e atualiza aria-expanded', () => {
   const classes = new Set();
-  const panel = { classList: { contains: c => classes.has(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } };
+  const panel = {
+    classList: {
+      contains: c => classes.has(c),
+      toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)),
+    },
+  };
   const attrs = {};
   const toggle = { setAttribute: (k, v) => (attrs[k] = v) };
   const doc = /** @type {any} */ ({

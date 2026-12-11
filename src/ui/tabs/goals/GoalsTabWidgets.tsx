@@ -133,8 +133,8 @@ export function GoalsPaceEstimateCard({
         Nos últimos 14 dias você concluiu em média <strong>{rateLabel}</strong>.
       </div>
       <div class="pace-line">
-        Faltam <strong>{remaining}</strong> tópico{remaining === 1 ? '' : 's'} — no ritmo atual, você
-        termina em{' '}
+        Faltam <strong>{remaining}</strong> tópico{remaining === 1 ? '' : 's'} — no ritmo atual,
+        você termina em{' '}
         <strong>
           {daysNeeded} dia{daysNeeded === 1 ? '' : 's'}
         </strong>{' '}

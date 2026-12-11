@@ -24,7 +24,8 @@ test('ringGeometry — 0, 50, 100, acima do máximo e entradas inválidas', () =
   assert.equal(ringGeometry(100).offset, 0);
   assert.equal(ringGeometry(140).ratio, 1);
   assert.equal(ringGeometry(-5).ratio, 0);
-  for (const invalid of [null, undefined, NaN, '50', Infinity]) assert.equal(ringGeometry(invalid), null);
+  for (const invalid of [null, undefined, NaN, '50', Infinity])
+    assert.equal(ringGeometry(invalid), null);
   assert.equal(ringGeometry(50, 0), null);
 });
 
@@ -76,10 +77,16 @@ test('Sparkline — descrição textual com início, fim e unidade; vazio explic
   assert.match(html, /role="img"/);
   assert.match(html, /aria-label="Prontidão: histórico insuficiente"/);
   const isolated = renderSparkline({ values: [40, null, 46], label: 'Prontidão', unit: 'pontos' });
-  assert.match(isolated, /aria-label="Prontidão: de 40 pontos a 46 pontos, com dados em 2 de 3 períodos"/);
+  assert.match(
+    isolated,
+    /aria-label="Prontidão: de 40 pontos a 46 pontos, com dados em 2 de 3 períodos"/
+  );
   assert.equal((isolated.match(/chart-sparkline__point/g) || []).length, 2);
   const ok = renderSparkline({ values: [40, 44, 46], label: 'Prontidão', unit: 'pontos' });
-  assert.match(ok, /aria-label="Prontidão: de 40 pontos a 46 pontos, com dados em 3 de 3 períodos"/);
+  assert.match(
+    ok,
+    /aria-label="Prontidão: de 40 pontos a 46 pontos, com dados em 3 de 3 períodos"/
+  );
   assert.match(ok, /chart-sparkline__dot/);
 });
 
@@ -99,8 +106,14 @@ test('BulletBar — preenchimento, meta e tom abaixo da meta; inválido sem barr
 
 test('StackedBar — partes proporcionais, total zero vazio e legenda textual', () => {
   const segments = stackedSegments([{ value: 30 }, { value: 10 }, { value: -5 }, { value: NaN }]);
-  assert.deepEqual(segments.map(s => s.width), [75, 25, 0, 0]);
-  assert.deepEqual(segments.map(s => s.start), [0, 75, 100, 100]);
+  assert.deepEqual(
+    segments.map(s => s.width),
+    [75, 25, 0, 0]
+  );
+  assert.deepEqual(
+    segments.map(s => s.start),
+    [0, 75, 100, 100]
+  );
   assert.equal(stackedSegments([{ value: 0 }, { value: null }]), null);
   const html = renderStackedBar({
     label: 'Tempo de hoje',

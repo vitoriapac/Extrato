@@ -210,8 +210,7 @@ export function buildOnboardingViewModel({
     ),
     hasAvailability = availableMinutes > 0,
     hasContent = (subjects || []).some(
-      (subject: Row) =>
-        !subject.archived && (subject.topics || []).some(isValidOnboardingTopic)
+      (subject: Row) => !subject.archived && (subject.topics || []).some(isValidOnboardingTopic)
     ),
     hasPlan = Array.isArray(studyPlans)
       ? studyPlans.length > 0
@@ -240,7 +239,13 @@ export function buildOnboardingViewModel({
   });
   const next = steps.find(step => !step.complete) || null;
   for (const step of steps)
-    step.status = step.skipped ? 'skipped' : step.complete ? 'complete' : step === next ? 'current' : 'pending';
+    step.status = step.skipped
+      ? 'skipped'
+      : step.complete
+        ? 'complete'
+        : step === next
+          ? 'current'
+          : 'pending';
   const requestedIndex = steps.findIndex(step => step.id === currentStep),
     currentIndex =
       requestedIndex >= 0
@@ -254,12 +259,10 @@ export function buildOnboardingViewModel({
   const examDay = parseLocalDate(examDate),
     currentDay = parseLocalDate(today);
   const activeSubjects = (subjects || []).filter(
-      (subject: Row) =>
-        !subject.archived && (subject.topics || []).some(isValidOnboardingTopic)
+      (subject: Row) => !subject.archived && (subject.topics || []).some(isValidOnboardingTopic)
     ),
     topicCount = activeSubjects.reduce(
-      (sum: number, subject: Row) =>
-        sum + subject.topics.filter(isValidOnboardingTopic).length,
+      (sum: number, subject: Row) => sum + subject.topics.filter(isValidOnboardingTopic).length,
       0
     ),
     estimatedNeedMinutes = activeSubjects.reduce(
@@ -376,7 +379,8 @@ export function buildOnboardingViewModel({
     hasGoal,
     hasAvailability,
     hasContent,
-    canAdvance: current.id === 'goal' ? true : current.id === 'availability' ? hasAvailability : true,
+    canAdvance:
+      current.id === 'goal' ? true : current.id === 'availability' ? hasAvailability : true,
     canConfigurePlan,
     canExploreWithoutPlan: !hasGoal && hasAvailability && hasContent,
     hasEligibleActivities,

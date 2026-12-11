@@ -32,7 +32,12 @@ test('recado do mentor: o mais novo ainda não lido aparece; lido some até cheg
   const { latestUnseenMentorNote } = await import('../../src/ui/components/MentorNoteNotice.js');
   const links = [
     { id: 'a', label: 'Prof. Ana', mentorNote: 'Antigo', mentorNoteAt: '2026-12-01T10:00:00Z' },
-    { id: 'b', label: 'Prof. Bia', mentorNote: 'Foque em Matemática', mentorNoteAt: '2026-12-09T10:00:00Z' },
+    {
+      id: 'b',
+      label: 'Prof. Bia',
+      mentorNote: 'Foque em Matemática',
+      mentorNoteAt: '2026-12-09T10:00:00Z',
+    },
     { id: 'c', label: 'Sem recado', mentorNote: null, mentorNoteAt: null },
   ];
   assert.deepEqual(latestUnseenMentorNote(links, null), {
@@ -67,7 +72,11 @@ test('recado do mentor: cartão da conta mostra o recado e a página do mentor t
   );
   assert.match(card, /Recado de 09\/12\/2026: “Foque em Matemática”/);
   const form = render(
-    h(MentorNoteForm, { token: 'x'.repeat(24), baseUrl: 'https://example.supabase.co', studentName: 'Vitória' })
+    h(MentorNoteForm, {
+      token: 'x'.repeat(24),
+      baseUrl: 'https://example.supabase.co',
+      studentName: 'Vitória',
+    })
   );
   assert.match(form, /Recado para Vitória/);
   assert.match(form, /maxlength="600"/i);

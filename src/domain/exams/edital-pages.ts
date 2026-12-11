@@ -67,7 +67,10 @@ export function buildEditalPageModel(id: EditalPageId): EditalPageModel {
         totalQuestions: number;
         totalObjectivePoints: number;
         scoringNote?: string;
-        disciplines: Record<string, { questions: number; questionWeight: number; totalPoints: number }>;
+        disciplines: Record<
+          string,
+          { questions: number; questionWeight: number; totalPoints: number }
+        >;
       }
     | undefined;
   const totalPoints = profile?.totalObjectivePoints ?? null;
@@ -80,7 +83,9 @@ export function buildEditalPageModel(id: EditalPageId): EditalPageModel {
           points: row.totalPoints,
           sharePercent: Math.round((row.totalPoints / profile.totalObjectivePoints) * 1000) / 10,
           hoursPerWeek:
-            Math.round((row.totalPoints / profile.totalObjectivePoints) * REFERENCE_WEEKLY_HOURS * 2) / 2,
+            Math.round(
+              (row.totalPoints / profile.totalObjectivePoints) * REFERENCE_WEEKLY_HOURS * 2
+            ) / 2,
         }))
         .sort((a, b) => b.points - a.points)
     : [];
@@ -88,7 +93,10 @@ export function buildEditalPageModel(id: EditalPageId): EditalPageModel {
     name: (subject as { name?: string }).name || '',
     // Incidência do próprio concurso: tópicos compartilhados não herdam a estimativa de outra prova.
     topics: (
-      subject.topics as { name: string; examMetrics?: Record<string, { incidenceLevel?: string }> }[]
+      subject.topics as {
+        name: string;
+        examMetrics?: Record<string, { incidenceLevel?: string }>;
+      }[]
     ).map(topic => ({
       name: topic.name,
       incidence: topic.examMetrics?.[sourceId]?.incidenceLevel ?? null,
@@ -149,7 +157,9 @@ export function buildEditalFaqs(model: EditalPageModel): EditalFaqItem[] {
   const weightAnswer = top3.length
     ? `As frentes de maior peso na nota objetiva são ${top3
         .map(row => `${row.name} (${formatNumber(row.sharePercent)}%)`)
-        .join(', ')}, somando ${formatNumber(topSum)}% da prova.${model.scoringNote ? ` Regra de pontuação: ${model.scoringNote}.` : ''}`
+        .join(
+          ', '
+        )}, somando ${formatNumber(topSum)}% da prova.${model.scoringNote ? ` Regra de pontuação: ${model.scoringNote}.` : ''}`
     : `Este catálogo não tem distribuição oficial de pontos publicada; vale repartir o tempo semanal equilibrando a dificuldade atual e a recorrência em provas anteriores.`;
 
   const cycleQuestion = `Como montar um ciclo de estudos grátis para ${model.title}?`;
@@ -184,8 +194,7 @@ export function selectPrioritySubjectIndices(model: EditalPageModel): Set<number
     const subNorm = normalizeSearchIndexText(subject.name);
     const matches = topNames.some(
       top =>
-        subNorm === top ||
-        (subNorm.length >= 5 && (top.includes(subNorm) || subNorm.includes(top)))
+        subNorm === top || (subNorm.length >= 5 && (top.includes(subNorm) || subNorm.includes(top)))
     );
     if (matches && indices.size < 3) indices.add(idx);
   });
@@ -198,7 +207,12 @@ export function selectPrioritySubjectIndices(model: EditalPageModel): Set<number
   return indices;
 }
 
-function pageHead(title: string, description: string, path: string, structuredData: unknown[]): string {
+function pageHead(
+  title: string,
+  description: string,
+  path: string,
+  structuredData: unknown[]
+): string {
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>

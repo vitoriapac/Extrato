@@ -43,7 +43,10 @@ export interface ArchivePostExamCycleResult {
   duplicateExamSkipped?: boolean;
 }
 
-const norm = (value: unknown) => String(value ?? '').trim().toLowerCase();
+const norm = (value: unknown) =>
+  String(value ?? '')
+    .trim()
+    .toLowerCase();
 
 /**
  * Encerra o ciclo pós-prova atual: gera snapshot de segurança, arquiva o retrato imutável
@@ -72,7 +75,10 @@ export async function archivePostExamCycle(
     return { ok: false, error: 'Nenhuma data de prova ativa para arquivar.' };
   }
 
-  if (transitionMode === 'nextExam' && (!nextExamDate || !/^\d{4}-\d{2}-\d{2}$/.test(nextExamDate))) {
+  if (
+    transitionMode === 'nextExam' &&
+    (!nextExamDate || !/^\d{4}-\d{2}-\d{2}$/.test(nextExamDate))
+  ) {
     return { ok: false, error: 'Informe uma data válida para a próxima prova.' };
   }
 
@@ -102,7 +108,8 @@ export async function archivePostExamCycle(
     ) {
       return {
         ok: false,
-        error: 'Preencha instituição, nome da prova, cargo e banca para registrar na Inteligência de Provas.',
+        error:
+          'Preencha instituição, nome da prova, cargo e banca para registrar na Inteligência de Provas.',
       };
     }
 

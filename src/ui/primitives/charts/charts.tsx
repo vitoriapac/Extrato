@@ -66,7 +66,14 @@ export function RingGauge({
         />
       )}
       {showValue && (
-        <text class="chart-ring__text" x="32" y="32" text-anchor="middle" dominant-baseline="central" aria-hidden="true">
+        <text
+          class="chart-ring__text"
+          x="32"
+          y="32"
+          text-anchor="middle"
+          dominant-baseline="central"
+          aria-hidden="true"
+        >
           {geometry ? formatNumber(value as number) : '—'}
         </text>
       )}
@@ -113,7 +120,14 @@ export function Sparkline({
       {paths ? (
         <>
           {paths.runs.map(d => (
-            <path class="chart-sparkline__line" d={d} fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path
+              class="chart-sparkline__line"
+              d={d}
+              fill="none"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
           ))}
           {paths.dots.map(dot => (
             <circle class="chart-sparkline__point" cx={dot.x} cy={dot.y} r="1.5" />
@@ -121,7 +135,14 @@ export function Sparkline({
           <circle class="chart-sparkline__dot" cx={paths.last.x} cy={paths.last.y} r="2" />
         </>
       ) : (
-        <line class="chart-sparkline__baseline" x1="2" x2={width - 2} y1={height / 2} y2={height / 2} stroke-dasharray="2 3" />
+        <line
+          class="chart-sparkline__baseline"
+          x1="2"
+          x2={width - 2}
+          y1={height / 2}
+          y2={height / 2}
+          stroke-dasharray="2 3"
+        />
       )}
     </svg>
   );
@@ -136,7 +157,14 @@ export interface BulletBarProps {
   className?: string;
 }
 
-export function BulletBar({ value, target, max = 100, label, unit = '%', className = '' }: BulletBarProps) {
+export function BulletBar({
+  value,
+  target,
+  max = 100,
+  label,
+  unit = '%',
+  className = '',
+}: BulletBarProps) {
   const geometry = bulletGeometry(value, target, max);
   const text = geometry ? `${formatNumber(value as number)}${unit}` : 'sem dados';
   const description = geometry
@@ -144,14 +172,37 @@ export function BulletBar({ value, target, max = 100, label, unit = '%', classNa
     : `${label}: sem dados suficientes`;
   return (
     <div class={`chart-bullet${className ? ` ${className}` : ''}`}>
-      <svg class="chart-bullet__svg" viewBox="0 0 100 8" preserveAspectRatio="none" role="img" aria-label={description}>
+      <svg
+        class="chart-bullet__svg"
+        viewBox="0 0 100 8"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={description}
+      >
         <rect class="chart-bullet__track" x="0" y="1" width="100" height="6" rx="1" />
         {geometry && (
-          <rect class={`chart-bullet__fill${geometry.below ? ' is-below' : ''}`} x="0" y="1" width={geometry.fill} height="6" rx="1" />
+          <rect
+            class={`chart-bullet__fill${geometry.below ? ' is-below' : ''}`}
+            x="0"
+            y="1"
+            width={geometry.fill}
+            height="6"
+            rx="1"
+          />
         )}
-        {geometry?.target != null && <rect class="chart-bullet__target" x={Math.max(0, geometry.target - 0.5)} y="0" width="1" height="8" />}
+        {geometry?.target != null && (
+          <rect
+            class="chart-bullet__target"
+            x={Math.max(0, geometry.target - 0.5)}
+            y="0"
+            width="1"
+            height="8"
+          />
+        )}
       </svg>
-      <span class="chart-bullet__value" aria-hidden="true">{text}</span>
+      <span class="chart-bullet__value" aria-hidden="true">
+        {text}
+      </span>
     </div>
   );
 }
@@ -173,7 +224,14 @@ export interface StackedBarProps {
   showLegend?: boolean;
 }
 
-export function StackedBar({ parts, label, unit = '', formatValue, className = '', showLegend = true }: StackedBarProps) {
+export function StackedBar({
+  parts,
+  label,
+  unit = '',
+  formatValue,
+  className = '',
+  showLegend = true,
+}: StackedBarProps) {
   const segments = stackedSegments(parts);
   const suffix = unitSuffix(unit);
   const shownValue = (value: unknown) =>
@@ -183,11 +241,23 @@ export function StackedBar({ parts, label, unit = '', formatValue, className = '
     : `${label}: sem dados suficientes`;
   return (
     <div class={`chart-stacked${className ? ` ${className}` : ''}`}>
-      <svg class="chart-stacked__svg" viewBox="0 0 100 8" preserveAspectRatio="none" role="img" aria-label={description}>
+      <svg
+        class="chart-stacked__svg"
+        viewBox="0 0 100 8"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={description}
+      >
         <rect class="chart-stacked__track" x="0" y="0" width="100" height="8" rx="1" />
         {segments?.map((segment, i) =>
           segment.width > 0 ? (
-            <rect class={`chart-stacked__part chart-stacked__part--${parts[i].tone || 'primary'}`} x={segment.start} y="0" width={segment.width} height="8" />
+            <rect
+              class={`chart-stacked__part chart-stacked__part--${parts[i].tone || 'primary'}`}
+              x={segment.start}
+              y="0"
+              width={segment.width}
+              height="8"
+            />
           ) : null
         )}
       </svg>
@@ -195,7 +265,9 @@ export function StackedBar({ parts, label, unit = '', formatValue, className = '
         <ul class="chart-stacked__legend" aria-hidden="true">
           {parts.map((part, i) => (
             <li>
-              <span class={`chart-stacked__swatch chart-stacked__part--${part.tone || 'primary'}`} />
+              <span
+                class={`chart-stacked__swatch chart-stacked__part--${part.tone || 'primary'}`}
+              />
               {part.label} {shownValue(part.value)} ({segments[i].share}%)
             </li>
           ))}
@@ -229,7 +301,14 @@ export interface ColumnChartProps {
   className?: string;
 }
 
-export function ColumnChart({ columns, label, max, target, height = 48, className = '' }: ColumnChartProps) {
+export function ColumnChart({
+  columns,
+  label,
+  max,
+  target,
+  height = 48,
+  className = '',
+}: ColumnChartProps) {
   const geometry = columnGeometry(columns, {
     height,
     max: Math.max(isFiniteNumber(max) ? max : 0, isFiniteNumber(target) ? target : 0),
@@ -255,7 +334,14 @@ export function ColumnChart({ columns, label, max, target, height = 48, classNam
         </rect>
       ))}
       {isFiniteNumber(target) && target > 0 && (
-        <line class="chart-columns__target" x1="0" x2={geometry.width} y1={geometry.yFor(target)} y2={geometry.yFor(target)} vector-effect="non-scaling-stroke" />
+        <line
+          class="chart-columns__target"
+          x1="0"
+          x2={geometry.width}
+          y1={geometry.yFor(target)}
+          y2={geometry.yFor(target)}
+          vector-effect="non-scaling-stroke"
+        />
       )}
     </svg>
   );
@@ -278,7 +364,10 @@ export { PhaseRoadmapTimeline, type PhaseRoadmapTimelineProps } from './PhaseRoa
 export { WeeklyTrendChart, type WeeklyTrendChartProps } from './WeeklyTrendChart.js';
 export { ErrorParetoChart, type ErrorParetoChartProps } from './ErrorParetoChart.js';
 export { SimulationTrendChart, type SimulationTrendChartProps } from './SimulationTrendChart.js';
-export { SimulationBreakdownBarChart, type SimulationBreakdownBarChartProps } from './SimulationBreakdownBarChart.js';
+export {
+  SimulationBreakdownBarChart,
+  type SimulationBreakdownBarChartProps,
+} from './SimulationBreakdownBarChart.js';
 export { ActivityHeatmap, type ActivityHeatmapProps } from './ActivityHeatmap.js';
 
 import { StackedColumnChart, StackedColumnChartProps } from './StackedColumnChart.js';
@@ -291,18 +380,31 @@ import { PhaseRoadmapTimeline, PhaseRoadmapTimelineProps } from './PhaseRoadmapT
 import { WeeklyTrendChart, WeeklyTrendChartProps } from './WeeklyTrendChart.js';
 import { ErrorParetoChart, ErrorParetoChartProps } from './ErrorParetoChart.js';
 import { SimulationTrendChart, SimulationTrendChartProps } from './SimulationTrendChart.js';
-import { SimulationBreakdownBarChart, SimulationBreakdownBarChartProps } from './SimulationBreakdownBarChart.js';
+import {
+  SimulationBreakdownBarChart,
+  SimulationBreakdownBarChartProps,
+} from './SimulationBreakdownBarChart.js';
 import { ActivityHeatmap, ActivityHeatmapProps } from './ActivityHeatmap.js';
 
-export const renderStackedColumnChart = (props: StackedColumnChartProps) => render(h(StackedColumnChart, props));
+export const renderStackedColumnChart = (props: StackedColumnChartProps) =>
+  render(h(StackedColumnChart, props));
 export const renderDonutChart = (props: DonutChartProps) => render(h(DonutChart, props));
-export const renderMultiLineChart = (props: MultiLineChartProps) => render(h(MultiLineChart, props));
-export const renderPedagogicalMatrixChart = (props: PedagogicalMatrixChartProps) => render(h(PedagogicalMatrixChart, props));
-export const renderGroupedBarChart = (props: GroupedBarChartProps) => render(h(GroupedBarChart, props));
+export const renderMultiLineChart = (props: MultiLineChartProps) =>
+  render(h(MultiLineChart, props));
+export const renderPedagogicalMatrixChart = (props: PedagogicalMatrixChartProps) =>
+  render(h(PedagogicalMatrixChart, props));
+export const renderGroupedBarChart = (props: GroupedBarChartProps) =>
+  render(h(GroupedBarChart, props));
 export const renderAllocationBar = (props: AllocationBarProps) => render(h(AllocationBar, props));
-export const renderPhaseRoadmapTimeline = (props: PhaseRoadmapTimelineProps) => render(h(PhaseRoadmapTimeline, props));
-export const renderWeeklyTrendChart = (props: WeeklyTrendChartProps) => render(h(WeeklyTrendChart, props));
-export const renderErrorParetoChart = (props: ErrorParetoChartProps) => render(h(ErrorParetoChart, props));
-export const renderSimulationTrendChart = (props: SimulationTrendChartProps) => render(h(SimulationTrendChart, props));
-export const renderSimulationBreakdownBarChart = (props: SimulationBreakdownBarChartProps) => render(h(SimulationBreakdownBarChart, props));
-export const renderActivityHeatmap = (props: ActivityHeatmapProps) => render(h(ActivityHeatmap, props));
+export const renderPhaseRoadmapTimeline = (props: PhaseRoadmapTimelineProps) =>
+  render(h(PhaseRoadmapTimeline, props));
+export const renderWeeklyTrendChart = (props: WeeklyTrendChartProps) =>
+  render(h(WeeklyTrendChart, props));
+export const renderErrorParetoChart = (props: ErrorParetoChartProps) =>
+  render(h(ErrorParetoChart, props));
+export const renderSimulationTrendChart = (props: SimulationTrendChartProps) =>
+  render(h(SimulationTrendChart, props));
+export const renderSimulationBreakdownBarChart = (props: SimulationBreakdownBarChartProps) =>
+  render(h(SimulationBreakdownBarChart, props));
+export const renderActivityHeatmap = (props: ActivityHeatmapProps) =>
+  render(h(ActivityHeatmap, props));

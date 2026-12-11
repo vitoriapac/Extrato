@@ -26,7 +26,8 @@ export function detectAnomalousTimerSession({
   hiddenSeconds = 0,
 }: IdleTimerGuardianInput): IdleTimerGuardianResult {
   const elapsedMinutes = Math.max(0, Math.round((Number(elapsedSeconds) || 0) / 60));
-  const hasTarget = targetMinutes != null && Number.isFinite(Number(targetMinutes)) && Number(targetMinutes) > 0;
+  const hasTarget =
+    targetMinutes != null && Number.isFinite(Number(targetMinutes)) && Number(targetMinutes) > 0;
   const suggestedMinutes = hasTarget ? Math.round(Number(targetMinutes)) : 60;
   const exceededThreshold = Math.max(
     MIN_ABSOLUTE_IDLE_MINUTES,

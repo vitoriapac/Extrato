@@ -153,9 +153,7 @@ test('renderActivityHeatmap renderiza o modo calendário contínuo com acessibil
 });
 
 test('renderActivityHeatmap renderiza o modo horários 24h com cards de insights', () => {
-  const sessions = [
-    { startedAt: '2026-10-26T14:00:00', durationSeconds: 7200 },
-  ];
+  const sessions = [{ startedAt: '2026-10-26T14:00:00', durationSeconds: 7200 }];
   const hoursVisual = buildActivityHoursHeatmapVisual({ sessions });
 
   const html = renderActivityHeatmap({
@@ -190,8 +188,15 @@ test('renderActivityHeatmap mantém uma única parada de Tab na grade (roving ta
   const html = renderActivityHeatmap({ mode: 'calendar', calendarVisual });
 
   assert.equal((html.match(/data-heatmap-date=/g) || []).length, 3);
-  assert.equal((html.match(/tabindex="0"[^>]*data-heatmap-date|data-heatmap-date[^>]*tabindex="0"/gi) || []).length, 1);
-  assert.match(html, /tabindex="0"[^>]*data-heatmap-date="2026-10-26"|data-heatmap-date="2026-10-26"[^>]*tabindex="0"/i);
+  assert.equal(
+    (html.match(/tabindex="0"[^>]*data-heatmap-date|data-heatmap-date[^>]*tabindex="0"/gi) || [])
+      .length,
+    1
+  );
+  assert.match(
+    html,
+    /tabindex="0"[^>]*data-heatmap-date="2026-10-26"|data-heatmap-date="2026-10-26"[^>]*tabindex="0"/i
+  );
 });
 
 test('renderActivityHeatmap com controls traz título, período e filtros dentro do card', () => {
@@ -199,7 +204,12 @@ test('renderActivityHeatmap com controls traz título, período e filtros dentro
     cells: [{ date: '2026-10-26', value: 3600, level: 3 }],
     tooltipForSummary: s => `${s.date}: atividade`,
   });
-  const controls = { subjects: [{ id: 's1', name: 'Português <b>' }], subjectId: '', weeks: 52, onlyActiveDays: false };
+  const controls = {
+    subjects: [{ id: 's1', name: 'Português <b>' }],
+    subjectId: '',
+    weeks: 52,
+    onlyActiveDays: false,
+  };
   const html = renderActivityHeatmap({ mode: 'calendar', calendarVisual, controls });
 
   assert.match(html, /<h3[^>]*>Consistência de estudos<\/h3>/);
@@ -210,26 +220,49 @@ test('renderActivityHeatmap com controls traz título, período e filtros dentro
   assert.doesNotMatch(html, /<details[^>]*\sopen/);
   assert.match(html, /Português &lt;b>/);
 
-  const active = renderActivityHeatmap({ mode: 'calendar', calendarVisual, metric: 'questions', controls });
+  const active = renderActivityHeatmap({
+    mode: 'calendar',
+    calendarVisual,
+    metric: 'questions',
+    controls,
+  });
   assert.match(active, /<details[^>]*\sopen/);
   assert.match(active, /Filtros \(ativos\)/);
 
-  assert.doesNotMatch(renderActivityHeatmap({ mode: 'calendar', calendarVisual }), /Consistência de estudos|Filtros do mapa/);
+  assert.doesNotMatch(
+    renderActivityHeatmap({ mode: 'calendar', calendarVisual }),
+    /Consistência de estudos|Filtros do mapa/
+  );
 });
 
 test('renderActivityHeatmap resume o período: dias ativos, maior sequência e dia mais ativo', () => {
   // 2026-10-26 é segunda: ativos seg, ter, qua (sequência 3), pausa na quinta, ativo na sexta e na segunda seguinte.
   const cells = /** @type {Array<[string, number]>} */ ([
-    ['2026-10-26', 3], ['2026-10-27', 1], ['2026-10-28', 2], ['2026-10-29', 0], ['2026-10-30', 4],
-    ['2026-10-31', 0], ['2026-11-01', 0], ['2026-11-02', 2],
+    ['2026-10-26', 3],
+    ['2026-10-27', 1],
+    ['2026-10-28', 2],
+    ['2026-10-29', 0],
+    ['2026-10-30', 4],
+    ['2026-10-31', 0],
+    ['2026-11-01', 0],
+    ['2026-11-02', 2],
   ]).map(([date, level]) => ({ date, value: level * 1800, level }));
-  const calendarVisual = buildActivityCalendarHeatmapVisual({ cells, tooltipForSummary: s => s.date });
+  const calendarVisual = buildActivityCalendarHeatmapVisual({
+    cells,
+    tooltipForSummary: s => s.date,
+  });
   const html = renderActivityHeatmap({ mode: 'calendar', calendarVisual });
 
   assert.match(html, /Dias com atividade<\/dt><dd[^>]*>5 de 8<\/dd>/);
   assert.match(html, /Maior sequência no período<\/dt><dd[^>]*>3 dias<\/dd>/);
   assert.match(html, /Dia da semana mais ativo<\/dt><dd[^>]*>Segunda<\/dd>/);
 
-  const empty = buildActivityCalendarHeatmapVisual({ cells: [{ date: '2026-10-26', value: 0, level: 0 }], tooltipForSummary: s => s.date });
-  assert.doesNotMatch(renderActivityHeatmap({ mode: 'calendar', calendarVisual: empty, hasActivity: false }), /heatmap-insights/);
+  const empty = buildActivityCalendarHeatmapVisual({
+    cells: [{ date: '2026-10-26', value: 0, level: 0 }],
+    tooltipForSummary: s => s.date,
+  });
+  assert.doesNotMatch(
+    renderActivityHeatmap({ mode: 'calendar', calendarVisual: empty, hasActivity: false }),
+    /heatmap-insights/
+  );
 });

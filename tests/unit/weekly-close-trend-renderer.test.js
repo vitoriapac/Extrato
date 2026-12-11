@@ -8,7 +8,12 @@ import {
 const esc = value => String(value ?? '');
 const formatMinutes = m => `${m} min`;
 const formatDate = iso => iso.split('-').reverse().join('/');
-const week = (start, end, plannedMinutes, studiedMinutes) => ({ start, end, plannedMinutes, studiedMinutes });
+const week = (start, end, plannedMinutes, studiedMinutes) => ({
+  start,
+  end,
+  plannedMinutes,
+  studiedMinutes,
+});
 
 test('tendência mostra só as 4 últimas semanas com dados e uma dobra "Ver dados"', () => {
   const history = [

@@ -251,8 +251,7 @@ export function buildEssayEvolutionSummary(
       essayScoringMode: item.essayScoringMode || null,
       essayLinesWritten: linesWritten,
       essayGrammarErrors: grammarErrors,
-      essayErrorWeight:
-        typeof item.essayErrorWeight === 'number' ? item.essayErrorWeight : null,
+      essayErrorWeight: typeof item.essayErrorWeight === 'number' ? item.essayErrorWeight : null,
       errorsPerLine,
       essayStatus,
       essayScore: score,

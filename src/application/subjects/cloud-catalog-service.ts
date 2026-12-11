@@ -7,14 +7,7 @@
  */
 
 export type ExamCategory =
-  | 'todos'
-  | 'bancario'
-  | 'fiscal'
-  | 'tribunais'
-  | 'policial'
-  | 'administrativa'
-  | 'enem'
-  | 'oab';
+  'todos' | 'bancario' | 'fiscal' | 'tribunais' | 'policial' | 'administrativa' | 'enem' | 'oab';
 
 export interface CloudExamCatalogItem {
   id: string;
@@ -71,7 +64,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'bancario',
     isPremium: false,
     version: '2026-v1',
-    description: 'Edital oficial Caixa 2024. Conhecimentos Básicos e Específicos com pesos calibrados.',
+    description:
+      'Edital oficial Caixa 2024. Conhecimentos Básicos e Específicos com pesos calibrados.',
     subjectsCount: 6,
     topicsCount: 38,
     publishedAt: '2024-02-22T00:00:00Z',
@@ -85,7 +79,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'bancario',
     isPremium: true,
     version: '2026-v1',
-    description: 'Edital BB 2023. Distribuição completa com foco em Vendas, Negociação e Conhecimentos Bancários.',
+    description:
+      'Edital BB 2023. Distribuição completa com foco em Vendas, Negociação e Conhecimentos Bancários.',
     subjectsCount: 6,
     topicsCount: 35,
     publishedAt: '2023-01-15T00:00:00Z',
@@ -99,7 +94,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TJSP nº 02/2026 (Vunesp). 70 questões: Português, Direito, Conhecimentos Gerais e redação.',
+    description:
+      'Edital TJSP nº 02/2026 (Vunesp). 70 questões: Português, Direito, Conhecimentos Gerais e redação.',
     subjectsCount: 12,
     topicsCount: 92,
     publishedAt: '2026-10-19T00:00:00Z',
@@ -113,7 +109,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TJSP nº 01/2026 (Vunesp). 70 questões: Português, Conhecimentos Específicos, Conhecimentos Gerais e 2 discursivas.',
+    description:
+      'Edital TJSP nº 01/2026 (Vunesp). 70 questões: Português, Conhecimentos Específicos, Conhecimentos Gerais e 2 discursivas.',
     subjectsCount: 12,
     topicsCount: 116,
     publishedAt: '2026-10-19T00:00:00Z',
@@ -127,7 +124,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PC-SP EP nº 1/2023 (Vunesp). 80 questões: Noções de Direito, Criminologia, Informática, Lógica e Português.',
+    description:
+      'Edital PC-SP EP nº 1/2023 (Vunesp). 80 questões: Noções de Direito, Criminologia, Informática, Lógica e Português.',
     subjectsCount: 10,
     topicsCount: 132,
     publishedAt: '2023-04-15T00:00:00Z',
@@ -141,7 +139,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PC-SP IP nº 1/2023 (Vunesp). 80 questões: Português, Noções de Direito, Criminologia, Lógica e Informática.',
+    description:
+      'Edital PC-SP IP nº 1/2023 (Vunesp). 80 questões: Português, Noções de Direito, Criminologia, Lógica e Informática.',
     subjectsCount: 10,
     topicsCount: 123,
     publishedAt: '2023-04-15T00:00:00Z',
@@ -155,7 +154,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PC-SP DP nº 1/2023 (Vunesp). 80 questões: Direito Penal, Processual Penal, Constitucional, Direitos Humanos, Administrativo, Legislação Especial e mais.',
+    description:
+      'Edital PC-SP DP nº 1/2023 (Vunesp). 80 questões: Direito Penal, Processual Penal, Constitucional, Direitos Humanos, Administrativo, Legislação Especial e mais.',
     subjectsCount: 10,
     topicsCount: 236,
     publishedAt: '2023-04-15T00:00:00Z',
@@ -169,7 +169,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PC-SP PC nº 1/2023 (Vunesp). 80 questões: Direito, Criminalística, Medicina Legal, Matemática, Biologia, Física, Química, Contabilidade e Português.',
+    description:
+      'Edital PC-SP PC nº 1/2023 (Vunesp). 80 questões: Direito, Criminalística, Medicina Legal, Matemática, Biologia, Física, Química, Contabilidade e Português.',
     subjectsCount: 19,
     topicsCount: 221,
     publishedAt: '2023-04-15T00:00:00Z',
@@ -183,7 +184,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PRF nº 1/2021 (Cebraspe). 120 itens de certo ou errado em três blocos, com Legislação de Trânsito, e prova discursiva.',
+    description:
+      'Edital PRF nº 1/2021 (Cebraspe). 120 itens de certo ou errado em três blocos, com Legislação de Trânsito, e prova discursiva.',
     subjectsCount: 16,
     topicsCount: 144,
     publishedAt: '2021-01-18T00:00:00Z',
@@ -197,7 +199,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: Conhecimentos Básicos, Direito, Governança, Gestão de Pessoas, Contratos e Legislação da PF.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: Conhecimentos Básicos, Direito, Governança, Gestão de Pessoas, Contratos e Legislação da PF.',
     subjectsCount: 11,
     topicsCount: 124,
     publishedAt: '2025-04-25T00:00:00Z',
@@ -211,7 +214,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe). 120 itens de certo ou errado em 14 disciplinas jurídicas, discursiva e prova oral.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe). 120 itens de certo ou errado em 14 disciplinas jurídicas, discursiva e prova oral.',
     subjectsCount: 13,
     topicsCount: 164,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -225,7 +229,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe). 120 itens: Bloco I (Português, Direito, Estatística, Lógica), Informática, Contabilidade e Arquivologia.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe). 120 itens: Bloco I (Português, Direito, Estatística, Lógica), Informática, Contabilidade e Arquivologia.',
     subjectsCount: 11,
     topicsCount: 113,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -239,7 +244,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe). 120 itens: Bloco I (Português, Direito, Estatística, Lógica), Informática e Contabilidade.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe). 120 itens: Bloco I (Português, Direito, Estatística, Lógica), Informática e Contabilidade.',
     subjectsCount: 10,
     topicsCount: 102,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -253,7 +259,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe). 120 itens: Bloco I (Português, Direito, Estatística, Lógica), Informática, Biologia, Física e Química.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe). 120 itens: Bloco I (Português, Direito, Estatística, Lógica), Informática, Biologia, Física e Química.',
     subjectsCount: 12,
     topicsCount: 116,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -267,7 +274,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe), área 3. 120 itens: conhecimentos básicos e informática forense.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe), área 3. 120 itens: conhecimentos básicos e informática forense.',
     subjectsCount: 9,
     topicsCount: 80,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -281,7 +289,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe), área 1. 120 itens: conhecimentos básicos e perícia contábil-financeira.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe), área 1. 120 itens: conhecimentos básicos e perícia contábil-financeira.',
     subjectsCount: 9,
     topicsCount: 84,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -295,7 +304,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'bancario',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital BB nº 1/2022 (Cesgranrio). 70 questões: básicas, estatística, conhecimentos bancários e 35 de TI (dados, ML, mobile, programação).',
+    description:
+      'Edital BB nº 1/2022 (Cesgranrio). 70 questões: básicas, estatística, conhecimentos bancários e 35 de TI (dados, ML, mobile, programação).',
     subjectsCount: 10,
     topicsCount: 144,
     publishedAt: '2022-12-23T00:00:00Z',
@@ -309,7 +319,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital INSS nº 1/2022 (Cebraspe). 120 itens: Português, Ética, Direito Constitucional e Administrativo, Informática, Raciocínio Lógico e 70 de Direito Previdenciário.',
+    description:
+      'Edital INSS nº 1/2022 (Cebraspe). 120 itens: Português, Ética, Direito Constitucional e Administrativo, Informática, Raciocínio Lógico e 70 de Direito Previdenciário.',
     subjectsCount: 7,
     topicsCount: 57,
     publishedAt: '2022-09-13T00:00:00Z',
@@ -323,7 +334,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'fiscal',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital RFB nº 1/2022 (FGV). 80 questões básicas (inclui Auditoria, Economia e Fluência em Dados) e 60 específicas (Tributário, Aduaneiro, Comércio Internacional).',
+    description:
+      'Edital RFB nº 1/2022 (FGV). 80 questões básicas (inclui Auditoria, Economia e Fluência em Dados) e 60 específicas (Tributário, Aduaneiro, Comércio Internacional).',
     subjectsCount: 17,
     topicsCount: 301,
     publishedAt: '2022-12-09T00:00:00Z',
@@ -337,7 +349,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'fiscal',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital RFB nº 1/2022 (FGV). 70 questões básicas e 70 específicas (Constitucional, Administrativo, Tributário e Previdenciário, Legislação Tributária e Aduaneira).',
+    description:
+      'Edital RFB nº 1/2022 (FGV). 70 questões básicas e 70 específicas (Constitucional, Administrativo, Tributário e Previdenciário, Legislação Tributária e Aduaneira).',
     subjectsCount: 13,
     topicsCount: 223,
     publishedAt: '2022-12-09T00:00:00Z',
@@ -351,7 +364,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens de Português e 70 de Direito Constitucional, Administrativo, Eleitoral, Civil, Processual Civil e Penal.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens de Português e 70 de Direito Constitucional, Administrativo, Eleitoral, Civil, Processual Civil e Penal.',
     subjectsCount: 7,
     topicsCount: 95,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -365,7 +379,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos (Português e noções de Direito Eleitoral, Administrativo e Constitucional) e 70 de Administração Pública, Gestão de Pessoas e Contratos.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos (Português e noções de Direito Eleitoral, Administrativo e Constitucional) e 70 de Administração Pública, Gestão de Pessoas e Contratos.',
     subjectsCount: 7,
     topicsCount: 47,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -379,7 +394,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Correios nº 270/2024 (IBFC). 50 questões: Português, Matemática, Informática, Conhecimentos Gerais (Geografia do Brasil) e Código de Conduta.',
+    description:
+      'Edital Correios nº 270/2024 (IBFC). 50 questões: Português, Matemática, Informática, Conhecimentos Gerais (Geografia do Brasil) e Código de Conduta.',
     subjectsCount: 5,
     topicsCount: 38,
     publishedAt: '2024-10-09T00:00:00Z',
@@ -393,7 +409,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Correios nº 271/2024 (IBFC), Advogado. 30 questões básicas e 20 específicas, que valem o dobro.',
+    description:
+      'Edital Correios nº 271/2024 (IBFC), Advogado. 30 questões básicas e 20 específicas, que valem o dobro.',
     subjectsCount: 5,
     topicsCount: 40,
     publishedAt: '2024-10-09T00:00:00Z',
@@ -407,7 +424,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Correios nº 271/2024 (IBFC), Analista de Sistemas — Desenvolvimento. 30 questões básicas e 20 específicas, que valem o dobro.',
+    description:
+      'Edital Correios nº 271/2024 (IBFC), Analista de Sistemas — Desenvolvimento. 30 questões básicas e 20 específicas, que valem o dobro.',
     subjectsCount: 5,
     topicsCount: 51,
     publishedAt: '2024-10-09T00:00:00Z',
@@ -421,7 +439,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Correios nº 271/2024 (IBFC), Analista de Sistemas — Produção, Redes, Banco de Dados e Suporte. 30 questões básicas e 20 específicas, que valem o dobro.',
+    description:
+      'Edital Correios nº 271/2024 (IBFC), Analista de Sistemas — Produção, Redes, Banco de Dados e Suporte. 30 questões básicas e 20 específicas, que valem o dobro.',
     subjectsCount: 5,
     topicsCount: 42,
     publishedAt: '2024-10-09T00:00:00Z',
@@ -435,7 +454,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Correios nº 271/2024 (IBFC), Arquiteto. 30 questões básicas e 20 específicas, que valem o dobro.',
+    description:
+      'Edital Correios nº 271/2024 (IBFC), Arquiteto. 30 questões básicas e 20 específicas, que valem o dobro.',
     subjectsCount: 5,
     topicsCount: 61,
     publishedAt: '2024-10-09T00:00:00Z',
@@ -449,7 +469,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Correios nº 271/2024 (IBFC), Arquivista. 30 questões básicas e 20 específicas, que valem o dobro.',
+    description:
+      'Edital Correios nº 271/2024 (IBFC), Arquivista. 30 questões básicas e 20 específicas, que valem o dobro.',
     subjectsCount: 5,
     topicsCount: 55,
     publishedAt: '2024-10-09T00:00:00Z',
@@ -463,7 +484,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Correios nº 271/2024 (IBFC), Assistente Social. 30 questões básicas e 20 específicas, que valem o dobro.',
+    description:
+      'Edital Correios nº 271/2024 (IBFC), Assistente Social. 30 questões básicas e 20 específicas, que valem o dobro.',
     subjectsCount: 5,
     topicsCount: 44,
     publishedAt: '2024-10-09T00:00:00Z',
@@ -477,7 +499,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Correios nº 271/2024 (IBFC), Engenheiro Civil. 30 questões básicas e 20 específicas, que valem o dobro.',
+    description:
+      'Edital Correios nº 271/2024 (IBFC), Engenheiro Civil. 30 questões básicas e 20 específicas, que valem o dobro.',
     subjectsCount: 5,
     topicsCount: 52,
     publishedAt: '2024-10-09T00:00:00Z',
@@ -491,7 +514,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Correios nº 271/2024 (IBFC), Engenheiro de Produção. 30 questões básicas e 20 específicas, que valem o dobro.',
+    description:
+      'Edital Correios nº 271/2024 (IBFC), Engenheiro de Produção. 30 questões básicas e 20 específicas, que valem o dobro.',
     subjectsCount: 5,
     topicsCount: 42,
     publishedAt: '2024-10-09T00:00:00Z',
@@ -505,7 +529,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Correios nº 271/2024 (IBFC), Engenheiro Eletricista. 30 questões básicas e 20 específicas, que valem o dobro.',
+    description:
+      'Edital Correios nº 271/2024 (IBFC), Engenheiro Eletricista. 30 questões básicas e 20 específicas, que valem o dobro.',
     subjectsCount: 5,
     topicsCount: 37,
     publishedAt: '2024-10-09T00:00:00Z',
@@ -519,7 +544,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Correios nº 271/2024 (IBFC), Engenheiro Eletrônico. 30 questões básicas e 20 específicas, que valem o dobro.',
+    description:
+      'Edital Correios nº 271/2024 (IBFC), Engenheiro Eletrônico. 30 questões básicas e 20 específicas, que valem o dobro.',
     subjectsCount: 5,
     topicsCount: 52,
     publishedAt: '2024-10-09T00:00:00Z',
@@ -533,7 +559,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Correios nº 271/2024 (IBFC), Engenheiro Mecânico. 30 questões básicas e 20 específicas, que valem o dobro.',
+    description:
+      'Edital Correios nº 271/2024 (IBFC), Engenheiro Mecânico. 30 questões básicas e 20 específicas, que valem o dobro.',
     subjectsCount: 5,
     topicsCount: 41,
     publishedAt: '2024-10-09T00:00:00Z',
@@ -547,7 +574,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Correios nº 271/2024 (IBFC), Engenheiro de Redes de Comunicação e Telecomunicações. 30 questões básicas e 20 específicas, que valem o dobro.',
+    description:
+      'Edital Correios nº 271/2024 (IBFC), Engenheiro de Redes de Comunicação e Telecomunicações. 30 questões básicas e 20 específicas, que valem o dobro.',
     subjectsCount: 5,
     topicsCount: 42,
     publishedAt: '2024-10-09T00:00:00Z',
@@ -561,7 +589,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital CD nº 1/2025 (Cebraspe). 90 itens gerais e 90 específicos: Regimento Interno, Constitucional e Processo Legislativo, Ciência Política, Governança e TI.',
+    description:
+      'Edital CD nº 1/2025 (Cebraspe). 90 itens gerais e 90 específicos: Regimento Interno, Constitucional e Processo Legislativo, Ciência Política, Governança e TI.',
     subjectsCount: 10,
     topicsCount: 85,
     publishedAt: '2025-12-30T00:00:00Z',
@@ -575,7 +604,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital CD nº 1/2025 (Cebraspe). 90 itens gerais e 90 específicos: Administração Geral, Licitações, TI e Estatística, Orçamento.',
+    description:
+      'Edital CD nº 1/2025 (Cebraspe). 90 itens gerais e 90 específicos: Administração Geral, Licitações, TI e Estatística, Orçamento.',
     subjectsCount: 9,
     topicsCount: 65,
     publishedAt: '2025-12-30T00:00:00Z',
@@ -589,7 +619,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital CD/PLF nº 1/2026 (Cebraspe). 90 itens gerais e 90 específicos: Penal e Processual Penal, Criminologia, Direitos Humanos e Inteligência.',
+    description:
+      'Edital CD/PLF nº 1/2026 (Cebraspe). 90 itens gerais e 90 específicos: Penal e Processual Penal, Criminologia, Direitos Humanos e Inteligência.',
     subjectsCount: 10,
     topicsCount: 98,
     publishedAt: '2026-01-23T00:00:00Z',
@@ -603,7 +634,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Direito Constitucional, Direito Administrativo, Direito do Trabalho, Direito Processual do Trabalho.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Direito Constitucional, Direito Administrativo, Direito do Trabalho, Direito Processual do Trabalho.',
     subjectsCount: 11,
     topicsCount: 321,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -617,7 +649,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Direito Constitucional, Direito Administrativo, Direito do Trabalho, Direito Processual do Trabalho.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Direito Constitucional, Direito Administrativo, Direito do Trabalho, Direito Processual do Trabalho.',
     subjectsCount: 11,
     topicsCount: 320,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -631,7 +664,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Noções de Direito Constitucional, Noções de Direito Administrativo e de Administração Pública, Noções de Orçamento Público, Noções de Gestão de Pessoas.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Noções de Direito Constitucional, Noções de Direito Administrativo e de Administração Pública, Noções de Orçamento Público, Noções de Gestão de Pessoas.',
     subjectsCount: 9,
     topicsCount: 153,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -645,7 +679,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Direito Administrativo e de Administração Pública, Orçamento Público, Contabilidade Aplicada ao Setor Público, Administração Financeira e Orçamentária.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Direito Administrativo e de Administração Pública, Orçamento Público, Contabilidade Aplicada ao Setor Público, Administração Financeira e Orçamentária.',
     subjectsCount: 10,
     topicsCount: 183,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -659,7 +694,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Arquitetura.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Arquitetura.',
     subjectsCount: 6,
     topicsCount: 114,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -673,7 +709,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Engenharia (Civil).',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Engenharia (Civil).',
     subjectsCount: 6,
     topicsCount: 87,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -687,7 +724,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Engenharia (Elétrica).',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Engenharia (Elétrica).',
     subjectsCount: 6,
     topicsCount: 117,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -701,7 +739,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Engenharia (Segurança do Trabalho).',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Engenharia (Segurança do Trabalho).',
     subjectsCount: 6,
     topicsCount: 150,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -715,7 +754,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Estatística.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Estatística.',
     subjectsCount: 6,
     topicsCount: 131,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -729,7 +769,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Medicina (Clínico Geral).',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Medicina (Clínico Geral).',
     subjectsCount: 6,
     topicsCount: 135,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -743,7 +784,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Medicina (Cardiologia).',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Medicina (Cardiologia).',
     subjectsCount: 6,
     topicsCount: 97,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -757,7 +799,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Medicina (do Trabalho).',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Medicina (do Trabalho).',
     subjectsCount: 6,
     topicsCount: 95,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -771,7 +814,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Medicina (Psiquiatria).',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Medicina (Psiquiatria).',
     subjectsCount: 6,
     topicsCount: 126,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -785,7 +829,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Tecnologia da Informação.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Tecnologia da Informação.',
     subjectsCount: 5,
     topicsCount: 91,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -799,7 +844,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Biblioteconomia.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Biblioteconomia.',
     subjectsCount: 6,
     topicsCount: 164,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -813,7 +859,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Comunicação Social.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Comunicação Social.',
     subjectsCount: 6,
     topicsCount: 121,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -827,7 +874,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Serviço Social.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Serviço Social.',
     subjectsCount: 6,
     topicsCount: 96,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -841,7 +889,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Psicologia.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Psicologia.',
     subjectsCount: 6,
     topicsCount: 140,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -855,7 +904,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Noções de Direito Constitucional, Noções de Direito Administrativo, Noções de Administração Pública, Noções de Direito do Trabalho.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Noções de Direito Constitucional, Noções de Direito Administrativo, Noções de Administração Pública, Noções de Direito do Trabalho.',
     subjectsCount: 9,
     topicsCount: 172,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -869,7 +919,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Enfermagem.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Enfermagem.',
     subjectsCount: 6,
     topicsCount: 92,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -883,7 +934,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Enfermagem do Trabalho.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Enfermagem do Trabalho.',
     subjectsCount: 6,
     topicsCount: 92,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -897,7 +949,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Tecnologia da Informação.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Tecnologia da Informação.',
     subjectsCount: 5,
     topicsCount: 173,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -911,7 +964,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Agente de Polícia Judicial.',
+    description:
+      'Edital TRT-4 nº 01/2026 (FCC). 30 questões de conhecimentos gerais e 30 específicas (peso 2): Agente de Polícia Judicial.',
     subjectsCount: 6,
     topicsCount: 114,
     publishedAt: '2026-10-22T00:00:00Z',
@@ -925,7 +979,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Enfermagem do Trabalho. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Enfermagem do Trabalho. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 46,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -939,7 +994,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Inspeção de Equipamentos e Instalações. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Inspeção de Equipamentos e Instalações. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 38,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -953,7 +1009,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Logística de Transportes – Controle. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Logística de Transportes – Controle. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 35,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -967,7 +1024,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Manutenção – Caldeiraria. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Manutenção – Caldeiraria. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 29,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -981,7 +1039,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Manutenção – Elétrica. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Manutenção – Elétrica. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 42,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -995,7 +1054,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Manutenção – Instrumentação. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Manutenção – Instrumentação. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 29,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -1009,7 +1069,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Manutenção – Mecânica. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Manutenção – Mecânica. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 29,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -1023,7 +1084,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Operação. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Operação. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 48,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -1037,7 +1099,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Operação de Lastro. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Operação de Lastro. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 55,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -1051,7 +1114,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Projetos, Construção e Montagem – Edificações. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Projetos, Construção e Montagem – Edificações. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 25,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -1065,7 +1129,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Projetos, Construção e Montagem – Elétrica. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Projetos, Construção e Montagem – Elétrica. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 89,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -1079,7 +1144,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Projetos, Construção e Montagem – Instrumentação. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Projetos, Construção e Montagem – Instrumentação. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 37,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -1093,7 +1159,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Projetos, Construção e Montagem – Mecânica. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Projetos, Construção e Montagem – Mecânica. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 31,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -1107,7 +1174,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Química de Petróleo. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Química de Petróleo. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 47,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -1121,7 +1189,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Segurança do Trabalho. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Segurança do Trabalho. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 74,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -1135,7 +1204,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Suprimento de Bens e Serviços – Administração. 40 itens de Português e Matemática e 60 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2023.2 (Cebraspe), nível técnico, ênfase Suprimento de Bens e Serviços – Administração. 40 itens de Português e Matemática e 60 específicos.',
     subjectsCount: 3,
     topicsCount: 34,
     publishedAt: '2023-12-20T00:00:00Z',
@@ -1149,7 +1219,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Administração. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Administração. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 27,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1163,7 +1234,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Análise – Comércio e Suprimento. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Análise – Comércio e Suprimento. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 44,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1177,7 +1249,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Análise – Transporte Marítimo. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Análise – Transporte Marítimo. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 36,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1191,7 +1264,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Analista de Sistemas – Engenharia de Software. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Analista de Sistemas – Engenharia de Software. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 177,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1205,7 +1279,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Analista de Sistemas – Infraestrutura. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Analista de Sistemas – Infraestrutura. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 108,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1219,7 +1294,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Analista de Sistemas – Processos de Negócio. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Analista de Sistemas – Processos de Negócio. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 106,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1233,7 +1309,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Ciência de Dados. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Ciência de Dados. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 102,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1247,7 +1324,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Economia. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Economia. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 137,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1261,7 +1339,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia Ambiental. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia Ambiental. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 120,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1275,7 +1354,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia Civil. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia Civil. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 35,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1289,7 +1369,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Equipamentos – Elétrica. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Equipamentos – Elétrica. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 29,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1303,7 +1384,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Equipamentos – Eletrônica. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Equipamentos – Eletrônica. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 182,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1317,7 +1399,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Equipamentos – Inspeção. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Equipamentos – Inspeção. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 58,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1331,7 +1414,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Equipamentos – Mecânica. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Equipamentos – Mecânica. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 105,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1345,7 +1429,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Equipamentos – Terminais e Dutos. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Equipamentos – Terminais e Dutos. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 26,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1359,7 +1444,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Petróleo. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Petróleo. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 40,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1373,7 +1459,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Processamento. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Processamento. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 91,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1387,7 +1474,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Produção. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Produção. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 47,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1401,7 +1489,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Segurança de Processo. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Segurança de Processo. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 32,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1415,7 +1504,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Segurança do Trabalho. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia de Segurança do Trabalho. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 82,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1429,7 +1519,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia Naval. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Engenharia Naval. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 94,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1443,7 +1534,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Geofísica – Física. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Geofísica – Física. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 94,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1457,7 +1549,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Geofísica – Geologia. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Geofísica – Geologia. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 69,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1471,7 +1564,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Geologia. 50 itens de Português e Inglês e 70 específicos.',
+    description:
+      'Edital nº 1 – Petrobras/PSP RH 2021.1 (Cebraspe), nível superior, ênfase Geologia. 50 itens de Português e Inglês e 70 específicos.',
     subjectsCount: 3,
     topicsCount: 48,
     publishedAt: '2021-12-15T00:00:00Z',
@@ -1485,7 +1579,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Auxiliar de Saúde.',
+    description:
+      'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Auxiliar de Saúde.',
     subjectsCount: 2,
     topicsCount: 188,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1499,7 +1594,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Condutor Bombeador.',
+    description:
+      'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Condutor Bombeador.',
     subjectsCount: 3,
     topicsCount: 218,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1513,7 +1609,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Condutor Mecânico.',
+    description:
+      'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Condutor Mecânico.',
     subjectsCount: 3,
     topicsCount: 218,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1527,7 +1624,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Cozinheiro.',
+    description:
+      'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Cozinheiro.',
     subjectsCount: 2,
     topicsCount: 148,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1541,7 +1639,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Eletricista.',
+    description:
+      'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Eletricista.',
     subjectsCount: 3,
     topicsCount: 330,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1555,7 +1654,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Moço de Convés.',
+    description:
+      'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Moço de Convés.',
     subjectsCount: 2,
     topicsCount: 270,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1569,7 +1669,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Moço de Máquinas.',
+    description:
+      'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Moço de Máquinas.',
     subjectsCount: 2,
     topicsCount: 254,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1583,7 +1684,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Taifeiro.',
+    description:
+      'Edital nº 01 – Transpetro/PSP/Mar-2026.1 (Cesgranrio). 20 questões de conhecimentos gerais e 30 específicas de Taifeiro.',
     subjectsCount: 2,
     topicsCount: 143,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1597,7 +1699,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 02 – Transpetro/PSP/Mar-2026.2 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Segundo Oficial de Máquinas.',
+    description:
+      'Edital nº 02 – Transpetro/PSP/Mar-2026.2 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Segundo Oficial de Máquinas.',
     subjectsCount: 3,
     topicsCount: 63,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1611,7 +1714,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 02 – Transpetro/PSP/Mar-2026.2 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Segundo Oficial de Náutica.',
+    description:
+      'Edital nº 02 – Transpetro/PSP/Mar-2026.2 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Segundo Oficial de Náutica.',
     subjectsCount: 3,
     topicsCount: 63,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1625,7 +1729,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Administração e Controle.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Administração e Controle.',
     subjectsCount: 3,
     topicsCount: 94,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1639,7 +1744,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Ambiental.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Ambiental.',
     subjectsCount: 3,
     topicsCount: 115,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1653,7 +1759,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Contabilidade.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Contabilidade.',
     subjectsCount: 3,
     topicsCount: 84,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1667,7 +1774,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Dutos e Terminais.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Dutos e Terminais.',
     subjectsCount: 3,
     topicsCount: 56,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1681,7 +1789,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Enfermagem do Trabalho.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Enfermagem do Trabalho.',
     subjectsCount: 3,
     topicsCount: 52,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1695,7 +1804,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Faixa de Dutos.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Faixa de Dutos.',
     subjectsCount: 3,
     topicsCount: 32,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1709,7 +1819,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Inspeção de Equipamentos e Instalações.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Inspeção de Equipamentos e Instalações.',
     subjectsCount: 3,
     topicsCount: 47,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1723,7 +1834,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Manutenção – Elétrica.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Manutenção – Elétrica.',
     subjectsCount: 3,
     topicsCount: 68,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1737,7 +1849,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Manutenção – Eletrônica.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Manutenção – Eletrônica.',
     subjectsCount: 3,
     topicsCount: 58,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1751,7 +1864,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Manutenção – Instrumentação.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Manutenção – Instrumentação.',
     subjectsCount: 3,
     topicsCount: 35,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1765,7 +1879,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Manutenção – Mecânica.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Manutenção – Mecânica.',
     subjectsCount: 3,
     topicsCount: 41,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1779,7 +1894,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Monitoramento Logístico.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Monitoramento Logístico.',
     subjectsCount: 3,
     topicsCount: 55,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1793,7 +1909,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Naval.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Naval.',
     subjectsCount: 3,
     topicsCount: 37,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1807,7 +1924,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Projeto, Construção e Montagem – Edificações.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Projeto, Construção e Montagem – Edificações.',
     subjectsCount: 3,
     topicsCount: 40,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1821,7 +1939,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Projeto, Construção e Montagem – Mecânica.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Projeto, Construção e Montagem – Mecânica.',
     subjectsCount: 3,
     topicsCount: 38,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1835,7 +1954,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Química do Petróleo.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Química do Petróleo.',
     subjectsCount: 3,
     topicsCount: 34,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1849,7 +1969,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Segurança.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Segurança.',
     subjectsCount: 3,
     topicsCount: 86,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1863,7 +1984,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Suprimento de Bens e Serviços.',
+    description:
+      'Edital nº 03 – Transpetro/PSP/Terra/Nível Médio-2026.3 (Cesgranrio). 20 questões de conhecimentos gerais e 40 específicas de Suprimento de Bens e Serviços.',
     subjectsCount: 3,
     topicsCount: 52,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1877,7 +1999,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Administração.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Administração.',
     subjectsCount: 3,
     topicsCount: 46,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1891,7 +2014,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Advocacia.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Advocacia.',
     subjectsCount: 3,
     topicsCount: 577,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1905,7 +2029,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Análise Ambiental.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Análise Ambiental.',
     subjectsCount: 3,
     topicsCount: 142,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1919,7 +2044,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Análise de Sistemas – Infraestrutura.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Análise de Sistemas – Infraestrutura.',
     subjectsCount: 3,
     topicsCount: 112,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1933,7 +2059,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Análise de Sistemas – Processos de Negócios.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Análise de Sistemas – Processos de Negócios.',
     subjectsCount: 3,
     topicsCount: 111,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1947,7 +2074,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Análise de Sistemas – SAP.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Análise de Sistemas – SAP.',
     subjectsCount: 3,
     topicsCount: 49,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1955,13 +2083,15 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
   {
     id: 'transpetro-superior-analise-de-sistemas-seguranca-cibernetica-e-da-informacao-2026',
     slug: 'transpetro-superior-analise-de-sistemas-seguranca-cibernetica-e-da-informacao-2026',
-    title: 'Transpetro — Nível Superior (Análise de Sistemas – Segurança Cibernética e da Informação)',
+    title:
+      'Transpetro — Nível Superior (Análise de Sistemas – Segurança Cibernética e da Informação)',
     organizerBanca: 'Cesgranrio',
     examYear: 2026,
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Análise de Sistemas – Segurança Cibernética e da Informação.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Análise de Sistemas – Segurança Cibernética e da Informação.',
     subjectsCount: 3,
     topicsCount: 44,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1975,7 +2105,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Ciência de Dados.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Ciência de Dados.',
     subjectsCount: 3,
     topicsCount: 287,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -1989,7 +2120,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Comercialização e Logística – Comércio e Suprimentos.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Comercialização e Logística – Comércio e Suprimentos.',
     subjectsCount: 3,
     topicsCount: 61,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2003,7 +2135,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Comercialização e Logística – Transporte Marítimo.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Comercialização e Logística – Transporte Marítimo.',
     subjectsCount: 3,
     topicsCount: 61,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2017,7 +2150,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Comunicação Social – Jornalismo.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Comunicação Social – Jornalismo.',
     subjectsCount: 3,
     topicsCount: 61,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2031,7 +2165,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Comunicação Social – Relações Públicas.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Comunicação Social – Relações Públicas.',
     subjectsCount: 3,
     topicsCount: 60,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2045,7 +2180,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Contabilidade.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Contabilidade.',
     subjectsCount: 3,
     topicsCount: 166,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2059,7 +2195,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Enfermagem do Trabalho.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Enfermagem do Trabalho.',
     subjectsCount: 3,
     topicsCount: 75,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2073,7 +2210,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Ambiental.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Ambiental.',
     subjectsCount: 3,
     topicsCount: 133,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2087,7 +2225,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Civil.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Civil.',
     subjectsCount: 3,
     topicsCount: 55,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2101,7 +2240,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia de Automação.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia de Automação.',
     subjectsCount: 3,
     topicsCount: 32,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2115,7 +2255,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia de Inspeção.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia de Inspeção.',
     subjectsCount: 3,
     topicsCount: 69,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2129,7 +2270,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia de Produção.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia de Produção.',
     subjectsCount: 3,
     topicsCount: 70,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2143,7 +2285,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia de Segurança de Processo.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia de Segurança de Processo.',
     subjectsCount: 3,
     topicsCount: 37,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2157,7 +2300,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia de Segurança do Trabalho.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia de Segurança do Trabalho.',
     subjectsCount: 3,
     topicsCount: 80,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2171,7 +2315,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia de Telecomunicações.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia de Telecomunicações.',
     subjectsCount: 3,
     topicsCount: 122,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2185,7 +2330,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Elétrica.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Elétrica.',
     subjectsCount: 3,
     topicsCount: 96,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2199,7 +2345,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Geotécnica.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Geotécnica.',
     subjectsCount: 3,
     topicsCount: 146,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2213,7 +2360,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Mecânica.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Mecânica.',
     subjectsCount: 3,
     topicsCount: 75,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2227,7 +2375,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Naval.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Naval.',
     subjectsCount: 3,
     topicsCount: 92,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2241,7 +2390,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Química.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Engenharia Química.',
     subjectsCount: 3,
     topicsCount: 96,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2255,7 +2405,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Medicina do Trabalho.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Medicina do Trabalho.',
     subjectsCount: 3,
     topicsCount: 82,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2269,7 +2420,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Nutrição.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Nutrição.',
     subjectsCount: 3,
     topicsCount: 41,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2283,7 +2435,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Odontologia.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Odontologia.',
     subjectsCount: 3,
     topicsCount: 28,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2297,7 +2450,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Psicologia.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Psicologia.',
     subjectsCount: 3,
     topicsCount: 65,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2311,7 +2465,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Química.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Química.',
     subjectsCount: 3,
     topicsCount: 49,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2325,7 +2480,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Serviço Social.',
+    description:
+      'Edital nº 04 – Transpetro/PSP/Terra/Nível Superior-2026.4 (Cesgranrio). 20 questões de conhecimentos gerais e 50 específicas de Serviço Social.',
     subjectsCount: 3,
     topicsCount: 34,
     publishedAt: '2026-08-11T00:00:00Z',
@@ -2339,7 +2495,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 01/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos.',
+    description:
+      'Edital nº 01/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos.',
     subjectsCount: 11,
     topicsCount: 238,
     publishedAt: '2024-01-10T00:00:00Z',
@@ -2353,7 +2510,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 02/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos.',
+    description:
+      'Edital nº 02/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos.',
     subjectsCount: 11,
     topicsCount: 226,
     publishedAt: '2024-01-10T00:00:00Z',
@@ -2367,7 +2525,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 03/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos.',
+    description:
+      'Edital nº 03/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos.',
     subjectsCount: 11,
     topicsCount: 119,
     publishedAt: '2024-01-10T00:00:00Z',
@@ -2381,7 +2540,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 04/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos.',
+    description:
+      'Edital nº 04/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos.',
     subjectsCount: 11,
     topicsCount: 311,
     publishedAt: '2024-01-10T00:00:00Z',
@@ -2395,7 +2555,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 05/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos.',
+    description:
+      'Edital nº 05/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos.',
     subjectsCount: 10,
     topicsCount: 300,
     publishedAt: '2024-01-10T00:00:00Z',
@@ -2409,7 +2570,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 06/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos.',
+    description:
+      'Edital nº 06/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos.',
     subjectsCount: 11,
     topicsCount: 273,
     publishedAt: '2024-01-10T00:00:00Z',
@@ -2423,7 +2585,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 07/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos. Inclui cargos do IBGE.',
+    description:
+      'Edital nº 07/2024 do CNU (Cesgranrio). 20 de conhecimentos gerais, 50 de conhecimentos específicos. Inclui cargos do IBGE.',
     subjectsCount: 10,
     topicsCount: 231,
     publishedAt: '2024-01-10T00:00:00Z',
@@ -2437,7 +2600,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital nº 08/2024 do CNU (Cesgranrio). 15 de língua portuguesa, 15 de noções de direito, 15 de matemática, 15 de realidade brasileira. Inclui o cargo de Técnico em Informações Geográficas e Estatísticas do IBGE.',
+    description:
+      'Edital nº 08/2024 do CNU (Cesgranrio). 15 de língua portuguesa, 15 de noções de direito, 15 de matemática, 15 de realidade brasileira. Inclui o cargo de Técnico em Informações Geográficas e Estatísticas do IBGE.',
     subjectsCount: 4,
     topicsCount: 90,
     publishedAt: '2024-01-10T00:00:00Z',
@@ -2451,7 +2615,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — seguridade social, 12 de eixo 2 — saúde, 12 de eixo 3 — assistência social, 12 de eixo 4 — previdência social, 12 de eixo 5 — saúde e segurança do trabalho. Inclui o cargo de Analista do Seguro Social do INSS.',
+    description:
+      'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — seguridade social, 12 de eixo 2 — saúde, 12 de eixo 3 — assistência social, 12 de eixo 4 — previdência social, 12 de eixo 5 — saúde e segurança do trabalho. Inclui o cargo de Analista do Seguro Social do INSS.',
     subjectsCount: 11,
     topicsCount: 156,
     publishedAt: '2025-06-30T00:00:00Z',
@@ -2465,7 +2630,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — gestão do conhecimento e comunicação, 12 de eixo 2 — políticas públicas de educação, 12 de eixo 3 — políticas públicas de cultura, 12 de eixo 4 — pesquisa, 12 de eixo 5 — avaliação.',
+    description:
+      'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — gestão do conhecimento e comunicação, 12 de eixo 2 — políticas públicas de educação, 12 de eixo 3 — políticas públicas de cultura, 12 de eixo 4 — pesquisa, 12 de eixo 5 — avaliação.',
     subjectsCount: 11,
     topicsCount: 94,
     publishedAt: '2025-06-30T00:00:00Z',
@@ -2479,7 +2645,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — ciência, tecnologia e sociedade (cts), 12 de eixo 2 — políticas públicas de ciência, tecnologia e inovação (ct&i), 12 de eixo 3 — gestão de projetos em ciência, tecnologia e inovação (ct&i), 12 de eixo 4 — tecnologias da informação e comunicação (tics) & ciência de dados, 12 de eixo 5 — metodologia da pesquisa científica.',
+    description:
+      'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — ciência, tecnologia e sociedade (cts), 12 de eixo 2 — políticas públicas de ciência, tecnologia e inovação (ct&i), 12 de eixo 3 — gestão de projetos em ciência, tecnologia e inovação (ct&i), 12 de eixo 4 — tecnologias da informação e comunicação (tics) & ciência de dados, 12 de eixo 5 — metodologia da pesquisa científica.',
     subjectsCount: 11,
     topicsCount: 175,
     publishedAt: '2025-06-30T00:00:00Z',
@@ -2493,7 +2660,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — gestão de obras e serviços de engenharia, 12 de eixo 2 — planejamento territorial, 12 de eixo 3 — planejamento e projetos de obras, 12 de eixo 4 — agrário e pesqueiro, 12 de eixo 5 — sustentabilidade e patrimônio cultural.',
+    description:
+      'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — gestão de obras e serviços de engenharia, 12 de eixo 2 — planejamento territorial, 12 de eixo 3 — planejamento e projetos de obras, 12 de eixo 4 — agrário e pesqueiro, 12 de eixo 5 — sustentabilidade e patrimônio cultural.',
     subjectsCount: 11,
     topicsCount: 154,
     publishedAt: '2025-06-30T00:00:00Z',
@@ -2507,7 +2675,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — gestão governamental e governança pública: estratégia, pessoas, projetos e processos, 12 de eixo 2 — gestão governamental e governança pública: riscos, inovação, participação, coordenação e patrimônio, 12 de eixo 3 — políticas públicas, 12 de eixo 4 — administração financeira e orçamentária, contabilidade pública e compras na, 12 de eixo 5 — transparência, proteção de dados, comunicação e atendimento ao cidadão.',
+    description:
+      'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — gestão governamental e governança pública: estratégia, pessoas, projetos e processos, 12 de eixo 2 — gestão governamental e governança pública: riscos, inovação, participação, coordenação e patrimônio, 12 de eixo 3 — políticas públicas, 12 de eixo 4 — administração financeira e orçamentária, contabilidade pública e compras na, 12 de eixo 5 — transparência, proteção de dados, comunicação e atendimento ao cidadão.',
     subjectsCount: 10,
     topicsCount: 153,
     publishedAt: '2025-06-30T00:00:00Z',
@@ -2521,7 +2690,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — desenvolvimento, sustentabilidade e inclusão, 12 de eixo 2 — desenvolvimento produtivo e regional no brasil, 12 de eixo 3 — gestão estratégica e regulação, 12 de eixo 4 — desenvolvimento socioeconômico no brasil, 12 de eixo 5 — desigualdades e dinâmicas socioeconômicas no brasil.',
+    description:
+      'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — desenvolvimento, sustentabilidade e inclusão, 12 de eixo 2 — desenvolvimento produtivo e regional no brasil, 12 de eixo 3 — gestão estratégica e regulação, 12 de eixo 4 — desenvolvimento socioeconômico no brasil, 12 de eixo 5 — desigualdades e dinâmicas socioeconômicas no brasil.',
     subjectsCount: 11,
     topicsCount: 111,
     publishedAt: '2025-06-30T00:00:00Z',
@@ -2535,7 +2705,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — gestão governamental e métodos aplicados, 12 de eixo 2 — políticas de segurança e defesa – ambiente internacional e tecnologias emergentes, 12 de eixo 3 — políticas de segurança e defesa – ambiente nacional e questões emergentes, 12 de eixo 4 — políticas de segurança pública, 12 de eixo 5 — políticas de justiça e cidadania.',
+    description:
+      'Edital Enap nº 114/2025 do CNU 2 (FGV). 30 de conhecimentos gerais, 12 de eixo 1 — gestão governamental e métodos aplicados, 12 de eixo 2 — políticas de segurança e defesa – ambiente internacional e tecnologias emergentes, 12 de eixo 3 — políticas de segurança e defesa – ambiente nacional e questões emergentes, 12 de eixo 4 — políticas de segurança pública, 12 de eixo 5 — políticas de justiça e cidadania.',
     subjectsCount: 11,
     topicsCount: 165,
     publishedAt: '2025-06-30T00:00:00Z',
@@ -2549,7 +2720,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Enap nº 114/2025 do CNU 2 (FGV). 20 de português e realidade brasileira, 11 de noções de direito, 13 de matemática, 24 de saúde.',
+    description:
+      'Edital Enap nº 114/2025 do CNU 2 (FGV). 20 de português e realidade brasileira, 11 de noções de direito, 13 de matemática, 24 de saúde.',
     subjectsCount: 5,
     topicsCount: 106,
     publishedAt: '2025-06-30T00:00:00Z',
@@ -2563,7 +2735,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital Enap nº 114/2025 do CNU 2 (FGV). 20 de português e realidade brasileira, 11 de noções de direito, 13 de matemática, 24 de regulação e agências reguladoras.',
+    description:
+      'Edital Enap nº 114/2025 do CNU 2 (FGV). 20 de português e realidade brasileira, 11 de noções de direito, 13 de matemática, 24 de regulação e agências reguladoras.',
     subjectsCount: 5,
     topicsCount: 103,
     publishedAt: '2025-06-30T00:00:00Z',
@@ -2577,7 +2750,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: administração geral, administração pública, gestão de contratos, gestão de pessoas.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: administração geral, administração pública, gestão de contratos, gestão de pessoas.',
     subjectsCount: 9,
     topicsCount: 64,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2591,7 +2765,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: contabilidade geral, contabilidade aplicada ao setor público, auditoria governamental, administração financeira e orçamentária.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: contabilidade geral, contabilidade aplicada ao setor público, auditoria governamental, administração financeira e orçamentária.',
     subjectsCount: 7,
     topicsCount: 64,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2605,7 +2780,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: arquitetura e urbanismo, noções de gestão pública.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: arquitetura e urbanismo, noções de gestão pública.',
     subjectsCount: 4,
     topicsCount: 28,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2619,7 +2795,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: arquivologia/gestão documental, noções de gestão pública.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: arquivologia/gestão documental, noções de gestão pública.',
     subjectsCount: 4,
     topicsCount: 29,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2633,7 +2810,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: biblioteconomia, noções de gestão pública.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: biblioteconomia, noções de gestão pública.',
     subjectsCount: 4,
     topicsCount: 40,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2647,7 +2825,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: enfermagem.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: enfermagem.',
     subjectsCount: 3,
     topicsCount: 38,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2661,7 +2840,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: engenharia civil, obras - planejamento, normas, fiscalização e legislação, licitações e contratos, elaboração de orçamentos.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: engenharia civil, obras - planejamento, normas, fiscalização e legislação, licitações e contratos, elaboração de orçamentos.',
     subjectsCount: 5,
     topicsCount: 61,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2675,7 +2855,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: engenharia elétrica, fiscalização, gerenciamento e gestão de obras e serviços, princípios de planejamento de obras e serviços, elaboração de orçamentos.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: engenharia elétrica, fiscalização, gerenciamento e gestão de obras e serviços, princípios de planejamento de obras e serviços, elaboração de orçamentos.',
     subjectsCount: 5,
     topicsCount: 48,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2689,7 +2870,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: engenharia mecânica, fiscalização, gerenciamento e gestão de obras e serviços, princípios de planejamento de obras e serviços, elaboração de orçamentos.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: engenharia mecânica, fiscalização, gerenciamento e gestão de obras e serviços, princípios de planejamento de obras e serviços, elaboração de orçamentos.',
     subjectsCount: 5,
     topicsCount: 43,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2703,7 +2885,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: estatística, noções de gestão pública.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: estatística, noções de gestão pública.',
     subjectsCount: 4,
     topicsCount: 22,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2717,7 +2900,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: medicina, medicina do trabalho.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: medicina, medicina do trabalho.',
     subjectsCount: 4,
     topicsCount: 31,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2731,7 +2915,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: psiquiatra, medicina do trabalho.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: psiquiatra, medicina do trabalho.',
     subjectsCount: 4,
     topicsCount: 53,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2745,7 +2930,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: medicina do trabalho.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: medicina do trabalho.',
     subjectsCount: 3,
     topicsCount: 15,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2759,7 +2945,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: odontologia, noções de gestão pública.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: odontologia, noções de gestão pública.',
     subjectsCount: 4,
     topicsCount: 41,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2773,7 +2960,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: psicologia clínica, psicologia organizacional.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: psicologia clínica, psicologia organizacional.',
     subjectsCount: 3,
     topicsCount: 33,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2787,7 +2975,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: serviço social.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: serviço social.',
     subjectsCount: 3,
     topicsCount: 22,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2801,7 +2990,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: engenharia de software, desenvolvimento de sistemas, infraestrutura, bancos de dados.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: engenharia de software, desenvolvimento de sistemas, infraestrutura, bancos de dados.',
     subjectsCount: 8,
     topicsCount: 65,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2815,7 +3005,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: segurança judiciária, noções de direitos humanos, noções de direito penal e de direito processual penal.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: segurança judiciária, noções de direitos humanos, noções de direito penal e de direito processual penal.',
     subjectsCount: 5,
     topicsCount: 38,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2829,7 +3020,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'tribunais',
     isPremium: false,
     version: '2026-v2',
-    description: 'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: programação de sistemas, bancos de dados, língua inglesa.',
+    description:
+      'Concurso Unificado TSE/TREs 2024 (Cebraspe). 50 itens básicos e 70 específicos: programação de sistemas, bancos de dados, língua inglesa.',
     subjectsCount: 5,
     topicsCount: 47,
     publishedAt: '2024-05-29T00:00:00Z',
@@ -2843,7 +3035,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe), área 2. 120 itens: conhecimentos básicos e engenharia elétrica/eletrônica.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe), área 2. 120 itens: conhecimentos básicos e engenharia elétrica/eletrônica.',
     subjectsCount: 9,
     topicsCount: 143,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -2857,7 +3050,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe), área 5. 120 itens: conhecimentos básicos e geologia forense.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe), área 5. 120 itens: conhecimentos básicos e geologia forense.',
     subjectsCount: 9,
     topicsCount: 168,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -2871,7 +3065,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe), área 7. 120 itens: conhecimentos básicos e engenharia civil.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe), área 7. 120 itens: conhecimentos básicos e engenharia civil.',
     subjectsCount: 9,
     topicsCount: 185,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -2885,7 +3080,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe), área 11. 120 itens: conhecimentos básicos e engenharia cartográfica.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe), área 11. 120 itens: conhecimentos básicos e engenharia cartográfica.',
     subjectsCount: 9,
     topicsCount: 114,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -2899,7 +3095,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe), área 12. 120 itens: conhecimentos básicos e medicina legal.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe), área 12. 120 itens: conhecimentos básicos e medicina legal.',
     subjectsCount: 9,
     topicsCount: 154,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -2913,7 +3110,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe), área 16. 120 itens: conhecimentos básicos e física forense.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe), área 16. 120 itens: conhecimentos básicos e física forense.',
     subjectsCount: 9,
     topicsCount: 226,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -2927,7 +3125,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe), área 17. 120 itens: conhecimentos básicos e engenharia de minas.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe), área 17. 120 itens: conhecimentos básicos e engenharia de minas.',
     subjectsCount: 9,
     topicsCount: 164,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -2941,7 +3140,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe), área 19. 120 itens: conhecimentos básicos e genética forense.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe), área 19. 120 itens: conhecimentos básicos e genética forense.',
     subjectsCount: 9,
     topicsCount: 136,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -2955,7 +3155,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe), área 20. 120 itens: conhecimentos básicos e engenharia ambiental.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe), área 20. 120 itens: conhecimentos básicos e engenharia ambiental.',
     subjectsCount: 9,
     topicsCount: 166,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -2969,7 +3170,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe), área 21. 120 itens: conhecimentos básicos e antropologia forense.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe), área 21. 120 itens: conhecimentos básicos e antropologia forense.',
     subjectsCount: 9,
     topicsCount: 222,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -2983,7 +3185,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'policial',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF nº 1/2025 (Cebraspe), área 22. 120 itens: conhecimentos básicos e meio ambiente.',
+    description:
+      'Edital PF nº 1/2025 (Cebraspe), área 22. 120 itens: conhecimentos básicos e meio ambiente.',
     subjectsCount: 9,
     topicsCount: 194,
     publishedAt: '2025-06-01T00:00:00Z',
@@ -2997,7 +3200,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Administrador.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Administrador.',
     subjectsCount: 10,
     topicsCount: 83,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3011,7 +3215,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Assistente Social.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Assistente Social.',
     subjectsCount: 7,
     topicsCount: 90,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3025,7 +3230,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Contador.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Contador.',
     subjectsCount: 12,
     topicsCount: 171,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3039,7 +3245,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Enfermeiro.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Enfermeiro.',
     subjectsCount: 7,
     topicsCount: 131,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3053,7 +3260,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Estatístico.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Estatístico.',
     subjectsCount: 7,
     topicsCount: 94,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3067,7 +3275,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Farmacêutico.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Farmacêutico.',
     subjectsCount: 7,
     topicsCount: 168,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3081,7 +3290,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Médico Clínico.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Médico Clínico.',
     subjectsCount: 7,
     topicsCount: 170,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3095,7 +3305,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Médico Ortopedista.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Médico Ortopedista.',
     subjectsCount: 7,
     topicsCount: 167,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3109,7 +3320,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Médico Psiquiatra.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Médico Psiquiatra.',
     subjectsCount: 7,
     topicsCount: 61,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3123,7 +3335,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Nutricionista.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Nutricionista.',
     subjectsCount: 7,
     topicsCount: 96,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3137,7 +3350,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Psicólogo Clínico.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Psicólogo Clínico.',
     subjectsCount: 7,
     topicsCount: 113,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3151,7 +3365,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Psicólogo Organizacional.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Psicólogo Organizacional.',
     subjectsCount: 7,
     topicsCount: 145,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3165,7 +3380,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Técnico em Assuntos Educacionais (Pedagogia).',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Técnico em Assuntos Educacionais (Pedagogia).',
     subjectsCount: 7,
     topicsCount: 96,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3179,7 +3395,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'administrativa',
     isPremium: false,
     version: '2026-v2',
-    description: 'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Técnico em Comunicação Social.',
+    description:
+      'Edital PF Administrativo nº 1/2025 (Cebraspe). 120 itens de certo ou errado: conhecimentos básicos e específicos de Técnico em Comunicação Social.',
     subjectsCount: 7,
     topicsCount: 94,
     publishedAt: '2025-04-28T00:00:00Z',
@@ -3193,7 +3410,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'oab',
     isPremium: false,
     version: '2026-v2',
-    description: 'Estrutura oficial da 1ª Fase da OAB com 80 questões distribuídas nas 20 disciplinas do Exame de Ordem (Ética, Const., Civil, Penal, Trabalho, Tributário e complementares).',
+    description:
+      'Estrutura oficial da 1ª Fase da OAB com 80 questões distribuídas nas 20 disciplinas do Exame de Ordem (Ética, Const., Civil, Penal, Trabalho, Tributário e complementares).',
     subjectsCount: 20,
     topicsCount: 66,
     publishedAt: '2025-02-01T00:00:00Z',
@@ -3207,7 +3425,8 @@ export const BUILTIN_EXAM_CATALOG: CloudExamCatalogItem[] = [
     category: 'enem',
     isPremium: false,
     version: '2026-v2',
-    description: 'Matriz completa do ENEM (180 questões objetivas em Linguagens, Humanas, Natureza e Matemática + Redação) pronta para planejar sua semana.',
+    description:
+      'Matriz completa do ENEM (180 questões objetivas em Linguagens, Humanas, Natureza e Matemática + Redação) pronta para planejar sua semana.',
     subjectsCount: 8,
     topicsCount: 25,
     publishedAt: '2025-02-01T00:00:00Z',
@@ -3232,7 +3451,11 @@ export const BUILTIN_BLUEPRINTS: Record<string, ExamCatalogBlueprint> = {
         topics: [
           { id: 'pt-1', name: 'Compreensão e interpretação de textos', importance: 1.5 },
           { id: 'pt-2', name: 'Ortografia oficial e acentuação gráfica', importance: 1.0 },
-          { id: 'pt-3', name: 'Morfossintaxe: classes de palavras e termos da oração', importance: 1.3 },
+          {
+            id: 'pt-3',
+            name: 'Morfossintaxe: classes de palavras e termos da oração',
+            importance: 1.3,
+          },
           { id: 'pt-4', name: 'Concordância nominal e verbal', importance: 1.4 },
           { id: 'pt-5', name: 'Regência nominal e verbal, crase', importance: 1.4 },
           { id: 'pt-6', name: 'Pontuação', importance: 1.1 },
@@ -3244,7 +3467,11 @@ export const BUILTIN_BLUEPRINTS: Record<string, ExamCatalogBlueprint> = {
         weight: 2.0,
         importance: 2.0,
         topics: [
-          { id: 'cb-1', name: 'Sistema Financeiro Nacional (SFN) e órgãos reguladores', importance: 1.8 },
+          {
+            id: 'cb-1',
+            name: 'Sistema Financeiro Nacional (SFN) e órgãos reguladores',
+            importance: 1.8,
+          },
           { id: 'cb-2', name: 'Produtos bancários e operações de crédito', importance: 1.6 },
           { id: 'cb-3', name: 'Mercado de capitais e títulos de crédito', importance: 1.4 },
           { id: 'cb-4', name: 'Prevenção à lavagem de dinheiro (PLD-FT)', importance: 1.7 },
@@ -3267,7 +3494,11 @@ export const BUILTIN_BLUEPRINTS: Record<string, ExamCatalogBlueprint> = {
         weight: 2.0,
         importance: 1.8,
         topics: [
-          { id: 'ti-1', name: 'Segurança da informação e LGPD no contexto bancário', importance: 1.8 },
+          {
+            id: 'ti-1',
+            name: 'Segurança da informação e LGPD no contexto bancário',
+            importance: 1.8,
+          },
           { id: 'ti-2', name: 'Ferramentas colaborativas e computação em nuvem', importance: 1.2 },
           { id: 'ti-3', name: 'Técnicas de vendas e atendimento ao cliente', importance: 1.6 },
         ],
@@ -3403,7 +3634,9 @@ export async function fetchCatalogList(
   } = {}
 ): Promise<CloudExamCatalogItem[]> {
   const fetchFn = options.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
-  const apiUrl = options.apiUrl || (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_URL : '');
+  const apiUrl =
+    options.apiUrl ||
+    (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_URL : '');
 
   let items: CloudExamCatalogItem[] = [];
 
@@ -3414,7 +3647,9 @@ export async function fetchCatalogList(
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          apikey: (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_ANON_KEY : '') || '',
+          apikey:
+            (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_ANON_KEY : '') ||
+            '',
         },
         signal: options.signal,
       });
@@ -3517,41 +3752,61 @@ const PRESET_BACKED_BLUEPRINTS: Record<string, string> = {
   'trt4-tecnico-tecnologia-informacao-2026': 'trt4-tecnico-tecnologia-informacao',
   'trt4-tecnico-policia-judicial-2026': 'trt4-tecnico-policia-judicial',
   'petrobras-tecnico-enfermagem-do-trabalho-2024': 'petrobras-tecnico-enfermagem-do-trabalho',
-  'petrobras-tecnico-inspecao-de-equipamentos-e-instalacoes-2024': 'petrobras-tecnico-inspecao-de-equipamentos-e-instalacoes',
-  'petrobras-tecnico-logistica-de-transportes-controle-2024': 'petrobras-tecnico-logistica-de-transportes-controle',
+  'petrobras-tecnico-inspecao-de-equipamentos-e-instalacoes-2024':
+    'petrobras-tecnico-inspecao-de-equipamentos-e-instalacoes',
+  'petrobras-tecnico-logistica-de-transportes-controle-2024':
+    'petrobras-tecnico-logistica-de-transportes-controle',
   'petrobras-tecnico-manutencao-caldeiraria-2024': 'petrobras-tecnico-manutencao-caldeiraria',
   'petrobras-tecnico-manutencao-eletrica-2024': 'petrobras-tecnico-manutencao-eletrica',
   'petrobras-tecnico-manutencao-instrumentacao-2024': 'petrobras-tecnico-manutencao-instrumentacao',
   'petrobras-tecnico-manutencao-mecanica-2024': 'petrobras-tecnico-manutencao-mecanica',
   'petrobras-tecnico-operacao-2024': 'petrobras-tecnico-operacao',
   'petrobras-tecnico-lastro-2024': 'petrobras-tecnico-lastro',
-  'petrobras-tecnico-projetos-construcao-e-montagem-edificacoes-2024': 'petrobras-tecnico-projetos-construcao-e-montagem-edificacoes',
-  'petrobras-tecnico-projetos-construcao-e-montagem-eletrica-2024': 'petrobras-tecnico-projetos-construcao-e-montagem-eletrica',
-  'petrobras-tecnico-projetos-construcao-e-montagem-instrumentacao-2024': 'petrobras-tecnico-projetos-construcao-e-montagem-instrumentacao',
-  'petrobras-tecnico-projetos-construcao-e-montagem-mecanica-2024': 'petrobras-tecnico-projetos-construcao-e-montagem-mecanica',
+  'petrobras-tecnico-projetos-construcao-e-montagem-edificacoes-2024':
+    'petrobras-tecnico-projetos-construcao-e-montagem-edificacoes',
+  'petrobras-tecnico-projetos-construcao-e-montagem-eletrica-2024':
+    'petrobras-tecnico-projetos-construcao-e-montagem-eletrica',
+  'petrobras-tecnico-projetos-construcao-e-montagem-instrumentacao-2024':
+    'petrobras-tecnico-projetos-construcao-e-montagem-instrumentacao',
+  'petrobras-tecnico-projetos-construcao-e-montagem-mecanica-2024':
+    'petrobras-tecnico-projetos-construcao-e-montagem-mecanica',
   'petrobras-tecnico-quimica-de-petroleo-2024': 'petrobras-tecnico-quimica-de-petroleo',
   'petrobras-tecnico-seguranca-do-trabalho-2024': 'petrobras-tecnico-seguranca-do-trabalho',
-  'petrobras-tecnico-suprimento-de-bens-e-servicos-administracao-2024': 'petrobras-tecnico-suprimento-de-bens-e-servicos-administracao',
+  'petrobras-tecnico-suprimento-de-bens-e-servicos-administracao-2024':
+    'petrobras-tecnico-suprimento-de-bens-e-servicos-administracao',
   'petrobras-superior-administracao-2022': 'petrobras-superior-administracao',
-  'petrobras-superior-analise-comercio-e-suprimento-2022': 'petrobras-superior-analise-comercio-e-suprimento',
-  'petrobras-superior-analise-transporte-maritimo-2022': 'petrobras-superior-analise-transporte-maritimo',
-  'petrobras-superior-analista-de-sistemas-engenharia-de-software-2022': 'petrobras-superior-analista-de-sistemas-engenharia-de-software',
-  'petrobras-superior-analista-de-sistemas-infraestrutura-2022': 'petrobras-superior-analista-de-sistemas-infraestrutura',
-  'petrobras-superior-analista-de-sistemas-processos-de-negocio-2022': 'petrobras-superior-analista-de-sistemas-processos-de-negocio',
+  'petrobras-superior-analise-comercio-e-suprimento-2022':
+    'petrobras-superior-analise-comercio-e-suprimento',
+  'petrobras-superior-analise-transporte-maritimo-2022':
+    'petrobras-superior-analise-transporte-maritimo',
+  'petrobras-superior-analista-de-sistemas-engenharia-de-software-2022':
+    'petrobras-superior-analista-de-sistemas-engenharia-de-software',
+  'petrobras-superior-analista-de-sistemas-infraestrutura-2022':
+    'petrobras-superior-analista-de-sistemas-infraestrutura',
+  'petrobras-superior-analista-de-sistemas-processos-de-negocio-2022':
+    'petrobras-superior-analista-de-sistemas-processos-de-negocio',
   'petrobras-superior-ciencia-de-dados-2022': 'petrobras-superior-ciencia-de-dados',
   'petrobras-superior-economia-2022': 'petrobras-superior-economia',
   'petrobras-superior-engenharia-ambiental-2022': 'petrobras-superior-engenharia-ambiental',
   'petrobras-superior-engenharia-civil-2022': 'petrobras-superior-engenharia-civil',
-  'petrobras-superior-engenharia-de-equipamentos-eletrica-2022': 'petrobras-superior-engenharia-de-equipamentos-eletrica',
-  'petrobras-superior-engenharia-de-equipamentos-eletronica-2022': 'petrobras-superior-engenharia-de-equipamentos-eletronica',
-  'petrobras-superior-engenharia-de-equipamentos-inspecao-2022': 'petrobras-superior-engenharia-de-equipamentos-inspecao',
-  'petrobras-superior-engenharia-de-equipamentos-mecanica-2022': 'petrobras-superior-engenharia-de-equipamentos-mecanica',
-  'petrobras-superior-engenharia-de-equipamentos-terminais-e-dutos-2022': 'petrobras-superior-engenharia-de-equipamentos-terminais-e-dutos',
+  'petrobras-superior-engenharia-de-equipamentos-eletrica-2022':
+    'petrobras-superior-engenharia-de-equipamentos-eletrica',
+  'petrobras-superior-engenharia-de-equipamentos-eletronica-2022':
+    'petrobras-superior-engenharia-de-equipamentos-eletronica',
+  'petrobras-superior-engenharia-de-equipamentos-inspecao-2022':
+    'petrobras-superior-engenharia-de-equipamentos-inspecao',
+  'petrobras-superior-engenharia-de-equipamentos-mecanica-2022':
+    'petrobras-superior-engenharia-de-equipamentos-mecanica',
+  'petrobras-superior-engenharia-de-equipamentos-terminais-e-dutos-2022':
+    'petrobras-superior-engenharia-de-equipamentos-terminais-e-dutos',
   'petrobras-superior-engenharia-de-petroleo-2022': 'petrobras-superior-engenharia-de-petroleo',
-  'petrobras-superior-engenharia-de-processamento-2022': 'petrobras-superior-engenharia-de-processamento',
+  'petrobras-superior-engenharia-de-processamento-2022':
+    'petrobras-superior-engenharia-de-processamento',
   'petrobras-superior-engenharia-de-producao-2022': 'petrobras-superior-engenharia-de-producao',
-  'petrobras-superior-engenharia-de-seguranca-de-processo-2022': 'petrobras-superior-engenharia-de-seguranca-de-processo',
-  'petrobras-superior-engenharia-de-seguranca-do-trabalho-2022': 'petrobras-superior-engenharia-de-seguranca-do-trabalho',
+  'petrobras-superior-engenharia-de-seguranca-de-processo-2022':
+    'petrobras-superior-engenharia-de-seguranca-de-processo',
+  'petrobras-superior-engenharia-de-seguranca-do-trabalho-2022':
+    'petrobras-superior-engenharia-de-seguranca-do-trabalho',
   'petrobras-superior-engenharia-naval-2022': 'petrobras-superior-engenharia-naval',
   'petrobras-superior-geofisica-fisica-2022': 'petrobras-superior-geofisica-fisica',
   'petrobras-superior-geofisica-geologia-2022': 'petrobras-superior-geofisica-geologia',
@@ -3572,30 +3827,42 @@ const PRESET_BACKED_BLUEPRINTS: Record<string, string> = {
   'transpetro-tecnico-dutos-e-terminais-2026': 'transpetro-tecnico-dutos-e-terminais',
   'transpetro-tecnico-enfermagem-do-trabalho-2026': 'transpetro-tecnico-enfermagem-do-trabalho',
   'transpetro-tecnico-faixa-de-dutos-2026': 'transpetro-tecnico-faixa-de-dutos',
-  'transpetro-tecnico-inspecao-de-equipamentos-e-instalacoes-2026': 'transpetro-tecnico-inspecao-de-equipamentos-e-instalacoes',
+  'transpetro-tecnico-inspecao-de-equipamentos-e-instalacoes-2026':
+    'transpetro-tecnico-inspecao-de-equipamentos-e-instalacoes',
   'transpetro-tecnico-manutencao-eletrica-2026': 'transpetro-tecnico-manutencao-eletrica',
   'transpetro-tecnico-manutencao-eletronica-2026': 'transpetro-tecnico-manutencao-eletronica',
-  'transpetro-tecnico-manutencao-instrumentacao-2026': 'transpetro-tecnico-manutencao-instrumentacao',
+  'transpetro-tecnico-manutencao-instrumentacao-2026':
+    'transpetro-tecnico-manutencao-instrumentacao',
   'transpetro-tecnico-manutencao-mecanica-2026': 'transpetro-tecnico-manutencao-mecanica',
   'transpetro-tecnico-monitoramento-logistico-2026': 'transpetro-tecnico-monitoramento-logistico',
   'transpetro-tecnico-naval-2026': 'transpetro-tecnico-naval',
-  'transpetro-tecnico-projeto-construcao-e-montagem-edificacoes-2026': 'transpetro-tecnico-projeto-construcao-e-montagem-edificacoes',
-  'transpetro-tecnico-projeto-construcao-e-montagem-mecanica-2026': 'transpetro-tecnico-projeto-construcao-e-montagem-mecanica',
+  'transpetro-tecnico-projeto-construcao-e-montagem-edificacoes-2026':
+    'transpetro-tecnico-projeto-construcao-e-montagem-edificacoes',
+  'transpetro-tecnico-projeto-construcao-e-montagem-mecanica-2026':
+    'transpetro-tecnico-projeto-construcao-e-montagem-mecanica',
   'transpetro-tecnico-quimica-do-petroleo-2026': 'transpetro-tecnico-quimica-do-petroleo',
   'transpetro-tecnico-seguranca-2026': 'transpetro-tecnico-seguranca',
-  'transpetro-tecnico-suprimento-de-bens-e-servicos-2026': 'transpetro-tecnico-suprimento-de-bens-e-servicos',
+  'transpetro-tecnico-suprimento-de-bens-e-servicos-2026':
+    'transpetro-tecnico-suprimento-de-bens-e-servicos',
   'transpetro-superior-administracao-2026': 'transpetro-superior-administracao',
   'transpetro-superior-advocacia-2026': 'transpetro-superior-advocacia',
   'transpetro-superior-analise-ambiental-2026': 'transpetro-superior-analise-ambiental',
-  'transpetro-superior-analise-de-sistemas-infraestrutura-2026': 'transpetro-superior-analise-de-sistemas-infraestrutura',
-  'transpetro-superior-analise-de-sistemas-processos-de-negocios-2026': 'transpetro-superior-analise-de-sistemas-processos-de-negocios',
+  'transpetro-superior-analise-de-sistemas-infraestrutura-2026':
+    'transpetro-superior-analise-de-sistemas-infraestrutura',
+  'transpetro-superior-analise-de-sistemas-processos-de-negocios-2026':
+    'transpetro-superior-analise-de-sistemas-processos-de-negocios',
   'transpetro-superior-analise-de-sistemas-sap-2026': 'transpetro-superior-analise-de-sistemas-sap',
-  'transpetro-superior-analise-de-sistemas-seguranca-cibernetica-e-da-informacao-2026': 'transpetro-superior-analise-de-sistemas-seguranca-cibernetica-e-da-informacao',
+  'transpetro-superior-analise-de-sistemas-seguranca-cibernetica-e-da-informacao-2026':
+    'transpetro-superior-analise-de-sistemas-seguranca-cibernetica-e-da-informacao',
   'transpetro-superior-ciencia-de-dados-2026': 'transpetro-superior-ciencia-de-dados',
-  'transpetro-superior-comercializacao-e-logistica-comercio-e-suprimentos-2026': 'transpetro-superior-comercializacao-e-logistica-comercio-e-suprimentos',
-  'transpetro-superior-comercializacao-e-logistica-transporte-maritimo-2026': 'transpetro-superior-comercializacao-e-logistica-transporte-maritimo',
-  'transpetro-superior-comunicacao-social-jornalismo-2026': 'transpetro-superior-comunicacao-social-jornalismo',
-  'transpetro-superior-comunicacao-social-relacoes-publicas-2026': 'transpetro-superior-comunicacao-social-relacoes-publicas',
+  'transpetro-superior-comercializacao-e-logistica-comercio-e-suprimentos-2026':
+    'transpetro-superior-comercializacao-e-logistica-comercio-e-suprimentos',
+  'transpetro-superior-comercializacao-e-logistica-transporte-maritimo-2026':
+    'transpetro-superior-comercializacao-e-logistica-transporte-maritimo',
+  'transpetro-superior-comunicacao-social-jornalismo-2026':
+    'transpetro-superior-comunicacao-social-jornalismo',
+  'transpetro-superior-comunicacao-social-relacoes-publicas-2026':
+    'transpetro-superior-comunicacao-social-relacoes-publicas',
   'transpetro-superior-contabilidade-2026': 'transpetro-superior-contabilidade',
   'transpetro-superior-enfermagem-do-trabalho-2026': 'transpetro-superior-enfermagem-do-trabalho',
   'transpetro-superior-engenharia-ambiental-2026': 'transpetro-superior-engenharia-ambiental',
@@ -3603,9 +3870,12 @@ const PRESET_BACKED_BLUEPRINTS: Record<string, string> = {
   'transpetro-superior-engenharia-de-automacao-2026': 'transpetro-superior-engenharia-de-automacao',
   'transpetro-superior-engenharia-de-inspecao-2026': 'transpetro-superior-engenharia-de-inspecao',
   'transpetro-superior-engenharia-de-producao-2026': 'transpetro-superior-engenharia-de-producao',
-  'transpetro-superior-engenharia-de-seguranca-de-processo-2026': 'transpetro-superior-engenharia-de-seguranca-de-processo',
-  'transpetro-superior-engenharia-de-seguranca-do-trabalho-2026': 'transpetro-superior-engenharia-de-seguranca-do-trabalho',
-  'transpetro-superior-engenharia-de-telecomunicacoes-2026': 'transpetro-superior-engenharia-de-telecomunicacoes',
+  'transpetro-superior-engenharia-de-seguranca-de-processo-2026':
+    'transpetro-superior-engenharia-de-seguranca-de-processo',
+  'transpetro-superior-engenharia-de-seguranca-do-trabalho-2026':
+    'transpetro-superior-engenharia-de-seguranca-do-trabalho',
+  'transpetro-superior-engenharia-de-telecomunicacoes-2026':
+    'transpetro-superior-engenharia-de-telecomunicacoes',
   'transpetro-superior-engenharia-eletrica-2026': 'transpetro-superior-engenharia-eletrica',
   'transpetro-superior-engenharia-geotecnica-2026': 'transpetro-superior-engenharia-geotecnica',
   'transpetro-superior-engenharia-mecanica-2026': 'transpetro-superior-engenharia-mecanica',
@@ -3753,7 +4023,9 @@ export async function fetchExamBlueprint(
   } = {}
 ): Promise<ExamCatalogBlueprint | null> {
   const fetchFn = options.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
-  const apiUrl = options.apiUrl || (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_URL : '');
+  const apiUrl =
+    options.apiUrl ||
+    (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_URL : '');
 
   if (fetchFn && apiUrl) {
     try {
@@ -3762,7 +4034,9 @@ export async function fetchExamBlueprint(
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          apikey: (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_ANON_KEY : '') || '',
+          apikey:
+            (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_ANON_KEY : '') ||
+            '',
         },
         signal: options.signal,
       });

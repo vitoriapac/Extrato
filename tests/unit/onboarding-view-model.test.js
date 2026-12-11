@@ -38,7 +38,14 @@ test('onboarding calcula capacidade e bloqueia proposta sem atividades elegívei
       {
         id: 's1',
         name: 'Direito',
-        topics: [{ name: 'Princípios', difficulty: 'Difícil', estimatedStudyMinutes: 120, archived: false }],
+        topics: [
+          {
+            name: 'Princípios',
+            difficulty: 'Difícil',
+            estimatedStudyMinutes: 120,
+            archived: false,
+          },
+        ],
       },
     ],
     currentStep: 'availability',

@@ -38,7 +38,10 @@ test('"confiança" fica só na faixa projetada; o selo de amostra usa "evidênci
 test('fator Simulados da Prontidão diz quantos e a janela', () => {
   const sims = Array.from({ length: 6 }, (_, i) => ({ nota: 70 + i, totalQuestions: 40 }));
   const result = calculateApprovalSimuladosMetric(sims);
-  assert.match(result.detail, /^5 últimos de 6 simulados, todo o histórico · média ponderada \d+(,\d)?%$/);
+  assert.match(
+    result.detail,
+    /^5 últimos de 6 simulados, todo o histórico · média ponderada \d+(,\d)?%$/
+  );
 });
 
 test('resumo: contagem comparável diz de quantos simulados do histórico', () => {
@@ -61,7 +64,8 @@ test('resumo: contagem comparável diz de quantos simulados do histórico', () =
 });
 
 test('subaba: um "Copiar link" e linha de comparação só quando há comparação', async () => {
-  const { renderPerformanceChromeHtml } = await import('../../src/ui/performance/performance-page.js');
+  const { renderPerformanceChromeHtml } =
+    await import('../../src/ui/performance/performance-page.js');
   const range = { label: 'Últimos 30 dias', previous: { start: '2026-09-15', end: '2026-10-14' } };
   const chrome = state =>
     renderPerformanceChromeHtml({ viewState: state, range, activeExamCount: 0, escapeHtml });
@@ -84,14 +88,15 @@ test('bundle: sem "domínio N%", "Gap de" nem "Presença" como rótulo de incid�
 });
 
 test('simulados: cada cálculo tem um nome e a conta canônica aparece na explicação da projeção', async () => {
-  const { buildProjectionEvidenceExplanation } = await import(
-    '../../src/application/projection/build-projection-evidence-explanation.js'
-  );
+  const { buildProjectionEvidenceExplanation } =
+    await import('../../src/application/projection/build-projection-evidence-explanation.js');
   const explanation = buildProjectionEvidenceExplanation({
     evidence: { observationCount: 3, excludedCount: 3, sampleSize: 480, spanDays: 60 },
     projection: { calibratedSimulationBand: { low: 69, high: 93 } },
   });
-  const registered = explanation.facts.find(f => f.label === 'Simulados válidos dos últimos 90 dias');
+  const registered = explanation.facts.find(
+    f => f.label === 'Simulados válidos dos últimos 90 dias'
+  );
   assert.equal(registered.value, 6);
   assert.equal(explanation.facts.find(f => f.label === 'Simulados comparáveis').value, 3);
   assert.match(explanation.method, /mediana dos três últimos simulados comparáveis/);
@@ -120,8 +125,10 @@ test('a faixa projetada não repete os números no resumo e o aviso comum do Dia
   assert.doesNotMatch(summary, /69%|93%/);
   assert.match(summary, /Projeção até a prova/);
 
-  const { renderConsolidatedDiagnosis } = await import('../../src/ui/renderers/consolidated-diagnosis-renderer.js');
-  const { SHARED_SIGNALS_LIMITATION } = await import('../../src/application/diagnostics/build-consolidated-signals.js');
+  const { renderConsolidatedDiagnosis } =
+    await import('../../src/ui/renderers/consolidated-diagnosis-renderer.js');
+  const { SHARED_SIGNALS_LIMITATION } =
+    await import('../../src/application/diagnostics/build-consolidated-signals.js');
   const item = n => ({
     subjectId: 's',
     topicId: `t${n}`,
@@ -144,7 +151,8 @@ test('a faixa projetada não repete os números no resumo e o aviso comum do Dia
 });
 
 test('card do Diagnóstico: ação tonal (repetida na lista), as demais discretas, e ícone de alerta só para risco', async () => {
-  const { renderConsolidatedDiagnosis } = await import('../../src/ui/renderers/consolidated-diagnosis-renderer.js');
+  const { renderConsolidatedDiagnosis } =
+    await import('../../src/ui/renderers/consolidated-diagnosis-renderer.js');
   const row = severity => ({
     subjectId: 's',
     topicId: 't',
@@ -162,7 +170,12 @@ test('card do Diagnóstico: ação tonal (repetida na lista), as demais discreta
     renderConsolidatedDiagnosis(
       { topics: [row(severity)], subjects: [] },
       {
-        studyActionForItem: () => ({ id: 'a', source: 'x', activityType: 'review', label: 'Iniciar revisão' }),
+        studyActionForItem: () => ({
+          id: 'a',
+          source: 'x',
+          activityType: 'review',
+          label: 'Iniciar revisão',
+        }),
         escapeHtml: v => String(v),
         escapeAttr: v => String(v),
       }
@@ -170,7 +183,11 @@ test('card do Diagnóstico: ação tonal (repetida na lista), as demais discreta
   const warning = render('medium');
   const danger = render('high');
   const buttons = html => html.match(/<button class="btn [a-z ]*"/g);
-  assert.deepEqual(buttons(warning), ['<button class="btn tonal small"', '<button class="btn tertiary small"', '<button class="btn tertiary small"']);
+  assert.deepEqual(buttons(warning), [
+    '<button class="btn tonal small"',
+    '<button class="btn tertiary small"',
+    '<button class="btn tertiary small"',
+  ]);
   assert.match(warning, /aria-label="Iniciar revisão: Tópico"/);
   assert.match(warning, /<summary aria-label="Detalhes: Tópico">/);
   assert.doesNotMatch(warning, /status-badge--warning"[^>]*><svg/);
@@ -195,9 +212,8 @@ test('contrato de grandezas: cobertura e retenção em /100, "ritmo em construç
 });
 
 test('modos da comparação entre disciplinas: estado aceita só os quatro e o renderer marca o ativo', async () => {
-  const { createPerformanceViewState, updatePerformanceViewState, COMPARE_MODES } = await import(
-    '../../src/application/performance/performance-view-state.js'
-  );
+  const { createPerformanceViewState, updatePerformanceViewState, COMPARE_MODES } =
+    await import('../../src/application/performance/performance-view-state.js');
   assert.deepEqual([...COMPARE_MODES], ['accuracy', 'trend', 'progress', 'radar']);
   const state = createPerformanceViewState();
   assert.equal(state.compareMode, 'accuracy');
@@ -216,7 +232,11 @@ test('nomes fixos de ação (D-A): "Sugestão do diagnóstico" e "Plano de hoje"
   const files = [...walk('src/ui'), ...walk('src/application')].filter(
     path => /\.(ts|tsx)$/.test(path) && !path.endsWith('SalesLandingPage.tsx')
   );
-  const retired = [/Sugestão fora do plano/, /Recomendação estratégica/, /SUGESTÃO OPCIONAL/, /PRÓXIMA MELHOR AÇÃO/i,
+  const retired = [
+    /Sugestão fora do plano/,
+    /Recomendação estratégica/,
+    /SUGESTÃO OPCIONAL/,
+    /PRÓXIMA MELHOR AÇÃO/i,
     /aparece em Próxima ação/,
     /Próxima ação indisponível/,
     /Alinhado à Próxima ação/,
@@ -248,7 +268,14 @@ test('nomes das abas secundárias são os mesmos na barra do desktop e no Menu d
     const text = long ? long[1] : button.match(/class="tab-label">([^<]+)</)[1];
     return text.replace(/&amp;/g, '&').trim();
   };
-  const menu = render(h(MobileMoreMenu, { activeTab: 'dashboard', open: true, onOpenChange: () => {}, onSelectTab: () => {} }));
+  const menu = render(
+    h(MobileMoreMenu, {
+      activeTab: 'dashboard',
+      open: true,
+      onOpenChange: () => {},
+      onSelectTab: () => {},
+    })
+  );
   for (const id of ['questoes', 'desempenho', 'disciplinas', 'metas', 'instrucoes']) {
     const name = desktop(id);
     assert.ok(menu.replace(/&amp;/g, '&').includes(name), `menu móvel sem "${name}" (aba ${id})`);

@@ -222,7 +222,8 @@ const FAQ_ITEMS: ReadonlyArray<{ question: string; answer: string }> = [
       'Não. Você pode explorar imediatamente a demonstração interativa com 140 dias de histórico simulado (17 disciplinas e 305 tópicos) ou iniciar seu próprio plano gratuito local sem informar cartão nem criar senha.',
   },
   {
-    question: 'O que acontece com meus dados se eu começar no plano Gratuito e depois assinar o Pro?',
+    question:
+      'O que acontece com meus dados se eu começar no plano Gratuito e depois assinar o Pro?',
     answer:
       'Todo o histórico que você já registrou no navegador (sessões, questões, simulados e tópicos) é preservado integralmente e sincronizado com a sua conta na nuvem assim que você ativa o Plano Pro.',
   },
@@ -321,12 +322,7 @@ export function SalesLandingPage({
             >
               Ver Demo (140d)
             </Button>
-            <Button
-              variant="primary"
-              size="small"
-              iconRight="arrow-right"
-              onClick={onStartFreeApp}
-            >
+            <Button variant="primary" size="small" iconRight="arrow-right" onClick={onStartFreeApp}>
               <span class="hidden sm:inline">Abrir Aplicativo</span>
               <span class="sm:hidden">Abrir app</span>
             </Button>
@@ -345,8 +341,8 @@ export function SalesLandingPage({
               </h1>
 
               <p class="text-base text-secondary leading-relaxed m-0 max-w-[65ch]">
-                O Extrato de Estudos combina o peso do seu edital com o que você já estudou para sugerir a
-                próxima ação e explicar quais dados levaram à recomendação.
+                O Extrato de Estudos combina o peso do seu edital com o que você já estudou para
+                sugerir a próxima ação e explicar quais dados levaram à recomendação.
               </p>
 
               <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
@@ -392,7 +388,9 @@ export function SalesLandingPage({
               >
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 border-b border-border-default bg-surface-subtle text-xs">
                   <strong class="text-text">Exemplo ilustrativo.</strong>
-                  <span class="text-secondary">Dados fictícios, sem relação com resultados de usuários.</span>
+                  <span class="text-secondary">
+                    Dados fictícios, sem relação com resultados de usuários.
+                  </span>
                 </div>
                 {/* Cabeçalho Musgo Oficial do Extrato */}
                 <div
@@ -581,15 +579,18 @@ export function SalesLandingPage({
         </section>
 
         {/* Seção de Contraste: Planilha Estática vs. Extrato Auditável */}
-        <section id="comparativo" class="py-12 sm:py-16 border-b border-border-default bg-surface-card">
+        <section
+          id="comparativo"
+          class="py-12 sm:py-16 border-b border-border-default bg-surface-card"
+        >
           <div class="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-8">
             <div class="max-w-[68ch] flex flex-col gap-2">
               <h2 class="font-display font-semibold text-2xl sm:text-3xl text-text m-0">
                 Por que cronogramas de planilha falham na vida real?
               </h2>
               <p class="text-sm sm:text-base text-secondary m-0 leading-relaxed">
-                Estudar para concursos de alto nível não é preencher células coloridas. É alocar horas
-                escassas onde há maior retorno de pontos na prova.
+                Estudar para concursos de alto nível não é preencher células coloridas. É alocar
+                horas escassas onde há maior retorno de pontos na prova.
               </p>
             </div>
 
@@ -637,8 +638,8 @@ export function SalesLandingPage({
                 Mais clareza para escolher a próxima ação
               </h2>
               <p class="text-sm sm:text-base text-secondary m-0 leading-relaxed">
-                O app usa o edital e seu histórico de estudo para explicar o próximo passo e os sinais
-                que sustentam cada sugestão.
+                O app usa o edital e seu histórico de estudo para explicar o próximo passo e os
+                sinais que sustentam cada sugestão.
               </p>
             </div>
 
@@ -649,9 +650,7 @@ export function SalesLandingPage({
                   class="p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
                 >
                   <div class="flex flex-col gap-1 max-w-[75ch]">
-                    <h3 class="font-display font-semibold text-lg text-text m-0">
-                      {spec.title}
-                    </h3>
+                    <h3 class="font-display font-semibold text-lg text-text m-0">{spec.title}</h3>
                     <p class="text-sm text-secondary m-0 leading-relaxed">{spec.summary}</p>
                   </div>
                   <div class="shrink-0">
@@ -730,20 +729,20 @@ export function SalesLandingPage({
               <article class="rounded-default border border-border-default bg-surface-page p-6 flex flex-col justify-between gap-6">
                 <div class="flex flex-col gap-4">
                   <div class="flex items-center justify-between gap-2">
-                    <h3 class="font-display font-semibold text-xl text-text m-0">
-                      Plano Gratuito
-                    </h3>
+                    <h3 class="font-display font-semibold text-xl text-text m-0">Plano Gratuito</h3>
                     <Badge variant="default">Sem cadastro obrigatório</Badge>
                   </div>
 
                   <div class="flex items-baseline gap-2">
                     <span class="font-display font-semibold text-3xl text-text">R$ 0</span>
-                    <span class="text-xs font-data text-secondary">/ para sempre neste navegador</span>
+                    <span class="text-xs font-data text-secondary">
+                      / para sempre neste navegador
+                    </span>
                   </div>
 
                   <p class="text-xs text-secondary m-0">
-                    Ideal para experimentar o método no seu próprio estudo diário ou preparar provas com
-                    edital enxuto.
+                    Ideal para experimentar o método no seu próprio estudo diário ou preparar provas
+                    com edital enxuto.
                   </p>
 
                   <ul class="list-none m-0 p-0 pt-3 border-t border-border-default flex flex-col gap-3 text-sm">
@@ -752,8 +751,8 @@ export function SalesLandingPage({
                         <Icon name="check" size={16} class="text-accent" />
                       </span>
                       <span>
-                        Até <strong>{FREE_TIER_LIMITS.maxActiveSubjects} disciplinas ativas</strong> e{' '}
-                        <strong>{FREE_TIER_LIMITS.maxActiveExams} concurso ativo</strong>
+                        Até <strong>{FREE_TIER_LIMITS.maxActiveSubjects} disciplinas ativas</strong>{' '}
+                        e <strong>{FREE_TIER_LIMITS.maxActiveExams} concurso ativo</strong>
                       </span>
                     </li>
                     <li class="flex items-start gap-2">
@@ -761,8 +760,8 @@ export function SalesLandingPage({
                         <Icon name="check" size={16} class="text-accent" />
                       </span>
                       <span>
-                        Até <strong>{FREE_TIER_LIMITS.maxErrorFlashcards} flashcards</strong> no Caderno
-                        de Erros com repetição espaçada
+                        Até <strong>{FREE_TIER_LIMITS.maxErrorFlashcards} flashcards</strong> no
+                        Caderno de Erros com repetição espaçada
                       </span>
                     </li>
                     <li class="flex items-start gap-2">
@@ -778,13 +777,19 @@ export function SalesLandingPage({
                         <Icon name="check" size={16} class="text-accent" />
                       </span>
                       <span>
-                        Armazenamento local seguro no navegador com exportação e importação de backup JSON
+                        Armazenamento local seguro no navegador com exportação e importação de
+                        backup JSON
                       </span>
                     </li>
                   </ul>
                 </div>
 
-                <Button variant="secondary" size="touch" onClick={onStartFreeApp} className="w-full">
+                <Button
+                  variant="secondary"
+                  size="touch"
+                  onClick={onStartFreeApp}
+                  className="w-full"
+                >
                   Começar no plano Gratuito
                 </Button>
               </article>
@@ -808,12 +813,14 @@ export function SalesLandingPage({
                       </span>
                       <span class="text-xs font-data text-secondary">/mês</span>
                     </div>
-                    <span class="text-xs font-data text-secondary">{activeOffer.billingNotice}</span>
+                    <span class="text-xs font-data text-secondary">
+                      {activeOffer.billingNotice}
+                    </span>
                   </div>
 
                   <p class="text-xs text-secondary m-0">
-                    Para concurseiros que querem edital completo sem limites, sincronização automática
-                    entre computador e celular e inteligência preditiva.
+                    Para concurseiros que querem edital completo sem limites, sincronização
+                    automática entre computador e celular e inteligência preditiva.
                   </p>
 
                   <ul class="list-none m-0 p-0 pt-3 border-t border-border-default flex flex-col gap-3 text-sm">
@@ -822,7 +829,8 @@ export function SalesLandingPage({
                         <Icon name="circle-check" size={16} class="text-accent" />
                       </span>
                       <span>
-                        <strong>Sincronização automática na nuvem</strong> entre PC, notebook e celular
+                        <strong>Sincronização automática na nuvem</strong> entre PC, notebook e
+                        celular
                       </span>
                     </li>
                     <li class="flex items-start gap-2">
@@ -830,7 +838,11 @@ export function SalesLandingPage({
                         <Icon name="circle-check" size={16} class="text-accent" />
                       </span>
                       <span>
-                        <strong>Até {PRO_TIER_LIMITS.maxActiveSubjects} disciplinas, {PRO_TIER_LIMITS.maxActiveExams} concursos e {PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} flashcards</strong>{' '}
+                        <strong>
+                          Até {PRO_TIER_LIMITS.maxActiveSubjects} disciplinas,{' '}
+                          {PRO_TIER_LIMITS.maxActiveExams} concursos e{' '}
+                          {PRO_TIER_LIMITS.maxErrorFlashcards.toLocaleString('pt-BR')} flashcards
+                        </strong>{' '}
                         (editais completos com 15+ matérias)
                       </span>
                     </li>
@@ -848,8 +860,8 @@ export function SalesLandingPage({
                         <Icon name="circle-check" size={16} class="text-accent" />
                       </span>
                       <span>
-                        <strong>Importador de Edital via PDF</strong> e importação em lote de questões{' '}
-                        <strong>CSV (QConcursos / Tec)</strong>
+                        <strong>Importador de Edital via PDF</strong> e importação em lote de
+                        questões <strong>CSV (QConcursos / Tec)</strong>
                       </span>
                     </li>
                     <li class="flex items-start gap-2">
@@ -857,8 +869,8 @@ export function SalesLandingPage({
                         <Icon name="circle-check" size={16} class="text-accent" />
                       </span>
                       <span>
-                        <strong>Análise Cronobiológica de Energia por Turno</strong>, Detector de Platô
-                        e <strong>Relatório Estratégico PDF A4</strong>
+                        <strong>Análise Cronobiológica de Energia por Turno</strong>, Detector de
+                        Platô e <strong>Relatório Estratégico PDF A4</strong>
                       </span>
                     </li>
                   </ul>
@@ -892,12 +904,7 @@ export function SalesLandingPage({
               className="rounded-default border border-border-default bg-surface-card"
             >
               {FAQ_ITEMS.map((faq, idx) => (
-                <Collapsible
-                  key={faq.question}
-                  id={`faq-${idx}`}
-                  keepMounted
-                  title={faq.question}
-                >
+                <Collapsible key={faq.question} id={`faq-${idx}`} keepMounted title={faq.question}>
                   <p class="text-sm text-secondary leading-relaxed m-0">{faq.answer}</p>
                 </Collapsible>
               ))}

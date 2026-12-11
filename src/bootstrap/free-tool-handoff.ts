@@ -142,7 +142,8 @@ export function consumeAnyFreeToolHandoffFromLocation(deps: ConsumeAllToolHandof
       storageKey: EXAM_WEIGHT_HANDOFF_STORAGE_KEY,
       featureKey: 'tool_weights_handoff',
       demoMessage: 'Saia da demonstração para importar os pesos simulados no seu plano.',
-      missingMessage: 'Não encontramos os pesos simulados. Abra novamente a calculadora em Ferramentas.',
+      missingMessage:
+        'Não encontramos os pesos simulados. Abra novamente a calculadora em Ferramentas.',
       parse: parseExamWeightHandoff,
       onValid: deps.onLoadExamWeightsDraft,
     })

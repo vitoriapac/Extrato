@@ -19,17 +19,26 @@ test('redistribuir atrasadas mostra prévia sem salvar, confirma e permite desfa
   await page.evaluate(() => {
     const api = window.__EXTRATO_TEST__,
       state = structuredClone(api.getState());
-    state.subjects = [{ id: 'rs', name: 'Português', archived: false, topics: [{ id: 'rt', name: 'Crase', status: 'Concluído', archived: false }] }];
+    state.subjects = [
+      {
+        id: 'rs',
+        name: 'Português',
+        archived: false,
+        topics: [{ id: 'rt', name: 'Crase', status: 'Concluído', archived: false }],
+      },
+    ];
     // One hour a day = 3 reviews; Sunday without study.
     state.metas.horasPorDia = { 0: 0, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 };
-    state.reviewAgenda = ['2026-10-20', '2026-10-21', '2026-10-22', '2026-10-23'].map((date, i) => ({
-      id: `late-${i}`,
-      subjectId: 'rs',
-      topicId: 'rt',
-      date,
-      status: 'Não iniciado',
-      tipo: 'Revisão 7 dias',
-    }));
+    state.reviewAgenda = ['2026-10-20', '2026-10-21', '2026-10-22', '2026-10-23'].map(
+      (date, i) => ({
+        id: `late-${i}`,
+        subjectId: 'rs',
+        topicId: 'rt',
+        date,
+        status: 'Não iniciado',
+        tipo: 'Revisão 7 dias',
+      })
+    );
     const validation = api.validateBackupData(state);
     if (!validation.valid) throw Error(validation.message);
     api.setState(validation.normalized);
@@ -44,17 +53,23 @@ test('redistribuir atrasadas mostra prévia sem salvar, confirma e permite desfa
   expect(await agendaDates(page)).toEqual(before);
   await expectNoPageOverflow(page);
   await preview.getByRole('button', { name: 'Confirmar redistribuição' }).click();
-  await expect.poll(() => agendaDates(page)).toEqual(['2026-11-02', '2026-11-02', '2026-11-02', '2026-11-03']);
+  await expect
+    .poll(() => agendaDates(page))
+    .toEqual(['2026-11-02', '2026-11-02', '2026-11-02', '2026-11-03']);
   await page.getByRole('button', { name: 'Desfazer' }).click();
   await expect.poll(() => agendaDates(page)).toEqual(before);
 });
 
-test('Visão geral mostra a constância de 4 semanas e a densidade compacta fica lembrada', async ({ page }) => {
+test('Visão geral mostra a constância de 4 semanas e a densidade compacta fica lembrada', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await openDemo(page);
   await activateTab(page, 'dashboard');
   const strip = page.locator('#overviewConsistency');
-  await expect(strip.getByRole('group', { name: /^Consistência: \d+ de 28 dias com estudo$/ })).toBeVisible();
+  await expect(
+    strip.getByRole('group', { name: /^Consistência: \d+ de 28 dias com estudo$/ })
+  ).toBeVisible();
   await expect(strip.locator('.consistency-strip__day')).toHaveCount(28);
   await expectNoPageOverflow(page);
 
@@ -74,7 +89,10 @@ test('transições curtas somem com prefers-reduced-motion e os fades de estado 
 }) => {
   await page.goto('/');
   const duration = () =>
-    page.locator('.tab-btn').first().evaluate(node => getComputedStyle(node).transitionDuration);
+    page
+      .locator('.tab-btn')
+      .first()
+      .evaluate(node => getComputedStyle(node).transitionDuration);
   expect(await duration()).toMatch(/0\.16s/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await duration()).not.toMatch(/0\.16s/);
@@ -86,7 +104,9 @@ test('transições curtas somem com prefers-reduced-motion e os fades de estado 
   expect(panelFade.split(',').some(value => parseFloat(value) > 0)).toBe(true);
 });
 
-test('no desktop a busca e as Preferências ficam na linha das abas e o menu mostra o modo ativo', async ({ page }) => {
+test('no desktop a busca e as Preferências ficam na linha das abas e o menu mostra o modo ativo', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   const nav = page.locator('.primary-nav-shell');
@@ -145,7 +165,12 @@ test('no desktop a busca e as Preferências ficam na linha das abas e o menu mos
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.locator('#densityToggleBtn')).toBeHidden();
   await page.locator('#preferencesMenuBtn').click();
-  for (const id of ['openDataManagementHeaderBtn', 'essentialToggleBtn', 'densityToggleBtn', 'themeToggleBtn']) {
+  for (const id of [
+    'openDataManagementHeaderBtn',
+    'essentialToggleBtn',
+    'densityToggleBtn',
+    'themeToggleBtn',
+  ]) {
     await expect(page.locator(`#${id}`)).toBeVisible();
     await expect(page.locator(`#${id} .theme-toggle-label`)).toBeVisible();
   }

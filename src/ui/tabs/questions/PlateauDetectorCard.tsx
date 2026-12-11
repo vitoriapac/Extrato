@@ -28,7 +28,10 @@ export function PlateauDetectorCard({
           <Icon name="trending-down" size={18} class="text-amber shrink-0" />
           <div>
             <div class="flex items-center gap-2">
-              <h3 id="plateauDetectorTitle" class="text-base font-semibold text-content-primary m-0">
+              <h3
+                id="plateauDetectorTitle"
+                class="text-base font-semibold text-content-primary m-0"
+              >
                 Tópicos estagnados
               </h3>
               {hasPlateauDetected && (
@@ -36,7 +39,8 @@ export function PlateauDetectorCard({
               )}
             </div>
             <p class="text-xs text-content-secondary m-0 mt-1">
-              Assuntos com alto volume de questões sem ganho recente de acerto — momento de isolar dificuldades conceituais no Caderno de Erros.
+              Assuntos com alto volume de questões sem ganho recente de acerto — momento de isolar
+              dificuldades conceituais no Caderno de Erros.
             </p>
           </div>
         </div>
@@ -62,7 +66,8 @@ export function PlateauDetectorCard({
             <span>Sem histórico suficiente ainda.</span>
           </p>
           <p class="m-0 mt-1 text-xs">
-            Registre seus primeiros blocos de questões para monitorar estagnação e retorno decrescente por tópico.
+            Registre seus primeiros blocos de questões para monitorar estagnação e retorno
+            decrescente por tópico.
           </p>
         </div>
       ) : !hasPlateauDetected ? (
@@ -72,25 +77,21 @@ export function PlateauDetectorCard({
             <span>Rendimento em evolução constante.</span>
           </p>
           <p class="m-0 mt-1 text-xs">
-            Nenhum tópico em platô. As questões investidas estão se convertendo em ganho perceptível no acerto.
+            Nenhum tópico em platô. As questões investidas estão se convertendo em ganho perceptível
+            no acerto.
           </p>
         </div>
       ) : (
         <ul class="divide-y divide-border-subtle border-t border-border-subtle m-0 p-0 list-none">
           {stagnantTopics.map(item => (
-            <li
-              key={item.topicId}
-              class="py-3 flex flex-col gap-2"
-            >
+            <li key={item.topicId} class="py-3 flex flex-col gap-2">
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-medium text-content-secondary">
                       {item.subjectName}
                     </span>
-                    <Badge variant={item.strategyVariant}>
-                      {item.strategyLabel}
-                    </Badge>
+                    <Badge variant={item.strategyVariant}>{item.strategyLabel}</Badge>
                     <span class="font-mono tabular-nums text-xs text-amber font-semibold">
                       {formatDecimal(item.averageAccuracy)}%
                     </span>

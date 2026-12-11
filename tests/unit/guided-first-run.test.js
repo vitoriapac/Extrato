@@ -25,17 +25,37 @@ test('rascunho manual exige nomes de disciplina e tópico', () => {
   assert.match(validateManualSubjects([{ name: ' ', topics: ['Tópico'] }]), /disciplina/);
   assert.match(validateManualSubjects([{ name: 'Direito', topics: [' '] }]), /tópico/);
   assert.equal(validateManualSubjects([{ name: ' Direito ', topics: [' Princípios '] }]), '');
-  assert.match(validateManualSubjects([{ name: ' direito ', topics: ['Princípios'] }], ['Direito']), /Já existe/);
+  assert.match(
+    validateManualSubjects([{ name: ' direito ', topics: ['Princípios'] }], ['Direito']),
+    /Já existe/
+  );
 });
 
 test('onboarding ignora tópicos vazios ou arquivados ao habilitar e resumir o plano', () => {
-  const options = { examDate: '2027-05-01', today: '2026-11-06', hoursByDay: { '1': 2 }, currentStep: 'content' };
-  const subject = { id: 's1', name: 'Português', topics: [{ name: '' }, { name: '   ' }, { name: 'Arquivado', archived: true }] };
+  const options = {
+    examDate: '2027-05-01',
+    today: '2026-11-06',
+    hoursByDay: { 1: 2 },
+    currentStep: 'content',
+  };
+  const subject = {
+    id: 's1',
+    name: 'Português',
+    topics: [{ name: '' }, { name: '   ' }, { name: 'Arquivado', archived: true }],
+  };
   const empty = buildOnboardingViewModel({ ...options, subjects: [subject] });
   assert.equal(empty.hasContent, false);
   assert.equal(empty.canConfigurePlan, false);
   assert.equal(empty.topicCount, 0);
-  const valid = buildOnboardingViewModel({ ...options, subjects: [{ ...subject, topics: [...subject.topics, { name: 'Concordância', estimatedStudyMinutes: 30 }] }] });
+  const valid = buildOnboardingViewModel({
+    ...options,
+    subjects: [
+      {
+        ...subject,
+        topics: [...subject.topics, { name: 'Concordância', estimatedStudyMinutes: 30 }],
+      },
+    ],
+  });
   assert.equal(valid.hasContent, true);
   assert.equal(valid.topicCount, 1);
   assert.equal(valid.estimatedNeedMinutes, 30);
@@ -266,8 +286,14 @@ test('selectGuidedTourSteps adapta paradas para novo usuário sem sessões vs de
   assert.equal(newUserSteps[2].tab, 'dashboard');
   assert.equal(newUserSteps[2].ctaAction, 'start-warmup');
 
-  assert.equal(selectGuidedTourSteps({ hasStudyData: true, isDemoMode: false }), ESSENTIAL_TOUR_STEPS);
-  assert.equal(selectGuidedTourSteps({ hasStudyData: false, isDemoMode: true }), ESSENTIAL_TOUR_STEPS);
+  assert.equal(
+    selectGuidedTourSteps({ hasStudyData: true, isDemoMode: false }),
+    ESSENTIAL_TOUR_STEPS
+  );
+  assert.equal(
+    selectGuidedTourSteps({ hasStudyData: false, isDemoMode: true }),
+    ESSENTIAL_TOUR_STEPS
+  );
   assert.equal(selectGuidedTourSteps({ mode: 'full' }), GUIDED_TOUR_STEPS);
 });
 

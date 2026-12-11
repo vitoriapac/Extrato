@@ -235,7 +235,6 @@ export const MOCK_ADMIN_AUDIT_LOGS: AdminAuditLog[] = [
   },
 ];
 
-
 // Estado mutável em memória para sessões locais / testes
 let runtimeProfiles = structuredClone(MOCK_ADMIN_PROFILES);
 let runtimeOrders = structuredClone(MOCK_ADMIN_ORDERS);
@@ -251,7 +250,8 @@ export function resetAdminMockState(): void {
 }
 
 type Row = Record<string, any>;
-const pick = (row: Row, camel: string, snake: string) => (row[camel] !== undefined ? row[camel] : row[snake]);
+const pick = (row: Row, camel: string, snake: string) =>
+  row[camel] !== undefined ? row[camel] : row[snake];
 
 /**
  * O admin-api devolve linhas do banco (snake_case); o painel calcula em camelCase.
@@ -332,19 +332,24 @@ export function normalizeAdminDashboardPayload(
  */
 export function adminEndpoint(apiUrl: string, route: string): string {
   const base = apiUrl.replace(/\/+$/, '');
-  const functionBase = /\/functions\/v1\/admin-api$/.test(base) ? base : `${base}/functions/v1/admin-api`;
+  const functionBase = /\/functions\/v1\/admin-api$/.test(base)
+    ? base
+    : `${base}/functions/v1/admin-api`;
   return `${functionBase}/${route}`;
 }
 
 function resolveApi(options: AdminServiceOptions) {
-  const fetchFn = options.fetchImpl || (typeof fetch !== 'undefined' ? fetch.bind(globalThis) : null);
+  const fetchFn =
+    options.fetchImpl || (typeof fetch !== 'undefined' ? fetch.bind(globalThis) : null);
   const apiUrl =
     options.apiUrl ||
     (typeof window !== 'undefined'
       ? (window as { APP_CONFIG?: { SUPABASE_URL?: string } }).APP_CONFIG?.SUPABASE_URL
       : '') ||
     '';
-  return fetchFn && apiUrl && options.authToken ? { fetchFn, apiUrl, authToken: options.authToken } : null;
+  return fetchFn && apiUrl && options.authToken
+    ? { fetchFn, apiUrl, authToken: options.authToken }
+    : null;
 }
 
 async function errorFrom(res: Response, fallback: string): Promise<Error> {
@@ -370,7 +375,9 @@ async function postAdminAction(
 /**
  * Carrega a visão consolidada do painel administrativo
  */
-export async function fetchAdminDashboard(options: AdminServiceOptions = {}): Promise<AdminDashboardData> {
+export async function fetchAdminDashboard(
+  options: AdminServiceOptions = {}
+): Promise<AdminDashboardData> {
   const api = resolveApi(options);
   if (api) {
     const res = await api.fetchFn(adminEndpoint(api.apiUrl, 'dashboard'), {
@@ -416,12 +423,17 @@ export interface AdminDataHealth {
   }>;
   /** Eventos de proteção dos últimos 30 dias: total e contas distintas. */
   events: Partial<
-    Record<'sync_replace_blocked' | 'sync_base_required' | 'data_state_unreadable', { total: number; users: number }>
+    Record<
+      'sync_replace_blocked' | 'sync_base_required' | 'data_state_unreadable',
+      { total: number; users: number }
+    >
   >;
 }
 
 /** Saúde dos dados (admin-api /data-health); na base simulada, tudo vazio. */
-export async function fetchAdminDataHealth(options: AdminServiceOptions = {}): Promise<AdminDataHealth> {
+export async function fetchAdminDataHealth(
+  options: AdminServiceOptions = {}
+): Promise<AdminDataHealth> {
   const api = resolveApi(options);
   if (!api) return { shrunkAccounts: [], events: {} };
   const res = await api.fetchFn(adminEndpoint(api.apiUrl, 'data-health'), {
@@ -454,7 +466,12 @@ export async function adminExtendUserSubscription(
 
   const api = resolveApi(_options);
   if (api) {
-    await postAdminAction(api, 'extend-subscription', { userId, days, reason: reason.trim() }, 'Não foi possível conceder o Pro');
+    await postAdminAction(
+      api,
+      'extend-subscription',
+      { userId, days, reason: reason.trim() },
+      'Não foi possível conceder o Pro'
+    );
     return { success: true, newEnd: '' };
   }
 
@@ -464,7 +481,9 @@ export async function adminExtendUserSubscription(
   }
 
   const now = Date.now();
-  const currentEndTs = user.subscriptionPeriodEnd ? new Date(user.subscriptionPeriodEnd).getTime() : 0;
+  const currentEndTs = user.subscriptionPeriodEnd
+    ? new Date(user.subscriptionPeriodEnd).getTime()
+    : 0;
   const baseTs = currentEndTs > now ? currentEndTs : now;
   const newEnd = new Date(baseTs + days * 86400 * 1000).toISOString();
 
@@ -500,7 +519,12 @@ export async function adminChangeUserRole(
 
   const api = resolveApi(_options);
   if (api) {
-    await postAdminAction(api, 'change-role', { userId, newRole, reason: reason.trim() }, 'Não foi possível alterar o papel');
+    await postAdminAction(
+      api,
+      'change-role',
+      { userId, newRole, reason: reason.trim() },
+      'Não foi possível alterar o papel'
+    );
     return { success: true };
   }
 
@@ -541,7 +565,12 @@ export async function adminRefundOrder(
   const api = resolveApi(options);
   if (api) {
     // Dinheiro: sem recair na simulação, para nunca mostrar "estornado" sem ter gravado.
-    await postAdminAction(api, 'mark-refunded', { orderId, reason: reason.trim() }, 'Não foi possível marcar o pedido como estornado');
+    await postAdminAction(
+      api,
+      'mark-refunded',
+      { orderId, reason: reason.trim() },
+      'Não foi possível marcar o pedido como estornado'
+    );
     return { success: true };
   }
 
@@ -585,13 +614,22 @@ export async function adminRevokePro(
   }
   const api = resolveApi(options);
   if (api) {
-    await postAdminAction(api, 'revoke-pro', { userId, reason: reason.trim() }, 'Não foi possível tirar o Pro');
+    await postAdminAction(
+      api,
+      'revoke-pro',
+      { userId, reason: reason.trim() },
+      'Não foi possível tirar o Pro'
+    );
     return { success: true };
   }
 
   const user = runtimeProfiles.find(u => u.id === userId);
   if (!user) throw new Error('Usuário não encontrado.');
-  const previous = { plan: user.planTier, status: user.subscriptionStatus, end: user.subscriptionPeriodEnd };
+  const previous = {
+    plan: user.planTier,
+    status: user.subscriptionStatus,
+    end: user.subscriptionPeriodEnd,
+  };
   user.planTier = 'free';
   user.subscriptionStatus = 'inactive';
   user.subscriptionPeriodEnd = new Date().toISOString();
@@ -601,7 +639,11 @@ export async function adminRevokePro(
     targetUserId: userId,
     action: 'pro_revoked',
     reason: reason.trim(),
-    metadata: { previous_plan: previous.plan, previous_status: previous.status, previous_end: previous.end },
+    metadata: {
+      previous_plan: previous.plan,
+      previous_status: previous.status,
+      previous_end: previous.end,
+    },
     createdAt: new Date().toISOString(),
   });
   return { success: true };

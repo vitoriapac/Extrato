@@ -107,7 +107,11 @@ export function renderSimulationTrendChart({
     Number.isFinite(Number(targetScore)) && targetScore !== null && targetScore !== ''
       ? Math.max(0, Math.min(100, Number(targetScore)))
       : null;
-  const known = [...scores, ...(goalValue === null ? [] : [goalValue]), ...(hasBand ? [band!.low, band!.high] : [])];
+  const known = [
+    ...scores,
+    ...(goalValue === null ? [] : [goalValue]),
+    ...(hasBand ? [band!.low, band!.high] : []),
+  ];
   const rawLow = known.length ? Math.min(...known) : 0,
     rawHigh = known.length ? Math.max(...known) : 100;
   const low = Math.max(0, Math.floor((rawLow - 5) / 10) * 10),
@@ -165,12 +169,20 @@ export function renderSimulationTrendChart({
     legend: [
       { label: 'Nota do simulado', tone: 'primary' },
       ...(goal === null ? [] : [{ label: 'Meta configurada', tone: 'target' }]),
-      ...(hasBand ? [{ label: `Faixa projetada para a prova (${formatDecimal(band!.low)}% a ${formatDecimal(band!.high)}%)`, tone: 'soft' }] : []),
+      ...(hasBand
+        ? [
+            {
+              label: `Faixa projetada para a prova (${formatDecimal(band!.low)}% a ${formatDecimal(band!.high)}%)`,
+              tone: 'soft',
+            },
+          ]
+        : []),
     ],
     // Série com menos de 3 pontos não desenha tendência: os resultados ficam em texto, logo abaixo.
-    chart: items.length >= 3
-      ? `<div class="chart-scroll" tabindex="0" role="region" aria-label="Gráfico com rolagem horizontal"><svg class="progress-chart-svg" aria-hidden="true" focusable="false" viewBox="0 0 ${width} ${height}" style="width:100%;height:auto;">${grid}${goalLine}${bandShape}<polyline class="chart-line" points="${points}"></polyline>${dots}${labels}</svg></div>`
-      : '',
+    chart:
+      items.length >= 3
+        ? `<div class="chart-scroll" tabindex="0" role="region" aria-label="Gráfico com rolagem horizontal"><svg class="progress-chart-svg" aria-hidden="true" focusable="false" viewBox="0 0 ${width} ${height}" style="width:100%;height:auto;">${grid}${goalLine}${bandShape}<polyline class="chart-line" points="${points}"></polyline>${dots}${labels}</svg></div>`
+        : '',
     emptyMessage: items.length
       ? `Com ${items.length === 1 ? '1 simulado' : `${items.length} simulados`} ainda não há tendência para desenhar. Os resultados estão logo abaixo.`
       : 'Registre um simulado para acompanhar a evolução.',

@@ -1,5 +1,8 @@
 import { isStrategicGap } from '../../domain/strategy/config.js';
-import { displayReadinessValue, readinessPreviewText } from '../analytics/build-header-view-model.js';
+import {
+  displayReadinessValue,
+  readinessPreviewText,
+} from '../analytics/build-header-view-model.js';
 import { formatReadableMinutes as formatStudyMinutes } from './build-weekly-performance-brief.js';
 import { formatDateBR } from '../../core/format-date.js';
 
@@ -129,7 +132,8 @@ export function buildPreparationReading({
       : ` Hoje: ${formatSignedPoints(readinessValue! - Number(pair!.current.score))} frente a esse fechamento.${demoNote}`
     : '';
   // A tendência usa os dois últimos fechamentos (independente do período); sem o campo novo, cai no delta do período.
-  const closingDelta = model.readinessClosingDelta !== undefined ? model.readinessClosingDelta : model.readinessDelta;
+  const closingDelta =
+    model.readinessClosingDelta !== undefined ? model.readinessClosingDelta : model.readinessDelta;
   let readinessDetailBase =
     closingDelta != null && pair?.current && pair?.previous
       ? `Último fechamento (${formatDateBR(pair.current.date)}): ${pair.current.score}${
@@ -155,7 +159,9 @@ export function buildPreparationReading({
             state: 'steady',
             // Estável entre os fechamentos, mas o valor de hoje pode ter se movido: diz as duas coisas numa frase só.
             text:
-              !lastClose && closingDiffers && Math.abs(readinessValue! - Number(pair!.current.score)) > 1
+              !lastClose &&
+              closingDiffers &&
+              Math.abs(readinessValue! - Number(pair!.current.score)) > 1
                 ? `Tendência entre os dois últimos fechamentos: estável; hoje, ${formatSignedPoints(readinessValue! - Number(pair!.current.score))} desde o último`
                 : 'Tendência entre os dois últimos fechamentos: estável',
           }
@@ -249,7 +255,9 @@ export function buildPreparationReading({
       recommendationId: best.action.recommendationId || null,
       label: best.label || 'Abrir em Hoje',
       text: `${best.topicName}${best.subjectName ? ` (${best.subjectName})` : ''}${minutes ? `, ${formatStudyMinutes(minutes)}` : ''}`,
-      reason: Array.isArray(best.reasons) ? best.reasons.find((item: unknown) => typeof item === 'string' && item.trim()) || null : null,
+      reason: Array.isArray(best.reasons)
+        ? best.reasons.find((item: unknown) => typeof item === 'string' && item.trim()) || null
+        : null,
       planNote,
     };
   }
@@ -300,7 +308,10 @@ export function buildPreparationReading({
               text: projectionText,
               low: round(low),
               high: round(high),
-              target: finite(projection?.current?.targetScore) != null ? round(projection!.current.targetScore) : null,
+              target:
+                finite(projection?.current?.targetScore) != null
+                  ? round(projection!.current.targetScore)
+                  : null,
             }
           : null,
       rhythm: rhythmText ? { text: rhythmText } : null,

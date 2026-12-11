@@ -1121,8 +1121,7 @@ export function backupSummary(data: AppState | undefined, version: number): stri
   if (!data || !Array.isArray(data.subjects)) return '';
   const subjectCount = data.subjects.length;
   const topicCount = data.subjects.reduce(
-    (sum, subject) =>
-      sum + (Array.isArray(subject.topics) ? subject.topics.length : 0),
+    (sum, subject) => sum + (Array.isArray(subject.topics) ? subject.topics.length : 0),
     0
   );
   const sessionCount = Array.isArray(data.studySessions) ? data.studySessions.length : 0;

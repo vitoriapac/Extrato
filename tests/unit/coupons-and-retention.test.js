@@ -152,7 +152,12 @@ test('resumo semanal enriquecido e mensagem pronta de indicação para WhatsApp 
   assert.match(email.text, /sequência de 5 dias/);
   assert.match(email.text, /6 pendentes\./);
   assert.equal(emojiRegex.test(email.text + email.html), false);
-  const single = buildWeeklyDigest('Maria', { totalMinutes: 30, activeDaysCount: 1, sessionsCount: 1, dueReviewsCount: 1 });
+  const single = buildWeeklyDigest('Maria', {
+    totalMinutes: 30,
+    activeDaysCount: 1,
+    sessionsCount: 1,
+    dueReviewsCount: 1,
+  });
   assert.match(single.text, /1 sessão\./);
   assert.match(single.text, /1 pendente\./);
 

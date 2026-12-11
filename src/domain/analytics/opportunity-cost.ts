@@ -187,17 +187,13 @@ export function computeStateOpportunityCosts(
  * Resume em uma frase legível o retorno por hora das principais disciplinas
  * (ex.: "1 h em Contabilidade vale +1,8 pt; em Português, +0,4 pt").
  */
-export function formatHourlyReturnHighlights(
-  metrics: OpportunityMetric[],
-  limit = 2
-): string {
+export function formatHourlyReturnHighlights(metrics: OpportunityMetric[], limit = 2): string {
   const top = (metrics || [])
     .filter(m => m.pointsPerHourRatio > 0 && m.tier !== 'marginal')
     .slice(0, Math.max(1, limit));
   if (!top.length) return '';
   const singleDecimal = top.map(item => formatDecimal(item.pointsPerHourRatio, 1));
-  const hasTieAtOneDecimal =
-    top.length > 1 && new Set(singleDecimal).size < singleDecimal.length;
+  const hasTieAtOneDecimal = top.length > 1 && new Set(singleDecimal).size < singleDecimal.length;
   const digits = hasTieAtOneDecimal ? 2 : 1;
   const parts = top.map((item, idx) => {
     const pts = formatDecimal(item.pointsPerHourRatio, digits);

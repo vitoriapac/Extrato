@@ -81,12 +81,37 @@ export function buildSandboxAppAnalyticsSnapshot(
     },
     dailyUsage,
     featureUsage: [
-      { featureKey: 'today_plan', label: 'Execução do Dia (Hoje)', usersCount: 1180, eventsCount: 9420 },
+      {
+        featureKey: 'today_plan',
+        label: 'Execução do Dia (Hoje)',
+        usersCount: 1180,
+        eventsCount: 9420,
+      },
       { featureKey: 'timer', label: 'Cronômetro de Estudo', usersCount: 1015, eventsCount: 7310 },
-      { featureKey: 'questions', label: 'Registro de Questões', usersCount: 890, eventsCount: 5840 },
-      { featureKey: 'reviews', label: 'Revisões Espaçadas (SM-2)', usersCount: 760, eventsCount: 4190 },
-      { featureKey: 'performance', label: 'Desempenho e Diagnósticos', usersCount: 640, eventsCount: 2890 },
-      { featureKey: 'what_if', label: 'Simulador What-If (Pro)', usersCount: 310, eventsCount: 1140 },
+      {
+        featureKey: 'questions',
+        label: 'Registro de Questões',
+        usersCount: 890,
+        eventsCount: 5840,
+      },
+      {
+        featureKey: 'reviews',
+        label: 'Revisões Espaçadas (SM-2)',
+        usersCount: 760,
+        eventsCount: 4190,
+      },
+      {
+        featureKey: 'performance',
+        label: 'Desempenho e Diagnósticos',
+        usersCount: 640,
+        eventsCount: 2890,
+      },
+      {
+        featureKey: 'what_if',
+        label: 'Simulador What-If (Pro)',
+        usersCount: 310,
+        eventsCount: 1140,
+      },
     ],
     funnelSteps: [
       { stepKey: 'landing_visit', label: 'Visitantes na Landing', usersCount: 4200 },

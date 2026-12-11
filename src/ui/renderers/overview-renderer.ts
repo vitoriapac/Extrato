@@ -1,10 +1,6 @@
 import { h } from 'preact';
 import { render as renderToString } from 'preact-render-to-string';
-import {
-  AlertListItem,
-  OverviewAlerts,
-  WeeklyCloseView,
-} from '../components/overview-sections.js';
+import { AlertListItem, OverviewAlerts, WeeklyCloseView } from '../components/overview-sections.js';
 
 // Marcação declarativa em Preact; as funções mantêm o contrato de string dos controllers.
 // Os parâmetros escapeHtml/escapeAttr seguem aceitos por compatibilidade: o Preact já escapa o conteúdo.
@@ -17,7 +13,9 @@ export function renderIntelligentAlerts({ alerts, additional, currentAction = nu
   const list = [...alerts, ...additional]
     .map(alert => renderToString(h(AlertListItem, { alert })))
     .join('');
-  const overview = renderToString(h(OverviewAlerts, { alerts, currentAction, additionalCount: additional.length }));
+  const overview = renderToString(
+    h(OverviewAlerts, { alerts, currentAction, additionalCount: additional.length })
+  );
   return { list, overview };
 }
 

@@ -188,10 +188,7 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
     return `${tags.includes(ctx.EXAM_TAGS.CAIXA) ? '<span class="exam-tag exam-tag--caixa">CAIXA</span>' : ''}${tags.includes(ctx.EXAM_TAGS.CAIXA_TI) ? '<span class="exam-tag exam-tag--caixa">CAIXA TI</span>' : ''}${[...new Set(tags.map((tag: string) => INSTITUTION_BADGES[institutionForExamTag(tag) || '']).filter(Boolean))].map(badge => `<span class="exam-tag exam-tag--bb">${badge}</span>`).join('')}`;
   }
 
-  function getTopicStrategyEditorModel(
-    subject: Record<string, any>,
-    topic: Record<string, any>
-  ) {
+  function getTopicStrategyEditorModel(subject: Record<string, any>, topic: Record<string, any>) {
     const subjectConfig =
       ctx.state.examBlueprint?.subjects?.find((item: any) => item.subjectId === subject.id) || null;
     return buildTopicStrategyViewModel({
@@ -840,7 +837,9 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
   }
 
   function addSubject(): void {
-    const activeCount = (ctx.state.subjects || []).filter((subject: Subject) => !subject.archived).length;
+    const activeCount = (ctx.state.subjects || []).filter(
+      (subject: Subject) => !subject.archived
+    ).length;
     if (!guardEntitlementLimit({ kind: 'subject', currentCount: activeCount }).allowed) return;
     ctx.showPrompt(
       'Criar uma nova disciplina',

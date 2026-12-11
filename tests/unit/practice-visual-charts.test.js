@@ -129,8 +129,8 @@ test('buildSimulationTrendVisual — lida com lista vazia de simulados', () => {
 test('buildSimulationBreakdownVisual — calcula aproveitamento por disciplina vs média da prova', () => {
   const breakdown = [
     { id: 'b-1', subjectId: 'sub-dir-penal', correct: 18, total: 20 }, // 90%
-    { id: 'b-2', subjectId: 'sub-const', correct: 12, total: 20 },    // 60%
-    { id: 'b-3', subjectId: 'sub-port', correct: 15, total: 20 },     // 75%
+    { id: 'b-2', subjectId: 'sub-const', correct: 12, total: 20 }, // 60%
+    { id: 'b-3', subjectId: 'sub-port', correct: 15, total: 20 }, // 75%
   ];
 
   const subjects = [
@@ -214,9 +214,7 @@ test('renderSimulationTrendChart — renderiza gráfico de evolução e linha de
 
 test('renderSimulationBreakdownBarChart — renderiza barras de disciplinas com média de corte', () => {
   const visual = buildSimulationBreakdownVisual({
-    breakdown: [
-      { id: 'b1', subjectId: 's1', correct: 10, total: 10 },
-    ],
+    breakdown: [{ id: 'b1', subjectId: 's1', correct: 10, total: 10 }],
     overallScore: 80,
     subjects: [{ id: 's1', name: 'Informática' }],
   });

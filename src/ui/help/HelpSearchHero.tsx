@@ -36,9 +36,9 @@ export function HelpSearchHero({ chips = DEFAULT_CHIPS }: HelpSearchHeroProps = 
           </button>
         </div>
         <p class="module-heading__description">
-          O Extrato de Estudos transforma seu histórico de estudos, desempenho e informações da prova em
-          prioridades e próximas ações. Use este guia para conhecer os recursos e entender como
-          trabalham juntos.
+          O Extrato de Estudos transforma seu histórico de estudos, desempenho e informações da
+          prova em prioridades e próximas ações. Use este guia para conhecer os recursos e entender
+          como trabalham juntos.
         </p>
       </div>
 

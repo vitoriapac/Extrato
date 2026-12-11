@@ -52,7 +52,12 @@ export const RENDER_SCOPE_SECTIONS = {
 const PERFORMANCE_SECTION_EXTRAS: Record<string, string[]> = {
   overview: ['dashboard de aprovação'],
   subjects: ['evolução do progresso', 'progresso por disciplina', 'radar'],
-  diagnosis: ['resumo executivo', 'central de diagnóstico', 'dashboard de aprovação', 'visão geral'],
+  diagnosis: [
+    'resumo executivo',
+    'central de diagnóstico',
+    'dashboard de aprovação',
+    'visão geral',
+  ],
   simulations: ['dashboard de aprovação'],
   consistency: ['histórico de sessões', 'visão geral'],
 };

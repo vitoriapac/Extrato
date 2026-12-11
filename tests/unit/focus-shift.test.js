@@ -7,7 +7,12 @@ import { buildShiftEnergyViewModel } from '../../src/application/analytics/build
 import { ShiftEnergyCard } from '../../src/ui/tabs/performance/ShiftEnergyCard.js';
 
 const at = hour => new Date(2026, 9, 1, hour).getTime();
-const session = (hour, focusLevel, extra = {}) => ({ durationSeconds: 1800, startedAt: at(hour), focusLevel, ...extra });
+const session = (hour, focusLevel, extra = {}) => ({
+  durationSeconds: 1800,
+  startedAt: at(hour),
+  focusLevel,
+  ...extra,
+});
 
 test('foco por turno: percentual sobre sessões avaliadas e turno sem avaliação não vira 0%', () => {
   const analysis = analyzeFocusAndEnergy([
@@ -23,10 +28,18 @@ test('foco por turno: percentual sobre sessões avaliadas e turno sem avaliaçã
 });
 
 const cardHtml = (sessions, periodFocus) =>
-  renderToString(h(ShiftEnergyCard, { model: buildShiftEnergyViewModel({ sessions }), periodFocus }));
+  renderToString(
+    h(ShiftEnergyCard, { model: buildShiftEnergyViewModel({ sessions }), periodFocus })
+  );
 
 test('turno: um bloco com dois selos de janela e uma única frase de leitura', () => {
-  const sessions = [session(8, 'deep'), session(9, 'deep'), session(10, 'shallow'), session(10, 'deep'), session(14, 'shallow')];
+  const sessions = [
+    session(8, 'deep'),
+    session(9, 'deep'),
+    session(10, 'shallow'),
+    session(10, 'deep'),
+    session(14, 'shallow'),
+  ];
   const html = cardHtml(sessions, {
     label: 'Últimos 30 dias',
     byShift: {

@@ -125,7 +125,9 @@ export async function exportAutomaticBackupHelper({
     const snapshot = Array.isArray(index.snapshots)
       ? index.snapshots
           .slice()
-          .sort((a: AutomaticBackupEntry, b: AutomaticBackupEntry) => String(b.createdAt).localeCompare(String(a.createdAt)))[0]
+          .sort((a: AutomaticBackupEntry, b: AutomaticBackupEntry) =>
+            String(b.createdAt).localeCompare(String(a.createdAt))
+          )[0]
       : null;
     if (!snapshot?.key) {
       notify('O índice de recuperação está vazio.');
@@ -313,7 +315,10 @@ export function createBackupModalController(ctx: BackupModalControllerContext) {
     if (isModalOpen) {
       renderExportStatus();
       overlay.classList.add('show');
-      if (typeof (overlay as HTMLDialogElement).showModal === 'function' && overlay.tagName === 'DIALOG') {
+      if (
+        typeof (overlay as HTMLDialogElement).showModal === 'function' &&
+        overlay.tagName === 'DIALOG'
+      ) {
         try {
           (overlay as HTMLDialogElement).show();
         } catch {
@@ -323,7 +328,10 @@ export function createBackupModalController(ctx: BackupModalControllerContext) {
       openBtn?.setAttribute('aria-expanded', 'true');
     } else {
       overlay.classList.remove('show');
-      if (typeof (overlay as HTMLDialogElement).close === 'function' && overlay.tagName === 'DIALOG') {
+      if (
+        typeof (overlay as HTMLDialogElement).close === 'function' &&
+        overlay.tagName === 'DIALOG'
+      ) {
         try {
           (overlay as HTMLDialogElement).close();
         } catch {

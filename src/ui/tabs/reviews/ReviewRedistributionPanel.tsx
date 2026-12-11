@@ -71,8 +71,8 @@ export function ReviewRedistributionPanel({
           <ul class="review-redistribution__days">
             {preview.days.map(day => (
               <li key={day.date}>
-                <strong>{formatDatePt(day.date)}</strong> +{day.after - day.before} · {day.after}{' '}
-                de {day.capacity} revisões
+                <strong>{formatDatePt(day.date)}</strong> +{day.after - day.before} · {day.after} de{' '}
+                {day.capacity} revisões
               </li>
             ))}
           </ul>

@@ -623,8 +623,12 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
         load,
         availableMinutes,
         showStudied: Boolean(selectedDate) && selectedDate <= todayISO(),
-        studied: selectedDate ? studiedBetween(selectedDate, selectedDate).get(selectedDate) : undefined,
-        subjectNames: Object.fromEntries((ctx.state.subjects || []).map((s: any) => [s.id, s.name])),
+        studied: selectedDate
+          ? studiedBetween(selectedDate, selectedDate).get(selectedDate)
+          : undefined,
+        subjectNames: Object.fromEntries(
+          (ctx.state.subjects || []).map((s: any) => [s.id, s.name])
+        ),
         onAddForDate: (date: string) => openActivityModalForDate(date),
         onEditItem: (id: string) => openActivityModalForEdit(id),
         onCompleteItem: (item: UnifiedCalendarItem) => completeUnifiedReview(item.id, item.origem),
@@ -636,7 +640,9 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
           (calendarUiState as any).selectedDate = null;
           renderMonthCalendar();
           if (prevDate) {
-            const prevCell = doc?.querySelector?.(`[data-calendar-date="${prevDate}"]`) as HTMLElement | null;
+            const prevCell = doc?.querySelector?.(
+              `[data-calendar-date="${prevDate}"]`
+            ) as HTMLElement | null;
             prevCell?.focus?.();
           }
         },
@@ -1111,7 +1117,9 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
                 ? 41
                 : currentIndex + deltaByKey[event.key];
           if (nextIndex < 0 || nextIndex > 41) return;
-          const nextEl = monthContainer.querySelector?.(`[data-grid-index="${nextIndex}"]`) as HTMLElement | null;
+          const nextEl = monthContainer.querySelector?.(
+            `[data-grid-index="${nextIndex}"]`
+          ) as HTMLElement | null;
           if (!nextEl) return;
           event.preventDefault();
           dayEl.setAttribute('tabindex', '-1');

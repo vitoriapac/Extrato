@@ -50,8 +50,18 @@ export interface CockpitSidebarViewModel {
 const formatMinutesDuration = formatPlanMinutes;
 
 const MONTH_NAMES = [
-  'jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.',
-  'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.',
+  'jan.',
+  'fev.',
+  'mar.',
+  'abr.',
+  'mai.',
+  'jun.',
+  'jul.',
+  'ago.',
+  'set.',
+  'out.',
+  'nov.',
+  'dez.',
 ];
 
 /**
@@ -93,10 +103,10 @@ export function buildCockpitSidebarViewModel(
 
   const hasConfiguredPlan = Boolean(
     safeState.examDate ||
-      (Array.isArray(safeState.subjects) && safeState.subjects.length > 0) ||
-      (Array.isArray(safeState.studyPlans) && safeState.studyPlans.length > 0) ||
-      (Array.isArray(safeState.studySessions) && safeState.studySessions.length > 0) ||
-      (Array.isArray(safeState.questoes) && safeState.questoes.length > 0)
+    (Array.isArray(safeState.subjects) && safeState.subjects.length > 0) ||
+    (Array.isArray(safeState.studyPlans) && safeState.studyPlans.length > 0) ||
+    (Array.isArray(safeState.studySessions) && safeState.studySessions.length > 0) ||
+    (Array.isArray(safeState.questoes) && safeState.questoes.length > 0)
   );
 
   const studiedMinutesToday = minutesOn(todayISO);
@@ -133,7 +143,13 @@ export function buildCockpitSidebarViewModel(
   const mondayISO = addLocalDays(todayISO, mondayOffset) || todayISO;
 
   const dayNames: Array<'Seg' | 'Ter' | 'Qua' | 'Qui' | 'Sex' | 'Sáb' | 'Dom'> = [
-    'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom',
+    'Seg',
+    'Ter',
+    'Qua',
+    'Qui',
+    'Sex',
+    'Sáb',
+    'Dom',
   ];
 
   const revisoes = (Array.isArray(sources.reviews) ? sources.reviews : []).filter(
@@ -173,15 +189,23 @@ export function buildCockpitSidebarViewModel(
     sources.overdueCount ?? revisoes.filter((r: any) => r.date < todayISO).length;
 
   let tip = 'Tarefas e revisões distribuídas ao longo da semana.';
-  if (maxCount === 0 && overdueCount === 0) tip = 'Nenhuma tarefa ou revisão agendada para esta semana.';
+  if (maxCount === 0 && overdueCount === 0)
+    tip = 'Nenhuma tarefa ou revisão agendada para esta semana.';
   if (peakDayName && maxCount >= 3) {
     const fullDayName =
-      peakDayName === 'Seg' ? 'Segunda-feira' :
-      peakDayName === 'Ter' ? 'Terça-feira' :
-      peakDayName === 'Qua' ? 'Quarta-feira' :
-      peakDayName === 'Qui' ? 'Quinta-feira' :
-      peakDayName === 'Sex' ? 'Sexta-feira' :
-      peakDayName === 'Sáb' ? 'Sábado' : 'Domingo';
+      peakDayName === 'Seg'
+        ? 'Segunda-feira'
+        : peakDayName === 'Ter'
+          ? 'Terça-feira'
+          : peakDayName === 'Qua'
+            ? 'Quarta-feira'
+            : peakDayName === 'Qui'
+              ? 'Quinta-feira'
+              : peakDayName === 'Sex'
+                ? 'Sexta-feira'
+                : peakDayName === 'Sáb'
+                  ? 'Sábado'
+                  : 'Domingo';
     tip = `${fullDayName} tem pico de ${maxCount} tarefas e revisões agendadas.`;
   }
   // Os atrasos têm lugar próprio (Atenção, na Visão geral; resumo em Hoje): este cartão não repete a contagem.
