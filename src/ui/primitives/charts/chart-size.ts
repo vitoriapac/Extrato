@@ -12,6 +12,12 @@ export function isNarrowViewport(): boolean {
   return typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth < NARROW_CHART_BREAKPOINT;
 }
 
+/** Datas do eixo X que cabem sem encostar: pula de n em n, contando do ponto mais recente. */
+export function showAxisLabel(index: number, count: number, plotWidth: number, labelWidth = 44): boolean {
+  const step = Math.max(1, Math.ceil(((count - 1) * labelWidth) / Math.max(1, plotWidth)));
+  return (count - 1 - index) % step === 0;
+}
+
 export function chartSize(width: number, height: number): { width: number; height: number } {
   if (!isNarrowViewport()) return { width, height };
   const narrow = Math.min(width, Math.max(260, window.innerWidth - 64));

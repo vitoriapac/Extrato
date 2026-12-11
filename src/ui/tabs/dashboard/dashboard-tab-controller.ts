@@ -1,3 +1,4 @@
+import { showQuestionsSection } from '../questions/questions-section-nav.js';
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
 import {
@@ -472,7 +473,8 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
           ? h(HtmlSlot, {
               html: renderMiniComparisonChart(
                 [
-                  ...weeklyBrief.chartMetrics,
+                  // O acerto da Visão geral é o de 30 dias; o da semana fica em Desempenho.
+                  ...weeklyBrief.chartMetrics.filter(metric => metric.key !== 'accuracy'),
                   ...(weeklyBrief.adherenceMetric ? [weeklyBrief.adherenceMetric] : []),
                 ],
                 escapeHtml
@@ -728,6 +730,7 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
       }
     }
     if (!doc) return;
+    if (tab === 'questoes' && filter === 'simulations') showQuestionsSection(doc, 'simulados');
     // A lista unificada, na Agenda, soma Calendário + Agenda: o mesmo total do KPI.
     const target =
       tab === 'agenda' && filter === 'overdue'

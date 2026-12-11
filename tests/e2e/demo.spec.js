@@ -11,6 +11,7 @@ import {
 test('desempenho do simulado separa consulta e edição', async ({ page }) => {
   await openDemo(page);
   await page.locator('[data-tab="questoes"]').evaluate(button => button.click());
+  await page.locator('#questionsSubtab-simulados').click();
   await page
     .locator('#simuladosBody')
     .getByRole('button', { name: 'Ver desempenho' })

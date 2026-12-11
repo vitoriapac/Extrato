@@ -98,9 +98,9 @@ test('Backup & Restore Controller — applyImportedBackup realiza rollback em ca
   let toastMessage = '';
 
   const coordinator = createBackupRestoreCoordinator({
-    getState: () => currentState,
+    getState: () => /** @type {any} */ (currentState),
     setState: s => {
-      currentState = s;
+      currentState = /** @type {any} */ (s);
     },
     ensureStateDefaults: () => {
       if (currentState.shouldFail) {
@@ -124,14 +124,14 @@ test('Backup & Restore Controller — applyImportedBackup realiza rollback em ca
   });
 
   // Teste de sucesso
-  const success = coordinator.applyImportedBackup({ id: 'imported-valid' });
+  const success = coordinator.applyImportedBackup(/** @type {any} */ ({ id: 'imported-valid' }));
   assert.equal(success, true);
   assert.equal(currentState.id, 'imported-valid');
   assert.equal(persistAndRenderCalled, true);
   assert.equal(toastMessage, 'Backup importado com sucesso.');
 
   // Teste de falha com rollback
-  const failure = coordinator.applyImportedBackup({ id: 'corrupt', shouldFail: true });
+  const failure = coordinator.applyImportedBackup(/** @type {any} */ ({ id: 'corrupt', shouldFail: true }));
   assert.equal(failure, false);
   assert.equal(currentState.id, 'imported-valid'); // Voltou para o estado anterior
   assert.equal(renderCalled, true);

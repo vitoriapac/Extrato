@@ -71,7 +71,7 @@ test('cabeçalhos analíticos com dados densos em desktop', async ({ page }) => 
   await expect(page.locator('#panel-agenda > .page-header')).toBeVisible();
   await activateTab(page, 'questoes');
   await expect(
-    page.locator('#panel-questoes > .module-heading, #questionsMainContainer > .module-heading')
+    page.locator('#panel-questoes > .module-heading, #questionsMainContainer > [data-questions-part] > .module-heading')
   ).toHaveCount(2);
   await activateTab(page, 'metas');
   await openPlanningAdjust(page);

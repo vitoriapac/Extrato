@@ -1,3 +1,5 @@
+import type { BackupValidationResult } from '../storage/backup-validator.js';
+import type { RotateAutomaticBackupOptions } from '../storage/backup-restore-controller.js';
 import type { AppState } from '../core/types.js';
 import { structuredCloneSafe } from '../core/utils.js';
 import { createAppStateStore } from './app-state-store.js';
@@ -12,14 +14,14 @@ export interface StateSyncCoordinatorOptions {
   modeFlashKey: string;
   currentSchemaVersion: number;
   storageManager: {
-    get: (key: string) => Promise<any>;
-    set: (key: string, value: string) => Promise<any>;
+    get: (key: string) => Promise<string | null>;
+    set: (key: string, value: string) => Promise<boolean>;
   };
   readLocalState: (key?: string) => string | null;
-  writeLocalState: (value: any, key?: string) => boolean;
-  validateBackupData: (raw: any) => any;
-  sha256: (value: any) => Promise<string | null>;
-  rotateAutomaticBackup: (previousRaw: string | null, options?: any) => any;
+  writeLocalState: (value: string, key?: string) => boolean;
+  validateBackupData: (raw: unknown) => BackupValidationResult;
+  sha256: (value: string) => Promise<string | null>;
+  rotateAutomaticBackup: (previousRaw: string | null, options?: RotateAutomaticBackupOptions) => Promise<boolean>;
   nowISO: () => string;
   getState: () => AppState;
   setState: (next: AppState) => void;
@@ -77,10 +79,10 @@ export function createStateSyncCoordinator(options: StateSyncCoordinatorOptions)
     persistenceBlocked = blocked;
   }
 
-  function normalizeAndValidateState(raw: any) {
+  function normalizeAndValidateState(raw: unknown) {
     const parsed = typeof raw === 'string' ? JSON.parse(raw) : structuredCloneSafe(raw);
     const validation = validateBackupData(parsed);
-    if (!validation.valid) throw new Error((validation as { message: string }).message);
+    if (validation.valid === false) throw new Error(validation.message);
     return validation.normalized;
   }
 
@@ -136,7 +138,7 @@ export function createStateSyncCoordinator(options: StateSyncCoordinatorOptions)
     let loadWarning = '';
     try {
       const result = await loadPersistedState({
-        storage: storageManager as any,
+        storage: storageManager,
         storageKey,
         backupIndexKey,
         currentSchemaVersion,

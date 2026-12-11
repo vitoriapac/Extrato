@@ -100,7 +100,7 @@ serveWithAlerts('state-sync', async (req: Request) => {
     }
     const { data, error } = await supabase
       .from('user_state_snapshots')
-      .select('id, created_at, reason, state_json')
+      .select('id, created_at, summary')
       .eq('user_id', user.id)
       .in('reason', ['auto_daily', 'auto_weekly'])
       .order('created_at', { ascending: false })
@@ -114,7 +114,7 @@ serveWithAlerts('state-sync', async (req: Request) => {
         versions: (data ?? []).map(row => ({
           id: row.id,
           createdAt: row.created_at,
-          summary: summarizeState(row.state_json),
+          summary: row.summary,
         })),
       },
       { headers: CORS_HEADERS }

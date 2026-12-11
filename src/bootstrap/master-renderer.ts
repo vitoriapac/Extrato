@@ -34,14 +34,11 @@ export function createMasterRenderer({
 
   function renderScope(scope: string = 'all') {
     const result = applicationRenderer.render(scope);
-    const activeTab = getActiveTabName();
+    // Estas análises só aparecem no Planejamento.
     if (
       scope === 'all' ||
-      scope === 'dashboard' ||
       scope === 'metas' ||
-      scope === 'desempenho' ||
-      (scope === 'active' &&
-        (activeTab === 'dashboard' || activeTab === 'metas' || activeTab === 'desempenho'))
+      (scope === 'active' && getActiveTabName() === 'metas')
     ) {
       try {
         renderStudyTrack32Insights?.();

@@ -2,13 +2,13 @@ import { assertStorageProvider, type StorageProvider } from './storage-provider.
 
 export interface RealStorageProviderOptions {
   manager?: {
-    get: (key: string) => Promise<any>;
-    set: (key: string, value: any) => Promise<any>;
-    setDurable?: (key: string, value: any) => Promise<any>;
-    remove: (key: string) => Promise<any>;
+    get: (key: string) => Promise<string | null>;
+    set: (key: string, value: string) => Promise<boolean>;
+    setDurable?: (key: string, value: string) => Promise<boolean>;
+    remove: (key: string) => Promise<boolean>;
   };
-  readLocal?: (key: string) => any;
-  writeLocal?: (value: any, key: string) => any;
+  readLocal?: (key: string) => string | null;
+  writeLocal?: (value: string, key: string) => boolean;
   removeLocal?: (key: string) => void;
 }
 
@@ -27,8 +27,8 @@ export function createRealStorageProvider({
     throw new TypeError('O provider real requer acesso ao armazenamento local.');
   return assertStorageProvider({
     get: (key: string) => manager.get(key),
-    set: (key: string, value: any) => manager.set(key, value),
-    setDurable: (key: string, value: any) =>
+    set: (key: string, value: string) => manager.set(key, value),
+    setDurable: (key: string, value: string) =>
       manager.setDurable ? manager.setDurable(key, value) : manager.set(key, value),
     remove: async (key: string) => {
       const removed = await manager.remove(key);
@@ -36,7 +36,7 @@ export function createRealStorageProvider({
       return removed;
     },
     readLocal: (key: string) => readLocal(key),
-    writeLocal: (key: string, value: any) => writeLocal(value, key),
+    writeLocal: (key: string, value: string) => writeLocal(value, key),
     mode: 'real',
   });
 }

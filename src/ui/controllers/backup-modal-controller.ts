@@ -1,3 +1,6 @@
+import type { AppState } from '../../core/types.js';
+import type { BackupValidationResult } from '../../storage/backup-validator.js';
+import type { AutomaticBackupEntry } from '../../storage/backup-restore-controller.js';
 /**
  * Controller de Interação do Usuário com Backup, Recuperação e Zona de Perigo.
  */
@@ -8,11 +11,11 @@ import { DataManagementModal } from '../modals/DataManagementModal.js';
 import { syncDialogOpen } from '../primitives/dialog.js';
 
 export interface BackupModalControllerContext {
-  document: any;
-  window: any;
+  document: Document;
+  window: Window & typeof globalThis;
   storage: {
     get: (key: string) => Promise<string | null>;
-    remove: (key: string) => Promise<void>;
+    remove: (key: string) => Promise<unknown>;
   };
   storageKeys: {
     storageKey: string;
@@ -21,11 +24,11 @@ export interface BackupModalControllerContext {
     automaticSlots: number;
   };
   sha256: (text: string) => Promise<string>;
-  validate: (data: any) => { valid: boolean; message?: string; normalized?: any; version?: number };
-  serialize: (state: any) => string;
+  validate: (data: unknown) => BackupValidationResult;
+  serialize: (state: AppState) => string;
   fileName: (date: string, options?: { recovery?: boolean }) => string;
-  summary: (data: any, version: number) => string;
-  getState: () => any;
+  summary: (data: AppState, version: number) => string;
+  getState: () => AppState;
   getDate: () => string;
   notify: (message: string) => void;
   showConfirm: (
@@ -45,7 +48,7 @@ export interface BackupModalControllerContext {
     onOk: () => void | Promise<void>
   ) => void;
   isDemoMode: () => boolean;
-  onApplyBackup: (normalizedState: any) => boolean | Promise<boolean>;
+  onApplyBackup: (normalizedState: AppState) => boolean | Promise<boolean>;
   onResetComplete: () => void;
   /** Records that a backup file was downloaded (F7). */
   onExported?: () => void;
@@ -102,7 +105,7 @@ export async function exportAutomaticBackupHelper({
   storage: { get: (key: string) => Promise<string | null> };
   backupIndexKey: string;
   sha256: (text: string) => Promise<string>;
-  validate: (data: any) => { valid: boolean };
+  validate: (data: unknown) => { valid: boolean };
   download: (raw: string, name: string) => void;
   notify: (msg: string) => void;
   isDemoMode: () => boolean;
@@ -122,7 +125,7 @@ export async function exportAutomaticBackupHelper({
     const snapshot = Array.isArray(index.snapshots)
       ? index.snapshots
           .slice()
-          .sort((a: any, b: any) => String(b.createdAt).localeCompare(String(a.createdAt)))[0]
+          .sort((a: AutomaticBackupEntry, b: AutomaticBackupEntry) => String(b.createdAt).localeCompare(String(a.createdAt)))[0]
       : null;
     if (!snapshot?.key) {
       notify('O índice de recuperação está vazio.');
@@ -175,7 +178,7 @@ export function createBackupModalController(ctx: BackupModalControllerContext) {
     el.classList.toggle('is-stale', reminder.stale);
   };
 
-  const exportState = (state: any, date: string): boolean => {
+  const exportState = (state: AppState, date: string): boolean => {
     if (ctx.isDemoMode()) {
       ctx.notify('Backups ficam indisponíveis durante a demonstração.');
       return false;
@@ -200,7 +203,7 @@ export function createBackupModalController(ctx: BackupModalControllerContext) {
     });
   };
 
-  const importFile = (file: any): void => {
+  const importFile = (file: File | null | undefined): void => {
     if (ctx.isDemoMode()) {
       ctx.notify('A importação fica indisponível durante a demonstração.');
       return;
@@ -213,15 +216,15 @@ export function createBackupModalController(ctx: BackupModalControllerContext) {
     }
     const reader = new ctx.window.FileReader();
     reader.onload = () => {
-      let parsed: any;
+      let parsed: unknown;
       try {
-        parsed = JSON.parse(reader.result);
+        parsed = JSON.parse(String(reader.result));
       } catch {
         ctx.notify('Arquivo inválido — não parece um backup deste extrato.');
         return;
       }
       const result = ctx.validate(parsed);
-      if (!result.valid) {
+      if (result.valid === false) {
         ctx.notify(result.message || 'Arquivo de backup inválido.');
         return;
       }
@@ -256,7 +259,7 @@ export function createBackupModalController(ctx: BackupModalControllerContext) {
   };
 
   const listeners: Array<() => void> = [];
-  const listen = (target: any, event: string, handler: (e: any) => void) => {
+  const listen = (target: EventTarget | null, event: string, handler: (e: Event) => void) => {
     if (!target) return;
     target.addEventListener(event, handler);
     listeners.push(() => target.removeEventListener?.(event, handler));
@@ -310,9 +313,9 @@ export function createBackupModalController(ctx: BackupModalControllerContext) {
     if (isModalOpen) {
       renderExportStatus();
       overlay.classList.add('show');
-      if (typeof (overlay as any).showModal === 'function' && overlay.tagName === 'DIALOG') {
+      if (typeof (overlay as HTMLDialogElement).showModal === 'function' && overlay.tagName === 'DIALOG') {
         try {
-          (overlay as any).show();
+          (overlay as HTMLDialogElement).show();
         } catch {
           overlay.setAttribute('open', '');
         }
@@ -320,9 +323,9 @@ export function createBackupModalController(ctx: BackupModalControllerContext) {
       openBtn?.setAttribute('aria-expanded', 'true');
     } else {
       overlay.classList.remove('show');
-      if (typeof (overlay as any).close === 'function' && overlay.tagName === 'DIALOG') {
+      if (typeof (overlay as HTMLDialogElement).close === 'function' && overlay.tagName === 'DIALOG') {
         try {
-          (overlay as any).close();
+          (overlay as HTMLDialogElement).close();
         } catch {
           overlay.removeAttribute('open');
         }
@@ -336,7 +339,7 @@ export function createBackupModalController(ctx: BackupModalControllerContext) {
       renderDeclarativeModal();
     }
 
-    const fileInput = ctx.document.getElementById('importBackupFile');
+    const fileInput = ctx.document.getElementById('importBackupFile') as HTMLInputElement | null;
     const overlay =
       ctx.document.getElementById('dataManagementOverlay') ||
       ctx.document.getElementById('dataManagementDialog');
@@ -356,7 +359,7 @@ export function createBackupModalController(ctx: BackupModalControllerContext) {
         listen(closeBtn, 'click', closeModal);
       }
       if (overlay) {
-        listen(overlay, 'click', (e: any) => {
+        listen(overlay, 'click', e => {
           if (e.target === overlay) closeModal();
         });
       }
@@ -370,6 +373,7 @@ export function createBackupModalController(ctx: BackupModalControllerContext) {
     });
     listen(ctx.document.getElementById('importBackupBtn'), 'click', () => fileInput?.click());
     listen(fileInput, 'change', () => {
+      if (!fileInput) return;
       if (fileInput.files?.[0]) importFile(fileInput.files[0]);
       fileInput.value = '';
     });

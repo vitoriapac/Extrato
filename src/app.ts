@@ -52,7 +52,12 @@ import { wireUiControllers } from './bootstrap/wire-ui-controllers.js';
 import { createMasterRenderer } from './bootstrap/master-renderer.js';
 import { createAchievementNotifier } from './ui/controllers/achievement-notifier.js';
 import { buildAchievementNotice } from './application/achievements/achievement-notice.js';
-import { RENDER_SCOPE_SECTIONS, buildRenderSections } from './bootstrap/render-sections-config.js';
+import {
+  RENDER_SCOPE_SECTIONS,
+  buildRenderSections,
+  performanceScopeSections,
+} from './bootstrap/render-sections-config.js';
+import { createDataRevision, createTabFreshness } from './bootstrap/render-freshness.js';
 import { createTestBridgeConfig } from './bootstrap/create-test-bridge-api.js';
 import { editalPageIdFromSearch } from './domain/exams/edital-page-ids.js';
 import {
@@ -316,6 +321,8 @@ uiControllers = wireUiControllers({
   scheduleSave: storageAndSync.scheduleSave,
   createSafetyBackup: storageAndSync.createSafetyBackup,
   render: (scope?: string) => render(scope),
+  renderTab: (tab, reuse) => renderTab(tab, reuse),
+  invalidateTabs: () => tabFreshness.invalidate(),
   persistAndRender: () => persistAndRender(),
   renderAll: () => renderAll(),
   showToast,
@@ -352,7 +359,14 @@ importControllers = wireImportControllers({
 const errorBoundary = createErrorBoundaryController({ document, onRetry: () => render('active') });
 const applicationRenderer = createApplicationRenderer({
   sections: buildRenderSections(uiControllers.renderHandlers),
-  scopes: RENDER_SCOPE_SECTIONS,
+  scopes: {
+    ...RENDER_SCOPE_SECTIONS,
+    get desempenho() {
+      return performanceScopeSections(
+        uiControllers.performanceTabController.getViewState().section
+      );
+    },
+  },
   globalSections: ['indicadores', 'cabeçalho', 'execução diária'],
   getActiveScope: uiControllers.activeTabName,
   afterRender: () => {
@@ -394,6 +408,17 @@ function scheduleAchievementCheck() {
   }, 0);
 }
 
+// Dados, hora e largura da tela: o que muda o desenho de uma aba sem passar por render().
+const dataRevision = createDataRevision(
+  () =>
+    JSON.stringify({ ...pickPersistentState(state), updatedAt: null, lastBackupAt: null }) +
+    todayISO() +
+    new Date().getHours() +
+    window.innerWidth
+);
+const tabFreshness = createTabFreshness(dataRevision);
+let candidatesRevision = 0;
+
 masterRenderer = createMasterRenderer({
   applicationRenderer,
   getActiveTabName: uiControllers.activeTabName,
@@ -401,15 +426,31 @@ masterRenderer = createMasterRenderer({
     uiControllers.weeklyCloseModalController.renderStudyTrack32Insights(),
   errorBoundary,
   scheduleSave: storageAndSync.scheduleSave,
-  onRenderFinish: () => {
+  onRenderStart: () => {
+    const revision = dataRevision();
+    if (revision === candidatesRevision) return;
+    candidatesRevision = revision;
     domainAnalytics.studyCandidateService.clearRenderCandidatesCache();
-    syncEssentialUnlocks();
   },
+  onRenderFinish: () => syncEssentialUnlocks(),
 });
 
-const render = (scope = 'all') => masterRenderer.render(scope);
-const persistAndRender = () => masterRenderer.persistAndRender();
-const renderAll = () => masterRenderer.renderAll();
+// Desenho pedido por uma ação pode mudar o que as outras abas mostram: todas voltam a redesenhar ao abrir.
+const render = (scope = 'all') => {
+  tabFreshness.invalidate();
+  return masterRenderer.render(scope);
+};
+const persistAndRender = () => {
+  tabFreshness.invalidate();
+  masterRenderer.persistAndRender();
+};
+const renderAll = () => render('all');
+const renderTab = (tab: string, reuse = false) => {
+  if (reuse && tabFreshness.isFresh(tab)) return;
+  if (!reuse) tabFreshness.invalidate();
+  masterRenderer.render(tab);
+  tabFreshness.mark(tab);
+};
 
 watchDailyExecutionDate({ document, window, getToday: todayISO, onChange: () => render('active') });
 

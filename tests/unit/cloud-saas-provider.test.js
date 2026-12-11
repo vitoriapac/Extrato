@@ -170,7 +170,7 @@ test('createCloudSaaSProvider — fila offline e debounce retém alterações pa
   });
 
   // Em modo offline, agendar push marca pendência sem disparar rede
-  const stateSample = { schemaVersion: 28, subjects: [{ id: 'sub-1' }] };
+  const stateSample = /** @type {any} */ ({ schemaVersion: 28, subjects: [{ id: 'sub-1' }] });
   provider.schedulePush(stateSample, 10);
 
   assert.equal(provider.hasPendingSync(), true);
@@ -191,7 +191,7 @@ test('createCloudSaaSProvider — reconcileWithRemote aciona backup e aplica est
   let backupTriggered = false;
   let remoteStateReceived = null;
 
-  const localState = { schemaVersion: 28, updatedAt: '2026-11-08T10:00:00Z', subjects: [] };
+  const localState = /** @type {any} */ ({ schemaVersion: 28, updatedAt: '2026-11-08T10:00:00Z', subjects: [] });
   const remoteState = {
     schemaVersion: 28,
     updatedAt: '2026-11-08T12:00:00Z',
@@ -275,11 +275,11 @@ test('createCloudSaaSProvider — criptografia ponta a ponta (E2EE) cifra no pus
     fetch: mockFetch,
   });
 
-  const originalState = {
+  const originalState = /** @type {any} */ ({
     schemaVersion: 28,
     studyPlans: [{ id: 'plano_e2ee_1' }],
     subjects: [{ id: 's1', name: 'Direito Penal' }],
-  };
+  });
 
   const pushRes = await provider.pushState(originalState);
   assert.equal(pushRes.success, true);
@@ -367,8 +367,8 @@ test('envios simultâneos vão em fila e cada um usa a base confirmada pelo ante
   });
 
   const [a, b] = await Promise.all([
-    provider.pushState({ schemaVersion: 1, updatedAt: 'x' }),
-    provider.pushState({ schemaVersion: 1, updatedAt: 'y' }),
+    provider.pushState(/** @type {any} */ ({ schemaVersion: 1, updatedAt: 'x' })),
+    provider.pushState(/** @type {any} */ ({ schemaVersion: 1, updatedAt: 'y' })),
   ]);
   assert.equal(a.success && b.success, true);
   assert.deepEqual(bases, [null, '2026-12-10T10:00:01Z']);
@@ -390,9 +390,9 @@ test('a base mais nova gravada por outra aba vale no próximo envio', async () =
     config: { apiUrl: 'https://api.studytrack.app', storage, isOnline: () => true },
     fetch: mockFetch,
   });
-  await provider.pushState({ schemaVersion: 1 });
+  await provider.pushState(/** @type {any} */ ({ schemaVersion: 1 }));
   storage.setItem('extrato_last_cloud_synced_at_v1', '2026-12-10T12:05:00Z');
-  await provider.pushState({ schemaVersion: 1 });
+  await provider.pushState(/** @type {any} */ ({ schemaVersion: 1 }));
   assert.equal(sentBase, '2026-12-10T12:05:00Z');
 });
 
@@ -476,7 +476,7 @@ test('reconcile: aparelho vazio editado depois do último envio baixa a nuvem em
   });
   let applied = null;
   const pulled = await provider.reconcileWithRemote({
-    localState: { schemaVersion: 40, updatedAt: '2026-12-10T10:21:33Z', subjects: [] },
+    localState: /** @type {any} */ ({ schemaVersion: 40, updatedAt: '2026-12-10T10:21:33Z', subjects: [] }),
     onRemoteStateApplied: state => {
       applied = state;
     },
@@ -494,7 +494,7 @@ test('reconcile: com base igual à da nuvem não baixa; base é separada por con
   });
   assert.equal(
     await u1.reconcileWithRemote({
-      localState: { updatedAt: '2026-12-10T10:00:00Z' },
+      localState: /** @type {any} */ ({ updatedAt: '2026-12-10T10:00:00Z' }),
       onRemoteStateApplied: () => {},
     }),
     false
@@ -507,7 +507,7 @@ test('reconcile: com base igual à da nuvem não baixa; base é separada por con
   });
   assert.equal(
     await u2.reconcileWithRemote({
-      localState: { updatedAt: '2026-12-10T10:00:00Z' },
+      localState: /** @type {any} */ ({ updatedAt: '2026-12-10T10:00:00Z' }),
       onRemoteStateApplied: () => {},
     }),
     true
@@ -526,7 +526,7 @@ test('reconcile: falha ao consultar a versão da nuvem rejeita, para ninguém en
     fetch: mockFetch,
   });
   await assert.rejects(
-    provider.reconcileWithRemote({ localState: {}, onRemoteStateApplied: () => {} }),
+    provider.reconcileWithRemote({ localState: /** @type {any} */ ({}), onRemoteStateApplied: () => {} }),
     /remote_version_unavailable/
   );
 });
@@ -553,7 +553,7 @@ test('envio que encolhe muito a nuvem: confirmado reenvia com confirmReplace; re
     };
     const provider = createCloudSaaSProvider({
       config: { apiUrl: 'https://x.supabase.co/functions/v1/state-sync', storage, accountId: 'u1' },
-      fetch,
+      fetch: /** @type {any} */ (fetch),
     });
     return { provider, bodies };
   };
@@ -566,7 +566,7 @@ test('envio que encolhe muito a nuvem: confirmado reenvia com confirmReplace; re
     asked = info;
     return true;
   });
-  const ok = await yes.provider.pushState({ schemaVersion: 40, subjects: [] });
+  const ok = await yes.provider.pushState(/** @type {any} */ ({ schemaVersion: 40, subjects: [] }));
   assert.equal(ok.success, true);
   assert.equal(asked.remote.topics, 92);
   assert.deepEqual(
@@ -578,7 +578,7 @@ test('envio que encolhe muito a nuvem: confirmado reenvia com confirmReplace; re
   storageNo.setItem('extrato_last_cloud_synced_at_v1:u1', '2026-12-10T12:00:00Z');
   const no = make(storageNo);
   no.provider.setReplaceConfirmer(async () => false);
-  const declined = await no.provider.pushState({ schemaVersion: 40, subjects: [] });
+  const declined = await no.provider.pushState(/** @type {any} */ ({ schemaVersion: 40, subjects: [] }));
   assert.equal(declined.success, false);
   assert.equal(no.bodies.length, 1);
   assert.equal(no.provider.hasPendingSync(), false);

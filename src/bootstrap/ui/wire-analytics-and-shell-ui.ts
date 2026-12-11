@@ -53,7 +53,6 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
     getOnboardingController,
     selectSessionHistoryDate,
     renderExamIntelligenceSection,
-    renderStudyTrack32Insights,
     feedbackRecoveryResult,
     calculateStudyPlanPreview,
     getStudyPlanPreview,
@@ -281,7 +280,6 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
     topicRetentionScore: topicDiagnosisService.topicRetentionScore,
     topicReviewHealthScore: topicDiagnosisService.topicReviewHealthScore,
     topicMasteryIndex: topicDiagnosisService.topicMasteryIndex,
-    onRenderStudyTrack32Insights: renderStudyTrack32Insights,
   });
 
   const dashboardTabController = createDashboardTabController({

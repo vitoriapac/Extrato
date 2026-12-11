@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
 import { Icon } from '../../primitives/icon.js';
+import { chartSize, isNarrowViewport, showAxisLabel } from '../../primitives/charts/chart-size.js';
 import { formatDecimal } from '../../../core/format-number.js';
 import type {
   PerformanceTrendViewModel,
@@ -18,9 +19,8 @@ export function PerformanceTrendCard({
   const { points, targetScore, hasData } = model;
 
   // Dimensões do gráfico vetorial SVG
-  const width = 500;
-  const height = 175;
-  const padLeft = 32;
+  const { width, height } = chartSize(500, 175);
+  const padLeft = 40;
   const padRight = 16;
   const padTop = 18;
   const padBottom = 26;
@@ -63,22 +63,22 @@ export function PerformanceTrendCard({
       aria-labelledby="performanceTrendTitle"
     >
       <div>
-        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
-          <div>
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-1 mb-3">
+          <div class="min-w-0">
             <h3
               id="performanceTrendTitle"
               class="analytical-title"
             >
               Evolução de acertos e simulados
             </h3>
-            <p class="text-xs text-content-secondary m-0 mt-1">
+            <p class="text-sm text-content-secondary m-0 mt-1">
               Tendência semanal de questões e notas dos simulados vs. meta de aprovação
             </p>
           </div>
           {onNavigateQuestions ? (
             <button
               type="button"
-              class="btn tertiary"
+              class="btn tertiary shrink-0 whitespace-nowrap"
               onClick={onNavigateQuestions}
               aria-label="Ver histórico completo de questões e simulados"
             >
@@ -88,7 +88,7 @@ export function PerformanceTrendCard({
           ) : (
             <a
               href="#questoes"
-              class="btn tertiary"
+              class="btn tertiary shrink-0 whitespace-nowrap"
               aria-label="Ver histórico completo de questões e simulados"
             >
               <span>Ver questões</span>
@@ -98,7 +98,7 @@ export function PerformanceTrendCard({
         </div>
 
         {/* Uma frase no lugar dos quatro KPIs: os números por disciplina já estão em Saúde do edital. */}
-        <p class="text-xs text-content-secondary m-0 mb-3" data-testid="performance-trend-summary">
+        <p class="text-sm text-content-secondary m-0 mb-3" data-testid="performance-trend-summary">
           {model.questionAccuracy != null
             ? `${formatDecimal(model.questionAccuracy)}% de acerto em ${formatDecimal(model.totalResolved)} questões (30 dias)`
             : 'Sem questões registradas'}
@@ -126,8 +126,8 @@ export function PerformanceTrendCard({
           <div class="w-full overflow-x-auto flex flex-row-reverse" role="region" aria-label="Gráfico de evolução de acertos e simulados, rolável na horizontal" tabIndex={0}>
             <svg
               viewBox={`0 0 ${width} ${height}`}
-              style={{ minWidth: `${width}px` }}
-              class="w-full h-auto max-h-[175px] block select-none"
+              style={{ minWidth: isNarrowViewport() ? undefined : `${width}px` }}
+              class="w-full h-auto max-h-[180px] block select-none"
               aria-label="Gráfico de evolução de acertos e notas de simulados"
               role="img"
             >
@@ -222,7 +222,7 @@ export function PerformanceTrendCard({
               })}
 
               {/* Rótulos de Data no Eixo X */}
-              {points.map((p: PerformanceTrendPoint, i: number) => (
+              {points.map((p: PerformanceTrendPoint, i: number) => showAxisLabel(i, points.length, plotWidth) && (
                 <text
                   key={`lbl-${i}`}
                   x={xFor(i)}
@@ -255,7 +255,7 @@ export function PerformanceTrendCard({
               <span>Meta ({formatDecimal(targetScore)}%)</span>
             </span>
           </div>
-          <span class="text-content-secondary text-xs">
+          <span class="text-content-secondary text-sm">
             {model.summaryText}
           </span>
         </div>

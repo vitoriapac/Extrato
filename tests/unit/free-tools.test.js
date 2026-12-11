@@ -268,7 +268,10 @@ test('renderSitemapXml e buildProductionDist empacotam /ferramentas, os 8 HTMLs 
     for (const slug of TOOL_PAGE_SLUGS) {
       const page = await readFile(join(out, 'ferramentas', `${slug}.html`), 'utf8');
       assert.match(page, new RegExp(`data-tool-slug="${slug}"`));
+      assert.match(page, /src="\/src\/tools\.bundle\.js\?v=[0-9a-f]{12}"/);
     }
+    const mentor = await readFile(join(out, 'mentor.html'), 'utf8');
+    assert.match(mentor, /src="\/src\/mentor\.bundle\.js\?v=[0-9a-f]{12}"/);
   } finally {
     await rm(out, { recursive: true, force: true });
   }

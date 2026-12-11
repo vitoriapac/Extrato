@@ -797,7 +797,7 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
   function toggleSubject(id: string): void {
     const isMobile =
       typeof ctx.window !== 'undefined' &&
-      (ctx.window.innerWidth <= 768 || ctx.window.matchMedia?.('(max-width: 768px)').matches);
+      (ctx.window.innerWidth <= 760 || ctx.window.matchMedia?.('(max-width: 760px)').matches);
     ctx.subjectService.toggle(id, { exclusive: isMobile });
     renderSubjects();
   }

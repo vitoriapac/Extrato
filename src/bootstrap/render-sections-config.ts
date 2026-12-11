@@ -1,19 +1,6 @@
 export const RENDER_SCOPE_SECTIONS = {
   // Só a visão de Desempenho: trocar subaba, período ou comparação não muda dados das outras seções.
   'desempenho-visao': new Set(['desempenho']),
-  desempenho: new Set([
-    'desempenho',
-    'evolução do progresso',
-    'progresso por disciplina',
-    'radar',
-    // Análise saiu de Hoje: a aba do dia fica com o plano.
-    'resumo executivo',
-    'central de diagnóstico',
-    'replanejamento',
-    // Lacunas, retenção e histórico de sessões também saíram da Visão geral.
-    'dashboard de aprovação',
-    'histórico de sessões',
-  ]),
   dashboard: new Set([
     'primeiro uso',
     'ação e atenção',
@@ -41,6 +28,7 @@ export const RENDER_SCOPE_SECTIONS = {
     'execução do plano',
     'configuração estratégica',
     'plano até a prova',
+    'replanejamento',
     'metas de horas por dia',
     'metas de acerto por disciplina',
     'metas por disciplina',
@@ -59,6 +47,19 @@ export const RENDER_SCOPE_SECTIONS = {
     'conquistas',
   ]),
 };
+
+// Desempenho monta só a subaba aberta: o resto do painel fica estacionado até ser aberto.
+const PERFORMANCE_SECTION_EXTRAS: Record<string, string[]> = {
+  overview: ['dashboard de aprovação'],
+  subjects: ['evolução do progresso', 'progresso por disciplina', 'radar'],
+  diagnosis: ['resumo executivo', 'central de diagnóstico', 'dashboard de aprovação', 'visão geral'],
+  simulations: ['dashboard de aprovação'],
+  consistency: ['histórico de sessões', 'visão geral'],
+};
+
+export function performanceScopeSections(section: string): Set<string> {
+  return new Set(['desempenho', ...(PERFORMANCE_SECTION_EXTRAS[section] || [])]);
+}
 
 export interface BuildRenderSectionsOptions {
   renderPerformance: () => void;

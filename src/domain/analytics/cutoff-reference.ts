@@ -1,4 +1,3 @@
-import { EXAM_PROFILES } from '../exams/exam-profiles.js';
 import type { ExamCutoff } from '../../core/types.js';
 
 type Row = Record<string, any>;
@@ -62,13 +61,13 @@ export function cutoffPercent(cutoff: unknown): number | null {
 
 /**
  * Referência de precisão do concurso ativo: o corte informado pelo aluno; sem ele, a nota de
- * corte oficial cadastrada no catálogo (perfis cujo id começa pela tag ativa); sem nenhum, a meta.
+ * corte oficial cadastrada em `profiles` (EXAM_PROFILES, carregado sob demanda; perfis cujo id começa pela tag ativa); sem nenhum, a meta.
  * O app ainda não guarda a praça do aluno: com mais de uma praça no ano mais recente, mostra a faixa.
  */
 export function buildCutoffReference({
   activeExamTags = [],
   goalPercent = 80,
-  profiles = EXAM_PROFILES as Row,
+  profiles = {},
   informed = null,
   region = null,
 }: {

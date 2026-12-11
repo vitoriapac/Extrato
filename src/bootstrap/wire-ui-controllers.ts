@@ -1,6 +1,7 @@
 import { trapModalTab } from '../ui/accessibility.js';
 import { NOTEBOOK_HASH } from '../ui/controllers/error-notebook-controller.js';
 import { parseLocalDate } from '../core/date-utils.js';
+import { showQuestionsSection } from '../ui/tabs/questions/questions-section-nav.js';
 import { createTabRouter } from '../ui/navigation/tab-router.js';
 import { registerDelegatedActions } from '../ui/navigation/delegated-actions-registry.js';
 import { wirePracticeAndCatalogUi } from './ui/wire-practice-and-catalog-ui.js';
@@ -32,6 +33,9 @@ export interface WireUiControllersDeps {
   scheduleSave: (options?: { silent?: boolean }) => void;
   createSafetyBackup?: () => Promise<unknown> | unknown;
   render: (scope?: string) => void;
+  /** Desenha a aba, ou a mantém como está quando `reuse` e os dados não mudaram. */
+  renderTab?: (tab: string, reuse?: boolean) => void;
+  invalidateTabs?: () => void;
   persistAndRender: () => void;
   renderAll: () => void;
   showToast: (message: string, durationMs?: number) => void;
@@ -63,7 +67,7 @@ export function wireUiControllers(deps: WireUiControllersDeps) {
     agendaCompletedPage: 1,
   };
 
-  const isMobileHistoryLayout = () => window.matchMedia('(max-width:850px)').matches;
+  const isMobileHistoryLayout = () => window.matchMedia('(max-width:1023px)').matches;
 
   function goToListPage(key: string, page: number, renderFn: () => void) {
     // A página do Calendário mora no estado do calendário, a dos tópicos no da disciplina
@@ -118,6 +122,13 @@ export function wireUiControllers(deps: WireUiControllersDeps) {
   let analyticsUi: ReturnType<typeof wireAnalyticsAndShellUi>;
 
   function resetRecordListLimits() {
+    // Uma lista fora da página 1 volta ao início só se a aba dela for redesenhada.
+    if (
+      Object.values(listViewState).some(page => page !== 1) ||
+      practiceUi?.subjectsTabController?.subjectTopicPages.size ||
+      (practiceUi?.calendarTabController?.calendarUiState.calendarPage ?? 1) !== 1
+    )
+      deps.invalidateTabs?.();
     listViewState.sessionDaysPage = 1;
     listViewState.questionsPage = 1;
     listViewState.simulationsPage = 1;
@@ -134,12 +145,17 @@ export function wireUiControllers(deps: WireUiControllersDeps) {
   const tabRouter = createTabRouter({
     document,
     window,
-    onRenderTab: tab => {
+    onRenderTab: (tab, reuse) => {
       // O Caderno de Erros é um modo da aba Questões com endereço próprio; sair da aba volta à vista de questões.
       const notebook = practiceUi?.errorNotebookController;
-      if (tab !== 'questoes') notebook?.setActive(false);
-      else if (window.location.hash === NOTEBOOK_HASH) notebook?.setActive(true);
-      render(tab);
+      if (tab !== 'questoes') {
+        if (notebook?.isActive?.()) deps.invalidateTabs?.();
+        notebook?.setActive(false);
+      } else if (window.location.hash === NOTEBOOK_HASH) notebook?.setActive(true);
+      // Quem manda abrir Questões & Simulados (atalho, busca, link) cai em Questões; o menu mantém a seção.
+      if (tab === 'questoes' && !reuse) showQuestionsSection(document, 'questoes');
+      if (deps.renderTab) deps.renderTab(tab, reuse);
+      else render(tab);
     },
     onResetLists: resetRecordListLimits,
     trapModalTab: event => trapModalTab(event, []),

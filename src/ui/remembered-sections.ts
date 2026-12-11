@@ -50,7 +50,7 @@ export function initRememberedSections({
     }
   })(),
   wide = typeof window !== 'undefined' &&
-    Boolean(window.matchMedia?.('(min-width: 901px)').matches),
+    Boolean(window.matchMedia?.('(min-width: 1024px)').matches),
 }: { root?: ParentNode; storage?: SectionStore; wide?: boolean } = {}) {
   const saved = read(storage);
   root.querySelectorAll<HTMLDetailsElement>('details[data-remember]').forEach(section => {

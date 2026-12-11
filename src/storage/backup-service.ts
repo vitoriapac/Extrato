@@ -3,7 +3,7 @@ export function serializeBackup(state: unknown, { space = 2 }: { space?: number 
   return JSON.stringify(state, null, space);
 }
 
-export type ParseBackupResult = { valid: true; data: any } | { valid: false; message: string };
+export type ParseBackupResult = { valid: true; data: unknown } | { valid: false; message: string };
 
 export function parseBackupText(
   raw: unknown,

@@ -94,6 +94,12 @@ export function renderPlanExecution(model: Record<string, any>, { formatDate }: 
         legend: [
           { label: 'Capacidade', tone: 'muted' },
           { label: 'Com tarefa marcada', tone: 'soft' },
+          ...(model.days.some(
+            (item: { plannedMinutes?: number; capacityMinutes?: number }) =>
+              (item.plannedMinutes || 0) > (item.capacityMinutes || 0)
+          )
+            ? [{ label: 'Tarefa acima da capacidade', tone: 'secondary' }]
+            : []),
           { label: 'Estudado', tone: 'primary' },
         ],
         chart: dayChart + axis,

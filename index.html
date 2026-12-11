@@ -24,8 +24,8 @@
 <link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/tailwind.css?v=614878d03335">
-<link rel="stylesheet" href="styles/app.css?v=614878d03335">
+<link rel="stylesheet" href="styles/tailwind.css?v=c5bd1f4c6196">
+<link rel="stylesheet" href="styles/app.css?v=c5bd1f4c6196">
 <link rel="stylesheet" href="styles/print.css" media="print">
 </head>
 <body>
@@ -492,8 +492,8 @@
 
     <nav class="overview-nav mb-4" aria-label="Seções da Agenda">
       <div class="overview-nav-links">
-        <a href="#agendaStatusTitle">Status e filas</a>
         <a href="#agendaTasksTitle">Calendário</a>
+        <a href="#agendaStatusTitle">Status e filas</a>
         <a href="#agendaReviewsTitle">Revisões espaçadas</a>
       </div>
       <button class="btn ghost small mobile-filter-toggle" id="agendaFiltersToggleBtn" type="button" aria-expanded="false" aria-controls="agendaFilters" data-delegated-click="toggleFilterPanel('agenda')">Filtros</button>
@@ -546,33 +546,6 @@
                 <select id="calFilterMes" aria-label="Filtrar tarefas por mês"><option value="">Todos os meses</option></select>
     </div>
 
-    <section class="agenda-section" aria-labelledby="agendaStatusTitle">
-      <div class="section-head">
-        <h3 class="section-title" id="agendaStatusTitle">Status e filas</h3>
-      </div>
-      <div class="kpi-grid" id="calIndicadores"></div>
-
-      <div class="agenda-summary-grid">
-        <p class="agenda-summary-empty" role="status">Nada pendente, nada para hoje e nenhuma revisão próxima. Adicione uma atividade ou gere as revisões a partir dos concluídos.</p>
-        <div class="chart-card" id="agendaAtrasadasCard">
-          <h3>Atrasadas</h3>
-          <ul class="upcoming-list" id="calAtrasadas"></ul>
-        </div>
-
-        <div class="chart-card">
-          <h3>Hoje</h3>
-          <ul class="upcoming-list" id="calTarefasHoje"></ul>
-        </div>
-
-        <div class="chart-card">
-          <h3 id="upcomingTitle">Próximas</h3>
-          <ul class="upcoming-list" id="upcomingList"></ul>
-          <div id="upcomingFooter"></div>
-        </div>
-      </div>
-      <div id="essayEvolutionMount"></div>
-    </section>
-
     <section class="agenda-section" aria-labelledby="agendaTasksTitle">
       <div class="section-head">
         <h3 class="section-title" id="agendaTasksTitle">Calendário de preparação</h3>
@@ -616,6 +589,33 @@
       </div>
     </section>
 
+    <section class="agenda-section" aria-labelledby="agendaStatusTitle">
+      <div class="section-head">
+        <h3 class="section-title" id="agendaStatusTitle">Status e filas</h3>
+      </div>
+      <div class="kpi-grid" id="calIndicadores"></div>
+
+      <div class="agenda-summary-grid">
+        <p class="agenda-summary-empty" role="status">Nada pendente, nada para hoje e nenhuma revisão próxima. Adicione uma atividade ou gere as revisões a partir dos concluídos.</p>
+        <div class="chart-card" id="agendaAtrasadasCard">
+          <h3>Atrasadas</h3>
+          <ul class="upcoming-list" id="calAtrasadas"></ul>
+        </div>
+
+        <div class="chart-card">
+          <h3>Hoje</h3>
+          <ul class="upcoming-list" id="calTarefasHoje"></ul>
+        </div>
+
+        <div class="chart-card">
+          <h3 id="upcomingTitle">Próximas</h3>
+          <ul class="upcoming-list" id="upcomingList"></ul>
+          <div id="upcomingFooter"></div>
+        </div>
+      </div>
+      <div id="essayEvolutionMount"></div>
+    </section>
+
     <section class="agenda-section" aria-labelledby="agendaReviewsTitle">
       <div class="section-head">
         <h3 class="section-title" id="agendaReviewsTitle">Revisões espaçadas</h3>
@@ -651,7 +651,14 @@
 
   <!-- QUESTÕES & SIMULADOS -->
   <div class="panel" id="panel-questoes" role="tabpanel" aria-labelledby="tab-questoes">
-    <div class="section-head module-heading module-heading--section">
+    <nav class="overview-nav mb-4" aria-label="Seções de Questões e Simulados">
+      <div class="overview-nav-links" id="questionsSectionTablist" role="tablist" aria-label="Seções de Questões e Simulados">
+        <button type="button" role="tab" id="questionsSubtab-questoes" aria-controls="questionsPart-questoes" class="active" aria-selected="true" tabindex="0" data-questions-section="questoes">Questões</button>
+        <button type="button" role="tab" id="questionsSubtab-simulados" aria-controls="questionsPart-simulados" aria-selected="false" tabindex="-1" data-questions-section="simulados">Simulados</button>
+        <button type="button" role="tab" id="questionsSubtab-analises" aria-controls="questionsPart-analises" aria-selected="false" tabindex="-1" data-questions-section="analises">Análises</button>
+      </div>
+    </nav>
+    <div class="section-head module-heading module-heading--section" data-questions-part="questoes">
       <h2 class="module-heading__title" id="questoesSectionHeading">Questões resolvidas</h2>
       <button class="btn ghost small" type="button" id="errorNotebookToggleBtn" data-testid="error-notebook-toggle" aria-pressed="false">Caderno de Erros (Flashcards)</button>
       <div id="questionsImportMenuMount"></div>
@@ -659,15 +666,9 @@
       <input type="file" id="questionsImportFile" accept=".csv,text/csv,.tsv,text/tab-separated-values" hidden>
       <button class="btn ghost small" type="button" data-performance-jump="questions">Ver evolução de precisão e erros<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-arrow-right icon-inline--end icon-inline" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
     </div>
-    <nav class="overview-nav mb-4" aria-label="Seções de Questões e Simulados">
-      <div class="overview-nav-links" id="questionsSectionTablist" role="tablist" aria-label="Seções de Questões e Simulados">
-        <button type="button" role="tab" id="questionsSubtab-questoes" class="active" aria-selected="true" tabindex="0" data-questions-section="questoes">Questões</button>
-        <button type="button" role="tab" id="questionsSubtab-simulados" aria-selected="false" tabindex="-1" data-questions-section="simulados">Simulados</button>
-        <button type="button" role="tab" id="questionsSubtab-analises" aria-selected="false" tabindex="-1" data-questions-section="analises">Análises</button>
-      </div>
-    </nav>
     <div id="errorNotebookMount" hidden></div>
     <div id="questionsMainContainer">
+    <div id="questionsPart-questoes" data-questions-part="questoes" role="tabpanel" aria-labelledby="questionsSubtab-questoes">
     <div id="quickQuestionEntryMount" class="mb-3"></div>
     <div id="cebraspeRiskStripMount" class="mb-3" hidden></div>
     <div class="kpi-grid mb-4" id="kpiGrid"></div>
@@ -693,6 +694,8 @@
     </div>
 
 
+    </div>
+    <div id="questionsPart-simulados" data-questions-part="simulados" role="tabpanel" aria-labelledby="questionsSubtab-simulados" hidden>
     <div class="section-head module-heading module-heading--section">
       <h2 class="module-heading__title" id="simuladosSectionHeading">Simulados</h2>
       <button class="btn" id="addSimuladoRowBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-plus icon-inline" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Registrar simulado</button>
@@ -717,6 +720,9 @@
       </table>
     </div>
 
+    </div>
+    <div id="questionsPart-analises" data-questions-part="analises" role="tabpanel" aria-labelledby="questionsSubtab-analises" hidden>
+    <h2 class="sr-only">Análises</h2>
     <details class="chart-card question-analysis-card" id="topicPerformanceCard" data-remember="questions-topic-performance" data-advanced="Análise por tópico e erros" data-advanced-key="topicos-erros"><summary>Análise de desempenho por tópico e erros</summary>
       <div class="section-head module-heading module-heading--section">
         <h3 class="module-heading__title">Desempenho por tópico e tendência</h3>
@@ -745,6 +751,7 @@
       <div id="recommendationCalibration"></div>
       <section aria-label="Auditoria de resultados posteriores"><h3>Resultados posteriores por tipo</h3><div id="recommendationOutcomeAudit"></div></section>
     </details>
+    </div>
     </div>
   </div>
 
@@ -863,7 +870,7 @@
   <link rel="modulepreload" href="src/chunks/chunk-HZQIKIN3.js">
   <link rel="modulepreload" href="src/chunks/chunk-ILNXBPTS.js">
   <link rel="modulepreload" href="src/chunks/chunk-RLLOFEDZ.js">
-  <script type="module" src="src/app.bundle.js?v=614878d03335"></script>
+  <script type="module" src="src/app.bundle.js?v=c5bd1f4c6196"></script>
   <script src="src/pwa.js"></script>
 </body>
 </html>

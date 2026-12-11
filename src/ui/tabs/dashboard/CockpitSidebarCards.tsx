@@ -39,7 +39,7 @@ export function TodayGoalCard({
           </h3>
           <span class="text-xs font-data text-content-secondary">{dateLabel}</span>
         </div>
-        <p class="text-xs text-content-secondary m-0 leading-relaxed">
+        <p class="text-sm text-content-secondary m-0 leading-relaxed">
           Nenhuma meta ativa hoje. Configure seu plano de estudos para definir sua disponibilidade diária e metas de questões.
         </p>
       </article>
@@ -128,7 +128,7 @@ export function WeeklyReviewLoadCard({ data }: { data: WeeklyReviewLoadData }): 
           <h3 id="reviewLoadTitle" class="analytical-title">
             Tarefas e revisões
           </h3>
-          <p class="text-xs text-content-secondary m-0 mt-1">Semana atual</p>
+          <p class="text-sm text-content-secondary m-0 mt-1">Semana atual</p>
         </div>
         {overdueCount === 0 && (
           <span class="text-xs font-data font-semibold text-green">Em dia</span>
@@ -176,7 +176,7 @@ export function WeeklyReviewLoadCard({ data }: { data: WeeklyReviewLoadData }): 
           </div>
         ))}
       </div>
-      <p class="text-xs text-content-secondary mt-2 m-0">{tip}</p>
+      <p class="text-sm text-content-secondary mt-2 m-0">{tip}</p>
     </article>
   );
 }

@@ -32,7 +32,8 @@ for (const [name, limit] of Object.entries(BUDGET_GZIP)) {
 // pré-carrega (modulepreload no index.html); o resto só desce quando a tela abre.
 // Em 2026-11-27: antes da divisão 678.196; depois 636.748 (principal 587.844). Limite ~5% acima.
 // Em 2026-12-06: 670.360 com a prévia do ciclo vindo do gerador público; limite subiu 2.000.
-const STARTUP_BUDGET_GZIP = 672_000;
+// Em 2026-12-11: 657.558 com os perfis de prova fora da abertura; limite desceu 8.000.
+const STARTUP_BUDGET_GZIP = 664_000;
 
 test(`abertura do app (principal + pré-carregados) cabe em ${STARTUP_BUDGET_GZIP.toLocaleString('pt-BR')} bytes gzip`, () => {
   const index = readFileSync(resolve(root, 'index.html'), 'utf8');

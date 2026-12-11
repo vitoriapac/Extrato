@@ -1,3 +1,4 @@
+import type { AppState } from '../core/types.js';
 import {
   summarizeAppState,
   type CloudSaaSProvider,
@@ -31,9 +32,9 @@ export interface CloudRestoreVersionDetail {
 export interface CloudSaaSSyncDeps {
   document: Document;
   isDisabled: () => boolean;
-  getPersistentState: () => unknown;
-  validate: (state: unknown) => { valid?: boolean; normalized?: unknown; message?: string } | null;
-  applyRemoteState: (normalized: unknown) => boolean;
+  getPersistentState: () => AppState;
+  validate: (state: unknown) => { valid?: boolean; normalized?: AppState; message?: string } | null;
+  applyRemoteState: (normalized: AppState) => boolean;
   createSafetyBackup: () => unknown;
   notify: (message: string) => void;
   /** Diálogo de confirmação do app; sem ele, envios que encolhem muito a nuvem ficam recusados. */

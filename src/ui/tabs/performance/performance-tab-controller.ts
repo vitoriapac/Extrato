@@ -128,7 +128,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
     if (next === performanceViewState.section) return;
     performanceViewState = updatePerformanceViewState(performanceViewState, { section: next });
     if ((doc.querySelector('.tab-btn.active') as HTMLElement | null)?.dataset.tab === 'desempenho')
-      renderPerformance();
+      renderView();
   });
   if (hashSection && PERFORMANCE_SECTIONS.includes(hashSection)) {
     performanceViewState = updatePerformanceViewState(performanceViewState, {
@@ -140,6 +140,15 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
   const foldKey = (section: string, fold: Element) =>
     `${section}|${(fold as HTMLElement).dataset?.foldKey ?? fold.querySelector(':scope > summary')?.textContent?.trim().slice(0, 80) ?? ''}`;
   let selectedCareerClusterId: CareerClusterId | null = null;
+  // Abrir outra subaba monta os blocos dela; trocar período ou filtro redesenha só a visão.
+  let renderedSection = '';
+  function renderView() {
+    if (!deps.render) renderPerformance();
+    else
+      deps.render(
+        performanceViewState.section === renderedSection ? 'desempenho-visao' : 'desempenho'
+      );
+  }
 
   function recordProgressSnapshot(pct: number) {
     const state = deps.getState();
@@ -216,6 +225,8 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
     if (!doc) return;
     const target = doc.getElementById('performancePage');
     if (!target) return;
+
+    renderedSection = performanceViewState.section;
 
     const panel = doc.getElementById('panel-desempenho');
     const examHub = doc.getElementById('examIntelligenceHub');
@@ -480,8 +491,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
               performanceViewState = updatePerformanceViewState(performanceViewState, {
                 section: nextSection,
               });
-              if (deps.render) deps.render('desempenho-visao');
-              else renderPerformance();
+              renderView();
             },
           }),
           navMount
@@ -730,13 +740,18 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
         planCapacityHours > 0 ? planCapacityHours : null,
         scoringMode
       );
-      const cutoffReference = buildCutoffReference({
+      const cutoffOptions = {
         activeExamTags: state.examBlueprint?.activeExamTags || [],
         goalPercent: Number(state.metas?.metaAprovacao) || 80,
         informed: state.examBlueprint?.cutoff,
-      });
+      };
 
-      void import('../../components/CareerBenchmarkCard.js').then(({ CareerBenchmarkCard }) => {
+      // Os perfis de prova (~128 KB) só interessam a este cartão: descem junto com ele.
+      void Promise.all([
+        import('../../components/CareerBenchmarkCard.js'),
+        import('../../../domain/exams/exam-profiles.js'),
+      ]).then(([{ CareerBenchmarkCard }, { EXAM_PROFILES }]) => {
+        const cutoffReference = buildCutoffReference({ ...cutoffOptions, profiles: EXAM_PROFILES });
         mountPreact(
           h(CareerBenchmarkCard, {
             comparison,
@@ -767,10 +782,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
       document: doc,
       getViewState,
       setViewState,
-      render: () => {
-        if (deps.render) deps.render('desempenho-visao');
-        else renderPerformance();
-      },
+      render: renderView,
       activateTab: deps.activateTab || (() => {}),
       simulateScenario: (scenario: Record<string, any>) =>
         deps.projectionController ? deps.projectionController.simulate(scenario) : null,

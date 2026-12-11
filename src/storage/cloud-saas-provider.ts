@@ -61,10 +61,10 @@ export interface CloudVersionResult {
 }
 
 export interface ReconcileOptions {
-  localState: AppState | any;
+  localState: AppState;
   onRemoteStateApplied: (remoteState: AppState) => Promise<void> | void;
   onBackupBeforeApply?: (localState: AppState) => Promise<void> | void;
-  migrateState?: (state: any) => AppState;
+  migrateState?: (state: unknown) => AppState;
 }
 
 export interface CloudVersionSummary {
@@ -107,9 +107,7 @@ export type ReplaceConfirmer = (info: {
 }) => Promise<boolean>;
 
 export interface CloudSaaSProvider {
-  pushState: (
-    state: (Partial<AppState> & { schemaVersion: number }) | any
-  ) => Promise<CloudPushResult>;
+  pushState: (state: AppState) => Promise<CloudPushResult>;
   pullState: () => Promise<CloudPullResult>;
   checkRemoteVersion: (localUpdatedAt?: string | null) => Promise<CloudVersionResult>;
   healthCheck: () => Promise<boolean>;
@@ -122,8 +120,8 @@ export interface CloudSaaSProvider {
   setReplaceConfirmer: (confirmer: ReplaceConfirmer | null) => void;
 
   // Recursos Avançados da Fase 3
-  schedulePush: (state: AppState | any, customDebounceMs?: number) => void;
-  flushPendingSync: (currentState: AppState | any) => Promise<CloudPushResult | null>;
+  schedulePush: (state: AppState, customDebounceMs?: number) => void;
+  flushPendingSync: (currentState: AppState) => Promise<CloudPushResult | null>;
   cancelScheduledPush: () => void;
   reconcileWithRemote: (options: ReconcileOptions) => Promise<boolean>;
   hasPendingSync: () => boolean;
@@ -132,22 +130,27 @@ export interface CloudSaaSProvider {
   getLastError: () => string | null;
   onSyncStatusChanged: (listener: (event: SyncStatusEvent) => void) => () => void;
   bindWindowEvents: (options: {
-    getCurrentState: () => AppState | any;
+    getCurrentState: () => AppState;
     onRemoteStateApplied: (remoteState: AppState) => Promise<void> | void;
     onBackupBeforeApply?: (localState: AppState) => Promise<void> | void;
-    migrateState?: (state: any) => AppState;
+    migrateState?: (state: unknown) => AppState;
   }) => () => void;
 }
 
 export const PENDING_SYNC_KEY = 'extrato_pending_cloud_sync_v1';
 export const LAST_SYNCED_KEY = 'extrato_last_cloud_synced_at_v1';
 
+const errorText = (err: unknown, fallback: string) => {
+  const { name, message } = (err ?? {}) as Partial<Error>;
+  return name === 'AbortError' ? 'Tempo limite esgotado.' : message || fallback;
+};
+
 export function createCloudSaaSProvider({
   config,
   fetch = globalThis.fetch,
 }: {
   config: CloudSaaSConfig;
-  fetch?: any;
+  fetch?: typeof globalThis.fetch;
 }): CloudSaaSProvider {
   const timeoutMs = config.timeoutMs || 8000;
   const defaultDebounceMs = config.debounceMs ?? 3000;
@@ -164,8 +167,8 @@ export function createCloudSaaSProvider({
   const pendingSyncKey = config.accountId ? `${PENDING_SYNC_KEY}:${config.accountId}` : PENDING_SYNC_KEY;
   let lastSyncedAt: string | null = storage?.getItem(lastSyncedKey) || null;
   let lastError: string | null = null;
-  let debounceTimer: any = null;
-  let pendingStateSnapshot: any = null;
+  let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  let pendingStateSnapshot: AppState | null = null;
 
   const listeners: Set<(event: SyncStatusEvent) => void> = new Set();
   let replaceConfirmer: ReplaceConfirmer | null = null;
@@ -232,7 +235,7 @@ export function createCloudSaaSProvider({
 
   // Envios em fila: dois envios simultâneos mandariam a mesma base e o segundo voltaria 409.
   let pushChain: Promise<unknown> = Promise.resolve();
-  function pushState(state: AppState | any): Promise<CloudPushResult> {
+  function pushState(state: AppState): Promise<CloudPushResult> {
     const run = pushChain.then(() => pushStateNow(state));
     pushChain = run.catch(() => undefined);
     return run;
@@ -265,7 +268,7 @@ export function createCloudSaaSProvider({
     return headers;
   }
 
-  async function pushStateNow(state: AppState | any, confirmReplace = false): Promise<CloudPushResult> {
+  async function pushStateNow(state: AppState, confirmReplace = false): Promise<CloudPushResult> {
     if (!config.apiUrl) {
       notifyStatus('error', 'URL da API SaaS não configurada.');
       return { success: false, error: 'URL da API SaaS não configurada.' };
@@ -284,7 +287,7 @@ export function createCloudSaaSProvider({
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-      let payloadJson = state;
+      let payloadJson: unknown = state;
       if (config.encryptionPassphrase) {
         const envelope = await encryptPayload(
           JSON.stringify(state),
@@ -360,9 +363,9 @@ export function createCloudSaaSProvider({
         serverUpdatedAt: confirmedServerTime,
         checksum: data.checksum,
       };
-    } catch (err: any) {
+    } catch (err) {
       const message =
-        err.name === 'AbortError' ? 'Tempo limite esgotado.' : err.message || 'Falha de rede.';
+        errorText(err, 'Falha de rede.');
       markPendingSync(true);
       notifyStatus(checkOnline() ? 'error' : 'offline', message);
       return { success: false, error: message };
@@ -422,9 +425,9 @@ export function createCloudSaaSProvider({
         serverUpdatedAt: data.serverUpdatedAt,
         checksum: data.checksum,
       };
-    } catch (err: any) {
+    } catch (err) {
       const message =
-        err.name === 'AbortError' ? 'Tempo limite esgotado.' : err.message || 'Falha de rede.';
+        errorText(err, 'Falha de rede.');
       notifyStatus('error', message);
       return { success: false, error: message };
     }
@@ -515,8 +518,8 @@ export function createCloudSaaSProvider({
         serverUpdatedAt: data.serverUpdatedAt,
         checksum: data.checksum,
       };
-    } catch (err: any) {
-      return { hasUpdate: false, error: err.message || 'Falha de conexão.' };
+    } catch (err) {
+      return { hasUpdate: false, error: errorText(err, 'Falha de conexão.') };
     }
   }
 
@@ -537,7 +540,7 @@ export function createCloudSaaSProvider({
     }
   }
 
-  function schedulePush(state: AppState | any, customDebounceMs?: number) {
+  function schedulePush(state: AppState, customDebounceMs?: number) {
     pendingStateSnapshot = state;
     markPendingSync(true);
 
@@ -561,7 +564,7 @@ export function createCloudSaaSProvider({
     }, delay);
   }
 
-  async function flushPendingSync(currentState: AppState | any): Promise<CloudPushResult | null> {
+  async function flushPendingSync(currentState: AppState): Promise<CloudPushResult | null> {
     if (debounceTimer) {
       clearTimeout(debounceTimer);
       debounceTimer = null;
@@ -628,10 +631,10 @@ export function createCloudSaaSProvider({
   }
 
   function bindWindowEvents(options: {
-    getCurrentState: () => AppState | any;
+    getCurrentState: () => AppState;
     onRemoteStateApplied: (remoteState: AppState) => Promise<void> | void;
     onBackupBeforeApply?: (localState: AppState) => Promise<void> | void;
-    migrateState?: (state: any) => AppState;
+    migrateState?: (state: unknown) => AppState;
   }): () => void {
     if (typeof window === 'undefined') {
       return () => {};

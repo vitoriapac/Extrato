@@ -43,7 +43,7 @@ export function createErrorCardImageStore(
       if (!imageId) return null;
       try {
         const result = await provider.get(imageId);
-        return result instanceof Blob || (result && typeof result.size === 'number')
+        return result instanceof Blob || (result && typeof (result as Blob).size === 'number')
           ? (result as Blob)
           : null;
       } catch {

@@ -3,7 +3,7 @@ import { openDemo, activateTab } from './helpers.js';
 test('apresenta diagnóstico de erros e ação recomendada', async ({ page }) => {
   await openDemo(page);
   await activateTab(page, 'questoes');
-  await page.locator('#topicPerformanceCard > summary').click();
+  await page.locator('#questionsSubtab-analises').click();
   const diagnosis = page.locator('#subjectErrorProfile .error-diagnosis');
   await expect(diagnosis).toBeVisible();
   await expect(diagnosis).toContainText('Diagnóstico');

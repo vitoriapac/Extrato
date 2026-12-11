@@ -25,7 +25,7 @@ test('createStateMigrator — estado v1 chega à versão atual com vínculos por
   assert.deepEqual(migrated.questoes[0].errorBreakdown, { naoSabia: 0, chute: 2 });
   assert.equal(migrated.reviewAgenda[0].baseIntervalDays, 30);
   assert.equal(migrated.metas.horasPorDia['0'], 3);
-  const completed = migrated.topicHistory.find(event => event.type === 'topic_completed');
+  const completed = /** @type {any[]} */ (migrated.topicHistory).find(event => event.type === 'topic_completed');
   assert.equal(completed.topicId, topic.id);
   assert.equal(completed.localDate, '2026-01-10');
 });

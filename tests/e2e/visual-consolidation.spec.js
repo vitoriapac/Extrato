@@ -727,7 +727,7 @@ test('gráficos do Planejamento, Questões e Calendário descrevem os valores em
   );
 
   await activateTab(page, 'questoes');
-  await page.locator('#topicPerformanceCard').evaluate(node => (node.open = true));
+  await page.locator('#questionsSubtab-analises').click();
   const cumulative = await page
     .locator('#subjectErrorProfile .error-profile-cumulative-text')
     .allInnerTexts();

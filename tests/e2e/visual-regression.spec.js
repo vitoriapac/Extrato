@@ -109,7 +109,7 @@ test('regressão visual dos componentes críticos em desktop', async ({ page }) 
     screenshotOptions
   );
   await activateTab(page, 'questoes');
-  await page.locator('#topicPerformanceCard > summary').click();
+  await page.locator('#questionsSubtab-analises').click();
   await expect(page.locator('#subjectErrorProfile')).toHaveScreenshot(
     'erros-categorizados-desktop.png',
     screenshotOptions

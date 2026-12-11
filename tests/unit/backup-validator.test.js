@@ -80,7 +80,7 @@ test('validateBackupData — aceita payload estruturado e chama ensureDefaults e
     ensureDefaults: candidate => {
       defaulted = true;
     },
-    migrateState: candidate => {
+    migrateState: (/** @type {any} */ candidate) => {
       migrated = true;
       return candidate;
     },
@@ -149,7 +149,7 @@ test('validateNormalizedBackup — detecta pré-requisito circular ou inexistent
 
 test('backupSummary — formata resumo descritivo do backup', () => {
   assert.equal(backupSummary(null, 1), '');
-  assert.equal(backupSummary({}, 1), '');
+  assert.equal(backupSummary(/** @type {any} */ ({}), 1), '');
 
   const data = {
     subjects: [
@@ -161,7 +161,7 @@ test('backupSummary — formata resumo descritivo do backup', () => {
     updatedAt: '2026-10-25T10:30:00.000Z',
   };
 
-  const summary = backupSummary(data, 28);
+  const summary = backupSummary(/** @type {any} */ (data), 28);
   assert.ok(
     summary.includes('Backup v28: 2 disciplinas, 3 tópicos, 2 sessões e 1 registro de questões.')
   );
@@ -207,17 +207,17 @@ test('validateBackupData aceita as metas de texto gravadas pelo início guiado (
       orcamentoRevisaoPct: null,
     },
   };
-  const ok = validateBackupData(payload, { ensureDefaults: () => {}, migrateState: state => state });
+  const ok = validateBackupData(payload, { ensureDefaults: () => {}, migrateState: (/** @type {any} */ state) => state });
   assert.equal(ok.valid, true, ok.valid === false ? ok.message : '');
 
   const bad = validateBackupData(
     { ...payload, metas: { ...payload.metas, examBanca: { x: 1 } } },
-    { ensureDefaults: () => {}, migrateState: state => state }
+    { ensureDefaults: () => {}, migrateState: (/** @type {any} */ state) => state }
   );
   assert.equal(bad.valid, false, 'banca que não é texto continua recusada');
   const badMix = validateBackupData(
     { ...payload, metas: { ...payload.metas, activityMixOverride: { theory: 'x' } } },
-    { ensureDefaults: () => {}, migrateState: state => state }
+    { ensureDefaults: () => {}, migrateState: (/** @type {any} */ state) => state }
   );
   assert.equal(badMix.valid, false);
 });

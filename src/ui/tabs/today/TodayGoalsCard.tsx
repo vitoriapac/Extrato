@@ -60,7 +60,6 @@ export function TodayGoalsCard({
     return (
       <div class="metas-hoje-grid">
         <div class="meta-hoje-card" role="status">
-          <div class="meta-hoje-label">Metas de hoje</div>
           <p>Você ainda não definiu metas. Defina as metas de tópicos, questões e horas para acompanhar o dia.</p>
           <a class="btn tertiary" href="#planejamento/semana">Definir metas</a>
         </div>

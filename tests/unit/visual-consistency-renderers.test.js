@@ -231,3 +231,22 @@ test('retenção com disponibilidade inconsistente continua sem declarar zero', 
   assert.match(html, /Sem dados/);
   assert.equal(JSON.stringify(rows), before);
 });
+
+test('com prévia do dia, só o fechamento fica à vista; a prévia vai para a dobra', () => {
+  const ids = ['balanceFigure', 'balanceRing', 'balanceTrend', 'balanceSub', 'statSubjects', 'statContent', 'statAndamento', 'statConcluido', 'statRevisoes', 'statStreak'];
+  const document = fakeDocument(ids);
+  renderHeroHeader(
+    {
+      readiness: { value: 60, preview: 49, closeDate: '2026-12-06', confidence: 'Média', availableFactors: 4, totalFactors: 4, missingFactors: [] },
+      stats: { subjects: 6, contentPercent: 26, inProgress: 17, completed: 12, upcomingReviews: 43 },
+      streak: { days: 7 },
+      exam: {},
+      plan: {},
+    },
+    { document }
+  );
+  const [visible, folded] = document.nodes.balanceSub.innerHTML.split('<details');
+  assert.match(visible, /Fechamento de/);
+  assert.doesNotMatch(visible, /Prévia/);
+  assert.match(folded, /Prévia de hoje: 49/);
+});

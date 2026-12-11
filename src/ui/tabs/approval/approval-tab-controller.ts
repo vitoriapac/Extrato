@@ -78,7 +78,6 @@ export interface ApprovalTabControllerOptions {
   topicRetentionScore: (subjectId: string, topicId: string) => any;
   topicReviewHealthScore: (topic: any, mastery: any, retention: any) => any;
   topicMasteryIndex: (subjectId: string, topicId: string) => any;
-  onRenderStudyTrack32Insights?: () => void;
   getRetentionView?: () => any;
 }
 
@@ -133,7 +132,6 @@ export function createApprovalTabController(opts: ApprovalTabControllerOptions) 
     topicRetentionScore,
     topicReviewHealthScore,
     topicMasteryIndex,
-    onRenderStudyTrack32Insights,
   } = opts;
   const getRetentionView = opts.getRetentionView || (() => internalRetentionView);
 
@@ -260,7 +258,6 @@ export function createApprovalTabController(opts: ApprovalTabControllerOptions) 
       );
     }
     renderRecommendationCalibration();
-    onRenderStudyTrack32Insights?.();
   }
 
   function renderTopicRetentionDashboard(): void {

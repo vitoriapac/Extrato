@@ -1,3 +1,4 @@
+import type { AppState } from '../core/types.js';
 import { createClock } from '../core/clock.js';
 import { isPlainObject } from '../core/utils.js';
 import { AUTOMATIC_BACKUP_SLOTS, BACKUP_INDEX_KEY, BACKUP_KEY } from '../state/schema.js';
@@ -8,7 +9,7 @@ const defaultNowISO = () => defaultClock.nowISO();
 
 export async function calculateSha256(
   value: string | Uint8Array,
-  subtle?: { digest: (algorithm: string, data: any) => Promise<ArrayBuffer> } | null
+  subtle?: { digest: (algorithm: string, data: BufferSource) => Promise<ArrayBuffer> } | null
 ): Promise<string | null> {
   const cryptoSubtle =
     subtle ||
@@ -31,6 +32,15 @@ export interface RotateAutomaticBackupOptions {
   nowISO?: () => string;
 }
 
+export interface AutomaticBackupEntry {
+  slot: number;
+  key: string;
+  createdAt: string;
+  stateUpdatedAt: string | null;
+  checksum: string | null;
+  bytes: number;
+}
+
 export async function rotateAutomaticBackup(
   previousRaw: string | null,
   options: RotateAutomaticBackupOptions = {},
@@ -44,7 +54,7 @@ export async function rotateAutomaticBackup(
   const slotCount = Math.max(1, Number(options.slotCount) || AUTOMATIC_BACKUP_SLOTS);
   const nowISO = options.nowISO || defaultNowISO;
 
-  let parsed: any;
+  let parsed: { subjects?: unknown; updatedAt?: string } | null;
   try {
     parsed = JSON.parse(previousRaw);
   } catch {
@@ -54,7 +64,7 @@ export async function rotateAutomaticBackup(
 
   let index: {
     nextSlot: number;
-    snapshots: any[];
+    snapshots: AutomaticBackupEntry[];
     version?: number;
     updatedAt?: string;
   } = { nextSlot: 0, snapshots: [] };
@@ -109,13 +119,13 @@ export async function rotateAutomaticBackup(
 }
 
 export interface CreateBackupValidatorOptions {
-  ensureDefaults: (candidate: any) => void;
-  migrateState: (raw: any) => any;
+  ensureDefaults: (candidate: AppState) => void;
+  migrateState: (raw: unknown) => AppState;
   currentSchemaVersion: number;
 }
 
 export function createBackupValidator(options: CreateBackupValidatorOptions) {
-  return function validateBackupData(raw: any) {
+  return function validateBackupData(raw: unknown) {
     return validateBackupDataInternal(raw, {
       ensureDefaults: options.ensureDefaults,
       migrateState: options.migrateState,
@@ -125,8 +135,8 @@ export function createBackupValidator(options: CreateBackupValidatorOptions) {
 }
 
 export interface BackupRestoreCoordinatorOptions {
-  getState: () => any;
-  setState: (next: any) => void;
+  getState: () => AppState;
+  setState: (next: AppState) => void;
   ensureStateDefaults: () => void;
   restoreTimerFromState: () => void;
   setPersistenceBlocked: (blocked: boolean) => void;
@@ -137,7 +147,7 @@ export interface BackupRestoreCoordinatorOptions {
 }
 
 export function createBackupRestoreCoordinator(options: BackupRestoreCoordinatorOptions) {
-  function applyImportedBackup(normalizedState: any): boolean {
+  function applyImportedBackup(normalizedState: AppState): boolean {
     const previousState = options.getState();
     const previousBlocked = options.isPersistenceBlocked();
     try {

@@ -36,7 +36,7 @@ export function renderMiniComparisonChart(
       const prevMarkerX = ((prevWidth / 100) * 150).toFixed(1);
 
       return `<div class="weekly-brief-chart__item space-y-1" role="group" aria-label="${escapeHtml(`${metric.label}: ${metric.currentFormatted} nos últimos 7 dias contra ${metric.previousFormatted} na semana passada (${metric.deltaFormatted})`)}">
-        <div class="flex items-baseline justify-between gap-2 text-xs">
+        <div class="flex items-baseline justify-between gap-2 text-sm">
           <span class="font-medium text-content-primary">${escapeHtml(metric.label)}</span>
           <span class="inline-flex items-center gap-1 px-2 py-1 rounded font-medium ${trendToneClass}">
             ${renderIconSvg(trendIcon, { size: 12, className: 'shrink-0' })}
@@ -44,20 +44,20 @@ export function renderMiniComparisonChart(
           </span>
         </div>
         <div class="flex items-center gap-3">
-          <svg viewBox="0 0 150 28" class="h-7 min-w-0 flex-1 overflow-visible" role="img" aria-label="${escapeHtml(`Gráfico de barras de ${metric.label}: atual ${metric.currentFormatted}, semana passada ${metric.previousFormatted}`)}">
+          <svg viewBox="0 0 150 28" preserveAspectRatio="none" class="h-7 min-w-0 flex-1 overflow-visible" role="img" aria-label="${escapeHtml(`Gráfico de barras de ${metric.label}: atual ${metric.currentFormatted}, semana passada ${metric.previousFormatted}`)}">
             <rect x="0" y="2" width="150" height="10" rx="2" fill="var(--surface-card-muted)"></rect>
             <rect x="0" y="2" width="${((currentWidth / 100) * 150).toFixed(1)}" height="10" rx="2" fill="${currentBarFill}"></rect>
-            ${prevWidth > 0 ? `<line x1="${prevMarkerX}" y1="0.5" x2="${prevMarkerX}" y2="13.5" stroke="var(--chart-series-secondary)" stroke-width="1.5"/>` : ''}
+            ${prevWidth > 0 ? `<line x1="${prevMarkerX}" y1="0.5" x2="${prevMarkerX}" y2="13.5" stroke="var(--chart-series-secondary)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>` : ''}
             <rect x="0" y="16" width="150" height="8" rx="2" fill="var(--surface-card-muted)"></rect>
             <rect x="0" y="16" width="${prevMarkerX}" height="8" rx="2" fill="var(--accent)" fill-opacity="0.34"></rect>
           </svg>
-          <div class="shrink-0 text-xs font-data leading-tight text-right">
+          <div class="w-28 shrink-0 text-sm font-data leading-tight text-right">
             <div class="font-semibold text-content-primary">${escapeHtml(metric.currentFormatted)}</div>
             <div class="text-content-secondary">ant.: ${escapeHtml(metric.previousFormatted)}</div>
           </div>
         </div>${
           metric.label === 'Aderência ao plano' && metric.currentValue > 100
-            ? `<p class="text-xs text-content-secondary m-0">Acima de 100%: você estudou mais tempo do que o plano previa nos últimos 7 dias.${metric.currentValue > 150 ? ' Com pouco tempo planejado, o percentual sobe rápido.' : ''}</p>`
+            ? `<p class="text-sm text-content-secondary m-0">Acima de 100%: você estudou mais tempo do que o plano previa nos últimos 7 dias.${metric.currentValue > 150 ? ' Com pouco tempo planejado, o percentual sobe rápido.' : ''}</p>`
             : ''
         }
       </div>`;
@@ -66,7 +66,7 @@ export function renderMiniComparisonChart(
 
   return `<aside class="weekly-brief-chart bg-surface-subtle/50 border border-border-subtle rounded-default p-card space-y-3" aria-label="Comparativo visual com a semana passada">
     <div class="flex items-center justify-between gap-2 border-b border-border-subtle pb-2">
-      <p class="text-xs font-semibold text-content-primary m-0">Últimos 7 dias × semana anterior</p>
+      <p class="text-sm font-semibold text-content-primary m-0">Últimos 7 dias × semana anterior</p>
       <div class="flex items-center gap-2 text-xs text-content-secondary" aria-hidden="true">
         <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-primary"></span>Atual</span>
         <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-warning-emphasis"></span>Atual, abaixo do anterior</span>

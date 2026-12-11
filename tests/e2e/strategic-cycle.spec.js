@@ -234,7 +234,8 @@ test('prova → decisão → plano → execução → resultado → fechamento �
   expect(linked(undone)).toBe(linked(beforeApply));
   await activateTab(page, 'questoes');
   // Calibração e auditoria ficam numa dobra fechada por padrão.
-  await page.locator('#recommendationCalibrationDetails > summary').click();
+  await page.locator('#questionsSubtab-analises').click();
+  await page.locator('#recommendationCalibrationDetails').evaluate(node => (node.open = true));
   const followup = page.locator('#recommendationOutcomeAudit .recommendation-followup-list');
   await expect(followup).toContainText('Juros');
   const detail = followup.locator(':scope > details').first();

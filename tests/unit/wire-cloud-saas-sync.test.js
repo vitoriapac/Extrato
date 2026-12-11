@@ -11,7 +11,7 @@ import {
 function setup({ remote = null, valid = true, disabled = false } = {}) {
   const document = new EventTarget();
   const calls = { pushes: [], flushes: [], applied: [], backups: 0, notes: [], unbinds: 0 };
-  let localState = { schemaVersion: 24, updatedAt: '2026-12-01T10:00:00Z', v: 'local' };
+  let localState = /** @type {any} */ ({ schemaVersion: 24, updatedAt: '2026-12-01T10:00:00Z', v: 'local' });
 
   const provider = {
     cancelScheduledPush() {},
@@ -31,7 +31,7 @@ function setup({ remote = null, valid = true, disabled = false } = {}) {
     isDisabled: () => disabled,
     getPersistentState: () => localState,
     validate: state =>
-      valid ? { valid: true, normalized: state } : { valid: false, message: 'x' },
+      valid ? { valid: true, normalized: /** @type {any} */ (state) } : { valid: false, message: 'x' },
     applyRemoteState: normalized => {
       calls.applied.push(normalized);
       localState = /** @type {any} */ (normalized);
@@ -157,7 +157,7 @@ test('resumo atual: a fiação responde com as contagens do estado deste aparelh
   wireCloudSaaSSync({
     document: /** @type {any} */ (doc),
     isDisabled: () => false,
-    getPersistentState: () => ({
+    getPersistentState: () => /** @type {any} */ ({
       subjects: [{ id: 's', topics: [{ id: 't1' }, { id: 't2' }] }],
       questoes: [{ resolved: 30 }],
     }),

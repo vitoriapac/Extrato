@@ -50,7 +50,7 @@ export function renderPerformanceSimulations(
       })
     : '';
   if (!model.count)
-    return `<div class="empty-state empty-state--compact" role="status"><strong>Sem simulados neste período</strong><p>Registre simulados para acompanhar as notas. Duas provas com disciplinas detalhadas em comum permitem a comparação por disciplina.</p>${projectionHtml ? '' : '<button type="button" class="btn ghost small" data-performance-open="questoes">Registrar simulado</button>'}</div>${projectionHtml}`;
+    return `<div class="empty-state empty-state--compact" role="status"><strong>Sem simulados neste período</strong><p>Registre simulados para acompanhar as notas. Duas provas com disciplinas detalhadas em comum permitem a comparação por disciplina.</p>${projectionHtml ? '' : '<button type="button" class="btn ghost small" data-performance-open="questoes" data-open-simulados>Registrar simulado</button>'}</div>${projectionHtml}`;
   const win = renderWindowBadge('period', range?.label || '');
   const kpis = `<section class="performance-kpis ui-metric-group" aria-label="Indicadores de simulados">
     ${renderMetricCard({ label: 'Último simulado', windowBadge: win, value: percent(model.latest), detail: `${pluralize(model.count, 'simulado', 'simulados')} · ${escapeHtml(range?.label || 'período escolhido')}` })}

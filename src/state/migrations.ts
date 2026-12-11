@@ -1,3 +1,4 @@
+import type { AppState } from '../core/types.js';
 import { uid } from '../core/utils.ts';
 import { assignSubjectColors } from '../domain/subjects/subject-color.js';
 import {
@@ -651,7 +652,8 @@ export function createStateMigrator({
     return data;
   }
 
-  function migrateState(data: Record<string, any>) {
+  // O formato é conferido pela validação do backup logo depois; aqui só sobe a versão.
+  function migrateState(data: unknown): AppState {
     return runStateMigrations(data, {
       currentVersion: CURRENT_SCHEMA_VERSION,
       migrations: {
@@ -695,7 +697,7 @@ export function createStateMigrator({
         38: migrateV38toV39,
         39: migrateV39toV40,
       },
-    });
+    }) as unknown as AppState;
   }
   return { migrateState, normalizeHistoryEvent };
 }

@@ -77,22 +77,22 @@ test('createMasterRenderer — executa renderStudyTrack32Insights em escopos apl
   renderer.render('all');
   assert.equal(insightsCount, 1);
 
-  // 2. scope = 'dashboard' -> deve chamar
+  // 2. scope = 'dashboard' -> NÃO deve chamar: as análises só aparecem no Planejamento
   renderer.render('dashboard');
-  assert.equal(insightsCount, 2);
+  assert.equal(insightsCount, 1);
 
   // 3. scope = 'metas' -> deve chamar
   renderer.render('metas');
-  assert.equal(insightsCount, 3);
+  assert.equal(insightsCount, 2);
 
   // 4. scope = 'active' com activeTab = 'hoje' -> NÃO deve chamar
   renderer.render('active');
-  assert.equal(insightsCount, 3);
+  assert.equal(insightsCount, 2);
 
-  // 5. scope = 'active' com activeTab = 'dashboard' -> deve chamar
-  activeTab = 'dashboard';
+  // 5. scope = 'active' com activeTab = 'metas' -> deve chamar
+  activeTab = 'metas';
   renderer.render('active');
-  assert.equal(insightsCount, 4);
+  assert.equal(insightsCount, 3);
 });
 
 test('createMasterRenderer — captura exceção em insights e reporta ao errorBoundary', () => {

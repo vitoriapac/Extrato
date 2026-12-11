@@ -1,15 +1,19 @@
+/** Estado salvo em qualquer versão: o conteúdo só é conhecido depois das migrações. */
+export type MigratableState = Record<string, unknown>;
+
 export interface RunStateMigrationsOptions {
   currentVersion?: number;
-  migrations?: Record<number, (state: any) => any>;
+  migrations?: Record<number, (state: MigratableState) => MigratableState | void>;
 }
 
 export function runStateMigrations(
-  data: any,
+  data: unknown,
   { currentVersion = 1, migrations = {} }: RunStateMigrationsOptions = {}
-): any {
+): MigratableState {
   if (!data || typeof data !== 'object' || Array.isArray(data))
     throw new TypeError('Estado inválido para migração.');
-  let version = Number(data.schemaVersion || 1);
+  let state = data as MigratableState;
+  let version = Number(state.schemaVersion || 1);
   if (!Number.isInteger(version) || version < 1) throw new TypeError('Versão de estado inválida.');
   if (version > currentVersion)
     throw new RangeError(`Schema ${version} não suportado; máximo ${currentVersion}.`);
@@ -17,26 +21,27 @@ export function runStateMigrations(
     const migrate = migrations[version];
     if (typeof migrate !== 'function')
       throw new Error(`Migração ausente: v${version} para v${version + 1}.`);
-    data = migrate(data) || data;
+    state = migrate(state) || state;
     version += 1;
-    data.schemaVersion = version;
+    state.schemaVersion = version;
   }
-  data.schemaVersion = currentVersion;
-  return data;
+  state.schemaVersion = currentVersion;
+  return state;
 }
 
 export type ValidateBackupResult =
   { valid: true; version: number } | { valid: false; message: string };
 
 export function validateBackupEnvelope(
-  data: any,
+  raw: unknown,
   {
     currentVersion = 1,
     arrayFields = [],
   }: { currentVersion?: number; arrayFields?: readonly string[] } = {}
 ): ValidateBackupResult {
-  if (!data || typeof data !== 'object' || Array.isArray(data))
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw))
     return { valid: false, message: 'O arquivo não contém um objeto de backup válido.' };
+  const data = raw as MigratableState;
   if (!Array.isArray(data.subjects))
     return { valid: false, message: 'O backup não contém uma lista válida de disciplinas.' };
   const version = Number(data.schemaVersion || 1);
@@ -52,7 +57,7 @@ export function validateBackupEnvelope(
     return { valid: false, message: `O campo "${invalidField}" está em um formato incompatível.` };
   if (
     data.subjects.some(
-      (subject: any) =>
+      (subject: unknown) =>
         !subject ||
         typeof subject !== 'object' ||
         ('topics' in subject && !Array.isArray(subject.topics))

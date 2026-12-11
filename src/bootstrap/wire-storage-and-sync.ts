@@ -1,3 +1,7 @@
+import type { AppState } from '../core/types.js';
+import type { StorageProvider } from '../storage/storage-provider.js';
+import type { RotateAutomaticBackupOptions } from '../storage/backup-restore-controller.js';
+import type { BackupValidationSuccess } from '../storage/backup-validator.js';
 import {
   STORAGE_KEY,
   BACKUP_KEY,
@@ -30,17 +34,17 @@ export interface WireStorageAndSyncDeps {
   /** Depois de qualquer alteração de dados que agenda salvamento (ex.: conferir conquistas). */
   onStateChanged?: () => void;
   document: Document;
-  window: Window;
+  window: Window & typeof globalThis;
   instanceId: string;
   isDemoMode: boolean;
   modeFlashKey: string;
-  storageManager: any;
-  appContext: any;
-  migrateState: (raw: any) => any;
+  storageManager: StorageProvider;
+  appContext: { storage: StorageProvider };
+  migrateState: (raw: unknown) => AppState;
   nowISO: () => string;
   todayISO: () => string;
-  getState: () => any;
-  setState: (next: any) => void;
+  getState: () => AppState;
+  setState: (next: AppState) => void;
   ensureStateDefaults: () => void;
   observePlanningCapacity: () => void;
   restoreTimerFromState: () => void;
@@ -51,14 +55,14 @@ export interface WireStorageAndSyncDeps {
   showToast: (message: string, durationMs?: number) => void;
   showConfirm: (
     message: string,
-    onConfirm: (value?: any) => void,
+    onConfirm: (value?: unknown) => void,
     onCancel?: () => void,
-    options?: any
+    options?: Record<string, unknown>
   ) => void;
   showPrompt: (
     message: string,
-    options: Record<string, any>,
-    onConfirm: (value?: any) => void,
+    options: Record<string, unknown>,
+    onConfirm: (value?: unknown) => void,
     onCancel?: () => void
   ) => void;
 }
@@ -67,8 +71,8 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
   let suppressBeforeUnloadSave = false;
   let persistentStorageRequested = false;
 
-  const sha256 = (value: any) => calculateSha256(value);
-  const rotateAutomaticBackup = (previousRaw: string | null, options: any = {}) =>
+  const sha256 = (value: string) => calculateSha256(value);
+  const rotateAutomaticBackup = (previousRaw: string | null, options: RotateAutomaticBackupOptions = {}) =>
     rotateAutomaticBackupService(previousRaw, options, deps.storageManager);
 
   const validateBackupData = createBackupValidator({
@@ -94,7 +98,7 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
     currentSchemaVersion: CURRENT_SCHEMA_VERSION,
     storageManager: deps.storageManager,
     readLocalState: (key = STORAGE_KEY) => deps.appContext.storage.readLocal(key),
-    writeLocalState: (value: any, key = STORAGE_KEY) =>
+    writeLocalState: (value: string, key = STORAGE_KEY) =>
       deps.appContext.storage.writeLocal(key, value),
     validateBackupData,
     sha256,
@@ -173,7 +177,7 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
     provider: remoteSyncProvider,
     getState: () => pickPersistentState(deps.getState()),
     validate: validateBackupData,
-    describe: ({ normalized, version }: any) => backupSummary(normalized, version),
+    describe: ({ normalized, version }: BackupValidationSuccess) => backupSummary(normalized, version),
     confirm: deps.showConfirm,
     createSnapshot: () =>
       rotateAutomaticBackup(JSON.stringify(pickPersistentState(deps.getState()))),
@@ -185,7 +189,7 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
   const cloudSaaSSync = wireCloudSaaSSync({
     document: deps.document,
     isDisabled: () => deps.isDemoMode,
-    getPersistentState: () => pickPersistentState(deps.getState()),
+    getPersistentState: () => pickPersistentState(deps.getState()) as AppState,
     validate: validateBackupData,
     applyRemoteState: backupRestoreCoordinator.applyImportedBackup,
     createSafetyBackup: () =>

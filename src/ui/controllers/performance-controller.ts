@@ -1,6 +1,7 @@
 import { h } from 'preact';
 import { routeOfSection } from '../performance/performance-route.js';
 import { mountPreact } from '../preact-mount.js';
+import { showQuestionsSection } from '../tabs/questions/questions-section-nav.js';
 import { HtmlSlot } from '../components/HtmlSlot.js';
 import { updatePerformanceViewState } from '../../application/performance/performance-view-state.js';
 import { scrollBehavior } from '../accessibility.js';
@@ -311,6 +312,7 @@ export function createPerformanceController({
           }
           document.getElementById('performanceTopicDialog')?.close();
           activateTab(open.dataset.performanceOpen);
+          if (open.hasAttribute?.('data-open-simulados')) showQuestionsSection(document, 'simulados');
         }
       });
       // Subabas como tablist e controles segmentados: setas, Home e End movem o foco.

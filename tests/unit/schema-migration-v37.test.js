@@ -52,7 +52,7 @@ test('migração v1 e v36 para v37+ inicializa campos da Onda 1/2 sem mutar snap
   assert.equal(migrated.subjects[0].topics[0].legislativeUpdateNote, null);
   assert.equal(migrated.errorFlashcards[0].reference, null);
   assert.equal(migrated.errorFlashcards[0].banca, null);
-  assert.equal(migrated.simulacoes[0].breakdown[0].durationMinutes, null);
+  assert.equal(/** @type {any} */ (migrated).simulacoes[0].breakdown[0].durationMinutes, null);
   assert.deepEqual(migrated.weeklyCloseSnapshots, frozenWeekly);
 
   const fromV1 = migrateState({

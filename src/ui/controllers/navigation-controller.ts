@@ -54,7 +54,8 @@ export function createNavigationController({
     moreMenu = usePreactMobileMore ? null : document.getElementById('mobileMoreMenu');
   let activeMoreTab = 'dashboard';
   let mobileMoreOpen = false;
-  let activateTabRef: (requestedTab: string, updateHash?: boolean) => boolean = () => false;
+  let activateTabRef: (requestedTab: string, updateHash?: boolean, reuse?: boolean) => boolean =
+    () => false;
 
   const renderMobileMore = () => {
     if (!usePreactMobileMore || !mobileMoreMount) return;
@@ -69,7 +70,7 @@ export function createNavigationController({
         },
         onSelectTab: (tabName: string) => {
           mobileMoreOpen = false;
-          activateTabRef(tabName);
+          activateTabRef(tabName, true, true);
         },
         // Mesmo caminho da busca global: abrir a área e acionar o botão que já existe.
         onQuickAction: (action: string) => {
@@ -128,7 +129,8 @@ export function createNavigationController({
     moreButton?.setAttribute('aria-expanded', 'false');
     if (restoreFocus) moreButton?.focus();
   };
-  const activate = (requestedTab: string, updateHash = true) => {
+  // `reuse`: o usuário só trocou de aba, então uma aba já desenhada com os mesmos dados serve como está.
+  const activate = (requestedTab: string, updateHash = true, reuse = false) => {
     const tabName = TAB_ALIASES[requestedTab] || requestedTab;
     const button = document.querySelector(`.tab-btn[data-tab="${tabName}"]`),
       panel = document.getElementById(`panel-${tabName}`);
@@ -165,7 +167,7 @@ export function createNavigationController({
     if (changed) window.scrollTo?.({ top: 0, left: 0 });
     button.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: scrollBehavior() });
     document.dispatchEvent(new window.Event('studytrack:navigate'));
-    render(tabName);
+    render(tabName, changed && reuse);
     if (updateHash) window.history.replaceState(null, '', `#${TAB_HASHES[tabName] || tabName}`);
     return true;
   };
@@ -210,7 +212,7 @@ export function createNavigationController({
     });
   }
   document.querySelectorAll('.tab-btn[data-tab]').forEach((button: any) => {
-    button.addEventListener('click', () => activate(button.dataset.tab));
+    button.addEventListener('click', () => activate(button.dataset.tab, true, true));
     button.addEventListener('keydown', (event: any) => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
@@ -219,7 +221,7 @@ export function createNavigationController({
         ),
         next = nextNavigationIndex(tabs.indexOf(button), tabs.length, event.key);
       tabs[next]?.focus();
-      activate(tabs[next]?.dataset.tab);
+      activate(tabs[next]?.dataset.tab, true, true);
     });
   });
   const registerShortcuts = () =>
@@ -268,7 +270,7 @@ export function createNavigationController({
       const shortcut = shortcutTabIndex(event);
       if (!typing && shortcut >= 0) {
         event.preventDefault();
-        activate(MAIN_TABS[shortcut]);
+        activate(MAIN_TABS[shortcut], true, true);
         return;
       }
       if (!typing && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {

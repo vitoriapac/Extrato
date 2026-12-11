@@ -7,7 +7,8 @@ import {
 export interface TabRouterOptions {
   document: Document;
   window: Window;
-  onRenderTab: (tab: string) => void;
+  /** `reuse`: só troca de aba; pode manter o que já está desenhado se os dados não mudaram. */
+  onRenderTab: (tab: string, reuse?: boolean) => void;
   onResetLists?: () => void;
   trapModalTab?: (event: KeyboardEvent) => boolean | void;
   onCancelReview?: () => void;
@@ -29,7 +30,7 @@ export function createTabRouter(options: TabRouterOptions) {
   const navigation = createNavigationController({
     document,
     window,
-    render: (tab: string) => onRenderTab(tab),
+    render: (tab: string, reuse?: boolean) => onRenderTab(tab, reuse),
     trapModalTab: (event: KeyboardEvent) => {
       if (trapModalTab) {
         return trapModalTab(event);

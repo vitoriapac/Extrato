@@ -23,7 +23,6 @@ function createMockDocument() {
 
 test('createApprovalTabController — renderApprovalDashboard monta visão geral e histórico', () => {
   const mockDoc = createMockDocument();
-  let insightsRendered = false;
   let saved = false;
 
   const state = {
@@ -97,9 +96,6 @@ test('createApprovalTabController — renderApprovalDashboard monta visão geral
     }),
     topicReviewHealthScore: () => ({ score: 85 }),
     topicMasteryIndex: () => ({ score: 90, confidence: 1 }),
-    onRenderStudyTrack32Insights: () => {
-      insightsRendered = true;
-    },
     getRetentionView: () => ({ subjectId: '', confidence: 'all', order: 'desc' }),
   });
 
@@ -109,6 +105,5 @@ test('createApprovalTabController — renderApprovalDashboard monta visão geral
   assert.match(mockDoc.getElementById('readinessHistoryDashboard').innerHTML, /Histórico/);
   assert.match(mockDoc.getElementById('topicRetentionDashboard').innerHTML, /Retenção/);
   assert.match(mockDoc.getElementById('recommendationCalibration').innerHTML, /Calibração/);
-  assert.equal(insightsRendered, true);
   assert.equal(saved, true);
 });

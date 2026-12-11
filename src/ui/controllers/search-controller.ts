@@ -1,3 +1,4 @@
+import { showQuestionsSection } from '../tabs/questions/questions-section-nav.js';
 import { h } from 'preact';
 import { openPerformanceSection } from '../performance/open-performance-section.js';
 import { scrollBehavior } from '../accessibility.js';
@@ -324,6 +325,7 @@ export function createSearchController(options: SearchControllerOptions) {
   // Abre Questões & Simulados na linha do simulado, com o desempenho aberto.
   function openSimulationRecord(id: string): void {
     activateTab('questoes');
+    showQuestionsSection(document, 'simulados');
     const row = [...document.querySelectorAll<HTMLElement>(`#simuladosBody tr[data-id="${CSS.escape(id)}"]`)].find(
       item => item.offsetParent !== null
     );

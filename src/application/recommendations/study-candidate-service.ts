@@ -266,10 +266,9 @@ export function createStudyCandidateService(deps: StudyCandidateServiceDependenc
   }
 
   function intelligenceCandidates() {
-    if (renderCandidates) return renderCandidates;
-    const candidates = computeIntelligenceCandidates();
-    if (isRendering()) renderCandidates = candidates;
-    return candidates;
+    // Entre desenhos o cache fica guardado, mas só é lido durante um desenho: fora dele os dados podem ter mudado.
+    if (!isRendering()) return computeIntelligenceCandidates();
+    return (renderCandidates ??= computeIntelligenceCandidates());
   }
 
   function studyPlanCandidates({ guidedDefaults = false }: { guidedDefaults?: boolean } = {}) {

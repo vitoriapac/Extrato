@@ -28,20 +28,17 @@ function ReadinessSubContent({ readiness }: { readiness: Record<string, any> }):
         <span class="readiness-close-note">
           Fechamento de {dd}/{mm}
         </span>
-        <strong class="readiness-today">
-          {readinessPreviewText(readiness.preview, readiness.value)}
-        </strong>{' '}
       </>
     ) : null;
+  // Um número só à vista: a prévia do dia fica na dobra, para não competir com o fechamento.
+  const preview = close ? (
+    <strong class="readiness-today">
+      {readinessPreviewText(readiness.preview, readiness.value)}
+    </strong>
+  ) : null;
 
-  if (!missing.length) {
-    return (
-      <>
-        {close}
-        {lead} · {readiness.availableFactors} de {readiness.totalFactors} fatores disponíveis
-      </>
-    );
-  }
+  const evidence = `${lead} · ${readiness.availableFactors} de ${readiness.totalFactors} fatores disponíveis`;
+  if (!missing.length && !close) return <>{evidence}</>;
 
   const actions = missing.filter(key => READINESS_FACTOR_ACTIONS[key]);
   // Without a number the figure already says how many are missing.
@@ -54,25 +51,32 @@ function ReadinessSubContent({ readiness }: { readiness: Record<string, any> }):
   return (
     <>
       {close}
-      <span>
-        {lead}
-        {count}
-      </span>
+      {missing.length > 0 && (
+        <span>
+          {lead}
+          {count}
+        </span>
+      )}
       <details class="readiness-factors">
-        <summary>Como liberar os fatores</summary>
-        <ul class="readiness-factor-actions">
-          {actions.map(key => (
-            <li key={key}>
-              <button
-                type="button"
-                class="readiness-factor-action"
-                data-delegated-click={`unlockReadinessFactor('${key}')`}
-              >
-                {READINESS_FACTOR_ACTIONS[key]}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <summary>{missing.length ? 'Como liberar os fatores' : 'Detalhes do índice'}</summary>
+        {preview}
+        {missing.length ? (
+          <ul class="readiness-factor-actions">
+            {actions.map(key => (
+              <li key={key}>
+                <button
+                  type="button"
+                  class="readiness-factor-action"
+                  data-delegated-click={`unlockReadinessFactor('${key}')`}
+                >
+                  {READINESS_FACTOR_ACTIONS[key]}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          evidence
+        )}
       </details>
     </>
   );

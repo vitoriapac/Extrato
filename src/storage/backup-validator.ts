@@ -1,3 +1,4 @@
+import type { AppState } from '../core/types.js';
 /**
  * Validador e normalizador profundo para integridade de backups e restaurações.
  */
@@ -39,7 +40,7 @@ const validWrong = (item: { correct?: unknown; total?: unknown; wrong?: unknown 
 export interface BackupValidationSuccess {
   valid: true;
   version: number;
-  normalized: any;
+  normalized: AppState;
 }
 
 export interface BackupValidationFailure {
@@ -1040,8 +1041,8 @@ function validateErrorFlashcards(cards: unknown): string {
 }
 
 export interface ValidateBackupDataOptions {
-  ensureDefaults?: (candidate: any) => void;
-  migrateState?: (candidate: any) => any;
+  ensureDefaults?: (candidate: AppState) => void;
+  migrateState?: (candidate: unknown) => AppState;
   currentSchemaVersion?: number;
 }
 
@@ -1116,11 +1117,11 @@ export function validateBackupData(
   }
 }
 
-export function backupSummary(data: any, version: number): string {
+export function backupSummary(data: AppState | undefined, version: number): string {
   if (!data || !Array.isArray(data.subjects)) return '';
   const subjectCount = data.subjects.length;
   const topicCount = data.subjects.reduce(
-    (sum: number, subject: any) =>
+    (sum, subject) =>
       sum + (Array.isArray(subject.topics) ? subject.topics.length : 0),
     0
   );

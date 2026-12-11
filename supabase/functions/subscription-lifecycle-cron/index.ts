@@ -2,18 +2,20 @@
  * Supabase Edge Function: subscription-lifecycle-cron
  *
  * Job diário para:
- * - Lembretes de vencimento PIX (D-7, D-1), recuperação pós-vencimento (D+2) e convite Mensal -> Anual
+ * - Lembretes de vencimento PIX (de D-7 a D-2 e D-1), recuperação pós-vencimento (D+2) e convite Mensal -> Anual
  * - Alertas de cartão `past_due`
  * - PIX gerado no checkout e não pago (1 h a 26 h depois do pedido)
  * - Acompanhamento (opção ligada por padrão, com link de descadastro): retomada 7 dias, 30 dias para a prova,
  *   revisões acumuladas, marcos de horas e sequência (boas-vindas e primeira sessão saem na hora: account-email)
  * - Boas-vindas D+0, avisos D-2/D-1 e devolução pós-expiração D+7 do teste grátis
- * - Resumo semanal às segundas-feiras
+ * - Resumo semanal às segundas-feiras (terça só para quem a segunda não alcançou)
+ *
+ * Cada bloco enfileira seus e-mails e os envia em lotes, do mais urgente ao menos urgente.
  */
 
 import { sendOpsAlert, serveWithAlerts } from '../_shared/ops-alert.ts';
 import { createClient } from '../_shared/supabase.ts';
-import { sendTransactionalEmail } from '../_shared/resend-mailer.ts';
+import { pixReminderStage, sendEmailBatches, type QueuedEmail } from '../_shared/email-batch.ts';
 import { renderBrandedEmailHtml } from '../_shared/email-layout.ts';
 import { fetchAll } from '../_shared/fetch-all.ts';
 import { buildUnsubscribeLinks } from '../_shared/unsubscribe.ts';
@@ -76,7 +78,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       .range(from, to)
   );
 
-  // email_logs guarda a chave: um aviso enviado não sai de novo (o Idempotency-Key do Resend dura só 24 h).
+  // Escolha entre dois marcos: quem já recebeu um ganha a vez do outro. Nos demais, o lote confere a chave.
   const alreadySent = async (key: string): Promise<boolean> => {
     const { data } = await adminClient
       .from('email_logs')
@@ -89,6 +91,20 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
 
   let sentCount = 0;
   let failedCount = 0;
+  let queue: QueuedEmail[] = [];
+  const problems: string[] = [];
+  /** Envia o que está na fila. Um bloco com problema não impede os seguintes. */
+  const flush = async () => {
+    const emails = queue;
+    queue = [];
+    try {
+      const { sent, failed } = await sendEmailBatches({ apiKey: resendApiKey, emails, adminClient });
+      sentCount += sent;
+      failedCount += failed;
+    } catch (err: unknown) {
+      problems.push(err instanceof Error ? err.message : String(err));
+    }
+  };
 
   for (const profile of profiles) {
     if (!profile.email) continue;
@@ -96,7 +112,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
     if (profile.subscription_status === 'past_due') {
       const episode = String(profile.subscription_period_end ?? '').slice(0, 10);
       const pastDueKey = `past-due-${profile.id}-${episode}`;
-      if (!profile.subscription_period_end || (await alreadySent(pastDueKey))) continue;
+      if (!profile.subscription_period_end) continue;
       const graceEndBr = formatDatePtBr(
         new Date(Date.parse(profile.subscription_period_end) + GRACE_DAYS * DAY_MS).toISOString()
       );
@@ -113,8 +129,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
         ctaLabel: 'Abrir Minha conta',
         ctaUrl: 'https://extratoestudos.com.br/app?conta=1',
       });
-      const result = await sendTransactionalEmail({
-        apiKey: resendApiKey,
+      queue.push({
         to: profile.email,
         subject,
         text,
@@ -122,10 +137,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
         idempotencyKey: pastDueKey,
         templateId: 'card_payment_failed_past_due',
         userId: profile.id,
-        adminClient,
       });
-      if (result.ok) sentCount++;
-      else failedCount++;
       continue;
     }
 
@@ -153,31 +165,26 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
             : 'annual';
       const monthlyCount = (paidOrders || []).filter(o => o.plan_id === 'pro_monthly').length;
 
-      const pixKey = `pix-expiring-${profile.id}-${diffDays}d-${periodIsoDay}`;
-      if ((diffDays === 7 || diffDays === 1) && !(await alreadySent(pixKey))) {
+      const stage = pixReminderStage(diffDays);
+      if (stage) {
         const msg = buildPixExpiringEmail(profile.display_name, diffDays, periodBr, latestPlan);
-        const result = await sendTransactionalEmail({
-          apiKey: resendApiKey,
+        queue.push({
           to: profile.email,
           subject: msg.subject,
           text: msg.text,
           html: msg.html,
-          idempotencyKey: pixKey,
+          idempotencyKey: `pix-expiring-${profile.id}-${stage}d-${periodIsoDay}`,
           templateId: 'pix_expiring_reminder',
           userId: profile.id,
-          adminClient,
         });
-        if (result.ok) sentCount++;
-        else failedCount++;
       }
 
       // Recuperação D+2 para PIX vencido há 1..3 dias.
       const daysOverdue = Math.floor((nowMs - endMs) / DAY_MS);
       const recoveryKey = `pix-expired-recovery-${profile.id}-${periodIsoDay}`;
-      if (daysOverdue >= 1 && daysOverdue <= 3 && !(await alreadySent(recoveryKey))) {
+      if (daysOverdue >= 1 && daysOverdue <= 3) {
         const msg = buildPixExpiredRecoveryEmail(profile.display_name, periodBr, latestPlan);
-        const result = await sendTransactionalEmail({
-          apiKey: resendApiKey,
+        queue.push({
           to: profile.email,
           subject: msg.subject,
           text: msg.text,
@@ -185,10 +192,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
           idempotencyKey: recoveryKey,
           templateId: 'pix_expired_recovery',
           userId: profile.id,
-          adminClient,
         });
-        if (result.ok) sentCount++;
-        else failedCount++;
       }
 
       // Convite Mensal -> Anual para quem já renovou >= 2 vezes no mensal e ainda está ativo.
@@ -196,12 +200,10 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       if (
         latestPlan === 'monthly' &&
         monthlyCount >= 2 &&
-        diffDays > 7 &&
-        !(await alreadySent(quarterKey))
+        diffDays > 7
       ) {
         const msg = buildMonthlyToAnnualNudgeEmail(profile.display_name);
-        const result = await sendTransactionalEmail({
-          apiKey: resendApiKey,
+        queue.push({
           to: profile.email,
           subject: msg.subject,
           text: msg.text,
@@ -209,13 +211,12 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
           idempotencyKey: quarterKey,
           templateId: 'monthly_to_annual_nudge',
           userId: profile.id,
-          adminClient,
         });
-        if (result.ok) sentCount++;
-        else failedCount++;
       }
     }
   }
+
+  await flush();
 
   // Teste grátis: quem já venceu volta ao Free e recebe resumo pós-teste (D+7).
   const { data: expiredTrials } = await adminClient
@@ -228,10 +229,8 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
   for (const profile of expiredTrials || []) {
     if (!profile.email || !profile.email_verified) continue;
     const expiredKey = `trial-expired-${profile.id}`;
-    if (await alreadySent(expiredKey)) continue;
     const msg = buildTrialExpiredEmail(profile.display_name);
-    const result = await sendTransactionalEmail({
-      apiKey: resendApiKey,
+    queue.push({
       to: profile.email,
       subject: msg.subject,
       text: msg.text,
@@ -239,10 +238,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       idempotencyKey: expiredKey,
       templateId: 'pro_trial_expired',
       userId: profile.id,
-      adminClient,
     });
-    if (result.ok) sentCount++;
-    else failedCount++;
   }
 
   // Testes ativos: boas-vindas D+0 e avisos D-2/D-1.
@@ -264,10 +260,9 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
     if (profile.trial_used_at) {
       const hoursSinceStart = (nowMs - Date.parse(profile.trial_used_at)) / 3_600_000;
       const welcomeKey = `trial-welcome-${profile.id}`;
-      if (hoursSinceStart >= 0 && hoursSinceStart <= 36 && !(await alreadySent(welcomeKey))) {
+      if (hoursSinceStart >= 0 && hoursSinceStart <= 36) {
         const welcome = buildTrialWelcomeEmail(profile.display_name, endBr);
-        const result = await sendTransactionalEmail({
-          apiKey: resendApiKey,
+        queue.push({
           to: profile.email,
           subject: welcome.subject,
           text: welcome.text,
@@ -275,19 +270,15 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
           idempotencyKey: welcomeKey,
           templateId: 'pro_trial_welcome',
           userId: profile.id,
-          adminClient,
         });
-        if (result.ok) sentCount++;
-        else failedCount++;
       }
     }
 
     const diffDays = Math.ceil((Date.parse(profile.subscription_period_end) - nowMs) / DAY_MS);
     const trialKey = `trial-ending-${profile.id}-${diffDays}d`;
-    if ((diffDays !== 2 && diffDays !== 1) || (await alreadySent(trialKey))) continue;
+    if (diffDays !== 2 && diffDays !== 1) continue;
     const msg = buildTrialEndingEmail(profile.display_name, diffDays, endBr);
-    const result = await sendTransactionalEmail({
-      apiKey: resendApiKey,
+    queue.push({
       to: profile.email,
       subject: msg.subject,
       text: msg.text,
@@ -295,11 +286,10 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       idempotencyKey: trialKey,
       templateId: 'pro_trial_ending',
       userId: profile.id,
-      adminClient,
     });
-    if (result.ok) sentCount++;
-    else failedCount++;
   }
+
+  await flush();
 
   // PIX gerado e não pago: pedidos de 1 h a 26 h atrás (o cron é diário); um e-mail por pessoa.
   const pendingPix = await fetchAll((from, to) =>
@@ -327,15 +317,13 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
     // Já é Pro com dias pagos (pagou outro pedido): nada a cobrar.
     if (profile.plan_tier === 'pro' && profile.subscription_period_end && Date.parse(profile.subscription_period_end) > nowMs) continue;
     const pixKey = `pix-pending-${order.id}`;
-    if (await alreadySent(pixKey)) continue;
     const msg = buildPixPendingEmail({
       displayName: profile.display_name,
       planId: order.plan_id,
       amountCents: order.amount_cents,
       checkoutUrl: order.checkout_url,
     });
-    const result = await sendTransactionalEmail({
-      apiKey: resendApiKey,
+    queue.push({
       to: profile.email,
       subject: msg.subject,
       text: msg.text,
@@ -343,11 +331,10 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       idempotencyKey: pixKey,
       templateId: 'pix_pending_recovery',
       userId: order.user_id,
-      adminClient,
     });
-    if (result.ok) sentCount++;
-    else failedCount++;
   }
+
+  await flush();
 
   // Link de descadastro assinado (página do site + cabeçalho de um clique).
   const unsubscribeSecret = Deno.env.get('EMAIL_UNSUBSCRIBE_SECRET') ?? '';
@@ -361,11 +348,9 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
     templateId: string,
     build: (unsubscribeUrl?: string) => { subject: string; text: string; html: string }
   ) => {
-    if (await alreadySent(key)) return;
     const links = await linksFor(profile.id, 'engagement');
     const msg = build(links?.pageUrl);
-    const result = await sendTransactionalEmail({
-      apiKey: resendApiKey,
+    queue.push({
       to: profile.email,
       subject: msg.subject,
       text: msg.text,
@@ -374,10 +359,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       templateId,
       headers: links?.headers,
       userId: profile.id,
-      adminClient,
     });
-    if (result.ok) sentCount++;
-    else failedCount++;
   };
 
   // Retrato de até 30 dias: retenção (7 dias parado, 30 dias para a prova), revisões e marcos.
@@ -438,10 +420,14 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
     }
   }
 
+  await flush();
+
   // Resumo semanal: os totais vêm do próprio app (set_weekly_digest); resumo velho não sai.
   const todayBr = new Date(nowMs - 3 * 3_600_000);
-  if (todayBr.getUTCDay() === 1) {
-    const sendDate = todayBr.toISOString().slice(0, 10);
+  const weekday = todayBr.getUTCDay();
+  if (weekday === 1 || weekday === 2) {
+    // A chave leva sempre a segunda: na terça só sai para quem não recebeu ontem.
+    const sendDate = new Date(todayBr.getTime() - (weekday - 1) * DAY_MS).toISOString().slice(0, 10);
     const digestProfiles = await fetchAll((from, to) =>
       adminClient
         .from('profiles')
@@ -456,11 +442,10 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
     for (const profile of digestProfiles) {
       const summary = profile.weekly_digest_summary as Record<string, unknown> | null;
       const digestKey = `weekly-digest-${profile.id}-${sendDate}`;
-      if (!profile.email || !summary || (await alreadySent(digestKey))) continue;
+      if (!profile.email || !summary) continue;
       const links = await linksFor(profile.id, 'digest');
       const msg = buildWeeklyDigest(profile.display_name, summary, links?.pageUrl);
-      const result = await sendTransactionalEmail({
-        apiKey: resendApiKey,
+      queue.push({
         to: profile.email,
         subject: msg.subject,
         text: msg.text,
@@ -469,18 +454,22 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
         templateId: 'weekly_study_digest',
         headers: links?.headers,
         userId: profile.id,
-        adminClient,
       });
-      if (result.ok) sentCount++;
-      else failedCount++;
     }
   }
 
-  if (failedCount > 0) {
+  await flush();
+
+  if (failedCount > 0 || problems.length) {
     await sendOpsAlert(
       'subscription-lifecycle-cron',
       502,
-      `${failedCount} e-mail(s) não saíram pelo Resend (veja email_logs com status failed).`
+      [
+        failedCount ? `${failedCount} e-mail(s) não saíram pelo Resend (veja email_logs com status failed).` : '',
+        ...problems,
+      ]
+        .filter(Boolean)
+        .join(' ')
     );
   }
   return Response.json({ ok: true, sentCount, failedCount });

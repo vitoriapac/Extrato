@@ -417,7 +417,7 @@
     outline-offset: 2px;
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .ui-segmented {
       flex-wrap: wrap;
     }
@@ -1398,7 +1398,7 @@
     padding-inline: 1rem;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 641px) {
     .landing-wrap {
       padding-inline: 2rem;
     }
@@ -1459,7 +1459,7 @@
     gap: 1.25rem;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 761px) {
     .landing-bento-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -1481,7 +1481,7 @@
     padding: 1.5rem;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 641px) {
     .landing-step-card {
       padding: 2rem;
     }
@@ -1545,7 +1545,7 @@
     padding: 1.5rem;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 641px) {
     .landing-price-card {
       padding: 2rem;
     }
@@ -1563,7 +1563,7 @@
     padding-inline: 0.5rem;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 641px) {
     .landing-nav-bar {
       gap: 1.5rem;
       padding-inline: 1rem;
@@ -1583,7 +1583,7 @@
     text-decoration: none;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 641px) {
     .landing-brand-link {
       font-size: 1.125rem;
     }
@@ -1600,7 +1600,7 @@
     box-shadow: 0 25px 50px -12px var(--shadow-color);
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 641px) {
     .landing-preview-fig {
       padding: 1.25rem;
     }
@@ -1613,7 +1613,7 @@
     padding-block: 4rem;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 641px) {
     .landing-dark-grid {
       padding-block: 6rem;
     }
@@ -1636,7 +1636,7 @@
     color: var(--text-inverse);
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 641px) {
     .landing-cta-box {
       padding: 6rem 3rem;
     }
@@ -1649,7 +1649,7 @@
     font-size: 0.875rem;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 641px) {
     .landing-footer-nav {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       column-gap: 2rem;
@@ -1713,7 +1713,7 @@
     justify-content: space-between;
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .ui-dialog--saas {
       max-height: 82dvh;
     }
@@ -1801,7 +1801,7 @@
     backdrop-filter: blur(4px);
   }
 
-  @media (max-width: 700px) {
+  @media (max-width: 760px) {
     .ui-dialog--bare.onboarding-overlay[open] {
       width: 100%;
       max-width: 100%;
@@ -2335,7 +2335,7 @@
     gap: var(--space-1);
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .ui-command-palette {
       width: calc(100vw - 24px);
       max-width: calc(100vw - 24px);
@@ -3264,7 +3264,7 @@
     z-index: 90;
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 640px) {
     .subjects-import-menu .ui-menu__panel,
     .questions-import-menu .ui-menu__panel {
       left: 0;
@@ -3272,7 +3272,7 @@
     }
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .performance-nav-stack .ui-tabs__tab {
       padding: var(--space-2);
       font-size: var(--text-micro);
@@ -3281,7 +3281,7 @@
   }
 
   /* Em telas estreitas as seis abas viram grade (3 colunas, 2 abaixo de 340px): nenhum rótulo fica cortado e a grade ocupa duas linhas no celular comum. */
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .performance-nav-stack .performance-section-nav {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3294,7 +3294,7 @@
     }
   }
 
-  @media (max-width: 340px) {
+  @media (max-width: 480px) {
     .performance-nav-stack .performance-section-nav {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -3586,14 +3586,30 @@
 
   @media (max-width: 760px) {
     .app-footer-shell {
-      padding: var(--space-8) 0 calc(var(--bottom-nav-height, 64px) + var(--space-6) + env(safe-area-inset-bottom));
+      padding: var(--space-5) 0 calc(var(--bottom-nav-height, 64px) + var(--space-6) + env(safe-area-inset-bottom));
     }
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 760px), (pointer: coarse) {
+    .app-footer__shortcuts {
+      display: none;
+    }
+  }
+
+  /* Celular: Produto e Seus dados à esquerda, Legal à direita; avisos sem ação e slogan saem. */
+  @media (max-width: 760px) {
     .app-footer__columns {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-5);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .app-footer__column:last-child {
+      grid-area: 1 / 2 / span 2;
+    }
+
+    .app-footer__text,
+    .app-footer__signature-brand > :not(strong) {
+      display: none;
     }
 
     .app-footer__signature {

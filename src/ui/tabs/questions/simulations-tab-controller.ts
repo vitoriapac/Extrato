@@ -1,3 +1,4 @@
+import { showQuestionsSection } from './questions-section-nav.js';
 import { revealEditingField } from './reveal-editing-field.js';
 import { h } from 'preact';
 import { createEditableCollectionController } from '../../controllers/editable-collection-controller.js';
@@ -252,6 +253,7 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
   }
 
   function editSimulation(id: string): void {
+    showQuestionsSection(ctx.document, 'simulados');
     simulationEditController.begin(id);
   }
 
@@ -386,6 +388,7 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
     // O registro novo aparece na vista de questões, não atrás do Caderno de Erros.
     ctx.errorNotebookController?.setActive(false);
     ctx.errorNotebookController?.syncView?.();
+    showQuestionsSection(ctx.document, 'simulados');
     const sim = ctx.simulationService.create({
       date: todayISO(),
       nome: '',

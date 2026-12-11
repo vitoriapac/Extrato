@@ -11,6 +11,21 @@ const SECTION_TARGETS: Record<QuestionsSectionKey, string> = {
 
 const ORDER: readonly QuestionsSectionKey[] = ['questoes', 'simulados', 'analises'];
 
+/** Mostra uma seção de Questões & Simulados e esconde as outras. */
+export function showQuestionsSection(doc: Document | null | undefined, key: QuestionsSectionKey): void {
+  doc?.querySelectorAll?.<HTMLElement>('#panel-questoes [data-questions-part]').forEach(part => {
+    part.hidden = part.dataset.questionsPart !== key;
+  });
+  doc
+    ?.querySelectorAll?.<HTMLButtonElement>('#questionsSectionTablist [data-questions-section]')
+    .forEach(tab => {
+      const selected = tab.dataset.questionsSection === key;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      tab.classList.toggle('active', selected);
+    });
+}
+
 /**
  * Conecta navegação por teclado e ARIA `role="tab"` entre as sub-seções de Questões & Simulados.
  */
@@ -22,19 +37,10 @@ export function wireQuestionsSectionNav(
   if (!tablist || tablist.dataset.wired === 'true') return;
   tablist.dataset.wired = 'true';
 
-  const getTabs = () =>
-    Array.from(tablist.querySelectorAll<HTMLButtonElement>('[role="tab"][data-questions-section]'));
-
   const activate = (key: QuestionsSectionKey, focusTab = false) => {
     onEnsureMainView?.();
-    const tabs = getTabs();
-    for (const tab of tabs) {
-      const selected = tab.dataset.questionsSection === key;
-      tab.setAttribute('aria-selected', selected ? 'true' : 'false');
-      tab.tabIndex = selected ? 0 : -1;
-      tab.classList.toggle('active', selected);
-      if (selected && focusTab) tab.focus();
-    }
+    showQuestionsSection(doc, key);
+    if (focusTab) doc.getElementById(`questionsSubtab-${key}`)?.focus();
     const target = doc.getElementById(SECTION_TARGETS[key]);
     if (!target) return;
     // No modo essencial, Análises fica atrás de uma linha de bloqueio.
@@ -42,7 +48,7 @@ export function wireQuestionsSectionNav(
     if (key === 'analises' && target.tagName === 'DETAILS') {
       (target as HTMLDetailsElement).open = true;
     }
-    target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    target.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
   };
 
   tablist.addEventListener('click', event => {

@@ -79,7 +79,7 @@ test('A prova hoje mostra a faixa, não o centro, e não fica verde com a meta d
   assert.match(html, /overview-signal--warning/);
   assert.match(html, /69–93%<\/strong>/);
   assert.match(html, /Meta de 80% dentro da faixa · confiança baixa, 3 simulados comparáveis/);
-  assert.match(html, /acerto em questões novas \(30 dias\): 68%, abaixo dos simulados/);
+  assert.match(html, /simulados bem acima do acerto em questões/);
   assert.doesNotMatch(html, /81%/);
 
   // Faixa toda acima, questões coerentes e amostra pequena de questões: verde, sem aviso.

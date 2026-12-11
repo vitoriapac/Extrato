@@ -52,13 +52,17 @@ export function evaluatePassphrase(passphrase: string): {
 }
 
 /** Mesma normalização do provider, para que "pasta" e "pasta/" sejam o mesmo servidor. */
-type Row = Record<string, any>;
+type Row = Record<string, unknown>;
+export interface RemoteSyncMarker {
+  serverUrl: string;
+  envelopeAt: string;
+}
 const sameServer = (url: unknown) => {
   const clean = String(url || '').trim();
   return clean.endsWith('/') ? clean : `${clean}/`;
 };
 
-const validLastSync = (value: Row | null | undefined) =>
+const validLastSync = (value: Partial<RemoteSyncMarker> | null | undefined) =>
   value && typeof value.serverUrl === 'string' && typeof value.envelopeAt === 'string'
     ? { serverUrl: value.serverUrl, envelopeAt: value.envelopeAt }
     : null;
@@ -69,7 +73,7 @@ const validLastSync = (value: Row | null | undefined) =>
 export function readRemoteSyncPreferences(storage: Storage | null | undefined): {
   serverUrl: string;
   username: string;
-  lastSync?: any;
+  lastSync?: RemoteSyncMarker;
 } {
   const empty = { serverUrl: '', username: '' };
   if (!storage) return empty;
@@ -82,7 +86,7 @@ export function readRemoteSyncPreferences(storage: Storage | null | undefined): 
     return empty;
   }
   if (!parsed || typeof parsed !== 'object') return empty;
-  const preferences: { serverUrl: string; username: string; lastSync?: any } = {
+  const preferences: { serverUrl: string; username: string; lastSync?: RemoteSyncMarker } = {
     serverUrl: typeof parsed.serverUrl === 'string' ? parsed.serverUrl : '',
     username: typeof parsed.username === 'string' ? parsed.username : '',
   };
@@ -103,7 +107,7 @@ export function readRemoteSyncPreferences(storage: Storage | null | undefined): 
  */
 export function writeRemoteSyncPreferences(
   storage: Storage | null | undefined,
-  { serverUrl = '', username = '', lastSync = null }: any = {}
+  { serverUrl = '', username = '', lastSync = null }: { serverUrl?: string; username?: string; lastSync?: RemoteSyncMarker | null } = {}
 ) {
   if (!storage) return false;
   const marker = validLastSync(lastSync);
@@ -205,7 +209,7 @@ export function createRemoteSyncController({
     }
   })();
 
-  let previousFocus: any = null;
+  let previousFocus: HTMLElement | null = null;
 
   const viewState = {
     open: false,
@@ -393,8 +397,8 @@ export function createRemoteSyncController({
       const result = await provider.testConnection(config);
       if (result.ok) showStatus('Conexão estabelecida com sucesso! Servidor acessível.');
       else showStatus(`Falha de conexão: ${result.message}`, true);
-    } catch (error: any) {
-      showStatus(`Erro ao conectar: ${error?.message}`, true);
+    } catch (error) {
+      showStatus(`Erro ao conectar: ${(error as Error)?.message}`, true);
     }
   };
 
@@ -418,8 +422,8 @@ export function createRemoteSyncController({
         showStatus(
           'A nuvem está igual à última sincronização deste navegador. Envie se você fez mudanças aqui.'
         );
-    } catch (error: any) {
-      showStatus(`Falha ao verificar: ${error?.message}`, true);
+    } catch (error) {
+      showStatus(`Falha ao verificar: ${(error as Error)?.message}`, true);
     }
   };
 
@@ -439,8 +443,8 @@ export function createRemoteSyncController({
     let version;
     try {
       version = await provider.checkRemoteVersion(config);
-    } catch (error: any) {
-      showStatus(`Erro ao consultar a nuvem: ${error?.message} Nada foi enviado.`, true);
+    } catch (error) {
+      showStatus(`Erro ao consultar a nuvem: ${(error as Error)?.message} Nada foi enviado.`, true);
       return;
     }
     if (!remoteChangedSinceLastSync(version, config.serverUrl)) {
@@ -461,11 +465,11 @@ export function createRemoteSyncController({
     showStatus('Criptografando com AES-GCM e enviando para a nuvem...');
     try {
       const result = await provider.uploadState(getState(), config);
-      recordSync(config.serverUrl, result.envelopeAt);
+      recordSync(String(config.serverUrl), result.envelopeAt);
       showStatus(`Upload concluído com sucesso (${result.sizeBytes} bytes criptografados).`);
       notify('Backup criptografado enviado para a nuvem.');
-    } catch (error: any) {
-      const message = `Erro no envio: ${error?.message}`;
+    } catch (error) {
+      const message = `Erro no envio: ${(error as Error)?.message}`;
       showStatus(message, true);
       notify(message);
     }
@@ -484,7 +488,7 @@ export function createRemoteSyncController({
       return false;
     }
     if (onImported(normalized) === false) return false;
-    if (syncMarker) recordSync(syncMarker.serverUrl, syncMarker.envelopeAt);
+    if (syncMarker) recordSync(String(syncMarker.serverUrl), String(syncMarker.envelopeAt));
     return true;
   };
 
@@ -503,8 +507,8 @@ export function createRemoteSyncController({
         lastEnvelopeAt: lastSyncedEnvelopeAt(config.serverUrl),
         allowOlder,
       });
-    } catch (error: any) {
-      showStatus(`Erro na decriptografia/download: ${error?.message}`, true);
+    } catch (error) {
+      showStatus(`Erro na decriptografia/download: ${(error as Error)?.message}`, true);
       return;
     }
     if (result?.rollback) {
@@ -563,7 +567,7 @@ export function createRemoteSyncController({
     phraseInput?.addEventListener('input', updatePassphraseHint);
     updatePassphraseHint();
 
-    overlay?.addEventListener('keydown', (event: any) => {
+    overlay?.addEventListener('keydown', (event: KeyboardEvent) => {
       if ((event as KeyboardEvent).key === 'Escape') {
         event.preventDefault();
         close();

@@ -6,8 +6,8 @@ export interface IndexedDbProviderConfig {
 }
 
 export interface IndexedDbProvider {
-  get: (key: string) => Promise<any>;
-  set: (key: string, value: any) => Promise<boolean>;
+  get: (key: string) => Promise<unknown>;
+  set: (key: string, value: unknown) => Promise<boolean>;
   remove: (key: string) => Promise<boolean>;
 }
 
@@ -31,10 +31,10 @@ export function createIndexedDbProvider({
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
-  const transaction = async (
+  const transaction = async <T = unknown>(
     mode: IDBTransactionMode,
     operation: (store: IDBObjectStore) => IDBRequest
-  ): Promise<any> => {
+  ): Promise<T> => {
     const db = await open();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(storeName, mode),
@@ -45,7 +45,7 @@ export function createIndexedDbProvider({
       request.onerror = () => reject(request.error);
       tx.oncomplete = () => {
         db.close();
-        if (mode !== 'readonly') resolve(true);
+        if (mode !== 'readonly') resolve(true as T);
       };
       tx.onerror = () => {
         db.close();
@@ -55,7 +55,7 @@ export function createIndexedDbProvider({
   };
   return {
     get: (key: string) => transaction('readonly', store => store.get(key)),
-    set: (key: string, value: any) => transaction('readwrite', store => store.put(value, key)),
-    remove: (key: string) => transaction('readwrite', store => store.delete(key)),
+    set: (key: string, value: unknown) => transaction<boolean>('readwrite', store => store.put(value, key)),
+    remove: (key: string) => transaction<boolean>('readwrite', store => store.delete(key)),
   };
 }

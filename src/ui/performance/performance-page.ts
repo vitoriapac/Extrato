@@ -50,7 +50,7 @@ export function renderPerformanceDefaultBody({
   if (viewState.section === 'overview' || !intro) {
     return '<div class="empty-state empty-state--compact" role="status"><strong>Visão geral de Desempenho</strong><p>Selecione um período para acompanhar a preparação. Os registros desta área aparecerão aqui.</p></div>';
   }
-  return `<div class="empty-state empty-state--compact" role="status"><strong>${escapeHtml(intro.title)}</strong><p>${escapeHtml(intro.description)}</p><button type="button" class="btn ghost small" data-performance-open="${escapeAttr(intro.tab)}">${escapeHtml(intro.action)}</button></div>`;
+  return `<div class="empty-state empty-state--compact" role="status"><strong>${escapeHtml(intro.title)}</strong><p>${escapeHtml(intro.description)}</p><button type="button" class="btn ghost small" data-performance-open="${escapeAttr(intro.tab)}"${intro === pending.simulations ? ' data-open-simulados' : ''}>${escapeHtml(intro.action)}</button></div>`;
 }
 
 export function renderPerformanceChromeHtml({

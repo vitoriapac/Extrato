@@ -126,10 +126,10 @@ export function createRemoteSyncProvider({
           status: response.status,
           message: `O servidor retornou status HTTP ${response.status}.`,
         };
-      } catch (error: any) {
+      } catch (error) {
         return {
           ok: false,
-          message: error?.message || 'Falha de conexão com o servidor WebDAV.',
+          message: (error as Error)?.message || 'Falha de conexão com o servidor WebDAV.',
         };
       }
     },

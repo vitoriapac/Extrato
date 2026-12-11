@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { Icon } from '../icon.js';
 import { simulationTrendGeometry } from './geometry.js';
 import type { SimulationTrendVisualModel } from '../../../domain/practice/practice-visual-models.js';
-import { chartSize } from './chart-size.js';
+import { chartSize, showAxisLabel } from './chart-size.js';
 
 export interface SimulationTrendChartProps {
   visual: SimulationTrendVisualModel;
@@ -207,6 +207,11 @@ export function SimulationTrendChart({
           {/* Pontos de cada simulado */}
           {geom.points.map(pt => {
             const isTarget = pt.onTarget;
+            const labelled = showAxisLabel(
+              pt.index,
+              geom.points.length,
+              geom.width - geom.padLeft - geom.padRight
+            );
             const ptColor = isTarget ? 'var(--status-positive)' : 'var(--chart-series-secondary)';
 
             return (
@@ -223,25 +228,33 @@ export function SimulationTrendChart({
                   <title>{`${pt.name} (${pt.date}): ${formatPercent(pt.score)} (${pt.correct}/${pt.total})`}</title>
                 </circle>
 
-                {/* Rótulo com a nota acima do ponto */}
-                <text
-                  x={pt.x}
-                  y={pt.y - 8}
-                  text-anchor="middle"
-                  class="text-xs font-semibold font-mono fill-content-primary"
-                >
-                  {formatDecimal(pt.score)}%
-                </text>
+                {/* Rótulo com a nota acima do ponto; o contorno o destaca da linha de meta e da curva */}
+                {labelled && (
+                  <text
+                    x={pt.x}
+                    y={pt.y - 8}
+                    text-anchor="middle"
+                    class="text-xs font-semibold font-mono fill-content-primary"
+                    stroke="var(--surface-raised)"
+                    stroke-width="4"
+                    stroke-linejoin="round"
+                    style={{ paintOrder: 'stroke' }}
+                  >
+                    {formatDecimal(pt.score)}%
+                  </text>
+                )}
 
                 {/* Data ou número do simulado abaixo */}
-                <text
-                  x={pt.x}
-                  y={geom.height - 6}
-                  text-anchor="middle"
-                  class="text-xs fill-content-secondary font-mono truncate"
-                >
-                  {/^\d{4}-\d{2}-\d{2}$/.test(pt.date) ? `${pt.date.slice(8, 10)}/${pt.date.slice(5, 7)}` : `S${pt.index + 1}`}
-                </text>
+                {labelled && (
+                  <text
+                    x={pt.x}
+                    y={geom.height - 6}
+                    text-anchor="middle"
+                    class="text-xs fill-content-secondary font-mono truncate"
+                  >
+                    {/^\d{4}-\d{2}-\d{2}$/.test(pt.date) ? `${pt.date.slice(8, 10)}/${pt.date.slice(5, 7)}` : `S${pt.index + 1}`}
+                  </text>
+                )}
               </g>
             );
           })}

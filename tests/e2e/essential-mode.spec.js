@@ -31,6 +31,7 @@ test('a demonstração mostra o app completo mesmo com o modo Essencial salvo (F
   await openDemo(page);
   await expect(page.locator('html')).not.toHaveAttribute('data-essential', 'on');
   await activateTab(page, 'questoes');
+  await page.locator('#questionsSubtab-analises').click();
   await expect(page.locator('#topicPerformanceCard')).toBeVisible();
   await expect(page.locator('.advanced-reveal:visible')).toHaveCount(0);
 });
@@ -43,6 +44,7 @@ test('estado vazio no Essencial: "Ver mesmo assim" abre o bloco e ele fica abert
   await page.locator('#testReport').evaluate(node => node.remove());
   await page.evaluate(() => document.documentElement.setAttribute('data-essential', 'on'));
   await activateTab(page, 'questoes');
+  await page.evaluate(() => document.getElementById('questionsPart-analises').removeAttribute('hidden'));
   const card = page.locator('#topicPerformanceCard');
   const lock = page.locator('.advanced-locked', { hasText: 'Análise por tópico e erros' });
   await expect(card).toBeHidden();
@@ -73,6 +75,7 @@ test('na demonstração cheia nenhuma análise fica bloqueada, nem com o Essenci
   await openDemo(page);
   await page.evaluate(() => document.documentElement.setAttribute('data-essential', 'on'));
   await activateTab(page, 'questoes');
+  await page.locator('#questionsSubtab-analises').click();
   await expect(page.locator('#topicPerformanceCard')).toBeVisible();
   await expect(page.locator('.advanced-locked')).toHaveCount(0);
 });

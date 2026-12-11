@@ -7,28 +7,28 @@ export const STORAGE_PROVIDER_METHODS = Object.freeze([
 ] as const);
 
 export interface StorageProvider {
-  get: (key: string) => Promise<any>;
-  set: (key: string, value: any) => Promise<any>;
-  setDurable?: (key: string, value: any) => Promise<any>;
-  remove: (key: string) => Promise<any>;
-  readLocal: (key: string) => any;
-  writeLocal: (key: string, value: any) => any;
-  load?: (key: string) => Promise<any>;
-  save?: (key: string, value: any) => Promise<any>;
-  exportBackup?: (key: string) => Promise<any>;
-  importBackup?: (key: string, value: any) => Promise<any>;
+  get: (key: string) => Promise<string | null>;
+  set: (key: string, value: string) => Promise<boolean>;
+  setDurable?: (key: string, value: string) => Promise<boolean>;
+  remove: (key: string) => Promise<boolean>;
+  readLocal: (key: string) => string | null;
+  writeLocal: (key: string, value: string) => boolean;
+  load?: (key: string) => Promise<string | null>;
+  save?: (key: string, value: string) => Promise<boolean>;
+  exportBackup?: (key: string) => Promise<string | null>;
+  importBackup?: (key: string, value: string) => Promise<boolean>;
   mode?: 'real' | 'demo' | string;
 }
 
 /**
  * Valida se um objeto cumpre o contrato mínimo de provedor de armazenamento.
  */
-export function assertStorageProvider(provider: any): StorageProvider {
+export function assertStorageProvider(provider: StorageProvider): StorageProvider {
   if (!provider || STORAGE_PROVIDER_METHODS.some(method => typeof provider[method] !== 'function'))
     throw new TypeError('Provider de armazenamento incompleto.');
   provider.load = provider.load || provider.get.bind(provider);
   provider.save = provider.save || provider.set.bind(provider);
   provider.exportBackup = provider.exportBackup || provider.get.bind(provider);
   provider.importBackup = provider.importBackup || provider.set.bind(provider);
-  return provider as StorageProvider;
+  return provider;
 }

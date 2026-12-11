@@ -23,7 +23,7 @@ const generatedRootOutputs = new Set([
 const checkOnly = process.argv.includes('--check');
 const versionPlaceholder = '__BUILD_VERSION__';
 const assetVersionPattern =
-  /((?:styles\/app\.css|styles\/tailwind\.css|src\/(?:app|landing|analytics)\.bundle\.js)\?v=)[^"'\s]+/g;
+  /((?:styles\/app\.css|styles\/tailwind\.css|src\/(?:app|landing|analytics|mentor)\.bundle\.js)\?v=)[^"'\s]+/g;
 
 async function filesUnder(directory) {
   const absoluteDirectory = resolve(projectRoot, directory),
@@ -64,6 +64,8 @@ const normalizedLanding = landingSource
   );
 const analyticsSource = await readFile(resolve(projectRoot, 'analytics.html'), 'utf8');
 const normalizedAnalytics = analyticsSource.replace(assetVersionPattern, `$1${versionPlaceholder}`);
+const mentorSource = await readFile(resolve(projectRoot, 'mentor.html'), 'utf8');
+const normalizedMentor = mentorSource.replace(assetVersionPattern, `$1${versionPlaceholder}`);
 // O app é ESM com divisão de código: os pedaços compartilhados e os carregados sob demanda
 // saem com hash no nome em src/chunks/ (gerados, fora da versão e do lint).
 const chunkDir = 'src/chunks';
@@ -82,6 +84,7 @@ const sourceFiles = [
   'index.html',
   'landing.html',
   'analytics.html',
+  'mentor.html',
   'manifest.webmanifest',
   'package.json',
   'package-lock.json',
@@ -101,7 +104,9 @@ for (const path of sourceFiles) {
         ? normalizedLanding
         : path === 'analytics.html'
           ? normalizedAnalytics
-          : await readFile(resolve(projectRoot, path), isTextFile ? 'utf8' : undefined);
+          : path === 'mentor.html'
+            ? normalizedMentor
+            : await readFile(resolve(projectRoot, path), isTextFile ? 'utf8' : undefined);
   const stableContents = typeof contents === 'string' ? contents.replace(/\r\n/g, '\n') : contents;
   versionHash.update(path).update('\0').update(stableContents).update('\0');
 }
@@ -263,6 +268,7 @@ await writeOrCheck('termos.html', seoOutputs.termsHtml);
 await writeOrCheck('sitemap.xml', seoOutputs.sitemapXml);
 await writeOrCheck('llms.txt', seoOutputs.llmsTxt);
 await writeOrCheck('analytics.html', normalizedAnalytics.replaceAll(versionPlaceholder, buildVersion));
+await writeOrCheck('mentor.html', normalizedMentor.replaceAll(versionPlaceholder, buildVersion));
 const catalogIndexJs = execFileSync(
   process.execPath,
   ['--import', './scripts/ts-resolve-hook.mjs', resolve(projectRoot, 'scripts/build-catalog-index.mjs')],

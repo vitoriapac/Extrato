@@ -26,18 +26,25 @@ export interface StorageManager {
   remove: (key: string) => Promise<boolean>;
 }
 
+/** Armazenamento injetado pelo hospedeiro (window.storage), quando existe. */
+export interface HostStorage {
+  get?: (key: string, shared: boolean) => Promise<{ value?: string } | null | undefined>;
+  set?: (key: string, value: string, shared: boolean) => Promise<unknown>;
+  delete?: (key: string, shared: boolean) => Promise<unknown>;
+}
+
 export interface StorageManagerProviders {
   indexedDb?: {
-    get: (key: string) => Promise<any>;
-    set: (key: string, value: any) => Promise<any>;
-    remove: (key: string) => Promise<any>;
+    get: (key: string) => Promise<unknown>;
+    set: (key: string, value: unknown) => Promise<unknown>;
+    remove: (key: string) => Promise<unknown>;
   };
   local?: {
     get: (key: string) => string | null;
     set: (key: string, value: string) => boolean;
     remove: (key: string) => boolean;
   };
-  windowStorage?: any;
+  windowStorage?: HostStorage;
 }
 
 // Providers are injectable so the "newest copy wins" rule can be tested without a browser.
@@ -46,7 +53,7 @@ export function createStorageManager(
   {
     indexedDb = createIndexedDbProvider(config),
     local = localProvider,
-    windowStorage = (globalThis as Record<string, any>).storage,
+    windowStorage = (globalThis as { storage?: HostStorage }).storage,
   }: StorageManagerProviders = {}
 ): StorageManager {
   return {
@@ -54,7 +61,7 @@ export function createStorageManager(
       const values: string[] = [];
       try {
         const value = await indexedDb.get(key);
-        if (value) values.push(value);
+        if (typeof value === 'string' && value) values.push(value);
       } catch (error) {
         console.warn('IndexedDB indisponível', error);
       }

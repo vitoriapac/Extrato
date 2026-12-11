@@ -38,7 +38,7 @@ import {
   type QuestionLogFilters,
 } from '../../../domain/questions/question-log-filter.js';
 import { QuestionLogFilterBar } from './QuestionLogFilterBar.js';
-import { wireQuestionsSectionNav } from './questions-section-nav.js';
+import { showQuestionsSection, wireQuestionsSectionNav } from './questions-section-nav.js';
 
 export function calcAcertoPct(correct: number, resolved: number): number {
   const r = Number(resolved) || 0;
@@ -187,6 +187,7 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
   }
 
   function editQuestion(id: string): void {
+    showQuestionsSection(ctx.document, 'questoes');
     questionEditController.begin(id);
   }
 
@@ -443,6 +444,7 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
   function addQuestaoRow(initial: any = {}) {
     // O registro novo aparece na vista de questões, não atrás do Caderno de Erros.
     ctx.errorNotebookController?.setActive(false);
+    showQuestionsSection(ctx.document, 'questoes');
     // The subject of the latest record comes first: most sessions log the same subject in a row.
     const active = ctx.activeSubjects();
     const newestFirst = [...(ctx.state.questoes || [])].sort((x: any, y: any) =>
@@ -525,6 +527,7 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
       .getElementById('addQuestaoRowBtn')
       ?.addEventListener('click', () => addQuestaoRow());
     ctx.document.getElementById('errorNotebookToggleBtn')?.addEventListener('click', () => {
+      showQuestionsSection(ctx.document, 'questoes');
       ctx.errorNotebookController?.toggle();
       renderQuestoes();
     });

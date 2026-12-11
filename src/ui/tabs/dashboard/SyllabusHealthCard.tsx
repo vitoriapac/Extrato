@@ -25,7 +25,7 @@ export function SyllabusHealthCard({
           <h3 id="syllabusHealthTitle" class="analytical-title">
             Saúde do Edital por disciplina
           </h3>
-          <p class="text-xs text-content-secondary m-0 mt-1">
+          <p class="text-sm text-content-secondary m-0 mt-1">
             Progresso de cobertura e acerto nos últimos 30 dias
             {attentionCount > 0 && (
               <>
@@ -72,11 +72,11 @@ export function SyllabusHealthCard({
                 key={subject.id}
                 class="py-3 first:pt-0 last:pb-0"
               >
-                <div class="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 text-xs mb-2 font-medium">
+                <div class="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 text-sm mb-2 font-medium">
                   <span class="font-semibold text-content-primary flex items-center gap-2">
                     <span>{subject.name}</span>
                   </span>
-                  <span class="font-data text-content-secondary whitespace-nowrap">
+                  <span class="text-content-secondary sm:whitespace-nowrap">
                     {hasAccuracy ? (
                       <>
                         <span class={isAttention ? 'text-content-primary font-semibold' : 'text-content-primary font-medium'}>
@@ -141,7 +141,7 @@ export function SyllabusHealthCard({
                       />
                     </div>
                     <span
-                      class={`text-xs font-data font-semibold min-w-8 shrink-0 whitespace-nowrap text-right ${
+                      class={`text-sm font-data font-semibold min-w-8 shrink-0 whitespace-nowrap text-right ${
                         !hasAccuracy
                           ? 'text-content-secondary'
                           : isAttention
