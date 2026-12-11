@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studytrack-78f464d12456';
+const CACHE_NAME = 'studytrack-614878d03335';
 // Catálogo completo de editais (exam-catalog.bundle.js e chunks/exam-presets-*) é cacheado sob demanda via fetch ao abrir o importador.
 const APP_SHELL = [
   './',
@@ -11,11 +11,11 @@ const APP_SHELL = [
   './fonts/ibm-plex-sans-latin-600-normal.woff2',
   './fonts/ibm-plex-mono-latin-400-normal.woff2',
   './fonts/ibm-plex-mono-latin-600-normal.woff2',
-  './styles/tailwind.css?v=78f464d12456',
-  './styles/app.css?v=78f464d12456',
+  './styles/tailwind.css?v=614878d03335',
+  './styles/app.css?v=614878d03335',
   './styles/print.css',
   './src/theme-bootstrap.js',
-  './src/app.bundle.js?v=78f464d12456',
+  './src/app.bundle.js?v=614878d03335',
   './src/chunks/AuthAccountModal-JAI7M4BW.js',
   './src/chunks/BatchQuestionEntryModal-IUDRRGOZ.js',
   './src/chunks/CalendarActivityModal-JTG3STU5.js',
@@ -82,11 +82,11 @@ const APP_SHELL = [
   './src/chunks/free-tool-handoff-Q27RPLFT.js',
   './src/chunks/mentor-snapshot-WHER2SNN.js',
   './src/chunks/pt-BR-GLWS3UCK.js',
-  './src/report.bundle.js?v=78f464d12456',
-  './src/help.bundle.js?v=78f464d12456',
-  './src/demo.bundle.js?v=78f464d12456',
+  './src/report.bundle.js?v=614878d03335',
+  './src/help.bundle.js?v=614878d03335',
+  './src/demo.bundle.js?v=614878d03335',
   './src/pwa.js',
-  './src/landing.bundle.js?v=78f464d12456',
+  './src/landing.bundle.js?v=614878d03335',
   './manifest.webmanifest',
   './icons/app-icon.svg',
   './icons/icon-192.png',

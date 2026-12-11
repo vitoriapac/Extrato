@@ -990,6 +990,8 @@
 .skip-link:focus{transform:translateY(0);outline:3px solid var(--accent);outline-offset:2px}
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 :root{caret-color:var(--accent);scrollbar-color:var(--border-control) transparent}
+/* Celular: abrir/fechar o Menu trava e destrava a página; sem barra visível, nada pisca nem desloca. */
+@media(max-width:760px){:root{scrollbar-width:none}}
 ::selection{background:var(--brand-on-header);color:var(--brand)}
 /* Piso de alvo (DESIGN.md: 44px para summary/toque e 36px para controles desktop). */
 :where(summary){min-height:var(--touch-target);align-content:center}
