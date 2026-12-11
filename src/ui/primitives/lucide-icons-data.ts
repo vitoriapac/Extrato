@@ -1210,6 +1210,26 @@ export const LUCIDE_ICONS_DATA: Record<string, LucideNode[]> = {
       }
     ]
   ],
+  "menu": [
+    [
+      "path",
+      {
+        "d": "M4 5h16"
+      }
+    ],
+    [
+      "path",
+      {
+        "d": "M4 12h16"
+      }
+    ],
+    [
+      "path",
+      {
+        "d": "M4 19h16"
+      }
+    ]
+  ],
   "copy": [
     [
       "rect",

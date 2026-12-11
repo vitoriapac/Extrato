@@ -13,6 +13,7 @@ import { formatDuration, formatPlanMinutes } from '../../core/format-duration.js
 import { formatTimerTitle } from './pip-timer-controller.js';
 import { renderGuidedStrategyHtml } from './timer-controller.js';
 import { mountPreact } from '../preact-mount.js';
+import { publishTimerStatus } from '../timer-status.js';
 import { HtmlSlot } from '../components/HtmlSlot.js';
 import { SubjectCombobox } from '../components/SubjectCombobox.js';
 import { SelectOptionsList, type ComboboxOption } from '../primitives/select-field.js';
@@ -206,6 +207,7 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
     const hasStarted = Boolean(
       active.startedAt || active.isRunning || (Number(active.accumulatedSeconds) || 0) > 0
     );
+    publishTimerStatus(hasStarted, isRunning, timerSeconds);
     const title = formatTimerTitle({
       started: hasStarted,
       running: isRunning,

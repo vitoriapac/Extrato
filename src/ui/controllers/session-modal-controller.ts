@@ -67,6 +67,7 @@ export interface SessionModalEventHandlers {
 export interface SessionModalShowOptions {
   durationMinutes?: string;
   manual?: boolean;
+  suggestedFromPlan?: boolean;
   hiddenSeconds?: number;
 }
 
@@ -123,6 +124,7 @@ export function createSessionModalController(opts: SessionModalControllerOptions
     durationMinutesValue: '',
     durationMinutesPlaceholder: 'Min',
     manual: false,
+    suggestedFromPlan: false,
     saveAttempted: false,
     subjectOptions: [{ value: '', label: 'Sem disciplina específica' }] as SelectOption[],
     topicOptions: [{ value: '', label: 'Sem tópico específico' }] as SelectOption[],
@@ -260,6 +262,7 @@ export function createSessionModalController(opts: SessionModalControllerOptions
         durationMinutesValue: viewState.durationMinutesValue,
         durationError: durationError(),
         manual: viewState.manual,
+        suggestedFromPlan: viewState.suggestedFromPlan,
         durationMinutesPlaceholder: viewState.durationMinutesPlaceholder,
         subjectOptions: viewState.subjectOptions,
         topicOptions: viewState.topicOptions,
@@ -313,6 +316,7 @@ export function createSessionModalController(opts: SessionModalControllerOptions
         },
         onSubjectChange: nextSubjectId => {
           viewState.subjectId = nextSubjectId;
+          viewState.suggestedFromPlan = false;
           viewState.topicId = '';
           viewState.topicOptions = buildTopicOptions(nextSubjectId, null);
           viewState.bookmark = buildBookmarkState('');
@@ -490,6 +494,7 @@ export function createSessionModalController(opts: SessionModalControllerOptions
       viewState.restoreFocusOnClose = true;
       viewState.durationFormatted = formatTimer(timerSeconds);
       viewState.manual = Boolean(showOptions.manual);
+      viewState.suggestedFromPlan = Boolean(showOptions.suggestedFromPlan);
       viewState.saveAttempted = false;
       viewState.durationMinutesPlaceholder = viewState.manual
         ? 'Ex.: 45'

@@ -146,6 +146,55 @@ test('Alex (Power User) — encadeamento pós-sessão de estudo para questões d
   );
 });
 
+test.describe('estudar pelo celular', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test('o cronômetro aparece na barra em qualquer aba e leva de volta à sessão', async ({ page }) => {
+    await openDemo(page);
+    const center = page.locator('#mobileRegisterButton');
+    await expect(center).toHaveAccessibleName('Registrar');
+    await activateTab(page, 'hoje');
+    await page.locator('#timerStartBtn').click();
+    await activateTab(page, 'agenda');
+    await expect(center).toHaveText(/00:0[1-9]/);
+    await expect(center).toHaveAccessibleName('Voltar ao cronômetro em andamento');
+    await center.click();
+    await expect(page.locator('#panel-hoje')).toBeVisible();
+    await expect(page.locator('#timerPauseBtn')).toBeInViewport();
+    await page.locator('#timerPauseBtn').click();
+    await expect(center).toHaveAccessibleName('Voltar ao cronômetro pausado');
+  });
+
+  test('registro manual sugere a matéria do plano e preenche o tempo com um toque', async ({
+    page,
+  }) => {
+    await openDemo(page);
+    await page.locator('#mobileRegisterButton').click();
+    await page.locator('[data-more-action="session"]').click();
+    const subject = page.locator('#sessionModalSubject');
+    await expect(subject).not.toHaveValue('');
+    await expect(page.locator('#sessionModalSubject-hint')).toContainText('Sugestão do plano');
+    await page.getByRole('button', { name: '30 minutos' }).click();
+    await expect(page.locator('#sessionModalDurationMinutes')).toHaveValue('30');
+    await subject.selectOption('');
+    await expect(page.locator('#sessionModalSubject-hint')).toHaveCount(0);
+  });
+
+  test('o primeiro Iniciar da Hoje cabe acima da barra num celular pequeno', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await openDemo(page);
+    await activateTab(page, 'hoje');
+    await page.evaluate(() => scrollTo(0, 0));
+    const start = await page
+      .locator('#planoHojeContent')
+      .getByRole('button', { name: 'Iniciar' })
+      .first()
+      .boundingBox();
+    const bar = await page.locator('.primary-nav-shell').boundingBox();
+    expect(start.y + start.height).toBeLessThanOrEqual(bar.y);
+  });
+});
+
 test.describe('registro manual de sessão', () => {
   const openManual = page =>
     page.evaluate(() =>

@@ -235,7 +235,7 @@ test('nomes fixos de ação (D-A): "Sugestão do diagnóstico" e "Plano de hoje"
   }
 });
 
-test('nomes das abas secundárias são os mesmos na barra do desktop e no menu "Mais" do celular (D-I)', async () => {
+test('nomes das abas secundárias são os mesmos na barra do desktop e no Menu do celular (D-I)', async () => {
   const { readFileSync } = await import('node:fs');
   const { h } = await import('preact');
   const { render } = await import('preact-render-to-string');
@@ -249,7 +249,7 @@ test('nomes das abas secundárias são os mesmos na barra do desktop e no menu "
     return text.replace(/&amp;/g, '&').trim();
   };
   const menu = render(h(MobileMoreMenu, { activeTab: 'dashboard', open: true, onOpenChange: () => {}, onSelectTab: () => {} }));
-  for (const id of ['desempenho', 'disciplinas', 'metas', 'instrucoes']) {
+  for (const id of ['questoes', 'desempenho', 'disciplinas', 'metas', 'instrucoes']) {
     const name = desktop(id);
     assert.ok(menu.replace(/&amp;/g, '&').includes(name), `menu móvel sem "${name}" (aba ${id})`);
   }

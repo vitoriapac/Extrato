@@ -545,7 +545,7 @@ test('tipografia separa ações em Sans, valores em Fraunces e durações em mon
   const bodySize = await page.evaluate(() => getComputedStyle(document.body).fontSize);
   expect(parseFloat(bodySize)).toBeGreaterThanOrEqual(15);
 });
-test('barra inferior com ícones mantém nome acessível, toque de 44 px e menu Mais', async ({
+test('barra flutuante mantém nome acessível, toque de 44 px, Registrar e Menu', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 700 });
@@ -553,7 +553,7 @@ test('barra inferior com ícones mantém nome acessível, toque de 44 px e menu 
   const buttons = page.locator(
     '.primary-nav-shell .tab-btn:visible, .primary-nav-shell .more-tab-btn:visible'
   );
-  await expect(buttons).toHaveCount(5);
+  await expect(buttons).toHaveCount(4);
   for (const button of await buttons.all()) {
     await expect(button.locator('svg[aria-hidden="true"]')).toHaveCount(1);
     expect((await button.evaluate(el => el.textContent || '')).trim().length).toBeGreaterThan(0);
@@ -563,6 +563,18 @@ test('barra inferior com ícones mantém nome acessível, toque de 44 px e menu 
   }
   await expect(page.getByRole('tab', { name: 'Hoje' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  // A cápsula flutua: solta das bordas e com o ＋ no meio da barra.
+  const bar = await page.locator('.primary-nav-shell').boundingBox();
+  const plus = await page.getByRole('button', { name: 'Registrar', exact: true }).boundingBox();
+  expect(bar.x).toBeGreaterThan(0);
+  expect(bar.y + bar.height).toBeLessThan(700);
+  expect(Math.abs(plus.x + plus.width / 2 - 160)).toBeLessThan(2);
+  await page.getByRole('button', { name: 'Registrar', exact: true }).click();
+  await expect(page.locator('#mobileRegisterSheet')).toBeVisible();
+  await page.locator('[data-more-action="timer"]').click();
+  await expect(page.locator('#mobileRegisterSheet')).toBeHidden();
+  await expect(page.locator('#panel-hoje')).toBeVisible();
+  await expect(page.locator('#study-timer')).toBeInViewport();
   // The click lands on the icon, not on the button itself.
   await page.locator('#moreTabButton svg').click();
   await expect(page.locator('#mobileMoreMenu')).toBeVisible();

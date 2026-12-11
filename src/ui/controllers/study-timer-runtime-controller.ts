@@ -610,7 +610,16 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
   function openManualSessionModal() {
     manualEntry = true;
     const { subjectId, topicId, type } = getState().activeTimer;
-    sessionModalController.show(0, { subjectId, topicId, type }, { manual: true });
+    // Sem matéria no cronômetro, sugere a próxima atividade do plano; a folha avisa que é sugestão.
+    const next = subjectId ? null : getDailyExecutionItems?.()?.priority?.nextItem;
+    const suggested = next?.subjectId ? next : null;
+    sessionModalController.show(
+      0,
+      suggested
+        ? { subjectId: suggested.subjectId, topicId: suggested.topicId, type: suggested.type }
+        : { subjectId, topicId, type },
+      { manual: true, suggestedFromPlan: Boolean(suggested) }
+    );
   }
 
   function discardManualEntry() {

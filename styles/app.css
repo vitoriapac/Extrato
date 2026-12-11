@@ -70,7 +70,7 @@
   .overview-nav a:hover,.overview-nav a:focus-visible{background:var(--slate-bg);color:var(--heading);outline:2px solid var(--accent);outline-offset:-2px}
   [id^="overview-"]{scroll-margin-top:72px}
   .more-tab-btn{display:none}
-  /* Instruções fica no menu (Preferências no desktop, "Mais" no celular), não na linha de abas. */
+  /* Instruções fica no menu (Preferências no desktop, Menu no celular), não na linha de abas. */
   .tabs .tab-menu-only{display:none!important}
   /* No primeiro acesso, antes de qualquer valor entregue, o rodapé não oferece planos pagos. */
   body:has(.statement[data-first-run]) li:has(> #openSaasPlansBtn){display:none}
@@ -2561,15 +2561,29 @@ body.timer-focus-active .study-distribution-heading{display:none}
 .guided-action-hint{order:-1;flex:1 1 100%;margin:0;text-align:end;color:var(--wizard-text-muted);font:var(--text-sm)/1.45 var(--font-body)}
 .guided-starter-packs{display:grid;gap:8px;margin:16px 0}.guided-starter-pack-list{display:grid;gap:12px}.guided-starter-pack-btn{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:16px;text-align:left;font:inherit;color:var(--wizard-text);background:var(--wizard-input-bg);border:1px solid var(--wizard-border);border-radius:var(--radius-control);cursor:pointer}.guided-starter-pack-btn:hover{border-color:var(--wizard-primary);background:var(--wizard-surface-muted)}.guided-starter-pack-btn:focus-visible{outline:3px solid var(--wizard-focus);outline-offset:2px}.guided-starter-pack-copy{display:grid;gap:4px;min-width:0}.guided-starter-pack-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}.guided-starter-pack-head strong{font-size:var(--text-lg);overflow-wrap:anywhere}.guided-starter-pack-copy small{color:var(--wizard-text-muted);font-size:13px;line-height:1.45;overflow-wrap:anywhere}.guided-pack-subject-tag{max-width:100%;overflow-wrap:anywhere;border-radius:var(--radius-control)}.guided-starter-pack-cta{flex:none;color:var(--wizard-text);font:600 var(--text-sm) var(--font-body);white-space:nowrap}
 @media(max-width:480px){.guided-starter-pack-btn{flex-direction:column;align-items:flex-start;gap:12px}}
-/* Mobile: primary navigation becomes a fixed bottom bar within thumb reach; secondary areas stay in "Mais". */
+/* Mobile: primary navigation becomes a floating capsule within thumb reach; secondary areas stay in "Menu". */
 @media(max-width:760px){
-  html{scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom))}
-  body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
-  .primary-nav-shell{position:fixed;z-index:110;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--paper-line);background:var(--paper);box-shadow:0 -4px 12px color-mix(in srgb,var(--shadow-color) 25%,transparent)}
-  .primary-nav-shell .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;overflow:visible;border-bottom:0}
+  html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  /* Cápsula de 5 colunas: as abas ocupam 1, 2 e 4; Registrar (3) e Menu (5) vêm do mount do menu. */
+  .primary-nav-shell{position:fixed;z-index:110;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;border:1px solid var(--paper-line);border-radius:var(--radius-capsule);background:var(--surface-raised);box-shadow:0 10px 24px var(--shadow-color)}
+  .primary-nav-shell .tabs{grid-area:1/1/2/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0;overflow:visible;border-bottom:0;background:none}
+  .primary-nav-shell #tab-agenda{grid-column:4}
+  .primary-nav-shell .mobile-register-btn{grid-area:1/3;place-self:center;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--action-primary-bg);color:var(--action-primary-text);cursor:pointer}
+  .primary-nav-shell #moreTabButton{grid-area:1/5}
+  .primary-nav-shell .mobile-register-btn.is-timer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:min(64px,100%);border-radius:var(--radius-capsule);font:600 var(--text-micro)/1 var(--font-body);font-variant-numeric:tabular-nums}
+  .primary-nav-shell .mobile-register-btn.is-paused{background:none;border:1px solid var(--action-outline);color:var(--heading)}
+  /* Hoje: a subaba já diz "Plano de hoje"; sem o título repetido, o primeiro Iniciar cabe acima da barra. */
+  .plano-hoje-card{padding:var(--space-3) var(--space-4) var(--space-4)}
+  .today-plan-heading{margin-bottom:var(--space-1);padding-bottom:var(--space-1)}
+  .today-plan-heading .module-heading__eyebrow{display:none}
+  #todayPlanTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #todaySubtabsMount{margin-bottom:calc(-1*var(--space-3))}
   .primary-nav-shell .tabs .tab-secondary{display:none}
   .primary-nav-shell .tab-btn,.primary-nav-shell .more-tab-btn{min-height:56px;padding:4px 2px;font-size:var(--text-micro);font-weight:500;letter-spacing:0;white-space:normal;overflow-wrap:normal;line-height:1.25;text-align:center;border-radius:0}
-  .primary-nav-shell .more-tab-btn{min-width:64px;border-bottom:0}
+  .primary-nav-shell .more-tab-btn{min-width:0;border:0}
+  .primary-nav-shell :is(.tab-btn,.more-tab-btn){min-width:0;border-radius:var(--radius-capsule);background:none;color:var(--ink-soft)}
+  .primary-nav-shell :is(.tab-btn,.more-tab-btn).active{background:var(--slate-bg);color:var(--heading);font-weight:600;box-shadow:none}
   .back-to-top{bottom:calc(72px + env(safe-area-inset-bottom))}
   body:not([data-active-tab]) .sticky-shell:not(.is-compact),
   body[data-active-tab="dashboard"] .sticky-shell:not(.is-compact){margin-top:0;box-shadow:none}
@@ -2900,7 +2914,7 @@ summary.overview-section-heading:focus-visible{outline:2px solid var(--accent);o
 .subject-color-field select{min-height:36px;padding:4px 8px;border:1px solid var(--border-control);border-radius:var(--radius-control);background:var(--surface-card);color:var(--text-primary);font:inherit}
 @media (pointer:coarse),(max-width:760px){.subject-color-field select{min-height:var(--touch-target)}}
 /* C6: motivation. Streak in the fixed header, 4-week consistency strip, discreet goal cue. */
-.compact-streak{display:inline-flex;align-items:center;gap:5px;line-height:1;color:var(--brand-on-header)}.compact-streak[hidden]{display:none}.compact-streak .icon-inline{display:block;flex:0 0 auto;vertical-align:0;margin-inline-end:0;transform:translateY(0.5px)}.compact-streak b,.compact-streak__unit{display:inline-flex;align-items:center;line-height:1}
+.compact-meta>.compact-streak{display:inline-flex;align-items:center;gap:5px;line-height:1;color:var(--brand-on-header)}.compact-meta>.compact-streak[hidden]{display:none}.compact-streak .icon-inline{display:block;flex:0 0 auto;vertical-align:0;margin-inline-end:0}.compact-streak b,.compact-streak__unit{display:inline-flex;align-items:center;line-height:1}
 .consistency-strip{margin:0 0 var(--space-4)}
 .consistency-strip p{margin:0 0 var(--space-2);font-size:var(--text-small);color:var(--text-secondary)}.consistency-strip strong{color:var(--text-primary);font-family:var(--font-data)}
 .consistency-strip__grid{display:grid;grid-template-columns:repeat(28,minmax(0,1fr));gap:4px;max-width:560px}

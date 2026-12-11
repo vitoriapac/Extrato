@@ -68,6 +68,7 @@ const iconMapping = {
   sun: 'sun',
   moon: 'moon',
   dots: 'ellipsis',
+  menu: 'menu',
   copy: 'copy',
   pencil: 'pencil',
   history: 'rotate-ccw-clock',

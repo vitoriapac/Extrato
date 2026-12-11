@@ -2005,7 +2005,7 @@
     }
   }
 
-  /* "Mais" no celular: folha ancorada na base, com seções em grade e atalhos de registro. */
+  /* Menu e Registrar no celular: folhas ancoradas na base. */
   .mobile-more-grid,
   .mobile-more-actions {
     display: grid;
@@ -2017,12 +2017,6 @@
 
   .mobile-more-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .mobile-more-actions {
-    margin-top: var(--space-4);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--border-default);
   }
 
   .mobile-more-tile,
@@ -2083,10 +2077,7 @@
     }
 
     .mobile-more-menu-slot {
-      display: flex;
-      flex: 0 0 auto;
-      align-items: stretch;
-      position: static;
+      display: contents;
     }
 
     .ui-bottom-sheet.mobile-more-sheet {

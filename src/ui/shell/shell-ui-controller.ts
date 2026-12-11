@@ -117,19 +117,17 @@ export function createShellUiController(options: ShellUiControllerOptions) {
         // O diálogo de card do Caderno de Erros abre e fecha dentro deste mount.
         'errorNotebookMount',
         'examProtocolSlot',
-      ].forEach(
-        mountId => {
-          const mount = document.getElementById(mountId);
-          if (mount) {
-            modalObserver?.observe(mount, {
-              childList: true,
-              subtree: true,
-              attributes: true,
-              attributeFilter: ['open', 'class', 'hidden'],
-            });
-          }
+      ].forEach(mountId => {
+        const mount = document.getElementById(mountId);
+        if (mount) {
+          modalObserver?.observe(mount, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['open', 'class', 'hidden'],
+          });
         }
-      );
+      });
     }
     syncModalShell();
 
@@ -245,7 +243,10 @@ export function createShellUiController(options: ShellUiControllerOptions) {
       const bottomNav = document.querySelector('.primary-nav-shell');
       const bottomNavHeight =
         bottomNav && getComputedStyle(bottomNav).position === 'fixed'
-          ? Math.ceil(bottomNav.getBoundingClientRect().height)
+          ? Math.ceil(
+              bottomNav.getBoundingClientRect().height +
+                (parseFloat(getComputedStyle(bottomNav).bottom) || 0)
+            )
           : 0;
       document.documentElement.style.setProperty('--bottom-nav-height', `${bottomNavHeight}px`);
     };

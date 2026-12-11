@@ -30,6 +30,8 @@ export interface SessionModalSheetProps {
   durationError?: string;
   /** Registro sem cronômetro: o tempo é obrigatório e "Descartar" vira "Cancelar". */
   manual?: boolean;
+  /** A disciplina veio do plano de hoje, não de uma escolha do estudante. */
+  suggestedFromPlan?: boolean;
   durationMinutesPlaceholder: string;
   subjectOptions: SelectOption[];
   topicOptions: SelectOption[];
@@ -75,6 +77,8 @@ export interface SessionModalSheetProps {
   onDismiss: () => void;
   onSave: () => void;
 }
+
+const QUICK_DURATIONS = ['15', '30', '45', '60'];
 
 const ACTIVITY_TYPE_OPTIONS: SelectOption[] = [
   { value: 'study', label: 'Estudo teórico' },
@@ -127,6 +131,7 @@ export function SessionModalSheet({
   durationMinutesValue,
   durationError,
   manual = false,
+  suggestedFromPlan = false,
   durationMinutesPlaceholder,
   subjectOptions,
   topicOptions,
@@ -181,6 +186,27 @@ export function SessionModalSheet({
   const shorthandPreview = quickShorthandValue.trim()
     ? parseQuickQuestionShorthand(quickShorthandValue)
     : null;
+
+  const difficultyFields = (
+    <section
+      class="session-activity-fields"
+      data-session-fields="study questions"
+      hidden={!hasFieldGroup('study questions')}
+      aria-labelledby="sessionDifficultyTitle"
+    >
+      <h4 id="sessionDifficultyTitle">Percepção do esforço</h4>
+      <SelectField
+        id="sessionModalDifficulty"
+        label="Dificuldade percebida"
+        aria-label="Dificuldade percebida na sessão"
+        fullWidth
+        className="w-full min-w-0"
+        options={DIFFICULTY_OPTIONS}
+        value={difficultyValue}
+        onChange={e => onDifficultyChange(e.currentTarget.value)}
+      />
+    </section>
+  );
 
   return (
     <BottomSheet
@@ -248,6 +274,23 @@ export function SessionModalSheet({
             value={durationMinutesValue}
             onInput={e => onDurationMinutesChange(e.currentTarget.value)}
           />
+          {manual && (
+            <div class="grid grid-cols-4 gap-2 w-full" role="group" aria-label="Tempos comuns">
+              {QUICK_DURATIONS.map(minutes => (
+                <Button
+                  key={minutes}
+                  type="button"
+                  size="small"
+                  variant={durationMinutesValue === minutes ? 'primary' : 'secondary'}
+                  aria-pressed={durationMinutesValue === minutes}
+                  aria-label={`${minutes} minutos`}
+                  onClick={() => onDurationMinutesChange(minutes)}
+                >
+                  {minutes}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
 
         {guardianAlert?.anomalous && (
@@ -278,6 +321,11 @@ export function SessionModalSheet({
             id="sessionModalSubject"
             label="Disciplina"
             aria-label="Disciplina da sessão"
+            hint={
+              suggestedFromPlan
+                ? 'Sugestão do plano de hoje. Troque se estudou outra coisa.'
+                : undefined
+            }
             fullWidth
             options={subjectOptions}
             value={subjectId}
@@ -377,24 +425,7 @@ export function SessionModalSheet({
             )}
           </section>
 
-          <section
-            class="session-activity-fields"
-            data-session-fields="study questions"
-            hidden={!hasFieldGroup('study questions')}
-            aria-labelledby="sessionDifficultyTitle"
-          >
-            <h4 id="sessionDifficultyTitle">Percepção do esforço</h4>
-            <SelectField
-              id="sessionModalDifficulty"
-              label="Dificuldade percebida"
-              aria-label="Dificuldade percebida na sessão"
-              fullWidth
-              className="w-full min-w-0"
-              options={DIFFICULTY_OPTIONS}
-              value={difficultyValue}
-              onChange={e => onDifficultyChange(e.currentTarget.value)}
-            />
-          </section>
+          {!manual && difficultyFields}
 
           <section
             class="session-activity-fields"
@@ -516,12 +547,15 @@ export function SessionModalSheet({
           >
             <summary>
               <span>
-                {hasFieldGroup('study')
-                  ? 'Mais detalhes (páginas, aulas, energia e foco)'
-                  : 'Mais detalhes (energia e foco)'}
+                {manual
+                  ? 'Mais detalhes (opcional)'
+                  : hasFieldGroup('study')
+                    ? 'Mais detalhes (páginas, aulas, energia e foco)'
+                    : 'Mais detalhes (energia e foco)'}
               </span>
               <Icon name="chevron-down" size={16} class="guided-disclosure-chevron" />
             </summary>
+            {manual && difficultyFields}
             <section
               class="session-activity-fields"
               data-session-fields="study"

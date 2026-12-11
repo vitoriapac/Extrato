@@ -1,9 +1,10 @@
 import { createPortal } from 'preact/compat';
-import { useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { BottomSheet } from '../primitives/bottom-sheet.js';
 import { Icon, type IconName } from '../primitives/icon.js';
+import { getTimerStatus, onTimerStatus } from '../timer-status.js';
 
-export type MobileQuickAction = 'session' | 'questions';
+export type MobileQuickAction = 'timer' | 'session' | 'questions';
 
 export interface MobileMoreMenuProps {
   activeTab: string;
@@ -16,6 +17,7 @@ export interface MobileMoreMenuProps {
 }
 
 const SECONDARY_TABS: ReadonlyArray<{ id: string; label: string; icon: IconName }> = [
+  { id: 'questoes', label: 'Questões & Simulados', icon: 'list-check' },
   { id: 'desempenho', label: 'Desempenho', icon: 'chart-line' },
   { id: 'disciplinas', label: 'Disciplinas', icon: 'books' },
   { id: 'metas', label: 'Planejamento', icon: 'map-2' },
@@ -23,11 +25,12 @@ const SECONDARY_TABS: ReadonlyArray<{ id: string; label: string; icon: IconName 
 ];
 
 const QUICK_ACTIONS: ReadonlyArray<{ id: MobileQuickAction; label: string; icon: IconName }> = [
+  { id: 'timer', label: 'Abrir cronômetro', icon: 'clock' },
   { id: 'session', label: 'Registrar estudo feito', icon: 'pencil' },
   { id: 'questions', label: 'Registrar questões', icon: 'list-check' },
 ];
 
-// No celular o "Mais" é uma folha que sobe da barra: alvos grandes ao alcance do polegar.
+// Barra flutuante do celular: Registrar no centro e Menu na ponta; cada um abre uma folha.
 export function MobileMoreMenu({
   activeTab,
   open,
@@ -38,14 +41,47 @@ export function MobileMoreMenu({
 }: MobileMoreMenuProps) {
   const isSecondaryActive = SECONDARY_TABS.some(tab => tab.id === activeTab);
   const close = () => onOpenChange(false);
-  // Ao trocar de seção o foco fica na página nova; só Esc/fechar devolve ao botão "Mais".
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const [timer, setTimer] = useState(getTimerStatus);
+  useEffect(() => onTimerStatus(setTimer), []);
+  // Ao trocar de seção o foco fica na página nova; só Esc/fechar devolve ao botão da barra.
   const navigatingRef = useRef(false);
-  if (open) navigatingRef.current = false;
+  if (open || registerOpen) navigatingRef.current = false;
   const portal = (node: preact.ComponentChild) =>
     sheetContainer ? createPortal(node, sheetContainer) : node;
 
   return (
     <>
+      {onQuickAction &&
+        (timer.started ? (
+          <button
+            type="button"
+            id="mobileRegisterButton"
+            class={
+              timer.running
+                ? 'mobile-register-btn is-timer'
+                : 'mobile-register-btn is-timer is-paused'
+            }
+            aria-label={`Voltar ao cronômetro ${timer.running ? 'em andamento' : 'pausado'}`}
+            onClick={() => onQuickAction('timer')}
+          >
+            <Icon name={timer.running ? 'clock' : 'player-pause'} size={14} />
+            <span aria-hidden="true">{timer.label}</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            id="mobileRegisterButton"
+            class="mobile-register-btn"
+            aria-label="Registrar"
+            aria-haspopup="dialog"
+            aria-expanded={registerOpen}
+            aria-controls="mobileRegisterSheet"
+            onClick={() => setRegisterOpen(true)}
+          >
+            <Icon name="plus" size={24} />
+          </button>
+        ))}
       <button
         type="button"
         id="moreTabButton"
@@ -55,15 +91,15 @@ export function MobileMoreMenu({
         aria-controls="mobileMoreMenu"
         onClick={() => onOpenChange(!open)}
       >
-        <Icon name="dots" size={16} class="tab-icon" />
-        <span class="tab-label">Mais</span>
+        <Icon name="menu" size={16} class="tab-icon" />
+        <span class="tab-label">Menu</span>
       </button>
       {portal(
         <BottomSheet
           id="mobileMoreMenu"
           open={open}
           onClose={close}
-          title="Mais seções"
+          title="Menu"
           maxWidth="sm"
           className="mobile-more-sheet"
           restoreFocusOnClose={!navigatingRef.current}
@@ -92,7 +128,19 @@ export function MobileMoreMenu({
               })}
             </ul>
           </nav>
-          {onQuickAction && (
+        </BottomSheet>
+      )}
+      {onQuickAction &&
+        portal(
+          <BottomSheet
+            id="mobileRegisterSheet"
+            open={registerOpen}
+            onClose={() => setRegisterOpen(false)}
+            title="Registrar"
+            maxWidth="sm"
+            className="mobile-more-sheet"
+            restoreFocusOnClose={!navigatingRef.current}
+          >
             <ul class="mobile-more-actions" aria-label="Registrar">
               {QUICK_ACTIONS.map(action => (
                 <li key={action.id}>
@@ -102,19 +150,18 @@ export function MobileMoreMenu({
                     data-more-action={action.id}
                     onClick={() => {
                       navigatingRef.current = true;
-                      close();
+                      setRegisterOpen(false);
                       onQuickAction(action.id);
                     }}
                   >
-                    <Icon name={action.icon} size={16} />
+                    <Icon name={action.icon} size={20} />
                     <span>{action.label}</span>
                   </button>
                 </li>
               ))}
             </ul>
-          )}
-        </BottomSheet>
-      )}
+          </BottomSheet>
+        )}
     </>
   );
 }

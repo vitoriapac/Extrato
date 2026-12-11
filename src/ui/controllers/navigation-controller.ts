@@ -73,6 +73,14 @@ export function createNavigationController({
         },
         // Mesmo caminho da busca global: abrir a área e acionar o botão que já existe.
         onQuickAction: (action: string) => {
+          if (action === 'timer') {
+            activateTabRef('hoje');
+            (document.getElementById('todayTab-hoje') as HTMLElement | null)?.click();
+            document
+              .getElementById('study-timer')
+              ?.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
+            return;
+          }
           if (action === 'questions') {
             activateTabRef('questoes');
             (document.getElementById('addQuestaoRowBtn') as HTMLElement | null)?.click();
@@ -126,7 +134,7 @@ export function createNavigationController({
       panel = document.getElementById(`panel-${tabName}`);
     if (!button || !panel) return false;
     const changed = !panel.classList?.contains('active');
-    // Only real tabs carry tab state; "Mais" is a menu button, where aria-selected is invalid.
+    // Only real tabs carry tab state; "Menu" is a menu button, where aria-selected is invalid.
     document.querySelectorAll('.tab-btn[data-tab]').forEach((item: any) => {
       const active = item === button;
       item.classList.toggle('active', active);
@@ -138,7 +146,7 @@ export function createNavigationController({
     document
       .querySelectorAll('.panel')
       .forEach((item: any) => item.classList.toggle('active', item === panel));
-    // Uma rota nova (clique, atalho ou hash) fecha o menu "Mais" e o véu que o acompanha.
+    // Uma rota nova (clique, atalho ou hash) fecha o Menu e o véu que o acompanha.
     mobileMoreOpen = false;
     syncMore(tabName);
     if (document.body?.dataset) document.body.dataset.activeTab = tabName;
