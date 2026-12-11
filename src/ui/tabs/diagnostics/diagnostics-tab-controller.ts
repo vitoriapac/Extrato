@@ -299,7 +299,7 @@ export function createDiagnosticsTabController(opts: DiagnosticsTabControllerOpt
     let energyAlertHtml = '';
     if (energyAnalysis.fatigueAlert) {
       // Leitura de uma métrica, não um alerta do app: nota no fluxo, sem faixa de aviso nem ícone.
-      energyAlertHtml = `<p class="context-note mt-4"><strong>Rendimento por turno:</strong> ${opts.escapeHtml(energyAnalysis.fatigueAlert)}</p>`;
+      energyAlertHtml = `<p class="analytics-note"><strong>Rendimento por turno:</strong> ${opts.escapeHtml(energyAnalysis.fatigueAlert)}</p>`;
     }
 
     const bpSubjectWeights = new Map<string, number>();
@@ -341,7 +341,7 @@ export function createDiagnosticsTabController(opts: DiagnosticsTabControllerOpt
       const oppMetrics = computeStateOpportunityCosts(weightedSubjects, subjectMasteryMap);
       const highlight = formatHourlyReturnHighlights(oppMetrics, 2);
       if (highlight) {
-        hourlyReturnHtml = `<p class="context-note mt-2"><strong>Retorno por hora:</strong> ${opts.escapeHtml(highlight)}.</p>`;
+        hourlyReturnHtml = `<p class="analytics-note"><strong>Retorno por hora:</strong> ${opts.escapeHtml(highlight)}.</p>`;
       }
     }
 

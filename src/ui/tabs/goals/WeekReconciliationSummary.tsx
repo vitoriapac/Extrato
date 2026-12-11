@@ -38,7 +38,7 @@ export function weekSummaryParts(
     return data.studiedMin > 0
       ? { before: '', hero: `Estudado ${fmt(data.studiedMin)} até hoje`, after: '.' }
       : null;
-  const studied = `Estudado ${fmt(data.studiedMin)} de ${fmt(data.capacityMin)}`;
+  const studied = `Estudado ${fmt(data.studiedMin)} de ${fmt(data.capacityMin)} disponíveis`;
   const diff = data.capacityMin - data.studiedMin;
   if (diff > 0) return { before: `${studied}; `, hero: `falta ${fmt(diff)}`, after: '.' };
   if (diff === 0) return { before: `${studied}: `, hero: 'capacidade completa', after: '.' };
@@ -50,7 +50,16 @@ export function weekSummarySentence(data: WeekReconciliation): string | null {
   return parts ? parts.before + parts.hero + parts.after : null;
 }
 
-export function WeekReconciliationSummary({ data }: { data: WeekReconciliation }) {
+/** `headline`: a frase, a barra e o que pede ação. `details`: as linhas e notas de apoio. Sem `part`, tudo. */
+export function WeekReconciliationSummary({
+  data,
+  part,
+}: {
+  data: WeekReconciliation;
+  part?: 'headline' | 'details';
+}) {
+  const headline = part !== 'details';
+  const details = part !== 'headline';
   const multiple =
     data.multiple !== null && Math.round(data.multiple * 10) / 10 > 2 ? data.multiple : null;
   // Capacidade quase toda sem tarefa também merece o aviso, mesmo sem estudo extra.
@@ -64,36 +73,45 @@ export function WeekReconciliationSummary({ data }: { data: WeekReconciliation }
   const excess = data.capacityMin > 0 ? Math.max(0, data.plannedMin - data.capacityMin) : 0;
   const hasBalance = data.capacityMin > 0 || data.plannedMin > 0 || data.studiedMin > 0;
   return (
-    <section class="week-reconciliation" aria-label={`Conciliação da semana, ${data.periodLabel}`}>
-      <p class="week-reconciliation__period">Semana civil (seg–dom): {data.periodLabel}</p>
-      {sentence && (
+    <section
+      class="week-reconciliation"
+      aria-label={`${part === 'details' ? 'Detalhes' : 'Conciliação'} da semana, ${data.periodLabel}`}
+    >
+      {headline && (
+        <p class="week-reconciliation__period">Semana civil (seg–dom): {data.periodLabel}</p>
+      )}
+      {headline && sentence && (
         <p class="week-reconciliation__sentence">
           {sentence.before}
           <strong>{sentence.hero}</strong>
           {sentence.after}
         </p>
       )}
-      <LedgerLine
-        label="Capacidade da semana"
-        hint={
-          data.capacityMin > 0
-            ? 'Soma da disponibilidade dos 7 dias'
-            : 'Informe as horas por dia para ver a capacidade'
-        }
-        value={data.capacityMin > 0 ? fmt(data.capacityMin) : 'Não informada'}
-      />
-      <LedgerLine
-        label="Com tarefa marcada"
-        hint="Semana inteira: inclui dias futuros"
-        value={fmt(data.plannedMin)}
-      />
-      <LedgerLine
-        label="Estudado até hoje"
-        hint="Semana civil atual · todas as provas"
-        value={fmt(data.studiedMin)}
-        total
-      />
-      {hasBalance && (
+      {details && (
+        <>
+          <LedgerLine
+            label="Capacidade da semana"
+            hint={
+              data.capacityMin > 0
+                ? 'Soma da disponibilidade dos 7 dias'
+                : 'Informe as horas por dia para ver a capacidade'
+            }
+            value={data.capacityMin > 0 ? fmt(data.capacityMin) : 'Não informada'}
+          />
+          <LedgerLine
+            label="Com tarefa marcada"
+            hint="Semana inteira: inclui dias futuros"
+            value={fmt(data.plannedMin)}
+          />
+          <LedgerLine
+            label="Estudado até hoje"
+            hint="Semana civil atual · todas as provas"
+            value={fmt(data.studiedMin)}
+            total
+          />
+        </>
+      )}
+      {headline && hasBalance && (
         <div class="week-reconciliation__balance">
           <StackedBar
             parts={balance.parts}
@@ -106,7 +124,7 @@ export function WeekReconciliationSummary({ data }: { data: WeekReconciliation }
           />
         </div>
       )}
-      {excess > 0 && (
+      {headline && excess > 0 && (
         <p class="week-reconciliation__excess" role="note">
           Você marcou <strong>{fmt(excess)}</strong> além da disponibilidade: há mais tarefa do que
           cabe nos dias informados.{' '}
@@ -119,73 +137,78 @@ export function WeekReconciliationSummary({ data }: { data: WeekReconciliation }
           </button>
         </p>
       )}
-      {data.linkedMin !== null && data.unlinkedMin !== null ? (
-        <>
-          <LedgerLine
-            label="Estudo ligado a tarefa desta semana"
-            hint="Tempo registrado, inclusive acima do previsto"
-            value={fmt(data.linkedMin)}
-          />
-          {data.unlinkedMin > 0 && (
-            <LedgerLine label="Estudo avulso, sem tarefa" value={fmt(data.unlinkedMin)} />
-          )}
-          {data.incompatibleMin > 0 && (
+      {details &&
+        (data.linkedMin !== null && data.unlinkedMin !== null ? (
+          <>
             <LedgerLine
-              label="Ligado a tarefa incompatível ou inativa"
-              value={fmt(data.incompatibleMin)}
+              label="Estudo em tarefas desta semana"
+              hint="Tempo registrado, inclusive acima do previsto"
+              value={fmt(data.linkedMin)}
             />
-          )}
-          {data.otherPeriodMin > 0 && (
-            <LedgerLine label="Ligado a tarefa de outro período" value={fmt(data.otherPeriodMin)} />
-          )}
-          {data.classifiedStudyMin !== null &&
-            Math.round(data.classifiedStudyMin) !== Math.round(data.studiedMin) && (
-              <p class="week-reconciliation__note">
-                A análise do estudo ligado a tarefas considera {fmt(data.classifiedStudyMin)} em
-                sessões únicas, com data de execução válida; o total acima usa as datas registradas
-                nas sessões.
-              </p>
+            {data.unlinkedMin > 0 && (
+              <LedgerLine label="Estudo avulso, sem tarefa" value={fmt(data.unlinkedMin)} />
             )}
-        </>
-      ) : (
-        <p class="week-reconciliation__note">
-          Detalhamento do estudo ligado a tarefas indisponível.
-        </p>
-      )}
-      {multiple !== null && (
+            {data.incompatibleMin > 0 && (
+              <LedgerLine
+                label="Ligado a tarefa incompatível ou inativa"
+                value={fmt(data.incompatibleMin)}
+              />
+            )}
+            {data.otherPeriodMin > 0 && (
+              <LedgerLine
+                label="Ligado a tarefa de outro período"
+                value={fmt(data.otherPeriodMin)}
+              />
+            )}
+            {data.classifiedStudyMin !== null &&
+              Math.round(data.classifiedStudyMin) !== Math.round(data.studiedMin) && (
+                <p class="week-reconciliation__note">
+                  A análise do estudo ligado a tarefas considera {fmt(data.classifiedStudyMin)} em
+                  sessões únicas, com data de execução válida; o total acima usa as datas
+                  registradas nas sessões.
+                </p>
+              )}
+          </>
+        ) : (
+          <p class="week-reconciliation__note">
+            Detalhamento do estudo ligado a tarefas indisponível.
+          </p>
+        ))}
+      {details && multiple !== null && (
         <p class="week-reconciliation__note">
           Você estudou {multiple.toFixed(1).replace('.', ',')}× o tempo com tarefa marcada.
         </p>
       )}
-      {lowCoverage && (
+      {details && lowCoverage && (
         <p class="week-reconciliation__note">
           Só {fmt(data.plannedMin)} dos {fmt(data.capacityMin)} de capacidade têm tarefa marcada.
         </p>
       )}
-      {data.recoverability === 'recoverable' &&
+      {details &&
+        data.recoverability === 'recoverable' &&
         data.pendingPlannedMin > 0 &&
         data.remainingCapacityMin !== null && (
           <p class="week-reconciliation__note" data-week-recoverability="recoverable">
             {data.hasScheduleLag === false ? (
               <>
-                Faltam {fmt(data.pendingPlannedMin)} das tarefas marcadas para o restante da semana
-                {' '}(capacidade restante: {fmt(data.remainingCapacityMin)}): ritmo em dia.
+                As tarefas que restam somam {fmt(data.pendingPlannedMin)} e cabem nas{' '}
+                {fmt(data.remainingCapacityMin)} disponíveis até domingo: ritmo em dia.
               </>
             ) : (
               <>
-                Faltam {fmt(data.pendingPlannedMin)} das tarefas marcadas desta semana e restam{' '}
-                {fmt(data.remainingCapacityMin)} de capacidade até o fim da semana: atraso recuperável.
+                As tarefas que restam somam {fmt(data.pendingPlannedMin)} e cabem nas{' '}
+                {fmt(data.remainingCapacityMin)} disponíveis até domingo: atraso recuperável.
               </>
             )}
           </p>
         )}
-      {data.recoverability === 'needs_replan' &&
+      {headline &&
+        data.recoverability === 'needs_replan' &&
         data.pendingPlannedMin > 0 &&
         data.remainingCapacityMin !== null && (
           <p class="week-reconciliation__note" data-week-recoverability="needs_replan">
-            Faltam {fmt(data.pendingPlannedMin)} das tarefas marcadas desta semana para{' '}
-            {fmt(data.remainingCapacityMin)} de capacidade restante na semana: exige
-            replanejamento.{' '}
+            As tarefas que restam somam {fmt(data.pendingPlannedMin)}, mas só há{' '}
+            {fmt(data.remainingCapacityMin)} disponíveis até domingo: exige replanejamento.{' '}
             <button
               type="button"
               class="btn tertiary"

@@ -28,21 +28,29 @@ export function PreparationReadingView({ reading }: { reading: PreparationReadin
   const { howAmI, pulling, whatToDo, evidence, steady = [] } = reading;
   const readiness = howAmI.readiness;
   const action = whatToDo.action;
+  const planned = whatToDo.planned;
+  const suggestion = action && <>
+    <p class="m-0" data-recommendation-id={action.recommendationId ?? ''}><strong>{action.label}:</strong> {action.text}</p>
+    {action.reason && <p class="m-0 performance-reading__support">{action.reason}</p>}
+    <p class="performance-reading__facts"><span>No plano da semana: <b>{action.facts.inPlan}</b></span><span>Evidência: <b>{action.facts.evidence}</b></span></p>
+  </>;
   return <section class="performance-reading chart-card mb-4" id="bloco-leitura" aria-labelledby="performanceReadingTitle">
     <header class="module-heading module-heading--compact mb-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="module-heading__title" id="performanceReadingTitle">Leitura da preparação</h3></div></header>
     <div class="performance-reading__grid">
-      <section class="performance-reading__todo" aria-labelledby="performanceReadingTodo"><h4 id="performanceReadingTodo">Sugestão do diagnóstico</h4>
-        {action ? <><p class="m-0" data-recommendation-id={action.recommendationId ?? ''}><strong>{action.label}:</strong> {action.text}</p>
-          {action.reason && <p class="m-0 performance-reading__support">{action.reason}</p>}
-          <p class="performance-reading__facts"><span>No plano: <b>{action.facts.inPlan}</b></span><span>Evidência: <b>{action.facts.evidence}</b></span></p>
+      <section class="performance-reading__todo" aria-labelledby="performanceReadingTodo"><h4 id="performanceReadingTodo">{planned ? 'Próxima ação' : 'Sugestão do diagnóstico'}</h4>
+        {action ? <>{planned ? <>
+          <p class="m-0"><strong>{planned}</strong></p>
+          <p class="m-0 performance-reading__support">No Plano de hoje.</p>
+          <p class="m-0 performance-reading__support" data-recommendation-id={action.recommendationId ?? ''}>O diagnóstico também sugere: {action.label} · {action.text}</p>
+        </> : suggestion}
           <div class="performance-reading__actions"><LinkButton link={{ kind: 'tab', target: 'hoje', label: 'Abrir em Hoje' }} solid /><LinkButton link={{ kind: 'plan-adjust', target: 'metas', label: 'Ajustar plano' }} />{whatToDo.recovery && <LinkButton link={{ kind: 'reveal', target: 'recovery', label: 'Ver plano de recuperação' }} />}</div>
         </> : <><p class="m-0">{whatToDo.reason || 'Nenhuma ação indicada agora.'}</p><div class="performance-reading__actions"><LinkButton link={{ kind: 'tab', target: 'hoje', label: 'Abrir em Hoje' }} solid /></div></>}
         {whatToDo.deficit && <p class="m-0">{whatToDo.deficit}</p>}
       </section>
       <section class="performance-reading__how" aria-labelledby="performanceReadingHow"><h4 id="performanceReadingHow">Como estou</h4>
-        {readiness ? <><p class="m-0"><strong class="performance-reading__figure"><span data-term="prontidao">Prontidão</span> {readiness.value}/100</strong> <span>hoje (prévia do próximo fechamento)</span></p><div class="performance-reading__bar" role="img" aria-label={`Prontidão ${readiness.value} em uma escala de 0 a 100`}><i style={{ width: `${Math.max(0, Math.min(100, Number(readiness.value)))}%` }} /></div>{howAmI.projection && <ProjectionRuler projection={howAmI.projection} />}{readiness.verdict && <p class="performance-reading__verdict m-0" data-state={readiness.verdict.state}>{readiness.verdict.text}</p>}{steady.length > 0 && <div class="performance-reading__steady" data-steady="true"><h5 class="m-0">O que já está firme</h5><ul class="m-0">{steady.map(item => <li key={item}>{item}</li>)}</ul></div>}</> : <p class="m-0">Ainda não há dados suficientes para esta leitura.</p>}
+        {readiness ? <><p class="m-0"><strong class="performance-reading__figure"><span data-term="prontidao">Prontidão</span> {readiness.value}/100</strong> <span>{readiness.asOf}</span></p>{readiness.preview && <p class="m-0 performance-reading__support">{readiness.preview}</p>}<div class="performance-reading__bar" role="img" aria-label={`Prontidão ${readiness.value} em uma escala de 0 a 100`}><i style={{ width: `${Math.max(0, Math.min(100, Number(readiness.value)))}%` }} /></div>{howAmI.projection && <ProjectionRuler projection={howAmI.projection} />}{readiness.verdict && <p class="performance-reading__verdict m-0" data-state={readiness.verdict.state}>{readiness.verdict.text}</p>}{steady.length > 0 && <div class="performance-reading__steady" data-steady="true"><h5 class="m-0">O que já está firme</h5><ul class="m-0">{steady.map(item => <li key={item}>{item}</li>)}</ul></div>}</> : <p class="m-0">Ainda não há dados suficientes para esta leitura.</p>}
       </section>
-      <section class="performance-reading__pull" aria-labelledby="performanceReadingPull"><h4 id="performanceReadingPull">O que mais pesa</h4><p class="m-0 performance-reading__support">Ordenado por peso na Prontidão. O Plano de hoje e a Próxima ação ficam em Hoje.</p>
+      <section class="performance-reading__pull" aria-labelledby="performanceReadingPull"><h4 id="performanceReadingPull">O que mais pesa</h4><p class="m-0 performance-reading__support">Ordenado por peso na Prontidão.</p>
         {pulling.length ? <ol class="performance-reading__list">{pulling.map((item, index) => <li key={index}><span>{item.text}</span>{item.link && <> <LinkButton link={item.link} /></>}</li>)}</ol> : <p class="m-0">Nenhum ponto de atenção com evidência suficiente.</p>}
       </section>
       <section class="performance-reading__support-block" aria-label="Números de apoio">

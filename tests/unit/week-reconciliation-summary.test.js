@@ -161,7 +161,7 @@ test('extrato separa vínculo válido, incompatível e de outro período', async
     ],
   });
   const out = renderPlanExecution(model, { formatDate: iso => iso.split('-').reverse().join('/') });
-  assert.match(out, /Estudo ligado a tarefa desta semana[\s\S]*?30 min/);
+  assert.match(out, /Estudo em tarefas desta semana[\s\S]*?30 min/);
   assert.match(out, /Ligado a tarefa incompatível ou inativa[\s\S]*?10 min/);
   assert.match(out, /Ligado a tarefa de outro período[\s\S]*?20 min/);
 });
@@ -341,9 +341,9 @@ test('frase-resumo diz o estudado contra a capacidade em três situações', asy
   const { weekSummarySentence } = await import('../../src/ui/tabs/goals/WeekReconciliationSummary.js');
   const d = (capacityMin, studiedMin) =>
     buildWeekReconciliation({ periodLabel: 'x', capacityMin, plannedMin: 0, studiedMin });
-  assert.equal(weekSummarySentence(d(720, 623)), 'Estudado 10 h 23 min de 12 h; falta 1 h 37 min.');
-  assert.equal(weekSummarySentence(d(720, 720)), 'Estudado 12 h de 12 h: capacidade completa.');
-  assert.equal(weekSummarySentence(d(720, 810)), 'Estudado 13 h 30 min de 12 h: 1 h 30 min a mais.');
+  assert.equal(weekSummarySentence(d(720, 623)), 'Estudado 10 h 23 min de 12 h disponíveis; falta 1 h 37 min.');
+  assert.equal(weekSummarySentence(d(720, 720)), 'Estudado 12 h de 12 h disponíveis: capacidade completa.');
+  assert.equal(weekSummarySentence(d(720, 810)), 'Estudado 13 h 30 min de 12 h disponíveis: 1 h 30 min a mais.');
   assert.equal(weekSummarySentence(d(0, 0)), null);
   assert.equal(weekSummarySentence(d(0, 30)), 'Estudado 30 min até hoje.');
 });
@@ -357,7 +357,7 @@ test('o resumo mostra a frase antes das linhas e não repete "só X dos Y" com o
 
 test('a frase-resumo destaca o que falta em um único elemento forte', () => {
   const out = html(160, 623, 720);
-  assert.match(out, /week-reconciliation__sentence">Estudado 10 h 23 min de 12 h; <strong>falta 1 h 37 min<\/strong>\./);
+  assert.match(out, /week-reconciliation__sentence">Estudado 10 h 23 min de 12 h disponíveis; <strong>falta 1 h 37 min<\/strong>\./);
 });
 
 test('a execução das prioridades vira texto: sem número grande nem segunda barra', async () => {
@@ -379,7 +379,7 @@ test('o excesso não usa caixa de alerta e o estudo avulso zerado não ocupa lin
   const out = render(h(WeekReconciliationSummary, { data }));
   assert.match(out, /class="week-reconciliation__excess" role="note"/);
   assert.doesNotMatch(out, /Estudo avulso, sem tarefa/);
-  assert.match(out, /Estudo ligado a tarefa desta semana/);
+  assert.match(out, /Estudo em tarefas desta semana/);
 });
 
 test('capacidade não informada aparece como "Não informada", sem excesso nem sentença inventada', async () => {

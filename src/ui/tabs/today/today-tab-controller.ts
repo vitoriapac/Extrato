@@ -633,42 +633,6 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
           )
         : eligibleItems;
 
-    const subjectMap = new Map<string, { id: string; name: string; minutes: number }>();
-    for (const it of plan.items) {
-      if (['skipped', 'replaced', 'deferred', 'discarded'].includes(it.status)) continue;
-      const sId = it.subjectId || 'unassigned';
-      const sName = it.subjectName || getSubjectName(it.subjectId) || 'Disciplina';
-      const cur = subjectMap.get(sId) || { id: sId, name: sName, minutes: 0 };
-      cur.minutes += Number(it.plannedMinutes) || 0;
-      subjectMap.set(sId, cur);
-    }
-    const subjectList = [...subjectMap.values()].filter(s => s.minutes > 0);
-    const subjectsDistributionHtml =
-      subjectList.length > 0
-        ? `
-      <div class="today-plan-distribution mb-3 p-3 rounded bg-surface-subtle border border-border-subtle">
-        <div class="flex items-center justify-between text-xs text-content-secondary mb-2 font-medium">
-          <span>Disciplinas planejadas hoje</span>
-          <span class="font-data">${subjectList.length} ${subjectList.length === 1 ? 'matéria' : 'matérias'}</span>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          ${subjectList
-            .map(s => {
-              const slot = subjectColorOf(s, state.subjects || []);
-              return `
-              <span class="inline-flex items-center gap-2 text-xs bg-surface-card px-2 py-1 rounded border border-border-subtle">
-                <span class="subject-color-swatch subject-color-${slot}" aria-hidden="true"></span>
-                <strong class="font-medium text-content-primary">${escapeHtml(s.name)}</strong>
-                <span class="text-content-secondary font-data">${formatPlanMinutes(s.minutes)}</span>
-              </span>
-            `;
-            })
-            .join('')}
-        </div>
-      </div>
-    `
-        : '';
-
     const achievementMark = pickPlanAchievementMark(items, getAchievements(), {
       studiedToday: hasActivityToday(),
     });
@@ -723,7 +687,7 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
         <div class="plano-item-progress" title="${progress}% executado"><span style="width:${progress}%"></span></div>
         <div class="plano-item-actions">
           ${actionButton}
-          <span class="plano-item-status">${active ? (running ? 'Sessão em andamento · cronômetro rodando' : 'Sessão em andamento · pausada') + ' · ' : planItemStatusLabel(item.status) === (item.statusLabel || planItemStatusLabel(item.status)) ? '' : escapeHtml(planItemStatusLabel(item.status)) + ' · '}${formatDuration(item.executedSeconds)} executado</span>
+          <span class="plano-item-status">${active ? (running ? 'Sessão em andamento · cronômetro rodando' : 'Sessão em andamento · pausada') + ' · ' : planItemStatusLabel(item.status) === (item.statusLabel || planItemStatusLabel(item.status)) ? '' : escapeHtml(planItemStatusLabel(item.status)) + ' · '}${item.executedSeconds > 0 ? `${formatDuration(item.executedSeconds)} executado` : ''}</span>
         </div>
       </div>
     `;
@@ -748,11 +712,9 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
       h(HtmlSlot, {
         html: `
       ${listaHtml}
-      ${subjectsDistributionHtml}
       ${executionHint}
       <div class="plano-meta">
-        <div class="plano-depois-label">Planejamento:</div>
-        <div class="plano-depois-item">${formatPlanMinutes(plan.plannedMinutes)} planejados · ${formatDuration(executedSeconds)} executado</div>
+        <div class="plano-depois-item">${formatPlanMinutes(plan.plannedMinutes)} planejados${executedSeconds > 0 ? ` · ${formatDuration(executedSeconds)} executado` : ''}</div>
       </div>
     `,
       }),

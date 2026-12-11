@@ -16,9 +16,9 @@ export function renderPlanExecution(model: Record<string, any>, { formatDate }: 
   const periodLabel = model.days.length
     ? range(model.days[0].date, model.days.at(-1).date)
     : 'esta semana';
-  const summary = render(
-    h(WeekReconciliationSummary, { data: buildWeekReconciliationFromExecution(model, formatDate) })
-  );
+  const week = buildWeekReconciliationFromExecution(model, formatDate);
+  const part = (name: 'headline' | 'details') =>
+    render(h(WeekReconciliationSummary, { data: week, part: name }));
   const unplanned =
     model.state === 'unplanned'
       ? renderActionCard({
@@ -107,9 +107,9 @@ export function renderPlanExecution(model: Record<string, any>, { formatDate }: 
       : '';
   return (
     emptyMarker +
-    summary +
+    part('headline') +
     unplanned +
-    renderStrategicExecution(model.strategic, periodLabel) +
+    `<details class="decision-fold week-details mt-4"><summary>Detalhar a semana</summary>${part('details')}${renderStrategicExecution(model.strategic, periodLabel)}</details>` +
     dailyChart
   );
 }

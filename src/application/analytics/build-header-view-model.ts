@@ -17,6 +17,14 @@ export function displayReadinessValue(readiness: any): number | null {
     : null;
 }
 
+/** O número principal é o último fechamento; a prévia de hoje é só a diferença em relação a ele. */
+export function readinessPreviewText(preview: number, close: number): string {
+  const delta = Math.round(preview) - Math.round(close);
+  if (delta === 0) return 'Prévia de hoje: igual ao fechamento';
+  const points = Math.abs(delta);
+  return `Prévia de hoje: ${Math.round(preview)} (${points} ${points === 1 ? 'ponto' : 'pontos'} ${delta > 0 ? 'acima' : 'abaixo'})`;
+}
+
 export function buildHeaderViewModel({
   readiness = {},
   subjects = [],

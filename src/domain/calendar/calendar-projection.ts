@@ -10,6 +10,12 @@ import { addLocalDays, formatLocalDate, parseLocalDate } from '../../core/date-u
 export type UnifiedCalendarKind = CalendarActivityKind | 'review';
 export type UnifiedCalendarOrigin = 'Calendário' | 'Agenda de Revisões' | 'Simulado';
 
+/** Nome da origem na tela: a Agenda reúne as duas, então "Calendário" e "Agenda de Revisões" só confundem. */
+export const ORIGIN_LABELS: Record<string, string> = {
+  Calendário: 'Tarefa',
+  'Agenda de Revisões': 'Revisão espaçada',
+};
+
 export interface UnifiedCalendarItem {
   key: string;
   id: string;

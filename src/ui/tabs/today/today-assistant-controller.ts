@@ -6,7 +6,7 @@ import {
   type AssistantPanelKind,
   type CycleDraftState,
 } from '../../components/TodayStudyAssistantBar.js';
-import { revealAdvanced } from '../../essential-mode.js';
+import { openCycleConfig, revealAdvanced } from '../../essential-mode.js';
 import { orderByDiagnosisQueue } from '../../../application/diagnostics/build-next-best-action.js';
 import {
   applyStudyCycleVersion,
@@ -138,6 +138,7 @@ export function createTodayAssistantController({
     const cycleMount = doc?.getElementById('metasCycleCenterMount') as HTMLElement | null;
     if (cycleMount) {
       revealAdvanced(cycleMount);
+      openCycleConfig(cycleMount);
       cycleMount.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     }
   }

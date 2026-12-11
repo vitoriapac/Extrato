@@ -1,6 +1,7 @@
 import { ratioPercent } from '../../core/format-number.js';
 import { buildRecommendationFollowup } from '../recommendations/build-recommendation-followup.js';
 import { buildAdherenceModel } from '../adherence/build-adherence-model.js';
+import { lastWeeklyCloseReadiness } from '../analytics/readiness-history.js';
 import { buildPreparationReading } from './build-preparation-reading.js';
 import { buildWeekSummary } from './build-week-summary.js';
 import { buildQuestionEvolution } from '../questions/build-question-evolution.js';
@@ -122,6 +123,7 @@ export function buildPerformancePageModel({
   adherenceContext = null,
   recoveryPlan = null,
   nextBestAction = null,
+  plannedItem = null,
   overdueCount = null,
   recommendationFeedback = [],
   allSessions = [],
@@ -188,7 +190,7 @@ export function buildPerformancePageModel({
       section,
       model,
       weeklyBrief,
-      weekSummary: buildWeekSummary({ brief: weeklyBrief, nextBestAction }),
+      weekSummary: buildWeekSummary({ brief: weeklyBrief }),
       recommendationFollowup: buildRecommendationFollowup({
         feedback: recommendationFeedback,
         sessions: allSessions,
@@ -203,6 +205,8 @@ export function buildPerformancePageModel({
         weeklyBrief,
         readinessChange,
         nextBestAction,
+        plannedItem,
+        lastClose: lastWeeklyCloseReadiness(readinessSnapshots, activeExamTags, today),
         candidates,
         diagnosisOrder,
         accuracyTarget: Number(globalTarget) || 80,

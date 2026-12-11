@@ -2,7 +2,7 @@ import { h } from 'preact';
 import { openPerformanceSection } from '../performance/open-performance-section.js';
 import { scrollBehavior } from '../accessibility.js';
 import { subjectColorOf } from '../../domain/subjects/subject-color.js';
-import { revealAdvanced } from '../essential-mode.js';
+import { openCycleConfig, revealAdvanced } from '../essential-mode.js';
 import { hydrateLazy } from '../lazy-details.js';
 import { mountPreact } from '../preact-mount.js';
 import { GlobalCommandPalette } from '../components/GlobalCommandPalette.js';
@@ -80,7 +80,7 @@ export const SEARCH_COMMANDS: SearchCommand[] = [
     icon: 'calendar-month',
   },
   {
-    label: 'Abrir Agenda de Revisões',
+    label: 'Abrir revisões na Agenda',
     keywords: 'agenda revisao atrasadas',
     tab: 'agenda',
     icon: 'repeat',
@@ -453,6 +453,7 @@ export function createSearchController(options: SearchControllerOptions) {
         const cycleMount = document.getElementById('metasCycleCenterMount') as HTMLElement | null;
         if (cycleMount) {
           revealAdvanced(cycleMount);
+          openCycleConfig(cycleMount);
           cycleMount.scrollIntoView?.({ block: 'start', behavior: scrollBehavior() });
         }
       }

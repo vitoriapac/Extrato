@@ -54,10 +54,10 @@ Aceite: nenhum destino novo, nenhuma edição fora da autoridade existente, nenh
 
 | Informação | Proprietário de detalhe | O que Desempenho mostra | Limite |
 |---|---|---|---|
-| Próxima ação e justificativa | Hoje | A mesma ação (mesmo `recommendationId`), o minuto sugerido e o vínculo com o plano da semana | Um único botão sólido, "Abrir em Hoje"; nenhuma atividade confirmada é alterada |
+| Próxima ação e justificativa | Hoje | A Próxima ação é o item pendente do Plano de hoje, como na Visão geral; a sugestão divergente (mesmo `recommendationId`) fica numa linha de apoio, "O diagnóstico também sugere". Sem item pendente, mostra a sugestão | Um único botão sólido, "Abrir em Hoje"; nenhuma atividade confirmada é alterada |
 | Plano da semana e capacidade | Planejamento (Metas) | Déficit contra o planejado e o botão "Ajustar plano" | Abre a prévia em Metas; nada é aplicado em Desempenho |
 | Resultado das recomendações | Aprovação (acompanhamento) | Até três resultados medidos, com a variação de uma métrica | Observação, sem atribuir causa |
-| Prontidão atual | Visão Geral | Valor "calculado agora", barra e tendência frente ao período anterior | O fechamento e as datas aparecem por extenso |
+| Prontidão atual | Visão Geral | O último fechamento (o mesmo número do cabeçalho), a prévia de hoje como diferença, barra e tendência | O fechamento e as datas aparecem por extenso |
 | Lacunas (Matriz, Balanço, Radar, Queda de retenção) | Desempenho → Diagnóstico | Os quatro blocos moram na subaba Diagnóstico | Radar usa a prioridade calculada; Matriz usa domínio e retenção |
 
 ## Inventário observado

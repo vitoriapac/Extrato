@@ -17,6 +17,9 @@ const BatchQuestionEntryModal = lazyView(() =>
   import('../modals/BatchQuestionEntryModal.js').then(module => module.BatchQuestionEntryModal)
 );
 
+/** Abre, de fora da barra, a caixa de colar (`paste`) ou o lote (`batch`). */
+export const QUICK_QUESTION_OPEN_EVENT = 'quick-question-open';
+
 export interface QuickQuestionEntryPayload {
   subjectId: string;
   topicId: string | null;
@@ -66,6 +69,21 @@ export function QuickQuestionEntryBar({
       setTopicId('');
     }
   }, [subjects, defaultSubjectId]);
+
+  // "Colar do TEC" e "Caderno misto" ficam no menu do cabeçalho, fora deste componente.
+  useEffect(() => {
+    const open = (event: Event) => {
+      setSubmitError(null);
+      if ((event as CustomEvent).detail === 'batch') setBatchOpen(Boolean(onSaveBatch));
+      else setPasteOpen(true);
+    };
+    document.addEventListener(QUICK_QUESTION_OPEN_EVENT, open);
+    return () => document.removeEventListener(QUICK_QUESTION_OPEN_EVENT, open);
+  }, [onSaveBatch]);
+
+  useEffect(() => {
+    if (pasteOpen) document.getElementById('quickQuestionPasteTextarea')?.focus();
+  }, [pasteOpen]);
 
   if (!subjects.length) return null;
 
@@ -181,9 +199,8 @@ export function QuickQuestionEntryBar({
           />
           {/* A sintaxe fica à vista: o exemplo do campo some ao digitar. */}
           <p id="quickQuestionShorthandHint" class="text-xs text-content-secondary m-0">
-            q resolvidas · c acertos ·{' '}
-            {scoringMode === 'certo-errado' ? 'b em branco · ' : ''}m minutos; banca e "ref"
-            (refeitas) são opcionais.
+            q resolvidas · c acertos · {scoringMode === 'certo-errado' ? 'b em branco · ' : ''}m
+            minutos; banca e "ref" (refeitas) são opcionais.
           </p>
         </div>
 
@@ -192,35 +209,6 @@ export function QuickQuestionEntryBar({
             <Icon name="bolt" size={14} class="icon-inline" />
             Registrar
           </Button>
-          <Button
-            id="quickQuestionPasteToggleBtn"
-            type="button"
-            variant="ghost"
-            size="small"
-            aria-expanded={pasteOpen}
-            onClick={() => {
-              setPasteOpen(!pasteOpen);
-              setSubmitError(null);
-            }}
-          >
-            <Icon name="clipboard-text" size={14} class="icon-inline" />
-            Colar TEC/QConcursos
-          </Button>
-          {onSaveBatch && (
-            <Button
-              id="quickQuestionBatchBtn"
-              type="button"
-              variant="ghost"
-              size="small"
-              onClick={() => {
-                setBatchOpen(true);
-                setSubmitError(null);
-              }}
-            >
-              <Icon name="list" size={14} class="icon-inline" />
-              Caderno misto (lote)
-            </Button>
-          )}
         </div>
       </form>
 
@@ -281,17 +269,27 @@ export function QuickQuestionEntryBar({
                   : parsedPaste.error
                 : 'Aguardando estatísticas coladas.'}
             </span>
-            <Button
-              id="quickQuestionPasteConfirmBtn"
-              type="button"
-              variant="secondary"
-              size="small"
-              disabled={!parsedPaste?.ok}
-              onClick={handleConfirmPaste}
-            >
-              <Icon name="check" size={14} class="icon-inline" />
-              Importar estatísticas
-            </Button>
+            <div class="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="small"
+                onClick={() => setPasteOpen(false)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                id="quickQuestionPasteConfirmBtn"
+                type="button"
+                variant="secondary"
+                size="small"
+                disabled={!parsedPaste?.ok}
+                onClick={handleConfirmPaste}
+              >
+                <Icon name="check" size={14} class="icon-inline" />
+                Importar estatísticas
+              </Button>
+            </div>
           </div>
         </div>
       )}
@@ -301,7 +299,7 @@ export function QuickQuestionEntryBar({
           data-testid="fresh-vs-retry-strip"
         >
           <span>
-            Últimos {freshVsRetryStats.windowDays}d:{' '}
+            Últimos {freshVsRetryStats.windowDays} dias, todas as provas:{' '}
             <strong>{freshVsRetryStats.freshPercent}% inéditas</strong> (
             {freshVsRetryStats.freshResolved}) ·{' '}
             <strong>{freshVsRetryStats.retryPercent}% refeitas</strong> (

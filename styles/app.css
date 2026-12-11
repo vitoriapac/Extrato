@@ -1734,6 +1734,7 @@ table.cal thead th{font-size:var(--text-xs)}
 .primary-nav-shell .tab-btn{flex:0 0 auto;white-space:nowrap}
 .overview-nav{position:sticky;top:var(--sticky-stack-height,52px);z-index:80;flex-wrap:nowrap;overflow-x:auto}
 [id^="overview-"]{scroll-margin-top:calc(var(--sticky-stack-height,52px) + var(--overview-nav-height,54px) + 16px)}
+:is(#agendaStatusTitle,#agendaTasksTitle,#agendaReviewsTitle,#questoesSectionHeading,#simuladosSectionHeading,#topicPerformanceCard){scroll-margin-top:calc(var(--sticky-stack-height,52px) + 72px)}
 
 @media(max-width:760px){
   .sticky-shell{top:0}
@@ -1850,6 +1851,7 @@ body.timer-focus-active .timer-context{display:none!important}
 #sessionModalOverlay .session-modal-duration{margin:0;color:var(--ink-soft);font:var(--text-micro) var(--font-data)}
 #sessionModalOverlay .session-modal-duration strong{color:var(--heading);font:600 16px var(--font-display)}
 #sessionModalOverlay .session-modal-duration-adjust{display:inline-flex;align-items:center;gap:8px;color:var(--ink-soft);font:600 var(--text-micro) var(--font-body)}
+#sessionModalOverlay .session-modal-duration-adjust:has([aria-invalid]){align-items:flex-start}
 #sessionModalOverlay .session-modal-duration-adjust input{width:76px;min-height:34px;padding:4px 8px;text-align:right;font:600 12px var(--font-data);color:var(--text-primary);background-color:var(--surface-card)}
 #sessionModalOverlay .session-modal-fields{display:grid;gap:10px;margin:0}
 #sessionModalOverlay .session-modal-fields>label,#sessionModalOverlay .session-activity-fields label{display:grid;gap:4px;color:var(--text-secondary);font-size:var(--text-micro)}
@@ -2252,6 +2254,13 @@ body.pip-timer-window{margin:0;min-height:100vh;background:var(--paper);color:va
 .subject-target-bulk{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-3) 0}.subject-target-bulk label{display:flex;align-items:center;gap:var(--space-2)}.subject-target-bulk input[type=number]{width:72px}.subject-target-editor table{min-width:760px}.subject-target-editor td input[type=number]{width:75px}.subject-target-editor td small{display:block;color:var(--text-secondary)}.subject-target-editor td:last-child{white-space:nowrap}.subject-target-editor td:last-child .btn{margin-right:var(--space-2)}
 .diagnosis-consolidated-list{display:grid;gap:var(--space-3)}.diagnosis-consolidated-list .consolidated-diagnosis-row{display:grid;gap:var(--space-3);padding:var(--space-4) 0;border-bottom:1px solid var(--paper-line)}.consolidated-diagnosis-row .diagnostic-row-identity small,.diagnostic-quality,.diagnostic-supporting{color:var(--text-secondary);font-size:12px}.consolidated-diagnosis-row .diagnostic-evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:var(--space-2);margin:0}.consolidated-diagnosis-row .diagnostic-evidence div{min-width:0}.consolidated-diagnosis-row .diagnostic-evidence dt{color:var(--text-secondary);font-size:var(--text-micro)}.consolidated-diagnosis-row .diagnostic-evidence dd{margin:0;font-weight:600}.consolidated-diagnosis-row .diagnostic-row-action{flex-wrap:wrap}
 .consolidated-diagnosis-row .diagnostic-row-heading>.status-badge{flex:0 0 auto;white-space:nowrap}
+/* Cada tópico da fila é uma linha de extrato: leitura, botão e "Detalhes", que aberto ocupa a linha de baixo. */
+.diagnosis-consolidated-list{gap:0}.diagnosis-consolidated-list .consolidated-diagnosis-row{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--space-2) var(--space-4);padding:var(--space-3) 0}
+.consolidated-diagnosis-row .diagnostic-row-heading{align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:var(--space-1) var(--space-3)}
+.consolidated-diagnosis-row .diagnostic-row-heading>strong{color:var(--text-primary);font:600 var(--text-small)/1.35 var(--font-body)}.diagnostic-reading>p{display:inline;margin:0}.diagnostic-reading>.diagnostic-quality::before{content:"· "}
+.consolidated-diagnosis-row .diagnostic-row-action{margin:0;padding:0;border:0}
+.consolidated-diagnosis-row>.diagnostic-detail{grid-column:3}.consolidated-diagnosis-row>.diagnostic-detail[open]{grid-column:1/-1}
+@media(max-width:600px){.diagnosis-consolidated-list .consolidated-diagnosis-row{grid-template-columns:minmax(0,1fr) auto}.diagnostic-reading{grid-column:1/-1}.consolidated-diagnosis-row>.diagnostic-detail{grid-column:2}.consolidated-diagnosis-row .diagnostic-row-action .btn{width:100%}}
 .consolidated-diagnosis-row .diagnostic-quality{margin:0}.diagnostic-detail{min-width:0}.diagnostic-detail>summary,.diagnostic-detail__method>summary{width:max-content;max-width:100%;min-height:var(--touch-target);padding:var(--space-3) 0;cursor:pointer;color:var(--heading);font-weight:600}.diagnostic-detail__body{display:grid;gap:var(--space-3);padding:var(--space-2) 0}.diagnostic-detail__body p{margin:0}.diagnostic-detail__method{border-top:1px solid var(--paper-line)}.diagnostic-detail__method p{margin:0 0 var(--space-2);color:var(--text-secondary);font-size:12px;line-height:1.5}.diagnostic-detail>summary:focus-visible,.diagnostic-detail__method>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .diagnostic-supporting ul{list-style:none;margin:var(--space-2) 0 0;padding:0}.diagnostic-supporting li{padding:var(--space-2) 0;border-bottom:1px solid var(--paper-line)}.diagnostic-supporting li>strong{color:var(--text-primary)}.diagnostic-supporting .diagnostic-evidence{margin-top:var(--space-2)}.diagnostic-detail__more>summary{min-height:var(--touch-target);padding:var(--space-3) 0;cursor:pointer;color:var(--heading);font-weight:600}.diagnostic-detail__more>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .diagnosis-method-details{margin-top:var(--space-4);border-top:1px solid var(--paper-line);padding-top:var(--space-3)}.diagnosis-method-details>summary{cursor:pointer;color:var(--heading);font-weight:600}
@@ -2996,7 +3005,7 @@ html[data-density="compact"] .subject-topic-row{padding-block:var(--space-2)}
 [data-essential="on"] .term-hint::before,.performance-reading .term-hint::before,#approvalDashboard .term-hint::before{content:"?"}
 /* Cronômetro parado fora do modo foco = "Sessão livre": só o contexto e Iniciar; no modo foco, o relógio 00:00 e controles adequados aparecem. */
 body:not(.timer-focus-active) .study-timer-card.is-idle .timer-display{display:none}
-.study-timer-card.is-idle :is(#timerResetBtn,#timerFinishBtn,#timerPipBtn){display:none}
+.study-timer-card.is-idle :is(#timerResetBtn,#timerFinishBtn,#timerPipBtn,#studyTimerNetHint){display:none}
 /* Sessão ativa em Hoje: blocos secundários recuam suavemente sem esconder dados. */
 body:not(.timer-focus-active) #panel-hoje:has(#study-timer.is-running) :is(.today-recommendation-card,.today-agenda-card,.today-metas-section,.today-more-details,#todayAlertsFold,#todayExecutionSummary){opacity:.72;transition:opacity var(--motion-duration,160ms) ease}
 body:not(.timer-focus-active) #panel-hoje:has(#study-timer.is-running) :is(.today-recommendation-card,.today-agenda-card,.today-metas-section,.today-more-details,#todayAlertsFold,#todayExecutionSummary):is(:hover,:focus-within){opacity:1}
@@ -3632,7 +3641,7 @@ body:not([data-active-tab]:not([data-active-tab="dashboard"])) .sticky-shell.is-
 #panel-agenda .mobile-filter-toggle{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:36px;margin-bottom:var(--space-3)}
 #panel-agenda #agendaFilters.responsive-filters{display:none}
 #panel-agenda #agendaFilters.responsive-filters.show{display:flex}
-@media(max-width:760px){#panel-agenda .mobile-filter-toggle{width:100%;min-height:44px}}
+@media(max-width:760px){#panel-agenda .mobile-filter-toggle{min-height:44px;margin-block:0}}
 
 /* Ao finalizar, o cronômetro volta a ficar ocioso, mas o lançamento da sessão mora nele: mantém o cartão no topo. */
 .today-layout-grid__main>#study-timer:has(>#sessionResult:not([hidden])){order:-1}
@@ -4015,8 +4024,8 @@ body:not(:has(#panel-dashboard.active)) .statement .mini-stats{display:none}
 .overview-signal,.overdue-group,.recommendation-impact{border-radius:var(--radius-control)}
 .stat-grid,.month-grid,.overdue-group{overflow:hidden}
 #panel-instrucoes :is(h3,h4){font-family:var(--font-display)}
-/* Barra de seções sem seletor no celular ficaria como uma caixa vazia. */
-@media(max-width:760px){.overview-nav:not(:has(.overview-nav-mobile)):not(:has(button)){display:none}.overview-nav:not(:has(.overview-nav-mobile)):has(button)>button{width:100%}}
+/* Celular: a barra de seções sem seletor vira uma faixa que rola de lado; o botão Filtros fica fixo à direita. */
+@media(max-width:760px){.overview-nav:not(:has(.overview-nav-mobile)){padding:0 4px;overflow:visible}.overview-nav:not(:has(.overview-nav-mobile))>.overview-nav-links{display:flex;flex:1 1 auto;gap:0;overflow-x:auto;scrollbar-width:none}.overview-nav-links>:is(a,button[role="tab"]){flex:0 0 auto;min-height:var(--touch-target);white-space:nowrap}}
 /* Duas colunas no celular: o item ímpar do fim ocupa a linha, sem célula vazia. */
 @media(max-width:460px){:is(.kpi-grid,.stat-grid)>:last-child:nth-child(odd){grid-column:1/-1}}
 /* Entre 761px e 1023px busca, Preferências e Instruções ficam só com o ícone, na linha das abas. */
@@ -4028,7 +4037,7 @@ body:not(:has(#panel-dashboard.active)) .statement .mini-stats{display:none}
 /* Toda dobra mostra a seta: display flex apagava o marcador nativo. */
 .performance-details>summary{display:list-item;padding-block:var(--space-3)}
 /* Prontidão: o número de hoje se lê sozinho e o número grande diz de quando é. */
-.readiness-today{display:block;color:var(--brand-on-header);font:600 var(--text-lg)/1.3 var(--font-body)}
+.readiness-today{display:block;font:500 var(--text-small)/1.4 var(--font-body)}
 .readiness-close-note{display:block;margin-bottom:4px}
 /* Celular: Buscar e Preferências numa linha; Instruções fica em Mais; o cabeçalho perde o que a faixa já diz. */
 @media(max-width:760px){
@@ -4041,8 +4050,8 @@ body:not(:has(#panel-dashboard.active)) .statement .mini-stats{display:none}
   .global-search-row .preferences-menu.is-open .preferences-menu__items{min-width:220px}
   .statement .statement-account{display:none}
 }
-/* Celular, Questões: formulário expresso logo abaixo do título; navegação por seções vem depois. */
-@media(max-width:760px){#panel-questoes.active{display:flex;flex-direction:column}#panel-questoes>.section-head.module-heading--section{order:0}#panel-questoes>#questionsMainContainer{order:1}#panel-questoes>.overview-nav{order:2;margin-top:var(--space-3);margin-bottom:var(--space-2)}}
+/* Celular, Questões: a faixa de seções vem antes do formulário; depois dele ela só apareceria no fim da página. */
+@media(max-width:760px){#panel-questoes.active{display:flex;flex-direction:column}#panel-questoes>.section-head.module-heading--section{order:0}#panel-questoes>#questionsMainContainer{order:2}#panel-questoes>.overview-nav{order:1;margin-bottom:var(--space-3)}}
 @media(max-width:600px){#panel-questoes .section-head.module-heading--section{display:grid;grid-template-columns:1fr 1fr;gap:8px}#panel-questoes .section-head.module-heading--section>.module-heading__title{grid-column:1/-1}#panel-questoes .section-head.module-heading--section .btn{width:100%;min-width:0}}
 @media(max-width:560px){
   .statement:not(.statement--compact) .statement-top{padding-bottom:4px;margin-bottom:6px}

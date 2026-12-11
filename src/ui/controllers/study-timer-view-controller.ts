@@ -116,8 +116,8 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
     const active = getActiveTimer();
     const subject = active.subjectId
       ? getSubjectName(active.subjectId)
-      : 'Disciplina não selecionada';
-    const topic = active.topicId ? getTopicName(active.topicId) : 'Tópico não selecionado';
+      : 'Sessão livre';
+    const topic = active.topicId ? getTopicName(active.topicId) : '';
     const activityLabels: Record<string, string> = {
       study: 'Estudo teórico',
       review: 'Revisão',
@@ -127,7 +127,7 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
     const minutes = Math.max(0, Number(active.targetMinutes) || 0);
 
     const titleEl = document.getElementById('timerFocusTitle');
-    if (titleEl) titleEl.textContent = `${subject} — ${topic}`;
+    if (titleEl) titleEl.textContent = [subject, topic].filter(Boolean).join(' — ');
 
     const subtitleEl = document.getElementById('timerFocusSubtitle');
     if (subtitleEl) {

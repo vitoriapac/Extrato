@@ -24,8 +24,8 @@
 <link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/tailwind.css?v=48f5794c6a35">
-<link rel="stylesheet" href="styles/app.css?v=48f5794c6a35">
+<link rel="stylesheet" href="styles/tailwind.css?v=28683aac9100">
+<link rel="stylesheet" href="styles/app.css?v=28683aac9100">
 <link rel="stylesheet" href="styles/print.css" media="print">
 </head>
 <body>
@@ -327,7 +327,7 @@
     <div id="todaySubtabsMount"></div>
 
     <div id="todaySub-hoje" data-today-subpanel="hoje" role="tabpanel" aria-labelledby="todayTab-hoje">
-    <p id="todayFocusModeNotice" class="text-xs text-content-secondary mt-0 mb-3" role="status" hidden>Foco na fila: só o plano, o cronômetro e os compromissos do dia. Desligue para ver sugestão, alertas e metas.</p>
+    <p id="todayFocusModeNotice" class="text-xs text-content-secondary mt-0 mb-3" role="status" hidden>Mostrando só o plano, o cronômetro e os compromissos de hoje. Desligue “Só o plano de hoje” para ver sugestão, alertas e metas.</p>
     <div class="today-layout-grid grid grid-cols-1 lg:grid-cols-12 items-start">
       <!-- COLUNA PRINCIPAL DE EXECUÇÃO (8 cols) -->
       <div class="today-layout-grid__col today-layout-grid__main lg:col-span-8">
@@ -654,7 +654,6 @@
     <div class="section-head module-heading module-heading--section">
       <h2 class="module-heading__title" id="questoesSectionHeading">Questões resolvidas</h2>
       <button class="btn ghost small" type="button" id="errorNotebookToggleBtn" data-testid="error-notebook-toggle" aria-pressed="false">Caderno de Erros (Flashcards)</button>
-      <button class="btn ghost small" id="addQuestaoRowBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-plus icon-inline" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Registro detalhado</button>
       <div id="questionsImportMenuMount"></div>
       <label for="questionsImportFile" class="sr-only">Importar arquivo CSV de questões</label>
       <input type="file" id="questionsImportFile" accept=".csv,text/csv,.tsv,text/tab-separated-values" hidden>
@@ -864,7 +863,7 @@
   <link rel="modulepreload" href="src/chunks/chunk-GWBB6BCH.js">
   <link rel="modulepreload" href="src/chunks/chunk-ILNXBPTS.js">
   <link rel="modulepreload" href="src/chunks/chunk-U2TWLUJE.js">
-  <script type="module" src="src/app.bundle.js?v=48f5794c6a35"></script>
+  <script type="module" src="src/app.bundle.js?v=28683aac9100"></script>
   <script src="src/pwa.js"></script>
 </body>
 </html>

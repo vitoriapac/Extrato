@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { mountPreact } from '../preact-mount.js';
 import { READINESS_ON_TRACK_MIN } from '../../domain/analytics/approval-metrics.js';
+import { readinessPreviewText } from '../../application/analytics/build-header-view-model.js';
 import { RingGauge, Sparkline } from '../primitives/charts/charts.js';
 
 // Each missing readiness factor links to the action that produces its evidence (F8).
@@ -27,7 +28,9 @@ function ReadinessSubContent({ readiness }: { readiness: Record<string, any> }):
         <span class="readiness-close-note">
           Fechamento de {dd}/{mm}
         </span>
-        <strong class="readiness-today">Prévia de hoje: {readiness.preview}/100</strong>{' '}
+        <strong class="readiness-today">
+          {readinessPreviewText(readiness.preview, readiness.value)}
+        </strong>{' '}
       </>
     ) : null;
 

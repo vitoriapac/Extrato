@@ -17,11 +17,6 @@ const brief = (over = {}, current = {}) => ({
   },
   ...over,
 });
-const action = {
-  action: { recommendationId: 'r1' },
-  topicName: 'Juros simples',
-  subjectName: 'Matemática',
-};
 // Uma duração ("12h 38min") conta como um número.
 const numbers = summary =>
   (
@@ -31,19 +26,19 @@ const numbers = summary =>
       .match(/\d+(?:[.,]\d+)?|#/g) || []
   ).length;
 
-test('semana normal: feito, sinal e ação, com a ação da Leitura e até três números', () => {
-  const summary = buildWeekSummary({ brief: brief(), nextBestAction: action });
+test('semana normal: feito e sinal, sem repetir a sugestão da Leitura, e até três números', () => {
+  const summary = buildWeekSummary({ brief: brief() });
   assert.equal(summary.kind, 'normal');
-  assert.equal(summary.paragraphs.length, 3);
+  assert.equal(summary.paragraphs.length, 2);
   assert.match(summary.paragraphs[0], /Você estudou 12 h 38 min em 6 dias, um pouco abaixo do que o plano previa\./);
   assert.match(summary.paragraphs[1], /O acerto em questões foi 73,0%\./);
-  assert.match(summary.paragraphs[2], /A sugestão do diagnóstico é Juros simples \(Matemática\); o Plano de hoje e a Próxima ação ficam em Hoje\./);
+  assert.doesNotMatch(summary.paragraphs.join(' '), /sugestão do diagnóstico/);
   assert.ok(numbers(summary) <= 3);
 });
 
 test('acima e abaixo do plano mudam só a cláusula do plano', () => {
-  const above = buildWeekSummary({ brief: brief({}, { planFulfillmentPct: 140 }), nextBestAction: action });
-  const below = buildWeekSummary({ brief: brief({}, { planFulfillmentPct: 50 }), nextBestAction: action });
+  const above = buildWeekSummary({ brief: brief({}, { planFulfillmentPct: 140 }) });
+  const below = buildWeekSummary({ brief: brief({}, { planFulfillmentPct: 50 }) });
   assert.equal(above.kind, 'above_plan');
   assert.match(above.paragraphs[0], /mais do que o plano previa/);
   assert.equal(below.kind, 'below_plan');
@@ -51,7 +46,7 @@ test('acima e abaixo do plano mudam só a cláusula do plano', () => {
 });
 
 test('amostra pequena: a frase diz isso e o acerto não aparece', () => {
-  const summary = buildWeekSummary({ brief: brief({}, { resolved: 12, accuracy: 58 }), nextBestAction: action });
+  const summary = buildWeekSummary({ brief: brief({}, { resolved: 12, accuracy: 58 }) });
   assert.equal(summary.kind, 'small_sample');
   assert.match(summary.paragraphs[1], /Poucas questões na semana \(menos de 30\)/);
   assert.ok(!summary.paragraphs.join(' ').includes('58%'));
@@ -60,7 +55,6 @@ test('amostra pequena: a frase diz isso e o acerto não aparece', () => {
 test('sem plano: nota de ritmo sem referência e nenhuma cláusula de plano', () => {
   const summary = buildWeekSummary({
     brief: brief({}, { plannedMinutes: 0, planFulfillmentPct: null }),
-    nextBestAction: action,
   });
   assert.equal(summary.kind, 'no_plan');
   assert.doesNotMatch(summary.paragraphs[0], /plano previa/);
@@ -68,22 +62,21 @@ test('sem plano: nota de ritmo sem referência e nenhuma cláusula de plano', ()
 });
 
 test('sem estudo: um parágrafo só, sem culpa', () => {
-  const summary = buildWeekSummary({ brief: brief({ hasActivity: false }), nextBestAction: null });
+  const summary = buildWeekSummary({ brief: brief({ hasActivity: false }) });
   assert.equal(summary.kind, 'no_study');
   assert.deepEqual(summary.paragraphs, [
     'Nenhuma sessão nos últimos 7 dias. O Plano de hoje está em Hoje.',
   ]);
 });
 
-test('sem ação calculada, remete a Hoje; o mesmo estado gera o mesmo texto', () => {
-  const a = buildWeekSummary({ brief: brief(), nextBestAction: null });
-  const b = buildWeekSummary({ brief: brief(), nextBestAction: null });
-  assert.equal(a.paragraphs.at(-1), 'O Plano de hoje está em Hoje.');
+test('o mesmo estado gera o mesmo texto', () => {
+  const a = buildWeekSummary({ brief: brief() });
+  const b = buildWeekSummary({ brief: brief() });
   assert.deepEqual(a, b);
 });
 
 test('o bloco mostra o selo "7 dias", as datas e nenhum cartão antigo', () => {
-  const html = renderWeekSummary(buildWeekSummary({ brief: brief(), nextBestAction: action }));
+  const html = renderWeekSummary(buildWeekSummary({ brief: brief() }));
   assert.match(html, /data-window="sevenDays"/);
   assert.match(html, /08\/11 a 14\/11/);
   assert.match(html, /id="bloco-resumo"/);
@@ -92,6 +85,6 @@ test('o bloco mostra o selo "7 dias", as datas e nenhum cartão antigo', () => {
 });
 
 test('na faixa de 100% a 110% a cláusula diz "no que o plano previa"', () => {
-  const on = buildWeekSummary({ brief: brief({}, { planFulfillmentPct: 105 }), nextBestAction: action });
+  const on = buildWeekSummary({ brief: brief({}, { planFulfillmentPct: 105 }) });
   assert.match(on.paragraphs[0], /no que o plano previa/);
 });

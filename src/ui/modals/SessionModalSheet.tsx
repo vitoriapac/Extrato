@@ -27,6 +27,9 @@ export interface SessionModalSheetProps {
   activityHint: string;
   durationFormatted: string;
   durationMinutesValue: string;
+  durationError?: string;
+  /** Registro sem cronômetro: o tempo é obrigatório e "Descartar" vira "Cancelar". */
+  manual?: boolean;
   durationMinutesPlaceholder: string;
   subjectOptions: SelectOption[];
   topicOptions: SelectOption[];
@@ -122,6 +125,8 @@ export function SessionModalSheet({
   activityHint,
   durationFormatted,
   durationMinutesValue,
+  durationError,
+  manual = false,
   durationMinutesPlaceholder,
   subjectOptions,
   topicOptions,
@@ -184,7 +189,7 @@ export function SessionModalSheet({
       onClose={onDismiss}
       restoreFocusOnClose={restoreFocusOnClose}
       maxWidth="lg"
-      title="Registrar sessão de estudo"
+      title={manual ? 'Registrar sessão manual' : 'Registrar sessão de estudo'}
       titleId="sessionModalTitle"
       description={activityHint}
       descriptionId="sessionModalActivityHint"
@@ -203,7 +208,7 @@ export function SessionModalSheet({
       footer={
         <>
           <Button id="sessionModalSkipBtn" variant="ghost" size="small" onClick={onSkip}>
-            Descartar sessão
+            {manual ? 'Cancelar' : 'Descartar sessão'}
           </Button>
           <Button
             id="sessionModalSaveBtn"
@@ -219,15 +224,21 @@ export function SessionModalSheet({
     >
       <div key={sessionKey} class="min-w-0">
         <div class="session-modal-duration-row">
-          <p class="session-modal-duration">
-            Tempo registrado: <strong id="sessionModalDuration">{durationFormatted}</strong>
-          </p>
+          {!manual && (
+            <p class="session-modal-duration">
+              Tempo registrado: <strong id="sessionModalDuration">{durationFormatted}</strong>
+            </p>
+          )}
           <InputField
             id="sessionModalDurationMinutes"
-            label="Ajustar (min)"
-            className="session-modal-duration-adjust"
+            label={manual ? 'Tempo estudado (min)' : 'Corrigir tempo (min)'}
+            error={durationError}
+            required={manual}
+            inputMode="numeric"
+            className={manual ? '' : 'session-modal-duration-adjust'}
             inputClassName="session-detail-control"
-            size="compact"
+            size={manual ? 'default' : 'compact'}
+            fullWidth={manual}
             type="number"
             aria-label="Duração em minutos"
             min={1}

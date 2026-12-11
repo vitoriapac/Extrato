@@ -48,7 +48,7 @@ export function renderPedagogicalMatrixSection(
       })
       .join('')}</ol>`;
     const methodNote = `<p class="analytics-note mt-2" data-matrix-method="true">Critérios dos quadrantes: Domínio ≥ ${formatDecimal(thresholdMastery)}/100 e Retenção ≥ ${formatDecimal(thresholdRetention)}/100. A retenção estima a estabilidade da memória combinando revisões no prazo, acertos recentes e recência — não é sinônimo simples de acerto.</p>`;
-    matrixSection = `<section class="performance-block" id="bloco-matriz" aria-label="Matriz de Domínio versus Retenção">
+    const body = `
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
         <div class="min-w-0">
           <h3 class="m-0">Matriz Pedagógica: Domínio × Retenção</h3>
@@ -61,8 +61,9 @@ export function renderPedagogicalMatrixSection(
           <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red inline-block"></span>Vulnerabilidade Crítica: ${counts.critical}</span>
         </div>
       </div>
-      ${matrixChart ? `<div class="matrix-chart-scroll mt-3 overflow-x-auto">${matrixChart}</div>` : ''}${matrixRanked}${withoutEvidenceNote}${methodNote}
-    </section>`;
+      ${matrixChart ? `<div class="matrix-chart-scroll mt-3 overflow-x-auto">${matrixChart}</div>` : ''}${matrixRanked}${withoutEvidenceNote}${methodNote}`;
+    // Sem dispersão a matriz não decide nada: fica recolhida até a pessoa pedir.
+    matrixSection = `<section class="performance-block" id="bloco-matriz" aria-label="Matriz de Domínio versus Retenção">${scattered ? body : `<details class="matrix-fold"><summary>Domínio × retenção por disciplina · todas em prioridade alta</summary>${body}</details>`}</section>`;
   }
 
   return matrixSection;

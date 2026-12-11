@@ -289,6 +289,7 @@ test('modo Essencial: sem evidência a Semana mostra linhas de bloqueio; com dad
   await page.setViewportSize({ width: 1440, height: 900 });
   await openDemo(page);
   await openPlanningSubtab(page, 'semana');
+  await page.locator('#metasSub-semana .week-details > summary').click();
   const priorities = page.locator('#metasSub-semana .metas-priority-summary');
   await page.evaluate(() => document.documentElement.setAttribute('data-essential', 'on'));
   await expect(priorities).toBeVisible();

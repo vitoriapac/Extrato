@@ -172,7 +172,7 @@ test('card do Diagnóstico: ação tonal (repetida na lista), as demais discreta
   const buttons = html => html.match(/<button class="btn [a-z ]*"/g);
   assert.deepEqual(buttons(warning), ['<button class="btn tonal small"', '<button class="btn tertiary small"', '<button class="btn tertiary small"']);
   assert.match(warning, /aria-label="Iniciar revisão: Tópico"/);
-  assert.match(warning, /<summary aria-label="Mais ações: Tópico">/);
+  assert.match(warning, /<summary aria-label="Detalhes: Tópico">/);
   assert.doesNotMatch(warning, /status-badge--warning"[^>]*><svg/);
   assert.match(danger, /status-badge--danger"[^>]*><svg/);
 });

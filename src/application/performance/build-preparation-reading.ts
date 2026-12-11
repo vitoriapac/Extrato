@@ -1,5 +1,5 @@
 import { isStrategicGap } from '../../domain/strategy/config.js';
-import { displayReadinessValue } from '../analytics/build-header-view-model.js';
+import { displayReadinessValue, readinessPreviewText } from '../analytics/build-header-view-model.js';
 import { formatReadableMinutes as formatStudyMinutes } from './build-weekly-performance-brief.js';
 import { formatDateBR } from '../../core/format-date.js';
 
@@ -17,7 +17,12 @@ export type ReadinessVerdict = { state: 'down' | 'steady' | 'up'; text: string }
 export interface PreparationReading {
   howAmI: {
     readiness: {
+      /** Número principal: o último fechamento (o mesmo do cabeçalho) ou, sem fechamento recente, o cálculo de hoje. */
       value: number;
+      /** De quando é o número principal. */
+      asOf: string;
+      /** Prévia de hoje frente ao fechamento; nula quando o número principal já é o de hoje. */
+      preview: string | null;
       detail: string | null;
       /** Tendência frente ao período anterior; sem causa. */
       verdict: ReadinessVerdict;
@@ -35,6 +40,8 @@ export interface PreparationReading {
   pulling: Array<{ text: string; link: PreparationLink | null }>;
   whatToDo: {
     state: string;
+    /** Próxima ação do Plano de hoje, quando é outra que não a sugestão do diagnóstico. */
+    planned: string | null;
     /** Mesma ação e mesmo ID da recomendação de Hoje. */
     action: {
       recommendationId: string | null;
@@ -72,6 +79,8 @@ export function buildPreparationReading({
   weeklyBrief = null,
   readinessChange = null,
   nextBestAction = null,
+  plannedItem = null,
+  lastClose = null,
   candidates = [],
   diagnosisOrder = [],
   subjectAccuracy = {},
@@ -84,6 +93,10 @@ export function buildPreparationReading({
   weeklyBrief?: Row | null;
   readinessChange?: Row | null;
   nextBestAction?: Row | null;
+  /** Atividade pendente do Plano de hoje: a Próxima ação das outras telas. */
+  plannedItem?: Row | null;
+  /** O fechamento que o cabeçalho mostra; sem ele, o número principal é o de hoje. */
+  lastClose?: { score: number; date: string } | null;
   candidates?: Row[];
   /** Ids dos tópicos na ordem dos cards do Diagnóstico; desempata a pontuação igual do mesmo jeito. */
   diagnosisOrder?: string[];
@@ -108,12 +121,16 @@ export function buildPreparationReading({
     isDemoMode !== undefined
       ? Boolean(isDemoMode)
       : String(pair?.current?.id || '').startsWith('demo-readiness-');
+  const demoNote = demoClosing ? ' Na demonstração, os fechamentos são fictícios.' : '';
+  // Com o fechamento como número principal, a diferença de hoje já aparece ao lado dele.
   const closingNote = closingDiffers
-    ? ` Hoje: ${formatSignedPoints(readinessValue! - Number(pair!.current.score))} frente a esse fechamento.${demoClosing ? ' Na demonstração, os fechamentos são fictícios.' : ''}`
+    ? lastClose
+      ? demoNote
+      : ` Hoje: ${formatSignedPoints(readinessValue! - Number(pair!.current.score))} frente a esse fechamento.${demoNote}`
     : '';
   // A tendência usa os dois últimos fechamentos (independente do período); sem o campo novo, cai no delta do período.
   const closingDelta = model.readinessClosingDelta !== undefined ? model.readinessClosingDelta : model.readinessDelta;
-  const readinessDetailBase =
+  let readinessDetailBase =
     closingDelta != null && pair?.current && pair?.previous
       ? `Último fechamento (${formatDateBR(pair.current.date)}): ${pair.current.score}${
           closingDelta === 0
@@ -123,7 +140,12 @@ export function buildPreparationReading({
       : pair?.current
         ? `Último fechamento (${formatDateBR(pair.current.date)}): ${pair.current.score}.`
         : null;
-  const readinessDetail = readinessDetailBase ? readinessDetailBase + closingNote : null;
+  if (lastClose && pair?.current && readinessDetailBase)
+    readinessDetailBase =
+      closingDelta != null && pair.previous
+        ? `${closingDelta > 0 ? '+' : closingDelta < 0 ? '−' : ''}${Math.abs(closingDelta)} ${Math.abs(closingDelta) === 1 ? 'ponto' : 'pontos'} frente ao fechamento anterior.`
+        : '';
+  const readinessDetail = `${readinessDetailBase || ''}${closingNote}`.trim() || null;
   const delta = finite(closingDelta);
   const readinessVerdict: ReadinessVerdict =
     delta == null
@@ -133,7 +155,7 @@ export function buildPreparationReading({
             state: 'steady',
             // Estável entre os fechamentos, mas o valor de hoje pode ter se movido: diz as duas coisas numa frase só.
             text:
-              closingDiffers && Math.abs(readinessValue! - Number(pair!.current.score)) > 1
+              !lastClose && closingDiffers && Math.abs(readinessValue! - Number(pair!.current.score)) > 1
                 ? `Tendência entre os dois últimos fechamentos: estável; hoje, ${formatSignedPoints(readinessValue! - Number(pair!.current.score))} desde o último`
                 : 'Tendência entre os dois últimos fechamentos: estável',
           }
@@ -201,6 +223,12 @@ export function buildPreparationReading({
 
   // O que fazer: a ação é a de Hoje; aqui só se mede contra o plano.
   const best = nextBestAction;
+  const planned =
+    plannedItem &&
+    best?.action &&
+    (plannedItem.subjectId !== best.action.subjectId || plannedItem.topicId !== best.action.topicId)
+      ? `${plannedItem.topicName || 'Tópico'}${plannedItem.subjectName ? ` (${plannedItem.subjectName})` : ''}${finite(plannedItem.plannedMinutes) ? `, ${formatStudyMinutes(plannedItem.plannedMinutes)}` : ''}`
+      : null;
   let action: PreparationReading['whatToDo']['action'] = null;
   if (best?.action) {
     const minutes = finite(best.action.suggestedMinutes);
@@ -228,7 +256,7 @@ export function buildPreparationReading({
   if (!best?.activePlanId) evidence.push('Sem plano ativo: registre um plano para medir o ritmo.');
   const deficit =
     week && week.plannedMinutes > week.studiedMinutes
-      ? `Faltam ${formatStudyMinutes(week.plannedMinutes - week.studiedMinutes)} para igualar o volume planejado nos últimos 7 dias.`
+      ? `Nos últimos 7 dias, você estudou ${formatStudyMinutes(week.plannedMinutes - week.studiedMinutes)} a menos do que planejou.`
       : null;
 
   // O que já está firme: só números com evidência (10 questões na disciplina), sem elogio vazio.
@@ -256,7 +284,15 @@ export function buildPreparationReading({
     howAmI: {
       readiness:
         readinessValue != null
-          ? { value: readinessValue, detail: readinessDetail, verdict: readinessVerdict }
+          ? {
+              value: lastClose ? lastClose.score : readinessValue,
+              asOf: lastClose
+                ? `fechamento de ${formatDateBR(lastClose.date)}`
+                : 'hoje (prévia do próximo fechamento)',
+              preview: lastClose ? readinessPreviewText(readinessValue, lastClose.score) : null,
+              detail: readinessDetail,
+              verdict: readinessVerdict,
+            }
           : null,
       projection:
         projectionText && low != null && high != null
@@ -273,6 +309,7 @@ export function buildPreparationReading({
     steady,
     whatToDo: {
       state: best?.state || 'INSUFFICIENT_EVIDENCE',
+      planned,
       action,
       reason: action ? null : best?.reason || null,
       deficit,

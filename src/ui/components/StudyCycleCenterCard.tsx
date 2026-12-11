@@ -7,6 +7,7 @@ import { PENDING_SUBJECT_PREFIX } from '../../domain/tools/cycle-handoff.js';
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Card } from '../primitives/card.js';
+import { Collapsible } from '../primitives/collapsible.js';
 import { Icon } from '../primitives/icon.js';
 import { InputField } from '../primitives/input-field.js';
 import { SelectField } from '../primitives/select-field.js';
@@ -75,9 +76,16 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
   const pendingShareIds = subjectShares
     .map(share => share.subjectId)
     .filter(id => id.startsWith(PENDING_SUBJECT_PREFIX))
-    .sort((a, b) => Number(a.slice(PENDING_SUBJECT_PREFIX.length)) - Number(b.slice(PENDING_SUBJECT_PREFIX.length)));
+    .sort(
+      (a, b) =>
+        Number(a.slice(PENDING_SUBJECT_PREFIX.length)) -
+        Number(b.slice(PENDING_SUBJECT_PREFIX.length))
+    );
   const donutSubjects = pendingShareIds.length
-    ? assignSubjectColors<{ id?: string; color?: unknown }>([...subjects.map(s => ({ id: s.id, color: s.color })), ...pendingShareIds.map(id => ({ id }))])
+    ? assignSubjectColors<{ id?: string; color?: unknown }>([
+        ...subjects.map(s => ({ id: s.id, color: s.color })),
+        ...pendingShareIds.map(id => ({ id })),
+      ])
     : subjects;
 
   return (
@@ -104,7 +112,11 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Modo de execução em Hoje">
+        <div
+          class="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Modo de execução em Hoje"
+        >
           <Button
             variant={executionMode === 'sequence' ? 'tonal' : 'secondary'}
             size="small"
@@ -152,7 +164,11 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <Button variant="ghost" size="small" onClick={props.onToggleCyclePause}>
-              <Icon name={cycle.status === 'paused' ? 'play' : 'pause'} size={13} class="icon-inline" />
+              <Icon
+                name={cycle.status === 'paused' ? 'play' : 'pause'}
+                size={13}
+                class="icon-inline"
+              />
               <span>{cycle.status === 'paused' ? 'Retomar ciclo' : 'Pausar ciclo'}</span>
             </Button>
             <Button variant="secondary" size="small" onClick={props.onGoToTodayCycle}>
@@ -163,168 +179,182 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
         </div>
       )}
 
-      <div class="pt-4 border-t border-border-subtle flex flex-wrap items-end gap-4 text-xs">
-        <SelectField
-          label="Distribuição do ciclo"
-          size="compact"
-          aria-label="Modo de distribuição na central do ciclo"
-          value={cycleDraft.mode}
-          onChange={e =>
-            props.onChangeCycleDraftConfig(
-              e.currentTarget.value as StudyCycleMode,
-              cycleDraft.blockDurationMinutes
-            )
-          }
-          options={[
-            { value: 'adaptive', label: 'Adaptativo (pesos e prioridades)' },
-            { value: 'balanced', label: 'Equilibrado (igual por disciplina)' },
-            { value: 'manual', label: 'Manual (ordem personalizada)' },
-          ]}
-        />
+      <Collapsible
+        className="cycle-config"
+        title={cycle ? 'Ajustar o ciclo' : 'Montar um ciclo'}
+        density="compact"
+        keepMounted
+        defaultOpen={fromTool}
+      >
+        <div class="flex flex-wrap items-end gap-4 text-xs mb-4">
+          <SelectField
+            label="Distribuição do ciclo"
+            size="compact"
+            aria-label="Modo de distribuição na central do ciclo"
+            value={cycleDraft.mode}
+            onChange={e =>
+              props.onChangeCycleDraftConfig(
+                e.currentTarget.value as StudyCycleMode,
+                cycleDraft.blockDurationMinutes
+              )
+            }
+            options={[
+              { value: 'adaptive', label: 'Adaptativo (pesos e prioridades)' },
+              { value: 'balanced', label: 'Equilibrado (igual por disciplina)' },
+              { value: 'manual', label: 'Manual (ordem personalizada)' },
+            ]}
+          />
 
-        <InputField
-          label={`Duração do bloco (${formatPlanMinutes(cycleDraft.blockDurationMinutes)})`}
-          size="compact"
-          inputClassName="font-data"
-          type="number"
-          min={15}
-          max={120}
-          step={5}
-          aria-label="Duração padrão do bloco na central do ciclo em minutos"
-          value={cycleDraft.blockDurationMinutes}
-          onInput={e =>
-            props.onChangeCycleDraftConfig(
-              cycleDraft.mode,
-              Math.max(15, Math.min(120, Number(e.currentTarget.value) || 60))
-            )
-          }
-        />
-      </div>
+          <InputField
+            label={`Duração do bloco (${formatPlanMinutes(cycleDraft.blockDurationMinutes)})`}
+            size="compact"
+            inputClassName="font-data"
+            type="number"
+            min={15}
+            max={120}
+            step={5}
+            aria-label="Duração padrão do bloco na central do ciclo em minutos"
+            value={cycleDraft.blockDurationMinutes}
+            onInput={e =>
+              props.onChangeCycleDraftConfig(
+                cycleDraft.mode,
+                Math.max(15, Math.min(120, Number(e.currentTarget.value) || 60))
+              )
+            }
+          />
+        </div>
 
-      {cycleDraft.preview && (
-        <div class="space-y-4 text-xs">
-          {fromTool && (
-            <div
-              class="space-y-2 rounded-default border border-border-subtle bg-surface-subtle p-3"
-              data-cycle-tool-draft="true"
-              tabIndex={-1}
-              role="status"
-            >
-              <p class="m-0 text-content-primary">
-                <strong>Ciclo trazido do gerador.</strong> Nada foi salvo ainda: confira a ordem e
-                confirme para usá-lo.
-              </p>
-              {pendingNames.length > 0 && (
-                <p class="m-0 text-content-secondary">
-                  Ao confirmar, {pendingNames.length === 1 ? 'esta disciplina nova será criada' : `estas ${pendingNames.length} disciplinas novas serão criadas`}:{' '}
-                  <strong class="text-content-primary">{pendingNames.join(', ')}</strong>.
+        {cycleDraft.preview && (
+          <div class="space-y-4 text-xs">
+            {fromTool && (
+              <div
+                class="space-y-2 rounded-default border border-border-subtle bg-surface-subtle p-3"
+                data-cycle-tool-draft="true"
+                tabIndex={-1}
+                role="status"
+              >
+                <p class="m-0 text-content-primary">
+                  <strong>Ciclo trazido do gerador.</strong> Nada foi salvo ainda: confira a ordem e
+                  confirme para usá-lo.
                 </p>
-              )}
-              {props.onDiscardToolDraft && (
-                <Button variant="tertiary" size="small" onClick={props.onDiscardToolDraft}>
-                  Descartar prévia do gerador
-                </Button>
-              )}
-            </div>
-          )}
-          <p class="m-0 text-content-secondary">
-            Prévia não destrutiva:{' '}
-            <strong class="text-content-primary font-data">
-              {cycleDraft.preview.blocksCount} blocos
-            </strong>{' '}
-            · <span class="font-data">{formatPlanMinutes(cycleDraft.preview.totalDurationMinutes)}</span>{' '}
-            por volta completa.
-          </p>
-
-          {subjectShares.length > 0 && (
-            <StudyCycleDonut
-              shares={subjectShares}
-              subjects={donutSubjects}
-              size={160}
-              strokeWidth={18}
-              centerLabel="por volta"
-              maxVisibleLegend={4}
-            />
-          )}
-
-          {copilotHint && (
-            <p
-              class="m-0 text-xs text-content-secondary py-1 flex items-start gap-2"
-              data-cycle-copilot-hint="true"
-            >
-              <Icon name="compass" size={14} class="icon-inline text-accent shrink-0 mt-0.5" />
-              <span>{copilotHint}</span>
-            </p>
-          )}
-
-          {draftBlocks.length > 0 && (
-            <div class="space-y-2">
-              {!isManualMode && !showAllBlocks ? (
-                <div class="flex flex-wrap items-center gap-4">
-                  <Button
-                    variant="tertiary"
-                    size="small"
-                    aria-expanded={false}
-                    onClick={() => setShowAllBlocks(true)}
-                  >
-                    Ver sequência de {draftBlocks.length} blocos
+                {pendingNames.length > 0 && (
+                  <p class="m-0 text-content-secondary">
+                    Ao confirmar,{' '}
+                    {pendingNames.length === 1
+                      ? 'esta disciplina nova será criada'
+                      : `estas ${pendingNames.length} disciplinas novas serão criadas`}
+                    : <strong class="text-content-primary">{pendingNames.join(', ')}</strong>.
+                  </p>
+                )}
+                {props.onDiscardToolDraft && (
+                  <Button variant="tertiary" size="small" onClick={props.onDiscardToolDraft}>
+                    Descartar prévia do gerador
                   </Button>
-                  <Button
-                    variant="tertiary"
-                    size="small"
-                    onClick={() =>
+                )}
+              </div>
+            )}
+            <p class="m-0 text-content-secondary">
+              Prévia não destrutiva:{' '}
+              <strong class="text-content-primary font-data">
+                {cycleDraft.preview.blocksCount} blocos
+              </strong>{' '}
+              ·{' '}
+              <span class="font-data">
+                {formatPlanMinutes(cycleDraft.preview.totalDurationMinutes)}
+              </span>{' '}
+              por volta completa.
+            </p>
+
+            {subjectShares.length > 0 && (
+              <StudyCycleDonut
+                shares={subjectShares}
+                subjects={donutSubjects}
+                size={160}
+                strokeWidth={18}
+                centerLabel="por volta"
+                maxVisibleLegend={4}
+              />
+            )}
+
+            {copilotHint && (
+              <p
+                class="m-0 text-xs text-content-secondary py-1 flex items-start gap-2"
+                data-cycle-copilot-hint="true"
+              >
+                <Icon name="compass" size={14} class="icon-inline text-accent shrink-0 mt-0.5" />
+                <span>{copilotHint}</span>
+              </p>
+            )}
+
+            {draftBlocks.length > 0 && (
+              <div class="space-y-2">
+                {!isManualMode && !showAllBlocks ? (
+                  <div class="flex flex-wrap items-center gap-4">
+                    <Button
+                      variant="tertiary"
+                      size="small"
+                      aria-expanded={false}
+                      onClick={() => setShowAllBlocks(true)}
+                    >
+                      Ver sequência de {draftBlocks.length} blocos
+                    </Button>
+                    <Button
+                      variant="tertiary"
+                      size="small"
+                      onClick={() =>
+                        props.onChangeCycleDraftConfig('manual', cycleDraft.blockDurationMinutes)
+                      }
+                    >
+                      Personalizar ordem (modo Manual)
+                    </Button>
+                  </div>
+                ) : (
+                  <StudyCycleBlockList
+                    blocks={draftBlocks}
+                    isManualMode={isManualMode}
+                    onMoveBlock={props.onMoveCycleDraftBlock}
+                    onEnableManualMode={() =>
                       props.onChangeCycleDraftConfig('manual', cycleDraft.blockDurationMinutes)
                     }
-                  >
-                    Personalizar ordem (modo Manual)
-                  </Button>
-                </div>
-              ) : (
-                <StudyCycleBlockList
-                  blocks={draftBlocks}
-                  isManualMode={isManualMode}
-                  onMoveBlock={props.onMoveCycleDraftBlock}
-                  onEnableManualMode={() =>
-                    props.onChangeCycleDraftConfig('manual', cycleDraft.blockDurationMinutes)
-                  }
-                  maxVisible={DEFAULT_VISIBLE_BLOCKS}
-                  showAll={showAllBlocks}
-                  onToggleShowAll={() => setShowAllBlocks(prev => !prev)}
-                />
-              )}
-            </div>
-          )}
-
-          {cycleDraft.preview.errors.length > 0 && (
-            <p class="m-0 text-red">{cycleDraft.preview.errors[0]}</p>
-          )}
-
-          <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border-subtle">
-            <div class="flex flex-wrap items-center gap-2">
-              <Button
-                variant="secondary"
-                size="small"
-                disabled={!cycleDraft.preview.valid}
-                onClick={props.onConfirmCycleDraft}
-              >
-                <Icon name="check" size={13} class="icon-inline" />
-                <span>Confirmar nova versão do ciclo</span>
-              </Button>
-              {cycle &&
-                (cycleDraft.mode !== (cycle.mode || 'adaptive') ||
-                  cycleDraft.blockDurationMinutes !==
-                    (cycle.blocks?.[0]?.durationMinutes || 60)) && (
-                  <Badge variant="warning" icon={false}>
-                    Prévia alterada
-                  </Badge>
+                    maxVisible={DEFAULT_VISIBLE_BLOCKS}
+                    showAll={showAllBlocks}
+                    onToggleShowAll={() => setShowAllBlocks(prev => !prev)}
+                  />
                 )}
+              </div>
+            )}
+
+            {cycleDraft.preview.errors.length > 0 && (
+              <p class="m-0 text-red">{cycleDraft.preview.errors[0]}</p>
+            )}
+
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border-subtle">
+              <div class="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="small"
+                  disabled={!cycleDraft.preview.valid}
+                  onClick={props.onConfirmCycleDraft}
+                >
+                  <Icon name="check" size={13} class="icon-inline" />
+                  <span>Confirmar nova versão do ciclo</span>
+                </Button>
+                {cycle &&
+                  (cycleDraft.mode !== (cycle.mode || 'adaptive') ||
+                    cycleDraft.blockDurationMinutes !==
+                      (cycle.blocks?.[0]?.durationMinutes || 60)) && (
+                    <Badge variant="warning" icon={false}>
+                      Prévia alterada
+                    </Badge>
+                  )}
+              </div>
+              <span class="text-xs text-content-secondary">
+                Nova versão preserva voltas e sessões anteriores.
+              </span>
             </div>
-            <span class="text-xs text-content-secondary">
-              Nova versão preserva voltas e sessões anteriores.
-            </span>
           </div>
-        </div>
-      )}
+        )}
+      </Collapsible>
     </Card>
   );
 }

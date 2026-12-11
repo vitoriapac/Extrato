@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import {
   activateTab,
+  expectNoPageOverflow,
   openDemo,
   overviewRecommendationId,
   openPerformanceSection,
@@ -128,3 +129,41 @@ test('Foco na fila deixa só plano, cronômetro e compromissos em Hoje', async (
   for (const shown of ['#planoHojeContent', '#study-timer', '.today-agenda-card'])
     await expect(page.locator(shown)).toBeVisible();
 });
+
+for (const [aba, navegacao, secoes] of [
+  ['agenda', 'Seções da Agenda', [
+    ['Calendário', '#agendaTasksTitle'],
+    ['Revisões espaçadas', '#agendaReviewsTitle'],
+    ['Status e filas', '#agendaStatusTitle'],
+  ]],
+  ['questoes', 'Seções de Questões e Simulados', [
+    ['Simulados', '#simuladosSectionHeading'],
+    ['Análises', '#topicPerformanceCard'],
+    ['Questões', '#questoesSectionHeading'],
+  ]],
+]) {
+  test(`celular: a faixa de seções de ${aba} leva a cada seção sem cobrir o título`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openDemo(page);
+    await activateTab(page, aba);
+    const nav = page.getByRole('navigation', { name: navegacao });
+    for (const [nome, alvo] of secoes) {
+      const link = nav.locator('a,[role="tab"]').filter({ hasText: nome });
+      await link.click();
+      expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await expect(page.locator(`#panel-${aba}`)).toHaveClass(/active/);
+      await expect(page.locator(alvo)).toBeInViewport();
+      await expect
+        .poll(async () => {
+          const fim = await nav.boundingBox();
+          const titulo = await page.locator(alvo).boundingBox();
+          return titulo.y < fim.y || titulo.y >= fim.y + fim.height;
+        })
+        .toBe(true);
+    }
+    await expectNoPageOverflow(page);
+  });
+}

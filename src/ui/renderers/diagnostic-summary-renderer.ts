@@ -29,8 +29,9 @@ const renderMeasurements = (rows: any[], escapeHtml: (value: any) => string) =>
 export function renderDiagnosticSummary(
   item: Record<string, any>,
   primary: Record<string, any>,
-  { escapeHtml }: any
+  { escapeHtml, headingHTML = '', notes = [], actionHTML = '', moreHTML = '' }: any
 ) {
+  const label = diagnosticSignalLabel(item.primarySignal);
   const reason = primary?.reasons?.[0];
   const primaryMeasurements = measurements(primary);
   const supporting = (item.signals || [])
@@ -60,20 +61,24 @@ export function renderDiagnosticSummary(
       : '';
   // Sem medidas, sem sinais de apoio e sem metodologia, não há o que abrir: a dobra vazia sai.
   const hasDetail = primaryMeasurements.length > 0 || supporting.length > 0 || Boolean(method);
-  return `<p class="diagnostic-primary-reason"><strong>${escapeHtml(diagnosticSignalLabel(item.primarySignal))}</strong>${reason ? ` · ${escapeHtml(reason)}` : ''}</p>
-    <p class="diagnostic-quality">Evidência: ${escapeHtml(item.evidence?.label || 'Não avaliada')}</p>
+  // "Lacuna · Lacuna de 64/100" diz a palavra duas vezes: o rótulo só entra quando o motivo não começa por ele.
+  const lead = reason?.startsWith(label) ? '' : `<strong>${escapeHtml(label)}</strong>${reason ? ' · ' : ''}`;
+  return `<div class="diagnostic-reading">${headingHTML}<p class="diagnostic-primary-reason">${lead}${escapeHtml(reason || '')}</p>
+    <p class="diagnostic-quality">${['Evidência: ' + escapeHtml(item.evidence?.label || 'Não avaliada'), ...notes].join(' · ')}</p></div>
+    ${actionHTML}
     ${
-      !hasDetail
+      !hasDetail && !moreHTML
         ? ''
         : renderDisclosure({
-            title: 'Ver evidências',
-            summaryLabel: `Ver evidências: ${item.name || 'conteúdo sem nome'}`,
+            title: 'Detalhes',
+            summaryLabel: `Detalhes: ${item.name || 'conteúdo sem nome'}`,
             className: 'diagnostic-detail',
             bodyClassName: 'diagnostic-detail__body',
             contentHTML: `
       ${primaryMeasurements.length ? renderMeasurements(primaryMeasurements, escapeHtml) : '<p class="analytics-note">Ainda não há medidas detalhadas para o sinal principal.</p>'}
       ${supporting.length ? `<div class="diagnostic-supporting"><strong>Também observado</strong>${renderSupporting(supporting)}</div>` : ''}
       ${method}
+      ${moreHTML}
     `,
           })
     }`;

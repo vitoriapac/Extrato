@@ -29,7 +29,7 @@ test('leitura da preparação: a ação é a de Hoje, com o mesmo ID, medida con
   });
   assert.equal(reading.whatToDo.action.recommendationId, 'rec-1');
   assert.match(reading.whatToDo.action.planNote, /No plano da semana/);
-  assert.match(reading.whatToDo.deficit, /Faltam/);
+  assert.match(reading.whatToDo.deficit, /você estudou .* a menos do que planejou/);
   assert.match(reading.howAmI.rhythm.text, /volume de carga de 70%/);
   assert.ok(reading.pulling.some(item => /pendências atrasadas/.test(item.text)));
 });
@@ -127,7 +127,7 @@ test('ação aparece com motivo e ressalvas antes dos controles e da análise de
   const html = renderPreparationReading(reading);
   assert.match(html, /Revisão prevista para hoje/);
   assert.ok(html.indexOf('Sugestão do diagnóstico') < html.indexOf('O que mais pesa'));
-  assert.ok(html.indexOf('No plano:') < html.indexOf('Abrir em Hoje'));
+  assert.ok(html.indexOf('No plano da semana:') < html.indexOf('Abrir em Hoje'));
   assert.match(html, /Evidência:.*Baixa/);
 });
 
@@ -244,4 +244,35 @@ test('leitura da preparação: com plano ativo e sem tempo planejado, a falta de
   const text = reading.evidence.join(' ');
   assert.match(text, /Sem tempo planejado/);
   assert.doesNotMatch(text, /Sem plano ativo/);
+});
+
+test('uma Próxima ação só: com outro item pendente no Plano de hoje, a sugestão do diagnóstico vira apoio', () => {
+  const planned = { subjectId: 'p', topicId: 'pt', subjectName: 'Português', topicName: 'Crase', plannedMinutes: 45 };
+  const html = renderPreparationReading(
+    buildPreparationReading({ nextBestAction: action(), plannedItem: planned })
+  );
+  assert.match(html, /Próxima ação/);
+  assert.match(html, /Crase \(Português\)/);
+  assert.match(html, /O diagnóstico também sugere: Revisar/);
+  const best = action().action;
+  const same = { ...planned, subjectId: best.subjectId, topicId: best.topicId };
+  assert.equal(
+    buildPreparationReading({ nextBestAction: action(), plannedItem: same }).whatToDo.planned,
+    null
+  );
+});
+
+test('um número só de Prontidão: o fechamento é o principal e a prévia de hoje é a diferença', () => {
+  const model = {
+    readiness: { value: 49, availableFactors: ['coverage', 'mastery', 'retention'] },
+    readinessPair: { current: { date: '2026-12-06', score: 59 } },
+  };
+  const { readiness } = buildPreparationReading({ model, lastClose: { score: 59, date: '2026-12-06' } }).howAmI;
+  assert.equal(readiness.value, 59);
+  assert.match(readiness.asOf, /^fechamento de 06\/12/);
+  assert.equal(readiness.preview, 'Prévia de hoje: 49 (10 pontos abaixo)');
+  assert.equal(readiness.detail, null);
+  const noClose = buildPreparationReading({ model }).howAmI.readiness;
+  assert.equal(noClose.value, 49);
+  assert.equal(noClose.preview, null);
 });

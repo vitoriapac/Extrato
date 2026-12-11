@@ -290,7 +290,7 @@ test('Governança Onda 3 — zero emojis, zero hex solto, zero innerHTML/style e
     // Título de componente (folha, recolhível) não é tooltip nativo.
     const checkTitleSrc =
       file === 'src/ui/modals/SessionModalSheet.tsx'
-        ? src.replace('title="Registrar sessão de estudo"', '')
+        ? src.replace("title={manual ? 'Registrar sessão manual' : 'Registrar sessão de estudo'}", '')
         : file === 'src/ui/tabs/today/TodayExecutionModeSwitch.tsx'
           ? src.replace('title={foldTitle}', '')
           : src;

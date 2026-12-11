@@ -27,6 +27,7 @@ import {
 import { calculateFreshVsRetryStats } from '../../../domain/analytics/study-metrics.js';
 import { ExamFitCard, CebraspeRiskStrip } from './ExamFitCard.js';
 import {
+  QUICK_QUESTION_OPEN_EVENT,
   QuickQuestionEntryBar,
   type QuickQuestionEntryPayload,
 } from '../../components/QuickQuestionEntryBar.js';
@@ -527,15 +528,15 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
       ctx.errorNotebookController?.toggle();
       renderQuestoes();
     });
-    ctx.document.getElementById('pastePlatformStatsBtn')?.addEventListener('click', () => {
-      const toggle = ctx.document.getElementById('quickQuestionPasteToggleBtn') as HTMLButtonElement | null;
-      if (toggle && toggle.getAttribute('aria-expanded') !== 'true') {
-        toggle.click();
-      }
-      queueMicrotask(() => {
-        (ctx.document.getElementById('quickQuestionPasteTextarea') as HTMLTextAreaElement | null)?.focus?.();
-      });
-    });
+    for (const [id, detail] of [
+      ['pastePlatformStatsBtn', 'paste'],
+      ['quickQuestionBatchBtn', 'batch'],
+    ])
+      ctx.document
+        .getElementById(id)
+        ?.addEventListener('click', () =>
+          ctx.document.dispatchEvent(new CustomEvent(QUICK_QUESTION_OPEN_EVENT, { detail }))
+        );
   }
 
   return {

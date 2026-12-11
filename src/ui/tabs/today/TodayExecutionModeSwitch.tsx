@@ -24,7 +24,7 @@ export function TodayExecutionModeSwitch({
   onToggleDailyFocus,
 }: TodayExecutionModeSwitchProps) {
   const modeLabel = value === 'agenda' ? 'Agenda do dia' : 'Ciclo de estudos';
-  const foldTitle = dailyFocusMode ? `${modeLabel} · Foco na fila` : modeLabel;
+  const foldTitle = dailyFocusMode ? `${modeLabel} · Só o plano` : modeLabel;
   return (
     <Collapsible
       className="today-mode-fold"
@@ -56,7 +56,7 @@ export function TodayExecutionModeSwitch({
             onClick={() => onToggleDailyFocus(!dailyFocusMode)}
           >
             <Icon name="target" size={14} class="icon-inline" />
-            Foco na fila
+            Só o plano de hoje
             {/* Preferência ligada/desligada, como em Preferências: não compete com Iniciar. */}
             <span class="daily-focus-toggle__state">{dailyFocusMode ? 'Ligado' : 'Desligado'}</span>
           </Button>

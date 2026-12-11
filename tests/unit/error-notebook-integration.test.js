@@ -170,7 +170,7 @@ test('TodayReviewQueueCard some sem revisões e soma tópicos e flashcards em mi
     })
   );
   assert.ok(withPlan.includes('data-testid="today-combined-load"'));
-  assert.ok(withPlan.includes('Carga combinada hoje:'));
+  assert.ok(withPlan.includes('Total de hoje:'));
   assert.ok(withPlan.includes('110 min'));
   assert.ok(withPlan.includes('80 min plano + 30 min revisão'));
 });

@@ -1,6 +1,6 @@
 import { h } from 'preact';
 import { HtmlSlot } from '../../components/HtmlSlot.js';
-import { decorateAdvancedReveals, revealAdvanced } from '../../essential-mode.js';
+import { decorateAdvancedReveals, openCycleConfig, revealAdvanced } from '../../essential-mode.js';
 import { buildStudyCycleCopilotHint } from '../../../application/copilot/study-copilot-service.js';
 import { isCapacityInformed } from '../../../application/goals/capacity-informed.js';
 import { StudyCycleCenterCard } from '../../components/StudyCycleCenterCard.js';
@@ -879,6 +879,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     const mount = doc?.getElementById('metasCycleCenterMount') as HTMLElement | null;
     if (mount && !mount.hidden) {
       revealAdvanced(mount);
+      openCycleConfig(mount);
       mount.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     }
   }

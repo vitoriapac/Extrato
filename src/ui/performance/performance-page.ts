@@ -68,7 +68,7 @@ export function renderPerformanceChromeHtml({
 }): string {
   const hasToolbar = viewState.section !== 'diagnosis' && viewState.section !== 'exam';
   const scopeLabel = activeExamCount
-    ? 'Concurso ativo · ' + pluralize(activeExamCount, 'escopo')
+    ? 'Concurso ativo · ' + pluralize(activeExamCount, 'prova')
     : 'Todos os concursos';
   const prevStart = range.previous?.start;
   const prevEnd = range.previous?.end;

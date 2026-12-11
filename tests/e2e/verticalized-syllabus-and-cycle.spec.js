@@ -206,6 +206,8 @@ test('Hoje integra Estudo Rápido, Orientação guiada, Diário e Ciclo de Estud
   const bar = page.locator('[data-today-assistant-bar="true"]');
   await expect(bar).toBeVisible();
 
+  await bar.getByRole('button', { name: 'Outras formas de estudar' }).click();
+
   // Modo Estudo Rápido
   await bar.getByRole('button', { name: 'Estudo rápido' }).click();
   const quickPanel = page.locator('#todayQuickStudyPanel');
@@ -233,8 +235,7 @@ test('Hoje integra Estudo Rápido, Orientação guiada, Diário e Ciclo de Estud
   // Sequência flexível e atalho direto para a Central do Ciclo em Planejamento
   await page.locator('#executionSequenceBtn').click();
   const cyclePanel = page.locator('[data-study-cycle-panel="true"]');
-  await expect(cyclePanel).toBeVisible();
-  await cyclePanel
+  await bar
     .getByRole('button', { name: /Central do Ciclo/ })
     .first()
     .click();
@@ -262,6 +263,7 @@ test('Funcionalidades distribuídas ficam visíveis em Visão Geral, Hoje e Plan
 
   // 2. Hoje: Estudo Rápido abre em 30 min e chip de 15 min dentro do painel alterna em 1 clique
   await activateTab(page, 'hoje');
+  await page.getByRole('button', { name: 'Outras formas de estudar' }).click();
   await page
     .getByRole('button', { name: /Estudo rápido/ })
     .first()
@@ -297,6 +299,7 @@ test('Funcionalidades distribuídas ficam visíveis em Visão Geral, Hoje e Plan
   await page.locator('#metasTab-semana').click();
   const cycleCenter = page.locator('#metasCycleCenterMount [data-study-cycle-center="true"]');
   await expect(cycleCenter).toBeVisible();
+  await cycleCenter.getByRole('button', { name: 'Montar um ciclo' }).click();
   await cycleCenter.getByRole('button', { name: 'Confirmar nova versão do ciclo' }).click();
   await expect(cycleCenter).toContainText('Ativo · Volta');
 

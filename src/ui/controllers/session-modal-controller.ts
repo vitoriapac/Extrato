@@ -66,6 +66,7 @@ export interface SessionModalEventHandlers {
 
 export interface SessionModalShowOptions {
   durationMinutes?: string;
+  manual?: boolean;
   hiddenSeconds?: number;
 }
 
@@ -121,6 +122,8 @@ export function createSessionModalController(opts: SessionModalControllerOptions
     durationFormatted: '00:00',
     durationMinutesValue: '',
     durationMinutesPlaceholder: 'Min',
+    manual: false,
+    saveAttempted: false,
     subjectOptions: [{ value: '', label: 'Sem disciplina específica' }] as SelectOption[],
     topicOptions: [{ value: '', label: 'Sem tópico específico' }] as SelectOption[],
     subjectId: '',
@@ -190,6 +193,24 @@ export function createSessionModalController(opts: SessionModalControllerOptions
     };
   }
 
+  function durationError(): string {
+    const raw = viewState.durationMinutesValue.trim();
+    if (!raw)
+      return viewState.manual && viewState.saveAttempted ? 'Informe quantos minutos você estudou.' : '';
+    const minutes = Number(raw);
+    return minutes >= 1 && minutes <= 720 ? '' : 'Use de 1 a 720 minutos (12 h).';
+  }
+
+  function saveIfValid(): void {
+    viewState.saveAttempted = true;
+    if (durationError()) {
+      renderDeclarativeSheet();
+      document.getElementById('sessionModalDurationMinutes')?.focus();
+      return;
+    }
+    boundHandlers.onSave?.(readFormValues());
+  }
+
   function syncDialogElement(isOpen: boolean): void {
     if (!mountNode) return;
     const dialog = document.getElementById('sessionModalOverlay') as HTMLDialogElement | null;
@@ -237,6 +258,8 @@ export function createSessionModalController(opts: SessionModalControllerOptions
         activityHint: viewState.activityHint,
         durationFormatted: viewState.durationFormatted,
         durationMinutesValue: viewState.durationMinutesValue,
+        durationError: durationError(),
+        manual: viewState.manual,
         durationMinutesPlaceholder: viewState.durationMinutesPlaceholder,
         subjectOptions: viewState.subjectOptions,
         topicOptions: viewState.topicOptions,
@@ -354,7 +377,7 @@ export function createSessionModalController(opts: SessionModalControllerOptions
         },
         onSkip: () => boundHandlers.onSkip?.(),
         onDismiss: () => boundHandlers.onDismiss?.(),
-        onSave: () => boundHandlers.onSave?.(readFormValues()),
+        onSave: saveIfValid,
       }),
       mountNode
     );
@@ -466,7 +489,11 @@ export function createSessionModalController(opts: SessionModalControllerOptions
       viewState.open = true;
       viewState.restoreFocusOnClose = true;
       viewState.durationFormatted = formatTimer(timerSeconds);
-      viewState.durationMinutesPlaceholder = String(Math.max(1, Math.round(timerSeconds / 60)));
+      viewState.manual = Boolean(showOptions.manual);
+      viewState.saveAttempted = false;
+      viewState.durationMinutesPlaceholder = viewState.manual
+        ? 'Ex.: 45'
+        : String(Math.max(1, Math.round(timerSeconds / 60)));
       viewState.durationMinutesValue = showOptions.durationMinutes ?? '';
       const subjectId = String(activeTimer.subjectId || '');
       const topicId = String(activeTimer.topicId || '');

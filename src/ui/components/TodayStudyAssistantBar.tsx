@@ -18,6 +18,7 @@ import {
 import { Badge } from '../primitives/badge.js';
 import { Button } from '../primitives/button.js';
 import { Icon } from '../primitives/icon.js';
+import { Collapsible } from '../primitives/collapsible.js';
 import { InputField } from '../primitives/input-field.js';
 
 export type AssistantPanelKind = 'none' | 'quick' | 'copilot' | 'weekly_closing';
@@ -179,7 +180,7 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
       ];
 
   const cyclePanelNode =
-    executionMode === 'sequence' ? (
+    executionMode === 'sequence' && cycle ? (
       <section
         class="space-y-4 min-w-0 pb-4 border-b border-border-subtle"
         aria-label="Ciclo de Estudos"
@@ -242,10 +243,7 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
             )}
 
             {cycleDivergence.diverges ? (
-              <div
-                class="text-xs text-content-secondary py-1 space-y-2"
-                role="note"
-              >
+              <div class="text-xs text-content-secondary py-1 space-y-2" role="note">
                 <p class="m-0">
                   <Icon name="alert-circle" size={13} class="icon-inline text-accent" />{' '}
                   {cycleDivergence.explanation}
@@ -313,20 +311,7 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
               </div>
             </div>
           </div>
-        ) : (
-          <div class="space-y-3">
-            <p class="text-xs text-content-secondary m-0">
-              Estude em fila rotativa por blocos de 15 a 120 minutos sem gerar atrasos automáticos
-              em dias sem estudo.
-            </p>
-            {props.onOpenPlanningCycle && (
-              <Button variant="tertiary" size="small" onClick={props.onOpenPlanningCycle}>
-                <Icon name="settings" size={13} class="icon-inline" />
-                <span>Montar o ciclo na Central do Ciclo</span>
-              </Button>
-            )}
-          </div>
-        )}
+        ) : null}
       </section>
     ) : null;
 
@@ -337,66 +322,80 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
     >
       {cyclePanelNode}
 
-      {/* Linha compacta de atalhos funcionais (3 gatilhos principais) */}
-      <div
-        class="flex flex-wrap items-center gap-2"
-        role="toolbar"
-        aria-label="Ferramentas rápidas de estudo de hoje"
-      >
-        <Button
-          variant={activePanel === 'quick' ? 'tonal' : 'secondary'}
-          size="small"
-          aria-expanded={activePanel === 'quick'}
-          aria-controls="todayQuickStudyPanel"
-          className={
-            activePanel === 'quick'
-              ? 'border border-accent font-semibold'
-              : 'border-border-default text-content-secondary hover:text-heading'
-          }
-          onClick={() => props.onTogglePanel(activePanel === 'quick' ? 'none' : 'quick')}
+      {/* A ação principal é a do plano; o resto fica a um toque, sem competir com ela. */}
+      <Collapsible title="Outras formas de estudar" density="compact" keepMounted>
+        <div
+          class="flex flex-wrap items-center gap-2"
+          role="toolbar"
+          aria-label="Ferramentas rápidas de estudo de hoje"
         >
-          <Icon name="clock" size={14} class="icon-inline shrink-0" />
-          <span>Estudo rápido</span>
-        </Button>
-
-        <Button
-          variant={activePanel === 'copilot' ? 'tonal' : 'secondary'}
-          size="small"
-          aria-expanded={activePanel === 'copilot'}
-          aria-controls="todayCopilotPanel"
-          className={
-            activePanel === 'copilot'
-              ? 'border border-accent font-semibold'
-              : 'border-border-default text-content-secondary hover:text-heading'
-          }
-          onClick={() => props.onTogglePanel(activePanel === 'copilot' ? 'none' : 'copilot')}
-        >
-          <Icon name="compass" size={14} class="icon-inline shrink-0" />
-          <span>Leitura do Extrato</span>
-        </Button>
-
-        <Button
-          variant="secondary"
-          size="small"
-          className="border-border-default text-content-secondary hover:text-heading"
-          data-module="journal"
-          onClick={() => {
-            if (props.onOpenJournalSidebar) {
-              props.onOpenJournalSidebar();
-            } else {
-              props.onTogglePanel('none');
+          <Button
+            variant={activePanel === 'quick' ? 'tonal' : 'secondary'}
+            size="small"
+            aria-expanded={activePanel === 'quick'}
+            aria-controls="todayQuickStudyPanel"
+            className={
+              activePanel === 'quick'
+                ? 'border border-accent font-semibold'
+                : 'border-border-default text-content-secondary hover:text-heading'
             }
-          }}
-        >
-          <Icon name="book" size={14} class="icon-inline shrink-0" />
-          <span>
-            Diário de aprendizagem
-            {journalEntries.length > 0 ? (
-              <span class="font-data">{` (${journalEntries.length})`}</span>
-            ) : null}
-          </span>
-        </Button>
-      </div>
+            onClick={() => props.onTogglePanel(activePanel === 'quick' ? 'none' : 'quick')}
+          >
+            <Icon name="clock" size={14} class="icon-inline shrink-0" />
+            <span>Estudo rápido</span>
+          </Button>
+
+          <Button
+            variant={activePanel === 'copilot' ? 'tonal' : 'secondary'}
+            size="small"
+            aria-expanded={activePanel === 'copilot'}
+            aria-controls="todayCopilotPanel"
+            className={
+              activePanel === 'copilot'
+                ? 'border border-accent font-semibold'
+                : 'border-border-default text-content-secondary hover:text-heading'
+            }
+            onClick={() => props.onTogglePanel(activePanel === 'copilot' ? 'none' : 'copilot')}
+          >
+            <Icon name="compass" size={14} class="icon-inline shrink-0" />
+            <span>Leitura do Extrato</span>
+          </Button>
+
+          <Button
+            variant="secondary"
+            size="small"
+            className="border-border-default text-content-secondary hover:text-heading"
+            data-module="journal"
+            onClick={() => {
+              if (props.onOpenJournalSidebar) {
+                props.onOpenJournalSidebar();
+              } else {
+                props.onTogglePanel('none');
+              }
+            }}
+          >
+            <Icon name="book" size={14} class="icon-inline shrink-0" />
+            <span>
+              Diário de aprendizagem
+              {journalEntries.length > 0 ? (
+                <span class="font-data">{` (${journalEntries.length})`}</span>
+              ) : null}
+            </span>
+          </Button>
+
+          {executionMode === 'sequence' && !cycle && props.onOpenPlanningCycle && (
+            <Button
+              variant="secondary"
+              size="small"
+              className="border-border-default text-content-secondary hover:text-heading"
+              onClick={props.onOpenPlanningCycle}
+            >
+              <Icon name="repeat" size={14} class="icon-inline shrink-0" />
+              <span>Montar o ciclo na Central do Ciclo</span>
+            </Button>
+          )}
+        </div>
+      </Collapsible>
 
       {/* Funcionalidade B: Modo Estudo Rápido */}
       {activePanel === 'quick' && (
@@ -641,9 +640,7 @@ export function TodayStudyAssistantBar(props: TodayStudyAssistantBarProps): JSX.
           </div>
 
           {weeklyClosing.comparisonWarning && (
-            <p class="m-0 text-content-secondary py-1">
-              {weeklyClosing.comparisonWarning}
-            </p>
+            <p class="m-0 text-content-secondary py-1">{weeklyClosing.comparisonWarning}</p>
           )}
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-border-subtle">

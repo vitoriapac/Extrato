@@ -17,7 +17,9 @@ test('Leitura da preparação usa a mesma recomendação de Hoje e leva ao dono'
   await expect(reading).toBeVisible();
   await expect(reading.getByRole('heading', { name: 'Como estou' })).toBeVisible();
   await expect(reading.getByRole('heading', { name: 'O que mais pesa' })).toBeVisible();
-  await expect(reading.getByRole('heading', { name: 'Sugestão do diagnóstico' })).toBeVisible();
+  await expect(
+    reading.getByRole('heading', { name: /^(Próxima ação|Sugestão do diagnóstico)$/ })
+  ).toBeVisible();
   // Um único botão sólido na faixa: abrir no dono da recomendação.
   await expect(reading.locator('.btn:not(.ghost):not(.tertiary)')).toHaveCount(1);
   if (todayId)
@@ -248,9 +250,9 @@ test('Resumo dos últimos 7 dias aparece aberto abaixo da Leitura, com selo e se
   const week = page.locator('#bloco-resumo');
   await expect(week).toBeVisible();
   await expect(week.locator('[data-window="sevenDays"]')).toBeVisible();
-  await expect(week.locator('p')).toHaveCount(3);
+  await expect(week.locator('p')).toHaveCount(2);
   await expect(week).toContainText(/Você estudou .* em \d+ dias?/);
-  await expect(week).toContainText(/A sugestão do diagnóstico/);
+  await expect(week).not.toContainText(/A sugestão do diagnóstico/);
   await expect(page.locator('#panel-desempenho')).not.toContainText('Resumo do período');
   await expect(page.locator('#panel-desempenho')).not.toContainText('Meta e última semana');
   // A linha de ritmo de 7 dias vive só no resumo; a Leitura não a repete.

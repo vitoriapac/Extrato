@@ -1,3 +1,4 @@
+import { ORIGIN_LABELS } from '../../domain/calendar/calendar-projection.js';
 import { formatPlanMinutes } from '../../core/format-duration.js';
 import {
   formatStudyDayShort,
@@ -136,7 +137,7 @@ export function renderCalendarMonth({
         const stage = calendarEventStage(event, daysUntil);
         const timePrefix = event.startTime ? `${event.startTime} · ` : '';
         const displayLabel = event.title || event.subject || event.label;
-        const tooltip = `${CALENDAR_EVENT_STAGES[stage]} · ${timePrefix}${displayLabel} (${event.origem})`;
+        const tooltip = `${CALENDAR_EVENT_STAGES[stage]} · ${timePrefix}${displayLabel} (${ORIGIN_LABELS[event.origem] ?? event.origem})`;
         const dragAttrs = event.isDraggable
           ? ` draggable="true" data-calendar-drag-id="${escapeAttr(event.id)}"`
           : '';

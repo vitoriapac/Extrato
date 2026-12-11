@@ -1,4 +1,5 @@
 import { scrollBehavior } from '../../accessibility.js';
+import { revealAdvanced } from '../../essential-mode.js';
 
 export type QuestionsSectionKey = 'questoes' | 'simulados' | 'analises';
 
@@ -36,6 +37,8 @@ export function wireQuestionsSectionNav(
     }
     const target = doc.getElementById(SECTION_TARGETS[key]);
     if (!target) return;
+    // No modo essencial, Análises fica atrás de uma linha de bloqueio.
+    if (target.dataset.advanced) revealAdvanced(target, false);
     if (key === 'analises' && target.tagName === 'DETAILS') {
       (target as HTMLDetailsElement).open = true;
     }

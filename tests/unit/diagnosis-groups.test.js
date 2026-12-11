@@ -42,7 +42,7 @@ test('agrupa por disciplina, com contagem, e só a primeira abre, com até três
 test('filtro por prioridade e evidência mantém o lugar na fila e informa a contagem', () => {
   const html = render({ severity: 'critical', evidence: 'low' });
   assert.match(html, /1 de 5 itens com sinal de diagnóstico/);
-  assert.match(html, /4 · TÓPICO/);
+  assert.match(html, /4º na fila/);
   assert.equal((html.match(/<article/g) || []).length, 1);
   assert.match(render({ severity: 'monitor' }), /Nenhum tópico com esse filtro/);
 });

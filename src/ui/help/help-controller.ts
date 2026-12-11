@@ -59,7 +59,7 @@ const DESTINATIONS: Readonly<
   subjects: { tab: 'disciplinas', selector: '#addSubjectBtn' },
   overview: { tab: 'dashboard', selector: '#balanceFigure' },
   timer: { tab: 'hoje', selector: '#timerSubjectSelect' },
-  questions: { tab: 'questoes', selector: '#addQuestaoRowBtn' },
+  questions: { tab: 'questoes', selector: '#questionsImportMenuTrigger' },
   reviews: { tab: 'agenda', selector: '#addAgendaRowBtn' },
   today: { tab: 'hoje', selector: '#panel-hoje' },
   calendar: { tab: 'agenda', selector: '#calendarMonthCard' },

@@ -14,7 +14,7 @@ export type WeekSummaryCase =
 export interface WeekSummary {
   periodLabel: string;
   kind: WeekSummaryCase;
-  /** De uma a três frases curtas: o que você fez, um sinal, a ação (a mesma da Leitura). */
+  /** Uma ou duas frases curtas: o que você fez e um sinal. A ação fica na Leitura, logo acima. */
   paragraphs: string[];
 }
 
@@ -22,26 +22,21 @@ const MIN_QUESTIONS = 30;
 
 /**
  * Resumo dos últimos 7 dias da Visão geral. Regras determinísticas, sem IA: o mesmo estado gera o mesmo
- * texto. No máximo três números no texto todo; a ação é a da Leitura, citada pelo nome.
+ * texto. No máximo três números no texto todo.
  */
 export function buildWeekSummary({
   brief = null,
-  nextBestAction = null,
 }: {
   brief?: Row | null;
-  nextBestAction?: Row | null;
 } = {}): WeekSummary | null {
   const week = brief?.current;
   if (!brief || !week) return null;
-  const action = nextBestAction?.action
-    ? `A sugestão do diagnóstico é ${nextBestAction.topicName}${nextBestAction.subjectName ? ` (${nextBestAction.subjectName})` : ''}; o Plano de hoje e a Próxima ação ficam em Hoje.`
-    : 'O Plano de hoje está em Hoje.';
 
   if (!brief.hasActivity)
     return {
       periodLabel: brief.periodLabel,
       kind: 'no_study',
-      paragraphs: [`Nenhuma sessão nos últimos 7 dias. ${action}`],
+      paragraphs: ['Nenhuma sessão nos últimos 7 dias. O Plano de hoje está em Hoje.'],
     };
 
   const hasPlan = week.plannedMinutes > 0 && week.planFulfillmentPct != null;
@@ -80,6 +75,6 @@ export function buildWeekSummary({
   return {
     periodLabel: brief.periodLabel,
     kind,
-    paragraphs: [done, ...(second ? [second] : []), action],
+    paragraphs: [done, ...(second ? [second] : [])],
   };
 }

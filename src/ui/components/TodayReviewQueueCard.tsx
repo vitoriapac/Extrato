@@ -83,7 +83,7 @@ export function TodayReviewQueueCard({
           class="text-content-secondary m-0 pt-2 border-t border-border-subtle"
           data-testid="today-combined-load"
         >
-          Carga combinada hoje: <strong class="text-content-primary">{formatMinutes(combinedMinutes)}</strong> ({formatMinutes(cleanPlannedMinutes)} plano + {formatMinutes(reviewMinutesToday)} revisão)
+          Total de hoje: <strong class="text-content-primary">{formatMinutes(combinedMinutes)}</strong> ({formatMinutes(cleanPlannedMinutes)} plano + {formatMinutes(reviewMinutesToday)} revisão)
         </p>
       )}
     </section>

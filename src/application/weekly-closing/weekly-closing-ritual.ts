@@ -282,7 +282,7 @@ export function buildWeeklyClosingRitualViewModel(options: BuildWeeklyClosingRit
 
   if (!hasEnoughData) {
     whatWorked.push(
-      'Ainda faltam registros suficientes nesta janela semanal para identificar destaques positivos.'
+      'Ainda faltam registros suficientes nesta semana para identificar destaques positivos.'
     );
     needsAttention.push(
       'Quando houver sessões ou questões na semana, o ritual resume o que funcionou sem julgar dias sem estudo.'
@@ -290,16 +290,16 @@ export function buildWeeklyClosingRitualViewModel(options: BuildWeeklyClosingRit
   } else {
     if (studiedMinutes > 0) {
       whatWorked.push(
-        `Tempo total registrado na coleção de sessões: ${formatPlanMinutes(studiedMinutes)} em ${weekSessions.length} ${weekSessions.length === 1 ? 'sessão' : 'sessões'} (${activeDays} ${activeDays === 1 ? 'dia ativo' : 'dias ativos'}).`
+        `Tempo de estudo: ${formatPlanMinutes(studiedMinutes)} em ${weekSessions.length} ${weekSessions.length === 1 ? 'sessão' : 'sessões'} (${activeDays} ${activeDays === 1 ? 'dia ativo' : 'dias ativos'}).`
       );
     }
     if (resolved > 0 && accuracy != null && whatWorked.length < 2) {
       whatWorked.push(
-        `${resolved} ${resolved === 1 ? 'questão resolvida' : 'questões resolvidas'} na janela, com ${accuracy}% de acerto${resolved < 30 ? ' (amostra pequena — interprete com cautela)' : ''}.`
+        `${resolved} ${resolved === 1 ? 'questão resolvida' : 'questões resolvidas'} na semana, com ${accuracy}% de acerto${resolved < 30 ? ' (amostra pequena — interprete com cautela)' : ''}.`
       );
     } else if (weekReviewsDone.length > 0 && whatWorked.length < 2) {
       whatWorked.push(
-        `${weekReviewsDone.length} ${weekReviewsDone.length === 1 ? 'revisão concluída' : 'revisões concluídas'} na janela.`
+        `${weekReviewsDone.length} ${weekReviewsDone.length === 1 ? 'revisão concluída' : 'revisões concluídas'} na semana.`
       );
     }
 
@@ -308,7 +308,7 @@ export function buildWeeklyClosingRitualViewModel(options: BuildWeeklyClosingRit
     }
     if (window.isPartialCurrentWeek && needsAttention.length < 2) {
       needsAttention.push(
-        'Janela em andamento: números refletem apenas os dias decorridos até hoje e servem como prévia.'
+        'Semana em andamento: os números vão só até hoje.'
       );
     } else if (resolved > 0 && resolved < 30 && needsAttention.length < 2) {
       needsAttention.push(

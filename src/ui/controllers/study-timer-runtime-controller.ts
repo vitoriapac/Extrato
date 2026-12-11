@@ -145,6 +145,7 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
   let timerIntervalId: any = null;
   let timerStartedAt: any = null;
   let lastHiddenSeconds = 0;
+  let manualEntry = false;
 
   function isTimerRunning() {
     return timerRunning;
@@ -554,6 +555,7 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
   });
 
   function showSessionModal() {
+    manualEntry = false;
     const active = getState().activeTimer;
     const hiddenAt = active?.hiddenAt ? Date.parse(active.hiddenAt) : 0;
     const currentHidden = hiddenAt ? Math.max(0, Math.floor((Date.now() - hiddenAt) / 1000)) : 0;
@@ -564,15 +566,17 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
 
   function closeSessionModal() {
     sessionModalController.hide({ restoreFocus: false });
-    resetTimer();
+    if (!manualEntry) resetTimer();
   }
 
   function dismissSessionModal() {
+    if (manualEntry) return discardManualEntry();
     sessionModalController.hide();
     document.getElementById('timerFinishBtn')?.focus();
   }
 
   function discardSessionFromModal() {
+    if (manualEntry) return discardManualEntry();
     sessionModalController.hide({ restoreFocus: false });
     showConfirm(
       `Descartar esta sessão de ${formatDuration(timerSeconds)}? O tempo não será registrado.`,
@@ -602,22 +606,26 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
     showSessionModal();
   }
 
+  // O registro manual não lê nem altera o cronômetro: a sessão em andamento continua como está.
   function openManualSessionModal() {
-    if (timerRunning) pauseTimer();
-    if (timerSeconds === 0) {
-      timerSeconds = 30 * 60;
-      timerStartedAt = nowISO();
+    manualEntry = true;
+    const { subjectId, topicId, type } = getState().activeTimer;
+    sessionModalController.show(0, { subjectId, topicId, type }, { manual: true });
+  }
+
+  function discardManualEntry() {
+    const { durationMinutes, resolved, notes } = sessionModalController.readFormValues();
+    if (!durationMinutes && !resolved && !notes) {
+      sessionModalController.hide();
+      return;
     }
-    const manualMinutes = String(Math.max(1, Math.round(timerSeconds / 60)));
-    sessionModalController.show(timerSeconds, getState().activeTimer, {
-      durationMinutes: manualMinutes,
-    });
-    const durationMinutesInput = document.getElementById(
-      'sessionModalDurationMinutes'
-    ) as HTMLInputElement | null;
-    if (durationMinutesInput && !durationMinutesInput.value) {
-      durationMinutesInput.value = manualMinutes;
-    }
+    sessionModalController.hide({ restoreFocus: false });
+    showConfirm(
+      'O que você preencheu não será registrado.',
+      () => {},
+      () => sessionModalController.reopen(),
+      { title: 'Descartar este registro?', confirmLabel: 'Descartar registro' }
+    );
   }
 
   function showSessionResult(
@@ -755,11 +763,13 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
         const effectiveTimerSeconds =
           formValues.durationMinutes && formValues.durationMinutes > 0
             ? formValues.durationMinutes * 60
-            : timerSeconds;
+            : manualEntry
+              ? 0
+              : timerSeconds;
         const session = buildCompletedSessionRecord({
           timerSeconds: effectiveTimerSeconds,
-          timerStartedAt,
-          activeTimer: getState().activeTimer,
+          timerStartedAt: manualEntry ? null : timerStartedAt,
+          activeTimer: manualEntry ? {} : getState().activeTimer,
           formValues,
           nowISO,
           localDateFromTimestamp,
@@ -772,7 +782,7 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
         const reviewIdsBefore = new Set(
           (getState().reviewAgenda || []).map((item: any) => item.id)
         );
-        if (guidedStudyService.current()) guidedStudyService.complete(session);
+        if (!manualEntry && guidedStudyService.current()) guidedStudyService.complete(session);
         else sessionService.complete(session);
         const state = getState();
         if (session.durationSeconds > 0 && session.subjectId && session.topicId) {

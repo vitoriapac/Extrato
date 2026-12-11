@@ -49,7 +49,7 @@ const BASE_HELP_CATEGORIES: any[] = [
         title: 'Visão Geral',
         summary: 'Seu painel diário de decisão e ritmo.',
         paragraphs: [
-          'Começa por A prova hoje: faixa projetada (do cenário baixo ao alto) comparada à meta ou ao corte, com a confiança e o acerto em questões dos últimos 30 dias quando ele destoa dos simulados, disciplinas abaixo do mínimo no último simulado e pendências atrasadas, cada uma levando à aba onde se age. Depois vêm Próxima ação, Tarefas e revisões da semana, Fase atual da preparação, Resumo dos últimos 7 dias, Consistência e Saúde do Edital. A Leitura do Extrato fica na barra da aba Hoje. As análises detalhadas de evolução e matriz ficam na aba Desempenho, e as conquistas ficam em Hoje > Conquistas.',
+          'Começa pela Próxima ação e pela execução de hoje. Ao lado fica A prova hoje: faixa projetada (do cenário baixo ao alto) comparada à meta ou ao corte, com a confiança e o acerto em questões dos últimos 30 dias quando ele destoa dos simulados, disciplinas abaixo do mínimo no último simulado e pendências atrasadas, cada uma levando à aba onde se age. Depois vêm Tarefas e revisões da semana, Fase atual da preparação (com plano semanal ativo), Resumo dos últimos 7 dias, Consistência e Saúde do Edital. A Leitura do Extrato fica na barra da aba Hoje. As análises detalhadas de evolução e matriz ficam na aba Desempenho, e as conquistas ficam em Hoje > Conquistas.',
           'No pré-edital, enquanto a prova não tem data, o cabeçalho mostra a base estudada, as horas do mês contra a meta de horas por dia e a retenção das revisões.',
         ],
         action: { label: 'Abrir Visão Geral', target: 'overview' },
@@ -242,7 +242,7 @@ const BASE_HELP_CATEGORIES: any[] = [
         paragraphs: [
           'A Agenda separa revisões atrasadas, de hoje e próximas. A saúde das revisões ajuda a sinalizar manutenção do conhecimento; concluir uma revisão registra a execução real. Uma revisão crítica merece atenção, mas não deve ser tratada apenas como checklist.',
         ],
-        action: { label: 'Abrir Agenda de Revisões', target: 'reviews' },
+        action: { label: 'Abrir revisões na Agenda', target: 'reviews' },
       },
       {
         id: 'recommendations',

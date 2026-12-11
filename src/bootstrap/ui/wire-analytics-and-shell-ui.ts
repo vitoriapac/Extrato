@@ -406,6 +406,7 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
     intelligenceCandidates: () => refreshStudyRecommendationItems().candidates,
     // A ordem dos cards do Diagnóstico (a fila de estudo oficial), calculada com os mesmos insumos.
     diagnosisOrder: diagnosisQueue,
+    getDailyPriority,
     nextBestAction: () =>
       buildNextBestAction({
         recommendations: getCurrentStudyRecommendations(),

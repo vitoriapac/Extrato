@@ -1,3 +1,4 @@
+import { ORIGIN_LABELS } from '../../../domain/calendar/calendar-projection.js';
 import { Icon } from '../../primitives/icon.js';
 
 export interface PendingListItem {
@@ -206,7 +207,7 @@ export function OverdueGroupedList({
               <li key={item.id}>
                 <span style={{ flex: 1 }}>
                   {item.label}
-                  <span class="item-origin">{item.origem}</span>
+                  <span class="item-origin">{ORIGIN_LABELS[item.origem] ?? item.origem}</span>
                 </span>
                 {item.origem === 'Calendário' && (
                   <button

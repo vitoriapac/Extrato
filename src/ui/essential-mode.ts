@@ -291,3 +291,10 @@ export function renderEssentialGraduation({
   box.append(text, show, stay);
   slot.replaceChildren(box);
 }
+
+/** Abre a configuração da Central do Ciclo, que fica fechada até a pessoa pedir por ela. */
+export function openCycleConfig(mount: ParentNode): void {
+  mount
+    .querySelector?.<HTMLElement>('.cycle-config > .ui-collapsible__trigger[aria-expanded="false"]')
+    ?.click();
+}

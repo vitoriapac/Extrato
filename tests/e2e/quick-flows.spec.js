@@ -53,6 +53,7 @@ test.describe('no celular', () => {
   test('registrar questões abre um painel inferior com mais e menos (F4)', async ({ page }) => {
     await openDemo(page);
     await activateTab(page, 'questoes');
+    await page.locator('#questionsImportMenuTrigger').click();
     await page.locator('#addQuestaoRowBtn').click();
     const form = page.locator('#questoesBody tr.row-editing .inline-edit-form');
     const box = await form.boundingBox();
@@ -71,6 +72,7 @@ test.describe('no celular', () => {
 test('novo registro de questões começa na disciplina do último registro (F4)', async ({ page }) => {
   await openDemo(page);
   await activateTab(page, 'questoes');
+  await page.locator('#questionsImportMenuTrigger').click();
   await page.locator('#addQuestaoRowBtn').click();
   const subject = page.locator('#questoesBody tr.row-editing select').first();
   const chosen = await subject.locator('option').nth(3).getAttribute('value');
@@ -79,6 +81,7 @@ test('novo registro de questões começa na disciplina do último registro (F4)'
     .locator('#questoesBody tr.row-editing')
     .getByRole('button', { name: 'Registrar', exact: true })
     .click();
+  await page.locator('#questionsImportMenuTrigger').click();
   await page.locator('#addQuestaoRowBtn').click();
   await expect(page.locator('#questoesBody tr.row-editing select').first()).toHaveValue(chosen);
 });
@@ -141,4 +144,81 @@ test('Alex (Power User) — encadeamento pós-sessão de estudo para questões d
   await expect(page.locator(`#questoesBody tr[data-id="${questionId}"]:visible`)).toContainText(
     '10'
   );
+});
+
+test.describe('registro manual de sessão', () => {
+  const openManual = page =>
+    page.evaluate(() =>
+      document.querySelector('[data-delegated-click="openManualSessionModal()"]').click()
+    );
+  const duration = '#sessionModalDurationMinutes';
+
+  test('não toca na sessão em andamento, nem ao descartar nem ao salvar', async ({ page }) => {
+    await openDemo(page);
+    await activateTab(page, 'hoje');
+    const display = page.locator('#studyTimerDisplay');
+    await page.locator('#timerStartBtn').click();
+    await expect(display).toHaveText(/00:0[2-9]/);
+
+    await openManual(page);
+    await expect(page.locator('#sessionModalTitle')).toHaveText('Registrar sessão manual');
+    await expect(page.locator(duration)).toHaveValue('');
+    await page.locator('#sessionModalSkipBtn').click();
+    await expect(page.locator('#sessionModalOverlay')).not.toBeVisible();
+    await expect(display).not.toHaveText('00:00');
+    await expect(page.locator('#timerPauseBtn')).toBeEnabled();
+
+    await openManual(page);
+    await page.locator(duration).fill('45');
+    await page.locator('#sessionModalSaveBtn').dblclick({ noWaitAfter: true });
+    await expect(page.locator('#sessionResult')).toBeVisible();
+    await expect(page.locator('#sessionResult')).toContainText('45 min');
+    await expect(display).not.toHaveText('00:00');
+    await expect(page.locator('#timerPauseBtn')).toBeEnabled();
+  });
+
+  test('cancelar não deixa 30 minutos no cronômetro', async ({ page }) => {
+    await openDemo(page);
+    await activateTab(page, 'hoje');
+    await openManual(page);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#sessionModalOverlay')).not.toBeVisible();
+    await page.locator('#timerStartBtn').click();
+    await expect(page.locator('#studyTimerDisplay')).toHaveText(/00:0\d/);
+    await page.locator('#timerFinishBtn').click();
+    await expect(page.locator('#sessionModalTitle')).toHaveText('Registrar sessão de estudo');
+    await expect(page.locator('#sessionModalDuration')).toHaveText(/00:0\d/);
+  });
+
+  test('pede o tempo, recusa valor impossível e confirma antes de perder o que foi digitado', async ({
+    page,
+  }) => {
+    await openDemo(page);
+    await activateTab(page, 'hoje');
+    await openManual(page);
+    const error = page.locator('#sessionModalDurationMinutes-error');
+    await expect(error).toHaveCount(0);
+    await page.locator('#sessionModalSaveBtn').click();
+    await expect(error).toContainText('Informe quantos minutos');
+    await expect(page.locator(duration)).toBeFocused();
+    for (const value of ['0', '-5', '900']) {
+      await page.locator(duration).fill(value);
+      await page.locator('#sessionModalSaveBtn').click();
+      await expect(error).toContainText('de 1 a 720');
+    }
+    await expect(page.locator('#sessionModalOverlay')).toBeVisible();
+
+    await page.locator(duration).fill('50');
+    await expect(error).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    const confirm = page.locator('#modalOverlay', { hasText: 'Descartar este registro?' });
+    await expect(confirm).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#sessionModalOverlay')).toBeVisible();
+    await expect(page.locator(duration)).toHaveValue('50');
+    await page.locator('#sessionModalSkipBtn').click();
+    await confirm.getByRole('button', { name: 'Descartar registro' }).click();
+    await expect(confirm).toBeHidden();
+    await expect(page.locator('#sessionModalOverlay')).not.toBeVisible();
+  });
 });

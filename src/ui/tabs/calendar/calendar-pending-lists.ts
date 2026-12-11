@@ -132,7 +132,7 @@ export function createCalendarPendingLists(deps: CalendarPendingListsDeps) {
           countLabel: items.length
             ? pluralize(items.length, 'pendência atrasada', 'pendências atrasadas')
             : null,
-          originLabel: items.length ? overdueOrigin(items) : '',
+          originLabel: items.length ? overdueOrigin(items).replace(/ · $/, '') : '',
           showRecoveryButton: elId !== 'hojeAtrasadas',
         }),
         ul

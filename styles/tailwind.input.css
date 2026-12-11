@@ -3268,6 +3268,11 @@
     font-size: var(--text-micro);
   }
 
+  /* Abre por cima da barra fixa da seção (.overview-nav, z-index 80). */
+  .questions-import-menu .ui-menu__panel {
+    z-index: 90;
+  }
+
   @media (max-width: 520px) {
     .subjects-import-menu .ui-menu__panel,
     .questions-import-menu .ui-menu__panel {

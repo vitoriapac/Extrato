@@ -18,11 +18,11 @@ test('T60 e T61: Diagnóstico enxuto, com um primário por card e contador hones
   // Lacuna × impacto: no máximo 5 tópicos.
   expect(await page.locator('.gap-impact__row').count()).toBeLessThanOrEqual(5);
 
-  // Um primário por card: as outras ações só aparecem em "Mais ações".
+  // Um primário por card: as outras ações só aparecem em "Detalhes".
   const card = page.locator('#diagnosisCenter .diagnostic-row:visible').first();
   await expect(card.getByRole('button', { name: 'Ver evolução' })).toBeHidden();
   await expect(card.getByRole('button', { name: 'Planejar ação' })).toBeHidden();
-  await card.locator('.diagnostic-row-more > summary').focus();
+  await card.locator('.diagnostic-detail > summary').focus();
   await page.keyboard.press('Enter');
   await expect(card.getByRole('button', { name: 'Ver evolução' })).toBeVisible();
   await expect(card.getByRole('button', { name: 'Planejar ação' })).toBeVisible();

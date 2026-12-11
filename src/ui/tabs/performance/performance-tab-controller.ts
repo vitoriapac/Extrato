@@ -62,6 +62,8 @@ export interface PerformanceTabControllerDeps {
   diagnosisOrder?: () => string[];
   /** A mesma próxima melhor ação de Hoje, para a leitura da preparação. */
   nextBestAction?: () => any;
+  /** Prioridade do dia para a ação: traz a atividade pendente do Plano de hoje. */
+  getDailyPriority?: (action: any) => any;
   /** Total de pendências atrasadas (revisões + tarefas), o mesmo da Visão geral e da Agenda. */
   overdueCount?: () => number;
   entitySubjectId?: (item: any) => string | null;
@@ -258,8 +260,10 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
         ? deps.currentAchievementProjection()
         : null;
 
-    const buildModelFor = (view: any) =>
-      buildPerformancePageModel({
+    const buildModelFor = (view: any) => {
+      const action =
+        view.section === 'overview' && deps.nextBestAction ? deps.nextBestAction() : null;
+      return buildPerformancePageModel({
         viewState: view,
         range,
         today,
@@ -298,8 +302,8 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
         globalTarget: state.metas?.metaAprovacao,
         recommendationFeedback: state.recommendationFeedback || [],
         allSessions: state.studySessions || [],
-        nextBestAction:
-          view.section === 'overview' && deps.nextBestAction ? deps.nextBestAction() : null,
+        nextBestAction: action,
+        plannedItem: action ? deps.getDailyPriority?.(action)?.nextItem || null : null,
         overdueCount: view.section === 'overview' && deps.overdueCount ? deps.overdueCount() : null,
         diagnosisOrder:
           view.section === 'overview' && deps.diagnosisOrder ? deps.diagnosisOrder() : [],
@@ -353,6 +357,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
             ? deps.topicHistoryService.list({ topicId, includeLifecycle: false })
             : [],
       });
+    };
     // Poucos registros: as abas analíticas mostram só o estado vazio (Visão geral e Ritmo seguem completas).
     const beginner = assessBeginner({
       questions: state.questoes || [],

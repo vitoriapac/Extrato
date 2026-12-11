@@ -84,7 +84,7 @@ test('UpcomingReviewsList Preact Component — renderiza itens ou vazio', () => 
   assert.match(html, /20\/03\/2026/);
   assert.match(html, /Direito/);
   assert.match(html, /Controle de Constitucionalidade/);
-  assert.match(html, /Agenda de Revisões/);
+  assert.match(html, /Revisão espaçada/);
   assert.match(html, /Pendente/);
 });
 
