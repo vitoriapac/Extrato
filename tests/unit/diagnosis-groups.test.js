@@ -241,7 +241,7 @@ test('T28: tendência semanal dos KPIs e régua da Prontidão com faixa projetad
 
   const { renderPreparationReading } =
     await import('../../src/ui/performance/preparation-reading-renderer.js');
-  const reading = {
+  const reading = /** @type {any} */ ({
     howAmI: {
       readiness: { value: 47, detail: null, verdict: null },
       projection: { text: 't', low: 69, high: 93, target: 80 },
@@ -251,7 +251,7 @@ test('T28: tendência semanal dos KPIs e régua da Prontidão com faixa projetad
     whatToDo: { state: 'x', action: null, reason: null, deficit: null, recovery: false },
     steady: [],
     evidence: [],
-  };
+  });
   const html = renderPreparationReading(reading);
   assert.match(html, /data-projection-ruler="true"/);
   assert.match(
@@ -699,7 +699,7 @@ test('T39: o selo do período diz a janela real e a Leitura avisa que as janelas
 
   const { renderPreparationReading } =
     await import('../../src/ui/performance/preparation-reading-renderer.js');
-  const reading = {
+  const reading = /** @type {any} */ ({
     howAmI: {
       readiness: { value: 47, detail: null, verdict: null },
       projection: null,
@@ -709,7 +709,7 @@ test('T39: o selo do período diz a janela real e a Leitura avisa que as janelas
     whatToDo: { state: 'x', action: null, reason: null, deficit: null, recovery: false },
     steady: [],
     evidence: [],
-  };
+  });
   assert.match(
     renderPreparationReading(reading),
     /data-window-note="true"[^>]*>Janelas diferentes: o ritmo e o que falta são dos últimos 7 dias/
@@ -937,7 +937,7 @@ test('T43: a Leitura diz o que já está firme antes do alerta, só com evidênc
     renderPreparationReading({
       ...reading,
       howAmI: {
-        readiness: { value: 47, detail: null, verdict: null },
+        readiness: /** @type {any} */ ({ value: 47, detail: null, verdict: null }),
         projection: null,
         rhythm: null,
       },
