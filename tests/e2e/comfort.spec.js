@@ -66,6 +66,8 @@ test('Visão geral mostra a constância de 4 semanas e a densidade compacta fica
   await page.setViewportSize({ width: 375, height: 812 });
   await openDemo(page);
   await activateTab(page, 'dashboard');
+  // No celular "Como venho indo" começa fechado.
+  await page.locator('#cockpitAnalyticsDisclosure > summary').click();
   const strip = page.locator('#overviewConsistency');
   await expect(
     strip.getByRole('group', { name: /^Consistência: \d+ de 28 dias com estudo$/ })

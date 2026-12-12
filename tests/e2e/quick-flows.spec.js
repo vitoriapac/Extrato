@@ -162,8 +162,11 @@ test.describe('estudar pelo celular', () => {
     await expect(center).toHaveAccessibleName('Voltar ao cronômetro em andamento');
     await center.click();
     await expect(page.locator('#panel-hoje')).toBeVisible();
+    // Voltar à sessão abre o Modo foco, que esconde a barra até sair dele.
+    await expect(page.locator('body')).toHaveClass(/timer-focus-active/);
     await expect(page.locator('#timerPauseBtn')).toBeInViewport();
     await page.locator('#timerPauseBtn').click();
+    await page.locator('#timerFocusToggle').click();
     await expect(center).toHaveAccessibleName('Voltar ao cronômetro pausado');
   });
 
