@@ -6,7 +6,8 @@ import { createGoalsTabController } from '../../ui/tabs/goals/goals-tab-controll
 import { createExamMatrixController } from '../../ui/tabs/goals/exam-matrix-controller.js';
 import { createSubjectTargetEditorController } from '../../ui/tabs/goals/subject-target-editor-controller.js';
 import { createStudyPlanBuilderController } from '../../ui/tabs/goals/study-plan-builder-controller.js';
-import { createWeeklyCloseModalController } from '../../features/weekly-close/weekly-close-modal-controller.js';
+import type { createWeeklyCloseModalController } from '../../features/weekly-close/weekly-close-modal-controller.js';
+import { createLazyModule } from '../lazy-module.js';
 
 export function wirePlanningAndGoalsUi(deps: Record<string, any>) {
   const {
@@ -209,7 +210,59 @@ export function wirePlanningAndGoalsUi(deps: Record<string, any>) {
     feedbackRecoveryResult,
   });
 
-  weeklyCloseModalController = createWeeklyCloseModalController({
+  // Fechamento semanal e análises do Planejamento: fora da abertura; carregam ao usar ou com o navegador ocioso.
+  const weeklyCloseModule = createLazyModule(() =>
+    import('../../features/weekly-close/weekly-close-modal-controller.js').then(module =>
+      module.createWeeklyCloseModalController(weeklyCloseDeps)
+    )
+  );
+  const weeklyCloseFailed = () =>
+    showToast(
+      'Não foi possível abrir esta parte do Planejamento. Verifique a conexão e tente de novo.'
+    );
+  type WeeklyClose = ReturnType<typeof createWeeklyCloseModalController>;
+  const later =
+    (name: keyof WeeklyClose) =>
+    (...args: unknown[]) =>
+      weeklyCloseModule.run(
+        controller => (controller[name] as (...values: unknown[]) => void)(...args),
+        weeklyCloseFailed
+      );
+  weeklyCloseModalController = {
+    renderStudyTrack32Insights: later('renderStudyTrack32Insights'),
+    renderWeeklyCloseActions: later('renderWeeklyCloseActions'),
+    previewWeeklyCloseActions: later('previewWeeklyCloseActions'),
+    toggleWeeklyPriority: later('toggleWeeklyPriority'),
+    confirmWeeklyCloseActions: later('confirmWeeklyCloseActions'),
+    undoWeeklyCloseApply: later('undoWeeklyCloseApply'),
+    saveWeeklyCloseSnapshot: later('saveWeeklyCloseSnapshot'),
+    openWeeklyCloseRecord: later('openWeeklyCloseRecord'),
+    closeWeeklyCloseRecord: later('closeWeeklyCloseRecord'),
+    goToWeeklyDecision: later('goToWeeklyDecision'),
+    openPlanningHistory: later('openPlanningHistory'),
+    openWeeklyClose: later('openWeeklyClose'),
+    setStrategicTimelineFilter: later('setStrategicTimelineFilter'),
+    setStrategicTimelineGroup: later('setStrategicTimelineGroup'),
+    setPriorityHistorySubject: later('setPriorityHistorySubject'),
+    togglePriorityTopic: later('togglePriorityTopic'),
+    setPriorityHistoryPage: later('setPriorityHistoryPage'),
+    getPriorityHistoryPage: () => weeklyCloseModule.current()?.getPriorityHistoryPage() ?? 1,
+    getCurrentStudyTrackModel: () => weeklyCloseModule.current()?.getCurrentStudyTrackModel(),
+    get weeklyCloseController() {
+      return weeklyCloseModule.current()?.weeklyCloseController;
+    },
+    get sustainabilityController() {
+      return (
+        weeklyCloseModule.current()?.sustainabilityController ?? {
+          review: () =>
+            weeklyCloseModule.run(c => c.sustainabilityController?.review?.(), weeklyCloseFailed),
+        }
+      );
+    },
+  } as WeeklyClose;
+  weeklyCloseModule.preloadWhenIdle(window);
+
+  const weeklyCloseDeps = {
     document,
     window,
     getState,
@@ -241,7 +294,7 @@ export function wirePlanningAndGoalsUi(deps: Record<string, any>) {
     examScopedSimulations: studyMetricsSelectors.examScopedSimulations,
     computeWeeklyHistory: studyMetricsSelectors.computeWeeklyHistory,
     allTopics,
-  });
+  };
 
   return {
     goalsTabController,

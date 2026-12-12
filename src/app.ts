@@ -367,7 +367,7 @@ const applicationRenderer = createApplicationRenderer({
       );
     },
   },
-  globalSections: ['indicadores', 'cabeçalho', 'execução diária'],
+  globalSections: ['indicadores', 'cabeçalho', 'execução diária', 'controles do cronômetro'],
   getActiveScope: uiControllers.activeTabName,
   afterRender: () => {
     labelDynamicControls();
@@ -436,9 +436,19 @@ masterRenderer = createMasterRenderer({
 });
 
 // Desenho pedido por uma ação pode mudar o que as outras abas mostram: todas voltam a redesenhar ao abrir.
-const render = (scope = 'all') => {
+// Desenho completo: só a ponte de testes, que confere abas escondidas sem abri-las.
+const renderEverything = (scope = 'all') => {
   tabFreshness.invalidate();
   return masterRenderer.render(scope);
+};
+// "Tudo" desenha a aba aberta e as partes comuns; as escondidas esperam a primeira visita.
+const render = (scope = 'all') => {
+  if (scope !== 'all') return renderEverything(scope);
+  tabFreshness.invalidate();
+  const tab = uiControllers.activeTabName();
+  const result = masterRenderer.render('active');
+  tabFreshness.mark(tab);
+  return result;
 };
 const persistAndRender = () => {
   tabFreshness.invalidate();
@@ -593,8 +603,8 @@ bootstrapAppRuntime({
         ensureStateDefaults,
         todayISO,
         localDateFromTimestamp,
-        renderAll,
-        render,
+        renderAll: () => renderEverything('all'),
+        render: renderEverything,
         activateInitialTab,
         appSelectors,
         coreServices,

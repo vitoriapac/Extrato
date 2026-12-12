@@ -13,7 +13,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const RAW_SELECT_BASELINE = 0;
 const RAW_TEXTAREA_BASELINE = 0;
 const RAW_INPUT_BASELINE = 3;
-const RAW_DETAILS_BASELINE = 13;
+// +1: notas da Leitura da preparação; o cartão sai como HTML fixo e o Collapsible precisa do Preact ativo.
+const RAW_DETAILS_BASELINE = 14;
 const INNER_HTML_BASELINE = 1;
 const SIDE_TAB_CSS_BASELINE = 0;
 

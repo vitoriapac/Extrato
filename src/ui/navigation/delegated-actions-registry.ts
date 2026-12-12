@@ -54,80 +54,82 @@ export function buildDelegatedActionHandlers(
   const defaultHandlers: Record<string, Function> = {
     // Navigation / Close
     openWeeklyAdherencePlanning: () => deps.activateTab('metas'),
-    openWeeklyClose: (...args: any[]) => c.weeklyClose?.openWeeklyClose?.(...args),
+    openWeeklyClose: (...args: unknown[]) => c.weeklyClose?.openWeeklyClose?.(...args),
     reviewPlanningCapacity: () => c.weeklyClose?.sustainabilityController?.review?.(),
-    setStrategicTimelineFilter: (...args: any[]) =>
+    setStrategicTimelineFilter: (...args: unknown[]) =>
       c.weeklyClose?.setStrategicTimelineFilter?.(...args),
-    setStrategicTimelineGroup: (...args: any[]) =>
+    setStrategicTimelineGroup: (...args: unknown[]) =>
       c.weeklyClose?.setStrategicTimelineGroup?.(...args),
-    setPriorityHistorySubject: (...args: any[]) =>
+    setPriorityHistorySubject: (...args: unknown[]) =>
       c.weeklyClose?.setPriorityHistorySubject?.(...args),
-    togglePriorityTopic: (...args: any[]) => c.weeklyClose?.togglePriorityTopic?.(...args),
-    saveWeeklyCloseSnapshot: (...args: any[]) => c.weeklyClose?.saveWeeklyCloseSnapshot?.(...args),
-    openWeeklyCloseRecord: (...args: any[]) => c.weeklyClose?.openWeeklyCloseRecord?.(...args),
-    closeWeeklyCloseRecord: (...args: any[]) => c.weeklyClose?.closeWeeklyCloseRecord?.(...args),
-    goToWeeklyDecision: (...args: any[]) => c.weeklyClose?.goToWeeklyDecision?.(...args),
+    togglePriorityTopic: (...args: unknown[]) => c.weeklyClose?.togglePriorityTopic?.(...args),
+    saveWeeklyCloseSnapshot: (...args: unknown[]) =>
+      c.weeklyClose?.saveWeeklyCloseSnapshot?.(...args),
+    openWeeklyCloseRecord: (...args: unknown[]) => c.weeklyClose?.openWeeklyCloseRecord?.(...args),
+    closeWeeklyCloseRecord: (...args: unknown[]) =>
+      c.weeklyClose?.closeWeeklyCloseRecord?.(...args),
+    goToWeeklyDecision: (...args: unknown[]) => c.weeklyClose?.goToWeeklyDecision?.(...args),
     openPlanningHistory: () => c.weeklyClose?.openPlanningHistory?.(),
-    undoWeeklyCloseApply: (...args: any[]) => c.weeklyClose?.undoWeeklyCloseApply?.(...args),
-    previewWeeklyCloseActions: (...args: any[]) =>
+    undoWeeklyCloseApply: (...args: unknown[]) => c.weeklyClose?.undoWeeklyCloseApply?.(...args),
+    previewWeeklyCloseActions: (...args: unknown[]) =>
       c.weeklyClose?.previewWeeklyCloseActions?.(...args),
-    confirmWeeklyCloseActions: (...args: any[]) =>
+    confirmWeeklyCloseActions: (...args: unknown[]) =>
       c.weeklyClose?.confirmWeeklyCloseActions?.(...args),
-    toggleWeeklyPriority: (...args: any[]) => c.weeklyClose?.toggleWeeklyPriority?.(...args),
+    toggleWeeklyPriority: (...args: unknown[]) => c.weeklyClose?.toggleWeeklyPriority?.(...args),
 
     // Reviews Agenda
-    addAgendaRow: (...args: any[]) => c.reviews?.addAgendaRow?.(...args),
-    cancelAgendaEdit: (...args: any[]) => c.reviews?.cancelAgendaEdit?.(...args),
-    completeAgendaReview: (...args: any[]) => c.reviews?.completeAgendaReview?.(...args),
-    rateCompletedReview: (...args: any[]) => c.reviews?.rateCompletedReview?.(...args),
-    deleteAgendaRow: (...args: any[]) => c.reviews?.deleteAgendaRow?.(...args),
-    editAgenda: (...args: any[]) => c.reviews?.editAgenda?.(...args),
-    gerarAgendaAutomatica: (...args: any[]) => c.reviews?.gerarAgendaAutomatica?.(...args),
-    resetAdaptiveReviewDate: (...args: any[]) => c.reviews?.resetAdaptiveReviewDate?.(...args),
-    saveAgendaEdit: (...args: any[]) => c.reviews?.saveAgendaEdit?.(...args),
-    toggleCompletedReviews: (...args: any[]) => c.reviews?.toggleCompletedReviews?.(...args),
-    updateAgenda: (...args: any[]) => c.reviews?.updateAgenda?.(...args),
-    updateAgendaDraft: (...args: any[]) => c.reviews?.updateAgendaDraft?.(...args),
+    addAgendaRow: (...args: unknown[]) => c.reviews?.addAgendaRow?.(...args),
+    cancelAgendaEdit: (...args: unknown[]) => c.reviews?.cancelAgendaEdit?.(...args),
+    completeAgendaReview: (...args: unknown[]) => c.reviews?.completeAgendaReview?.(...args),
+    rateCompletedReview: (...args: unknown[]) => c.reviews?.rateCompletedReview?.(...args),
+    deleteAgendaRow: (...args: unknown[]) => c.reviews?.deleteAgendaRow?.(...args),
+    editAgenda: (...args: unknown[]) => c.reviews?.editAgenda?.(...args),
+    gerarAgendaAutomatica: (...args: unknown[]) => c.reviews?.gerarAgendaAutomatica?.(...args),
+    resetAdaptiveReviewDate: (...args: unknown[]) => c.reviews?.resetAdaptiveReviewDate?.(...args),
+    saveAgendaEdit: (...args: unknown[]) => c.reviews?.saveAgendaEdit?.(...args),
+    toggleCompletedReviews: (...args: unknown[]) => c.reviews?.toggleCompletedReviews?.(...args),
+    updateAgenda: (...args: unknown[]) => c.reviews?.updateAgenda?.(...args),
+    updateAgendaDraft: (...args: unknown[]) => c.reviews?.updateAgendaDraft?.(...args),
 
     // Simulations & Breakdowns
-    addBreakdownRow: (...args: any[]) => c.simulations?.addBreakdownRow?.(...args),
-    deleteBreakdownRow: (...args: any[]) => c.simulations?.deleteBreakdownRow?.(...args),
-    updateBreakdownRow: (...args: any[]) => c.simulations?.updateBreakdownRow?.(...args),
-    addSimuladoRow: (...args: any[]) => c.simulations?.addSimuladoRow?.(...args),
-    cancelSimulationEdit: (...args: any[]) => c.simulations?.cancelSimulationEdit?.(...args),
-    deleteSimuladoRow: (...args: any[]) => c.simulations?.deleteSimuladoRow?.(...args),
-    editSimulation: (...args: any[]) => c.simulations?.editSimulation?.(...args),
-    openSimulatedRemediation: (...args: any[]) =>
+    addBreakdownRow: (...args: unknown[]) => c.simulations?.addBreakdownRow?.(...args),
+    deleteBreakdownRow: (...args: unknown[]) => c.simulations?.deleteBreakdownRow?.(...args),
+    updateBreakdownRow: (...args: unknown[]) => c.simulations?.updateBreakdownRow?.(...args),
+    addSimuladoRow: (...args: unknown[]) => c.simulations?.addSimuladoRow?.(...args),
+    cancelSimulationEdit: (...args: unknown[]) => c.simulations?.cancelSimulationEdit?.(...args),
+    deleteSimuladoRow: (...args: unknown[]) => c.simulations?.deleteSimuladoRow?.(...args),
+    editSimulation: (...args: unknown[]) => c.simulations?.editSimulation?.(...args),
+    openSimulatedRemediation: (...args: unknown[]) =>
       c.simulations?.openSimulatedRemediation?.(...args),
-    saveSimulationEdit: (...args: any[]) => c.simulations?.saveSimulationEdit?.(...args),
-    toggleBreakdown: (...args: any[]) => c.simulations?.toggleBreakdown?.(...args),
-    updateSimulationDraft: (...args: any[]) => c.simulations?.updateSimulationDraft?.(...args),
+    saveSimulationEdit: (...args: unknown[]) => c.simulations?.saveSimulationEdit?.(...args),
+    toggleBreakdown: (...args: unknown[]) => c.simulations?.toggleBreakdown?.(...args),
+    updateSimulationDraft: (...args: unknown[]) => c.simulations?.updateSimulationDraft?.(...args),
 
     // Calendar
-    addCalRow: (...args: any[]) => c.calendar?.addCalRow?.(...args),
-    cancelCalendarEdit: (...args: any[]) => c.calendar?.cancelCalendarEdit?.(...args),
-    completeCalendarItem: (...args: any[]) => c.calendar?.completeCalendarItem?.(...args),
-    completeUnifiedReview: (...args: any[]) => c.calendar?.completeUnifiedReview?.(...args),
-    deleteCalRow: (...args: any[]) => c.calendar?.deleteCalRow?.(...args),
-    editCalendarItem: (...args: any[]) => c.calendar?.editCalendarItem?.(...args),
-    saveCalendarEdit: (...args: any[]) => c.calendar?.saveCalendarEdit?.(...args),
+    addCalRow: (...args: unknown[]) => c.calendar?.addCalRow?.(...args),
+    cancelCalendarEdit: (...args: unknown[]) => c.calendar?.cancelCalendarEdit?.(...args),
+    completeCalendarItem: (...args: unknown[]) => c.calendar?.completeCalendarItem?.(...args),
+    completeUnifiedReview: (...args: unknown[]) => c.calendar?.completeUnifiedReview?.(...args),
+    deleteCalRow: (...args: unknown[]) => c.calendar?.deleteCalRow?.(...args),
+    editCalendarItem: (...args: unknown[]) => c.calendar?.editCalendarItem?.(...args),
+    saveCalendarEdit: (...args: unknown[]) => c.calendar?.saveCalendarEdit?.(...args),
     // No controller ever implemented this; the panels are plain show/hide (filter-panel.ts).
     toggleFilterPanel: (name: string) => toggleFilterPanel(deps.document, name),
-    toggleOverdueDate: (...args: any[]) => c.calendar?.toggleOverdueDate?.(...args),
-    updateCal: (...args: any[]) => c.calendar?.updateCal?.(...args),
-    updateCalendarDraft: (...args: any[]) => c.calendar?.updateCalendarDraft?.(...args),
+    toggleOverdueDate: (...args: unknown[]) => c.calendar?.toggleOverdueDate?.(...args),
+    updateCal: (...args: unknown[]) => c.calendar?.updateCal?.(...args),
+    updateCalendarDraft: (...args: unknown[]) => c.calendar?.updateCalendarDraft?.(...args),
 
     // Questions
-    addQuestaoRow: (...args: any[]) => c.questions?.addQuestaoRow?.(...args),
-    cancelQuestionEdit: (...args: any[]) => c.questions?.cancelQuestionEdit?.(...args),
-    deleteQuestaoRow: (...args: any[]) => c.questions?.deleteQuestaoRow?.(...args),
-    editQuestion: (...args: any[]) => c.questions?.editQuestion?.(...args),
-    saveQuestionEdit: (...args: any[]) => c.questions?.saveQuestionEdit?.(...args),
-    toggleQuestionErrors: (...args: any[]) => c.questions?.toggleQuestionErrors?.(...args),
-    updateQuestionDraft: (...args: any[]) => c.questions?.updateQuestionDraft?.(...args),
-    stepQuestionDraft: (...args: any[]) => c.questions?.stepQuestionDraft?.(...args),
-    updateQuestionError: (...args: any[]) => c.questions?.updateQuestionError?.(...args),
-    setErrorAnalysisFilter: (f: string, v: any) => {
+    addQuestaoRow: (...args: unknown[]) => c.questions?.addQuestaoRow?.(...args),
+    cancelQuestionEdit: (...args: unknown[]) => c.questions?.cancelQuestionEdit?.(...args),
+    deleteQuestaoRow: (...args: unknown[]) => c.questions?.deleteQuestaoRow?.(...args),
+    editQuestion: (...args: unknown[]) => c.questions?.editQuestion?.(...args),
+    saveQuestionEdit: (...args: unknown[]) => c.questions?.saveQuestionEdit?.(...args),
+    toggleQuestionErrors: (...args: unknown[]) => c.questions?.toggleQuestionErrors?.(...args),
+    updateQuestionDraft: (...args: unknown[]) => c.questions?.updateQuestionDraft?.(...args),
+    stepQuestionDraft: (...args: unknown[]) => c.questions?.stepQuestionDraft?.(...args),
+    updateQuestionError: (...args: unknown[]) => c.questions?.updateQuestionError?.(...args),
+    setErrorAnalysisFilter: (f: string, v: unknown) => {
       if (c.questions?.setErrorAnalysisFilter) {
         c.questions.setErrorAnalysisFilter(f, v);
       } else if (custom?.['setErrorAnalysisFilter']) {
@@ -136,111 +138,113 @@ export function buildDelegatedActionHandlers(
     },
 
     // Subjects & Topics
-    addSubject: (...args: any[]) => c.subjects?.addSubject?.(...args),
-    addTopic: (...args: any[]) => c.subjects?.addTopic?.(...args),
-    archiveSubject: (...args: any[]) => c.subjects?.archiveSubject?.(...args),
-    archiveTopic: (...args: any[]) => c.subjects?.archiveTopic?.(...args),
-    duplicateSubject: (...args: any[]) => c.subjects?.duplicateSubject?.(...args),
-    setSubjectColor: (...args: any[]) => c.subjects?.setSubjectColor?.(...args),
-    moveSubject: (...args: any[]) => c.subjects?.moveSubject?.(...args),
-    renameSubject: (...args: any[]) => c.subjects?.renameSubject?.(...args),
-    promptRenameSubject: (...args: any[]) => c.subjects?.promptRenameSubject?.(...args),
-    requestPermanentSubjectDelete: (...args: any[]) =>
+    addSubject: (...args: unknown[]) => c.subjects?.addSubject?.(...args),
+    addTopic: (...args: unknown[]) => c.subjects?.addTopic?.(...args),
+    archiveSubject: (...args: unknown[]) => c.subjects?.archiveSubject?.(...args),
+    archiveTopic: (...args: unknown[]) => c.subjects?.archiveTopic?.(...args),
+    duplicateSubject: (...args: unknown[]) => c.subjects?.duplicateSubject?.(...args),
+    setSubjectColor: (...args: unknown[]) => c.subjects?.setSubjectColor?.(...args),
+    moveSubject: (...args: unknown[]) => c.subjects?.moveSubject?.(...args),
+    renameSubject: (...args: unknown[]) => c.subjects?.renameSubject?.(...args),
+    promptRenameSubject: (...args: unknown[]) => c.subjects?.promptRenameSubject?.(...args),
+    requestPermanentSubjectDelete: (...args: unknown[]) =>
       c.subjects?.requestPermanentSubjectDelete?.(...args),
-    requestPermanentTopicDelete: (...args: any[]) =>
+    requestPermanentTopicDelete: (...args: unknown[]) =>
       c.subjects?.requestPermanentTopicDelete?.(...args),
-    restoreSubject: (...args: any[]) => c.subjects?.restoreSubject?.(...args),
-    restoreTopic: (...args: any[]) => c.subjects?.restoreTopic?.(...args),
-    setSubjectExamFilter: (...args: any[]) => c.subjects?.setSubjectExamFilter?.(...args),
+    restoreSubject: (...args: unknown[]) => c.subjects?.restoreSubject?.(...args),
+    restoreTopic: (...args: unknown[]) => c.subjects?.restoreTopic?.(...args),
+    setSubjectExamFilter: (...args: unknown[]) => c.subjects?.setSubjectExamFilter?.(...args),
     clearSubjectFilters: () => c.subjects?.clearSubjectFilters?.(),
-    setSubjectTopicFilter: (...args: any[]) => c.subjects?.setSubjectTopicFilter?.(...args),
-    toggleNotes: (...args: any[]) => c.subjects?.toggleNotes?.(...args),
-    toggleSubject: (...args: any[]) => c.subjects?.toggleSubject?.(...args),
+    setSubjectTopicFilter: (...args: unknown[]) => c.subjects?.setSubjectTopicFilter?.(...args),
+    toggleNotes: (...args: unknown[]) => c.subjects?.toggleNotes?.(...args),
+    toggleSubject: (...args: unknown[]) => c.subjects?.toggleSubject?.(...args),
     toggleAllSubjects: () => c.subjects?.toggleAllSubjects?.(),
-    startTopicStudy: (...args: any[]) => c.subjects?.startTopicStudy?.(...args),
-    toggleTopicPrerequisite: (...args: any[]) => c.subjects?.toggleTopicPrerequisite?.(...args),
-    updateTopic: (...args: any[]) => c.subjects?.updateTopic?.(...args),
-    updateTopicStatus: (...args: any[]) => c.subjects?.updateTopicStatus?.(...args),
-    updateTopicStrategy: (...args: any[]) => c.subjects?.updateTopicStrategy?.(...args),
-    updateTopicTags: (...args: any[]) => c.subjects?.updateTopicTags?.(...args),
+    startTopicStudy: (...args: unknown[]) => c.subjects?.startTopicStudy?.(...args),
+    toggleTopicPrerequisite: (...args: unknown[]) => c.subjects?.toggleTopicPrerequisite?.(...args),
+    updateTopic: (...args: unknown[]) => c.subjects?.updateTopic?.(...args),
+    updateTopicStatus: (...args: unknown[]) => c.subjects?.updateTopicStatus?.(...args),
+    updateTopicStrategy: (...args: unknown[]) => c.subjects?.updateTopicStrategy?.(...args),
+    updateTopicTags: (...args: unknown[]) => c.subjects?.updateTopicTags?.(...args),
 
     // Goals Tab
-    applyTodayGoalToAllDays: (...args: any[]) =>
+    applyTodayGoalToAllDays: (...args: unknown[]) =>
       (c.goals?.applyTodayGoalToAllDays || c.goalsBlueprint?.applyTodayGoalToAllDays)?.(...args),
-    clearWeekendGoals: (...args: any[]) =>
+    clearWeekendGoals: (...args: unknown[]) =>
       (c.goals?.clearWeekendGoals || c.goalsBlueprint?.clearWeekendGoals)?.(...args),
-    deleteMetaDisciplina: (...args: any[]) =>
+    deleteMetaDisciplina: (...args: unknown[]) =>
       (c.goals?.deleteMetaDisciplina || c.goalsBlueprint?.deleteMetaDisciplina)?.(...args),
-    updateMeta: (...args: any[]) =>
+    updateMeta: (...args: unknown[]) =>
       (c.goals?.updateMeta || c.goalsBlueprint?.updateMeta)?.(...args),
-    updateMetaDisciplina: (...args: any[]) =>
+    updateMetaDisciplina: (...args: unknown[]) =>
       (c.goals?.updateMetaDisciplina || c.goalsBlueprint?.updateMetaDisciplina)?.(...args),
-    updateMetaHoursDay: (...args: any[]) =>
+    updateMetaHoursDay: (...args: unknown[]) =>
       (c.goals?.updateMetaHoursDay || c.goalsBlueprint?.updateMetaHoursDay)?.(...args),
 
     // Study Plan Builder & Adaptive Planning
-    previewPhaseStrategy: (...args: any[]) => c.studyPlan?.previewPhaseStrategy?.(...args),
-    cancelPhaseStrategy: (...args: any[]) => c.studyPlan?.cancelPhaseStrategy?.(...args),
-    confirmPhaseStrategy: (...args: any[]) => c.studyPlan?.confirmPhaseStrategy?.(...args),
-    revertPhaseStrategy: (...args: any[]) => c.studyPlan?.revertPhaseStrategy?.(...args),
-    calculateStudyPlanPreview: (...args: any[]) =>
+    previewPhaseStrategy: (...args: unknown[]) => c.studyPlan?.previewPhaseStrategy?.(...args),
+    cancelPhaseStrategy: (...args: unknown[]) => c.studyPlan?.cancelPhaseStrategy?.(...args),
+    confirmPhaseStrategy: (...args: unknown[]) => c.studyPlan?.confirmPhaseStrategy?.(...args),
+    revertPhaseStrategy: (...args: unknown[]) => c.studyPlan?.revertPhaseStrategy?.(...args),
+    calculateStudyPlanPreview: (...args: unknown[]) =>
       c.studyPlan?.calculateStudyPlanPreview?.(...args),
-    clearStudyPlanPreview: (...args: any[]) => c.studyPlan?.clearStudyPlanPreview?.(...args),
-    confirmStudyPlan: (...args: any[]) => c.studyPlan?.confirmStudyPlan?.(...args),
-    useAdaptivePlanAdvice: (...args: any[]) => c.studyPlan?.useAdaptivePlanAdvice?.(...args),
-    rejectAdaptivePlanAdvice: (...args: any[]) => c.studyPlan?.rejectAdaptivePlanAdvice?.(...args),
-    revertAdaptivePlanningDecision: (...args: any[]) =>
+    clearStudyPlanPreview: (...args: unknown[]) => c.studyPlan?.clearStudyPlanPreview?.(...args),
+    confirmStudyPlan: (...args: unknown[]) => c.studyPlan?.confirmStudyPlan?.(...args),
+    useAdaptivePlanAdvice: (...args: unknown[]) => c.studyPlan?.useAdaptivePlanAdvice?.(...args),
+    rejectAdaptivePlanAdvice: (...args: unknown[]) =>
+      c.studyPlan?.rejectAdaptivePlanAdvice?.(...args),
+    revertAdaptivePlanningDecision: (...args: unknown[]) =>
       c.studyPlan?.revertAdaptivePlanningDecision?.(...args),
-    calculateDailyPlanPreview: (...args: any[]) =>
+    calculateDailyPlanPreview: (...args: unknown[]) =>
       c.studyPlan?.calculateDailyPlanPreview?.(...args),
-    clearDailyPlanPreview: (...args: any[]) => c.studyPlan?.clearDailyPlanPreview?.(...args),
-    openAvailabilityAdjust: (...args: any[]) => c.studyPlan?.openAvailabilityAdjust?.(...args),
+    clearDailyPlanPreview: (...args: unknown[]) => c.studyPlan?.clearDailyPlanPreview?.(...args),
+    openAvailabilityAdjust: (...args: unknown[]) => c.studyPlan?.openAvailabilityAdjust?.(...args),
     openOnboardingContent: () => c.onboarding?.openGuidedOnboarding?.({ step: 'content' }),
-    setRoadmapExamDate: (...args: any[]) => c.studyPlan?.setRoadmapExamDate?.(...args),
-    openGoalsAdjust: (...args: any[]) => c.studyPlan?.openGoalsAdjust?.(...args),
-    confirmDailyPlanPreview: (...args: any[]) => c.studyPlan?.confirmDailyPlanPreview?.(...args),
-    undoLatestDailyPlanGeneration: (...args: any[]) =>
+    setRoadmapExamDate: (...args: unknown[]) => c.studyPlan?.setRoadmapExamDate?.(...args),
+    openGoalsAdjust: (...args: unknown[]) => c.studyPlan?.openGoalsAdjust?.(...args),
+    confirmDailyPlanPreview: (...args: unknown[]) =>
+      c.studyPlan?.confirmDailyPlanPreview?.(...args),
+    undoLatestDailyPlanGeneration: (...args: unknown[]) =>
       c.studyPlan?.undoLatestDailyPlanGeneration?.(...args),
-    openWhatIfSimulator: (...args: any[]) => custom?.['openWhatIfSimulator']?.(...args),
+    openWhatIfSimulator: (...args: unknown[]) => custom?.['openWhatIfSimulator']?.(...args),
 
     // Study Recommendations & Replan
-    calculateReplanPreview: (...args: any[]) =>
+    calculateReplanPreview: (...args: unknown[]) =>
       c.recommendations?.calculateReplanPreview?.(...args),
-    clearReplanPreview: (...args: any[]) => c.recommendations?.clearReplanPreview?.(...args),
-    confirmReplan: (...args: any[]) => c.recommendations?.confirmReplan?.(...args),
-    undoPlanAdjustment: (...args: any[]) => c.recommendations?.undoPlanAdjustment?.(...args),
-    executeStudyRecommendation: (...args: any[]) =>
+    clearReplanPreview: (...args: unknown[]) => c.recommendations?.clearReplanPreview?.(...args),
+    confirmReplan: (...args: unknown[]) => c.recommendations?.confirmReplan?.(...args),
+    undoPlanAdjustment: (...args: unknown[]) => c.recommendations?.undoPlanAdjustment?.(...args),
+    executeStudyRecommendation: (...args: unknown[]) =>
       c.recommendations?.executeStudyRecommendation?.(...args),
     swapRecommendationIntoPlan: (id: string) => c.recommendations?.swapRecommendationIntoPlan?.(id),
-    dismissStudyRecommendation: (...args: any[]) =>
+    dismissStudyRecommendation: (...args: unknown[]) =>
       c.recommendations?.dismissStudyRecommendation?.(...args),
-    markRecommendationNotUseful: (...args: any[]) =>
+    markRecommendationNotUseful: (...args: unknown[]) =>
       c.recommendations?.markRecommendationNotUseful?.(...args),
-    rateRecommendationOutcome: (...args: any[]) =>
+    rateRecommendationOutcome: (...args: unknown[]) =>
       c.recommendations?.rateRecommendationOutcome?.(...args),
-    startStudyRecommendation: (...args: any[]) =>
+    startStudyRecommendation: (...args: unknown[]) =>
       (
         c.recommendations?.startStudyRecommendation || c.studyTimerRuntime?.startStudyRecommendation
       )?.(...args),
 
     // Timer UI
-    focusStudyTimer: (...args: any[]) => c.timerUi?.focusStudyTimer?.(...args),
-    openStudyTimerFocus: (...args: any[]) => c.timerUi?.openStudyTimerFocus?.(...args),
-    openManualSessionModal: (...args: any[]) =>
+    focusStudyTimer: (...args: unknown[]) => c.timerUi?.focusStudyTimer?.(...args),
+    openStudyTimerFocus: (...args: unknown[]) => c.timerUi?.openStudyTimerFocus?.(...args),
+    openManualSessionModal: (...args: unknown[]) =>
       c.studyTimerRuntime?.openManualSessionModal?.(...args),
     toggleTimerFocus: (f: boolean | null = null) => c.timerUi?.toggleTimerFocus?.(f),
-    advanceGuidedStrategy: (...args: any[]) =>
+    advanceGuidedStrategy: (...args: unknown[]) =>
       (c.studyTimerRuntime?.advanceGuidedStrategy || c.timerUi?.advanceGuidedStrategy)?.(...args),
 
     // Dashboard
-    navigateKpi: (...args: any[]) => c.dashboard?.navigateKpi?.(...args),
-    unlockReadinessFactor: (...args: any[]) => c.dashboard?.unlockReadinessFactor?.(...args),
-    selectHeatmapDay: (...args: any[]) => c.dashboard?.selectHeatmapDay?.(...args),
-    setHeatmapFilter: (...args: any[]) => c.dashboard?.setHeatmapFilter?.(...args),
-    setHeatmapMode: (...args: any[]) => c.dashboard?.setHeatmapMode?.(...args),
-    viewSelectedHeatmapSessions: (...args: any[]) =>
+    navigateKpi: (...args: unknown[]) => c.dashboard?.navigateKpi?.(...args),
+    unlockReadinessFactor: (...args: unknown[]) => c.dashboard?.unlockReadinessFactor?.(...args),
+    selectHeatmapDay: (...args: unknown[]) => c.dashboard?.selectHeatmapDay?.(...args),
+    setHeatmapFilter: (...args: unknown[]) => c.dashboard?.setHeatmapFilter?.(...args),
+    setHeatmapMode: (...args: unknown[]) => c.dashboard?.setHeatmapMode?.(...args),
+    viewSelectedHeatmapSessions: (...args: unknown[]) =>
       c.dashboard?.viewSelectedHeatmapSessions?.(...args),
-    toggleStreakActiveDays: (...args: any[]) => c.dashboard?.toggleStreakActiveDays?.(...args),
+    toggleStreakActiveDays: (...args: unknown[]) => c.dashboard?.toggleStreakActiveDays?.(...args),
     openNextSessionAction: () => {
       // O lançamento fecha e o plano volta a ser o primeiro bloco de Hoje.
       const result = deps.document?.getElementById('sessionResult');
@@ -268,8 +272,9 @@ export function buildDelegatedActionHandlers(
     },
 
     // Diagnostics & Approval
-    dismissIntelligentAlert: (...args: any[]) => c.diagnostics?.dismissIntelligentAlert?.(...args),
-    setRetentionFilter: (f: string, v?: any) => {
+    dismissIntelligentAlert: (...args: unknown[]) =>
+      c.diagnostics?.dismissIntelligentAlert?.(...args),
+    setRetentionFilter: (f: string, v?: unknown) => {
       if (c.approval?.setRetentionFilter) {
         c.approval.setRetentionFilter(f, v);
       } else if (custom?.['setRetentionFilter']) {
@@ -278,8 +283,8 @@ export function buildDelegatedActionHandlers(
     },
 
     // Performance
-    setRadarSubject: (...args: any[]) => c.performance?.setRadarSubject?.(...args),
-    setPerformanceViewMode: (v: any) => {
+    setRadarSubject: (...args: unknown[]) => c.performance?.setRadarSubject?.(...args),
+    setPerformanceViewMode: (v: unknown) => {
       if (c.performance?.setPerformanceViewMode) {
         c.performance.setPerformanceViewMode(v);
       } else if (custom?.['setPerformanceViewMode']) {
@@ -288,24 +293,25 @@ export function buildDelegatedActionHandlers(
     },
 
     // Session History
-    cancelStudySessionEdit: (...args: any[]) => c.sessionHistory?.cancelStudySessionEdit?.(...args),
-    clearSessionHistoryFilters: (...args: any[]) =>
+    cancelStudySessionEdit: (...args: unknown[]) =>
+      c.sessionHistory?.cancelStudySessionEdit?.(...args),
+    clearSessionHistoryFilters: (...args: unknown[]) =>
       c.sessionHistory?.clearSessionHistoryFilters?.(...args),
-    deleteStudySession: (...args: any[]) => c.sessionHistory?.deleteStudySession?.(...args),
-    editStudySession: (...args: any[]) => c.sessionHistory?.editStudySession?.(...args),
-    saveStudySessionEdit: (...args: any[]) => c.sessionHistory?.saveStudySessionEdit?.(...args),
-    selectSessionHistoryDate: (...args: any[]) =>
+    deleteStudySession: (...args: unknown[]) => c.sessionHistory?.deleteStudySession?.(...args),
+    editStudySession: (...args: unknown[]) => c.sessionHistory?.editStudySession?.(...args),
+    saveStudySessionEdit: (...args: unknown[]) => c.sessionHistory?.saveStudySessionEdit?.(...args),
+    selectSessionHistoryDate: (...args: unknown[]) =>
       c.sessionHistory?.selectSessionHistoryDate?.(...args),
-    toggleSessionDay: (...args: any[]) => c.sessionHistory?.toggleSessionDay?.(...args),
-    toggleSessionDetails: (...args: any[]) => c.sessionHistory?.toggleSessionDetails?.(...args),
-    updateSessionHistoryFilter: (...args: any[]) =>
+    toggleSessionDay: (...args: unknown[]) => c.sessionHistory?.toggleSessionDay?.(...args),
+    toggleSessionDetails: (...args: unknown[]) => c.sessionHistory?.toggleSessionDetails?.(...args),
+    updateSessionHistoryFilter: (...args: unknown[]) =>
       c.sessionHistory?.updateSessionHistoryFilter?.(...args),
-    updateStudySessionDraft: (...args: any[]) =>
+    updateStudySessionDraft: (...args: unknown[]) =>
       c.sessionHistory?.updateStudySessionDraft?.(...args),
 
     // Exam Matrix / Blueprint
     includeTopicInExam: (topicId: string) => c.examMatrix?.includeTopicInExam?.(topicId),
-    updateExamBlueprint: (...args: any[]) =>
+    updateExamBlueprint: (...args: unknown[]) =>
       (c.examMatrix?.updateExamBlueprint || c.goalsBlueprint?.updateExamBlueprint)?.(...args),
     addExamBlock: (...args: unknown[]) =>
       (c.examMatrix?.addExamBlock || c.goalsBlueprint?.addExamBlock)?.(...args),
@@ -313,7 +319,7 @@ export function buildDelegatedActionHandlers(
       (c.examMatrix?.updateExamBlock || c.goalsBlueprint?.updateExamBlock)?.(...args),
     removeExamBlock: (...args: unknown[]) =>
       (c.examMatrix?.removeExamBlock || c.goalsBlueprint?.removeExamBlock)?.(...args),
-    updateExamSubject: (id: string, f: string, v: any) => {
+    updateExamSubject: (id: string, f: string, v: unknown) => {
       if (c.examMatrix?.updateExamSubject) {
         c.examMatrix.updateExamSubject(id, f, v);
       } else if (c.goalsBlueprint?.updateExamSubject) {
@@ -322,10 +328,10 @@ export function buildDelegatedActionHandlers(
         custom['updateExamSubject'](id, f, v);
       }
     },
-    applyUndatedExamDate: (...args: any[]) => c.examMatrix?.applyUndatedExamDate?.(...args),
+    applyUndatedExamDate: (...args: unknown[]) => c.examMatrix?.applyUndatedExamDate?.(...args),
 
     // Today Tab / Timer Runtime
-    startPlannedActivity: (...args: any[]) =>
+    startPlannedActivity: (...args: unknown[]) =>
       (c.studyTimerRuntime?.startPlannedActivity || c.today?.startPlannedActivity)?.(...args),
     openSessionJournalEntry: (sessionId?: string) =>
       c.today?.openAssistantPanel?.('journal', { sessionId }),

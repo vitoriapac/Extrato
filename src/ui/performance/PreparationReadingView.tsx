@@ -191,31 +191,41 @@ export function PreparationReadingView({ reading }: { reading: PreparationReadin
           )}
         </section>
         <section class="performance-reading__support-block" aria-label="Números de apoio">
-          {readiness?.detail && <p class="m-0 performance-reading__support">{readiness.detail}</p>}
-          {readiness && (
-            <p class="m-0 performance-reading__support" data-window-note="true">
-              Janelas diferentes: o ritmo e o que falta são dos últimos 7 dias; a projeção usa
-              simulados dos últimos 90 dias.
-            </p>
+          {/* Notas de método ficam recolhidas: o número e a ação já estão nas colunas acima. */}
+          {(readiness || howAmI.projection) && (
+            <details class="performance-reading__notes">
+              <summary>Como ler estes números</summary>
+              {readiness?.detail && (
+                <p class="m-0 performance-reading__support">{readiness.detail}</p>
+              )}
+              {readiness && (
+                <p class="m-0 performance-reading__support" data-window-note="true">
+                  Janelas diferentes: o ritmo e o que falta são dos últimos 7 dias; a projeção usa
+                  simulados dos últimos 90 dias.
+                </p>
+              )}
+              {howAmI.projection && (
+                <p class="m-0 performance-reading__support">
+                  <span
+                    class="performance-window"
+                    data-window="ninetyDays"
+                    title="Simulados comparáveis dos últimos 90 dias"
+                  >
+                    90 dias
+                  </span>
+                  {howAmI.projection.text}
+                </p>
+              )}
+            </details>
           )}
           {howAmI.projection && (
-            <p class="m-0 performance-reading__support">
-              <span
-                class="performance-window"
-                data-window="ninetyDays"
-                title="Simulados comparáveis dos últimos 90 dias"
-              >
-                90 dias
-              </span>
-              {howAmI.projection.text}{' '}
-              <button
-                type="button"
-                class="btn ghost small"
-                data-performance-investigate="simulations"
-              >
-                Ver em Simulados
-              </button>
-            </p>
+            <button
+              type="button"
+              class="btn ghost small"
+              data-performance-investigate="simulations"
+            >
+              Ver em Simulados
+            </button>
           )}
         </section>
       </div>

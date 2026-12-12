@@ -226,7 +226,8 @@ for (const old of existingChunks.filter(path => !chunkFiles.includes(path))) {
     console.error(`${old} sobrou de um build anterior. Execute npm run build.`);
     stale = true;
   } else {
-    await rm(resolve(projectRoot, old));
+    // force: outro build simultâneo pode já ter apagado; maxRetries: Windows segura arquivo aberto (EBUSY).
+    await rm(resolve(projectRoot, old), { force: true, maxRetries: 5, retryDelay: 100 });
     console.log(`Pedaço antigo removido: ${old}`);
   }
 }
