@@ -24,8 +24,8 @@
 <link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/tailwind.css?v=a0780960bcba">
-<link rel="stylesheet" href="styles/app.css?v=a0780960bcba">
+<link rel="stylesheet" href="styles/tailwind.css?v=56dfccc4d3aa">
+<link rel="stylesheet" href="styles/app.css?v=56dfccc4d3aa">
 <link rel="stylesheet" href="styles/print.css" media="print">
 </head>
 <body>
@@ -115,7 +115,7 @@
       <div class="preferences-menu__items" id="preferencesMenuItems">
         <button class="theme-toggle-btn" id="essentialToggleBtn" type="button" aria-pressed="false" aria-label="Só o essencial" title="Todas as análises ficam à vista"><span class="theme-toggle-label">Só o essencial</span></button>
         <button class="theme-toggle-btn" id="densityToggleBtn" type="button" aria-pressed="false" aria-label="Densidade compacta" title="Densidade confortável (ativa)"><span class="theme-toggle-label">Densidade</span></button>
-        <button class="theme-toggle-btn" id="reviewReminderToggleBtn" type="button" aria-pressed="false" aria-label="Lembrete diário de revisão"><span class="theme-toggle-label">Lembrete</span></button>
+        <button class="theme-toggle-btn" id="reviewReminderToggleBtn" type="button" aria-pressed="false" aria-label="Lembrete diário de revisão e estudo"><span class="theme-toggle-label">Lembrete</span></button>
         <button class="theme-toggle-btn" id="optionalModulesBtn" type="button" aria-haspopup="dialog" aria-label="Módulos opcionais"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-layout-grid" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg><span class="theme-toggle-label">Módulos</span><span class="pref-state" id="optionalModulesState">Configurar</span></button>
       </div>
     </div>
@@ -166,9 +166,9 @@
       <div id="guidedOnboardingEntry"></div>
     </section>
     <div id="overviewExamPhase"></div>
-      <div id="cockpitAnalyticsDisclosure" class="cockpit-three-layers space-y-6 mt-6">
-        <!-- Meta diária/questões ficam em "Próxima ação"; A prova hoje e Tarefas e revisões na coluna ao lado (acima). -->
-        <h2 class="overview-band">Como venho indo</h2>
+      <details id="cockpitAnalyticsDisclosure" class="cockpit-three-layers overview-how space-y-6 mt-6" data-remember="overview-how" data-default-open="wide">
+        <!-- Meta diária/questões ficam em "Próxima ação"; A prova hoje e Tarefas e revisões na coluna ao lado (acima). Fechado no celular: a Visão cabe em poucas telas. -->
+        <summary class="overview-band"><h2>Como venho indo</h2><span class="overview-how__hint">últimos 7 dias, consistência, edital e acertos</span></summary>
         <div class="overview-week">
         <section class="chart-card overview-more" aria-labelledby="overviewMoreTitle">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -191,7 +191,7 @@
           <div id="cockpitSyllabusHealthMount" class="h-full"></div>
           <div id="cockpitPerformanceMount" class="h-full"></div>
         </section>
-      </div>
+      </details>
   </div>
 
 
@@ -870,7 +870,7 @@
   <link rel="modulepreload" href="src/chunks/chunk-HZQIKIN3.js">
   <link rel="modulepreload" href="src/chunks/chunk-ILNXBPTS.js">
   <link rel="modulepreload" href="src/chunks/chunk-RLLOFEDZ.js">
-  <script type="module" src="src/app.bundle.js?v=a0780960bcba"></script>
+  <script type="module" src="src/app.bundle.js?v=56dfccc4d3aa"></script>
   <script src="src/pwa.js"></script>
 </body>
 </html>

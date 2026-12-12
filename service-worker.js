@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studytrack-a0780960bcba';
+const CACHE_NAME = 'studytrack-56dfccc4d3aa';
 // Catálogo completo de editais (exam-catalog.bundle.js e chunks/exam-presets-*) é cacheado sob demanda via fetch ao abrir o importador.
 const APP_SHELL = [
   './',
@@ -11,11 +11,11 @@ const APP_SHELL = [
   './fonts/ibm-plex-sans-latin-600-normal.woff2',
   './fonts/ibm-plex-mono-latin-400-normal.woff2',
   './fonts/ibm-plex-mono-latin-600-normal.woff2',
-  './styles/tailwind.css?v=a0780960bcba',
-  './styles/app.css?v=a0780960bcba',
+  './styles/tailwind.css?v=56dfccc4d3aa',
+  './styles/app.css?v=56dfccc4d3aa',
   './styles/print.css',
   './src/theme-bootstrap.js',
-  './src/app.bundle.js?v=a0780960bcba',
+  './src/app.bundle.js?v=56dfccc4d3aa',
   './src/chunks/AuthAccountModal-QN7TJVTZ.js',
   './src/chunks/BatchQuestionEntryModal-IUDRRGOZ.js',
   './src/chunks/CalendarActivityModal-JTG3STU5.js',
@@ -83,11 +83,11 @@ const APP_SHELL = [
   './src/chunks/free-tool-handoff-Q27RPLFT.js',
   './src/chunks/mentor-snapshot-WHER2SNN.js',
   './src/chunks/pt-BR-GLWS3UCK.js',
-  './src/report.bundle.js?v=a0780960bcba',
-  './src/help.bundle.js?v=a0780960bcba',
-  './src/demo.bundle.js?v=a0780960bcba',
+  './src/report.bundle.js?v=56dfccc4d3aa',
+  './src/help.bundle.js?v=56dfccc4d3aa',
+  './src/demo.bundle.js?v=56dfccc4d3aa',
   './src/pwa.js',
-  './src/landing.bundle.js?v=a0780960bcba',
+  './src/landing.bundle.js?v=56dfccc4d3aa',
   './manifest.webmanifest',
   './icons/app-icon.svg',
   './icons/icon-192.png',
@@ -173,7 +173,7 @@ self.addEventListener('fetch', event => {
 });
 
 // Local review reminder (Periodic Background Sync, Chrome/Edge with the app installed). The page
-// stores only due dates; countDue and reminderText mirror src/domain/reviews/review-reminder.ts.
+// stores only dates; countDue, reminderText and studyNudgeText mirror src/domain/reviews/review-reminder.ts.
 const REMINDER_CACHE = 'extrato-reminder';
 const REMINDER_TAG = 'extrato-review-reminder';
 const reminderKey = name => new URL(name, self.registration.scope).href;
@@ -200,6 +200,11 @@ function reminderText({ reviews, flashcards }) {
   return `${parts.join(' e ')} para hoje. Abra a Revisão de hoje no Extrato.`;
 }
 
+function studyNudgeText(digest, today, hour) {
+  if (!digest.lastStudyDate || digest.lastStudyDate >= today || hour < 18) return null;
+  return 'Nenhum estudo registrado hoje. Abra o plano de hoje no Extrato.';
+}
+
 async function remindDueReviews() {
   const cache = await caches.open(REMINDER_CACHE);
   const [digestResponse, lastResponse] = await Promise.all([
@@ -210,9 +215,11 @@ async function remindDueReviews() {
   const today = localToday();
   // At most one notice a day.
   if (lastResponse && (await lastResponse.text()) === today) return;
-  const body = reminderText(countDue(await digestResponse.json(), today));
+  const digest = await digestResponse.json();
+  const reviewBody = reminderText(countDue(digest, today));
+  const body = reviewBody || studyNudgeText(digest, today, new Date().getHours());
   if (!body) return;
-  await self.registration.showNotification('Revisão de hoje', {
+  await self.registration.showNotification(reviewBody ? 'Revisão de hoje' : 'Plano de hoje', {
     body,
     tag: REMINDER_TAG,
     icon: 'icons/icon-192.png',

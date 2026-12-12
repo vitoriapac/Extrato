@@ -21,6 +21,8 @@ export interface ReviewRatingSheetProps {
   restoreFocusOnClose?: boolean;
   /** Meta de acerto da disciplina, usada para sugerir a avaliação. */
   accuracyTarget?: number;
+  /** Próximo intervalo de cada avaliação, em dias, mostrado no botão como no Anki. */
+  intervalDays?: Partial<Record<ReviewRatingKey, number>>;
   onRate: (rating: ReviewRatingKey, practice: ReviewPractice | null) => void;
   onCancel: () => void;
 }
@@ -43,6 +45,7 @@ export function ReviewRatingSheet({
   topicLabel = '',
   restoreFocusOnClose = true,
   accuracyTarget = 70,
+  intervalDays,
   onRate,
   onCancel,
 }: ReviewRatingSheetProps) {
@@ -154,7 +157,11 @@ export function ReviewRatingSheet({
           >
             <Icon name={option.icon} size={16} class="shrink-0" />
             <span>{option.label}</span>
-            <small class="text-xs opacity-75">{option.hint}</small>
+            <small class="text-xs opacity-75">
+              {intervalDays?.[option.key] != null
+                ? `em ${intervalDays[option.key]} ${intervalDays[option.key] === 1 ? 'dia' : 'dias'}`
+                : option.hint}
+            </small>
           </Button>
         ))}
       </div>

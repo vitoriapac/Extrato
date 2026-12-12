@@ -107,7 +107,7 @@ self.addEventListener('fetch', event => {
 });
 
 // Local review reminder (Periodic Background Sync, Chrome/Edge with the app installed). The page
-// stores only due dates; countDue and reminderText mirror src/domain/reviews/review-reminder.ts.
+// stores only dates; countDue, reminderText and studyNudgeText mirror src/domain/reviews/review-reminder.ts.
 const REMINDER_CACHE = 'extrato-reminder';
 const REMINDER_TAG = 'extrato-review-reminder';
 const reminderKey = name => new URL(name, self.registration.scope).href;
@@ -134,6 +134,11 @@ function reminderText({ reviews, flashcards }) {
   return `${parts.join(' e ')} para hoje. Abra a Revisão de hoje no Extrato.`;
 }
 
+function studyNudgeText(digest, today, hour) {
+  if (!digest.lastStudyDate || digest.lastStudyDate >= today || hour < 18) return null;
+  return 'Nenhum estudo registrado hoje. Abra o plano de hoje no Extrato.';
+}
+
 async function remindDueReviews() {
   const cache = await caches.open(REMINDER_CACHE);
   const [digestResponse, lastResponse] = await Promise.all([
@@ -144,9 +149,11 @@ async function remindDueReviews() {
   const today = localToday();
   // At most one notice a day.
   if (lastResponse && (await lastResponse.text()) === today) return;
-  const body = reminderText(countDue(await digestResponse.json(), today));
+  const digest = await digestResponse.json();
+  const reviewBody = reminderText(countDue(digest, today));
+  const body = reviewBody || studyNudgeText(digest, today, new Date().getHours());
   if (!body) return;
-  await self.registration.showNotification('Revisão de hoje', {
+  await self.registration.showNotification(reviewBody ? 'Revisão de hoje' : 'Plano de hoje', {
     body,
     tag: REMINDER_TAG,
     icon: 'icons/icon-192.png',

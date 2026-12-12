@@ -45,8 +45,32 @@ export function keepScreenOn(on: boolean): void {
 
 /** Número no ícone do app instalado (Android e iOS 16.4+): revisões para hoje ou atrasadas. */
 export function setReviewBadge(count: number): void {
+  syncAgendaTabBadge(count);
   const nav = globalThis.navigator as any;
   if (typeof nav?.setAppBadge !== 'function') return;
   const request = count > 0 ? nav.setAppBadge(count) : nav.clearAppBadge?.();
   void request?.catch?.(() => {});
+}
+
+/** O mesmo número na aba Agenda, para as revisões de hoje ficarem a um toque na barra do celular. */
+function syncAgendaTabBadge(count: number): void {
+  const tab = globalThis.document?.getElementById?.('tab-agenda');
+  if (!tab) return;
+  tab.querySelector('.tab-badge-slot')?.remove();
+  if (count <= 0) return;
+  const doc = tab.ownerDocument;
+  const span = (className: string, text: string) => {
+    const el = doc.createElement('span');
+    el.className = className;
+    el.textContent = text;
+    return el;
+  };
+  const badge = span('tab-badge', count > 99 ? '99+' : String(count));
+  badge.setAttribute('aria-hidden', 'true');
+  const slot = span('tab-badge-slot', '');
+  slot.append(
+    badge,
+    span('sr-only', `, ${count} ${count === 1 ? 'revisão para hoje' : 'revisões para hoje'}`)
+  );
+  tab.append(slot);
 }

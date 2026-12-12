@@ -2,6 +2,7 @@ import { h } from 'preact';
 import { scrollBehavior } from '../accessibility.js';
 import { mountPreact } from '../preact-mount.js';
 import { MobileMoreMenu } from '../components/MobileMoreMenu.js';
+import { getTimerStatus } from '../timer-status.js';
 // Public URL names for tabs whose internal id predates their label; the old hash still works on load.
 export const TAB_HASHES: Readonly<Record<string, string>> = Object.freeze({
   metas: 'planejamento',
@@ -80,9 +81,28 @@ export function createNavigationController({
           if (action === 'timer') {
             activateTabRef('hoje');
             (document.getElementById('todayTab-hoje') as HTMLElement | null)?.click();
+            // Sessão em curso: volta ao Modo foco. Sem sessão: inicia a próxima atividade do plano,
+            // que já abre o Modo foco. Sem plano: leva ao cronômetro para escolher a disciplina.
+            if (getTimerStatus().started) {
+              if (!document.body.classList.contains('timer-focus-active'))
+                (document.getElementById('timerFocusToggle') as HTMLElement | null)?.click();
+              return;
+            }
+            // A Próxima ação da Visão (o mesmo botão do Alt+Enter) vem antes do plano de Hoje no DOM.
+            const next = document.querySelector(
+              '.overview-now-action button[data-daily-start]:not([disabled]), #panel-hoje button[data-delegated-click^="startPlannedActivity("]:not([disabled])'
+            ) as HTMLElement | null;
+            if (next) {
+              next.click();
+              return;
+            }
             document
               .getElementById('study-timer')
               ?.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
+            return;
+          }
+          if (action === 'search') {
+            (document.getElementById('globalSearchOpenBtn') as HTMLElement | null)?.click();
             return;
           }
           if (action === 'questions') {

@@ -61,7 +61,7 @@ export function createReviewReminderController({
     button.setAttribute(
       'title',
       supported()
-        ? 'Uma notificação por dia quando houver revisão vencida'
+        ? 'No máximo uma notificação por dia: revisão para hoje ou, depois das 18h, dia sem estudo'
         : 'Precisa do app instalado no Chrome ou no Edge'
     );
   }
@@ -74,6 +74,7 @@ export function createReviewReminderController({
       const digest = buildReminderDigest({
         reviews: state.reviewAgenda || [],
         flashcards: state.errorFlashcards || [],
+        sessions: state.studySessions || [],
       });
       const cache = await window.caches.open(CACHE);
       await cache.put(
@@ -104,7 +105,9 @@ export function createReviewReminderController({
     save(true);
     sync();
     await writeDigest();
-    showToast('Lembrete ligado: no máximo uma notificação por dia, quando houver revisão vencida.');
+    showToast(
+      'Lembrete ligado: no máximo uma notificação por dia, para revisão do dia ou dia sem estudo.'
+    );
   }
 
   async function disable() {

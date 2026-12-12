@@ -5,6 +5,7 @@ import {
   buildReminderDigest,
   countDue,
   reminderText,
+  studyNudgeText,
 } from '../../src/domain/reviews/review-reminder.js';
 
 test('resumo do lembrete guarda só datas e conta o que venceu no dia', () => {
@@ -19,7 +20,8 @@ test('resumo do lembrete guarda só datas e conta o que venceu no dia', () => {
       /** @type {any} */ ({ id: 'f2', status: 'reviewing', nextReviewDate: '2026-11-27' }),
     ],
   });
-  assert.deepEqual(Object.keys(digest).sort(), ['flashcardDates', 'reviewDates']);
+  assert.deepEqual(Object.keys(digest).sort(), ['flashcardDates', 'lastStudyDate', 'reviewDates']);
+  assert.equal(digest.lastStudyDate, null);
   assert.ok(!JSON.stringify(digest).includes('"t"'), 'sem ids nem nomes de tópico');
   assert.deepEqual(countDue(digest, '2026-11-26'), { reviews: 1, flashcards: 1 });
   assert.deepEqual(countDue(digest, '2026-11-28'), { reviews: 2, flashcards: 2 });
@@ -33,11 +35,25 @@ test('texto do lembrete some quando não há nada e concorda número', () => {
   );
 });
 
+test('lembrete de estudo: só depois das 18h, num dia sem sessão, para quem já estudou antes', () => {
+  const digest = buildReminderDigest({
+    sessions: [{ date: '2026-11-24' }, { date: '2026-11-25' }, { date: '2026-11-10' }],
+  });
+  assert.equal(digest.lastStudyDate, '2026-11-25');
+  const nudge = 'Nenhum estudo registrado hoje. Abra o plano de hoje no Extrato.';
+  assert.equal(studyNudgeText(digest, '2026-11-26', 18), nudge);
+  assert.equal(studyNudgeText(digest, '2026-11-26', 17), null, 'cedo demais');
+  assert.equal(studyNudgeText(digest, '2026-11-25', 21), null, 'já estudou hoje');
+  assert.equal(studyNudgeText(buildReminderDigest({}), '2026-11-26', 21), null, 'nunca estudou');
+});
+
 test('o service worker espelha a contagem e o texto do domínio', () => {
   const sw = readFileSync(new URL('../../service-worker.template.js', import.meta.url), 'utf8');
   assert.match(sw, /periodicsync/);
   assert.match(sw, /'extrato-review-reminder'/);
   assert.match(sw, /Abra a Revisão de hoje no Extrato\./);
+  assert.match(sw, /Nenhum estudo registrado hoje\. Abra o plano de hoje no Extrato\./);
+  assert.match(sw, /hour < 18/, 'mesmo horário de STUDY_NUDGE_HOUR');
 });
 
 test('service worker: periodicsync notifica o que venceu, uma vez por dia, e nada sem resumo', async () => {

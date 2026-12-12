@@ -4,7 +4,7 @@ import { BottomSheet } from '../primitives/bottom-sheet.js';
 import { Icon, type IconName } from '../primitives/icon.js';
 import { getTimerStatus, onTimerStatus } from '../timer-status.js';
 
-export type MobileQuickAction = 'timer' | 'session' | 'questions';
+export type MobileQuickAction = 'timer' | 'session' | 'questions' | 'search';
 
 export interface MobileMoreMenuProps {
   activeTab: string;
@@ -25,7 +25,7 @@ const SECONDARY_TABS: ReadonlyArray<{ id: string; label: string; icon: IconName 
 ];
 
 const QUICK_ACTIONS: ReadonlyArray<{ id: MobileQuickAction; label: string; icon: IconName }> = [
-  { id: 'timer', label: 'Abrir cronômetro', icon: 'clock' },
+  { id: 'timer', label: 'Estudar agora', icon: 'clock' },
   { id: 'session', label: 'Registrar estudo feito', icon: 'pencil' },
   { id: 'questions', label: 'Registrar questões', icon: 'list-check' },
 ];
@@ -49,6 +49,12 @@ export function MobileMoreMenu({
   if (open || registerOpen) navigatingRef.current = false;
   const portal = (node: preact.ComponentChild) =>
     sheetContainer ? createPortal(node, sheetContainer) : node;
+  // Folha aberta deixa o resto da página inerte e click() ali não faz nada: a ação espera o fechamento.
+  const afterSheetCloses = (sheetId: string, run: () => void) => {
+    const sheet = document.getElementById(sheetId) as HTMLDialogElement | null;
+    if (sheet?.open) sheet.addEventListener('close', run, { once: true });
+    else run();
+  };
 
   return (
     <>
@@ -128,6 +134,22 @@ export function MobileMoreMenu({
               })}
             </ul>
           </nav>
+          {/* No celular a linha de busca só aparece na Visão; aqui ela fica a um toque de qualquer aba. */}
+          {onQuickAction && (
+            <button
+              type="button"
+              class="mobile-more-action"
+              data-more-action="search"
+              onClick={() => {
+                navigatingRef.current = true;
+                afterSheetCloses('mobileMoreMenu', () => onQuickAction('search'));
+                close();
+              }}
+            >
+              <Icon name="search" size={20} />
+              <span>Buscar ações, páginas e tópicos</span>
+            </button>
+          )}
         </BottomSheet>
       )}
       {onQuickAction &&
@@ -150,8 +172,8 @@ export function MobileMoreMenu({
                     data-more-action={action.id}
                     onClick={() => {
                       navigatingRef.current = true;
+                      afterSheetCloses('mobileRegisterSheet', () => onQuickAction(action.id));
                       setRegisterOpen(false);
-                      onQuickAction(action.id);
                     }}
                   >
                     <Icon name={action.icon} size={20} />

@@ -38,6 +38,7 @@ import {
   AGENDA_INTERVALS,
   DIFFICULTY_INTERVALS,
   REVIEW_RATINGS,
+  applyAdaptiveReviewRating,
   buildPreExamGeneralReviewItems,
   calculateAdaptiveInterval,
   reviewBaseDaysFromType,
@@ -229,6 +230,7 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
   let reviewRatingOpen = false;
   let reviewRatingTopicLabel = '';
   let reviewRatingTarget = 70;
+  let reviewRatingIntervals: Partial<Record<ReviewRatingKey, number>> | undefined;
   let reviewRatingRestoreFocus = true;
   let selectedAgendaSubjectId = '';
   let agendaSubjectOptions: ComboboxOption[] = [{ value: '', label: 'Todas as disciplinas' }];
@@ -356,6 +358,7 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
         topicLabel: reviewRatingTopicLabel,
         restoreFocusOnClose: reviewRatingRestoreFocus,
         accuracyTarget: reviewRatingTarget,
+        intervalDays: reviewRatingIntervals,
         onRate: (rating: ReviewRatingKey, practice: ReviewPractice | null) =>
           rateCompletedReview(rating, practice),
         onCancel: () => closeReviewRating({ restoreFocus: true }),
@@ -973,6 +976,14 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
       reviewRatingTopicLabel = [subjectName, topicName].filter(Boolean).join(' — ');
       const subjectId = entitySubjectId(item);
       reviewRatingTarget = (subjectId && ctx.subjectAccuracyTarget?.(subjectId)) || 70;
+      // Mesmo cálculo que rateReview aplica ao tópico: o botão mostra o intervalo que vai valer.
+      const adaptive = (topicId && ctx.getTopicById?.(topicId)?.topic?.adaptiveReview) || {};
+      reviewRatingIntervals = Object.fromEntries(
+        (Object.keys(REVIEW_RATINGS) as ReviewRatingKey[]).map(key => [
+          key,
+          applyAdaptiveReviewRating(adaptive, key).intervalDays,
+        ])
+      );
       reviewRatingRestoreFocus = true;
       reviewRatingOpen = true;
       renderReviewRatingSheet();
