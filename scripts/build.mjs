@@ -23,7 +23,7 @@ const generatedRootOutputs = new Set([
 const checkOnly = process.argv.includes('--check');
 const versionPlaceholder = '__BUILD_VERSION__';
 const assetVersionPattern =
-  /((?:styles\/app\.css|styles\/tailwind\.css|src\/(?:app|landing|analytics|mentor)\.bundle\.js)\?v=)[^"'\s]+/g;
+  /((?:styles\/app\.css|styles\/tailwind\.css|styles\/tokens\.css|src\/(?:app|landing|analytics|mentor)\.bundle\.js)\?v=)[^"'\s]+/g;
 
 async function filesUnder(directory) {
   const absoluteDirectory = resolve(projectRoot, directory),

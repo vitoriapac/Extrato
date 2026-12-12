@@ -3,7 +3,7 @@ const CACHE_NAME = 'studytrack-__BUILD_VERSION__';
 const APP_SHELL = [
   './',
   './app',
-  './styles/tokens.css',
+  './styles/tokens.css?v=__BUILD_VERSION__',
   './styles/fonts.css',
   './fonts/fraunces-latin-opsz-normal.woff2',
   './fonts/ibm-plex-sans-latin-400-normal.woff2',

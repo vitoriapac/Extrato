@@ -2569,6 +2569,8 @@ body.timer-focus-active .study-distribution-heading{display:none}
 @media(max-width:760px){
   html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+  /* Com rodapé, a folga da barra fica dentro dele (verde), sem faixa clara no fim. */
+  body:has(#appFooter){padding-bottom:0}
   /* Cápsula de 5 colunas: as abas ocupam 1, 2 e 4; Registrar (3) e Menu (5) vêm do mount do menu. */
   .primary-nav-shell{position:fixed;z-index:110;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;border:0;border-radius:var(--radius-capsule);background:var(--surface-floating);box-shadow:0 8px 24px var(--shadow-color)}
   .primary-nav-shell .tabs{grid-area:1/1/2/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0;overflow:visible;border-bottom:0;background:none}

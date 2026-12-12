@@ -127,7 +127,7 @@ for (const file of ['index.html', 'service-worker.js'].filter(file => changedFil
       value
         .replace(/\r\n/g, '\n')
         .replace(
-          /((?:styles\/app\.css|styles\/tailwind\.css|src\/app\.bundle\.js)\?v=)[a-f0-9]{12}/g,
+          /((?:styles\/app\.css|styles\/tailwind\.css|styles\/tokens\.css|src\/app\.bundle\.js)\?v=)[a-f0-9]{12}/g,
           '$1__VERSION__'
         )
         .replace(/studytrack-[a-f0-9]{12}/g, 'studytrack-__VERSION__');

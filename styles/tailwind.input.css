@@ -3586,7 +3586,7 @@
 
   @media (max-width: 760px) {
     .app-footer-shell {
-      padding: var(--space-5) 0 calc(var(--bottom-nav-height, 64px) + var(--space-6) + env(safe-area-inset-bottom));
+      padding: var(--space-5) 0 calc(100px + env(safe-area-inset-bottom));
     }
   }
 
