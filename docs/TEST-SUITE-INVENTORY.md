@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-464 arquivos Node e 90 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+470 arquivos Node e 90 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -170,6 +170,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/career-benchmark-card.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/career-benchmarks.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/cebraspe-mastery-and-recency.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/chart-axis-labels.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/chart-primitives.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/chart-size.test.js | node | Aplicação | functional | — | contract, viewport | none |
 | tests/unit/clerk-login.test.js | node | Aplicação | functional | — | contract | none |
@@ -188,6 +189,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/critical-vulnerabilities-view-model.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/crypto-utils.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/csp-headers.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/css-breakpoints.test.js | node | Aplicação | functional | — | contract, viewport | none |
 | tests/unit/cutoff-reference.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/cycle-handoff.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/daily-execution.test.js | node | Aplicação | critical | — | contract | none |
@@ -221,6 +223,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/edge-request-validation.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/editable-collection-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/edital-pages.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/email-batch.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/email-templates.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/email-unsubscribe.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/ensure-state-defaults-collapsed.test.js | node | Estado | critical | — | contract | none |
@@ -391,6 +394,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/projection-scenarios.test.js | node | Trajetória | functional | — | contract | none |
 | tests/unit/projection-ux-simulator.test.js | node | Trajetória | functional | — | contract | none |
 | tests/unit/publish-edital-transition.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/pwa-device.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/question-analytics-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/question-blank.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/question-import-normalizer.test.js | node | Aplicação | critical | — | contract | none |
@@ -423,6 +427,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/remembered-sections.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/remote-sync-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/remote-sync-provider.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/render-freshness.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/replan-controller.test.js | node | Planejamento | critical | — | contract | none |
 | tests/unit/replan-renderer.test.js | node | Planejamento | critical | — | contract | none |
 | tests/unit/replan-study.test.js | node | Planejamento | critical | — | contract | none |
@@ -519,6 +524,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/test-impact-selection.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/timer-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/timer-coordinator.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/timer-status.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/timer-ui-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/today-components.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/today-review-load.test.js | node | Revisões | functional | — | contract | none |
