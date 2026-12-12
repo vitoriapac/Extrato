@@ -234,9 +234,11 @@ test('troca CSS e bundle da versão A pela B sem perder dados locais', async ({ 
   await page.waitForFunction(() =>
     navigator.serviceWorker.controller?.scriptURL.endsWith('/test-service-worker-version-a.js')
   );
-  await page.goto('/');
-  // O progresso por disciplina fica num bloco recolhível da Visão Geral: basta o rótulo existir para provar que os dados sobreviveram.
-  await expect(page.getByTitle('Dados preservados no upgrade PWA')).toBeAttached();
+  await page.goto('/#disciplinas');
+  // Disciplinas desenha ao abrir e mostra o nome: prova que os dados sobreviveram à troca.
+  await expect(
+    page.locator('#panel-disciplinas').getByText('Dados preservados no upgrade PWA').first()
+  ).toBeAttached();
   const assets = await page
     .locator('link[href^="styles/app.css"],script[src^="src/app.bundle.js"]')
     .evaluateAll(elements => elements.map(element => new URL(element.href || element.src).href));
@@ -255,7 +257,9 @@ test('troca CSS e bundle da versão A pela B sem perder dados locais', async ({ 
     navigator.serviceWorker.controller?.scriptURL.endsWith('/service-worker.js')
   );
   await page.reload();
-  await expect(page.getByTitle('Dados preservados no upgrade PWA')).toBeAttached();
+  await expect(
+    page.locator('#panel-disciplinas').getByText('Dados preservados no upgrade PWA').first()
+  ).toBeAttached();
   const result = await page.evaluate(
     async urls => ({
       cacheNames: await caches.keys(),
@@ -275,7 +279,7 @@ test('troca CSS e bundle da versão A pela B sem perder dados locais', async ({ 
   expect(result.persisted).toBe('Dados preservados no upgrade PWA');
 });
 
-test('atalhos do app instalado abrem o cronômetro em Hoje e o registro de questões', async ({
+test('atalhos do app instalado abrem o cronômetro em Hoje, o registro de questões e a Agenda', async ({
   page,
 }) => {
   await page.goto('/');
@@ -284,10 +288,12 @@ test('atalhos do app instalado abrem o cronômetro em Hoje e o registro de quest
   expect(manifest.shortcuts.map(item => item.name)).toEqual([
     'Iniciar estudo',
     'Registrar questões',
+    'Revisões e agenda',
   ]);
   for (const [shortcut, panel] of [
     [manifest.shortcuts[0], '#panel-hoje #study-timer'],
     [manifest.shortcuts[1], '#panel-questoes'],
+    [manifest.shortcuts[2], '#panel-agenda'],
   ]) {
     await page.goto(new URL(shortcut.url, page.url()).href);
     await page.reload();

@@ -59,6 +59,9 @@ test('históricos editoriais distinguem filtros e mantêm estudo legível com po
   await page.locator('#testReport').evaluate(node => node.remove());
   await showSessions(page);
   const inspect = async name => {
+    // Abas escondidas só desenham na primeira visita; os painéis abaixo são trocados direto no DOM.
+    await activateTab(page, 'metas');
+    await showSessions(page);
     for (const [width, theme] of [
       [390, 'light'],
       [1440, 'dark'],

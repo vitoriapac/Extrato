@@ -276,9 +276,11 @@ test('A projeção até a prova mora em Simulados; a Visão geral mostra a faixa
   await openDemo(page);
   await activateTab(page, 'desempenho');
   await expect(page.locator('.achievement-projection')).toHaveCount(0);
-  const line = page.locator('.performance-reading__support', { hasText: 'Faixa projetada' });
+  const block = page.locator('.performance-reading__support-block');
+  await block.locator('summary', { hasText: 'Como ler estes números' }).click();
+  const line = block.locator('.performance-reading__support', { hasText: 'Faixa projetada' });
   await expect(line).toContainText(/\d+% a \d+%/);
-  await line.getByRole('button', { name: 'Ver em Simulados' }).click();
+  await block.getByRole('button', { name: 'Ver em Simulados' }).click();
   await expect(page.locator('#performanceTab-questions')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#prova-simulations')).toBeInViewport();
   await expect(page.locator('.achievement-projection')).toBeVisible();

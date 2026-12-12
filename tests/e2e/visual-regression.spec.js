@@ -35,6 +35,8 @@ for (const viewport of viewports) {
         screenshotOptions
       );
     }
+    // Planejamento desenha na primeira visita.
+    await activateTab(page, 'metas');
     const close = page.locator('#weeklyCloseDashboard');
     // "Foco da próxima semana" é o único título da decisão: sem bloco "Próxima semana" vazio.
     await expect(close.locator('.weekly-next')).toHaveCount(0);
