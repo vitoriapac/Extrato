@@ -4075,7 +4075,7 @@ body:not(:has(#panel-dashboard.active)) .statement .mini-stats{display:none}
   .statement:not(.statement--compact) .statement-top{padding-bottom:4px;margin-bottom:6px}
   .statement:not(.statement--compact) .statement-title{font-size:18px}
   .statement .demo-header-badge{margin-top:0;margin-bottom:4px}
-  .statement .readiness-close-note{display:inline}
+  .statement .readiness-close-note{display:inline;margin-right:8px}
   .global-search-row{margin-top:8px}
 }
 /* Disciplinas: a linha inteira abre os tópicos; os controles ficam acima da área de clique. */
