@@ -245,7 +245,7 @@ Don't:
 - Don't pôr sombra em cards em repouso.
 - Don't usar `brand-on-header` sobre papel, âmbar como marca ou navegação, nem cor literal fora de `styles/tokens.css`.
 - Don't usar verde, âmbar ou vermelho como decoração.
-- Don't usar raios acima de 8px, pílulas em contêineres ou gradientes (exceções: a textura de linhas do cabeçalho e a cápsula da barra flutuante do celular, `--radius-capsule`); o extrato é discreto e plano.
+- Don't usar raios acima de 8px, pílulas em contêineres ou gradientes (exceções: a textura de linhas do cabeçalho e a cápsula da barra flutuante do celular, `--radius-capsule` sobre `--surface-floating`, com o botão central saltado para cima); o extrato é discreto e plano.
 - Don't usar peso 700 como voz padrão; a hierarquia vai até 600.
 - Don't usar âmbar ou vermelho como cor de disciplina, nem animação contínua; movimento só para eventos e respeitando `prefers-reduced-motion`.
 - Don't carregar fontes, scripts ou estilos de hosts externos; o app roda local e offline.
