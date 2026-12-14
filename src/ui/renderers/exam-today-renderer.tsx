@@ -12,16 +12,26 @@ interface SignalCellProps {
   value: string;
   label: string;
   detail: string;
+  /** Texto completo no title, quando o visível é a versão curta. */
+  fullDetail?: string;
 }
 
-function SignalCell({ id, tab, tone, value, label, detail }: SignalCellProps): JSX.Element {
+function SignalCell({
+  id,
+  tab,
+  tone,
+  value,
+  label,
+  detail,
+  fullDetail,
+}: SignalCellProps): JSX.Element {
   return (
     <button
       type="button"
       class={`overview-signal overview-signal--${tone}`}
       id={id}
       data-signal-tab={tab}
-      title={detail}
+      title={fullDetail || detail}
     >
       <strong class="overview-signal__value">{value}</strong>
       <span class="overview-signal__label">{label}</span>
@@ -90,7 +100,16 @@ function buildRangeCellProps(score: ExamTodaySignals['score']): SignalCellProps 
     tone,
     value: `${low}–${high}%`,
     label: score.net ? 'Nota líquida projetada' : 'Nota projetada',
+    // Visível: onde a meta cai, confiança e o aviso; a contagem de simulados fica no title.
     detail: [
+      position,
+      score.cutoff !== null && score.target !== null ? `meta ${score.target}%` : null,
+      score.confidenceLabel ? `confiança ${score.confidenceLabel.toLowerCase()}` : null,
+      questionsNote,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    fullDetail: [
       position,
       score.cutoff !== null && score.target !== null ? `meta ${score.target}%` : null,
       evidence || null,

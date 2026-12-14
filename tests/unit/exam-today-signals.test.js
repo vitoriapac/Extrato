@@ -81,6 +81,11 @@ test('A prova hoje mostra a faixa, não o centro, e não fica verde com a meta d
   assert.match(html, /Meta de 80% dentro da faixa · confiança baixa, 3 simulados comparáveis/);
   assert.match(html, /simulados bem acima do acerto em questões/);
   assert.doesNotMatch(html, /81%/);
+  // O detalhe visível fica curto; a contagem de simulados só no title.
+  assert.match(
+    html,
+    /overview-signal__detail">Meta de 80% dentro da faixa · confiança baixa · simulados bem acima/
+  );
 
   // Faixa toda acima, questões coerentes e amostra pequena de questões: verde, sem aviso.
   const ok = renderExamTodaySignals(

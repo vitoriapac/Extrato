@@ -51,7 +51,7 @@ export function renderMiniComparisonChart(
             <rect x="0" y="16" width="150" height="8" rx="2" fill="var(--surface-card-muted)"></rect>
             <rect x="0" y="16" width="${prevMarkerX}" height="8" rx="2" fill="var(--accent)" fill-opacity="0.34"></rect>
           </svg>
-          <div class="w-28 shrink-0 text-sm font-data leading-tight text-right">
+          <div class="min-w-28 shrink-0 whitespace-nowrap text-sm font-data leading-tight text-right">
             <div class="font-semibold text-content-primary">${escapeHtml(metric.currentFormatted)}</div>
             <div class="text-content-secondary">ant.: ${escapeHtml(metric.previousFormatted)}</div>
           </div>

@@ -157,8 +157,13 @@ export function createShellUiController(options: ShellUiControllerOptions) {
     const backToTopBtn = document.getElementById('backToTopBtn');
     if (!backToTopBtn) return () => {};
 
+    // No celular o botão cobre o conteúdo: só aparece ao rolar para cima.
+    const phone = window.matchMedia?.('(max-width: 760px)');
+    let lastY = window.scrollY || 0;
     const syncBackToTop = () => {
-      backToTopBtn.hidden = (window.scrollY || 0) < 600;
+      const y = window.scrollY || 0;
+      backToTopBtn.hidden = y < 600 || Boolean(phone?.matches && y > lastY);
+      lastY = y;
     };
 
     window.addEventListener('scroll', syncBackToTop, { passive: true });

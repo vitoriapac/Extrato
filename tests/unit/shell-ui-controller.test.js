@@ -250,3 +250,24 @@ test('Shell UI Controller — initBackToTop sincroniza botão conforme scrollY e
   assert.equal(scrolled, true);
   assert.equal(env.mainContent.focused, true);
 });
+
+test('Shell UI Controller — no celular, voltar ao topo só aparece ao rolar para cima', () => {
+  const env = createMockEnvironment();
+  const backToTopBtn = new MockElement('backToTopBtn');
+  env.elements.set('backToTopBtn', backToTopBtn);
+  env.mockWindow.matchMedia = () => ({ matches: true }); // celular
+  const controller = createShellUiController({
+    document: env.mockDocument,
+    window: env.mockWindow,
+    activateTab: () => {},
+    state: {},
+    scheduleSave: () => {},
+  });
+  controller.initBackToTop();
+  env.mockWindow.scrollY = 900;
+  env.mockWindow.dispatchEvent({ type: 'scroll' });
+  assert.equal(backToTopBtn.hidden, true, 'descendo: escondido');
+  env.mockWindow.scrollY = 850;
+  env.mockWindow.dispatchEvent({ type: 'scroll' });
+  assert.equal(backToTopBtn.hidden, false, 'subindo: visível');
+});

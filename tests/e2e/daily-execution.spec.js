@@ -60,7 +60,8 @@ test('Hoje inicia sessão vinculada, atualiza progresso e avança sem reload', a
   const action = await card.locator('.overview-action-card').boundingBox(),
     progress = await card.locator('.daily-execution-summary').boundingBox();
   expect(progress.y).toBeGreaterThan(action.y + action.height - 1);
-  await expect(card).toContainText('0% do plano concluído');
+  await expect(card).toContainText(/0 de \d+ atividades? concluídas?/);
+  await expect(card).not.toContainText('do plano concluído');
   await card.getByRole('button', { name: 'Iniciar estudo', exact: true }).click();
   await expect
     .poll(() => page.evaluate(() => window.__EXTRATO_TEST__.getState().activeTimer.planItemId))

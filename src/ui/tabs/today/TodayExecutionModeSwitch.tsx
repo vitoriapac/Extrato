@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import { SegmentedControl } from '../../primitives/tabs.js';
 import { Button } from '../../primitives/button.js';
 import { Collapsible } from '../../primitives/collapsible.js';
@@ -23,15 +24,22 @@ export function TodayExecutionModeSwitch({
   dailyFocusMode = false,
   onToggleDailyFocus,
 }: TodayExecutionModeSwitchProps) {
+  const [open, setOpen] = useState(() => !startsCollapsed());
   const modeLabel = value === 'agenda' ? 'Agenda do dia' : 'Ciclo de estudos';
-  const foldTitle = dailyFocusMode ? `${modeLabel} · Só o plano` : modeLabel;
+  // Recolhido, o título resume a escolha; aberto, os controles já mostram o modo e o "Só o plano".
+  const foldTitle = open
+    ? 'Modo de execução'
+    : dailyFocusMode
+      ? `${modeLabel} · Só o plano`
+      : modeLabel;
   return (
     <Collapsible
       className="today-mode-fold"
       density="compact"
       icon="adjustments"
       title={foldTitle}
-      defaultOpen={!startsCollapsed()}
+      open={open}
+      onOpenChange={setOpen}
     >
       <div class="flex flex-wrap items-center gap-2">
         <SegmentedControl<ExecutionMode>

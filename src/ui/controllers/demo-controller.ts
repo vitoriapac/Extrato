@@ -51,12 +51,10 @@ export function createDemoController({
   const sync = () => {
     const state = getState(),
       banner = document.getElementById('demoBanner'),
-      badge = document.getElementById('demoHeaderBadge'),
       focusLabel = document.getElementById('timerFocusDemoLabel'),
       enterButton = document.getElementById('enterDemoBtn'),
       emptyCta = document.getElementById('demoEmptyCta');
     if (banner) banner.hidden = !isDemo;
-    if (badge) badge.hidden = !isDemo;
     if (focusLabel) focusLabel.hidden = !isDemo;
     if (enterButton) enterButton.hidden = isDemo;
     if (emptyCta)

@@ -67,8 +67,8 @@ test('prévia e selo da demonstração funcionam no mobile sem alterar a base an
     .first()
     .click();
   await page.getByRole('button', { name: 'Carregar demonstração' }).click();
-  await expect(page.locator('#demoHeaderBadge')).toBeVisible();
-  await expect(page.locator('#demoHeaderBadge')).toContainText('Dados fictícios');
+  await expect(page.locator('#demoBanner')).toBeVisible();
+  await expect(page.locator('#demoBanner')).toContainText('Dados fictícios');
   await expectNoPageOverflow(page);
 });
 
@@ -83,7 +83,7 @@ test('entrada pelo CTA do rodapé abre a Demo no topo da Visão geral', async ({
   await expect(page.locator('#panel-dashboard')).toBeVisible();
   expect(await page.evaluate(() => location.hash)).toBe('');
   expect(await page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(1);
-  await expect(page.locator('#demoHeaderBadge')).toBeInViewport();
+  await expect(page.locator('#demoBanner')).toBeInViewport();
 });
 
 test('isola, reinicia e encerra a demonstração sem alterar o estado real', async ({ page }) => {

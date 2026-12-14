@@ -270,7 +270,9 @@ test('hierarquia operacional separa progresso da ação e mantém CTA único', (
     progress = render(model),
     html = planned(model);
   assert.match(html, /daily-execution-metadata/);
-  assert.match(progress, /daily-execution-progress/);
+  // Nada feito ainda: sem anel vazio, só a contagem de atividades.
+  assert.doesNotMatch(progress, /daily-execution-progress/);
+  assert.match(progress, /daily-execution-completed">0 de \d+ atividades? concluídas?/);
   assert.doesNotMatch(progress, /data-daily-start=/);
   assert.equal((html.match(/data-daily-start=/g) || []).length, 1);
   assert.ok(html.indexOf('Lacuna prioritária') < html.indexOf('data-daily-start'));

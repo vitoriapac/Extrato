@@ -1,17 +1,17 @@
 # Graph Report - Extrato  (2026-12-14)
 
 ## Corpus Check
-- 1905 files · ~3,326,496 words
+- 1905 files · ~3,326,763 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 33 file(s) not represented in the graph (top: (none) 14, .css 7, .woff2 6)
 
 ## Summary
-- 13374 nodes · 43313 edges · 404 communities (388 shown, 16 thin omitted)
+- 13374 nodes · 43315 edges · 404 communities (388 shown, 16 thin omitted)
 - Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 4627 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a8bde589`
+- Built from commit: `160aadac`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -414,7 +414,7 @@
 - dependencies
 
 ## God Nodes (most connected - your core abstractions)
-1. `preact` - 311 edges
+1. `preact` - 312 edges
 2. `t()` - 273 edges
 3. `Icon()` - 266 edges
 4. `mountPreact()` - 242 edges

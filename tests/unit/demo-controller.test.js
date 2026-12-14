@@ -73,7 +73,7 @@ test('prévia da demo só carrega os dados após escolha explícita', () => {
       enterDemoBtn: node(),
       confirmDemoIntroBtn: node(),
       cancelDemoIntroBtn: node(),
-      demoHeaderBadge: node(),
+      demoBanner: node(),
     },
     dialog = {
       open: false,
@@ -106,7 +106,7 @@ test('prévia da demo só carrega os dados após escolha explícita', () => {
   nodes.enterDemoBtn.click();
   nodes.confirmDemoIntroBtn.click();
   assert.deepEqual(calls, ['enter', 'reload']);
-  assert.equal(nodes.demoHeaderBadge.hidden, true);
+  assert.equal(nodes.demoBanner.hidden, true);
 });
 
 test('confirmar a demonstração solicita reinicialização na visão geral', () => {
