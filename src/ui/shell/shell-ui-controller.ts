@@ -291,22 +291,20 @@ export function createShellUiController(options: ShellUiControllerOptions) {
       if ((event.target as Element)?.closest?.('button')) setDemoMenu(false);
     });
 
-    document
-      .querySelectorAll('.overview-nav-mobile select')
-      .forEach((select: Element) =>
-        select.addEventListener('change', (event: any) => {
-          const target = document.getElementById((event.target as HTMLInputElement).value);
-          if (!target) return;
-          openSectionFor(target);
-          target.scrollIntoView({
-            block: 'start',
-            behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-              ? 'auto'
-              : 'smooth',
-          });
-          window.history.replaceState(null, '', `#${target.id}`);
-        })
-      );
+    document.querySelectorAll('.overview-nav-mobile select').forEach((select: Element) =>
+      select.addEventListener('change', (event: any) => {
+        const target = document.getElementById((event.target as HTMLInputElement).value);
+        if (!target) return;
+        openSectionFor(target);
+        target.scrollIntoView({
+          block: 'start',
+          behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+            ? 'auto'
+            : 'smooth',
+        });
+        window.history.replaceState(null, '', `#${target.id}`);
+      })
+    );
 
     document
       .getElementById('overviewAttentionViewAll')
