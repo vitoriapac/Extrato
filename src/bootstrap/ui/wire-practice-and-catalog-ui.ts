@@ -10,7 +10,6 @@ import {
 } from '../../state/schema.js';
 import { EXAM_TAGS } from '../../domain/exams/exam-constants.js';
 import { isCommonTopic } from '../../domain/exams/exam-scope.js';
-import { ERROR_CATEGORIES } from '../../domain/diagnostics/error-categories.js';
 import { renderCollectionFooter, renderGroupHeader } from '../../ui/list-components.js';
 import {
   matchesSubjectSearch,
@@ -20,12 +19,8 @@ import { needsMaintenance, prerequisiteBlockers } from '../../domain/study-eligi
 import { createSubjectsTabController } from '../../ui/tabs/subjects/subjects-tab-controller.js';
 import { createCalendarTabController } from '../../ui/tabs/calendar/calendar-tab-controller.js';
 import { createReviewsTabController } from '../../ui/tabs/reviews/reviews-tab-controller.js';
+import { createLazyModule } from '../lazy-module.js';
 import { createErrorNotebookController } from '../../ui/controllers/error-notebook-controller.js';
-import { createQuestionsTabController } from '../../ui/tabs/questions/questions-tab-controller.js';
-import { createQuestionAnalyticsController } from '../../ui/tabs/questions/question-analytics-controller.js';
-import { planErrorReviews } from '../../application/reviews/plan-error-reviews.js';
-import { guardEntitlementLimit } from '../../application/billing/paywall-triggers.js';
-import { createSimulationsTabController } from '../../ui/tabs/questions/simulations-tab-controller.js';
 
 export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
   const {
@@ -75,7 +70,6 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
     monthKey,
     monthLabel,
     collectMonthKeys,
-    addDays,
     formatDatePt,
     localDateISO,
   } = appSelectors;
@@ -94,8 +88,6 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
   };
   mountImportMenu('subjectsImportMenuMount', 'subjects');
   mountImportMenu('questionsImportMenuMount', 'questions');
-
-  let simulationsTabController: any;
 
   const subjectSearchController = createSubjectSearchController({
     document,
@@ -301,124 +293,59 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
     activateTab,
   });
 
-  const questionAnalyticsController = createQuestionAnalyticsController({
-    document,
-    validQuestionRecords: studyMetricsSelectors.validQuestionRecords,
-    entitySubjectId,
-    activeSubjects,
-    activeTopics,
-    getSubjectWeeklyTrend: topicDiagnosisService.getSubjectWeeklyTrend,
-    getSubjectTopicPerformance: topicDiagnosisService.getSubjectTopicPerformance,
-    topicMasteryIndex: topicDiagnosisService.topicMasteryIndex,
-    buildErrorProfile: topicDiagnosisService.buildErrorProfile,
-    formatDatePt,
-    escapeHtml,
-    escapeAttr,
-    addDays,
-    todayISO,
-    scheduleErrorReviews: topics => {
-      if (!guardEntitlementLimit({ kind: 'error_review_plan' }).allowed) return;
-      const planned = planErrorReviews({
-        topics,
-        reviews: getState().reviewAgenda || [],
-        today: todayISO(),
-        addDays,
-      });
-      if (planned.length === 0) {
-        showToast('Esses tópicos já têm revisão pendente na Agenda.');
-        return;
-      }
-      planned.forEach(item =>
-        services.reviewService?.createManualReview?.({
-          subjectId: item.subjectId,
-          topicId: item.topicId,
-          date: item.date,
-          suggestedDate: item.date,
-          manualDate: true,
-          adaptive: false,
-          tipo: 'Revisão livre',
-          adaptiveReason: item.reason,
-        })
-      );
-      persistAndRender();
-      const first = formatDatePt(planned[0].date);
-      const last = formatDatePt(planned[planned.length - 1].date);
-      showToast(
-        `${pluralize(planned.length, 'revisão', 'revisões')} na Agenda${first === last ? ` em ${first}` : `, de ${first} a ${last}`}.`
-      );
-    },
-  });
-
-  const questionsTabController = createQuestionsTabController({
-    document,
-    window,
-    get state() {
-      return getState();
-    },
-    listViewState,
-    questionService: services.questionService,
-    errorCategories: ERROR_CATEGORIES,
-    errorNotebookController,
-    renderQuestionAnalytics: () => questionAnalyticsController.renderQuestionAnalytics(),
-    simulationEditController: {
-      get state() {
-        return (
-          simulationsTabController?.simulationEditController?.state || {
-            editingId: null,
-            draft: null,
-          }
-        );
-      },
-    },
-    openBreakdownIds: new Set<string>(),
-    persistAndRender,
-    showToast,
-    showConfirm,
-    formatDatePt,
-    getSubjectName,
-    getTopicName,
-    entitySubjectId,
-    activeSubjects,
-    subjectsForSelection,
-    topicsForSelection: (sId?: string | null, tId?: string | null) =>
-      topicsForSelection(sId || '', tId || null),
-    isMobileLayout: isMobileHistoryLayout,
-    uid,
-    todayISO,
-    nowISO,
-    escapeHtml,
-    escapeAttr,
-  });
-  questionsTabController.bindEvents();
-
-  simulationsTabController = createSimulationsTabController({
-    errorNotebookController,
-    document,
-    window,
-    get state() {
-      return getState();
-    },
-    listViewState,
-    simulationService: services.simulationService,
-    calendarService: services.calendarService,
-    questionEditController: questionsTabController.questionEditController,
-    openQuestionErrorIds: questionsTabController.openQuestionErrorIds,
-    errorCategories: ERROR_CATEGORIES,
-    persistAndRender,
-    showToast,
-    showConfirm,
-    formatDatePt,
-    activeSubjects,
-    subjectsForSelection,
-    topicsForSelection: (sId?: string | null, tId?: string | null) =>
-      topicsForSelection(sId || '', tId || null),
-    isMobileLayout: isMobileHistoryLayout,
-    uid,
-    todayISO,
-    escapeHtml,
-    escapeAttr,
-  });
-  simulationsTabController.bindEvents();
+  const questionsGroup = createLazyModule(() =>
+    import('../../ui/tabs/questions/questions-tab-group.js').then(module =>
+      module.createQuestionsTabGroup({
+        ...deps,
+        errorNotebookController,
+        studyMetricsSelectors,
+        topicDiagnosisService,
+      })
+    )
+  );
+  const questionsGroupFailed = () =>
+    showToast('Não foi possível abrir Questões & Simulados. Verifique a conexão e tente de novo.');
+  type QuestionsGroup = Awaited<ReturnType<typeof questionsGroup.get>>;
+  const questionsTabController = questionsGroup.methods(
+    (g): QuestionsGroup['questionsTabController'] => g.questionsTabController,
+    [
+      'renderQuestoes',
+      'addQuestaoRow',
+      'deleteQuestaoRow',
+      'editQuestion',
+      'cancelQuestionEdit',
+      'saveQuestionEdit',
+      'toggleQuestionErrors',
+      'updateQuestionDraft',
+      'stepQuestionDraft',
+      'updateQuestionError',
+    ],
+    questionsGroupFailed
+  );
+  const simulationsTabController = questionsGroup.methods(
+    (g): QuestionsGroup['simulationsTabController'] => g.simulationsTabController,
+    [
+      'renderSimulados',
+      'addSimuladoRow',
+      'deleteSimuladoRow',
+      'editSimulation',
+      'cancelSimulationEdit',
+      'saveSimulationEdit',
+      'updateSimulationDraft',
+      'toggleBreakdown',
+      'addBreakdownRow',
+      'updateBreakdownRow',
+      'deleteBreakdownRow',
+      'openSimulatedRemediation',
+    ],
+    questionsGroupFailed
+  );
+  const questionAnalyticsController = questionsGroup.methods(
+    (g): QuestionsGroup['questionAnalyticsController'] => g.questionAnalyticsController,
+    ['renderQuestionAnalytics', 'setSubjectId', 'setViewMode', 'setErrorAnalysisFilter'],
+    questionsGroupFailed
+  );
+  questionsGroup.preloadWhenIdle(window);
 
   return {
     subjectsTabController,

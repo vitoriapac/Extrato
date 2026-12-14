@@ -9,7 +9,9 @@ import { createStudyTimerRuntimeController } from '../../ui/controllers/study-ti
 import { createWhatIfController } from '../../ui/controllers/what-if-controller.js';
 import { createTodayTabController } from '../../ui/tabs/today/today-tab-controller.js';
 import { createStudyRecommendationController } from '../../ui/tabs/today/study-recommendation-controller.js';
-import { createOnboardingModalController } from '../../features/onboarding/onboarding-modal-controller.js';
+import type { createOnboardingModalController } from '../../features/onboarding/onboarding-modal-controller.js';
+import { syncOnboardingPhase } from '../../ui/controllers/onboarding-phase-controller.js';
+import { createLazyModule } from '../lazy-module.js';
 import { createFirstAccessModalController } from '../../ui/controllers/first-access-modal-controller.js';
 import { createRecoveryMissionController } from '../../ui/controllers/recovery-mission-controller.js';
 import { createSyllabusTriageController } from '../../ui/controllers/syllabus-triage-controller.js';
@@ -95,7 +97,13 @@ export function wireExecutionAndOnboardingUi(deps: Record<string, any>) {
 
   let todayTabController: ReturnType<typeof createTodayTabController>;
   let studyRecommendationController: ReturnType<typeof createStudyRecommendationController>;
-  let onboardingModalController: ReturnType<typeof createOnboardingModalController>;
+  let onboardingModalController: Pick<
+    ReturnType<typeof createOnboardingModalController>,
+    | 'openGuidedOnboarding'
+    | 'suspendGuidedOnboarding'
+    | 'resumeGuidedOnboarding'
+    | 'renderGuidedOnboarding'
+  >;
 
   const timerUiController = createTimerUiController({
     document,
@@ -334,7 +342,7 @@ export function wireExecutionAndOnboardingUi(deps: Record<string, any>) {
     localDateFromTimestamp,
   });
 
-  onboardingModalController = createOnboardingModalController({
+  const onboardingDeps = {
     document,
     getState,
     getUiState: () => uiState,
@@ -368,8 +376,58 @@ export function wireExecutionAndOnboardingUi(deps: Record<string, any>) {
       goalsBlueprintService.updateExamBlueprint(field as any, val, opts),
     updateMetaHoursDay: (day: string, hours: string, opts?: any) =>
       goalsBlueprintService.updateMetaHoursDay(day, hours, opts),
-  });
-  onboardingModalController.bindEvents();
+  };
+  const onboardingModule = createLazyModule(() =>
+    import('../../features/onboarding/onboarding-modal-controller.js').then(module => {
+      const controller = module.createOnboardingModalController(onboardingDeps);
+      controller.bindEvents();
+      return controller;
+    })
+  );
+  const onboardingMethods = onboardingModule.methods(
+    controller => controller,
+    [
+      'openGuidedOnboarding',
+      'suspendGuidedOnboarding',
+      'resumeGuidedOnboarding',
+      'renderGuidedOnboarding',
+    ],
+    () => showToast('Não foi possível abrir o assistente. Verifique a conexão e tente de novo.')
+  );
+  // Quem já estudou ou tem plano nunca vê o assistente: esconde a entrada sem baixar o módulo.
+  const onboardingDone = () => {
+    const state = getState();
+    return (
+      (state.studySessions || []).length > 0 ||
+      (state.questoes || []).length > 0 ||
+      (Array.isArray(state.studyPlans)
+        ? state.studyPlans.length > 0
+        : (state.dailyPlans || []).some(
+            (plan: { items?: unknown[] }) => (plan.items || []).length > 0
+          ))
+    );
+  };
+  onboardingModalController = {
+    ...onboardingMethods,
+    renderGuidedOnboarding: () => {
+      if (onboardingModule.current() || !onboardingDone()) {
+        onboardingMethods.renderGuidedOnboarding();
+        return;
+      }
+      const entry = document.getElementById('guidedOnboarding');
+      const overlay = document.getElementById('guidedOnboardingOverlay');
+      if (!entry || !overlay) return;
+      document.querySelector('#panel-dashboard .overview-now')?.after(entry);
+      entry.hidden = true;
+      const entryInner = document.getElementById('guidedOnboardingEntry');
+      if (entryInner) entryInner.innerHTML = '';
+      syncOnboardingPhase(document, { visible: false });
+      document.body?.classList?.remove?.('onboarding-open');
+      overlay.hidden = true;
+      overlay.classList.remove('show');
+      uiState.onboarding.open = false;
+    },
+  };
 
   const sessionHistoryController = createSessionHistoryController({
     get state() {

@@ -117,7 +117,7 @@ export function register(exams, counts) {
     };
   }
   writeFileSync(pp, JSON.stringify(prof, null, 2) + '\n');
-  patch('src/application/subjects/cloud-catalog-service.ts', s => {
+  patch('src/application/subjects/cloud-catalog-data.ts', s => {
     for (const e of exams) {
       const slugId = e.source;
       const c = counts[e.tag];
@@ -177,7 +177,7 @@ export function countsFor(data, tags) {
 
 /** Tira do catálogo builtin da nuvem uma entrada antiga (lista e blueprint) que um edital novo substitui. */
 export function removeBuiltin(slugId) {
-  patch('src/application/subjects/cloud-catalog-service.ts', s => {
+  patch('src/application/subjects/cloud-catalog-data.ts', s => {
     const item = s.indexOf(`  {\n    id: '${slugId}',`);
     if (item >= 0) s = s.slice(0, item) + s.slice(s.indexOf('\n  },\n', item) + 6);
     const bp = s.indexOf(`  '${slugId}': {\n    id: '${slugId}',`);

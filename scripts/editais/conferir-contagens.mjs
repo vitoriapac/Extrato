@@ -5,7 +5,7 @@ const { getExamPreset } = await import(
   pathToFileURL(process.cwd() + '/src/domain/exams/exam-presets.ts').href
 );
 const { BUILTIN_EXAM_CATALOG } = await import(
-  pathToFileURL(process.cwd() + '/src/application/subjects/cloud-catalog-service.ts').href
+  pathToFileURL(process.cwd() + '/src/application/subjects/cloud-catalog-data.ts').href
 );
 
 // Modelos curados à mão antes dos presets (resumo menor que o preset, de propósito).

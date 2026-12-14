@@ -2,7 +2,6 @@ import { EXAM_TAGS, EXAM_SOURCES } from '../../domain/exams/exam-constants.js';
 import { formatPlanMinutes } from '../../core/format-duration.js';
 import { formatDecimal } from '../../core/format-number.js';
 import { parseLocalDate } from '../../core/date-utils.js';
-import { createGoalsTabController } from '../../ui/tabs/goals/goals-tab-controller.js';
 import { createExamMatrixController } from '../../ui/tabs/goals/exam-matrix-controller.js';
 import { createSubjectTargetEditorController } from '../../ui/tabs/goals/subject-target-editor-controller.js';
 import { createStudyPlanBuilderController } from '../../ui/tabs/goals/study-plan-builder-controller.js';
@@ -82,7 +81,7 @@ export function wirePlanningAndGoalsUi(deps: Record<string, any>) {
     return true;
   }
 
-  const goalsTabController = createGoalsTabController({
+  const goalsDeps = {
     getState,
     document,
     parseLocalDate,
@@ -120,8 +119,32 @@ export function wirePlanningAndGoalsUi(deps: Record<string, any>) {
     intelligenceCandidates: studyCandidateService.intelligenceCandidates,
     renderPlanoHoje,
     createSubject: (name: string) => services.subjectService?.create(name) ?? null,
-  });
-  goalsTabController.bindEvents();
+  };
+  const goalsModule = createLazyModule(() =>
+    import('../../ui/tabs/goals/goals-tab-controller.js').then(module => {
+      const controller = module.createGoalsTabController(goalsDeps);
+      controller.bindEvents();
+      return controller;
+    })
+  );
+  const goalsTabController = goalsModule.methods(
+    controller => controller,
+    [
+      'renderMetasSection',
+      'renderPlanExecutionSection',
+      'renderWeeklyHoursGoalsSection',
+      'renderMetasPorDisciplinaSection',
+      'renderRitmo',
+      'openPlanningCycle',
+      'loadCycleFromTool',
+      'loadHoursDraftFromTool',
+      'loadQuestionGoalDraftFromTool',
+      'loadExamWeightsDraftFromTool',
+      'loadSm2PreviewFromTool',
+    ],
+    () => showToast('Não foi possível abrir Metas. Verifique a conexão e tente de novo.')
+  );
+  goalsModule.preloadWhenIdle(window);
 
   const examMatrixController = createExamMatrixController({
     document,
