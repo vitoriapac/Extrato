@@ -32,10 +32,19 @@ async function expectDiagnosisScreenshot(page, name, height) {
   await expect(diagnosis).toHaveScreenshot(name, { ...screenshotOptions, maxDiffPixelRatio: 0.06 });
 }
 
+// Mede as duas caixas no mesmo quadro: em medições separadas a página ainda pode se mover entre elas.
+const overviewBoxes = page =>
+  page.evaluate(() => {
+    const box = selector => {
+      const { x, y, width, height } = document.querySelector(selector).getBoundingClientRect();
+      return { x, y, width, height };
+    };
+    return { action: box('.overview-now-action'), attention: box('#overviewExamToday') };
+  });
+
 test('baseline visual da ação principal no desktop', async ({ page }) => {
   await prepareDemo(page, { width: 1440, height: 900 });
-  const action = await page.locator('.overview-now-action').boundingBox(),
-    attention = await page.locator('#overviewExamToday').boundingBox();
+  const { action, attention } = await overviewBoxes(page);
   expect(action.x + action.width).toBeLessThanOrEqual(attention.x + 1);
   expect(action.y).toBe(attention.y);
   if (process.platform === 'win32') {
@@ -55,8 +64,7 @@ test('baseline visual da ação principal no desktop', async ({ page }) => {
 
 test('baseline visual da ação principal no mobile escuro', async ({ page }) => {
   await prepareDemo(page, { width: 375, height: 812, theme: 'dark' });
-  const action = await page.locator('.overview-now-action').boundingBox(),
-    attention = await page.locator('#overviewExamToday').boundingBox();
+  const { action, attention } = await overviewBoxes(page);
   expect(attention.y).toBeGreaterThanOrEqual(action.y + action.height);
   expect(
     await page.evaluate(
