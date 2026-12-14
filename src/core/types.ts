@@ -1,6 +1,7 @@
 import type { AdaptiveReviewState } from '../domain/reviews.ts';
 import type { SimulationScoring } from '../domain/exams/simulation-score.ts';
 import type { ExamInterest } from '../domain/exams/exam-balance-policy.ts';
+import type { StudyCycleQueue } from '../domain/planning/study-cycle-engine.ts';
 /**
  * @fileoverview Definições de tipos centrais do StudyTrack para TypeScript e JSDoc.
  */
@@ -152,6 +153,8 @@ export interface ErrorFlashcard {
 export interface SimulationBreakdownItem {
   id: string;
   subjectId: string | null;
+  /** Nome antigo de subjectId, ainda presente em backups antigos. */
+  disciplinaId?: string | null;
   correct: number;
   total: number;
   /** Erradas; sem o campo, nenhuma questão ficou em branco. */
@@ -647,6 +650,8 @@ export interface DailyPlan {
 
 export interface StudyPlan {
   id: string;
+  number?: string;
+  undoneAt?: string | null;
   dailyPlanOperations?: StudyPlanOperation[];
 }
 
@@ -680,7 +685,9 @@ export interface AdaptivePlanningEntry {
 
 export interface RecommendationFeedback {
   recommendationId: string;
+  subjectId?: string | null;
   topicId?: string | null;
+  recommendedAction?: string;
   accepted?: boolean;
   completed?: boolean;
   useful?: boolean | null;
@@ -697,6 +704,8 @@ export interface RecommendationFeedback {
 
 export interface RecommendationHistoryEntry {
   id: string;
+  subjectId?: string | null;
+  topicId?: string | null;
 }
 
 export interface WeeklyCloseSnapshot {
@@ -712,10 +721,16 @@ export interface AlertState {
 
 export interface TopicHistoryEvent {
   id?: string;
+  type?: string;
+  date?: string;
+  localDate?: string;
+  subjectId?: string | null;
+  topicId?: string | null;
 }
 
 export interface SubjectGoal {
   id: string;
+  subjectId?: string;
   meta: number;
 }
 
@@ -792,7 +807,7 @@ export interface AppState {
   lawNotebook?: LawRecord[];
   jurisprudenceNotebook?: JurisprudenceRecord[];
   sleepLog?: SleepEntry[];
-  studyCycle?: Record<string, any> | null;
+  studyCycle?: StudyCycleQueue | null;
   /** Ciclos de preparação encerrados depois da prova (v38). */
   archivedExamCycles?: ArchivedExamCycle[];
   lastBackupAt: string | null;

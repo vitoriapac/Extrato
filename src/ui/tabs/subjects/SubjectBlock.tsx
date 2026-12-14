@@ -108,8 +108,9 @@ export function SubjectBlock({
           >
             <span style={{ width: `${Math.max(0, Math.min(100, progressPercent))}%` }} />
           </span>
-          <span class="subject-recent-accuracy">
-            Acerto · 30 dias{' '}
+          {/* O rótulo visível fica uma vez acima da lista; aqui só o leitor de tela o ouve. */}
+          <span class="subject-recent-accuracy" title="Acerto nos últimos 30 dias">
+            <span class="sr-only">Acerto · 30 dias </span>
             <b>{typeof accuracy30 === 'number' ? formatPercent(accuracy30) : '—'}</b>
           </span>
           <button

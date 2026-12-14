@@ -1,6 +1,6 @@
 import { h } from 'preact';
 import { mountPreact } from './preact-mount.js';
-import { PlanningSubtabsNav, PLANNING_SUBTAB_DEFS } from './components/PlanningSubtabsNav.js';
+import { PlanningSubtabsNav } from './components/PlanningSubtabsNav.js';
 import { scrollBehavior } from './accessibility.js';
 import { getDefaultUsageTelemetryService } from '../application/telemetry/usage-telemetry-service.js';
 
@@ -57,17 +57,10 @@ export function selectPlanningSubtab(
     panel.hidden = !active;
     panel.classList.toggle('active', active);
   });
-  const select = doc.getElementById('metasSubtabSelect') as HTMLSelectElement | null;
-  if (select) select.value = key;
   if (updateHash) doc.defaultView?.history.replaceState(null, '', `#planejamento/${key}`);
 }
 
 export function initPlanningSubtabs(doc: Document = document) {
-  const select = doc.getElementById('metasSubtabSelect') as HTMLSelectElement | null;
-  PLANNING_SUBTAB_DEFS.forEach(({ id, label }) => {
-    const option = select?.querySelector<HTMLOptionElement>(`option[value="${id}"]`);
-    if (option) option.textContent = label;
-  });
   const mountNode =
     typeof globalThis.document !== 'undefined' &&
     doc === globalThis.document &&
@@ -122,9 +115,6 @@ export function initPlanningSubtabs(doc: Document = document) {
       choose(PLANNING_SUBTABS[next], true);
     });
   }
-  doc
-    .getElementById('metasSubtabSelect')
-    ?.addEventListener('change', event => choose((event.target as HTMLSelectElement).value));
   const fromHash = () => {
     const key = subtabFromHash(doc.defaultView?.location.hash || '');
     if (key) selectPlanningSubtab(key, { doc });

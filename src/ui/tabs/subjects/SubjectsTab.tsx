@@ -134,6 +134,12 @@ export function SubjectsTab({
           <p role="status" class="m-0">
             {subjects.length}{' '}
             {subjects.length === 1 ? 'disciplina encontrada' : 'disciplinas encontradas'}.
+            {subjects.length > 0 && (
+              <span class="subjects-accuracy-legend">
+                {' '}
+                À direita, o acerto dos últimos 30 dias.
+              </span>
+            )}
           </p>
           {subjects.length > 1 && (
             <button

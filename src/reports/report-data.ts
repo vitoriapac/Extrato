@@ -1,5 +1,5 @@
-const sum = (items: any[], selector: (item: any) => unknown) =>
-  items.reduce((total: any, item: any) => total + (Number(selector(item)) || 0), 0);
+const sum = <T>(items: T[], selector: (item: T) => unknown) =>
+  items.reduce((total, item) => total + (Number(selector(item)) || 0), 0);
 import { summarizeRecommendationHistory } from '../application/recommendations/recommendation-history.js';
 import { buildRecommendationOutcomeAudit } from '../application/recommendations/build-recommendation-outcome-audit.js';
 import { addLocalDays } from '../core/date-utils.js';
@@ -21,19 +21,43 @@ const reportToday = (generatedAt: string | null | undefined) => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 };
+interface ReportPeriodInput {
+  preset?: string;
+  start?: string | null;
+  end?: string | null;
+  generatedAt?: string | null;
+}
+interface ReportDiagnosis {
+  weeklyFocus?: Array<Record<string, any>>;
+  bottlenecks?: unknown[];
+  opportunities?: unknown[];
+  criticalReviews?: unknown[];
+}
+export interface StrategicReportInput {
+  state: Partial<AppState>;
+  generatedAt?: string;
+  isDemo?: boolean;
+  readiness?:
+    ({ algorithmVersion?: string; confidenceLabel?: string } & Record<string, unknown>) | null;
+  diagnosis?: ReportDiagnosis | null;
+  forecast?: ({ algorithmVersion?: string } & Record<string, unknown>) | null;
+  planNumber?: string;
+  period?: ReportPeriodInput;
+  candidates?: unknown[];
+}
 export function resolveReportPeriod({
   preset = '30',
   start = null,
   end = null,
   generatedAt,
-}: any = {}) {
+}: ReportPeriodInput = {}): { preset: string; start: string; end: string; label: string } {
   const today = reportToday(generatedAt);
   if (preset === 'custom' && start && end && start <= end)
     return { preset, start, end, label: `${start} a ${end}` };
   const days = Math.max(1, Number(preset) || 30);
   return {
     preset: String(days),
-    start: shiftDate(today, -(days - 1)),
+    start: shiftDate(today, -(days - 1)) ?? today,
     end: today,
     label: `Últimos ${days} dias`,
   };
@@ -48,38 +72,34 @@ export function buildStrategicReport({
   planNumber = '',
   period,
   candidates = [],
-}: any = {}) {
+}: StrategicReportInput) {
   const range = resolveReportPeriod({ ...period, generatedAt }),
     activeExamTags = state.examBlueprint?.activeExamTags || [],
     subjects = (state.subjects || []).filter(
-      (item: any) =>
+      item =>
         !item.archived &&
         (item.topics || []).some(
-          (topic: any) => !topic.archived && isTopicInExamScope(topic, activeExamTags)
+          topic => !topic.archived && isTopicInExamScope(topic, activeExamTags)
         )
     ),
-    topics = subjects.flatMap((subject: any) =>
+    topics = subjects.flatMap(subject =>
       (subject.topics || []).filter(
-        (item: any) => !item.archived && isTopicInExamScope(item, activeExamTags)
+        item => !item.archived && isTopicInExamScope(item, activeExamTags)
       )
     );
   const examDate = state.examDate || state.examBlueprint?.examDate || null,
     localToday = reportToday(generatedAt),
     daysToExam = examDate ? Math.max(0, localDateRange(localToday, examDate).length - 1) : null,
     examPhase = resolveExamPhase(daysToExam);
-  const allSessions = (state.studySessions || []).filter((item: any) =>
+  const allSessions = (state.studySessions || []).filter(item =>
       inPeriod(item, range.start, range.end)
     ),
-    allQuestions = (state.questoes || []).filter((item: any) =>
-      inPeriod(item, range.start, range.end)
-    ),
+    allQuestions = (state.questoes || []).filter(item => inPeriod(item, range.start, range.end)),
     simulations = (state.simulados || []).filter(
-      (item: any) =>
+      item =>
         inPeriod(item, range.start, range.end) && isSimulationInExamScope(item, activeExamTags)
     ),
-    allReviews = (state.reviewAgenda || []).filter((item: any) =>
-      inPeriod(item, range.start, range.end)
-    ),
+    allReviews = (state.reviewAgenda || []).filter(item => inPeriod(item, range.start, range.end)),
     evidenceScope = resolveExamEvidenceScope({
       subjects: state.subjects || [],
       activeExamTags,
@@ -91,16 +111,14 @@ export function buildStrategicReport({
     questions = evidenceScope.questions.included,
     reviews = evidenceScope.reviews.included;
   const completedReviewEvidence = (state.reviewAgenda || [])
-      .filter((item: any) => item.status === 'Concluído' && item.completedAt)
-      .map((item: any) => ({ ...item, date: localDateFromTimestamp(item.completedAt) })),
+      .filter(item => item.status === 'Concluído' && item.completedAt)
+      .map(item => ({ ...item, date: localDateFromTimestamp(item.completedAt) })),
     currentCompletedScope = resolveExamEvidenceScope({
       subjects: state.subjects || [],
       activeExamTags,
       sessions: [],
       questions: [],
-      reviews: completedReviewEvidence.filter((item: any) =>
-        inPeriod(item, range.start, range.end)
-      ),
+      reviews: completedReviewEvidence.filter(item => inPeriod(item, range.start, range.end)),
     });
   const periodLength = Math.max(1, localDateRange(range.start, range.end).length),
     previousStart = shiftDate(range.start, -periodLength),
@@ -108,47 +126,35 @@ export function buildStrategicReport({
     previousScope = resolveExamEvidenceScope({
       subjects: state.subjects || [],
       activeExamTags,
-      sessions: (state.studySessions || []).filter((item: any) =>
+      sessions: (state.studySessions || []).filter(item =>
         inPeriod(item, previousStart!, previousEnd!)
       ),
-      questions: (state.questoes || []).filter((item: any) =>
+      questions: (state.questoes || []).filter(item =>
         inPeriod(item, previousStart!, previousEnd!)
       ),
-      reviews: completedReviewEvidence.filter((item: any) =>
-        inPeriod(item, previousStart!, previousEnd!)
-      ),
+      reviews: completedReviewEvidence.filter(item => inPeriod(item, previousStart!, previousEnd!)),
     }),
-    previousQuestionCount = sum(
-      previousScope.questions.included,
-      (item: Record<string, any>) => item.resolved
-    ),
-    currentQuestionCount = sum(questions, (item: Record<string, any>) => item.resolved);
+    previousQuestionCount = sum(previousScope.questions.included, item => item.resolved),
+    currentQuestionCount = sum(questions, item => item.resolved);
   const comparison = buildPeriodComparison({
     period: {
       current: { start: range.start, end: range.end, label: range.label },
       previous: { start: previousStart, end: previousEnd, label: 'Período anterior' },
     },
     current: {
-      minutes: Math.round(sum(sessions, (item: Record<string, any>) => item.durationSeconds) / 60),
+      minutes: Math.round(sum(sessions, item => item.durationSeconds) / 60),
       questions: currentQuestionCount,
       accuracy: currentQuestionCount
-        ? Math.round(
-            (sum(questions, (item: Record<string, any>) => item.correct) / currentQuestionCount) *
-              100
-          )
+        ? Math.round((sum(questions, item => item.correct) / currentQuestionCount) * 100)
         : null,
       reviews: currentCompletedScope.reviews.included.length,
     },
     previous: {
-      minutes: Math.round(
-        sum(previousScope.sessions.included, (item: Record<string, any>) => item.durationSeconds) /
-          60
-      ),
+      minutes: Math.round(sum(previousScope.sessions.included, item => item.durationSeconds) / 60),
       questions: previousQuestionCount,
       accuracy: previousQuestionCount
         ? Math.round(
-            (sum(previousScope.questions.included, (item: Record<string, any>) => item.correct) /
-              previousQuestionCount) *
+            (sum(previousScope.questions.included, item => item.correct) / previousQuestionCount) *
               100
           )
         : null,
@@ -159,32 +165,26 @@ export function buildStrategicReport({
     currentQuestionVolume: currentQuestionCount,
     previousQuestionVolume: previousQuestionCount,
   });
-  const resolved = sum(questions, (item: Record<string, any>) => item.resolved),
-    correct = sum(questions, (item: Record<string, any>) => item.correct),
-    studySeconds = sum(sessions, (item: Record<string, any>) => item.durationSeconds),
-    unscopedStudySeconds = sum(
-      evidenceScope.sessions.excluded,
-      (item: Record<string, any>) => item.durationSeconds
-    ),
-    unscopedResolved = sum(
-      evidenceScope.questions.excluded,
-      (item: Record<string, any>) => item.resolved
-    ),
-    simulationTotal = sum(simulations, (item: Record<string, any>) => item.total),
-    simulationCorrect = sum(simulations, (item: Record<string, any>) => item.correct),
+  const resolved = sum(questions, item => item.resolved),
+    correct = sum(questions, item => item.correct),
+    studySeconds = sum(sessions, item => item.durationSeconds),
+    unscopedStudySeconds = sum(evidenceScope.sessions.excluded, item => item.durationSeconds),
+    unscopedResolved = sum(evidenceScope.questions.excluded, item => item.resolved),
+    simulationTotal = sum(simulations, item => item.total),
+    simulationCorrect = sum(simulations, item => item.correct),
     activePlan = [...(state.studyPlans || [])].reverse().find(item => !item.undoneAt) || null,
-    adjustments = (state.planAdjustments || []).filter((item: any) =>
+    adjustments = (state.planAdjustments || []).filter(item =>
       inPeriod(item, range.start, range.end)
     ),
     feedback = (state.recommendationFeedback || []).filter(
-      (item: any) =>
+      item =>
         inPeriod(item, range.start, range.end) &&
-        (!item.topicId || topics.some((topic: any) => topic.id === item.topicId))
+        (!item.topicId || topics.some(topic => topic.id === item.topicId))
     );
   const bySubject = subjects
-      .map((subject: any) => {
+      .map(subject => {
         const scopedTopics = (subject.topics || []).filter(
-            (item: any) => !item.archived && isTopicInExamScope(item, activeExamTags)
+            item => !item.archived && isTopicInExamScope(item, activeExamTags)
           ),
           subjectSessions = sessions.filter(item => item.subjectId === subject.id),
           unscopedSubjectSessions = evidenceScope.sessions.excluded.filter(
@@ -194,56 +194,48 @@ export function buildStrategicReport({
           unscopedSubjectQuestions = evidenceScope.questions.excluded.filter(
             item => item.subjectId === subject.id
           ),
-          volume = sum(subjectQuestions, (item: Record<string, any>) => item.resolved),
-          hits = sum(subjectQuestions, (item: Record<string, any>) => item.correct);
+          volume = sum(subjectQuestions, item => item.resolved),
+          hits = sum(subjectQuestions, item => item.correct);
         return {
           id: subject.id,
           name: subject.name,
-          studySeconds: sum(subjectSessions, (item: Record<string, any>) => item.durationSeconds),
-          unscopedStudySeconds: sum(
-            unscopedSubjectSessions,
-            (item: Record<string, any>) => item.durationSeconds
-          ),
+          studySeconds: sum(subjectSessions, item => item.durationSeconds),
+          unscopedStudySeconds: sum(unscopedSubjectSessions, item => item.durationSeconds),
           questions: volume,
-          unscopedQuestions: sum(
-            unscopedSubjectQuestions,
-            (item: Record<string, any>) => item.resolved
-          ),
+          unscopedQuestions: sum(unscopedSubjectQuestions, item => item.resolved),
           accuracy: volume ? Math.round((hits / volume) * 100) : null,
-          completed: scopedTopics.filter((item: any) => item.status === 'Concluído').length,
+          completed: scopedTopics.filter(item => item.status === 'Concluído').length,
           total: scopedTopics.length,
         };
       })
-      .sort((a: any, b: any) => b.studySeconds - a.studySeconds),
+      .sort((a, b) => b.studySeconds - a.studySeconds),
     planned = sum(state.dailyPlans || [], plan =>
       inPeriod(plan, range.start, range.end)
         ? sum(
             (plan.items || []).filter(
-              (item: any) => !item.topicId || topics.some((topic: any) => topic.id === item.topicId)
+              item => !item.topicId || topics.some(topic => topic.id === item.topicId)
             ),
-            (item: Record<string, any>) => item.plannedMinutes
+            item => item.plannedMinutes
           )
         : 0
     ),
     executed = Math.round(studySeconds / 60),
-    subjectNames = Object.fromEntries(subjects.map((item: any) => [item.id, item.name])),
+    subjectNames = Object.fromEntries(subjects.map(item => [item.id, item.name])),
     topicNames = Object.fromEntries(
-      subjects.flatMap((subject: any) =>
-        (subject.topics || []).map((topic: any) => [topic.id, topic.name])
-      )
+      subjects.flatMap(subject => (subject.topics || []).map(topic => [topic.id, topic.name]))
     ),
     weeklyMinutes = (Object.values(state.metas?.horasPorDia || {}) as any[]).reduce(
       (total, value) => total + (Number(value) || 0) * 60,
       0
     );
-  const rawErrors: Array<[string, any]> = Object.entries(
-      questions.reduce((totals: Record<string, number>, item: any) => {
+  const rawErrors: Array<[string, number]> = Object.entries(
+      questions.reduce((totals: Record<string, number>, item) => {
         Object.entries(item.errorBreakdown || {}).forEach(
           ([key, value]) => (totals[key] = (totals[key] || 0) + (Number(value) || 0))
         );
         return totals;
       }, {})
-    ).sort((a: any, b: any) => Number(b[1]) - Number(a[1])),
+    ).sort((a, b) => Number(b[1]) - Number(a[1])),
     errorLabels: Record<string, string> = {
       didnt_know: 'Não sabia',
       forgot: 'Esqueci',
@@ -262,29 +254,30 @@ export function buildStrategicReport({
       tempo: 'Falta de tempo',
     },
     errors = rawErrors.map(([key, count]) => ({ key, label: errorLabels[key] || key, count })),
-    errorTotal = errors.reduce((total: number, item: any) => total + (Number(item.count) || 0), 0),
+    errorTotal = errors.reduce((total: number, item) => total + (Number(item.count) || 0), 0),
     dominantError = errors[0] || null;
   const latestSimulation =
       [...simulations].sort((a, b) => String(b.date).localeCompare(String(a.date)))[0] || null,
-    latestBreakdown = (latestSimulation?.breakdown || []).map((item: any) => ({
-      subjectName: subjectNames[item.subjectId || item.disciplinaId] || 'Disciplina removida',
+    latestBreakdown = (latestSimulation?.breakdown || []).map(item => ({
+      subjectName: subjectNames[item.subjectId || item.disciplinaId || ''] || 'Disciplina removida',
       correct: Number(item.correct) || 0,
       total: Number(item.total) || 0,
       accuracy: Number(item.total)
         ? Math.round(scorePercent(item, latestSimulation?.scoring))
         : null,
     })),
-    focus = (diagnosis?.weeklyFocus || []).map((item: any) => ({
+    focus = (diagnosis?.weeklyFocus || []).map(item => ({
       ...item,
       minutes: Math.round(((Number(weeklyMinutes) || 0) * (Number(item.percentage) || 0)) / 100),
     })),
     decisions = feedback
       .slice(-5)
       .reverse()
-      .map((item: any) => {
-        const snapshot = item.snapshot || {},
-          subjectId = item.subjectId || snapshot.subjectId,
-          topicId = item.topicId || snapshot.topicId;
+      .map(item => {
+        const snapshot: { subjectId?: string; topicId?: string; strategy?: { label?: string } } =
+            item.snapshot || {},
+          subjectId = item.subjectId || snapshot.subjectId || '',
+          topicId = item.topicId || snapshot.topicId || '';
         return {
           subjectName: subjectNames[subjectId] || 'Disciplina removida',
           topicName: topicNames[topicId] || 'Tópico removido',
@@ -296,18 +289,18 @@ export function buildStrategicReport({
                 neutral: 'Resultado neutro',
                 negative: 'Resultado negativo',
                 insufficient: 'Resultado ainda insuficiente',
-              } as Record<string, any>
-            )[item.outcome?.state] || 'Resultado em acompanhamento',
+              } as Record<string, string>
+            )[item.outcome?.state || ''] || 'Resultado em acompanhamento',
         };
       });
-  const examLabels: Record<string, any> = EXAM_TAG_LABELS;
-  const reportTopicIds = new Set(topics.map((item: any) => item.id)),
+  const examLabels: Record<string, string> = EXAM_TAG_LABELS;
+  const reportTopicIds = new Set(topics.map(item => item.id)),
     topicCompletions = (state.topicHistory || []).filter(
-      (item: any) =>
+      item =>
         item.type === 'topic_completed' &&
-        reportTopicIds.has(item.topicId) &&
-        item.date >= range.start &&
-        item.date <= range.end
+        reportTopicIds.has(item.topicId || '') &&
+        String(item.date) >= range.start &&
+        String(item.date) <= range.end
     ).length;
   const resultGoals = {
     targets: {
@@ -322,38 +315,33 @@ export function buildStrategicReport({
       questions: currentQuestionCount,
       simulations: simulations.length,
       accuracy: currentQuestionCount
-        ? Math.round(
-            (sum(questions, (item: Record<string, any>) => item.correct) / currentQuestionCount) *
-              100
-          )
+        ? Math.round((sum(questions, item => item.correct) / currentQuestionCount) * 100)
         : null,
     },
     periodLabel: range.label,
   };
   const recommendationRecords = (state.recommendationHistory || []).filter(
-    (item: any) =>
+    item =>
       inPeriod(item, range.start, range.end) &&
-      (!item.topicId || topics.some((topic: any) => topic.id === item.topicId))
+      (!item.topicId || topics.some(topic => topic.id === item.topicId))
   );
   const adaptiveAdjustments = (state.adaptivePlanningHistory || [])
     .filter(
-      (item: any) =>
+      item =>
         inPeriod(item, range.start, range.end) && ['applied', 'reverted'].includes(item.status)
     )
-    .sort((a: any, b: any) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   const recommendationLifecycle = summarizeRecommendationHistory(recommendationRecords, {
     today: range.end,
     days: periodLength,
   });
   const recommendationOutcomes = buildRecommendationOutcomeAudit(feedback);
-  const scopedPlans = (state.dailyPlans || []).map((plan: any) => ({
+  const scopedPlans = (state.dailyPlans || []).map(plan => ({
     ...plan,
-    items: (plan.items || []).filter(
-      (item: any) => !item.topicId || reportTopicIds.has(item.topicId)
-    ),
+    items: (plan.items || []).filter(item => !item.topicId || reportTopicIds.has(item.topicId)),
   }));
   const scopedFeedback = (state.recommendationFeedback || []).filter(
-    (item: any) => !item.topicId || reportTopicIds.has(item.topicId)
+    item => !item.topicId || reportTopicIds.has(item.topicId)
   );
   const weekStart = addLocalDays(range.end, -6)!,
     previousWeekStart = addLocalDays(weekStart, -7)!,
@@ -362,52 +350,45 @@ export function buildStrategicReport({
     subjects: state.subjects || [],
     activeExamTags,
     sessions: (state.studySessions || []).filter(
-      (item: any) => item.date >= weekStart && item.date <= range.end
+      item => item.date >= weekStart && item.date <= range.end
     ),
     questions: (state.questoes || []).filter(
-      (item: any) => item.date >= weekStart && item.date <= range.end
+      item => item.date >= weekStart && item.date <= range.end
     ),
     reviews: [],
   });
   const weekSessions = weekScope.sessions.included,
     weekQuestions = weekScope.questions.included,
     weekPlans = scopedPlans
-      .filter((plan: any) => plan.date >= weekStart && plan.date <= range.end)
-      .flatMap((plan: any) => plan.items || []);
+      .filter(plan => plan.date >= weekStart && plan.date <= range.end)
+      .flatMap(plan => plan.items || []);
   const previousWeekScope = resolveExamEvidenceScope({
     subjects: state.subjects || [],
     activeExamTags,
     sessions: (state.studySessions || []).filter(
-      (item: any) => item.date >= previousWeekStart && item.date <= previousWeekEnd
+      item => item.date >= previousWeekStart && item.date <= previousWeekEnd
     ),
     questions: (state.questoes || []).filter(
-      (item: any) => item.date >= previousWeekStart && item.date <= previousWeekEnd
+      item => item.date >= previousWeekStart && item.date <= previousWeekEnd
     ),
     reviews: [],
   });
   const previousWeekQuestions = previousWeekScope.questions.included,
-    previousWeekResolved = sum(previousWeekQuestions, (item: Record<string, any>) => item.resolved);
+    previousWeekResolved = sum(previousWeekQuestions, item => item.resolved);
   const weeklyAudit = buildWeeklyClose({
     period: { start: weekStart, end: range.end },
     current: {
-      plannedMinutes: sum(weekPlans, (item: Record<string, any>) => item.plannedMinutes),
-      executedMinutes: Math.round(
-        sum(weekSessions, (item: Record<string, any>) => item.durationSeconds) / 60
-      ),
+      plannedMinutes: sum(weekPlans, item => item.plannedMinutes),
+      executedMinutes: Math.round(sum(weekSessions, item => item.durationSeconds) / 60),
     },
     previous: {
       executedMinutes: Math.round(
-        sum(
-          previousWeekScope.sessions.included,
-          (item: Record<string, any>) => item.durationSeconds
-        ) / 60
+        sum(previousWeekScope.sessions.included, item => item.durationSeconds) / 60
       ),
       resolved: previousWeekResolved,
       accuracy: previousWeekResolved
         ? Math.round(
-            (sum(previousWeekQuestions, (item: Record<string, any>) => item.correct) /
-              previousWeekResolved) *
-              100
+            (sum(previousWeekQuestions, item => item.correct) / previousWeekResolved) * 100
           )
         : null,
     },
@@ -435,10 +416,10 @@ export function buildStrategicReport({
     readinessHistory,
     examIntelligence: buildExamReportSummary({
       state,
-      topics: subjects.flatMap((subject: any) =>
+      topics: subjects.flatMap(subject =>
         (subject.topics || [])
-          .filter((item: any) => !item.archived && isTopicInExamScope(item, activeExamTags))
-          .map((topic: any) => ({ ...topic, subjectId: subject.id }))
+          .filter(item => !item.archived && isTopicInExamScope(item, activeExamTags))
+          .map(topic => ({ ...topic, subjectId: subject.id }))
       ),
       candidates,
     }),
@@ -459,18 +440,18 @@ export function buildStrategicReport({
       target: state.examBlueprint?.targetScore ?? state.metas?.metaAprovacao ?? null,
       activeTags: [...activeExamTags],
       activeLabels: activeExamTags.length
-        ? activeExamTags.map((tag: any) => examLabels[tag] || tag)
+        ? activeExamTags.map(tag => examLabels[tag] || tag)
         : ['Todo o conteúdo'],
       catalogVersion: CATALOG_VERSION,
     },
-    planNumber: planNumber || state.planNumber || activePlan?.number || 'Não informado',
+    planNumber: planNumber || activePlan?.number || 'Não informado',
     overview: {
       subjects: subjects.length,
       topics: topics.length,
-      completedTopics: topics.filter((item: any) => item.status === 'Concluído').length,
+      completedTopics: topics.filter(item => item.status === 'Concluído').length,
       contentPercent: topics.length
         ? Math.round(
-            (topics.filter((item: any) => item.status === 'Concluído').length / topics.length) * 100
+            (topics.filter(item => item.status === 'Concluído').length / topics.length) * 100
           )
         : 0,
       studySeconds,
@@ -489,7 +470,7 @@ export function buildStrategicReport({
     forecast,
     activePlan,
     bySubject,
-    simulations: simulations.map((item: any) => ({
+    simulations: simulations.map(item => ({
       date: item.date,
       name: item.nome || 'Simulado',
       score: item.total ? Math.round(scorePercent(item, item.scoring)) : null,
@@ -505,10 +486,9 @@ export function buildStrategicReport({
       plannedMinutes: planned,
       executedMinutes: executed,
       adherence: planned ? Math.round((executed / planned) * 100) : null,
-      dailyPlans: scopedPlans.filter((item: any) => inPeriod(item, range.start, range.end)).length,
-      replans: adjustments.filter((item: any) => ['applied', 'confirmed'].includes(item.status))
-        .length,
-      undoneReplans: adjustments.filter((item: any) => item.status === 'undone').length,
+      dailyPlans: scopedPlans.filter(item => inPeriod(item, range.start, range.end)).length,
+      replans: adjustments.filter(item => ['applied', 'confirmed'].includes(item.status)).length,
+      undoneReplans: adjustments.filter(item => item.status === 'undone').length,
     },
     risks: (diagnosis?.bottlenecks || []).slice(0, 5),
     opportunities: (diagnosis?.opportunities || []).slice(0, 5),
@@ -520,10 +500,10 @@ export function buildStrategicReport({
     focus,
     recommendations: {
       decisions: feedback.length,
-      accepted: feedback.filter((item: any) => item.accepted).length,
-      completed: feedback.filter((item: any) => item.completed).length,
-      useful: feedback.filter((item: any) => item.useful === true).length,
-      measured: feedback.filter((item: any) => item.outcome).length,
+      accepted: feedback.filter(item => item.accepted).length,
+      completed: feedback.filter(item => item.completed).length,
+      useful: feedback.filter(item => item.useful === true).length,
+      measured: feedback.filter(item => item.outcome).length,
     },
     decisions,
     errors,
@@ -553,5 +533,6 @@ import { CATALOG_VERSION, EXAM_TAG_LABELS } from '../domain/exams/exam-constants
 import { buildPeriodComparison } from '../domain/analytics/period-comparison.js';
 import { buildPeriodComparisonInsights } from '../domain/analytics/period-comparison-insights.js';
 import { localDateRange } from '../core/date-utils.js';
+import type { AppState } from '../core/types.js';
 import { localDateFromTimestamp } from '../domain/sessions/study-session.js';
 import { resolveExamPhase } from '../domain/planning/adaptive-planning.js';

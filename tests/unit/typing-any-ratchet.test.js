@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 // Catraca: o total de `any` explícito em src/ não pode subir. Ao reduzir, baixe o número.
-const ANY_BASELINE = 4339;
+const ANY_BASELINE = 4140;
 
 function listSources(dir) {
   return readdirSync(dir).flatMap(name => {

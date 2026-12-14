@@ -60,7 +60,7 @@ const DESTINATIONS: Readonly<
   overview: { tab: 'dashboard', selector: '#balanceFigure' },
   timer: { tab: 'hoje', selector: '#timerSubjectSelect' },
   questions: { tab: 'questoes', selector: '#questionsImportMenuTrigger' },
-  reviews: { tab: 'agenda', selector: '#addAgendaRowBtn' },
+  reviews: { tab: 'agenda', selector: '#agendaMoreActions' },
   today: { tab: 'hoje', selector: '#panel-hoje' },
   calendar: { tab: 'agenda', selector: '#calendarMonthCard' },
   planning: { tab: 'metas', selector: '#examStudyPlan' },

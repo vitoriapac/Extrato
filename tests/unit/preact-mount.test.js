@@ -81,7 +81,7 @@ test('today-tab-controller — expõe mountExecutionSummary e mountAgendaSection
 
 test('goals-tab-controller — expõe mountWeeklyAvailability e mountPlanExecution', () => {
   const controller = createGoalsTabController({
-    state: { metas: { horasPorDia: {} } },
+    state: /** @type {any} */ ({ metas: { horasPorDia: {} } }),
     parseLocalDate: () => new Date(),
     todayISO: () => '2026-03-16',
     buildWeeklyAvailability: () => ({ totalMinutes: 0, activeDays: 0, averageHours: 0 }),

@@ -1,3 +1,4 @@
+import type { AppState, ExamBlueprintSubject, Metas, Topic } from '../../../core/types.js';
 import { h } from 'preact';
 import { HtmlSlot } from '../../components/HtmlSlot.js';
 import { decorateAdvancedReveals, openCycleConfig, revealAdvanced } from '../../essential-mode.js';
@@ -57,8 +58,8 @@ import { statePlanScopeTags } from '../../../domain/exams/exam-scope.js';
 const DEFAULT_WEEKDAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] as const;
 
 export interface GoalsTabControllerContext {
-  state?: any;
-  getState?: () => any;
+  state?: AppState;
+  getState?: () => AppState;
   document?: Document | any;
   parseLocalDate: (iso: string) => any;
   todayISO: () => string;
@@ -84,7 +85,7 @@ export interface GoalsTabControllerContext {
   formatDatePt?: (date: string) => string;
   escapeHtml?: (text: string) => string;
   escapeAttr?: (text: string) => string;
-  entitySubjectId?: (item: any) => string | null;
+  entitySubjectId?: (item: { subjectId?: string | null } | null | undefined) => string | null;
   buildResultGoalsViewModel?: (opts: any) => any;
   renderGoals?: (model: any, opts: any) => string;
   initialGoalSuggestions?: (metas: any, hasActivity: boolean) => any;
@@ -113,7 +114,7 @@ export interface GoalsTabControllerContext {
 }
 
 export function createGoalsTabController(ctx: GoalsTabControllerContext) {
-  const resolveState = () => (ctx.getState ? ctx.getState() : ctx.state);
+  const resolveState = (): AppState => (ctx.getState ? ctx.getState() : ctx.state!);
   const buildWeeklyAvailability = ctx.buildWeeklyAvailability || defaultBuildWeeklyAvailability;
   const WEEKDAY_LABELS = ctx.WEEKDAY_LABELS || DEFAULT_WEEKDAY_LABELS;
   const buildPlanExecution = ctx.buildPlanExecution || defaultBuildPlanExecution;
@@ -142,7 +143,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
   function applyHoursToolDraft(): void {
     if (!hoursToolDraft) return;
     const state = resolveState();
-    state.metas = state.metas || {};
+    state.metas = state.metas || ({} as Metas);
     state.metas.horasPorDia = buildHoursByDayFromHandoff(hoursToolDraft);
     if (hoursToolDraft.examDate) {
       state.examDate = hoursToolDraft.examDate;
@@ -163,7 +164,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
   function applyQuestionGoalToolDraft(): void {
     if (!questionGoalToolDraft) return;
     const state = resolveState();
-    state.metas = state.metas || {};
+    state.metas = state.metas || ({} as Metas);
     state.metas.questoesSemanal = questionGoalToolDraft.questionsPerWeek;
     questionGoalToolDraft = null;
     ctx.persistAndRender?.();
@@ -198,12 +199,10 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
         .toLowerCase()
         .trim();
 
-    let activeCount = state.subjects.filter((s: any) => !s.archived).length;
+    let activeCount = state.subjects.filter(s => !s.archived).length;
     for (const row of examWeightsToolDraft.rows) {
       const targetNorm = norm(row.name);
-      let subj = state.subjects.find(
-        (s: any) => !s.archived && norm(String(s.name || '')) === targetNorm
-      );
+      let subj = state.subjects.find(s => !s.archived && norm(String(s.name || '')) === targetNorm);
       if (!subj && activeCount < 8) {
         const baseId = targetNorm.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'materia';
         subj = {
@@ -220,13 +219,13 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
       }
       if (!subj) continue;
       const existingIdx = state.examBlueprint.subjects.findIndex(
-        (item: any) => item.subjectId === subj.id
+        item => item.subjectId === subj.id
       );
-      const entry = {
+      const entry: ExamBlueprintSubject = {
         subjectId: subj.id,
         expectedQuestions: row.questions,
         questionWeight: row.questionWeight,
-        priority: row.questionWeight >= 2 ? 'alta' : 'normal',
+        priority: row.questionWeight >= 2 ? 'high' : 'normal',
         masteryTarget: 80,
         official: Boolean(examWeightsToolDraft.presetId),
       };
@@ -332,7 +331,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     const model = buildPlanExecution({
       today,
       dailyPlans: state.dailyPlans,
-      sessions: (state.studySessions || []).map((item: any) => ({
+      sessions: (state.studySessions || []).map(item => ({
         ...item,
         subjectId: ctx.entitySubjectId ? ctx.entitySubjectId(item) : item.subjectId,
       })),
@@ -347,7 +346,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     const distribution = buildStudyDistribution({
       today,
       dailyPlans: state.dailyPlans,
-      sessions: (state.studySessions || []).map((item: any) => ({
+      sessions: (state.studySessions || []).map(item => ({
         ...item,
         subjectId: ctx.entitySubjectId ? ctx.entitySubjectId(item) : item.subjectId,
       })),
@@ -359,12 +358,12 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
         ? buildPlanImpactAlignment({
             distribution,
             topics: ctx.examScopedTopics(),
-            impactForTopic: (topic: any) =>
+            impactForTopic: (topic: Topic & { subjectId?: string }) =>
               resolveValidatedExamImpact(
                 buildTopicExamProfile({
                   topic,
                   subjectConfig: (state.examBlueprint?.subjects || []).find(
-                    (item: any) => item.subjectId === topic.subjectId
+                    item => item.subjectId === topic.subjectId
                   ),
                   activeExamTags: state.examBlueprint?.activeExamTags || [],
                   exams: state.exams,
@@ -548,7 +547,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
       return;
     }
 
-    const reviews = (state.reviewAgenda || []).map((item: any) => ({
+    const reviews = (state.reviewAgenda || []).map(item => ({
       ...item,
       date:
         item.completedAt && ctx.localDateFromTimestamp
@@ -590,8 +589,8 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     ) {
       const state = resolveState();
       const hasAccuracyEvidence =
-        (state.questoes || []).some((item: any) => Number(item.resolved) > 0) ||
-        (state.simulados || []).some((item: any) => Number(item.total) > 0);
+        (state.questoes || []).some(item => Number(item.resolved) > 0) ||
+        (state.simulados || []).some(item => Number(item.total) > 0);
       renderMetas(container, {
         weeklyTopics: ctx.contarTopicosConcluidosNoPeriodo(ctx.isSameWeek),
         monthlyTopics: ctx.contarTopicosConcluidosNoPeriodo(ctx.isSameMonth),
@@ -623,8 +622,8 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
 
   function buildToolDraft(): void {
     if (!toolHandoff) return;
-    const state = resolveState() || {};
-    const activeSubs = (state.subjects || []).filter((s: any) => s && !s.archived);
+    const state = resolveState() || ({} as AppState);
+    const activeSubs = (state.subjects || []).filter(s => s && !s.archived);
     const { blocks, newSubjectNames } = buildHandoffBlocks(toolHandoff, activeSubs);
     cycleDraftState.mode = 'manual';
     cycleDraftState.blockDurationMinutes = toolHandoff.blockMinutes;
@@ -639,7 +638,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
       blockDurationMinutes: toolHandoff.blockMinutes,
       customBlocks: blocks,
       activeSubjectIds: [
-        ...activeSubs.map((s: any) => s.id),
+        ...activeSubs.map(s => s.id),
         ...newSubjectNames.map((_, i) => pendingSubjectId(i)),
       ],
       nowISO: ctx.nowISO ? ctx.nowISO() : new Date().toISOString(),
@@ -676,8 +675,8 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
   function syncCycleDraftFromState(force = false): void {
     // A prévia do gerador fica parada até confirmar, descartar ou mudar a configuração.
     if (cycleDraftState.source === 'tool' && !force) return;
-    const state = resolveState() || {};
-    const activeSubs = (state.subjects || []).filter((s: any) => s && !s.archived);
+    const state = resolveState() || ({} as AppState);
+    const activeSubs = (state.subjects || []).filter(s => s && !s.archived);
     if (!lastCycleDraftSignature && state.studyCycle) {
       cycleDraftState.mode = state.studyCycle.mode || 'adaptive';
       const firstDuration = Number(state.studyCycle.blocks?.[0]?.durationMinutes);
@@ -685,14 +684,14 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
         cycleDraftState.blockDurationMinutes = Math.round(firstDuration);
       }
     }
-    const sig = `${cycleDraftState.mode}|${cycleDraftState.blockDurationMinutes}|${activeSubs.map((s: any) => s.id).join(',')}`;
+    const sig = `${cycleDraftState.mode}|${cycleDraftState.blockDurationMinutes}|${activeSubs.map(s => s.id).join(',')}`;
     if (!force && cycleDraftState.preview && lastCycleDraftSignature === sig) return;
     lastCycleDraftSignature = sig;
     const candidates = ctx.intelligenceCandidates ? ctx.intelligenceCandidates() : [];
     const customBlocks =
       cycleDraftState.mode === 'manual' && state.studyCycle?.blocks?.length
         ? state.studyCycle.blocks
-        : activeSubs.map((s: any, idx: number) => ({
+        : activeSubs.map((s, idx: number) => ({
             id: `block-${s.id}-${idx + 1}`,
             subjectId: s.id,
             subjectName: s.name,
@@ -708,7 +707,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
       subjectWeights: computeDefaultCycleWeights(state?.examBlueprint?.subjects, candidates),
       blockDurationMinutes: cycleDraftState.blockDurationMinutes,
       customBlocks,
-      activeSubjectIds: activeSubs.map((s: any) => s.id),
+      activeSubjectIds: activeSubs.map(s => s.id),
       nowISO: ctx.nowISO ? ctx.nowISO() : new Date().toISOString(),
     });
   }
@@ -735,8 +734,8 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     }
     if (!mount || mount.ownerDocument !== globalThis.document) return;
 
-    const state = resolveState() || {};
-    const activeSubs = (state.subjects || []).filter((s: any) => s && !s.archived);
+    const state = resolveState() || ({} as AppState);
+    const activeSubs = (state.subjects || []).filter(s => s && !s.archived);
     const fromTool = cycleDraftState.source === 'tool';
     const hasPlanningContext = Boolean(
       forceVisible ||
@@ -761,10 +760,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     const weeklyHoursMap = state.metas?.horasPorDia;
     const weeklyHoursTotal = isCapacityInformed(state)
       ? weeklyHoursMap && typeof weeklyHoursMap === 'object'
-        ? Object.values(weeklyHoursMap).reduce(
-            (sum: number, val: any) => sum + (Number(val) || 0),
-            0
-          )
+        ? Object.values(weeklyHoursMap).reduce((sum: number, val) => sum + (Number(val) || 0), 0)
         : Math.max(0, Number(state.metas?.horasDiarias || 0)) * 7
       : 0;
     const weeklyCapacityMinutes = Math.round(weeklyHoursTotal * 60);

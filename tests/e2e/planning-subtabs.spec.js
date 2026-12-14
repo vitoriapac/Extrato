@@ -26,21 +26,24 @@ test('Planejamento agrupa as seções em blocos recolhíveis e o link profundo a
   );
 });
 
-test('No celular, a lista de seções abre o bloco e saltos revelam a seção recolhida', async ({
+test('No celular, as sub-abas rolam na horizontal e saltos revelam a seção recolhida', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await openDemo(page);
   await activateTab(page, 'metas');
-  await page.locator('#metasSubtabSelect').selectOption('prova');
+  const strip = page.locator('.metas-nav .overview-nav-links');
+  await expect(strip).toBeVisible();
+  expect(await strip.evaluate(node => getComputedStyle(node).overflowX)).toBe('auto');
+  await page.locator('#metasTab-prova').click();
   await expect(page.locator('#examBlueprintConfig')).toBeVisible();
-  await page.locator('#metasSubtabSelect').selectOption('semana');
+  await page.locator('#metasTab-semana').click();
   await expect(page.locator('#metasPlanning')).toBeVisible();
   await openPlanningAdjust(page);
   // Um link dentro de um bloco que aponta para outro abre o destino.
   await page.locator('a[href="#subjectAccuracyGoals"]').first().click();
   await expect(page.locator('#subjectAccuracyGoals')).toBeVisible();
-  await expect(page.locator('#metasSubtabSelect')).toHaveValue('prova');
+  await expect(page.locator('#metasTab-prova')).toHaveAttribute('aria-selected', 'true');
 });
 
 test('Planejamento tem 4 sub-abas, o link antigo de Metas abre Prova e metas e o teclado percorre as 4', async ({
@@ -58,7 +61,6 @@ test('Planejamento tem 4 sub-abas, o link antigo de Metas abre Prova e metas e o
     'Fechamento semanal',
     'Histórico',
   ]);
-  await expect(page.locator('#metasSubtabSelect option')).toHaveCount(4);
   // Metas por disciplina e Estimativa de ritmo moram na mesma sub-aba.
   await page.locator('#metasTab-prova').click();
   await expect(page.locator('#subjectAccuracyGoals')).toBeVisible();

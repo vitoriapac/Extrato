@@ -93,9 +93,9 @@ export function PreparationReadingView({ reading }: { reading: PreparationReadin
               {planned ? (
                 <>
                   <p class="m-0">
-                    <strong>{planned}</strong>
+                    <strong>{planned}</strong>{' '}
+                    <span class="performance-reading__support">· no Plano de hoje</span>
                   </p>
-                  <p class="m-0 performance-reading__support">No Plano de hoje.</p>
                   <p
                     class="m-0 performance-reading__support"
                     data-recommendation-id={action.recommendationId ?? ''}
@@ -108,9 +108,6 @@ export function PreparationReadingView({ reading }: { reading: PreparationReadin
               )}
               <div class="performance-reading__actions">
                 <LinkButton link={{ kind: 'tab', target: 'hoje', label: 'Abrir em Hoje' }} solid />
-                <LinkButton
-                  link={{ kind: 'plan-adjust', target: 'metas', label: 'Ajustar plano' }}
-                />
                 {whatToDo.recovery && (
                   <LinkButton
                     link={{ kind: 'reveal', target: 'recovery', label: 'Ver plano de recuperação' }}
@@ -126,7 +123,13 @@ export function PreparationReadingView({ reading }: { reading: PreparationReadin
               </div>
             </>
           )}
-          {whatToDo.deficit && <p class="m-0">{whatToDo.deficit}</p>}
+          {/* Ajustar plano fica junto do déficit, que é o motivo para ajustar. */}
+          {whatToDo.deficit && (
+            <div class="performance-reading__deficit">
+              <p class="m-0">{whatToDo.deficit}</p>
+              <LinkButton link={{ kind: 'plan-adjust', target: 'metas', label: 'Ajustar plano' }} />
+            </div>
+          )}
         </section>
         <section class="performance-reading__how" aria-labelledby="performanceReadingHow">
           <h4 id="performanceReadingHow">Como estou</h4>

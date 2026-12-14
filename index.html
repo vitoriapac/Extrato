@@ -23,9 +23,9 @@
 <link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/fonts.css">
-<link rel="stylesheet" href="styles/tokens.css?v=991fac0e2e1f">
-<link rel="stylesheet" href="styles/tailwind.css?v=991fac0e2e1f">
-<link rel="stylesheet" href="styles/app.css?v=991fac0e2e1f">
+<link rel="stylesheet" href="styles/tokens.css?v=9014c7d83a2c">
+<link rel="stylesheet" href="styles/tailwind.css?v=9014c7d83a2c">
+<link rel="stylesheet" href="styles/app.css?v=9014c7d83a2c">
 <link rel="stylesheet" href="styles/print.css" media="print">
 </head>
 <body>
@@ -480,11 +480,11 @@
         <details class="relative" id="agendaMoreActions">
           <summary class="btn ghost list-none cursor-pointer" aria-haspopup="menu" aria-expanded="false">Mais ações</summary>
           <div class="absolute right-0 mt-1 z-[88] flex flex-col gap-1 rounded-lg border border-border bg-surface p-1.5 shadow-[0_10px_24px_var(--shadow-color)] min-w-[220px]" role="menu" aria-label="Mais ações da agenda">
+            <button class="btn ghost small justify-start" id="addAgendaRowBtn" type="button" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-plus icon-inline" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Nova revisão espaçada</button>
             <button class="btn ghost small justify-start" id="autoGenBtn" type="button" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-refresh icon-inline" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>Gerar revisões espaçadas dos concluídos</button>
             <button class="btn ghost small justify-start" id="exportCalendarIcsBtn" type="button" role="menuitem"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-calendar icon-inline" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>Exportar .ics</button>
           </div>
         </details>
-        <button class="btn ghost" id="addAgendaRowBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-plus icon-inline" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Nova revisão espaçada</button>
         <button class="btn" id="addCalRowBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon icon-lucide icon-lucide-plus icon-inline" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Adicionar atividade</button>
       </div>
     </header>
@@ -759,7 +759,6 @@
     <header class="page-header"><div class="page-header__text"><h2>Planejamento</h2><p>Planeje sua capacidade e acompanhe a execução da sua preparação.</p></div></header>
     <nav class="overview-nav metas-nav" aria-label="Seções do Planejamento">
       <div id="metasSubtabsMount" class="overview-nav-links"></div>
-      <label class="overview-nav-mobile"><span class="sr-only">Seção do Planejamento</span><select class="select-control" id="metasSubtabSelect" aria-label="Seção do Planejamento"><option value="semana">Plano da semana</option><option value="prova">Prova e metas</option><option value="fechamento">Fechamento semanal</option><option value="historico">Histórico</option></select></label>
     </nav>
 
     <section class="metas-subpanel active" id="metasSub-semana" data-metas-subpanel="semana" role="tabpanel" aria-labelledby="metasTab-semana" tabindex="0">
@@ -867,7 +866,7 @@
   <link rel="modulepreload" href="src/chunks/chunk-2WYEVHJK.js">
   <link rel="modulepreload" href="src/chunks/chunk-IINUULHB.js">
   <link rel="modulepreload" href="src/chunks/chunk-OPJQFDTH.js">
-  <script type="module" src="src/app.bundle.js?v=991fac0e2e1f"></script>
+  <script type="module" src="src/app.bundle.js?v=9014c7d83a2c"></script>
   <script src="src/pwa.js"></script>
 </body>
 </html>

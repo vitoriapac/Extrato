@@ -81,9 +81,11 @@ export interface CalendarTabControllerContext {
   calendarUiState?: {
     calendarPage: number;
     editingId: string | null;
-    month?: any;
+    month?: Date;
     view?: string;
     draft?: Record<string, any> | null;
+    selectedDate?: string | null;
+    weekAnchorDate?: string | null;
     isNew?: boolean;
     filters?: Record<string, string>;
   };
@@ -100,7 +102,7 @@ export interface CalendarTabControllerContext {
   escapeHtml?: (str?: string | null) => string;
   escapeAttr?: (str?: string | null) => string;
   pluralize?: (count: number, singular: string, plural: string) => string;
-  document?: any;
+  document?: Document;
 }
 
 const defaultEscapeHtml = (str?: string | null) =>
@@ -155,7 +157,8 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
   const persistAndRender = ctx.persistAndRender || (() => {});
 
   // Estado interno da UI do Calendário
-  const calendarUiState = ctx.calendarUiState || createCalendarState();
+  const calendarUiState: NonNullable<CalendarTabControllerContext['calendarUiState']> =
+    ctx.calendarUiState || createCalendarState();
 
   // Controlador de entidade de calendário (service wrapper)
   const calendarController =
@@ -419,8 +422,7 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
         editModel,
         onCompleteItem: completeCalendarItem,
         onEditItem: editCalendarItem,
-        onAddItem: () =>
-          openActivityModalForDate((calendarUiState as any).selectedDate || todayISO()),
+        onAddItem: () => openActivityModalForDate(calendarUiState.selectedDate || todayISO()),
         onUpdateDraft: updateCalendarDraft,
         onSaveEdit: saveCalendarEdit,
         onCancelEdit: cancelCalendarEdit,
@@ -505,7 +507,7 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
 
   // Mesma faixa de 42 dias da grade do mês (começa no domingo da semana do dia 1).
   function monthStudied() {
-    const m = calendarUiState.month;
+    const m = calendarUiState.month || new Date();
     const first = new Date(m.getFullYear(), m.getMonth(), 1);
     const from = formatLocalDate(new Date(m.getFullYear(), m.getMonth(), 1 - first.getDay())) || '';
     return studiedBetween(from, addLocalDays(from, 41) || from);
@@ -527,7 +529,7 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
       filterSubject,
       filterStatus,
       filterActivityKind,
-      selectedDate: (calendarUiState as any).selectedDate || null,
+      selectedDate: calendarUiState.selectedDate || null,
       today: todayISO(),
       daysUntil: diasParaRevisao,
       escapeHtml,
@@ -554,31 +556,31 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
       return;
     }
     const today = todayISO();
-    const anchor = (calendarUiState as any).weekAnchorDate || today;
+    const anchor = calendarUiState.weekAnchorDate || today;
     const weekDates = getWeekDates(anchor);
     mountPreact(
       h(loadedWeekView, {
         anchorDate: anchor,
         today,
-        selectedDate: (calendarUiState as any).selectedDate || null,
+        selectedDate: calendarUiState.selectedDate || null,
         items: getFilteredUnifiedItems(),
         studied: studiedBetween(weekDates[0] || anchor, weekDates[6] || anchor),
         onPrevWeek: () => {
-          (calendarUiState as any).weekAnchorDate = addLocalDays(anchor, -7) || anchor;
+          calendarUiState.weekAnchorDate = addLocalDays(anchor, -7) || anchor;
           renderWeekCalendar();
         },
         onNextWeek: () => {
-          (calendarUiState as any).weekAnchorDate = addLocalDays(anchor, 7) || anchor;
+          calendarUiState.weekAnchorDate = addLocalDays(anchor, 7) || anchor;
           renderWeekCalendar();
         },
         onTodayWeek: () => {
-          (calendarUiState as any).weekAnchorDate = today;
-          (calendarUiState as any).selectedDate = today;
+          calendarUiState.weekAnchorDate = today;
+          calendarUiState.selectedDate = today;
           renderWeekCalendar();
           renderDayDrawer();
         },
         onSelectDate: (date: string) => {
-          (calendarUiState as any).selectedDate = date;
+          calendarUiState.selectedDate = date;
           renderMonthCalendar();
         },
         onAddForDate: (date: string) => openActivityModalForDate(date),
@@ -593,7 +595,7 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
     const doc = getDoc();
     const mount = doc?.getElementById('calendarDayDrawerMount');
     if (!canMountPreact(mount)) return;
-    const selectedDate = (calendarUiState as any).selectedDate || null;
+    const selectedDate = calendarUiState.selectedDate || null;
     if (!selectedDate && !loadedDayDrawer) {
       unmountPreact(mount);
       return;
@@ -622,7 +624,7 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
         items: dayItems,
         load,
         availableMinutes,
-        showStudied: Boolean(selectedDate) && selectedDate <= todayISO(),
+        showStudied: Boolean(selectedDate) && String(selectedDate) <= todayISO(),
         studied: selectedDate
           ? studiedBetween(selectedDate, selectedDate).get(selectedDate)
           : undefined,
@@ -636,8 +638,8 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
         onStartTimer: ctx.onStartTimer,
         onRegisterSimulationResult: ctx.onRegisterSimulationResult,
         onClose: () => {
-          const prevDate = (calendarUiState as any).selectedDate;
-          (calendarUiState as any).selectedDate = null;
+          const prevDate = calendarUiState.selectedDate;
+          calendarUiState.selectedDate = null;
           renderMonthCalendar();
           if (prevDate) {
             const prevCell = doc?.querySelector?.(
@@ -741,7 +743,7 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
         } else {
           item.date = newDate;
         }
-        (calendarUiState as any).selectedDate = newDate;
+        calendarUiState.selectedDate = newDate;
         persistAndRender();
       };
       runUndoable('Compromisso reagendado.', () => {
@@ -927,7 +929,7 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
     renderMonthCalendar();
   }
 
-  function bindEvents(doc?: any) {
+  function bindEvents(doc?: Document) {
     const d = doc || getDoc();
     if (!d) return;
 
@@ -944,30 +946,30 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
       renderMonthCalendar();
     });
 
-    d.querySelectorAll('.calendar-view-btn').forEach((button: any) =>
+    d.querySelectorAll<HTMLElement>('.calendar-view-btn').forEach(button =>
       button.addEventListener('click', () => {
         calendarController?.setView(button.dataset.calendarView);
         setCalendarMobileView(calendarUiState.view || 'month');
       })
     );
 
-    d.getElementById('calFilterSubject')?.addEventListener('change', (event: any) => {
-      calendarController?.setFilter('subjectId', event.target.value);
+    d.getElementById('calFilterSubject')?.addEventListener('change', (event: Event) => {
+      calendarController?.setFilter('subjectId', (event.target as HTMLSelectElement).value);
       renderCalendar();
       renderMonthCalendar();
     });
-    d.getElementById('calFilterStatus')?.addEventListener('change', (event: any) => {
-      calendarController?.setFilter('status', event.target.value);
+    d.getElementById('calFilterStatus')?.addEventListener('change', (event: Event) => {
+      calendarController?.setFilter('status', (event.target as HTMLSelectElement).value);
       renderCalendar();
       renderMonthCalendar();
     });
-    d.getElementById('calFilterMes')?.addEventListener('change', (event: any) => {
-      calendarController?.setFilter('month', event.target.value);
+    d.getElementById('calFilterMes')?.addEventListener('change', (event: Event) => {
+      calendarController?.setFilter('month', (event.target as HTMLSelectElement).value);
       renderCalendar();
       renderMonthCalendar();
     });
-    d.getElementById('calFilterTipo')?.addEventListener('change', (event: any) => {
-      calendarController?.setFilter('type', event.target.value);
+    d.getElementById('calFilterTipo')?.addEventListener('change', (event: Event) => {
+      calendarController?.setFilter('type', (event.target as HTMLSelectElement).value);
       renderCalendar();
       renderMonthCalendar();
     });
@@ -979,15 +981,17 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
       ['agendaFilterStatus', 'calFilterStatus'],
       ['agendaFilterMes', 'calFilterMes'],
     ]) {
-      d.getElementById(sharedId)?.addEventListener('change', (event: any) => {
+      d.getElementById(sharedId)?.addEventListener('change', (event: Event) => {
         const mirror = d.getElementById(mirrorId) as HTMLSelectElement | null;
         if (!mirror) return;
+        const detail = (event as CustomEvent<{ value?: string }>).detail;
+        const target = event.target as HTMLSelectElement | null;
         const wanted =
-          event.detail?.value !== undefined
-            ? event.detail.value
-            : event.target?.dataset?.selectedValue !== undefined
-              ? event.target.dataset.selectedValue
-              : event.target?.value || '';
+          detail?.value !== undefined
+            ? detail.value
+            : target?.dataset?.selectedValue !== undefined
+              ? target.dataset.selectedValue
+              : target?.value || '';
         mirror.value = Array.from(mirror.options || []).some(option => option.value === wanted)
           ? wanted
           : '';
@@ -995,9 +999,10 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
       });
     }
 
-    d.getElementById('agendaFilterActivityKind')?.addEventListener('change', (event: any) => {
+    d.getElementById('agendaFilterActivityKind')?.addEventListener('change', (event: Event) => {
       if (!calendarUiState.filters) calendarUiState.filters = {};
-      calendarUiState.filters.activityKind = event.target?.value || '';
+      calendarUiState.filters.activityKind =
+        (event.target as HTMLSelectElement | null)?.value || '';
       updateAgendaFiltersUi();
       renderCalendar();
       renderCalIndicadores();
@@ -1066,6 +1071,12 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
           summaryEl?.setAttribute('aria-expanded', 'false');
         }
       });
+      // Escolher qualquer item fecha o menu, como em Exportar .ics.
+      moreActionsEl.addEventListener('click', (event: Event) => {
+        if (!(event.target as Element | null)?.closest?.('[role="menuitem"]')) return;
+        moreActionsEl.open = false;
+        summaryEl?.setAttribute('aria-expanded', 'false');
+      });
     }
     d.addEventListener?.('keydown', (event: KeyboardEvent) => {
       if (event.key === 'Escape') closePopovers(true);
@@ -1082,12 +1093,12 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
 
     const monthContainer = d.getElementById('monthCalendar');
     if (monthContainer) {
-      monthContainer.addEventListener('click', (event: any) => {
-        const dayEl = event.target?.closest?.('[data-calendar-date]');
+      monthContainer.addEventListener('click', (event: Event) => {
+        const dayEl = (event.target as Element | null)?.closest?.('[data-calendar-date]');
         if (!dayEl) return;
         const date = dayEl.getAttribute('data-calendar-date');
         if (date) {
-          (calendarUiState as any).selectedDate = date;
+          calendarUiState.selectedDate = date;
           renderMonthCalendar();
           d.getElementById('calendarDayDrawerMount')?.scrollIntoView?.({
             behavior: 'smooth',
@@ -1098,8 +1109,8 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
           });
         }
       });
-      monthContainer.addEventListener('keydown', (event: any) => {
-        const dayEl = event.target?.closest?.('[data-calendar-date]');
+      monthContainer.addEventListener('keydown', (event: KeyboardEvent) => {
+        const dayEl = (event.target as Element | null)?.closest?.('[data-calendar-date]');
         if (!dayEl) return;
         const deltaByKey: Record<string, number> = {
           ArrowLeft: -1,
@@ -1131,7 +1142,7 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
         event.preventDefault();
         const date = dayEl.getAttribute('data-calendar-date');
         if (date) {
-          (calendarUiState as any).selectedDate = date;
+          calendarUiState.selectedDate = date;
           renderMonthCalendar();
           d.getElementById('calendarDayDrawerMount')?.scrollIntoView?.({
             behavior: 'smooth',
@@ -1142,20 +1153,20 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
           });
         }
       });
-      monthContainer.addEventListener('dragstart', (event: any) => {
-        const dragEl = event.target?.closest?.('[data-calendar-drag-id]');
+      monthContainer.addEventListener('dragstart', (event: DragEvent) => {
+        const dragEl = (event.target as Element | null)?.closest?.('[data-calendar-drag-id]');
         const id = dragEl?.getAttribute('data-calendar-drag-id');
         if (id && event.dataTransfer) {
           event.dataTransfer.setData('text/plain', id);
           event.dataTransfer.effectAllowed = 'move';
         }
       });
-      monthContainer.addEventListener('dragover', (event: any) => {
-        const dropEl = event.target?.closest?.('[data-calendar-drop-date]');
+      monthContainer.addEventListener('dragover', (event: Event) => {
+        const dropEl = (event.target as Element | null)?.closest?.('[data-calendar-drop-date]');
         if (dropEl) event.preventDefault();
       });
-      monthContainer.addEventListener('drop', (event: any) => {
-        const dropEl = event.target?.closest?.('[data-calendar-drop-date]');
+      monthContainer.addEventListener('drop', (event: DragEvent) => {
+        const dropEl = (event.target as Element | null)?.closest?.('[data-calendar-drop-date]');
         if (!dropEl) return;
         event.preventDefault();
         const targetDate = dropEl.getAttribute('data-calendar-drop-date');
@@ -1166,16 +1177,18 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
       });
     }
 
-    d.getElementById('calAtrasadas')?.addEventListener('click', (event: any) => {
-      const moveBtn = event.target?.closest?.('[data-calendar-move-today]');
+    d.getElementById('calAtrasadas')?.addEventListener('click', (event: Event) => {
+      const moveBtn = (event.target as Element | null)?.closest?.('[data-calendar-move-today]');
       const id = moveBtn?.getAttribute('data-calendar-move-today');
       if (id) {
         rescheduleCalendarItem(id, todayISO());
       }
     });
 
-    d.addEventListener('click', (event: any) => {
-      const viewEventBtn = event.target?.closest?.('[data-calendar-view-event]');
+    d.addEventListener('click', (event: Event) => {
+      const viewEventBtn = (event.target as Element | null)?.closest?.(
+        '[data-calendar-view-event]'
+      );
       const viewEventId = viewEventBtn?.getAttribute('data-calendar-view-event');
       if (viewEventId) {
         if (canMountPreact(d.getElementById('calendarActivityModalMount'))) {
@@ -1185,7 +1198,9 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
         }
         return;
       }
-      const startTimerBtn = event.target?.closest?.('[data-calendar-start-timer]');
+      const startTimerBtn = (event.target as Element | null)?.closest?.(
+        '[data-calendar-start-timer]'
+      );
       const startTimerId = startTimerBtn?.getAttribute('data-calendar-start-timer');
       if (startTimerId && ctx.onStartTimer) {
         const item = getUnifiedCalendarItems().find(x => x.id === startTimerId);
@@ -1197,7 +1212,7 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
 
     d.getElementById('addCalRowBtn')?.addEventListener('click', () => {
       if (canMountPreact(d.getElementById('calendarActivityModalMount'))) {
-        openActivityModalForDate((calendarUiState as any).selectedDate || todayISO());
+        openActivityModalForDate(calendarUiState.selectedDate || todayISO());
       } else {
         addCalRow();
       }

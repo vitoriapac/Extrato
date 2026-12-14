@@ -19,6 +19,8 @@ import { buildTopicAnalyticsStateModel } from './TopicAnalyticsStateCard.js';
 import { renderTopicAnalyticsState as renderTopicAnalyticsStateView } from './topic-analytics-view.js';
 import { renderTopicStrategyEditor as renderTopicStrategyEditorComponent } from './topic-strategy-editor-view.js';
 import type {
+  AppState,
+  TopicHistoryEvent,
   JurisprudenceRecord,
   LawRecord,
   Subject,
@@ -42,13 +44,45 @@ const TopicIntelligenceModal = lazyView(() =>
   import('../../modals/TopicIntelligenceModal.js').then(module => module.TopicIntelligenceModal)
 );
 
+/** Números do painel "Inteligência do tópico": questões, revisões, caderno de erros e última sessão. */
+export function topicModalStats(
+  state: Pick<Partial<AppState>, 'questoes' | 'reviewAgenda' | 'errorFlashcards' | 'studySessions'>,
+  topicId: string
+) {
+  const topicQuestions = (state.questoes || []).filter(q => q.topicId === topicId);
+  const totalQuestions = topicQuestions.reduce((sum, q) => sum + (Number(q.resolved) || 0), 0);
+  const correctCount = topicQuestions.reduce((sum, q) => sum + (Number(q.correct) || 0), 0);
+  const reviewsCount = (state.reviewAgenda || []).filter(
+    r => r.topicId === topicId && r.status === 'Concluído'
+  ).length;
+  const errorCount = (state.errorFlashcards || []).filter(e => e.topicId === topicId).length;
+  const lastSession = [...(state.studySessions || [])]
+    .filter(s => s.topicId === topicId)
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0];
+  const lastSessionSummary = lastSession
+    ? `Última sessão em ${lastSession.date} (${Math.max(1, Math.round((Number(lastSession.durationSeconds) || 0) / 60))} min)`
+    : null;
+  return {
+    totalQuestions,
+    correctCount,
+    reviewsCount,
+    errorCount,
+    lastSession,
+    lastSessionSummary,
+  };
+}
+
+type EntityRef = { subjectId?: string | null; subjectRef?: string | null } | null | undefined;
+
 export interface SubjectsTabControllerContext {
   document: Document;
   window?: Window;
-  state: any;
+  state: AppState;
   appContext?: any;
   subjectService: any;
-  topicHistoryService?: any;
+  topicHistoryService?: {
+    list: (options?: { includeLifecycle?: boolean; topicId?: string }) => TopicHistoryEvent[];
+  } & Record<string, any>;
   topicStrategyController?: any;
   subjectSearchController?: any;
   persistAndRender: () => void;
@@ -66,9 +100,9 @@ export interface SubjectsTabControllerContext {
   getTopicById: (topicId: string) => { subject: Subject; topic: Topic } | null;
   getSubjectById: (subjectId: string) => Subject | null | undefined;
   getTopicName?: (id: string) => string | null;
-  isCommonTopic: (topic: any, tags: string[]) => boolean;
-  matchesSubjectSearch: (subject: any, topic: any, query: string) => boolean;
-  subjectProgress: (subject: any) => number;
+  isCommonTopic: (topic: Topic, tags: string[]) => boolean;
+  matchesSubjectSearch: (subject: Subject, topic: Topic | null, query: string) => boolean;
+  subjectProgress: (subject: Subject) => number;
   pluralize: (count: number, singular: string, plural?: string) => string;
   renderCollectionFooter?: (options: any) => string;
   topicMasteryIndex?: (subjectId: string, topicId: string) => any;
@@ -82,10 +116,10 @@ export interface SubjectsTabControllerContext {
   ) => any;
   diasParaRevisao?: (date: string) => number | null;
   localDateFromTimestamp?: (ts: string | null | undefined) => string | null;
-  prerequisiteBlockers?: (topic: any, all: any[]) => string[];
+  prerequisiteBlockers?: (topic: Topic, all: Topic[]) => string[];
   needsMaintenance?: (opts: any) => boolean;
   evidenceScopeForTopic?: (topicId: string | null) => any;
-  entitySubjectId?: (item: any) => string | null;
+  entitySubjectId?: (item: EntityRef) => string | null;
   startTimer?: () => void;
   populateTimerContextControls?: () => void;
   openStudyTimerFocus?: () => void;
@@ -124,7 +158,7 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
         c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] || c
       ));
   const entitySubjectId =
-    ctx.entitySubjectId || ((item: any) => item?.subjectId || item?.subjectRef || null);
+    ctx.entitySubjectId || ((item: EntityRef) => item?.subjectId || item?.subjectRef || null);
 
   function isVerticalizedSyllabusActive(): boolean {
     return verticalizedSyllabusActive;
@@ -183,14 +217,14 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
     renderSubjects();
   }
 
-  function examBadges(topic: Record<string, any>): string {
+  function examBadges(topic: Topic): string {
     const tags = topic.examTags || [];
     return `${tags.includes(ctx.EXAM_TAGS.CAIXA) ? '<span class="exam-tag exam-tag--caixa">CAIXA</span>' : ''}${tags.includes(ctx.EXAM_TAGS.CAIXA_TI) ? '<span class="exam-tag exam-tag--caixa">CAIXA TI</span>' : ''}${[...new Set(tags.map((tag: string) => INSTITUTION_BADGES[institutionForExamTag(tag) || '']).filter(Boolean))].map(badge => `<span class="exam-tag exam-tag--bb">${badge}</span>`).join('')}`;
   }
 
-  function getTopicStrategyEditorModel(subject: Record<string, any>, topic: Record<string, any>) {
+  function getTopicStrategyEditorModel(subject: Subject, topic: Topic) {
     const subjectConfig =
-      ctx.state.examBlueprint?.subjects?.find((item: any) => item.subjectId === subject.id) || null;
+      ctx.state.examBlueprint?.subjects?.find(item => item.subjectId === subject.id) || null;
     return buildTopicStrategyViewModel({
       subject,
       topic,
@@ -202,12 +236,9 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
     });
   }
 
-  function renderTopicStrategyEditor(
-    subject: Record<string, any>,
-    topic: Record<string, any>
-  ): string {
+  function renderTopicStrategyEditor(subject: Subject, topic: Topic): string {
     const subjectConfig =
-      ctx.state.examBlueprint?.subjects?.find((item: any) => item.subjectId === subject.id) || null;
+      ctx.state.examBlueprint?.subjects?.find(item => item.subjectId === subject.id) || null;
     return renderTopicStrategyEditorComponent({
       subject,
       topic,
@@ -263,27 +294,14 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
     const topic = subject?.topics?.find((t: Topic) => t.id === topicId);
     if (!subject || !topic) return;
 
-    const topicQuestions = (ctx.state.questoes || []).filter((q: any) => q.topicId === topicId);
-    const totalQuestions = topicQuestions.reduce(
-      (sum: number, q: any) => sum + (Number(q.total) || 0),
-      0
-    );
-    const correctCount = topicQuestions.reduce(
-      (sum: number, q: any) => sum + (Number(q.correct) || 0),
-      0
-    );
-    const reviewsCount = (ctx.state.reviewAgenda || []).filter(
-      (r: any) => r.topicId === topicId && r.status === 'Concluído'
-    ).length;
-    const errorCount = (ctx.state.errorNotebook || []).filter(
-      (e: any) => e.topicId === topicId
-    ).length;
-    const lastSession = [...(ctx.state.studySessions || [])]
-      .filter((s: any) => s.topicId === topicId)
-      .sort((a: any, b: any) => String(b.date || '').localeCompare(String(a.date || '')))[0];
-    const lastSessionSummary = lastSession
-      ? `Última sessão em ${lastSession.date} (${Math.max(1, Math.round((Number(lastSession.duration) || 0) / 60))} min)`
-      : null;
+    const {
+      totalQuestions,
+      correctCount,
+      reviewsCount,
+      errorCount,
+      lastSession,
+      lastSessionSummary,
+    } = topicModalStats(ctx.state, topicId);
 
     const snapshot = buildTopicIntelligence({
       subject,
@@ -771,19 +789,19 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
         link: t.link || '',
         status: 'Não iniciado',
         archived: false,
-        archivedAt: null as any,
+        archivedAt: null,
         notes: '',
         tags: [...(t.tags || [])],
         difficulty: t.difficulty || 'Médio',
         createdAt: nowISO(),
-        firstCompletedAt: null as any,
-        lastCompletedAt: null as any,
+        firstCompletedAt: null,
+        lastCompletedAt: null,
         completionCount: 0,
-        lastReviewedAt: null as any,
+        lastReviewedAt: null,
         reviewCount: 0,
         examImportance: t.examImportance ?? null,
         estimatedStudyMinutes: t.estimatedStudyMinutes ?? null,
-        prerequisites: [] as any[],
+        prerequisites: [],
       })),
     };
     ctx.state.subjects.splice(idx + 1, 0, copy);
@@ -800,10 +818,10 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
   }
 
   function toggleAllSubjects(): void {
-    const active = (ctx.state.subjects || []).filter((s: any) => !s.archived);
+    const active = (ctx.state.subjects || []).filter(s => !s.archived);
     if (!active.length) return;
-    const anyExpanded = active.some((s: any) => !s.collapsed);
-    active.forEach((s: any) => {
+    const anyExpanded = active.some(s => !s.collapsed);
+    active.forEach(s => {
       s.collapsed = anyExpanded;
     });
     ctx.persistAndRender();
@@ -895,31 +913,29 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
     const topicIds = new Set((subject?.topics || []).map(t => t.id));
     return {
       questoes: (ctx.state.questoes || []).filter(
-        (item: any) => entitySubjectId(item) === subjectId || topicIds.has(item.topicId!)
+        item => entitySubjectId(item) === subjectId || topicIds.has(item.topicId!)
       ).length,
       sessions: (ctx.state.studySessions || []).filter(
-        (item: any) => entitySubjectId(item) === subjectId || topicIds.has(item.topicId!)
+        item => entitySubjectId(item) === subjectId || topicIds.has(item.topicId!)
       ).length,
       calendar: (ctx.state.calendar || []).filter(
-        (item: any) => entitySubjectId(item) === subjectId || topicIds.has(item.topicId!)
+        item => entitySubjectId(item) === subjectId || topicIds.has(item.topicId!)
       ).length,
       reviews: (ctx.state.reviewAgenda || []).filter(
-        (item: any) =>
+        item =>
           entitySubjectId(item) === subjectId || topicIds.has((item.topicId || item.topicRef)!)
       ).length,
       goals: (ctx.state.metasPorDisciplina || []).filter(
-        (item: any) => entitySubjectId(item) === subjectId
+        item => entitySubjectId(item) === subjectId
       ).length,
       history: ctx.topicHistoryService
         ? ctx.topicHistoryService
             .list({ includeLifecycle: false })
-            .filter((item: any) => item.subjectId === subjectId || topicIds.has(item.topicId))
-            .length
+            .filter(item => item.subjectId === subjectId || topicIds.has(item.topicId || '')).length
         : 0,
       simulatedBreakdowns: (ctx.state.simulados || []).reduce(
-        (sum: number, sim: any) =>
-          sum +
-          (sim.breakdown || []).filter((item: any) => entitySubjectId(item) === subjectId).length,
+        (sum: number, sim) =>
+          sum + (sim.breakdown || []).filter(item => entitySubjectId(item) === subjectId).length,
         0
       ),
       activeTimer:
@@ -930,7 +946,7 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
     };
   }
 
-  function dependencyTotal(dependencies: Record<string, any>): number {
+  function dependencyTotal(dependencies: Record<string, unknown>): number {
     return Object.values(dependencies).reduce<number>(
       (sum, value) => sum + (Number(value) || 0),
       0
@@ -994,13 +1010,12 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
 
   function getTopicDependencies(topicId: string) {
     return {
-      questions: (ctx.state.questoes || []).filter((item: any) => item.topicId === topicId).length,
-      sessions: (ctx.state.studySessions || []).filter((item: any) => item.topicId === topicId)
-        .length,
+      questions: (ctx.state.questoes || []).filter(item => item.topicId === topicId).length,
+      sessions: (ctx.state.studySessions || []).filter(item => item.topicId === topicId).length,
       reviews: (ctx.state.reviewAgenda || []).filter(
-        (item: any) => item.topicId === topicId || item.topicRef === topicId
+        item => item.topicId === topicId || item.topicRef === topicId
       ).length,
-      calendar: (ctx.state.calendar || []).filter((item: any) => item.topicId === topicId).length,
+      calendar: (ctx.state.calendar || []).filter(item => item.topicId === topicId).length,
       history: ctx.topicHistoryService
         ? ctx.topicHistoryService.list({ topicId, includeLifecycle: false }).length
         : 0,
@@ -1049,8 +1064,7 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
 
   function completedReviewsForTopic(topicId: string) {
     return (ctx.state.reviewAgenda || []).filter(
-      (review: any) =>
-        (review.topicId || review.topicRef) === topicId && review.status === 'Concluído'
+      review => (review.topicId || review.topicRef) === topicId && review.status === 'Concluído'
     );
   }
 
@@ -1059,7 +1073,7 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
     if (!found) return;
     const completed = completedReviewsForTopic(topicId);
     const dates = completed
-      .map((review: any) => review.completedAt)
+      .map(review => review.completedAt)
       .filter(Boolean)
       .sort();
     found.topic.reviewCount = completed.length;
@@ -1072,7 +1086,7 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
     );
   }
 
-  function markTopicCompleted(topic: Record<string, any>): void {
+  function markTopicCompleted(topic: Topic): void {
     const now = nowISO();
     if (!topic.firstCompletedAt) topic.firstCompletedAt = now;
     topic.lastCompletedAt = now;

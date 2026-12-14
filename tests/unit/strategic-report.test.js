@@ -28,7 +28,7 @@ test('consolida relatório estratégico sem depender do DOM', () => {
     ],
   };
   const report = buildStrategicReport({
-    state,
+    state: /** @type {any} */ (state),
     generatedAt: '2026-09-02T12:00:00.000Z',
     isDemo: true,
     readiness: { value: 72 },
@@ -79,7 +79,7 @@ test('período personalizado exclui registros externos ao recorte', () => {
     recommendationFeedback: [],
   };
   const report = buildStrategicReport({
-    state,
+    state: /** @type {any} */ (state),
     generatedAt: '2026-09-02T12:00:00Z',
     period: { preset: 'custom', start: '2026-09-01', end: '2026-09-02' },
   });
@@ -112,7 +112,7 @@ test('comparação de revisões usa a data da conclusão, não a data prevista',
     recommendationFeedback: [],
   };
   const report = buildStrategicReport({
-    state,
+    state: /** @type {any} */ (state),
     generatedAt: '2026-09-05T12:00:00Z',
     period: { preset: 'custom', start: '2026-09-01', end: '2026-09-05' },
   });
@@ -149,7 +149,10 @@ test('relatório separa evidência atribuível ao edital de registros somente da
     planAdjustments: [],
     recommendationFeedback: [],
   };
-  const report = buildStrategicReport({ state, generatedAt: '2026-09-02T12:00:00Z' });
+  const report = buildStrategicReport({
+    state: /** @type {any} */ (state),
+    generatedAt: '2026-09-02T12:00:00Z',
+  });
   assert.equal(report.overview.studySeconds, 1800);
   assert.equal(report.overview.unscopedStudySeconds, 2100);
   assert.equal(report.overview.resolved, 10);
@@ -214,7 +217,7 @@ test('relatório rotula erro naoSabia, usa o número do plano e não imprime pro
     ],
   };
   const report = buildStrategicReport({
-    state,
+    state: /** @type {any} */ (state),
     generatedAt: '2026-09-02T12:00:00.000Z',
     planNumber: '2026-001',
     forecast: { forecast30: { available: false, reason: 'Sem checagem retrospectiva.' } },

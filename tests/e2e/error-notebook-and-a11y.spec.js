@@ -279,6 +279,7 @@ test('revisões automáticas e manuais mantêm histórico e contagens coerentes'
     topicId
   );
   expect(generated.length).toBeGreaterThan(0);
+  await page.locator('#agendaMoreActions > summary').click();
   await page.locator('#addAgendaRowBtn').click();
   const draft = page.locator('#agendaBody tr.row-editing');
   const manualId = await draft.getAttribute('data-id');

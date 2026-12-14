@@ -111,11 +111,14 @@ export function renderPlanExecution(model: Record<string, any>, { formatDate }: 
     model.state === 'unplanned' && !(model.studiedMinutes || 0)
       ? '<span class="plan-execution--empty" hidden></span>'
       : '';
+  // No computador o gráfico do dia a dia fica ao lado do resumo, em vez de deixar a metade direita vazia.
   return (
     emptyMarker +
+    `<div class="plan-execution-layout${dailyChart ? ' has-chart' : ''}"><div class="plan-execution-layout__main">` +
     part('headline') +
     unplanned +
-    `<details class="decision-fold week-details mt-4"><summary>Detalhar a semana</summary>${part('details')}${renderStrategicExecution(model.strategic, periodLabel)}</details>` +
-    dailyChart
+    `<details class="decision-fold week-details mt-4"><summary>Detalhar a semana</summary>${part('details')}${renderStrategicExecution(model.strategic, periodLabel)}</details></div>` +
+    (dailyChart ? `<div class="plan-execution-layout__chart">${dailyChart}</div>` : '') +
+    '</div>'
   );
 }

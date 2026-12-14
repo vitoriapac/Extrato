@@ -81,7 +81,7 @@ test('createCalendarTabController — gerencia atrasadas agrupadas', () => {
   const controller = createCalendarTabController({
     state,
     clock: { today: () => '2026-03-10' },
-    document: mockDoc,
+    document: /** @type {any} */ (mockDoc),
     diasParaRevisao: () => -3,
     formatDatePt: d => d,
   });
@@ -111,7 +111,7 @@ test('lista de hoje mostra somente itens pendentes e preserva concluídos no est
   const controller = createCalendarTabController({
     state,
     clock: { today: () => '2026-03-10' },
-    document: { getElementById: () => element },
+    document: /** @type {any} */ ({ getElementById: () => element }),
     entitySubjectName: item => item.subjectId,
   });
   controller.renderCalTarefasHoje();
@@ -222,7 +222,7 @@ test('fila mista identifica tarefas e revisões sem chamar tudo de revisão', ()
       calendar: [{ id: 'c', date: '2026-03-09', status: 'Não iniciado' }],
       reviewAgenda: [{ id: 'r', date: '2026-03-09', status: 'Pendente' }],
     },
-    document: doc,
+    document: /** @type {any} */ (doc),
     clock: { today: () => '2026-03-10' },
     diasParaRevisao: () => -1,
     formatDatePt: d => d,
@@ -242,7 +242,7 @@ test('ação rápida distingue concluir tarefa de revisar tópico', () => {
   const controller = createCalendarTabController({
     state,
     clock: { today: () => '2026-03-10' },
-    document: { getElementById: () => element },
+    document: /** @type {any} */ ({ getElementById: () => element }),
   });
   controller.renderCalTarefasHoje('hojeTarefasHoje');
   assert.match(
@@ -294,7 +294,7 @@ test('setCalendarMobileView suporta week e rescheduleCalendarItem move tarefas e
   const confirms = [];
   const controller = createCalendarTabController({
     state,
-    document: doc,
+    document: /** @type {any} */ (doc),
     clock: { today: () => '2026-11-17' },
     formatDatePt: d => d,
     showConfirm: (msg, onConfirm) => confirms.push({ msg, onConfirm }),
@@ -346,10 +346,10 @@ test('renderCalTarefasHoje separa simulados de hoje entre Hoje (sem duplicar) e 
   const controller = createCalendarTabController({
     state,
     clock: { today: () => '2026-11-19' },
-    document: {
+    document: /** @type {any} */ ({
       getElementById: id =>
         id === 'hojeTarefasHoje' ? hojeEl : id === 'calTarefasHoje' ? calEl : null,
-    },
+    }),
   });
 
   controller.renderCalTarefasHoje('hojeTarefasHoje');
@@ -387,9 +387,9 @@ test('renderCalTarefasHoje exibe ações contextuais por tipo (evento e redaçã
     state,
     clock: { today: () => '2026-11-19' },
     onStartTimer: () => {},
-    document: {
+    document: /** @type {any} */ ({
       getElementById: id => (id === 'hojeTarefasHoje' ? hojeEl : null),
-    },
+    }),
   });
 
   controller.renderCalTarefasHoje('hojeTarefasHoje');

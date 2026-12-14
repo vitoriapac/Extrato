@@ -292,7 +292,7 @@ export function createShellUiController(options: ShellUiControllerOptions) {
     });
 
     document
-      .querySelectorAll('.overview-nav-mobile select:not(#metasSubtabSelect)')
+      .querySelectorAll('.overview-nav-mobile select')
       .forEach((select: Element) =>
         select.addEventListener('change', (event: any) => {
           const target = document.getElementById((event.target as HTMLInputElement).value);

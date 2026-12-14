@@ -392,3 +392,28 @@ test('limpar busca e concurso restaura todas as disciplinas', () => {
   assert.equal(controller.getSubjectExamFilter(), 'all');
   assert.match(doc.getElementById('subjectsContainer').innerHTML, /Português/);
 });
+
+test('painel do tópico soma questões resolvidas, cartões de erro e a duração real da última sessão', async () => {
+  const { topicModalStats } = await import('../../src/ui/tabs/subjects/subjects-tab-controller.js');
+  const stats = topicModalStats(
+    /** @type {any} */ ({
+      questoes: [
+        { topicId: 't1', resolved: 10, correct: 7 },
+        { topicId: 't1', resolved: 5, correct: 5 },
+        { topicId: 'outro', resolved: 99, correct: 0 },
+      ],
+      reviewAgenda: [{ topicId: 't1', status: 'Concluído' }],
+      errorFlashcards: [{ topicId: 't1' }, { topicId: 't1' }, { topicId: 'outro' }],
+      studySessions: [
+        { topicId: 't1', date: '2026-12-01', durationSeconds: 600 },
+        { topicId: 't1', date: '2026-12-10', durationSeconds: 2700 },
+      ],
+    }),
+    't1'
+  );
+  assert.equal(stats.totalQuestions, 15);
+  assert.equal(stats.correctCount, 12);
+  assert.equal(stats.reviewsCount, 1);
+  assert.equal(stats.errorCount, 2);
+  assert.equal(stats.lastSessionSummary, 'Última sessão em 2026-12-10 (45 min)');
+});

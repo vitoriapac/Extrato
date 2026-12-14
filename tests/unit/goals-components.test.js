@@ -70,7 +70,7 @@ test('createGoalsTabController — renderiza disponibilidade e plano de execuç�
   };
 
   const controller = createGoalsTabController({
-    state,
+    state: /** @type {any} */ (state),
     parseLocalDate: () => ({ getDay: () => 1 }),
     todayISO: () => '2026-03-16',
     buildWeeklyAvailability: () => ({
@@ -108,7 +108,7 @@ test('createGoalsTabController — renderMetas e metas por disciplina montam HTM
   };
 
   const controller = createGoalsTabController({
-    state,
+    state: /** @type {any} */ (state),
     parseLocalDate: () => ({ getDay: () => 1 }),
     todayISO: () => '2026-10-28',
     buildWeeklyAvailability: () => ({ totalMinutes: 600, activeDays: 5, averageHours: 2 }),
