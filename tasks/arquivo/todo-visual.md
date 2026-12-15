@@ -1,6 +1,6 @@
 # Tarefas: Implementação visual do StudyTrack
 
-Contexto, achados e decisões: `tasks/plan-visual.md`. Antes de ler código, rodar `graphify query "<pergunta>"` (regra do CLAUDE.md); depois de editar, `graphify update .`.
+Contexto, achados e decisões: `tasks/arquivo/plan-visual.md`. Antes de ler código, rodar `graphify query "<pergunta>"` (regra do CLAUDE.md); depois de editar, `graphify update .`.
 
 **Verificação padrão** (vale para toda tarefa; abaixo só aparece o que é específico):
 - `npm run test:unit`, `npm run check:types`, `npm run check:types:tests`
@@ -461,7 +461,7 @@ Contexto, achados e decisões: `tasks/plan-visual.md`. Antes de ler código, rod
 
 ## Modernização Visual e Cockpit Panorâmico (Novembro 2026)
 
-Plano Diretor: [`docs/arquivo/PLANO-MODERNIZACAO-VISUAL-E-COCKPIT.md`](../docs/arquivo/PLANO-MODERNIZACAO-VISUAL-E-COCKPIT.md)
+Plano Diretor: [`docs/arquivo/PLANO-MODERNIZACAO-VISUAL-E-COCKPIT.md`](../../docs/arquivo/PLANO-MODERNIZACAO-VISUAL-E-COCKPIT.md)
 
 ### Grids Analíticos de Decisão na Visão Geral (Cockpit) & Modelos Visuais nas Demais Abas
 - [x] **Grade Superior do Cockpit: Reorganização em Camadas Temáticas (Alternativa A)**

@@ -927,7 +927,7 @@ Oito rodadas de crítica (26 a 27 de 40) mostraram que os defeitos mecânicos es
 - **Selos de janela e de evidência**, **dobras que lembram o estado**, âncoras por bloco com "Copiar link" e filtros recolhidos no celular.
 - **Comparação por disciplina** com planejado, realizado, saldo do plano e sugestão; **Diagnóstico** recebe Matriz, Balanço, Radar e Queda de retenção.
 - Resumos fundidos, aderência e filtros da prova em dobras, calendário com células de 24 px e resumo semanal em texto.
-- Planos e análises: `tasks/plan-desempenho-analitico.md`, `tasks/analise-desempenho-distribuicao.md` e `tasks/plan-desempenho-distribuicao.md`. A nota da crítica ficou em 27 de 40 durante o ciclo; os orçamentos de altura ainda não foram todos cumpridos (ver o plano).
+- Planos e análises: `tasks/arquivo/plan-desempenho-analitico.md`, `tasks/arquivo/analise-desempenho-distribuicao.md` e `tasks/arquivo/plan-desempenho-distribuicao.md`. A nota da crítica ficou em 27 de 40 durante o ciclo; os orçamentos de altura ainda não foram todos cumpridos (ver o plano).
 
 ---
 

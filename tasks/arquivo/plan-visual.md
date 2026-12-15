@@ -1,6 +1,6 @@
 # Plano: Implementação visual do StudyTrack (5 fases)
 
-Fonte: "StudyTrack — Plano de implementação visual" (31/10/2026, @Vitoria). Este arquivo confere o plano contra o código e o reorganiza em tarefas verificáveis. As tarefas detalhadas estão em `tasks/todo-visual.md`. O plano de onboarding (`tasks/plan.md`) continua aberto e não foi alterado.
+Fonte: "StudyTrack — Plano de implementação visual" (31/10/2026, @Vitoria). Este arquivo confere o plano contra o código e o reorganiza em tarefas verificáveis. As tarefas detalhadas estão em `tasks/arquivo/todo-visual.md`. O plano de onboarding (`tasks/plan.md`) continua aberto e não foi alterado.
 
 ## Visão geral
 
@@ -70,7 +70,7 @@ Checkpoint 0 (decisões)
 - **Fase 3, prioridades média e baixa**: listadas como backlog e planejadas depois do Checkpoint 3, com o uso real dos 5 primeiros.
 - **Fase 5** são três grupos independentes (layout, fluxos, confiança). Cada item vira tarefa própria, e o 5.3.5 vai por último.
 
-## Lista de tarefas (índice; detalhes em `tasks/todo-visual.md`)
+## Lista de tarefas (índice; detalhes em `tasks/arquivo/todo-visual.md`)
 
 ### Checkpoint 0 — Decisões (sem código) — fechado em 01/11/2026
 

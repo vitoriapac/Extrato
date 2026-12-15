@@ -1,6 +1,6 @@
 # Plano: redistribuir o conteúdo de Desempenho para subir a nota (meta 32/40)
 
-Origem: `tasks/analise-desempenho-distribuicao.md` (8 rodadas de crítica, 26 a 27 de 40) e as respostas do dia 10/11/2026.
+Origem: `tasks/arquivo/analise-desempenho-distribuicao.md` (8 rodadas de crítica, 26 a 27 de 40) e as respostas do dia 10/11/2026.
 
 ## Decisões já tomadas
 

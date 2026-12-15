@@ -1,6 +1,6 @@
 # Plano: divergências, redundâncias e repetições entre abas
 
-Origem: [RELATORIO.md](../auditorias/2026-11-20-analise-analitica-divergencias/RELATORIO.md) (seção 13, "Não implementado"). O plano anterior ("enxugar Desempenho") foi arquivado em [arquivo/plan-desempenho-enxugar.md](arquivo/plan-desempenho-enxugar.md) e [arquivo/todo-desempenho-enxugar.md](arquivo/todo-desempenho-enxugar.md) por decisão do usuário em 20/11/2026. As análises que ele cita continuam em `tasks/analise-desempenho-enxugar.md`.
+Origem: [RELATORIO.md](../auditorias/2026-11-20-analise-analitica-divergencias/RELATORIO.md) (seção 13, "Não implementado"). O plano anterior ("enxugar Desempenho") foi arquivado em [arquivo/plan-desempenho-enxugar.md](arquivo/plan-desempenho-enxugar.md) e [arquivo/todo-desempenho-enxugar.md](arquivo/todo-desempenho-enxugar.md) por decisão do usuário em 20/11/2026. As análises que ele cita continuam em `tasks/arquivo/analise-desempenho-enxugar.md`.
 
 Tarefas detalhadas: [todo.md](todo.md).
 

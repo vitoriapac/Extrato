@@ -285,7 +285,7 @@ Isso substitui a recomendação anterior (página no menu "Mais"). A rota `#dese
 
 ### O que o app diz hoje
 
-[career-benchmarks.ts](../src/domain/analytics/career-benchmarks.ts) descreve as faixas como "benchmarks estatísticos de ritmo de aprovados por carreira". Para Bancária & Administrativa: 18–24 h/semana, 160–220 questões/semana, precisão 78–84%, mix 35/45/20. A interface já avisa "sem fonte oficial", mas o comentário do código e o rótulo "Faixa Competitiva" sugerem que são dados de aprovados. Não são: não há fonte citada no repositório.
+[career-benchmarks.ts](../../src/domain/analytics/career-benchmarks.ts) descreve as faixas como "benchmarks estatísticos de ritmo de aprovados por carreira". Para Bancária & Administrativa: 18–24 h/semana, 160–220 questões/semana, precisão 78–84%, mix 35/45/20. A interface já avisa "sem fonte oficial", mas o comentário do código e o rótulo "Faixa Competitiva" sugerem que são dados de aprovados. Não são: não há fonte citada no repositório.
 
 ### O que existe de dado público (pesquisa de 13/11/2026)
 
@@ -314,7 +314,7 @@ Leitura honesta:
 1. **Precisão:** trocar a faixa genérica por carreira pela **nota de corte do concurso ativo**, quando ela estiver no catálogo de editais. Exemplo: "Nota de corte BB 2023 na sua microrregião: 73 pontos (Cesgranrio)". Mostrar a fonte e o ano. Sem nota cadastrada, usar a meta do próprio aluno (80%) e dizer isso.
 2. **Horas e questões por semana:** deixar de chamar de "aprovados" e de "faixa competitiva". Rotular como "faixa sugerida por cursinhos, sem pesquisa com aprovados", ou comparar com o **próprio plano** do aluno (capacidade semanal já configurada), que é o dado que o app tem.
 3. **Mix teoria/questões/revisão:** mesma regra; rótulo "sugestão", não "recomendado".
-4. **Código:** corrigir o comentário de [career-benchmarks.ts](../src/domain/analytics/career-benchmarks.ts) e os rótulos "Faixa Competitiva", "Nível Reta Final" e "Padrão de nota de corte para as primeiras colocações", que hoje afirmam algo que não tem fonte. Isso também atende ao PRODUCT.md ("Não inventar").
+4. **Código:** corrigir o comentário de [career-benchmarks.ts](../../src/domain/analytics/career-benchmarks.ts) e os rótulos "Faixa Competitiva", "Nível Reta Final" e "Padrão de nota de corte para as primeiras colocações", que hoje afirmam algo que não tem fonte. Isso também atende ao PRODUCT.md ("Não inventar").
 5. **Dado novo:** cadastrar notas de corte oficiais no catálogo de editais (campo por cargo, praça, ano e fonte). Essa é uma tarefa de dados: exige ler os resultados oficiais da Cesgranrio, Cebraspe e FGV, e não pode ser preenchida com números de blog.
 
 Fontes consultadas:

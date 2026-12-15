@@ -281,4 +281,4 @@ Validado com `npm run check:types`, `npm test` (1852 testes passando), `npm run 
 
 **Não implementado** (precisa de decisão de produto ou investigação da demo): D2 (cinco prioridades, hoje dois motores), D4/D5/D6/D8–D12, D14–D16, D18 (janelas e critérios diferentes: exigem rótulo de janela e critério único por tela), D17 (acima), R1–R10, vocabulário Revisão × Tarefa, "Tenho X minutos" (é o nome da função "Estudo rápido", documentado na ajuda; mantive), onboarding (R6), demo mais irregular, cabeçalho mobile.
 
-Esses pontos coincidem em grande parte com o plano já decidido em [tasks/analise-desempenho-enxugar.md](../../tasks/analise-desempenho-enxugar.md) (Fases 1–3, T2/T3), que é o lugar natural para continuá-los.
+Esses pontos coincidem em grande parte com o plano já decidido em [tasks/arquivo/analise-desempenho-enxugar.md](../../tasks/arquivo/analise-desempenho-enxugar.md) (Fases 1–3, T2/T3), que é o lugar natural para continuá-los.
