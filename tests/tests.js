@@ -359,6 +359,7 @@
           `<li style="margin:8px 0;color:${item.status === 'failed' ? 'var(--red)' : item.status === 'skipped' ? 'var(--amber)' : 'var(--green)'}">${item.status === 'failed' ? '✕' : item.status === 'skipped' ? '○' : '✓'} ${escapeText(item.name)}${item.detail ? ` — ${escapeText(item.detail)}` : ''}</li>`
       )
       .join('');
+    // eslint-disable-next-line no-restricted-syntax -- nomes e detalhes já passam por escapeText; o resto são contagens.
     panel.innerHTML = `<h1 style="font:600 24px Fraunces,serif">Testes automatizados</h1><p><strong>${passed} passaram</strong> · ${failed} falharam · ${skipped} ignorados</p><ol>${items}</ol><p>Execute novamente recarregando esta página com <code>?test=1</code>.</p>`;
     document.body.appendChild(panel);
     document.title = `${failed ? 'FALHA' : 'OK'} — Testes do Extrato`;

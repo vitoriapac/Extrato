@@ -1,6 +1,5 @@
 import { formatInteger } from '../../core/format-number.js';
 import { pluralize } from '../../core/utils.js';
-import { renderWeekSummary } from './week-summary-renderer.js';
 import { formatDecimal, formatDelta, formatPoints } from '../../core/format-number.js';
 import { presentEvidence } from '../evidence-state.js';
 import { formatStudyMinutes, formatStudyMinuteDelta } from '../format-study-time.js';
@@ -52,7 +51,6 @@ export function renderPerformanceOverview(
     activeExamTags,
     formatDate,
     escapeHtml,
-    weekSummary = null,
     preparationReading = null,
     recommendationFollowup = [],
     comparisonModel = null,
@@ -129,7 +127,6 @@ export function renderPerformanceOverview(
       ? ` Recorte do concurso ativo: ${formatInteger(excludedQuestionsCount)} ${excludedQuestionsCount === 1 ? 'questão registrada' : 'questões registradas'} sem tópico vinculado (ou de outra prova) no período ficam fora destes números.`
       : '';
   const method = `<p class="performance-method-note">${comparisonLabel}. Acerto usa apenas questões respondidas por você no concurso ativo.${scopeNote} O índice atual não é uma probabilidade de aprovação.</p>`;
-  const readingHtml = renderWeekSummary(weekSummary, { escapeHtml });
   const preparationHtml = renderPreparationReading(preparationReading);
   const followupHtml = renderRecommendationFollowupSummary(recommendationFollowup, { escapeHtml });
   const trajectory = renderPerformanceDetails(
@@ -138,5 +135,5 @@ export function renderPerformanceOverview(
     'performance-details performance-details--trajectory'
   );
   if (nothingYet) return `${renderNothingYet()}${trajectory}`;
-  return `${preparationHtml}${followupHtml}${readingHtml}${renderPerformanceSummary(renderPerformanceStory({ title: 'Como sua preparação evoluiu', summary, details: insights }), kpis, method)}${trajectory}${renderPerformanceDetails('Principais mudanças', `<section class="performance-block">${changes}${range.comparePrevious ? renderComparisonCriteria() : ''}</section>`)}`;
+  return `${preparationHtml}${followupHtml}${renderPerformanceSummary(renderPerformanceStory({ title: 'Como sua preparação evoluiu', summary, details: insights }), kpis, method)}${trajectory}${renderPerformanceDetails('Principais mudanças', `<section class="performance-block">${changes}${range.comparePrevious ? renderComparisonCriteria() : ''}</section>`)}`;
 }

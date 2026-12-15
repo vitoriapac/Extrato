@@ -141,9 +141,6 @@ export function PreparationReadingView({ reading }: { reading: PreparationReadin
                 </strong>{' '}
                 <span>{readiness.asOf}</span>
               </p>
-              {readiness.preview && (
-                <p class="m-0 performance-reading__support">{readiness.preview}</p>
-              )}
               <div
                 class="performance-reading__bar"
                 role="img"
@@ -180,12 +177,7 @@ export function PreparationReadingView({ reading }: { reading: PreparationReadin
               {pulling.map((item, index) => (
                 <li key={index}>
                   <span>{item.text}</span>
-                  {item.link && (
-                    <>
-                      {' '}
-                      <LinkButton link={item.link} />
-                    </>
-                  )}
+                  {item.link && <LinkButton link={item.link} />}
                 </li>
               ))}
             </ol>
@@ -198,6 +190,10 @@ export function PreparationReadingView({ reading }: { reading: PreparationReadin
           {(readiness || howAmI.projection) && (
             <details class="performance-reading__notes">
               <summary>Como ler estes números</summary>
+              {/* Um número à vista (o do fechamento); a prévia do dia fica aqui, como no cabeçalho. */}
+              {readiness?.preview && (
+                <p class="m-0 performance-reading__support">{readiness.preview}</p>
+              )}
               {readiness?.detail && (
                 <p class="m-0 performance-reading__support">{readiness.detail}</p>
               )}

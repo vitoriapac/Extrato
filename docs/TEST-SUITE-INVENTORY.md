@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-470 arquivos Node e 90 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+469 arquivos Node e 90 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -561,7 +561,6 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/volatile-mastery.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/week-reconciliation-summary.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/week-reconciliation.test.js | node | Aplicação | critical | — | contract | none |
-| tests/unit/week-summary.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/weekly-adherence.test.js | node | Aderência | critical | — | contract | none |
 | tests/unit/weekly-availability.test.js | node | Aplicação | critical | — | contract | none |
 | tests/unit/weekly-close-actions.test.js | node | Fechamento | functional | — | contract | none |

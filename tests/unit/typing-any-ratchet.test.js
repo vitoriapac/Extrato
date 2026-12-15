@@ -44,7 +44,7 @@ test('o total de any explícito em src/ não aumenta', () => {
     `any explícito subiu para ${total} (limite ${ANY_BASELINE}). Maiores: ${worst}. Use tipos reais ou unknown.`
   );
   if (total < ANY_BASELINE) {
-    console.log(
+    console.info(
       `any explícito caiu para ${total}; baixe ANY_BASELINE em tests/unit/typing-any-ratchet.test.js.`
     );
   }

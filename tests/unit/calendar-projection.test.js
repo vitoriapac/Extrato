@@ -406,6 +406,7 @@ test('buildEssayEvolutionSummary calcula média normalizada e separa conclusão 
 });
 
 test('filterCalendarRows: Atrasadas usa a regra do domínio (eventos e concluídos fora) e ordena por data', () => {
+  /** @type {import('../../src/core/types.ts').CalendarItem[]} */
   const rows = [
     { id: 'b', date: '2026-12-10', status: 'Pendente', kind: 'task', subjectId: 's1' },
     { id: 'a', date: '2026-12-01', status: 'Pendente', subjectId: 's1' },

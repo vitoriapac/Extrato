@@ -22,6 +22,7 @@ export default [
       'playwright-report/**',
       'blob-report/**',
       'dist/**',
+      'tasks/prints-*/**',
       'supabase/**',
     ],
   },

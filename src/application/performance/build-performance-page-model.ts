@@ -3,7 +3,6 @@ import { buildRecommendationFollowup } from '../recommendations/build-recommenda
 import { buildAdherenceModel } from '../adherence/build-adherence-model.js';
 import { lastWeeklyCloseReadiness } from '../analytics/readiness-history.js';
 import { buildPreparationReading } from './build-preparation-reading.js';
-import { buildWeekSummary } from './build-week-summary.js';
 import { buildQuestionEvolution } from '../questions/build-question-evolution.js';
 import { buildPerformanceAnalysis } from '../questions/build-performance-analysis.js';
 import { buildPerformanceOverview } from './build-performance-overview.js';
@@ -193,7 +192,6 @@ export function buildPerformancePageModel({
       section,
       model,
       weeklyBrief,
-      weekSummary: buildWeekSummary({ brief: weeklyBrief }),
       recommendationFollowup: buildRecommendationFollowup({
         feedback: recommendationFeedback,
         sessions: allSessions,

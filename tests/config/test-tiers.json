@@ -2412,11 +2412,6 @@
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
     },
     {
-      "file": "tests/unit/week-summary.test.js",
-      "tier": "FAST_GATE",
-      "rationale": "Contrato Node rápido e determinístico no Fast Gate."
-    },
-    {
       "file": "tests/unit/weekly-adherence.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
