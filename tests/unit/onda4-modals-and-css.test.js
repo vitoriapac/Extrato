@@ -356,6 +356,11 @@ test('Governança Onda 4 — cascade @layer único no app.css, zero CSS duplicad
     `Chaves desbalanceadas em styles/app.css (depth=${braces.depth})`
   );
 
+  // Texto de corpo usa a escala de tokens (--text-micro/small/sm/lg/xl/value); px solto só em títulos grandes.
+  const looseBodySizes =
+    appCss.match(/font-size: ?(?:1[0-7]|[0-9])(?:\.\d+)?px|font-size: ?\.\d+rem/g) || [];
+  assert.deepEqual(looseBodySizes, [], 'font-size fora da escala em styles/app.css');
+
   assert.ok(appCss.includes('.card--default'));
   assert.ok(appCss.includes('[hidden]{display:none!important}'));
   assert.doesNotMatch(appCss, /\.ui-/);

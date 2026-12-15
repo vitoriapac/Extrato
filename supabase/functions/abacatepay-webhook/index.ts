@@ -75,62 +75,65 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
 
   if (event.type === 'paid') {
     const check = checkOrder(order, event.paidCents);
-    if (check !== 'ok') {
-      if (check !== 'already_paid') console.warn('webhook ignorado:', check, event.billingId);
+    if (check !== 'ok' && check !== 'already_paid') {
+      console.warn('webhook ignorado:', check, event.billingId);
       return Response.json({ received: true, ignored: true });
     }
-
-    // Atualiza metadados do pagamento em billing_orders
-    const resolvedSubId = event.subscriptionId || order?.provider_subscription_id || null;
-    const { error: metaError } = await supabaseAdmin
-      .from('billing_orders')
-      .update({
-        fee_cents: event.feeCents || 0,
-        payment_method: event.paymentMethod,
-        ...(resolvedSubId ? { provider_subscription_id: resolvedSubId } : {}),
-      })
-      .eq('id', order!.id);
-    if (metaError) {
-      console.error('webhook: falha ao gravar metadados do pagamento', metaError.message);
-      return internalError();
-    }
-
-    const { error: settleError } = await supabaseAdmin.rpc('settle_billing_order', {
-      p_order_id: order!.id,
-    });
-    if (settleError) {
-      console.error('webhook: falha ao liquidar pedido', settleError.message);
-      return Response.json({ error: 'Falha interna.' }, { status: 500 });
-    }
-
-    // PIX: grava a forma de pagamento no perfil (o painel da conta mostra "PIX").
-    if (event.paymentMethod === 'pix' && order?.user_id) {
-      const { error: pixError } = await supabaseAdmin
-        .from('profiles')
-        .update({ payment_method: 'pix', updated_at: new Date().toISOString() })
-        .eq('id', order.user_id);
-      if (pixError) console.error('webhook: falha ao gravar PIX no perfil', pixError.message);
-    }
-
-    // Se pago com cartão, grava marca, últimos 4 dígitos e se há recorrência mensal automática
-    if (event.paymentMethod === 'card' && order?.user_id) {
-      const isRecurringCard = order.plan_id === 'pro_monthly';
-      const { error: cardError } = await supabaseAdmin
-        .from('profiles')
+    // Reenvio de pedido já pago: não liquida de novo, mas refaz os e-mails (cada um sai uma vez só
+    // pela chave), caso a execução anterior tenha caído entre a liquidação e o envio.
+    if (check === 'ok') {
+      // Atualiza metadados do pagamento em billing_orders
+      const resolvedSubId = event.subscriptionId || order?.provider_subscription_id || null;
+      const { error: metaError } = await supabaseAdmin
+        .from('billing_orders')
         .update({
-          payment_method: 'card',
-          auto_renew: isRecurringCard,
-          cancel_at_period_end: false,
-          subscription_paused_until: null,
-          card_brand: event.cardBrand || null,
-          card_last4: event.cardLast4 || null,
+          fee_cents: event.feeCents || 0,
+          payment_method: event.paymentMethod,
           ...(resolvedSubId ? { provider_subscription_id: resolvedSubId } : {}),
-          updated_at: new Date().toISOString(),
         })
-        .eq('id', order.user_id);
-      if (cardError) {
-        // O pedido já foi liquidado (idempotente): só os dados do cartão ficaram de fora.
-        console.error('webhook: falha ao gravar cartão no perfil', cardError.message);
+        .eq('id', order!.id);
+      if (metaError) {
+        console.error('webhook: falha ao gravar metadados do pagamento', metaError.message);
+        return internalError();
+      }
+
+      const { error: settleError } = await supabaseAdmin.rpc('settle_billing_order', {
+        p_order_id: order!.id,
+      });
+      if (settleError) {
+        console.error('webhook: falha ao liquidar pedido', settleError.message);
+        return Response.json({ error: 'Falha interna.' }, { status: 500 });
+      }
+
+      // PIX: grava a forma de pagamento no perfil (o painel da conta mostra "PIX").
+      if (event.paymentMethod === 'pix' && order?.user_id) {
+        const { error: pixError } = await supabaseAdmin
+          .from('profiles')
+          .update({ payment_method: 'pix', updated_at: new Date().toISOString() })
+          .eq('id', order.user_id);
+        if (pixError) console.error('webhook: falha ao gravar PIX no perfil', pixError.message);
+      }
+
+      // Se pago com cartão, grava marca, últimos 4 dígitos e se há recorrência mensal automática
+      if (event.paymentMethod === 'card' && order?.user_id) {
+        const isRecurringCard = order.plan_id === 'pro_monthly';
+        const { error: cardError } = await supabaseAdmin
+          .from('profiles')
+          .update({
+            payment_method: 'card',
+            auto_renew: isRecurringCard,
+            cancel_at_period_end: false,
+            subscription_paused_until: null,
+            card_brand: event.cardBrand || null,
+            card_last4: event.cardLast4 || null,
+            ...(resolvedSubId ? { provider_subscription_id: resolvedSubId } : {}),
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', order.user_id);
+        if (cardError) {
+          // O pedido já foi liquidado (idempotente): só os dados do cartão ficaram de fora.
+          console.error('webhook: falha ao gravar cartão no perfil', cardError.message);
+        }
       }
     }
 
@@ -167,7 +170,7 @@ serveWithAlerts('abacatepay-webhook', async (req: Request) => {
       }
     }
 
-    return Response.json({ received: true });
+    return Response.json(check === 'ok' ? { received: true } : { received: true, ignored: true });
   }
 
   if (event.type === 'renewed') {

@@ -48,3 +48,12 @@ styles/tailwind.css
 !.env.example
 design-shots/
 .agents/skills/revenue-centric-design/assets/*.mp4
+
+# Skills de terceiros: o skills-lock.json registra origem e commit de cada uma (reinstaláveis).
+# As que não estão no lock são locais e seguem versionadas.
+.agents/skills/*
+!.agents/skills/abacatepay/
+!.agents/skills/graphify/
+!.agents/skills/logo-generator/
+!.agents/skills/react-best-practices/
+!.agents/skills/unslop/
