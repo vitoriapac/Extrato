@@ -1,2 +1,0 @@
-/* Arquivo gerado. Edite os modulos em src/, nao este bundle. */
-import{a as d}from"./chunk-7JMQTMMN.js";import{h as n}from"./chunk-5VGAL77G.js";var r=new WeakSet;function u(t,e){if(e){if(typeof document<"u"){!r.has(e)&&e.childNodes?.length>0&&e.replaceChildren(),r.add(e),n(t,e);return}typeof e=="object"&&(e.innerHTML=d(t))}}function i(t){typeof document>"u"||!t||(r.delete(t),n(null,t))}export{u as a,i as b};

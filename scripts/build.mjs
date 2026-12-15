@@ -118,10 +118,15 @@ const serviceWorkerTemplate = await readFile(
 );
 
 let stale = false;
+// Bundles, pedaços, CSS compilado e service worker ficam fora do git: --check os gera em vez de comparar.
+const isUntrackedOutput = output =>
+  /^src\/(?:[^/]+\.bundle\.js|chunks\/.+)$/.test(output) ||
+  output === 'styles/tailwind.css' ||
+  output === 'service-worker.js';
 async function writeOrCheck(output, generated) {
   const outputFile = resolve(projectRoot, output);
   const stableGenerated = generated.replace(/\r\n/g, '\n').trim() + '\n';
-  if (checkOnly) {
+  if (checkOnly && !isUntrackedOutput(output)) {
     const current = await readFile(outputFile, 'utf8').catch(() => null);
     const normalizedCurrent = current ? current.replace(/\r\n/g, '\n').trim() + '\n' : null;
     if (normalizedCurrent !== stableGenerated) {
@@ -222,14 +227,9 @@ for (const bundle of bundles) {
 // Pedaços de builds anteriores (hash antigo) saem: só fica o que este build gerou.
 const existingChunks = await filesUnder(chunkDir).catch(() => []);
 for (const old of existingChunks.filter(path => !chunkFiles.includes(path))) {
-  if (checkOnly) {
-    console.error(`${old} sobrou de um build anterior. Execute npm run build.`);
-    stale = true;
-  } else {
-    // force: outro build simultâneo pode já ter apagado; maxRetries: Windows segura arquivo aberto (EBUSY).
-    await rm(resolve(projectRoot, old), { force: true, maxRetries: 5, retryDelay: 100 });
-    console.log(`Pedaço antigo removido: ${old}`);
-  }
+  // force: outro build simultâneo pode já ter apagado; maxRetries: Windows segura arquivo aberto (EBUSY).
+  await rm(resolve(projectRoot, old), { force: true, maxRetries: 5, retryDelay: 100 });
+  console.log(`Pedaço antigo removido: ${old}`);
 }
 const generatedServiceWorker = serviceWorkerTemplate
   .replaceAll(versionPlaceholder, buildVersion)

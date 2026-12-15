@@ -1,6 +1,6 @@
 # Arquitetura
 
-O aplicativo continua executando inteiramente no navegador e sem dependências externas de JavaScript.
+O aplicativo executa inteiramente no navegador. A interface usa Preact (e `preact-render-to-string` para o HTML pré-renderizado) e Tailwind CSS v4; o restante é código próprio, empacotado com esbuild por `npm run build`. Os arquivos gerados (`src/*.bundle.js`, `src/chunks/`, `styles/tailwind.css` e `service-worker.js`) não são versionados: rode `npm run build` depois de clonar ou de mudar o código.
 
 ## Visão geral da arquitetura
 
@@ -259,7 +259,7 @@ npm run build
 npm run check
 ```
 
-`src/app.bundle.js`, `src/exam-catalog.bundle.js`, `src/report.bundle.js`, `src/help.bundle.js`, `src/demo.bundle.js`, `index.html` e `service-worker.js` são artefatos gerados e não devem ser editados para alterar suas versões manualmente. O build calcula um fingerprint determinístico dos fontes e assets, aplica o mesmo valor às URLs versionadas e ao nome do cache PWA, e injeta essa versão no carregamento sob demanda dos módulos desacoplados (catálogo de editais e Central de Ajuda). A implantação no GitHub Pages executa `npm ci` e `npm run build` antes de preparar o site. `npm run check:bundle` verifica a reprodução dos bundles e dos arquivos versionados. O bundle principal não incorpora os dados completos do catálogo nem os guias da Central de Ajuda; ambos são carregados sob demanda via _code-splitting_.
+`src/app.bundle.js`, `src/exam-catalog.bundle.js`, `src/report.bundle.js`, `src/help.bundle.js`, `src/demo.bundle.js`, `index.html` e `service-worker.js` são artefatos gerados e não devem ser editados para alterar suas versões manualmente. O build calcula um fingerprint determinístico dos fontes e assets, aplica o mesmo valor às URLs versionadas e ao nome do cache PWA, e injeta essa versão no carregamento sob demanda dos módulos desacoplados (catálogo de editais e Central de Ajuda). A implantação no GitHub Pages executa `npm ci` e `npm run build` antes de preparar o site. `npm run check:bundle` gera os bundles (que ficam fora do git) e verifica se os arquivos versionados (`index.html` e as páginas públicas) estão em dia. O bundle principal não incorpora os dados completos do catálogo nem os guias da Central de Ajuda; ambos são carregados sob demanda via _code-splitting_.
 
 ## Persistência
 

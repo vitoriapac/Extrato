@@ -8,3 +8,7 @@ test-results/
 playwright-report/
 node_modules/
 dist/
+src/*.bundle.js
+src/chunks/
+styles/tailwind.css
+service-worker.js

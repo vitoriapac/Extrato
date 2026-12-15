@@ -12,6 +12,7 @@ import {
   selectTodayPendingNonSimulationItems,
   sortCalendarItemsForDay,
 } from '../../src/domain/calendar/calendar-projection.ts';
+import { filterCalendarRows } from '../../src/domain/calendar/filter-calendar-rows.ts';
 import { buildCalendarIcs } from '../../src/domain/calendar/calendar-ics.ts';
 import { buildUnifiedCalendarItems } from '../../src/application/calendar/build-unified-reviews.ts';
 import { buildAgendaBuckets } from '../../src/application/reviews/build-agenda-buckets.ts';
@@ -402,4 +403,27 @@ test('buildEssayEvolutionSummary calcula média normalizada e separa conclusão 
   assert.equal(summary.latestScoreLabel, '920/1000');
   assert.equal(summary.entries[0].id, 'e3');
   assert.equal(summary.entries[1].normalizedPercent, 92);
+});
+
+test('filterCalendarRows: Atrasadas usa a regra do domínio (eventos e concluídos fora) e ordena por data', () => {
+  const rows = [
+    { id: 'b', date: '2026-12-10', status: 'Pendente', kind: 'task', subjectId: 's1' },
+    { id: 'a', date: '2026-12-01', status: 'Pendente', subjectId: 's1' },
+    { id: 'ev', date: '2026-12-02', status: 'Pendente', kind: 'event', subjectId: 's1' },
+    { id: 'ok', date: '2026-12-03', status: 'Concluído', subjectId: 's1' },
+    { id: 'fut', date: '2026-12-20', status: 'Pendente', subjectId: 's1' },
+    { id: 'outra', date: '2026-12-05', status: 'Pendente', subjectId: 's2' },
+  ];
+  const ids = filters =>
+    filterCalendarRows(
+      rows,
+      filters,
+      '2026-12-15',
+      r => r.subjectId,
+      d => (d || '').slice(0, 7)
+    ).map(r => r.id);
+  assert.deepEqual(ids({ status: 'Atrasadas', subjectId: 's1' }), ['a', 'b']);
+  assert.deepEqual(ids({ status: 'Concluído' }), ['ok']);
+  assert.deepEqual(ids({ activityKind: 'task', subjectId: 's1' }).length, 4);
+  assert.deepEqual(ids({}).length, 6);
 });

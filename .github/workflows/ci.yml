@@ -105,6 +105,9 @@ jobs:
           cache: npm
       - run: npm ci
         if: needs.changes.outputs.docs_only != 'true'
+      - name: Build generated bundles and check tracked outputs
+        if: needs.changes.outputs.docs_only != 'true'
+        run: npm run check:bundle
       - name: Static type check (JSDoc/tsc)
         if: needs.changes.outputs.docs_only != 'true' && (matrix.shard == '1/1' || matrix.shard == '1/4')
         run: npm run check:types
@@ -194,6 +197,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Build generated bundles
+        run: npm run check:bundle
       - name: Cache Playwright Chromium
         uses: actions/cache@v4
         id: playwright-cache-experience
@@ -229,6 +234,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Build generated bundles
+        run: npm run check:bundle
       - name: Cache Playwright Chromium (Windows)
         uses: actions/cache@v4
         id: playwright-cache-win

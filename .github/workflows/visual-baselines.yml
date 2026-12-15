@@ -16,6 +16,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run build
       - run: npx playwright install --with-deps chromium
       # Every spec with a screenshot assertion; "all" rewrites baselines even within the diff tolerance.
       # Non-visual failures must not block the upload.

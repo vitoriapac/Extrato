@@ -37,6 +37,11 @@ tasks/prints-*/
 
 # Build de producao e variaveis locais
 dist/
+# Gerados por npm run build (o --check os recria; index.html e paginas seguem versionados)
+src/*.bundle.js
+src/chunks/
+styles/tailwind.css
+/service-worker.js
 .env
 .env.local
 .env.*.local
