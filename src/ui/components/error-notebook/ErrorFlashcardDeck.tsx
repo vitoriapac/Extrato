@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { scheduledReviewDays } from '../../../domain/review-retention.js';
 import type { ErrorFlashcard, FlashcardRating } from '../../../core/types.js';
 import {
   getCardRecurrenceCount,
@@ -38,6 +39,7 @@ export interface ErrorFlashcardDeckProps {
   resolveTopicName: (subjectId: string, topicId: string) => string;
   recurrenceMap: Map<string, number>;
   todayDate?: string;
+  retentionTarget?: number | null;
   modalOpen?: boolean;
   onAnnounce?: (message: string) => void;
 }
@@ -67,6 +69,7 @@ export function ErrorFlashcardDeck({
   resolveTopicName,
   recurrenceMap,
   todayDate,
+  retentionTarget = null,
   modalOpen = false,
   onAnnounce,
 }: ErrorFlashcardDeckProps) {
@@ -91,7 +94,11 @@ export function ErrorFlashcardDeck({
 
   function formatIntervalDays(rating: FlashcardRating): string {
     if (!activeCard) return '';
-    const days = reviewErrorFlashcard(activeCard, rating, { todayDate }).intervalDays;
+    const days = scheduledReviewDays(
+      reviewErrorFlashcard(activeCard, rating, { todayDate }).intervalDays,
+      retentionTarget,
+      Number.MAX_SAFE_INTEGER
+    );
     return days === 1 ? '1 dia' : `${days} dias`;
   }
 

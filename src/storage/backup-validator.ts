@@ -502,6 +502,7 @@ export function validateNormalizedBackup(data: any): { valid: true } | BackupVal
       (!Number.isFinite(Number(data.metas.orcamentoRevisaoPct)) ||
         Number(data.metas.orcamentoRevisaoPct) < 10 ||
         Number(data.metas.orcamentoRevisaoPct) > 60)) ||
+    (data.metas.retencaoAlvo != null && ![85, 90, 95].includes(Number(data.metas.retencaoAlvo))) ||
     !isPlainObject(data.metas.horasPorDia) ||
     Object.values(data.metas.horasPorDia).some(value => !isFiniteNonNegative(value))
   )

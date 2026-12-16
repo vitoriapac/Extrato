@@ -163,6 +163,7 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
         subjects: subjectsData,
         questionDrafts: findQuestionsAwaitingFlashcard(state.questoes || [], flashcardsList),
         todayDate: context.todayISO(),
+        retentionTarget: state.metas?.retencaoAlvo ?? null,
         finalStretchSweep: isFinalStretchSweepActive(state),
         flashcardLimitMeter,
         onOpenUpgrade: () =>
@@ -205,6 +206,7 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
                 nowISO: context.nowISO(),
                 pickedOption: options?.pickedOption,
                 wasGuess: options?.wasGuess,
+                retentionTarget: state.metas?.retencaoAlvo,
               }
             );
             context.persistAndRender();

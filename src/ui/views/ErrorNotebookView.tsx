@@ -70,6 +70,8 @@ export interface ErrorNotebookViewProps {
   /** Registros de questões com erros que ainda não geraram flashcard (sugestões, nunca criação automática). */
   questionDrafts?: FlashcardDraft[];
   todayDate?: string;
+  /** Meta de retenção das revisões; só muda o intervalo mostrado nos botões. */
+  retentionTarget?: number | null;
   finalStretchSweep?: boolean;
   flashcardLimitMeter?: FreePlanUsageMeter | null;
   onOpenUpgrade?: () => void;
@@ -99,6 +101,7 @@ export function ErrorNotebookView({
   onDeleteCardImage,
   questionDrafts = [],
   todayDate,
+  retentionTarget = null,
   finalStretchSweep = false,
   flashcardLimitMeter = null,
   onOpenUpgrade,
@@ -403,6 +406,7 @@ export function ErrorNotebookView({
           resolveTopicName={resolveTopicName}
           recurrenceMap={recurrenceMap}
           todayDate={todayDate}
+          retentionTarget={retentionTarget}
           modalOpen={modalOpen || Boolean(detailCard)}
           onAnnounce={setAriaAnnouncement}
         />

@@ -76,6 +76,18 @@ Ao revisar um cartão, o estudante escolhe uma das quatro avaliações (`Flashca
 
 ---
 
+### 3.5. Meta de retenção (85%, 90% ou 95%)
+
+Escolhida na Agenda, ao lado do orçamento semanal de revisão (`metas.retencaoAlvo`; ausente vale 90%).
+Vale também para as revisões de tópicos ([`src/domain/reviews.ts`](../src/domain/reviews.ts)).
+
+- `intervalDays` continua sendo o intervalo-base do SM-2 das regras acima. A meta muda só `nextReviewDate`:
+  $\text{dias} = \text{round}(\text{intervalDays} \times f), \quad f = \frac{R^{-2} - 1}{0{,}9^{-2} - 1}$
+  (curva de esquecimento do FSRS, decaimento −0,5). Assim o fator não se acumula de uma revisão para a outra.
+- 85% → ×1,64 (menos revisões) · 90% → ×1 (sem mudança) · 95% → ×0,46 (mais revisões).
+- Intervalos de 1 dia (`again` e reaprendizagem) não mudam. Revisões de tópico seguem limitadas a 365 dias.
+- Trocar a meta não reescreve datas já marcadas: vale a partir da próxima avaliação.
+
 ## 4. Diagrama de Transição de Estados
 
 ```mermaid

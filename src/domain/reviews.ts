@@ -1,4 +1,5 @@
 import { addLocalDays } from '../core/date-utils.ts';
+import { scheduledReviewDays } from './review-retention.js';
 import type { TopicDifficulty } from '../core/types.ts';
 
 export interface ReviewIntervalOption {
@@ -218,7 +219,8 @@ export function applyAdaptiveReviewRating(
   {
     reviewDate,
     algorithmVersion = 2,
-  }: { reviewDate?: string | null; algorithmVersion?: number } = {}
+    retentionTarget = null,
+  }: { reviewDate?: string | null; algorithmVersion?: number; retentionTarget?: number | null } = {}
 ): AdaptiveReviewState {
   if (!REVIEW_RATINGS[rating]) throw new Error('Avaliação de revisão inválida.');
   const state = createAdaptiveReviewState(source),
@@ -251,7 +253,10 @@ export function applyAdaptiveReviewRating(
     repetitions,
     intervalDays: Math.min(365, intervalDays),
     lastReviewDate: reviewDate ?? null,
-    nextReviewDate: addLocalDays(reviewDate, Math.min(365, intervalDays)),
+    nextReviewDate: addLocalDays(
+      reviewDate,
+      scheduledReviewDays(Math.min(365, intervalDays), retentionTarget)
+    ),
     lastRating: rating,
     algorithmVersion,
   };

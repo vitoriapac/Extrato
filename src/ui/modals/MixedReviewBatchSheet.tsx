@@ -17,6 +17,9 @@ export interface MixedReviewBudgetPanelProps {
   budget: WeeklyReviewBudgetEvaluation;
   orcamentoRevisaoPct: number | null | undefined;
   onChangeBudgetPct: (value: string) => void;
+  /** Meta de retenção (85, 90 ou 95); ausente, o seletor não aparece. */
+  retencaoAlvo?: number | null;
+  onChangeRetention?: (value: string) => void;
   onOpenBatch: (batch: MixedReviewBatch) => void;
 }
 
@@ -25,6 +28,8 @@ export function MixedReviewBudgetPanel({
   budget,
   orcamentoRevisaoPct,
   onChangeBudgetPct,
+  retencaoAlvo = null,
+  onChangeRetention,
   onOpenBatch,
 }: MixedReviewBudgetPanelProps) {
   return (
@@ -76,6 +81,22 @@ export function MixedReviewBudgetPanel({
             { value: '40', label: '40%' },
           ]}
         />
+        {onChangeRetention && (
+          <SelectField
+            id="reviewRetentionSelect"
+            label="Retenção:"
+            inline
+            size="compact"
+            aria-label="Quanto lembrar nas revisões: muda o intervalo até a próxima"
+            value={retencaoAlvo != null ? String(retencaoAlvo) : ''}
+            onChange={e => onChangeRetention(e.currentTarget.value)}
+            options={[
+              { value: '', label: 'Padrão (90%)' },
+              { value: '85', label: '85% · menos revisões' },
+              { value: '95', label: '95% · mais revisões' },
+            ]}
+          />
+        )}
       </div>
 
       {batches.length > 0 && (

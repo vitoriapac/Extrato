@@ -183,7 +183,10 @@ export function wireAppDependencies(options: WireAppDependenciesOptions) {
     findTopic: (topicId: string) => getTopicById(topicId)?.topic || null,
     resolveEvidenceScope: evidenceScopeForTopic,
     calculateAdaptiveState: (current: any, rating: any, opts: Record<string, any>) =>
-      applyAdaptiveReviewRating(current, rating, opts),
+      applyAdaptiveReviewRating(current, rating, {
+        ...opts,
+        retentionTarget: getState().metas?.retencaoAlvo,
+      }),
     algorithmVersion: () => getState().algorithmVersions?.adaptiveReview,
     onEvent: (type: string, review: Record<string, any>, details: Record<string, any>) =>
       addHistoryEvent(

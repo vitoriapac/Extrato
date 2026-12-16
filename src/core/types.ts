@@ -743,6 +743,8 @@ export interface Metas {
   consistenciaSemanal: number;
   aderenciaSemanal: number | null;
   orcamentoRevisaoPct?: number | null;
+  /** Meta de retenção das revisões (85, 90 ou 95%); ausente vale 90%. */
+  retencaoAlvo?: number | null;
   horasDiarias: number;
   horasPorDia: Record<string, number>;
 }

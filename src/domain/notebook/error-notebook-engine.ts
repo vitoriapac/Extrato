@@ -1,4 +1,5 @@
 import { questionErrorCount } from '../diagnostics/error-categories.js';
+import { scheduledReviewDays } from '../review-retention.js';
 import { addLocalDays, daysBetweenCalendarDates, formatLocalDate } from '../../core/date-utils.js';
 /**
  * Motor do Caderno de Erros Ativo & Flashcards de Bolso (src/domain/notebook/error-notebook-engine.ts)
@@ -76,6 +77,8 @@ export interface ReviewFlashcardOptions {
   nowISO?: string;
   pickedOption?: string | null;
   wasGuess?: boolean;
+  /** Meta de retenção (85, 90 ou 95%); ajusta só a data da próxima revisão. */
+  retentionTarget?: number | null;
 }
 
 export interface FlashcardDeckStats {
@@ -403,7 +406,10 @@ export function reviewErrorFlashcard(
       break;
   }
 
-  const nextReviewDate = addDaysToDate(today, intervalDays);
+  const nextReviewDate = addDaysToDate(
+    today,
+    scheduledReviewDays(intervalDays, options.retentionTarget, Number.MAX_SAFE_INTEGER)
+  );
   const historyEntry: ErrorFlashcardReviewEntry = {
     date: today,
     rating: effectiveRating,

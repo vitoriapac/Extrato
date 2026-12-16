@@ -52,6 +52,13 @@ export function createGoalService({
         repository.updateGoal(key, target);
         return true;
       }
+      if (key === 'retencaoAlvo') {
+        const pct = value === null || value === '' ? null : Number(value);
+        if (pct !== null && ![85, 90, 95].includes(pct)) return false;
+        // 90% é o padrão: grava nulo para não fixar um valor que o padrão já dá.
+        repository.updateGoal(key, pct === 90 ? null : pct);
+        return true;
+      }
       if (key === 'orcamentoRevisaoPct') {
         const pct = value === null || value === '' ? null : Number(value);
         if (pct !== null && (!Number.isFinite(pct) || pct < 10 || pct > 60)) return false;

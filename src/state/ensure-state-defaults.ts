@@ -1,4 +1,5 @@
 import { normalizeAdherenceTarget } from '../application/adherence/adherence-target.js';
+import { DEFAULT_RETENTION_TARGET, normalizeRetentionTarget } from '../domain/review-retention.js';
 import { STUDY_ACTION_SOURCES } from '../application/recommendations/recommendation-action.js';
 import type { ActiveTimerState, AppState, Metas, StudySession } from '../core/types.js';
 import { uid } from '../core/utils.js';
@@ -96,6 +97,12 @@ export function ensureStateDefaultsWithDeps(deps: EnsureStateDefaultsDependencie
           Number(rawRevisionBudget) <= 60
         ? Math.round(Number(rawRevisionBudget))
         : null;
+  // Só 85 ou 95 ficam gravados; o resto (inclusive 90) volta ao padrão.
+  state.metas.retencaoAlvo =
+    state.metas.retencaoAlvo != null &&
+    normalizeRetentionTarget(state.metas.retencaoAlvo) !== DEFAULT_RETENTION_TARGET
+      ? normalizeRetentionTarget(state.metas.retencaoAlvo)
+      : null;
   Object.entries(metaDefaults).forEach(([key, value]) => {
     if (!Number.isFinite(Number((state.metas as Record<string, any>)[key])))
       (state.metas as Record<string, any>)[key] = value;

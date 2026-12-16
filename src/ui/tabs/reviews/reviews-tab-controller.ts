@@ -1,5 +1,10 @@
 import { createClock } from '../../../core/clock.js';
-import { escapeHtml as coreEscapeHtml, pluralize as corePluralize, structuredCloneSafe } from '../../../core/utils.js';
+import { scheduledReviewDays } from '../../../domain/review-retention.js';
+import {
+  escapeHtml as coreEscapeHtml,
+  pluralize as corePluralize,
+  structuredCloneSafe,
+} from '../../../core/utils.js';
 import { h } from 'preact';
 import {
   applyReviewMoves,
@@ -70,6 +75,7 @@ export interface ReviewsTabControllerContext {
     subjects?: MixedReviewSubjectEntry[];
     metas?: {
       orcamentoRevisaoPct?: number | null;
+      retencaoAlvo?: number | null;
       horasPorDia?: Record<string, number>;
       horasDiarias?: number;
     };
@@ -341,6 +347,19 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
             ctx.state.metas.orcamentoRevisaoPct = parsed;
           }
           persistAndRender();
+        },
+        retencaoAlvo: ctx.state?.metas?.retencaoAlvo ?? null,
+        onChangeRetention: value => {
+          const parsed = value === '' ? null : Number(value);
+          if (ctx.updateGoal) {
+            ctx.updateGoal('retencaoAlvo', parsed);
+          } else if (ctx.state?.metas) {
+            ctx.state.metas.retencaoAlvo = parsed === 90 ? null : parsed;
+          }
+          persistAndRender();
+          ctx.showToast?.(
+            'Meta de retenção salva. Vale para as próximas avaliações; as datas já marcadas não mudam.'
+          );
         },
         onOpenBatch: batch => {
           activeMixedBatch = batch;
@@ -953,7 +972,10 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
       reviewRatingIntervals = Object.fromEntries(
         (Object.keys(REVIEW_RATINGS) as ReviewRatingKey[]).map(key => [
           key,
-          applyAdaptiveReviewRating(adaptive, key).intervalDays,
+          scheduledReviewDays(
+            applyAdaptiveReviewRating(adaptive, key).intervalDays,
+            ctx.state.metas?.retencaoAlvo
+          ),
         ])
       );
       reviewRatingRestoreFocus = true;
