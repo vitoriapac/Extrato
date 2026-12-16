@@ -10,6 +10,7 @@ import { reviewErrorFlashcard } from '../../src/domain/notebook/error-notebook-e
 import { ensureStateDefaultsWithDeps } from '../../src/state/ensure-state-defaults.js';
 
 function normalize(metas) {
+  /** @type {any} */
   let state = { metas };
   ensureStateDefaultsWithDeps({
     getState: () => state,
@@ -51,6 +52,7 @@ test('revisão de tópico: a meta muda só a data; o intervalo-base do SM-2 não
 });
 
 test('cartão do caderno de erros: mesma regra, e "Errei" volta em 1 dia com qualquer meta', () => {
+  /** @type {any} */
   const card = {
     id: 'c1',
     status: 'reviewing',

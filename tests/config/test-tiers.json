@@ -652,6 +652,11 @@
       "rationale": "Testes unitários determinísticos de métricas de uso do app, estudo agregado e renderização do portal."
     },
     {
+      "file": "tests/unit/daily-review-reminder.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regra pura da agenda de contagens e do e-mail diário de revisões."
+    },
+    {
       "file": "tests/unit/posthog-telemetry.test.js",
       "tier": "FAST_GATE",
       "rationale": "Testes unitários do cliente PostHog opt-in respeitando consentimento LGPD e modo offline."
@@ -1582,6 +1587,11 @@
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
     },
     {
+      "file": "tests/unit/review-retention.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regra pura da meta de retenção aplicada ao SM-2 de tópicos e cartões."
+    },
+    {
       "file": "tests/unit/snapshot-exam-profile.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
@@ -2470,6 +2480,11 @@
       "file": "tests/unit/topic-intelligence.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato para Ficha Inteligente do Tópico e revalidação de Próxima Ação."
+    },
+    {
+      "file": "tests/unit/weekly-notebook.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regra pura e render do caderno da semana (lacuna × impacto)."
     },
     {
       "file": "tests/unit/weekly-performance-brief.test.js",
