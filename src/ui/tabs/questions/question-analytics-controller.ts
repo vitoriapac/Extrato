@@ -13,6 +13,8 @@ import { buildErrorAnalysisViewModel as defaultBuildErrorAnalysisViewModel } fro
 import { renderErrorAnalysis as defaultRenderErrorAnalysis } from '../../renderers/error-analysis-renderer.js';
 import { selectWeakTopics, renderWeakTopics, type WeakTopic } from './question-weak-topics.js';
 import { ErrorReviewAction } from './WeakTopics.js';
+import { WeeklyNotebookCard } from './WeeklyNotebookCard.js';
+import type { WeeklyNotebook } from '../../../application/questions/build-weekly-notebook.js';
 import { subjectColorOf } from '../../../domain/subjects/subject-color.js';
 import { mountPreact } from '../../preact-mount.js';
 import { SelectOptionsList } from '../../primitives/select-field.js';
@@ -47,6 +49,9 @@ export interface QuestionAnalyticsControllerOptions {
   todayISO: () => string;
   /** Pro: agenda uma revisão por tópico de "Onde vale insistir". */
   scheduleErrorReviews?: (topics: WeakTopic[]) => void;
+  /** Caderno da semana (lacuna × impacto na prova); ausente, o cartão não aparece. */
+  buildWeeklyNotebook?: () => WeeklyNotebook;
+  copyWeeklyNotebook?: (notebook: WeeklyNotebook) => void;
 }
 
 export function createQuestionAnalyticsController(opts: QuestionAnalyticsControllerOptions) {
@@ -141,6 +146,16 @@ export function createQuestionAnalyticsController(opts: QuestionAnalyticsControl
             : null
         ),
         weakMount
+      );
+    }
+
+    const notebookMount = opts.document.getElementById('weeklyNotebookMount');
+    if (notebookMount && opts.buildWeeklyNotebook) {
+      const notebook = opts.buildWeeklyNotebook();
+      const copy = opts.copyWeeklyNotebook;
+      mountPreact(
+        h(WeeklyNotebookCard, { notebook, onCopy: () => copy?.(notebook) }),
+        notebookMount
       );
     }
 

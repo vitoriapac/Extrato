@@ -1,5 +1,9 @@
 import { ERROR_CATEGORIES } from '../../../domain/diagnostics/error-categories.js';
 import { planErrorReviews } from '../../../application/reviews/plan-error-reviews.js';
+import {
+  buildWeeklyNotebook,
+  formatWeeklyNotebook,
+} from '../../../application/questions/build-weekly-notebook.js';
 import { guardEntitlementLimit } from '../../../application/billing/paywall-triggers.js';
 import { createQuestionsTabController } from './questions-tab-controller.js';
 import { createQuestionAnalyticsController } from './question-analytics-controller.js';
@@ -54,6 +58,24 @@ export function createQuestionsTabGroup(d: Record<string, any>) {
     escapeAttr,
     addDays,
     todayISO,
+    buildWeeklyNotebook: () =>
+      buildWeeklyNotebook(d.analytics?.studyCandidateService?.intelligenceCandidates?.() || [], {
+        banca: getState().examBlueprint?.banca || null,
+        subjectName: getSubjectName,
+        topicName: getTopicName,
+      }),
+    copyWeeklyNotebook: notebook => {
+      const text = formatWeeklyNotebook(notebook);
+      const fallback = () => window.prompt?.('Copie a lista do caderno da semana:', text);
+      const clipboard = window.navigator?.clipboard;
+      if (!clipboard?.writeText) return fallback();
+      clipboard
+        .writeText(text)
+        .then(
+          () => showToast('Lista copiada. Use os tópicos no filtro do seu banco de questões.'),
+          fallback
+        );
+    },
     scheduleErrorReviews: topics => {
       if (!guardEntitlementLimit({ kind: 'error_review_plan' }).allowed) return;
       const planned = planErrorReviews({
