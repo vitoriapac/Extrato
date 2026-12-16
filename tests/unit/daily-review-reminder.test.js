@@ -19,19 +19,21 @@ const state = {
     { scheduledDate: '2027-02-01' },
   ],
   errorFlashcards: [
-    { dueDate: '2026-12-15', status: 'learning' },
-    { dueDate: '2026-12-15', status: 'mastered' },
-    { dueDate: '2026-12-31' },
+    { nextReviewDate: '2026-12-15', status: 'reviewing' },
+    { nextReviewDate: '2027-03-01', status: 'mastered' },
+    { nextReviewDate: '2026-12-31', status: 'reviewing' },
+    { nextReviewDate: '2026-12-25', status: 'pending' },
   ],
 };
 
-test('agenda do lembrete: atrasadas entram em hoje, feitas e dominadas ficam fora, nada além de 15 dias', () => {
+test('agenda do lembrete: atrasadas e cartões novos entram em hoje, feitas ficam fora, nada além de 15 dias', () => {
   assert.deepEqual(buildReviewSchedule(state, '2026-12-16'), {
-    '2026-12-16': 3,
+    '2026-12-16': 4,
     '2026-12-20': 1,
     '2026-12-31': 1,
   });
-  assert.equal(countDueReviews(state, '2026-12-16'), 3);
+  // Mesmo critério de getDueFlashcards: cartão novo vence hoje, dominado só na data longa.
+  assert.equal(countDueReviews(state, '2026-12-16'), 4);
   assert.deepEqual(buildReviewSchedule(null, '2026-12-16'), {});
 });
 

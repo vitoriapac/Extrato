@@ -6,17 +6,24 @@ const SCHEDULE_DAYS = 15;
 
 export interface ReviewStateSlice {
   reviewAgenda?: Array<{ scheduledDate?: string; completedAt?: string | null }> | null;
-  errorFlashcards?: Array<{ dueDate?: string; status?: string }> | null;
+  errorFlashcards?: Array<{ nextReviewDate?: string | null; status?: string }> | null;
 }
 
-/** Datas das revisões ainda pendentes: agenda de tópicos e cartões do caderno de erros. */
-function pendingReviewDates(state: ReviewStateSlice | null | undefined): string[] {
+/**
+ * Datas das revisões ainda pendentes: agenda de tópicos e cartões do caderno de erros.
+ * Cartões seguem getDueFlashcards: novo ou sem data vence hoje; dominado volta no intervalo longo.
+ */
+function pendingReviewDates(
+  state: ReviewStateSlice | null | undefined,
+  todayIso: string
+): string[] {
   const dates: string[] = [];
   for (const review of Array.isArray(state?.reviewAgenda) ? state!.reviewAgenda : []) {
     if (!review?.completedAt && review?.scheduledDate) dates.push(review.scheduledDate);
   }
   for (const card of Array.isArray(state?.errorFlashcards) ? state!.errorFlashcards : []) {
-    if (card?.status !== 'mastered' && card?.dueDate) dates.push(card.dueDate);
+    if (!card) continue;
+    dates.push(card.status === 'pending' || !card.nextReviewDate ? todayIso : card.nextReviewDate);
   }
   return dates;
 }
@@ -26,7 +33,7 @@ export function countDueReviews(
   state: ReviewStateSlice | null | undefined,
   todayIso: string
 ): number {
-  return pendingReviewDates(state).filter(date => date <= todayIso).length;
+  return pendingReviewDates(state, todayIso).filter(date => date <= todayIso).length;
 }
 
 /**
@@ -39,7 +46,7 @@ export function buildReviewSchedule(
 ): Record<string, number> {
   const lastDay = addLocalDays(todayIso, SCHEDULE_DAYS) ?? todayIso;
   const schedule: Record<string, number> = {};
-  for (const raw of pendingReviewDates(state)) {
+  for (const raw of pendingReviewDates(state, todayIso)) {
     const date = raw.slice(0, 10);
     if (date > lastDay) continue;
     const key = date < todayIso ? todayIso : date;
