@@ -1,3 +1,5 @@
+import { createClock } from '../../../core/clock.js';
+import { escapeHtml as coreEscapeHtml, pluralize as corePluralize } from '../../../core/utils.js';
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
 import { mountPreact, unmountPreact } from '../../preact-mount.js';
@@ -106,31 +108,12 @@ export interface CalendarTabControllerContext {
   document?: Document;
 }
 
-const defaultEscapeHtml = (str?: string | null) =>
-  String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-
-const defaultEscapeAttr = defaultEscapeHtml;
-
-const defaultPluralize = (count: number, singular: string, plural: string) =>
-  count === 1 ? `1 ${singular}` : `${count} ${plural}`;
-
-const defaultTodayISO = () => {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
-
 export function createCalendarTabController(ctx: CalendarTabControllerContext) {
   const getDoc = () => ctx.document || (typeof document !== 'undefined' ? document : null);
-  const escapeHtml = ctx.escapeHtml || defaultEscapeHtml;
-  const escapeAttr = ctx.escapeAttr || defaultEscapeAttr;
-  const pluralize = ctx.pluralize || defaultPluralize;
-  const todayISO = () => (ctx.clock?.today ? ctx.clock.today() : defaultTodayISO());
+  const escapeHtml = ctx.escapeHtml || coreEscapeHtml;
+  const escapeAttr = ctx.escapeAttr || coreEscapeHtml;
+  const pluralize = ctx.pluralize || corePluralize;
+  const todayISO = () => (ctx.clock?.today ? ctx.clock.today() : createClock().today());
   const formatDatePt = ctx.formatDatePt || ((iso?: string | null) => iso || '—');
   const entitySubjectId = ctx.entitySubjectId || ((item: any) => item?.subjectId || null);
   const entitySubjectName =

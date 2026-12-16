@@ -7,6 +7,8 @@
  * Camada: UI Controller / Tab Controller.
  */
 
+import { createClock } from '../../../core/clock.js';
+import { pluralize as corePluralize, structuredCloneSafe } from '../../../core/utils.js';
 import { h } from 'preact';
 import { openPerformanceSection } from '../../performance/open-performance-section.js';
 import { mountPreact } from '../../preact-mount.js';
@@ -61,15 +63,6 @@ export interface SessionHistoryControllerOptions {
   document?: any;
 }
 
-const defaultPluralize = (count: number, singular: string, plural: string) =>
-  count === 1 ? `1 ${singular}` : `${count} ${plural}`;
-
-const defaultTodayISO = () => {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
-
 const defaultAddDays = (iso: string, days: number): string => {
   const d = parseLocalDate(iso);
   if (!d) return '';
@@ -80,12 +73,10 @@ const defaultAddDays = (iso: string, days: number): string => {
   return `${y}-${m}-${day}`;
 };
 
-const cloneRecord = <T>(v: T): T => (v ? JSON.parse(JSON.stringify(v)) : v);
-
 export function createSessionHistoryController(opts: SessionHistoryControllerOptions) {
   const getDoc = () => opts.document || (typeof document !== 'undefined' ? document : null);
-  const pluralize = opts.pluralize || defaultPluralize;
-  const todayISO = opts.todayISO || (opts.clock?.today ? opts.clock.today : defaultTodayISO);
+  const pluralize = opts.pluralize || corePluralize;
+  const todayISO = opts.todayISO || (opts.clock?.today ? opts.clock.today : createClock().today);
   const formatDatePt = opts.formatDatePt || ((iso?: string | null) => iso || '—');
   const fmtDuration = opts.formatDuration || formatDuration;
   const entitySubjectId = opts.entitySubjectId || ((item: any) => item?.subjectId || null);
@@ -442,7 +433,7 @@ export function createSessionHistoryController(opts: SessionHistoryControllerOpt
     const session = (opts.state.studySessions || []).find(s => s.id === id);
     if (!session) return;
     historyEditState.sessionId = id;
-    historyEditDraft.session = cloneRecord(session);
+    historyEditDraft.session = structuredCloneSafe(session);
     renderStudySessionsHistory();
   }
 
@@ -483,7 +474,7 @@ export function createSessionHistoryController(opts: SessionHistoryControllerOpt
     if (opts.sessionService?.edit) {
       opts.sessionService.edit(d.id, d);
     } else {
-      opts.state.studySessions[index] = cloneRecord(d);
+      opts.state.studySessions[index] = structuredCloneSafe(d);
     }
     historyEditState.sessionId = null;
     historyEditDraft.session = null;

@@ -1,3 +1,5 @@
+import { createClock } from '../../../core/clock.js';
+import { escapeHtml as coreEscapeHtml, pluralize as corePluralize, structuredCloneSafe } from '../../../core/utils.js';
 import { h } from 'preact';
 import {
   applyReviewMoves,
@@ -137,29 +139,6 @@ export interface ReviewsTabControllerContext {
   document?: any;
 }
 
-const defaultEscapeHtml = (str?: string | null) =>
-  String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-
-const defaultEscapeAttr = defaultEscapeHtml;
-
-const defaultPluralize = (count: number, singular: string, plural: string) =>
-  count === 1 ? `1 ${singular}` : `${count} ${plural}`;
-
-const defaultTodayISO = () => {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
-
-const defaultNowISO = () => new Date().toISOString();
-
-const cloneRecord = <T>(v: T): T => (v ? JSON.parse(JSON.stringify(v)) : v);
-
 function getRealMount(doc: any, id: string): Element | null {
   if (typeof globalThis.document === 'undefined' || !doc) return null;
   const mount = doc.getElementById?.(id);
@@ -168,11 +147,11 @@ function getRealMount(doc: any, id: string): Element | null {
 
 export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
   const getDoc = () => ctx.document || (typeof document !== 'undefined' ? document : null);
-  const escapeHtml = ctx.escapeHtml || defaultEscapeHtml;
-  const escapeAttr = ctx.escapeAttr || defaultEscapeAttr;
-  const pluralize = ctx.pluralize || defaultPluralize;
-  const todayISO = ctx.todayISO || defaultTodayISO;
-  const nowISO = ctx.nowISO || defaultNowISO;
+  const escapeHtml = ctx.escapeHtml || coreEscapeHtml;
+  const escapeAttr = ctx.escapeAttr || coreEscapeHtml;
+  const pluralize = ctx.pluralize || corePluralize;
+  const todayISO = ctx.todayISO || createClock().today;
+  const nowISO = ctx.nowISO || createClock().nowISO;
   const uid =
     ctx.uid || ((prefix = 'review') => `${prefix}_${Math.random().toString(36).slice(2, 9)}`);
   const formatDatePt = ctx.formatDatePt || ((iso?: string | null) => iso || '—');
@@ -239,7 +218,7 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
         return item;
       },
     },
-    clone: cloneRecord,
+    clone: structuredCloneSafe,
     render: () => renderAgenda(),
     onSaved: () => {
       persistAndRender();
