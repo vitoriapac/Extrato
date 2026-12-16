@@ -108,6 +108,7 @@ export interface DashboardTabControllerDeps {
   revisoesAtrasadas?: () => number;
   getRevisoesUnificadas?: () => any[];
   metaHoursToday?: () => number;
+  segundosEstudadosHoje?: () => number;
   getTodayPlannedMinutes?: () => number;
   diasParaRevisao?: (dateStr: string) => number | null;
   activateTab?: (tab: string) => void;
@@ -821,7 +822,16 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
       model.readiness.value
     );
     renderHeroHeader({ ...model, readinessTrend }, { document: doc });
-    renderCompactHeader(model, { document: doc, formatDate: formatDatePt });
+    renderCompactHeader(
+      {
+        ...model,
+        todayStudy: {
+          seconds: deps.segundosEstudadosHoje?.() ?? 0,
+          goalSeconds: Math.round((deps.metaHoursToday?.() ?? 0) * 3600),
+        },
+      },
+      { document: doc, formatDate: formatDatePt }
+    );
 
     if (deps.recordProgressSnapshot) deps.recordProgressSnapshot(pct);
     renderExamCountdown();

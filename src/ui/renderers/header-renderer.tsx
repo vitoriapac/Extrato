@@ -3,6 +3,7 @@ import { mountPreact } from '../preact-mount.js';
 import { READINESS_ON_TRACK_MIN } from '../../domain/analytics/approval-metrics.js';
 import { readinessPreviewText } from '../../application/analytics/build-header-view-model.js';
 import { RingGauge, Sparkline } from '../primitives/charts/charts.js';
+import { formatDuration } from '../../core/format-duration.js';
 
 // Each missing readiness factor links to the action that produces its evidence (F8).
 export const READINESS_FACTOR_ACTIONS: Readonly<Record<string, string>> = Object.freeze({
@@ -194,4 +195,34 @@ export function renderCompactHeader(model: Record<string, any>, { document, form
         : base;
     }
   }
+  renderCompactToday(model.todayStudy, document);
+}
+
+/**
+ * Tempo estudado hoje contra a meta de horas do dia, sempre à vista no cabeçalho fixo.
+ * Sem meta e sem estudo some: um anel vazio sem meta não diz nada.
+ */
+export function renderCompactToday(
+  todayStudy: { seconds?: number; goalSeconds?: number } | undefined,
+  document: Pick<Document, 'getElementById'>
+) {
+  const box = document.getElementById('compactToday');
+  if (!box) return;
+  const seconds = Math.max(0, Number(todayStudy?.seconds) || 0);
+  const goal = Math.max(0, Number(todayStudy?.goalSeconds) || 0);
+  box.hidden = goal === 0 && seconds === 0;
+  if (box.hidden) return;
+  const pct = goal ? Math.min(100, Math.round((seconds / goal) * 100)) : 100;
+  const studied = formatDuration(seconds);
+  const goalText = goal ? formatDuration(goal) : '';
+  const value = document.getElementById('compactTodayValue');
+  if (value) value.textContent = studied;
+  document.getElementById('compactTodayRing')?.style?.setProperty('--today-pct', String(pct));
+  box.classList?.toggle('is-met', goal > 0 && seconds >= goal);
+  const label = goal
+    ? `Hoje: ${studied} de ${goalText} da meta (${pct}%)`
+    : `Hoje: ${studied} estudados`;
+  const sr = document.getElementById('compactTodayLabel');
+  if (sr) sr.textContent = label;
+  box.title = label;
 }

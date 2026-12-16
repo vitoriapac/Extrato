@@ -83,3 +83,30 @@ test('resumo de Hoje: meta do plano cumprida ganha aviso em texto e classe da an
   const partial = render(h(TodayExecutionSummary, { ...props, progressPercent: 60 }));
   assert.doesNotMatch(partial, /is-goal-met|Plano do dia cumprido/);
 });
+
+test('cabeçalho fixo: anel do dia mostra o tempo de hoje contra a meta de horas', async () => {
+  const { renderCompactToday } = await import('../../src/ui/renderers/header-renderer.js');
+  const props = {};
+  const nodes = {};
+  const doc = {
+    getElementById: id =>
+      (nodes[id] ||= {
+        textContent: '',
+        title: '',
+        hidden: false,
+        style: { setProperty: (k, v) => (props[k] = v) },
+        classList: { toggle: (c, on) => (nodes[id].met = on) },
+      }),
+  };
+  renderCompactToday({ seconds: 0, goalSeconds: 0 }, doc);
+  assert.equal(nodes.compactToday.hidden, true);
+  renderCompactToday({ seconds: 4320, goalSeconds: 7200 }, doc);
+  assert.equal(nodes.compactToday.hidden, false);
+  assert.equal(nodes.compactTodayValue.textContent, '1 h 12 min');
+  assert.equal(props['--today-pct'], '60');
+  assert.equal(nodes.compactTodayLabel.textContent, 'Hoje: 1 h 12 min de 2 h da meta (60%)');
+  assert.equal(nodes.compactToday.met, false);
+  renderCompactToday({ seconds: 9000, goalSeconds: 7200 }, doc);
+  assert.equal(props['--today-pct'], '100');
+  assert.equal(nodes.compactToday.met, true);
+});

@@ -307,6 +307,7 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
     revisoesAtrasadas: studyCandidateService.revisoesAtrasadas,
     getRevisoesUnificadas: studyMetricsSelectors.getRevisoesUnificadas,
     metaHoursToday: analytics.goalsBlueprintService.metaHoursToday,
+    segundosEstudadosHoje: studyMetricsSelectors.segundosEstudadosHoje,
     getTodayPlannedMinutes: deps.getTodayPlannedMinutes,
     diasParaRevisao,
     activateTab,
