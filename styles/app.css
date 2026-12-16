@@ -2822,8 +2822,10 @@ body:has(#panel-dashboard.active [data-welcome-hero]) #demoEmptyCta{display:none
 .compact-meta>.compact-today{display:inline-flex;align-items:center;gap:5px;line-height:1;color:var(--brand-on-header)}.compact-meta>.compact-today[hidden]{display:none}
 .compact-today__ring{--today-pct:0;flex:0 0 auto;width:14px;height:14px;border-radius:50%;background:conic-gradient(currentColor calc(var(--today-pct) * 1%),color-mix(in srgb,currentColor 25%,transparent) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}
 .compact-today.is-met .compact-today__ring{background:currentColor}
-/* Celular: só o anel, e a chama só com o número ("dias" segue no texto do leitor de tela), para o nome caber em 360 px. */
-@media(max-width:480px){#compactTodayValue,.compact-meta .compact-streak__unit{display:none}.compact-header .compact-meta{gap:6px}}
+/* Abaixo de 1024 px só o anel: o tempo escrito estoura o cabeçalho em tablet. */
+@media(max-width:1023px){#compactTodayValue{display:none}}
+/* Celular: a chama só com o número ("dias" segue no texto do leitor de tela), para o nome caber em 360 px. */
+@media(max-width:480px){.compact-meta .compact-streak__unit{display:none}.compact-header .compact-meta{gap:6px}}
 .consistency-strip{margin:0 0 var(--space-4)}
 .consistency-strip p{margin:0 0 var(--space-2);font-size:var(--text-small);color:var(--text-secondary)}.consistency-strip strong{color:var(--text-primary);font-family:var(--font-data)}
 .consistency-strip__grid{display:grid;grid-template-columns:repeat(28,minmax(0,1fr));gap:4px;max-width:560px}
