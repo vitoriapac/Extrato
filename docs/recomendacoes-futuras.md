@@ -174,6 +174,7 @@ Questões/Simulado → Resultado → Replanejamento**
 101. Ler questões em branco na importação do QConcursos/TEC. [Concluído — coluna de branco e resultado "Em branco"]
 102. Mostrar o acerto quando arrisca (certo/errado) também no modo essencial; hoje ele fica no cartão avançado Banca, ritmo e refeitas.
 103. Abrir a dobra Adicionar evidências quando o aviso de histórico vazio leva até ela.
+104. Incidência pré-contada no catálogo de editais. Hoje só 308 dos 15.740 tópicos têm incidência, e ela é estimativa de baixa confiança (`curated_estimate_v1`). Fazer quando houver provas anteriores de uma banca para contar questão por questão; não estimar números sem fonte.
 
 # Top 10 --- Roadmap recomendado
 
