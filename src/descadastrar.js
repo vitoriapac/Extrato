@@ -2,7 +2,11 @@
 (function () {
   const ENDPOINT = 'https://fdpjoixkwnewwmnmjcdg.supabase.co/functions/v1/email-unsubscribe';
   /** @type {Record<string, string>} */
-  const LIST_LABELS = { engagement: 'os e-mails de acompanhamento', digest: 'o resumo semanal' };
+  const LIST_LABELS = {
+    engagement: 'os e-mails de acompanhamento',
+    digest: 'o resumo semanal',
+    reviews: 'o lembrete diário de revisões',
+  };
   const params = new URLSearchParams(window.location.search);
   const u = params.get('u') || '';
   const l = params.get('l') || '';

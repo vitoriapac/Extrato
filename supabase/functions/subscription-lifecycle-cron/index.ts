@@ -8,6 +8,7 @@
  * - Acompanhamento (opção ligada por padrão, com link de descadastro): retomada 7 dias, 30 dias para a prova,
  *   revisões acumuladas, marcos de horas e sequência (boas-vindas e primeira sessão saem na hora: account-email)
  * - Boas-vindas D+0, avisos D-2/D-1 e devolução pós-expiração D+7 do teste grátis
+ * - Lembrete diário de revisões (Pro, opcional), a partir da agenda de contagens enviada pelo app
  * - Resumo semanal às segundas-feiras (terça só para quem a segunda não alcançou)
  *
  * Cada bloco enfileira seus e-mails e os envia em lotes, do mais urgente ao menos urgente.
@@ -20,7 +21,9 @@ import { renderBrandedEmailHtml } from '../_shared/email-layout.ts';
 import { fetchAll } from '../_shared/fetch-all.ts';
 import { buildUnsubscribeLinks } from '../_shared/unsubscribe.ts';
 import {
+  buildDailyReviewsEmail,
   buildMilestoneEmail,
+  dueReviewsUpTo,
   buildReviewsDueEmail,
   highestMilestone,
   HOUR_MILESTONES,
@@ -418,6 +421,41 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
         buildMilestoneEmail(profile.display_name, { kind: 'streak', value: streak }, url)
       );
     }
+  }
+
+  await flush();
+
+  // Lembrete diário de revisões (Pro, opcional): agenda de contagens de até 15 dias enviada pelo app.
+  const reviewProfiles = await fetchAll((from, to) =>
+    adminClient
+      .from('profiles')
+      .select('id, email, display_name, plan_tier, subscription_status, subscription_period_end, daily_reviews_schedule')
+      .eq('daily_reviews_opt_in', true)
+      .eq('email_verified', true)
+      .in('plan_tier', ['pro', 'mentor'])
+      .in('subscription_status', ['active', 'trialing'])
+      .gte('daily_reviews_schedule_at', new Date(nowMs - 15 * DAY_MS).toISOString())
+      .order('id')
+      .range(from, to)
+  );
+  for (const profile of reviewProfiles) {
+    if (!profile.email) continue;
+    // Mesma regra de has_active_pro: período vencido não recebe.
+    if (profile.subscription_period_end && Date.parse(profile.subscription_period_end) <= nowMs) continue;
+    const due = dueReviewsUpTo(profile.daily_reviews_schedule as Record<string, unknown> | null, todayIsoBr);
+    if (due <= 0) continue;
+    const links = await linksFor(profile.id, 'reviews');
+    const msg = buildDailyReviewsEmail(profile.display_name, due, links?.pageUrl);
+    queue.push({
+      to: profile.email,
+      subject: msg.subject,
+      text: msg.text,
+      html: msg.html,
+      idempotencyKey: `daily-reviews-${profile.id}-${todayIsoBr}`,
+      templateId: 'daily_reviews',
+      headers: links?.headers,
+      userId: profile.id,
+    });
   }
 
   await flush();

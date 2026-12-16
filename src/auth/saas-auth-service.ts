@@ -189,6 +189,7 @@ export interface SaaSAuthService {
   saveWeeklyDigest: (optIn: boolean, summary?: Record<string, unknown> | null) => Promise<boolean>;
   saveEngagementEmails: (optIn: boolean) => Promise<boolean>;
   saveStudySnapshot: (snapshot: Record<string, unknown>) => Promise<boolean | null>;
+  saveDailyReviews: (optIn: boolean, schedule?: Record<string, number> | null) => Promise<boolean>;
   sendAccountEmail: (event: 'welcome' | 'first_session') => Promise<boolean>;
   startProTrial: () => Promise<{ ok: boolean; error?: string }>;
   deleteAccount: () => Promise<{ ok: boolean; error?: string }>;
@@ -743,6 +744,14 @@ export function createSaaSAuthService({
       true
     );
 
+  /** Lembrete diário de revisões (Pro): com opt-in, envia só a contagem de revisões por data. */
+  const saveDailyReviews = (optIn: boolean, schedule?: Record<string, number> | null) =>
+    callRpc(
+      'set_daily_reviews',
+      { p_opt_in: optIn, p_schedule: optIn ? schedule || null : null },
+      true
+    );
+
   /** E-mails de acompanhamento (ligados por padrão no servidor); desligar apaga o retrato de estudo. */
   const saveEngagementEmails = (optIn: boolean) =>
     callRpc('set_engagement_emails', { p_opt_in: optIn }, true);
@@ -1121,6 +1130,7 @@ export function createSaaSAuthService({
     saveWeeklyDigest,
     saveEngagementEmails,
     saveStudySnapshot,
+    saveDailyReviews,
     sendAccountEmail,
     startProTrial,
     deleteAccount,

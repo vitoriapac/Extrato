@@ -5,6 +5,7 @@
  * - POST do botão da página descadastrar.html (JSON ou query) ou do cliente de e-mail (RFC 8058, um clique).
  * - engagement: desliga os e-mails de acompanhamento e apaga o retrato de estudo (e as contagens do último pagamento).
  * - digest: desliga o resumo semanal e apaga os totais da semana.
+ * - reviews: desliga o lembrete diário de revisões e apaga a agenda de contagens.
  * Segredo: EMAIL_UNSUBSCRIBE_SECRET.
  */
 
@@ -43,7 +44,9 @@ serveWithAlerts('email-unsubscribe', async (req: Request) => {
   const update =
     list === 'digest'
       ? { weekly_digest_opt_in: false, weekly_digest_summary: null, weekly_digest_summary_at: null, updated_at: now }
-      : {
+      : list === 'reviews'
+        ? { daily_reviews_opt_in: false, daily_reviews_schedule: null, daily_reviews_schedule_at: null, updated_at: now }
+        : {
           engagement_emails_opt_in: false,
           study_snapshot: null,
           study_snapshot_at: null,

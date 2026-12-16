@@ -295,6 +295,54 @@ function engagementEmail(
   return { subject, text, html, ctaLabel, ctaUrl };
 }
 
+const DAILY_REVIEWS_FOOTER = 'Para não receber este lembrete, desligue "Lembrete diário de revisões" em Minha conta.';
+
+/**
+ * Revisões que vencem até hoje segundo a agenda enviada pelo app ({ "AAAA-MM-DD": contagem }).
+ * Datas passadas contam: sem abrir o app, nada foi marcado como feito.
+ */
+export function dueReviewsUpTo(schedule: Record<string, unknown> | null | undefined, todayIso: string): number {
+  if (!schedule || !ISO_DATE.test(todayIso)) return 0;
+  let total = 0;
+  for (const [date, value] of Object.entries(schedule)) {
+    if (!ISO_DATE.test(date) || date > todayIso) continue;
+    total += Math.max(0, Math.round(Number(value) || 0));
+  }
+  return total;
+}
+
+/** Lembrete diário (Pro, opcional): quantas revisões vencem hoje. */
+export function buildDailyReviewsEmail(
+  displayName: string | null,
+  dueCount: number,
+  unsubscribeUrl?: string
+): LifecycleEmailContent {
+  const count = Math.max(0, Math.round(dueCount));
+  const label = plural(count, 'revisão', 'revisões');
+  const paragraphs = [
+    `Olá, ${displayName || 'Estudante'}.`,
+    `Você tem ${label} para hoje, contando as que ficaram de dias anteriores.`,
+    'Comece pelas mais antigas. Se o tempo for curto, 15 minutos já seguram o que você estudou.',
+  ];
+  const ctaLabel = 'Abrir revisões de hoje';
+  const text = [
+    ...paragraphs,
+    `${ctaLabel}: ${APP_URL}`,
+    DAILY_REVIEWS_FOOTER,
+    ...(unsubscribeUrl ? [`Descadastrar: ${unsubscribeUrl}`] : []),
+  ].join('\n');
+  const html = renderBrandedEmailHtml({
+    eyebrow: 'Revisões de hoje',
+    title: `${label} para hoje`,
+    paragraphs,
+    ctaLabel,
+    ctaUrl: APP_URL,
+    footerNote: DAILY_REVIEWS_FOOTER,
+    unsubscribeUrl,
+  });
+  return { subject: `Hoje: ${label}`, text, html, ctaLabel, ctaUrl: APP_URL };
+}
+
 /** Primeira sessão concluída: parabéns e os próximos passos. */
 export function buildFirstSessionDoneEmail(displayName: string | null, unsubscribeUrl?: string): LifecycleEmailContent {
   return engagementEmail(

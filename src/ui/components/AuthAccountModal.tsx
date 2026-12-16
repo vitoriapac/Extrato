@@ -71,6 +71,9 @@ export interface AuthAccountModalProps {
   onRequestRefund?: (reasonCode: CancelReasonCode) => Promise<{ ok: boolean; error?: string }>;
   weeklyDigestOptIn?: boolean;
   onToggleWeeklyDigest?: (enabled: boolean) => void;
+  dailyReviewsOptIn?: boolean;
+  /** Só para quem tem Pro ativo: sem ele o interruptor não aparece. */
+  onToggleDailyReviews?: (enabled: boolean) => void;
   engagementEmailsOptIn?: boolean;
   onToggleEngagementEmails?: (enabled: boolean) => void;
   onOpenShareCard?: () => void;
@@ -159,6 +162,8 @@ export function AuthAccountModal({
   onRequestRefund,
   weeklyDigestOptIn = false,
   onToggleWeeklyDigest,
+  dailyReviewsOptIn = false,
+  onToggleDailyReviews,
   engagementEmailsOptIn = true,
   onToggleEngagementEmails,
   onOpenShareCard,
@@ -829,6 +834,41 @@ export function AuthAccountModal({
                 <span
                   class={`inline-block h-4 w-4 transform rounded-full transition-transform ${
                     weeklyDigestOptIn
+                      ? 'translate-x-5 bg-on-highlight'
+                      : 'translate-x-1 bg-content-secondary'
+                  }`}
+                />
+              </button>
+            </div>
+          )}
+
+          {/* Lembrete diário de revisões (Pro, desligado por padrão) */}
+          {onToggleDailyReviews && (
+            <div class="p-4 rounded-default border border-border-default bg-surface-subtle/70 flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <span class="text-sm font-semibold text-content-primary">
+                  Lembrete diário de revisões
+                </span>
+                <span class="text-xs text-content-secondary">
+                  Um e-mail pela manhã nos dias com revisão vencida, em qualquer celular. O app
+                  envia só quantas revisões vencem em cada dia.
+                </span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={dailyReviewsOptIn}
+                aria-label="Receber lembrete diário de revisões por e-mail"
+                onClick={() => onToggleDailyReviews(!dailyReviewsOptIn)}
+                class={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-strong ${
+                  dailyReviewsOptIn
+                    ? 'bg-highlight border-highlight-strong'
+                    : 'bg-surface-card border-border-control'
+                }`}
+              >
+                <span
+                  class={`inline-block h-4 w-4 transform rounded-full transition-transform ${
+                    dailyReviewsOptIn
                       ? 'translate-x-5 bg-on-highlight'
                       : 'translate-x-1 bg-content-secondary'
                   }`}

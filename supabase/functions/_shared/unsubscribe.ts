@@ -6,9 +6,9 @@
 
 import { safeEqual } from './webhook-logic.ts';
 
-export type UnsubscribeList = 'engagement' | 'digest';
+export type UnsubscribeList = 'engagement' | 'digest' | 'reviews';
 
-export const UNSUBSCRIBE_LISTS: ReadonlySet<string> = new Set(['engagement', 'digest']);
+export const UNSUBSCRIBE_LISTS: ReadonlySet<string> = new Set(['engagement', 'digest', 'reviews']);
 const SITE_PAGE = 'https://extratoestudos.com.br/descadastrar.html';
 
 function toBase64Url(bytes: Uint8Array): string {

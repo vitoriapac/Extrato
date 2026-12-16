@@ -19,6 +19,13 @@ import {
   setEngagementEmailsOptIn,
   summarizeAllTimeSessions,
 } from '../../application/notifications/engagement-emails.js';
+import {
+  buildReviewSchedule,
+  countDueReviews,
+  getDailyReviewsOptIn,
+  setDailyReviewsOptIn,
+  type ReviewStateSlice,
+} from '../../application/notifications/daily-review-reminder.js';
 import type { TelemetryEventName } from '../../application/telemetry/posthog-client.js';
 import { setTelemetryTokenProvider } from '../../application/telemetry/telemetry-auth.js';
 import { SAAS_PUBLIC_CONFIG } from '../../config/saas-public-config.js';
@@ -176,28 +183,21 @@ function track(event: TelemetryEventName, properties: Record<string, unknown> = 
   document.dispatchEvent(new CustomEvent('extrato:telemetry', { detail: { event, properties } }));
 }
 
-function countLocalDueReviews(todayIso: string): number {
+function readLocalReviewSlice(): ReviewStateSlice | null {
   try {
-    const raw = repositoryReadLocalState(STORAGE_KEY);
-    if (!raw) return 0;
-    const parsed = JSON.parse(raw) as {
-      reviewAgenda?: Array<{ scheduledDate?: string; completedAt?: string | null }>;
-      errorFlashcards?: Array<{ dueDate?: string; status?: string }>;
-    } | null;
-    const agendaDue = Array.isArray(parsed?.reviewAgenda)
-      ? parsed!.reviewAgenda.filter(
-          r => !r?.completedAt && r?.scheduledDate && r.scheduledDate <= todayIso
-        ).length
-      : 0;
-    const cardsDue = Array.isArray(parsed?.errorFlashcards)
-      ? parsed!.errorFlashcards.filter(
-          c => c?.status !== 'mastered' && c?.dueDate && c.dueDate <= todayIso
-        ).length
-      : 0;
-    return agendaDue + cardsDue;
+    return JSON.parse(repositoryReadLocalState(STORAGE_KEY) || 'null') as ReviewStateSlice | null;
   } catch {
-    return 0;
+    return null;
   }
+}
+
+function countLocalDueReviews(todayIso: string): number {
+  return countDueReviews(readLocalReviewSlice(), todayIso);
+}
+
+/** Agenda de contagens para o lembrete diário (hoje pela data local do aparelho). */
+function localReviewSchedule(): Record<string, number> {
+  return buildReviewSchedule(readLocalReviewSlice(), getWeeklyShareCardData().periodEnd);
 }
 
 function weeklyDigestSummary(displayName?: string | null) {
@@ -356,6 +356,9 @@ export function SaaSAccountIsland() {
   const [engagementEmailsOptIn, setEngagementEmailsOptInState] = useState<boolean>(() =>
     getEngagementEmailsOptIn()
   );
+  const [dailyReviewsOptIn, setDailyReviewsOptInState] = useState<boolean>(() =>
+    getDailyReviewsOptIn()
+  );
   const [shareCardOpen, setShareCardOpen] = useState(false);
   const [shareCardData, setShareCardData] = useState<WeeklyShareCardData>(() =>
     getWeeklyShareCardData({ displayName: authService.getCachedProfile()?.displayName })
@@ -432,6 +435,18 @@ export function SaaSAccountIsland() {
     if (!sessionReady || !profile?.userId || !weeklyDigestOptIn) return;
     void authService.saveWeeklyDigest(true, weeklyDigestSummary(profile.displayName));
   }, [authService, sessionReady, profile?.userId]);
+
+  // Lembrete diário: reenvia a agenda ao abrir e ao sair do app (revisões feitas saem da contagem).
+  useEffect(() => {
+    if (!sessionReady || !profile?.userId || !dailyReviewsOptIn || !hasPaidPlan) return;
+    const push = () => void authService.saveDailyReviews(true, localReviewSchedule());
+    push();
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') push();
+    };
+    document.addEventListener('visibilitychange', onHidden);
+    return () => document.removeEventListener('visibilitychange', onHidden);
+  }, [authService, sessionReady, profile?.userId, dailyReviewsOptIn, hasPaidPlan]);
 
   // Boas-vindas na hora do cadastro: uma chamada por conta neste aparelho (o servidor também deduplica).
   useEffect(() => {
@@ -846,6 +861,19 @@ export function SaaSAccountIsland() {
     track('weekly_digest_opt_in_changed', { enabled, featureKey: 'weekly_digest' });
   }
 
+  async function handleToggleDailyReviews(enabled: boolean) {
+    setDailyReviewsOptInState(enabled);
+    const saved = await authService.saveDailyReviews(
+      enabled,
+      enabled ? localReviewSchedule() : null
+    );
+    if (!saved) {
+      setDailyReviewsOptInState(!enabled);
+      return;
+    }
+    setDailyReviewsOptIn(enabled);
+  }
+
   async function handleToggleEngagementEmails(enabled: boolean) {
     setEngagementEmailsOptInState(enabled);
     const saved = await authService.saveEngagementEmails(enabled);
@@ -974,6 +1002,8 @@ export function SaaSAccountIsland() {
           lastSyncedAt={lastSyncedAt}
           weeklyDigestOptIn={weeklyDigestOptIn}
           onToggleWeeklyDigest={handleToggleWeeklyDigest}
+          dailyReviewsOptIn={dailyReviewsOptIn}
+          onToggleDailyReviews={hasPaidPlan ? handleToggleDailyReviews : undefined}
           engagementEmailsOptIn={engagementEmailsOptIn}
           onToggleEngagementEmails={handleToggleEngagementEmails}
           onOpenShareCard={handleOpenShareCard}
