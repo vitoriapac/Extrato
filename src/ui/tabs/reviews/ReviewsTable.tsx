@@ -12,6 +12,7 @@ export interface ReviewItem {
   tipo?: string | null;
   completedAt?: string | null;
   difficulty?: string | null;
+  unsaved?: boolean;
 }
 
 export interface ReviewsTableProps {

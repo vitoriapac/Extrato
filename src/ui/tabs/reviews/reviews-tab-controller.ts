@@ -46,6 +46,7 @@ import {
 import { parseLocalDate } from '../../../core/date-utils.js';
 import { isOverdueItem, isTodayItem } from '../../../application/reviews/build-agenda-buckets.js';
 import { runUndoable } from '../../undoable.js';
+import { createEditableCollectionController } from '../../controllers/editable-collection-controller.js';
 import { countActiveFilters, filterPanelLabel } from '../../filter-panel.js';
 import {
   buildMixedReviewBatches,
@@ -218,12 +219,35 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
     listViewState.agendaUpcomingPage = 1;
     listViewState.agendaCompletedPage = 1;
   };
-  const agendaUiState = ctx.agendaUiState || {
-    completedExpanded: false,
-    editingId: null,
-    editingIsNew: false,
-    draft: null,
-  };
+  const findReview = (id: string) => (ctx.state.reviewAgenda || []).find(item => item.id === id);
+  const agendaEdit = createEditableCollectionController({
+    service: {
+      find: findReview,
+      remove: (id: string) => {
+        if (ctx.reviewService?.removeReview) return ctx.reviewService.removeReview(id);
+        ctx.state.reviewAgenda = (ctx.state.reviewAgenda || []).filter(item => item.id !== id);
+      },
+      // Registrar aplica campo a campo: data manual, histórico e estatísticas do tópico.
+      update: (id: string, draft: Record<string, unknown>) => {
+        const item = findReview(id);
+        if (!item) return null;
+        ['date', 'subjectId', 'topicId', 'topic', 'tipo', 'status'].forEach(field => {
+          if (item[field as keyof ReviewItem] !== draft[field])
+            applyAgendaField(item, field, draft[field]);
+        });
+        delete item.unsaved;
+        return item;
+      },
+    },
+    clone: cloneRecord,
+    render: () => renderAgenda(),
+    onSaved: () => {
+      persistAndRender();
+      showToast('Revisão atualizada.');
+    },
+    initialState: { completedExpanded: false, ...ctx.agendaUiState },
+  });
+  const agendaUiState = agendaEdit.state;
 
   let pendingReviewRatingId: string | null = null;
   let reviewRatingOrigin: HTMLElement | null = null;
@@ -708,20 +732,23 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
 
   function addAgendaRow() {
     const activeSub = ctx.activeSubjects ? ctx.activeSubjects()[0]?.id : null;
-    const item = ctx.reviewService
-      ? ctx.reviewService.createManualReview({ subjectId: activeSub || null })
-      : {
-          id: uid('review'),
-          subjectId: activeSub || null,
-          topicId: null,
-          date: todayISO(),
-          tipo: 'Manual',
-          status: 'Não iniciado',
-        };
-    agendaUiState.editingId = item.id;
-    agendaUiState.editingIsNew = true;
-    agendaUiState.draft = cloneRecord(item);
-    renderAgenda();
+    // unsaved: a gravação ignora a linha até Registrar (state-boundaries), como em Questões.
+    let item: ReviewItem;
+    if (ctx.reviewService) {
+      item = ctx.reviewService.createManualReview({ subjectId: activeSub || null, unsaved: true });
+    } else {
+      item = {
+        id: uid('review'),
+        subjectId: activeSub || null,
+        topicId: null,
+        date: todayISO(),
+        tipo: 'Manual',
+        status: 'Não iniciado',
+        unsaved: true,
+      };
+      ctx.state.reviewAgenda = [...(ctx.state.reviewAgenda || []), item];
+    }
+    agendaEdit.begin(item.id, { isNew: true });
     const body = getDoc()?.getElementById('agendaBody');
     const fold = body?.closest?.('details') as HTMLDetailsElement | null | undefined;
     if (fold) {
@@ -731,35 +758,16 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
   }
 
   function editAgenda(id: string) {
-    if (agendaUiState.editingIsNew && agendaUiState.editingId !== id) {
-      ctx.state.reviewAgenda = (ctx.state.reviewAgenda || []).filter(
-        item => item.id !== agendaUiState.editingId
-      );
-    }
-    const item = (ctx.state.reviewAgenda || []).find(entry => entry.id === id);
-    if (!item) return;
-    agendaUiState.editingId = id;
-    agendaUiState.editingIsNew = false;
-    agendaUiState.draft = cloneRecord(item);
-    renderAgenda();
+    agendaEdit.begin(id);
   }
 
   function cancelAgendaEdit() {
-    if (agendaUiState.editingIsNew) {
-      ctx.state.reviewAgenda = (ctx.state.reviewAgenda || []).filter(
-        item => item.id !== agendaUiState.editingId
-      );
-    }
-    agendaUiState.editingId = null;
-    agendaUiState.editingIsNew = false;
-    agendaUiState.draft = null;
-    renderAgenda();
+    agendaEdit.cancel();
   }
 
   function updateAgendaDraft(field: string, value: any) {
-    const draft = agendaUiState.draft;
+    const draft = agendaEdit.update(field, value);
     if (!draft) return;
-    draft[field] = value;
     if (
       field === 'subjectId' &&
       draft.topicId &&
@@ -798,20 +806,7 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
   }
 
   function saveAgendaEdit() {
-    const draft = agendaUiState.draft;
-    const item = (ctx.state.reviewAgenda || []).find(entry => entry.id === agendaUiState.editingId);
-    if (!draft || !item) return cancelAgendaEdit();
-
-    ['date', 'subjectId', 'topicId', 'topic', 'tipo', 'status'].forEach(field => {
-      if ((item as Record<string, any>)[field] !== draft[field]) {
-        applyAgendaField(item, field, draft[field]);
-      }
-    });
-    agendaUiState.editingId = null;
-    agendaUiState.editingIsNew = false;
-    agendaUiState.draft = null;
-    persistAndRender();
-    showToast('Revisão atualizada.');
+    if (!agendaEdit.save()) cancelAgendaEdit();
   }
 
   function deleteAgendaRow(id: string) {
@@ -821,9 +816,7 @@ export function createReviewsTabController(ctx: ReviewsTabControllerContext) {
       } else {
         ctx.state.reviewAgenda = (ctx.state.reviewAgenda || []).filter(item => item.id !== id);
       }
-      agendaUiState.editingId = null;
-      agendaUiState.editingIsNew = false;
-      agendaUiState.draft = null;
+      agendaEdit.reset();
     });
   }
 

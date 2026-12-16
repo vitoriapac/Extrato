@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCalendarState } from '../../src/ui/calendar/calendar-state.js';
 import { createCalendarController } from '../../src/ui/calendar/calendar-controller.js';
+import { pickPersistentState } from '../../src/state/state-boundaries.js';
 function service() {
   const items = [];
   return {
@@ -85,4 +86,27 @@ test('filtros e mês voltam a lista do calendário para a página 1', () => {
   state.calendarPage = 2;
   controller.setMonth(new Date(2026, 9, 1));
   assert.equal(state.calendarPage, 1);
+});
+
+test('controlador do calendário só grava a linha nova depois de salvar', () => {
+  const repository = service(),
+    state = createCalendarState(),
+    controller = createCalendarController({ service: repository, state });
+  controller.create({ title: 'Nova' });
+  assert.deepEqual(pickPersistentState({ calendar: repository.items }).calendar, []);
+  controller.save();
+  assert.equal(pickPersistentState({ calendar: repository.items }).calendar.length, 1);
+});
+
+test('controlador do calendário conclui item com o serviço real (find, sem getById)', () => {
+  const repository = service();
+  const real = {
+    find: id => repository.getById(id),
+    create: item => repository.create(item),
+    update: (id, patch) => repository.update(id, patch),
+    remove: id => repository.remove(id),
+  };
+  const controller = createCalendarController({ service: real, state: createCalendarState() });
+  const item = real.create({ title: 'Tarefa', status: 'Não iniciado' });
+  assert.equal(controller.complete(item.id)?.status, 'Concluído');
 });

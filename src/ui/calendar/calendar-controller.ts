@@ -11,6 +11,8 @@ export function createCalendarController({
   clock = { today: localToday },
 }: any = {}) {
   if (!service) throw new Error('calendar service is required');
+  // O serviço real expõe find; getById fica para os testes antigos.
+  const getItem = (id: string) => (service.find ? service.find(id) : service.getById?.(id));
   const refresh = () => onChange(state),
     resetEdit = () => {
       state.editingId = null;
@@ -19,7 +21,8 @@ export function createCalendarController({
     };
   return {
     create(draft: any = {}) {
-      const item = service.create({ ...draft, date: draft.date || clock.today() });
+      // unsaved: a gravação ignora a linha até Salvar (state-boundaries), como em Questões.
+      const item = service.create({ ...draft, date: draft.date || clock.today(), unsaved: true });
       state.editingId = item.id;
       state.draft = clone(item);
       state.isNew = true;
@@ -28,7 +31,7 @@ export function createCalendarController({
     },
     beginEdit(id: string) {
       state.editingId = id;
-      state.draft = clone(service.getById?.(id));
+      state.draft = clone(getItem(id));
       state.isNew = false;
       refresh();
     },
@@ -43,13 +46,13 @@ export function createCalendarController({
     },
     save() {
       if (!state.draft) return null;
-      const result = service.update(state.editingId, state.draft);
+      const result = service.update(state.editingId, { ...state.draft, unsaved: undefined });
       resetEdit();
       refresh();
       return result;
     },
     complete(id: string) {
-      const item = service.getById?.(id);
+      const item = getItem(id);
       if (!item || item.status === 'Concluído') return item;
       const result = service.update(id, { ...item, status: 'Concluído' });
       refresh();

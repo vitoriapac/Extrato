@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { configureUndo } from '../../src/ui/undoable.js';
 import { createReviewsTabController } from '../../src/ui/tabs/reviews/reviews-tab-controller.js';
+import { pickPersistentState } from '../../src/state/state-boundaries.js';
 
 test('createReviewsTabController — agrupa, filtra e ordena revisões por data e dificuldade', () => {
   const state = {
@@ -234,4 +235,26 @@ test('createReviewsTabController — geração automática e avaliação adaptat
   controller.rateCompletedReview('good');
   assert.equal(elements.reviewRatingOverlay.classList.show, false);
   assert.match(toasted, /Próxima em 2026-03-15/);
+});
+
+test('createReviewsTabController — revisão nova só é gravada depois de Registrar', () => {
+  const state = { reviewAgenda: [], subjects: [{ id: 's1', name: 'Constitucional', topics: [] }] };
+  const controller = createReviewsTabController({
+    state,
+    todayISO: () => '2026-03-10',
+    nowISO: () => '2026-03-10T10:00:00Z',
+    activeSubjects: () => [{ id: 's1', name: 'Constitucional' }],
+  });
+
+  controller.addAgendaRow();
+  assert.equal(state.reviewAgenda.length, 1, 'a linha nova aparece na tela');
+  // Fechar a aba agora grava o estado: a linha ainda não registrada fica de fora.
+  assert.deepEqual(pickPersistentState(state).reviewAgenda, []);
+
+  controller.saveAgendaEdit();
+  assert.equal(pickPersistentState(state).reviewAgenda.length, 1, 'Registrar grava a linha');
+
+  controller.addAgendaRow();
+  controller.cancelAgendaEdit();
+  assert.equal(state.reviewAgenda.length, 1, 'Cancelar remove a linha nova');
 });
