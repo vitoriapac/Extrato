@@ -42,6 +42,8 @@ export interface CycleDraftState {
   } | null;
   /** 'tool' quando a prévia veio do gerador público de ciclo e ainda não foi confirmada. */
   source?: 'tool';
+  /** 'link' quando a prévia veio de um ciclo compartilhado por link, e não do gerador. */
+  toolOrigin?: 'link';
   /** Disciplinas do gerador que não existem no app; são criadas só ao confirmar. */
   pendingSubjectNames?: string[];
 }

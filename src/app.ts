@@ -65,6 +65,8 @@ import {
   CYCLE_HANDOFF_PARAM,
   CYCLE_HANDOFF_STORAGE_KEY,
   parseCycleHandoff,
+  parseSharedCycle,
+  SHARED_CYCLE_PARAM,
 } from './domain/tools/cycle-handoff.js';
 import {
   setupApplicationLifecycle,
@@ -548,6 +550,10 @@ function openEditalFromPublicPage() {
 // localStorage: abre como prévia em Planejamento (nada é salvo antes de confirmar) e limpa a URL.
 function openCycleFromFreeTool() {
   const params = new URLSearchParams(location.search);
+  if (params.has(SHARED_CYCLE_PARAM)) {
+    openSharedCycle(params);
+    return;
+  }
   if (params.get(CYCLE_HANDOFF_PARAM) !== '1') return;
   params.delete(CYCLE_HANDOFF_PARAM);
   const query = params.toString();
@@ -578,6 +584,26 @@ function openCycleFromFreeTool() {
   }
   if (!handoff) {
     showToast('Não encontramos o ciclo do gerador. Gere de novo em Ferramentas.');
+    return;
+  }
+  uiControllers.goalsTabController?.loadCycleFromTool(handoff);
+}
+// Ciclo compartilhado por outra pessoa (?ciclo_link=...): mesma prévia do gerador, nada salvo antes de confirmar.
+function openSharedCycle(params: URLSearchParams) {
+  const handoff = parseSharedCycle(params.get(SHARED_CYCLE_PARAM), Date.now());
+  params.delete(SHARED_CYCLE_PARAM);
+  const query = params.toString();
+  history.replaceState(
+    history.state,
+    '',
+    location.pathname + (query ? `?${query}` : '') + location.hash
+  );
+  if (IS_DEMO_MODE) {
+    showToast('Saia da demonstração para usar o ciclo do link no seu plano.');
+    return;
+  }
+  if (!handoff) {
+    showToast('O link do ciclo está incompleto ou foi alterado. Peça um novo link.');
     return;
   }
   uiControllers.goalsTabController?.loadCycleFromTool(handoff);

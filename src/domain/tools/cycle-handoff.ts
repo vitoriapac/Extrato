@@ -24,6 +24,77 @@ export interface CycleHandoff {
   createdAt: number;
   blockMinutes: number;
   sequence: string[];
+  /** Duração de cada bloco quando ela varia (ciclo compartilhado por link). */
+  minutes?: number[];
+  /** 'link' quando veio de um ciclo compartilhado por outra pessoa. */
+  origin?: 'link';
+}
+
+/** Ciclo compartilhado: ?ciclo_link=<base64url de { v, s: nomes, d: minutos }>. */
+export const SHARED_CYCLE_PARAM = 'ciclo_link';
+
+const isBlockMinutes = (value: number) => Number.isInteger(value) && value >= 15 && value <= 120;
+
+function toBase64Url(text: string): string {
+  let binary = '';
+  for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(encoded: string): string | null {
+  try {
+    const binary = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
+    return new TextDecoder('utf-8', { fatal: true }).decode(
+      Uint8Array.from(binary, char => char.charCodeAt(0))
+    );
+  } catch {
+    return null;
+  }
+}
+
+/** Só nomes de disciplina e minutos dos blocos ativos, na ordem: nada de histórico ou ids. */
+export function encodeSharedCycle(
+  blocks: ReadonlyArray<
+    Pick<StudyCycleBlock, 'subjectName' | 'durationMinutes' | 'order' | 'enabled'>
+  >
+): string | null {
+  const active = blocks
+    .filter(block => block.enabled !== false && block.subjectName?.trim())
+    .sort((a, b) => a.order - b.order)
+    .slice(0, MAX_BLOCKS);
+  if (active.length === 0) return null;
+  return toBase64Url(
+    JSON.stringify({
+      v: 1,
+      s: active.map(block => block.subjectName.trim().slice(0, MAX_NAME_LENGTH)),
+      d: active.map(block => Math.round(block.durationMinutes)),
+    })
+  );
+}
+
+/** Lê o parâmetro do link (dado não confiável) e devolve a prévia, sem prazo de validade. */
+export function parseSharedCycle(
+  encoded: string | null | undefined,
+  nowMs: number
+): CycleHandoff | null {
+  if (!encoded || encoded.length > 20_000) return null;
+  const json = fromBase64Url(encoded);
+  if (!json) return null;
+  let data: any;
+  try {
+    data = JSON.parse(json);
+  } catch {
+    return null;
+  }
+  if (!data || data.v !== 1 || !Array.isArray(data.d)) return null;
+  const minutes = data.d.map((value: unknown) => Number(value));
+  if (!minutes.every(isBlockMinutes)) return null;
+  const base = parseCycleHandoff(
+    JSON.stringify({ v: 1, createdAt: nowMs, blockMinutes: minutes[0], sequence: data.s }),
+    nowMs
+  );
+  if (!base || minutes.length !== base.sequence.length) return null;
+  return { ...base, minutes, origin: 'link' };
 }
 
 export function serializeCycleHandoff(
@@ -99,7 +170,7 @@ export function buildHandoffBlocks(
       id: `block-tool-${index + 1}`,
       subjectId,
       subjectName: existing?.name || name,
-      durationMinutes: handoff.blockMinutes,
+      durationMinutes: handoff.minutes?.[index] ?? handoff.blockMinutes,
       order: index + 1,
       preferredActivity: 'study' as const,
       enabled: true,

@@ -18,7 +18,9 @@ import {
 } from '../../../domain/planning/study-cycle-engine.js';
 import {
   buildHandoffBlocks,
+  encodeSharedCycle,
   pendingSubjectId,
+  SHARED_CYCLE_PARAM,
   type CycleHandoff,
 } from '../../../domain/tools/cycle-handoff.js';
 import {
@@ -617,6 +619,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
   function clearToolDraft(): void {
     toolHandoff = null;
     delete cycleDraftState.source;
+    delete cycleDraftState.toolOrigin;
     delete cycleDraftState.pendingSubjectNames;
   }
 
@@ -628,6 +631,8 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
     cycleDraftState.mode = 'manual';
     cycleDraftState.blockDurationMinutes = toolHandoff.blockMinutes;
     cycleDraftState.source = 'tool';
+    if (toolHandoff.origin) cycleDraftState.toolOrigin = toolHandoff.origin;
+    else delete cycleDraftState.toolOrigin;
     cycleDraftState.pendingSubjectNames = newSubjectNames;
     cycleDraftState.preview = buildStudyCyclePreview({
       id: state.studyCycle?.id || 'default-cycle',
@@ -801,7 +806,7 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
         onChangeCycleDraftConfig: (mode: StudyCycleMode, duration: number) => {
           if (toolHandoff && mode === 'manual') {
             // Mudar só a duração mantém a sequência do gerador.
-            toolHandoff = { ...toolHandoff, blockMinutes: duration };
+            toolHandoff = { ...toolHandoff, blockMinutes: duration, minutes: undefined };
             buildToolDraft();
             renderStudyCycleCenterSection();
             return;
@@ -850,24 +855,47 @@ export function createGoalsTabController(ctx: GoalsTabControllerContext) {
           state.studyCycle = applyStudyCycleVersion(state.studyCycle, draft, now);
           state.executionMode = 'sequence';
           const fromToolConfirm = cycleDraftState.source === 'tool';
+          const fromLink = cycleDraftState.toolOrigin === 'link';
           clearToolDraft();
           if (pendingNames.length > 0) ctx.persistAndRender?.();
           else ctx.scheduleSave?.();
           ctx.showToast?.(
             fromToolConfirm
-              ? 'Ciclo do gerador salvo no seu plano. Ele aparece na aba Hoje.'
+              ? `Ciclo ${fromLink ? 'do link' : 'do gerador'} salvo no seu plano. Ele aparece na aba Hoje.`
               : 'Nova versão do ciclo confirmada sem reescrever o histórico.'
           );
           renderStudyCycleCenterSection();
           ctx.renderPlanoHoje?.();
         },
         onDiscardToolDraft: discardToolDraft,
+        onShareCycle: cycle?.blocks?.length ? () => shareCycleLink(cycle) : undefined,
         onGoToTodayCycle: () => {
           ctx.activateTab?.('hoje');
           (doc.getElementById('todayTab-hoje') as HTMLElement | null)?.click?.();
         },
       }),
       mount
+    );
+  }
+
+  /** Copia um link com a sequência do ciclo (nomes e minutos); quem abre vê uma prévia. */
+  function shareCycleLink(cycle: StudyCycleQueue): void {
+    const doc = ctx.document || (typeof document !== 'undefined' ? document : null);
+    const win = doc?.defaultView;
+    const encoded = encodeSharedCycle(cycle.blocks);
+    if (!win || !encoded) return;
+    const url = `${win.location.origin}${win.location.pathname}?${SHARED_CYCLE_PARAM}=${encoded}`;
+    const clipboard = win.navigator?.clipboard;
+    if (!clipboard?.writeText) {
+      win.prompt?.('Copie o link do seu ciclo:', url);
+      return;
+    }
+    clipboard.writeText(url).then(
+      () =>
+        ctx.showToast?.(
+          'Link do ciclo copiado. Vão só os nomes das disciplinas e os minutos de cada bloco.'
+        ),
+      () => win.prompt?.('Copie o link do seu ciclo:', url)
     );
   }
 

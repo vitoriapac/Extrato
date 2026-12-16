@@ -60,3 +60,41 @@ test('buildHandoffBlocks casa nomes sem acento/caixa e marca as disciplinas nova
   assert.equal(preview.valid, true);
   assert.equal(preview.totalDurationMinutes, 200);
 });
+
+test('ciclo por link: ida e volta preserva ordem, minutos e acentos; blocos desligados ficam fora', async () => {
+  const { encodeSharedCycle, parseSharedCycle, buildHandoffBlocks } =
+    await import('../../src/domain/tools/cycle-handoff.js');
+  const encoded = encodeSharedCycle([
+    { subjectName: 'Português', durationMinutes: 60, order: 2, enabled: true },
+    { subjectName: 'Direito Constitucional', durationMinutes: 45, order: 1 },
+    { subjectName: 'Informática', durationMinutes: 30, order: 3, enabled: false },
+  ]);
+  assert.match(encoded, /^[A-Za-z0-9_-]+$/);
+  const handoff = parseSharedCycle(encoded, 1_000);
+  assert.deepEqual(handoff.sequence, ['Direito Constitucional', 'Português']);
+  assert.deepEqual(handoff.minutes, [45, 60]);
+  assert.equal(handoff.origin, 'link');
+  const { blocks, newSubjectNames } = buildHandoffBlocks(handoff, [
+    { id: 's1', name: 'portugues' },
+  ]);
+  assert.deepEqual(
+    blocks.map(b => [b.subjectId, b.durationMinutes]),
+    [
+      ['pending-subject:0', 45],
+      ['s1', 60],
+    ]
+  );
+  assert.deepEqual(newSubjectNames, ['Direito Constitucional']);
+});
+
+test('ciclo por link: rejeita link alterado, minutos fora da faixa e ciclo vazio', async () => {
+  const { encodeSharedCycle, parseSharedCycle } =
+    await import('../../src/domain/tools/cycle-handoff.js');
+  const enc = obj => Buffer.from(JSON.stringify(obj)).toString('base64url');
+  assert.equal(parseSharedCycle('%%%', 0), null);
+  assert.equal(parseSharedCycle(enc({ v: 1, s: ['A'], d: [5] }), 0), null);
+  assert.equal(parseSharedCycle(enc({ v: 1, s: ['A', 'B'], d: [30] }), 0), null);
+  assert.equal(parseSharedCycle(enc({ v: 2, s: ['A'], d: [30] }), 0), null);
+  assert.equal(parseSharedCycle(null, 0), null);
+  assert.equal(encodeSharedCycle([]), null);
+});

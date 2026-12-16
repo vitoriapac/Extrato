@@ -37,6 +37,8 @@ export interface StudyCycleCenterCardProps {
   onMoveCycleDraftBlock: (fromIndex: number, toIndex: number) => void;
   onConfirmCycleDraft: () => void;
   onDiscardToolDraft?: () => void;
+  /** Copia o link do ciclo salvo; ausente quando não há ciclo. */
+  onShareCycle?: () => void;
   onGoToTodayCycle: () => void;
 }
 
@@ -71,6 +73,7 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
   const isManualMode = cycleDraft.mode === 'manual';
   const draftBlocks = cycleDraft.preview?.cycle.blocks || [];
   const fromTool = cycleDraft.source === 'tool';
+  const fromLink = fromTool && cycleDraft.toolOrigin === 'link';
   const pendingNames = cycleDraft.pendingSubjectNames || [];
   // Disciplinas que o gerador vai criar ainda não existem: dá a cada uma a cor menos usada, como no save.
   const pendingShareIds = subjectShares
@@ -171,6 +174,11 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
               />
               <span>{cycle.status === 'paused' ? 'Retomar ciclo' : 'Pausar ciclo'}</span>
             </Button>
+            {props.onShareCycle && (
+              <Button variant="ghost" size="small" onClick={props.onShareCycle}>
+                <span>Copiar link do ciclo</span>
+              </Button>
+            )}
             <Button variant="secondary" size="small" onClick={props.onGoToTodayCycle}>
               <span>Executar em Hoje</span>
               <Icon name="chevron-right" size={13} class="icon-inline" />
@@ -234,8 +242,10 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
                 role="status"
               >
                 <p class="m-0 text-content-primary">
-                  <strong>Ciclo trazido do gerador.</strong> Nada foi salvo ainda: confira a ordem e
-                  confirme para usá-lo.
+                  <strong>
+                    {fromLink ? 'Ciclo recebido por link.' : 'Ciclo trazido do gerador.'}
+                  </strong>{' '}
+                  Nada foi salvo ainda: confira a ordem e confirme para usá-lo.
                 </p>
                 {pendingNames.length > 0 && (
                   <p class="m-0 text-content-secondary">
@@ -248,7 +258,7 @@ export function StudyCycleCenterCard(props: StudyCycleCenterCardProps): JSX.Elem
                 )}
                 {props.onDiscardToolDraft && (
                   <Button variant="tertiary" size="small" onClick={props.onDiscardToolDraft}>
-                    Descartar prévia do gerador
+                    {fromLink ? 'Descartar ciclo do link' : 'Descartar prévia do gerador'}
                   </Button>
                 )}
               </div>
