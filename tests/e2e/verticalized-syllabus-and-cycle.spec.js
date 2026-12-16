@@ -327,7 +327,10 @@ test('Demo Visão Geral renderiza A prova hoje e Saúde do Edital sem erros de c
   await openDemo(page);
   await activateTab(page, 'dashboard');
   await expect(page.locator('#appErrorState')).toBeHidden();
-  await expect(page.locator('#overviewExamTodaySignals .overview-signal')).toHaveCount(3);
+  // Sem mínimos definidos, o terceiro sinal é o atalho de uma linha para as Metas.
+  await expect(
+    page.locator('#overviewExamTodaySignals :is(.overview-signal, .overview-signal-setup)')
+  ).toHaveCount(3);
   await expect(page.locator('#cockpitSyllabusHealthMount')).not.toBeEmpty();
   expect(runtimeErrors.filter(text => /isDemoMode|Falha em visão geral/i.test(text))).toEqual([]);
 });

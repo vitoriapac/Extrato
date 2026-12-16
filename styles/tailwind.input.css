@@ -269,6 +269,16 @@
     border-bottom: 1px solid var(--border-default);
   }
 
+  /* Lista que transborda: degradê na borda direita avisa que há mais abas; some ao chegar no fim.
+     Sem transbordo a linha do tempo fica inativa e não há máscara. */
+  @supports (animation-timeline: scroll()) {
+    .ui-tabs__list {
+      mask-image: linear-gradient(to right, black calc(100% - var(--ui-tabs-fade)), transparent);
+      animation: ui-tabs-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+
   .ui-tabs__list--contained {
     gap: var(--space-1);
     padding: var(--space-1);
@@ -3620,5 +3630,24 @@
   .back-to-top .icon-lucide {
     display: block;
     flex: 0 0 auto;
+  }
+}
+
+/* Degradê das abas que transbordam (.ui-tabs__list): a largura anima com a rolagem. */
+@property --ui-tabs-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes ui-tabs-fade {
+  from {
+    --ui-tabs-fade: 40px;
+  }
+  95% {
+    --ui-tabs-fade: 40px;
+  }
+  to {
+    --ui-tabs-fade: 0px;
   }
 }

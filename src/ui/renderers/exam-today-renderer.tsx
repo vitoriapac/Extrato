@@ -165,14 +165,9 @@ export function ExamTodaySignalsView(model: ExamTodaySignals): JSX.Element {
             detail: 'Registre simulados comparáveis para projetar',
           };
 
-  const minimumProps: SignalCellProps = !minimum.configured
-    ? {
-        tab: 'metas',
-        tone: 'neutral',
-        value: '—',
-        label: 'Mínimo por disciplina',
-        detail: 'Defina os mínimos eliminatórios nas Metas',
-      }
+  // Sem mínimos definidos não há sinal a mostrar: só o atalho para configurar, numa linha.
+  const minimumProps: SignalCellProps | null = !minimum.configured
+    ? null
     : !minimum.simulationDate
       ? {
           tab: 'questoes',
@@ -208,8 +203,13 @@ export function ExamTodaySignalsView(model: ExamTodaySignals): JSX.Element {
   return (
     <>
       <SignalCell {...scoreProps} />
-      <SignalCell {...minimumProps} />
+      {minimumProps && <SignalCell {...minimumProps} />}
       <SignalCell {...overdueProps} />
+      {!minimumProps && (
+        <button type="button" class="overview-signal-setup" data-signal-tab="metas">
+          Defina os mínimos eliminatórios nas Metas
+        </button>
+      )}
     </>
   );
 }
