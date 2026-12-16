@@ -2,23 +2,8 @@ import { h } from 'preact';
 import { initialCalendarView } from '../../ui/calendar/calendar-state.js';
 import { mountPreact } from '../../ui/preact-mount.js';
 import { ImportActionMenu } from '../../ui/components/ImportActionMenu.js';
-import {
-  STATUS_OPTIONS,
-  STATUS_CLASS,
-  DIFFICULTY_OPTIONS,
-  DIFFICULTY_CLASS,
-} from '../../state/schema.js';
-import { EXAM_TAGS } from '../../domain/exams/exam-constants.js';
-import { isCommonTopic } from '../../domain/exams/exam-scope.js';
-import { renderCollectionFooter, renderGroupHeader } from '../../ui/list-components.js';
-import {
-  matchesSubjectSearch,
-  createSubjectSearchController,
-} from '../../ui/subjects/subject-navigation.js';
-import { needsMaintenance, prerequisiteBlockers } from '../../domain/study-eligibility.js';
-import { createSubjectsTabController } from '../../ui/tabs/subjects/subjects-tab-controller.js';
+import { createSubjectSearchController } from '../../ui/subjects/subject-navigation.js';
 import { createCalendarTabController } from '../../ui/tabs/calendar/calendar-tab-controller.js';
-import { createReviewsTabController } from '../../ui/tabs/reviews/reviews-tab-controller.js';
 import { createLazyModule } from '../lazy-module.js';
 import { createErrorNotebookController } from '../../ui/controllers/error-notebook-controller.js';
 
@@ -30,23 +15,17 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
     appClock,
     todayISO,
     nowISO,
-    uid,
     escapeHtml,
     escapeAttr,
     pluralize,
     appSelectors,
-    appContext,
     services,
     analytics,
-    listViewState,
     isMobileHistoryLayout,
-    activeTabName,
     activateTab,
     persistAndRender,
-    renderAll,
     showToast,
     showConfirm,
-    showPrompt,
     startTimer,
     populateTimerContextControls,
     openStudyTimerFocus,
@@ -54,17 +33,12 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
   } = deps;
 
   const {
-    getSubjectById,
-    getTopicById,
     getSubjectName,
     getTopicName,
     entitySubjectId,
     entitySubjectName,
-    allTopics,
     activeSubjects,
-    activeTopics,
     subjectsForSelection,
-    topicsForSelection,
     diasParaRevisao,
     diasParaRevisaoPill,
     monthKey,
@@ -89,110 +63,98 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
   mountImportMenu('subjectsImportMenuMount', 'subjects');
   mountImportMenu('questionsImportMenuMount', 'questions');
 
+  const subjectTopicPages = new Map<string, number>();
   const subjectSearchController = createSubjectSearchController({
     document,
     onChange: () => {
-      subjectsTabController.subjectTopicPages.clear();
+      subjectTopicPages.clear();
       subjectsTabController.renderSubjects();
     },
   });
 
-  const subjectsTabController = createSubjectsTabController({
-    document,
-    window,
-    get state() {
-      return getState();
-    },
-    appContext,
-    subjectService: services.subjectService,
-    topicHistoryService: services.topicHistoryService,
-    topicStrategyController: services.topicStrategyController,
-    subjectSearchController,
-    persistAndRender,
-    renderAll,
-    showToast,
-    showPrompt,
-    showConfirm,
-    activeSubjects,
-    allTopics,
-    getTopicById,
-    getSubjectById,
-    getTopicName,
-    isCommonTopic,
-    matchesSubjectSearch,
-    subjectProgress: studyMetricsSelectors.subjectProgress,
-    pluralize,
-    renderCollectionFooter,
-    topicMasteryIndex: topicDiagnosisService.topicMasteryIndex,
-    topicRetentionScore: topicDiagnosisService.topicRetentionScore,
-    diagnoseTopic: topicDiagnosisService.diagnoseTopic,
-    topicReviewHealthScore: topicDiagnosisService.topicReviewHealthScore,
-    diasParaRevisao,
-    localDateFromTimestamp,
-    prerequisiteBlockers,
-    needsMaintenance,
-    evidenceScopeForTopic: studyMetricsSelectors.evidenceScopeForTopic,
-    entitySubjectId,
-    startTimer,
-    populateTimerContextControls,
-    openStudyTimerFocus,
-    openExamImport,
-    activeTabName,
-    uid,
-    nowISO,
-    todayISO,
-    escapeHtml,
-    escapeAttr,
-    EXAM_TAGS,
-    STATUS_OPTIONS,
-    STATUS_CLASS,
-    DIFFICULTY_OPTIONS,
-    DIFFICULTY_CLASS,
-  });
-  subjectsTabController.bindEvents();
-
-  const reviewsTabController = createReviewsTabController({
-    getOverduePendingCount: deps.getOverduePendingCount,
-    get state() {
-      return getState();
-    },
-    listViewState,
-    reviewAgendaRepo: appContext.repositories.reviewAgenda,
-    reviewService: services.reviewService,
-    questionService: services.questionService,
-    diagnoseTopic: topicDiagnosisService.diagnoseTopic,
-    subjectAccuracyTarget: topicDiagnosisService.subjectAccuracyTarget,
-    getTopicById,
-    activeTopics,
-    activeSubjects,
-    subjectsForSelection,
-    topicsForSelection,
-    entitySubjectId,
-    getSubjectName,
-    getTopicName,
-    formatDatePt,
-    todayISO,
-    nowISO,
-    uid,
-    addHistoryEvent: studyMetricsSelectors.addHistoryEvent,
-    refreshTopicReviewStats: topicId => subjectsTabController.refreshTopicReviewStats(topicId),
-    updateGoal: (key, value) => services.goalsService?.update?.(key, value),
-    showToast,
-    showConfirm,
-    persistAndRender,
-    monthKey: monthKey as (date?: string) => string,
-    monthLabel,
-    collectMonthKeys: collectMonthKeys as (items: any[]) => string[],
-    diasParaRevisaoPill,
-    renderGroupHeader,
-    renderCollectionFooter,
-    isMobileHistoryLayout,
-    escapeHtml,
-    escapeAttr,
-    pluralize,
-    document,
-  });
-  reviewsTabController.bindEvents();
+  const subjectsReviewsGroup = createLazyModule(() =>
+    import('../../ui/tabs/subjects/subjects-reviews-group.js').then(module =>
+      module.createSubjectsReviewsGroup({
+        ...deps,
+        subjectSearchController,
+        subjectTopicPages,
+        studyMetricsSelectors,
+        topicDiagnosisService,
+        localDateFromTimestamp,
+      })
+    )
+  );
+  const subjectsReviewsFailed = () =>
+    showToast(
+      'Não foi possível abrir Disciplinas e Revisões. Verifique a conexão e tente de novo.'
+    );
+  type SubjectsReviewsGroup = Awaited<ReturnType<typeof subjectsReviewsGroup.get>>;
+  const subjectsTabController = {
+    ...subjectsReviewsGroup.methods(
+      (g): SubjectsReviewsGroup['subjectsTabController'] => g.subjectsTabController,
+      [
+        'renderSubjects',
+        'renderVerticalizedSyllabus',
+        'setVerticalizedSyllabusActive',
+        'addSubject',
+        'addTopic',
+        'archiveSubject',
+        'archiveTopic',
+        'clearSubjectFilters',
+        'duplicateSubject',
+        'moveSubject',
+        'promptRenameSubject',
+        'renameSubject',
+        'requestPermanentSubjectDelete',
+        'requestPermanentTopicDelete',
+        'restoreSubject',
+        'restoreTopic',
+        'setSubjectColor',
+        'setSubjectExamFilter',
+        'setSubjectTopicFilter',
+        'startTopicStudy',
+        'toggleAllSubjects',
+        'toggleNotes',
+        'toggleSubject',
+        'toggleTopicPrerequisite',
+        'updateTopic',
+        'updateTopicStatus',
+        'updateTopicStrategy',
+        'updateTopicTags',
+      ],
+      subjectsReviewsFailed
+    ),
+    subjectTopicPages,
+  };
+  const reviewsTabController = subjectsReviewsGroup.methods(
+    (g): SubjectsReviewsGroup['reviewsTabController'] => g.reviewsTabController,
+    [
+      'renderAgenda',
+      'renderAgendaFilters',
+      'closeReviewRating',
+      'addAgendaRow',
+      'cancelAgendaEdit',
+      'completeAgendaReview',
+      'deleteAgendaRow',
+      'editAgenda',
+      'gerarAgendaAutomatica',
+      'rateCompletedReview',
+      'resetAdaptiveReviewDate',
+      'saveAgendaEdit',
+      'toggleCompletedReviews',
+      'updateAgenda',
+      'updateAgendaDraft',
+    ],
+    subjectsReviewsFailed
+  );
+  // Ligados aqui (e não na aba) para funcionar mesmo antes do pedaço chegar.
+  document
+    .getElementById?.('addSubjectBtn')
+    ?.addEventListener('click', () => subjectsTabController.addSubject());
+  document
+    .getElementById?.('loadDefaultSubjectsBtn')
+    ?.addEventListener('click', () => openExamImport?.());
+  subjectsReviewsGroup.preloadWhenIdle(window);
 
   const calendarTabController = createCalendarTabController({
     get state() {
@@ -348,6 +310,7 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
   questionsGroup.preloadWhenIdle(window);
 
   return {
+    subjectsReviewsGroup,
     subjectsTabController,
     calendarTabController,
     reviewsTabController,

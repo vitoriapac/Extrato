@@ -1,5 +1,5 @@
 import { h } from 'preact';
-import { INSTITUTION_BADGES, institutionForExamTag } from '../../../domain/exams/exam-constants.js';
+import { examBadges } from '../../subjects/exam-badges.js';
 import {
   getFreePlanUsageMeter,
   guardEntitlementLimit,
@@ -131,6 +131,7 @@ export interface SubjectsTabControllerContext {
   escapeHtml?: (s: string) => string;
   escapeAttr?: (s: string) => string;
   EXAM_TAGS: Record<string, string>;
+  subjectTopicPages?: Map<string, number>;
   STATUS_OPTIONS: readonly string[];
   STATUS_CLASS: Record<string, string>;
   DIFFICULTY_OPTIONS: readonly string[];
@@ -142,7 +143,8 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
   let activeSubtab: SubjectsSubtabKey = 'materias';
   let subjectExamFilter = 'all';
   const openNotesIds = new Set<string>();
-  const subjectTopicPages = new Map<string, number>();
+  // A página de tópicos mora fora da aba: a paginação e o reset de listas leem sem carregá-la.
+  const subjectTopicPages = ctx.subjectTopicPages ?? new Map<string, number>();
   const subjectTopicFilters = new Map<string, { status: string; difficulty: string }>();
 
   const uid =
@@ -215,11 +217,6 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
     subjectTopicFilters.set(subjectId, current);
     subjectTopicPages.set(subjectId, 1);
     renderSubjects();
-  }
-
-  function examBadges(topic: Topic): string {
-    const tags = topic.examTags || [];
-    return `${tags.includes(ctx.EXAM_TAGS.CAIXA) ? '<span class="exam-tag exam-tag--caixa">CAIXA</span>' : ''}${tags.includes(ctx.EXAM_TAGS.CAIXA_TI) ? '<span class="exam-tag exam-tag--caixa">CAIXA TI</span>' : ''}${[...new Set(tags.map((tag: string) => INSTITUTION_BADGES[institutionForExamTag(tag) || '']).filter(Boolean))].map(badge => `<span class="exam-tag exam-tag--bb">${badge}</span>`).join('')}`;
   }
 
   function getTopicStrategyEditorModel(subject: Subject, topic: Topic) {
@@ -1122,10 +1119,7 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
   }
 
   function bindEvents(): void {
-    ctx.document.getElementById('addSubjectBtn')?.addEventListener('click', () => addSubject());
-    ctx.document
-      .getElementById('loadDefaultSubjectsBtn')
-      ?.addEventListener('click', () => ctx.openExamImport?.());
+    // #addSubjectBtn e #loadDefaultSubjectsBtn são ligados no bootstrap: funcionam antes desta aba carregar.
     ctx.document
       .getElementById('subjectsContainer')
       ?.addEventListener('keydown', (event: KeyboardEvent) => {

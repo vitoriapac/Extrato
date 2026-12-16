@@ -1,3 +1,4 @@
+import type { createSubjectsReviewsGroup } from '../ui/tabs/subjects/subjects-reviews-group.js';
 import { buildStudyPlan } from '../application/build-study-plan.js';
 import { parseRawSyllabusText } from '../application/subjects/raw-syllabus-parser.js';
 import { parseLocalDate } from '../core/date-utils.js';
@@ -64,6 +65,8 @@ export interface CreateTestBridgeConfigOptions {
   uiControllers: any;
 }
 
+type SubjectsReviewsGroup = ReturnType<typeof createSubjectsReviewsGroup>;
+
 export function createTestBridgeConfig(options: CreateTestBridgeConfigOptions) {
   const {
     window,
@@ -124,14 +127,23 @@ export function createTestBridgeConfig(options: CreateTestBridgeConfigOptions) {
       todayISO,
       localDateFromTimestamp,
       calculateAdaptiveInterval,
+      // Disciplinas e Revisões chegam sob demanda: estas três respondem com Promise.
       adaptiveReviewSuggestion: (topicId: string, baseDays: number, baseDate: string) =>
-        uiControllers.reviewsTabController.adaptiveReviewSuggestion(topicId, baseDays, baseDate),
+        uiControllers.subjectsReviewsGroup
+          .get()
+          .then((g: SubjectsReviewsGroup) =>
+            g.reviewsTabController.adaptiveReviewSuggestion(topicId, baseDays, baseDate)
+          ),
       syncQuestionFromStudySession: (session: any) =>
         uiControllers.sessionHistoryController.syncQuestionFromStudySession(session),
       getSubjectDependencies: (sId: string) =>
-        uiControllers.subjectsTabController.getSubjectDependencies(sId),
+        uiControllers.subjectsReviewsGroup
+          .get()
+          .then((g: SubjectsReviewsGroup) => g.subjectsTabController.getSubjectDependencies(sId)),
       getTopicDependencies: (tId: string) =>
-        uiControllers.subjectsTabController.getTopicDependencies(tId),
+        uiControllers.subjectsReviewsGroup
+          .get()
+          .then((g: SubjectsReviewsGroup) => g.subjectsTabController.getTopicDependencies(tId)),
       computeApprovalMetrics: domainAnalytics.approvalReadinessService.computeApprovalMetrics,
       indiceProntidao: domainAnalytics.approvalReadinessService.indiceProntidao,
       readinessResult: domainAnalytics.approvalReadinessService.readinessResult,

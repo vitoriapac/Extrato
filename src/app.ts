@@ -21,6 +21,7 @@ import {
 } from './domain/diagnostics/error-categories.js';
 import { createAppSelectors } from './application/selectors/app-selectors.js';
 import { createExamCatalogLoader } from './application/exams/exam-catalog-loader.js';
+import { examBadges } from './ui/subjects/exam-badges.js';
 import { APP_MODES, readAppMode } from './application/demo/demo-mode.js';
 import {
   createDensityController,
@@ -343,7 +344,7 @@ importControllers = wireImportControllers({
   suspendGuidedOnboarding: () => uiControllers.onboardingModalController.suspendGuidedOnboarding(),
   resumeGuidedOnboarding: (step?: string) =>
     uiControllers.onboardingModalController.resumeGuidedOnboarding(step),
-  examBadges: topic => uiControllers.subjectsTabController.examBadges(topic),
+  examBadges,
   invalidatePlanPreviews: () =>
     uiControllers.studyPlanBuilderController.clearStudyPlanPreviewState(),
   persistAndRender: () => persistAndRender(),

@@ -283,7 +283,7 @@
     assert(!current.questoes.some(item => item.studySessionId === session.id));
   });
 
-  test('detecta dependências que impedem exclusão', () => {
+  test('detecta dependências que impedem exclusão', async () => {
     const current = baseState(),
       subject = current.subjects[0],
       topic = subject.topics[0];
@@ -296,8 +296,8 @@
       correct: 5,
       errorBreakdown: {},
     });
-    equal(api.getTopicDependencies(topic.id).questions, 1);
-    assert(api.getSubjectDependencies(subject.id).questoes >= 1);
+    equal((await api.getTopicDependencies(topic.id)).questions, 1);
+    assert((await api.getSubjectDependencies(subject.id)).questoes >= 1);
   });
 
   test('mantém métricas de aprovação dentro de 0–100', () => {
