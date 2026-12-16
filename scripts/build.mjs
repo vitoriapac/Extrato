@@ -66,6 +66,8 @@ const analyticsSource = await readFile(resolve(projectRoot, 'analytics.html'), '
 const normalizedAnalytics = analyticsSource.replace(assetVersionPattern, `$1${versionPlaceholder}`);
 const mentorSource = await readFile(resolve(projectRoot, 'mentor.html'), 'utf8');
 const normalizedMentor = mentorSource.replace(assetVersionPattern, `$1${versionPlaceholder}`);
+const notFoundSource = await readFile(resolve(projectRoot, '404.html'), 'utf8');
+const normalizedNotFound = notFoundSource.replace(assetVersionPattern, `$1${versionPlaceholder}`);
 // O app é ESM com divisão de código: os pedaços compartilhados e os carregados sob demanda
 // saem com hash no nome em src/chunks/ (gerados, fora da versão e do lint).
 const chunkDir = 'src/chunks';
@@ -85,6 +87,7 @@ const sourceFiles = [
   'landing.html',
   'analytics.html',
   'mentor.html',
+  '404.html',
   'manifest.webmanifest',
   'package.json',
   'package-lock.json',
@@ -106,7 +109,9 @@ for (const path of sourceFiles) {
           ? normalizedAnalytics
           : path === 'mentor.html'
             ? normalizedMentor
-            : await readFile(resolve(projectRoot, path), isTextFile ? 'utf8' : undefined);
+            : path === '404.html'
+              ? normalizedNotFound
+              : await readFile(resolve(projectRoot, path), isTextFile ? 'utf8' : undefined);
   const stableContents = typeof contents === 'string' ? contents.replace(/\r\n/g, '\n') : contents;
   versionHash.update(path).update('\0').update(stableContents).update('\0');
 }
@@ -278,6 +283,7 @@ await writeOrCheck(
   normalizedAnalytics.replaceAll(versionPlaceholder, buildVersion)
 );
 await writeOrCheck('mentor.html', normalizedMentor.replaceAll(versionPlaceholder, buildVersion));
+await writeOrCheck('404.html', normalizedNotFound.replaceAll(versionPlaceholder, buildVersion));
 const catalogIndexJs = execFileSync(
   process.execPath,
   [

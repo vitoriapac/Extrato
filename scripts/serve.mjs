@@ -119,7 +119,10 @@ createServer(async (request, response) => {
     response.setHeader('Content-Type', types[extname(file)] || 'application/octet-stream');
     createReadStream(file).pipe(response);
   } catch (error) {
-    response.writeHead(404);
-    response.end('Nao encontrado');
+    // Igual ao Cloudflare (not_found_handling: 404-page): URL inexistente recebe 404.html.
+    response.writeHead(404, { 'Content-Type': types['.html'] });
+    createReadStream(resolve(root, '404.html'))
+      .on('error', () => response.end('Nao encontrado'))
+      .pipe(response);
   }
 }).listen(port, '127.0.0.1', () => console.log(`StudyTrack em http://127.0.0.1:${port}`));

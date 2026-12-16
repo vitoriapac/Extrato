@@ -18,6 +18,7 @@ const ROOT_FILES = [
   'termos.html',
   'mentor.html',
   'descadastrar.html',
+  '404.html',
 ];
 
 const SRC_RUNTIME_FILES = [
