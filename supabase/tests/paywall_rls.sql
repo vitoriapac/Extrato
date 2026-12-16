@@ -351,6 +351,9 @@ DECLARE
   is_adm text := 'public.is_admin(''00000000-0000-0000-0000-0000000000a9'')';
   pro_ok text := 'public.has_active_pro(''00000000-0000-0000-0000-0000000000b2'')';
 BEGIN
+  -- O bloco de past_due deixou o b2 vencido.
+  UPDATE public.profiles SET subscription_status = 'active', subscription_period_end = now() + interval '10 days'
+   WHERE id = '00000000-0000-0000-0000-0000000000b2';
   ASSERT NOT pg_temp.check_as(free_c, is_adm), 'usuário não descobre se outro id é admin';
   ASSERT NOT pg_temp.check_as(free_c, pro_ok), 'usuário não descobre se outro id é Pro';
   ASSERT pg_temp.check_as(admin_c, is_adm), 'admin confirma o próprio papel';
