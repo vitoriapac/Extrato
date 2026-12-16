@@ -1,7 +1,7 @@
 :root{
   --font-body:'IBM Plex Sans','Segoe UI',Arial,sans-serif;--font-display:'Fraunces',Georgia,serif;--font-data:'IBM Plex Mono',Consolas,'Courier New',monospace;
-  --text-micro:.75rem;--text-caption:.75rem;--text-small:.8125rem;--text-body:.875rem;--text-title:1.25rem;--text-value:1.5rem;--text-page-title:1.5rem;--text-card-title:1.25rem;--text-label:0.75rem;
-  --text-xs:.75rem;--text-sm:.875rem;--text-md:.875rem;--text-lg:1rem;--text-xl:1.25rem;
+  --text-small:.8125rem;--text-body:.875rem;--text-value:1.5rem;
+  --text-xs:.75rem;--text-sm:.875rem;--text-lg:1rem;--text-xl:1.25rem;
   --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;--space-12:3rem;--space-14:3.5rem;--space-16:4rem;
   --font-weight-regular:400;--font-weight-medium:500;--font-weight-semibold:600;
   --font-weight-bold:700;
@@ -27,16 +27,16 @@
   --accent-primary:var(--brand-secondary);--accent-warning:var(--amber);
   --action-primary-bg:var(--brand);--action-primary-text:var(--on-brand);--action-primary-hover:var(--brand-secondary);--action-outline:var(--heading);--action-danger-hover-text:var(--white);--action-tonal-bg:var(--green-bg);--action-tonal-text:var(--heading);--action-tonal-hover:var(--heat-1);
   --status-positive:var(--green);--status-warning:var(--amber);--status-negative:var(--red);--status-info:var(--brand-secondary);--status-insufficient:var(--ink-soft);
-  --wizard-bg:#FBFCFA;--wizard-surface:#FFFFFF;--wizard-surface-muted:#E6EDE6;
-  --wizard-border:#A9B8AE;--wizard-text:#1E3F35;--wizard-text-muted:#4F6158;
-  --wizard-accent:#2F5D4E;--wizard-primary:#1E3F35;--wizard-primary-text:#F4F6F4;
+  --wizard-bg:var(--white);--wizard-surface:#FFFFFF;--wizard-surface-muted:var(--slate-bg);
+  --wizard-border:#A9B8AE;--wizard-text:var(--heading);--wizard-text-muted:var(--ink-soft);
+  --wizard-accent:var(--accent);--wizard-primary:var(--brand);--wizard-primary-text:var(--on-brand);
   --wizard-input-bg:#FFFFFF;--wizard-focus:var(--accent);--wizard-step-line:#9DADA4;
   --secondary:#E9953F;--secondary-strong:#D9701A;--secondary-text:#A8480A;--secondary-bg:#FBEBDA;--secondary-hover:#F2A862;--on-secondary:#2A1704;
   --chart-series-primary:var(--brand-secondary);--chart-series-secondary:var(--secondary-strong);
   --chart-series-target:color-mix(in srgb,var(--ink-soft) 80%,transparent);
   --chart-grid:color-mix(in srgb,var(--paper-line) 85%,var(--ink-soft));
   --wizard-disabled-bg:#D9DFDA;--wizard-disabled-text:#66756D;
-  --footer-bg:#1E3F35;--footer-surface:#16322A;--footer-kbd-bg:color-mix(in srgb,black 35%,#1E3F35);--footer-text:#F4F6F4;--footer-text-muted:#A8D3B8;--footer-border:color-mix(in srgb,#A8D3B8 22%,transparent);--footer-border-subtle:color-mix(in srgb,#A8D3B8 14%,transparent);--footer-secondary:#E9953F;--footer-secondary-hover:#F2A862;
+  --footer-bg:var(--brand);--footer-surface:#16322A;--footer-kbd-bg:color-mix(in srgb,black 35%,var(--brand));--footer-text:var(--on-brand);--footer-text-muted:var(--brand-on-header);--footer-border:color-mix(in srgb,var(--brand-on-header) 22%,transparent);--footer-border-subtle:color-mix(in srgb,var(--brand-on-header) 14%,transparent);--footer-secondary:var(--secondary);--footer-secondary-hover:var(--secondary-hover);
   color-scheme:light;
 }
 
@@ -54,8 +54,8 @@
   --on-brand:#E3EAE4;--on-accent:#0C1411;
   /* Navy fill vanishes on navy cards: actions take the light sage the wizard already uses. */
   --action-primary-bg:#A8D3B8;--action-primary-text:#0C1411;--action-primary-hover:#C2E3CD;--action-outline:var(--ink-soft);--action-danger-hover-text:#0C1411;--action-tonal-bg:#2A4636;--action-tonal-text:#A8D3B8;--action-tonal-hover:#335441;--border-control:#6F8579;--border-input:var(--border-control);
-  --wizard-bg:#16211D;--wizard-surface:#121B18;--wizard-surface-muted:#1F2D27;
-  --wizard-border:#4A5E55;--wizard-text:#EEF3EE;--wizard-text-muted:#B3C2B9;
+  --wizard-bg:var(--white);--wizard-surface:#121B18;--wizard-surface-muted:#1F2D27;
+  --wizard-border:#4A5E55;--wizard-text:var(--heading);--wizard-text-muted:#B3C2B9;
   --wizard-accent:#A8D3B8;--wizard-primary:#A8D3B8;--wizard-primary-text:#0C1411;
   --wizard-input-bg:#0F1714;--wizard-focus:var(--accent);--wizard-step-line:#5E7369;
   --secondary:#E9953F;--secondary-strong:#F0A55A;--secondary-text:#F0A55A;--secondary-bg:#2E2112;--secondary-hover:#F2A862;--on-secondary:#1A0F04;
@@ -63,16 +63,18 @@
   --chart-series-target:color-mix(in srgb,var(--ink-soft) 55%,transparent);
   --chart-grid:color-mix(in srgb,var(--paper-line) 65%,var(--ink-soft));
   --wizard-disabled-bg:#2A3833;--wizard-disabled-text:#8FA097;
-  --footer-bg:#0E1915;--footer-surface:#14231D;--footer-kbd-bg:#0A120F;--footer-text:#E3EAE4;--footer-text-muted:#9DADA4;--footer-border:color-mix(in srgb,#8CC5A2 20%,transparent);--footer-border-subtle:color-mix(in srgb,#8CC5A2 12%,transparent);
+  --footer-bg:#0E1915;--footer-surface:#14231D;--footer-kbd-bg:#0A120F;--footer-text:var(--on-brand);--footer-text-muted:var(--ink-soft);--footer-border:color-mix(in srgb,var(--accent) 20%,transparent);--footer-border-subtle:color-mix(in srgb,var(--accent) 12%,transparent);
   color-scheme:dark;
 }
+/* Breakpoints (media queries não leem var()): 480 celular pequeno · 640 celular · 760 navegação móvel · 1024 desktop · 1280 desktop largo.
+   Use max-width:N e min-width:N+1 para não sobrepor faixas. */
 /* Phones read body copy at 15px; labels and metadata keep their own sizes. */
-@media(max-width:600px){:root{--text-body:.9375rem}}
+@media(max-width:640px){:root{--text-body:.9375rem}}
 /* Subject palette (C5): 8 slots, no amber or red; ≥4.6:1 against the page in light, ≥6.9:1 in dark. */
 :root{--subject-1:#3E7A5E;--subject-2:#2F6690;--subject-3:#4B4FA3;--subject-4:#7350A0;--subject-5:#1F7570;--subject-6:#6B7330;--subject-7:#5A6878;--subject-8:#8A4570}
 [data-theme="dark"]{--subject-1:#7CC4A0;--subject-2:#7DB3E0;--subject-3:#9EA2F0;--subject-4:#C0A0E8;--subject-5:#6CCBC3;--subject-6:#C2C67A;--subject-7:#A9B6C6;--subject-8:#DE9CC4}
 /* C9: one short duration for interface transitions; compact density tightens the spacing scale strictly on 4/8pt multiples. */
 :root{--motion-duration:160ms}
 @media(min-width:761px){:root{--space-page-x:var(--space-6)}}
-@media(min-width:1100px){:root{--space-page-x:var(--space-8)}}
+@media(min-width:1024px){:root{--space-page-x:var(--space-8)}}
 html[data-density="compact"]{--space-1:.1875rem;--space-2:.375rem;--space-3:.5rem;--space-4:.75rem;--space-5:1rem;--space-6:1rem;--space-8:1.25rem;--space-10:1.75rem;--space-12:2rem;--space-14:2.25rem;--space-16:2.75rem;--space-card:var(--space-3);--space-panel:var(--space-4);--space-block:var(--space-5);--space-section:var(--space-8);--line-height-body:1.45;--control-height:32px}

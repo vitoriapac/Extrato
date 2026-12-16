@@ -243,11 +243,15 @@ renderRecommendationExplanation usa quatro perguntas: o que fazer, por que, evid
 
 ## Escala Tipográfica e Piso de Legibilidade
 
-- `--text-page-title: 1.5rem` (24px, Fraunces serif semibold) — Títulos de página/aba.
-- `--text-card-title: 1.25rem` (20px, Fraunces serif semibold) — Títulos de cards de primeiro nível.
-- `--text-label: 0.75rem` (12px, IBM Plex Sans uppercase) — Rótulos de seção, metadados e tags.
-- `--text-body: 0.875rem` (14px), 0.9375rem (15px) até 600px de largura — corpo de texto.
-- `--text-micro: 0.75rem` (12px) — Piso absoluto de legibilidade. Todo texto do sistema respeita o limite mínimo de 12px sem quebras indesejadas em 320px.
+Um nome por tamanho. `xs`, `sm`, `lg` e `xl` são os mesmos nomes do Tailwind, então as classes `text-xs` etc. seguem a escala.
+
+- `--text-value: 1.5rem` (24px) — títulos de página/aba e números de destaque.
+- `--text-xl: 1.25rem` (20px, Fraunces serif semibold) — títulos de cards de primeiro nível.
+- `--text-lg: 1rem` (16px) — subtítulos.
+- `--text-body: 0.875rem` (14px), 0.9375rem (15px) até 640px de largura — corpo de texto.
+- `--text-sm: 0.875rem` (14px) — texto de controles; não cresce no celular.
+- `--text-small: 0.8125rem` (13px) — apoio e legendas longas.
+- `--text-xs: 0.75rem` (12px) — rótulos, metadados e tags; piso absoluto de legibilidade (13px na aba Desempenho).
 
 ## Gerenciamento de Dados e Backups
 
