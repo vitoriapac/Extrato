@@ -1,10 +1,11 @@
+import { escapeHtml as coreEscapeHtml } from '../../core/utils.js';
 import { buildPlanImpactAlignmentVisual } from '../../domain/planning/planning-visual-models.js';
 import { renderIconSvg } from '../primitives/icon.js';
 
 export function renderPlanImpactAlignment(
   model: Record<string, any>,
   {
-    escapeHtml = (s: string) => s,
+    escapeHtml = coreEscapeHtml,
     subjects = [],
   }: { escapeHtml?: (s: string) => string; subjects?: any[] } = {}
 ): string {

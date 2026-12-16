@@ -1,3 +1,4 @@
+import { escapeHtml as coreEscapeHtml } from '../../core/utils.js';
 import { buildSubjectStudyDistributionVisual } from '../../domain/planning/planning-visual-models.js';
 import { renderGroupedBarChart } from '../primitives/charts/charts.js';
 import { formatPlanMinutes } from '../../core/format-duration.js';
@@ -7,7 +8,7 @@ const fmt = formatPlanMinutes;
 export function renderStudyDistribution(
   model: Record<string, any>,
   {
-    escapeHtml = (s: string) => String(s ?? ''),
+    escapeHtml = coreEscapeHtml,
     subjects = [],
   }: { escapeHtml?: (s: string) => string; subjects?: any[] } = {}
 ): string {

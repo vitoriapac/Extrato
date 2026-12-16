@@ -269,7 +269,7 @@ test('SubjectsTabController - reordering, toggling and duplicating subjects', ()
   assert.ok(toasts.some(t => t.includes('Português (cópia)')));
 });
 
-test('SubjectsTabController - topic status lifecycle and review stats', () => {
+test('SubjectsTabController - topic status lifecycle', () => {
   const { doc, win } = createMockDom();
   const { context, state, historyEvents, getPersists } = createBaseContext(doc, win);
   const controller = createSubjectsTabController(/** @type {any} */ (context));
@@ -287,11 +287,6 @@ test('SubjectsTabController - topic status lifecycle and review stats', () => {
   assert.equal(topic.status, 'Concluído');
   assert.equal(topic.completionCount, 1);
   assert.equal(historyEvents[1].type, 'topic_completed');
-
-  // Refresh review stats from agenda
-  controller.refreshTopicReviewStats('top-1');
-  assert.equal(topic.reviewCount, 1);
-  assert.equal(topic.lastReviewedAt, '2026-01-10T12:00:00.000Z');
 });
 
 test('SubjectsTabController - subject dependency check and deletion protection', () => {

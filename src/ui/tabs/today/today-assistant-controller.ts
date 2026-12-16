@@ -1,3 +1,4 @@
+import { createClock } from '../../../core/clock.js';
 import { h } from 'preact';
 import { mountPreact } from '../../preact-mount.js';
 import type { ExecutionMode } from './TodayExecutionModeSwitch.js';
@@ -63,7 +64,7 @@ export function createTodayAssistantController({
     document: doc = typeof document !== 'undefined' ? document : (null as any),
     getState = () => ({}),
     isDemoMode = () => false,
-    todayISO = () => new Date().toISOString().slice(0, 10),
+    todayISO = createClock().today,
     nowISO = () => new Date().toISOString(),
     uid = (p = 'id') => `${p}_${Date.now()}`,
     scheduleSave = () => {},

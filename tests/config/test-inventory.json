@@ -4046,9 +4046,10 @@
         "node:test",
         "node:assert/strict",
         "../../src/ui/calendar/calendar-state.js",
-        "../../src/ui/calendar/calendar-controller.js"
+        "../../src/ui/calendar/calendar-controller.js",
+        "../../src/state/state-boundaries.js"
       ],
-      "staticTestDeclarations": 4,
+      "staticTestDeclarations": 6,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -10687,7 +10688,7 @@
         "../../src/domain/planning/planning-visual-models.js",
         "../../src/ui/primitives/charts/charts.js"
       ],
-      "staticTestDeclarations": 9,
+      "staticTestDeclarations": 10,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -13136,9 +13137,10 @@
         "node:test",
         "node:assert/strict",
         "../../src/ui/undoable.js",
-        "../../src/ui/tabs/reviews/reviews-tab-controller.js"
+        "../../src/ui/tabs/reviews/reviews-tab-controller.js",
+        "../../src/state/state-boundaries.js"
       ],
-      "staticTestDeclarations": 3,
+      "staticTestDeclarations": 4,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -14879,7 +14881,7 @@
         "node:assert/strict",
         "../../src/application/selectors/study-metrics-selectors.js"
       ],
-      "staticTestDeclarations": 1,
+      "staticTestDeclarations": 2,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

@@ -1,3 +1,5 @@
+import { escapeHtml as coreEscapeHtml } from '../../../core/utils.js';
+import { createClock } from '../../../core/clock.js';
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
 import { mountPreact } from '../../preact-mount.js';
@@ -110,11 +112,11 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
     formatHoras = (h: number) => `${h}h`,
     document: doc = typeof document !== 'undefined' ? document : (null as any),
     getState = () => ({}),
-    todayISO = () => new Date().toISOString().slice(0, 10),
+    todayISO = createClock().today,
     nowISO = () => new Date().toISOString(),
     uid = (p = 'id') => `${p}_${Date.now()}`,
-    escapeHtml = (s: string) => String(s ?? ''),
-    escapeAttr = (s: string) => String(s ?? ''),
+    escapeHtml = coreEscapeHtml,
+    escapeAttr = coreEscapeHtml,
     scheduleSave = () => {},
     showToast: _showToast = () => {},
     activateTab: _activateTab = () => {},

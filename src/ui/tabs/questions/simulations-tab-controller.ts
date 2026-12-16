@@ -1,3 +1,4 @@
+import { createClock } from '../../../core/clock.js';
 import { showQuestionsSection } from './questions-section-nav.js';
 import { revealEditingField } from './reveal-editing-field.js';
 import { h } from 'preact';
@@ -67,7 +68,7 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
   const uid =
     ctx.uid ||
     ((prefix: string) => `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
-  const todayISO = ctx.todayISO || (() => new Date().toISOString().slice(0, 10));
+  const todayISO = ctx.todayISO || (createClock().today);
   const escapeHtml =
     ctx.escapeHtml ||
     ((str: string) =>

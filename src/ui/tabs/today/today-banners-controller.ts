@@ -1,3 +1,4 @@
+import { createClock } from '../../../core/clock.js';
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
 import { mountPreact, unmountPreact } from '../../preact-mount.js';
@@ -32,7 +33,7 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
     document: doc = typeof document !== 'undefined' ? document : (null as any),
     getState = () => ({}),
     isDemoMode = () => false,
-    todayISO = () => new Date().toISOString().slice(0, 10),
+    todayISO = createClock().today,
     activateTab: _activateTab = () => {},
     whatIfController,
     getRevisoesUnificadas = () => [],

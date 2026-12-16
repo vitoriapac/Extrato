@@ -1,3 +1,4 @@
+import { createClock } from '../../core/clock.js';
 import { h } from 'preact';
 import { buildStrategicAchievements } from '../../application/achievements/build-strategic-achievements.js';
 import { mountPreact } from '../preact-mount.js';
@@ -64,7 +65,7 @@ export function createAchievementsController(options: AchievementsControllerOpti
     computeStreak,
     getActivityDates,
     intelligenceCandidates = () => [],
-    todayISO = () => new Date().toISOString().slice(0, 10),
+    todayISO = createClock().today,
   } = options;
 
   const escapeHtml = options.escapeHtml || defaultEscapeHtml;

@@ -1059,30 +1059,6 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
     });
   }
 
-  function completedReviewsForTopic(topicId: string) {
-    return (ctx.state.reviewAgenda || []).filter(
-      review => (review.topicId || review.topicRef) === topicId && review.status === 'Concluído'
-    );
-  }
-
-  function refreshTopicReviewStats(topicId: string): void {
-    const found = ctx.getTopicById(topicId);
-    if (!found) return;
-    const completed = completedReviewsForTopic(topicId);
-    const dates = completed
-      .map(review => review.completedAt)
-      .filter(Boolean)
-      .sort();
-    found.topic.reviewCount = completed.length;
-    found.topic.lastReviewedAt = dates.length ? dates[dates.length - 1] : null;
-  }
-
-  function refreshAllTopicReviewStats(): void {
-    (ctx.state.subjects || []).forEach((subject: Subject) =>
-      (subject.topics || []).forEach((topic: Topic) => refreshTopicReviewStats(topic.id))
-    );
-  }
-
   function markTopicCompleted(topic: Topic): void {
     const now = nowISO();
     if (!topic.firstCompletedAt) topic.firstCompletedAt = now;
@@ -1188,8 +1164,6 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
     updateTopic,
     updateTopicStatus,
     markTopicCompleted,
-    refreshTopicReviewStats,
-    refreshAllTopicReviewStats,
     addHistoryEvent,
     openNotesIds,
     subjectTopicPages,
