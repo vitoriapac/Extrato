@@ -95,7 +95,7 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
     ctx.uid ||
     ((prefix: string) => `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
   const nowISO = ctx.nowISO || (() => new Date().toISOString());
-  const todayISO = ctx.todayISO || (createClock().today);
+  const todayISO = ctx.todayISO || createClock().today;
   const escapeHtml =
     ctx.escapeHtml ||
     ((str: string) =>

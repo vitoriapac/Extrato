@@ -386,7 +386,10 @@ test('distribuição identifica negligência mascarada, status distintos, ação
 test('renderers de planejamento escapam texto mesmo sem escapeHtml no contexto', async () => {
   const { renderPlanImpactAlignment } =
     await import('../../src/ui/renderers/plan-impact-alignment-renderer.js');
-  const html = renderPlanImpactAlignment({ state: 'empty', reason: '<img src=x onerror=alert(1)>' });
+  const html = renderPlanImpactAlignment({
+    state: 'empty',
+    reason: '<img src=x onerror=alert(1)>',
+  });
   assert.doesNotMatch(html, /<img/);
   assert.match(html, /&lt;img/);
 });
