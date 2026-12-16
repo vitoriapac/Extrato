@@ -21,7 +21,12 @@ import { createApprovalTabController } from '../../ui/tabs/approval/approval-tab
 import { createDashboardTabController } from '../../ui/tabs/dashboard/dashboard-tab-controller.js';
 import { buildNextBestAction } from '../../application/diagnostics/build-next-best-action.js';
 import { buildDiagnosisPageModel } from '../../application/diagnostics/build-diagnosis-page-model.js';
-import { createPerformanceTabController } from '../../ui/tabs/performance/performance-tab-controller.js';
+import {
+  createPerformanceViewStore,
+  recordProgressSnapshot,
+} from '../../ui/tabs/performance/performance-view-store.js';
+import { createPerformanceController } from '../../ui/controllers/performance-controller.js';
+import { createLazyModule } from '../lazy-module.js';
 
 export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
   const {
@@ -89,7 +94,11 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
     recoveryController,
   } = analytics;
 
-  let performanceTabController: ReturnType<typeof createPerformanceTabController>;
+  // O estado de Desempenho mora aqui (eager): navegação e outras abas o usam antes de a aba carregar.
+  const performanceViewStore = createPerformanceViewStore({
+    document,
+    onSectionChange: () => render('desempenho'),
+  });
 
   createReportController({
     document,
@@ -158,8 +167,8 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
     escapeHtml,
     activeTabName,
     activateTab,
-    getPerformanceViewState: () => performanceTabController.getViewState(),
-    setPerformanceViewState: next => performanceTabController.setViewState(next),
+    getPerformanceViewState: performanceViewStore.get,
+    setPerformanceViewState: performanceViewStore.set,
     calculateStudyPlanPreview,
   });
   analysisNavigationController.bindEvents();
@@ -325,7 +334,7 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
     getTopicName,
     readinessResult: approvalReadinessService.readinessResult,
     computeApprovalMetrics: approvalReadinessService.computeApprovalMetrics,
-    recordProgressSnapshot: pct => performanceTabController.recordProgressSnapshot(pct),
+    recordProgressSnapshot: (pct: number) => recordProgressSnapshot(getState(), todayISO(), pct),
     selectSessionHistoryDate,
     planStartDate: studyMetricsSelectors.planStartDate,
     nowISO,
@@ -384,57 +393,92 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
     return value;
   };
 
-  performanceTabController = createPerformanceTabController({
+  // A aba Desempenho (gráficos, projeções, diagnóstico) carrega sob demanda, fora do pacote da abertura.
+  const performanceTab = createLazyModule(() =>
+    import('../../ui/tabs/performance/performance-tab-controller.js').then(m =>
+      m.createPerformanceTabController({
+        viewStore: performanceViewStore,
+        document,
+        window,
+        getState,
+        todayISO,
+        formatDatePt,
+        formatDecimal,
+        escapeHtml,
+        escapeAttr,
+        examEvidenceContext: studyMetricsSelectors.examEvidenceContext,
+        examScopedSubjects: studyMetricsSelectors.examScopedSubjects,
+        examScopedSimulations: studyMetricsSelectors.examScopedSimulations,
+        currentAchievementProjection,
+        achievementProjectionHistory,
+        recoveryController,
+        overdueCount: studyCandidateService.revisoesAtrasadas,
+        readinessResult: approvalReadinessService.readinessResult,
+        computeApprovalMetrics: approvalReadinessService.computeApprovalMetrics,
+        // Os mesmos candidatos (e a mesma pontuação) do Diagnóstico: uma fila de estudo só.
+        intelligenceCandidates: () => refreshStudyRecommendationItems().candidates,
+        // A ordem dos cards do Diagnóstico (a fila de estudo oficial), calculada com os mesmos insumos.
+        diagnosisOrder: diagnosisQueue,
+        getDailyPriority,
+        nextBestAction: () =>
+          buildNextBestAction({
+            recommendations: getCurrentStudyRecommendations(),
+            queueOrder: diagnosisQueue(),
+            activePlan: getLatestStudyPlan(),
+            weeklyCapacityMinutes: studyMetricsSelectors.weeklyStrategyCapacity(),
+          }),
+        entitySubjectId,
+        simuladoEffectiveCounts: studyMetricsSelectors.simuladoEffectiveCounts,
+        localDateFromTimestamp,
+        topicMasteryIndex: topicDiagnosisService.topicMasteryIndex,
+        topicRetentionScore: topicDiagnosisService.topicRetentionScore,
+        buildTopicExamProfile,
+        topicHistoryService: services.topicHistoryService,
+        analysisContextBanner: dest => analysisNavigationController.analysisContextBanner(dest),
+        renderExamIntelligenceSection,
+        projectionController,
+        renderProjectionScenarioResult,
+        applyConfirmedRecoveryPlan: async (sig: string) =>
+          feedbackRecoveryResult(await recoveryController.apply(sig)),
+        render: tab => render(tab),
+        activateTab,
+        activeSubjects,
+        subjectRadarModel: approvalReadinessService.subjectRadarModel,
+        isDemoMode: () =>
+          typeof isDemoMode === 'function' ? Boolean(isDemoMode()) : Boolean(isDemoMode),
+      })
+    )
+  );
+  const performanceTabController = {
+    ...performanceTab.methods(
+      c => c,
+      [
+        'renderPerformance',
+        'renderProgressChart',
+        'renderRadarDisciplinas',
+        'setRadarSubject',
+        'renderView',
+      ],
+      () => showToast('Não foi possível abrir Desempenho. Verifique a conexão e tente de novo.')
+    ),
+    getViewState: performanceViewStore.get,
+    setViewState: performanceViewStore.set,
+  };
+  // Atalhos e links "ver em Desempenho" de outras abas funcionam antes de a aba carregar.
+  createPerformanceController({
     document,
-    window,
-    getState,
-    todayISO,
-    formatDatePt,
-    formatDecimal,
-    escapeHtml,
-    escapeAttr,
-    examEvidenceContext: studyMetricsSelectors.examEvidenceContext,
-    examScopedSubjects: studyMetricsSelectors.examScopedSubjects,
-    examScopedSimulations: studyMetricsSelectors.examScopedSimulations,
-    currentAchievementProjection,
-    achievementProjectionHistory,
-    recoveryController,
-    overdueCount: studyCandidateService.revisoesAtrasadas,
-    readinessResult: approvalReadinessService.readinessResult,
-    computeApprovalMetrics: approvalReadinessService.computeApprovalMetrics,
-    // Os mesmos candidatos (e a mesma pontuação) do Diagnóstico: uma fila de estudo só.
-    intelligenceCandidates: () => refreshStudyRecommendationItems().candidates,
-    // A ordem dos cards do Diagnóstico (a fila de estudo oficial), calculada com os mesmos insumos.
-    diagnosisOrder: diagnosisQueue,
-    getDailyPriority,
-    nextBestAction: () =>
-      buildNextBestAction({
-        recommendations: getCurrentStudyRecommendations(),
-        queueOrder: diagnosisQueue(),
-        activePlan: getLatestStudyPlan(),
-        weeklyCapacityMinutes: studyMetricsSelectors.weeklyStrategyCapacity(),
-      }),
-    entitySubjectId,
-    simuladoEffectiveCounts: studyMetricsSelectors.simuladoEffectiveCounts,
-    localDateFromTimestamp,
-    topicMasteryIndex: topicDiagnosisService.topicMasteryIndex,
-    topicRetentionScore: topicDiagnosisService.topicRetentionScore,
-    buildTopicExamProfile,
-    topicHistoryService: services.topicHistoryService,
-    analysisContextBanner: dest => analysisNavigationController.analysisContextBanner(dest),
-    renderExamIntelligenceSection,
-    projectionController,
-    renderProjectionScenarioResult,
-    applyConfirmedRecoveryPlan: async (sig: string) =>
-      feedbackRecoveryResult(await recoveryController.apply(sig)),
-    render: tab => render(tab),
-    activateTab,
-    activeSubjects,
-    subjectRadarModel: approvalReadinessService.subjectRadarModel,
-    isDemoMode: () =>
-      typeof isDemoMode === 'function' ? Boolean(isDemoMode()) : Boolean(isDemoMode),
-  });
-  performanceTabController.registerController();
+    getViewState: performanceViewStore.get,
+    setViewState: performanceViewStore.set,
+    render: () => performanceTabController.renderView(),
+    activateTab: activateTab || (() => {}),
+    simulateScenario: (scenario: Record<string, unknown>) =>
+      projectionController ? projectionController.simulate(scenario) : null,
+    renderScenarioResult: (result: Record<string, unknown>) =>
+      renderProjectionScenarioResult(result, { escapeHtml }),
+    applyRecovery: async (signature: string) =>
+      feedbackRecoveryResult(await recoveryController.apply(signature)),
+  }).register();
+  performanceTab.preloadWhenIdle(window);
 
   return {
     revisoesAtrasadas: studyCandidateService.revisoesAtrasadas,

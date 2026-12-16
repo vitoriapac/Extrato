@@ -5,7 +5,6 @@ import { HtmlSlot } from '../../components/HtmlSlot.js';
 import { PerformancePageShell } from './PerformancePageShell.js';
 import {
   PROOF_SECTIONS,
-  createPerformanceViewState,
   resolvePerformanceRange,
   updatePerformanceViewState,
 } from '../../../application/performance/performance-view-state.js';
@@ -17,7 +16,6 @@ import {
 } from '../../performance/performance-page.js';
 import { PerformancePageNav } from '../../performance/PerformancePageNav.js';
 import { renderPerformanceSection } from '../../performance/render-performance-section.js';
-import { createPerformanceController } from '../../controllers/performance-controller.js';
 import { createPerformanceAnalyticsController } from '../../controllers/performance-analytics-controller.js';
 import { renderProgressChart as renderProgressChartView } from '../../renderers/study-charts-renderer.js';
 import { compareStudyBySleep } from '../../../domain/sleep-log.js';
@@ -27,6 +25,10 @@ import { buildShiftEnergyViewModel } from '../../../application/analytics/build-
 import { decorateTermHints } from '../../essential-mode.js';
 import { buildCutoffReference } from '../../../domain/analytics/cutoff-reference.js';
 import { routeOfSection, sectionFromRoute } from '../../performance/performance-route.js';
+import {
+  createPerformanceViewStore,
+  recordProgressSnapshot as recordProgressSnapshotInState,
+} from './performance-view-store.js';
 import { assessBeginner } from '../../../domain/analytics/beginner-gate.js';
 import { renderBeginnerState } from '../../performance/performance-beginner-state.js';
 import {
@@ -83,6 +85,8 @@ export interface PerformanceTabControllerDeps {
   activeSubjects?: () => any[];
   subjectRadarModel?: (subject: any) => any;
   isDemoMode?: () => boolean;
+  /** Estado de visão compartilhado com o bootstrap (seção, período, filtros). */
+  viewStore?: ReturnType<typeof createPerformanceViewStore>;
 }
 
 export function createPerformanceTabController(deps: PerformanceTabControllerDeps) {
@@ -92,17 +96,10 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
   const formatDatePt = deps.formatDatePt;
   const todayISO = deps.todayISO;
 
-  // URL por subaba: "#desempenho/diagnosis" abre a subaba direto; "#desempenho" abre a Visão geral.
-  const PERFORMANCE_SECTIONS = [
-    'overview',
-    'subjects',
-    'diagnosis',
-    'questions',
-    'simulations',
-    'exam',
-    'consistency',
-  ];
-  let performanceViewState = createPerformanceViewState();
+  // Estado de visão: o bootstrap passa o seu (lido antes de esta aba carregar); testes usam um próprio.
+  const viewStore =
+    deps.viewStore ??
+    createPerformanceViewStore({ document: doc, onSectionChange: () => renderView() });
   // Cruzar o ponto de quebra (celular × desktop) muda a geometria dos gráficos: desenha de novo.
   doc?.defaultView
     ?.matchMedia?.(`(max-width: ${NARROW_CHART_BREAKPOINT - 1}px)`)
@@ -112,29 +109,6 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
       )
         renderPerformance();
     });
-  const rawHashSection = /^#desempenho\/([a-z]+)/.exec(doc?.defaultView?.location?.hash || '')?.[1];
-  const hashSection = rawHashSection ? sectionFromRoute(rawHashSection) : rawHashSection;
-  // Voltar e URLs coladas mudam o hash sem recarregar: a seção acompanha.
-  doc?.defaultView?.addEventListener?.('hashchange', () => {
-    const hash = doc?.defaultView?.location?.hash || '';
-    if (!/^#desempenho(\/|$)/.test(hash)) return;
-    const nextRoute = /^#desempenho\/([a-z]+)/.exec(hash)?.[1];
-    const next = nextRoute ? sectionFromRoute(nextRoute) : 'overview';
-    if (!PERFORMANCE_SECTIONS.includes(next)) return;
-    // Endereço antigo ("#desempenho/exams") vira o novo, mesmo quando a seção já é a aberta.
-    const canonical = hash.replace(/^#desempenho\/[a-z]+/, `#desempenho/${routeOfSection(next)}`);
-    if (nextRoute && canonical !== hash)
-      doc?.defaultView?.history?.replaceState(null, '', canonical);
-    if (next === performanceViewState.section) return;
-    performanceViewState = updatePerformanceViewState(performanceViewState, { section: next });
-    if ((doc.querySelector('.tab-btn.active') as HTMLElement | null)?.dataset.tab === 'desempenho')
-      renderView();
-  });
-  if (hashSection && PERFORMANCE_SECTIONS.includes(hashSection)) {
-    performanceViewState = updatePerformanceViewState(performanceViewState, {
-      section: hashSection,
-    });
-  }
   // Dobras lembram se estavam abertas ao redesenhar (trocar período, filtro ou semana não as fecha).
   const foldMemory = new Map<string, boolean>();
   const foldKey = (section: string, fold: Element) =>
@@ -145,25 +119,11 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
   function renderView() {
     if (!deps.render) renderPerformance();
     else
-      deps.render(
-        performanceViewState.section === renderedSection ? 'desempenho-visao' : 'desempenho'
-      );
+      deps.render(viewStore.get().section === renderedSection ? 'desempenho-visao' : 'desempenho');
   }
 
   function recordProgressSnapshot(pct: number) {
-    const state = deps.getState();
-    const today = todayISO();
-    if (!state.progressHistory) state.progressHistory = [];
-    const existing = state.progressHistory.find((p: any) => p.date === today);
-    if (existing) {
-      existing.pct = pct;
-    } else {
-      state.progressHistory.push({ date: today, pct });
-    }
-    state.progressHistory.sort((a: any, b: any) => a.date.localeCompare(b.date));
-    if (state.progressHistory.length > 180) {
-      state.progressHistory = state.progressHistory.slice(-180);
-    }
+    recordProgressSnapshotInState(deps.getState(), todayISO(), pct);
   }
 
   function renderProgressChart() {
@@ -223,7 +183,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
     const target = doc.getElementById('performancePage');
     if (!target) return;
 
-    renderedSection = performanceViewState.section;
+    renderedSection = viewStore.get().section;
 
     const panel = doc.getElementById('panel-desempenho');
     const examHub = doc.getElementById('examIntelligenceHub');
@@ -256,15 +216,14 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
 
     const state = deps.getState();
     const today = todayISO();
-    const range = resolvePerformanceRange({ today, ...performanceViewState });
+    const range = resolvePerformanceRange({ today, ...viewStore.get() });
     const scope = deps.examEvidenceContext();
     const activeExamTags = state.examBlueprint?.activeExamTags || [];
     // Questões, Simulados e Inteligência da prova são seções de uma página só ("Provas"); a seção do estado
     // é só a âncora para a qual a página rola.
-    const examSection = PROOF_SECTIONS.includes(performanceViewState.section);
+    const examSection = PROOF_SECTIONS.includes(viewStore.get().section);
     const achievement =
-      (performanceViewState.section === 'overview' || examSection) &&
-      deps.currentAchievementProjection
+      (viewStore.get().section === 'overview' || examSection) && deps.currentAchievementProjection
         ? deps.currentAchievementProjection()
         : null;
 
@@ -375,23 +334,23 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
     // Em Provas só o bloco de Questões (dados pessoais) é gateado: Simulados tem o próprio estado vazio e a
     // Inteligência da prova é histórico da banca, que não depende do registro do aluno.
     const beginnerGate =
-      beginner.beginner && ['subjects', 'diagnosis'].includes(performanceViewState.section);
+      beginner.beginner && ['subjects', 'diagnosis'].includes(viewStore.get().section);
     const beginnerQuestions = beginner.beginner && examSection;
     // Análise de resultados mostra um painel por vez (Questões, Simulados ou Inteligência da prova): só o do painel
     // aberto é calculado e desenhado, e a rota diz qual é.
     const proofModels = examSection
       ? {
           questions:
-            beginnerQuestions || performanceViewState.section !== 'questions'
+            beginnerQuestions || viewStore.get().section !== 'questions'
               ? null
-              : buildModelFor({ ...performanceViewState, section: 'questions' }),
+              : buildModelFor({ ...viewStore.get(), section: 'questions' }),
           simulations:
-            performanceViewState.section === 'simulations'
-              ? buildModelFor({ ...performanceViewState, section: 'simulations' })
+            viewStore.get().section === 'simulations'
+              ? buildModelFor({ ...viewStore.get(), section: 'simulations' })
               : null,
         }
       : null;
-    const pageModel = examSection || beginnerGate ? null : buildModelFor(performanceViewState);
+    const pageModel = examSection || beginnerGate ? null : buildModelFor(viewStore.get());
 
     const renderOptions = {
       range,
@@ -401,9 +360,9 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
       escapeHtml,
       escapeAttr,
       targetScore: state.examBlueprint?.configuredAt ? state.examBlueprint.targetScore : null,
-      compareMode: performanceViewState.compareMode,
-      subjectView: performanceViewState.subjectView,
-      selectedQuestionSubjects: performanceViewState.selectedQuestionSubjects,
+      compareMode: viewStore.get().compareMode,
+      subjectView: viewStore.get().subjectView,
+      selectedQuestionSubjects: viewStore.get().selectedQuestionSubjects,
       // O que o plano semanal comporta (horas por dia × 60); sem horas cadastradas não há linha de capacidade.
       weeklyCapacityMinutes:
         Object.values(state.metas?.horasPorDia || {}).reduce<number>(
@@ -420,26 +379,26 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
     ]
       .map(
         ([key, label]) =>
-          `<button type="button" class="btn ghost small" data-performance-investigate="${key}" aria-pressed="${key === performanceViewState.section}">${label}</button>`
+          `<button type="button" class="btn ghost small" data-performance-investigate="${key}" aria-pressed="${key === viewStore.get().section}">${label}</button>`
       )
       .join('')}</div>`;
     const nothingYet =
-      performanceViewState.section === 'overview' &&
+      viewStore.get().section === 'overview' &&
       !(state.questoes || []).length &&
       !(state.studySessions || []).length &&
       !(state.simulados || []).length;
     panel?.toggleAttribute?.('data-performance-empty', nothingYet);
     const sectionHtml = beginnerGate
-      ? renderBeginnerState(performanceViewState.section, beginner)
+      ? renderBeginnerState(viewStore.get().section, beginner)
       : examSection
         ? proofIndex +
-          (performanceViewState.section === 'simulations'
+          (viewStore.get().section === 'simulations'
             ? proofBlock(
                 'simulations',
                 'Simulados',
                 renderPerformanceSection(proofModels!.simulations!, renderOptions)
               )
-            : performanceViewState.section === 'exam'
+            : viewStore.get().section === 'exam'
               ? proofBlock(
                   'exam',
                   'Inteligência da prova',
@@ -461,7 +420,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
         (event: Event) => {
           const fold = event.target as HTMLDetailsElement;
           if (fold?.tagName !== 'DETAILS' || !fold.closest('#performanceSectionContent')) return;
-          foldMemory.set(foldKey(performanceViewState.section, fold), fold.open);
+          foldMemory.set(foldKey(viewStore.get().section, fold), fold.open);
         },
         true
       );
@@ -483,11 +442,13 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
       if (navMount) {
         mountPreact(
           h(PerformancePageNav, {
-            activeSection: performanceViewState.section,
+            activeSection: viewStore.get().section,
             onSelectSection: (nextSection: string) => {
-              performanceViewState = updatePerformanceViewState(performanceViewState, {
-                section: nextSection,
-              });
+              viewStore.set(
+                updatePerformanceViewState(viewStore.get(), {
+                  section: nextSection,
+                })
+              );
               renderView();
             },
           }),
@@ -503,7 +464,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
         mountPreact(
           h(HtmlSlot, {
             html: renderPerformanceChromeHtml({
-              viewState: performanceViewState,
+              viewState: viewStore.get(),
               range,
               activeExamCount: (state.examBlueprint?.activeExamTags || []).length,
               filtersExpanded,
@@ -526,14 +487,14 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
         sectionContent.setAttribute('role', 'tabpanel');
         sectionContent.setAttribute(
           'aria-labelledby',
-          `performanceTab-${examSection ? 'questions' : performanceViewState.section}`
+          `performanceTab-${examSection ? 'questions' : viewStore.get().section}`
         );
         mountPreact(
           h(HtmlSlot, {
             html:
               fullSectionHtml ||
               renderPerformanceDefaultBody({
-                viewState: performanceViewState,
+                viewState: viewStore.get(),
                 escapeHtml,
                 escapeAttr,
               }),
@@ -551,7 +512,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
       mountPreact(
         h(HtmlSlot, {
           html: renderPerformancePage({
-            viewState: performanceViewState,
+            viewState: viewStore.get(),
             range,
             sectionHtml: fullSectionHtml,
             activeExamCount: (state.examBlueprint?.activeExamTags || []).length,
@@ -565,24 +526,24 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
 
     if (examSection) {
       // O hub da Inteligência da prova só entra na página quando o painel dela está aberto.
-      if (performanceViewState.section === 'simulations') {
+      if (viewStore.get().section === 'simulations') {
         syncCalibration();
       }
-      if (performanceViewState.section === 'exam') {
+      if (viewStore.get().section === 'exam') {
         target.querySelector('#examIntelligenceMount')?.append(examHub!);
         if (deps.renderExamIntelligenceSection) deps.renderExamIntelligenceSection();
       }
-    } else if (performanceViewState.section === 'overview') {
+    } else if (viewStore.get().section === 'overview') {
       const readinessMount = target.querySelector('#performanceReadinessMount');
       if (readinessMount && readinessCard) readinessMount.append(readinessCard);
-    } else if (performanceViewState.section === 'subjects') {
+    } else if (viewStore.get().section === 'subjects') {
       // Matriz, Balanço, Radar e Queda de retenção moraram aqui; agora ficam em Diagnóstico.
       // Evolução e progresso por disciplina saíram de Conquistas e esperam virar modos da Comparação.
       const progressMode = doc.getElementById('performanceProgressMode');
       const radarMode = doc.getElementById('performanceRadarMode');
       if (progressMode) target.querySelector('#compareModeProgressMount')?.append(progressMode);
       if (radarMode) target.querySelector('#compareModeRadarMount')?.append(radarMode);
-    } else if (performanceViewState.section === 'diagnosis') {
+    } else if (viewStore.get().section === 'diagnosis') {
       const diagnosisMount = target.querySelector('#performanceDiagnosisMount');
       if (diagnosisMount && todayAnalysisDetails) {
         // A subaba já é o disclosure: o bloco fica aberto e o resumo é ocultado por CSS.
@@ -599,7 +560,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
           if (node) gapsMount.append(node);
         }
       }
-    } else if (performanceViewState.section === 'consistency') {
+    } else if (viewStore.get().section === 'consistency') {
       const muralMount = target.querySelector('#performanceConsistencyMuralMount');
       if (muralMount && consistencyMural) muralMount.append(consistencyMural);
       // Tempo de estudo e extrato de sessões são registro de execução: moram em Ritmo e aderência.
@@ -608,25 +569,23 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
 
     for (const fold of (target.querySelectorAll?.('#performanceSectionContent details') ??
       []) as any) {
-      const remembered = foldMemory.get(foldKey(performanceViewState.section, fold));
+      const remembered = foldMemory.get(foldKey(viewStore.get().section, fold));
       if (remembered !== undefined && fold.open !== remembered) fold.open = remembered;
     }
 
     doc
       .getElementById('panel-desempenho')
-      ?.setAttribute?.('data-performance-view', performanceViewState.section);
+      ?.setAttribute?.('data-performance-view', viewStore.get().section);
     const win = doc.defaultView;
     if (win && /^#desempenho(\/|$)/.test(win.location.hash)) {
       // Âncora de bloco ("#desempenho/subjects/comparacao"): vale só na seção a que pertence.
       const anchored = /^#desempenho\/([a-z]+)\/([a-z0-9-]+)/.exec(win.location.hash);
       const block =
-        anchored && sectionFromRoute(anchored[1]) === performanceViewState.section
-          ? anchored[2]
-          : '';
+        anchored && sectionFromRoute(anchored[1]) === viewStore.get().section ? anchored[2] : '';
       const base =
-        performanceViewState.section === 'overview'
+        viewStore.get().section === 'overview'
           ? '#desempenho'
-          : `#desempenho/${routeOfSection(performanceViewState.section)}`;
+          : `#desempenho/${routeOfSection(viewStore.get().section)}`;
       const next = block
         ? `${base === '#desempenho' ? '#desempenho/overview' : base}/${block}`
         : base;
@@ -643,20 +602,22 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
       : '';
     const section = activeProofLabel || activeTabLabel;
     const statusText = section
-      ? `Mostrando ${section}${examSection || performanceViewState.section === 'diagnosis' ? '' : ` · ${range.label}`}.`
+      ? `Mostrando ${section}${examSection || viewStore.get().section === 'diagnosis' ? '' : ` · ${range.label}`}.`
       : '';
     if (status && status.textContent !== statusText) status.textContent = statusText;
 
     const dialog = target.querySelector('#performanceTopicDialog') as any;
     if (dialog && typeof dialog.showModal === 'function') {
       const opener = doc.activeElement as HTMLElement | null;
-      const openedTopicId = performanceViewState.topicId;
+      const openedTopicId = viewStore.get().topicId;
       dialog.addEventListener(
         'close',
         () => {
-          performanceViewState = updatePerformanceViewState(performanceViewState, {
-            topicId: null,
-          });
+          viewStore.set(
+            updatePerformanceViewState(viewStore.get(), {
+              topicId: null,
+            })
+          );
           if (opener?.isConnected) {
             opener.focus();
           } else if (openedTopicId) {
@@ -682,7 +643,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
       });
       const focus = (pageModel?.model as any)?.focusByShift;
       const periodFocus =
-        performanceViewState.section === 'consistency' && focus?.shifts
+        viewStore.get().section === 'consistency' && focus?.shifts
           ? {
               label: range.label,
               byShift: Object.fromEntries(
@@ -765,32 +726,8 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
     }
   }
 
-  function getViewState() {
-    return performanceViewState;
-  }
-
-  function setViewState(next: any) {
-    performanceViewState = next;
-  }
-
-  function registerController() {
-    if (!doc) return;
-    createPerformanceController({
-      document: doc,
-      getViewState,
-      setViewState,
-      render: renderView,
-      activateTab: deps.activateTab || (() => {}),
-      simulateScenario: (scenario: Record<string, any>) =>
-        deps.projectionController ? deps.projectionController.simulate(scenario) : null,
-      renderScenarioResult: (result: Record<string, any>) =>
-        deps.renderProjectionScenarioResult
-          ? deps.renderProjectionScenarioResult(result, { escapeHtml })
-          : '',
-      applyRecovery: (signature: string) =>
-        deps.applyConfirmedRecoveryPlan ? deps.applyConfirmedRecoveryPlan(signature) : undefined,
-    }).register();
-  }
+  const getViewState = viewStore.get;
+  const setViewState = viewStore.set;
 
   // A calibração da faixa mora dentro de "Como a faixa foi calculada", em Simulados. A origem fica estacionada e é
   // renderizada pelo controlador de Prontidão; a cópia acompanha quando ele redesenha.
@@ -816,7 +753,7 @@ export function createPerformanceTabController(deps: PerformanceTabControllerDep
     performanceScopedPlans,
     getViewState,
     setViewState,
-    registerController,
+    renderView,
     performanceAnalyticsController,
   };
 }

@@ -640,6 +640,10 @@ bootstrapAppRuntime({
         uiControllers,
       })
     : undefined,
+}).finally(() => {
+  // O rodapé nasce oculto no HTML: mostrado antes dos painéis, ele pulava quando o conteúdo entrava (CLS).
+  const footer = document.getElementById('appFooter');
+  if (footer) footer.hidden = false;
 });
 
 setupProgressiveNavigation({

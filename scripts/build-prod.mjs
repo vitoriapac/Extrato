@@ -57,6 +57,8 @@ const STATIC_DIRECTORIES = [
   'src/chunks',
 ];
 
+// app.css e tailwind.css sempre levam ?v=<hash> (ver build.mjs): cache de 1 ano. Os demais CSS
+// aparecem sem versão nas páginas públicas, então ficam com cache curto.
 const cloudflareHeaders = csp => `/*
   Content-Security-Policy: ${csp}; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
@@ -71,7 +73,22 @@ const cloudflareHeaders = csp => `/*
 /src/chunks/*
   Cache-Control: public, max-age=31536000, immutable
 
-/styles/*.css
+/styles/app.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/styles/tailwind.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/styles/tokens.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/styles/fonts.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/styles/print.css
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/styles/public-pages.css
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
 /assets/*

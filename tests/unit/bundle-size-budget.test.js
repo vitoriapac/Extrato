@@ -37,7 +37,8 @@ for (const [name, limit] of Object.entries(BUDGET_GZIP)) {
 // Em 2026-12-06: 670.360 com a prévia do ciclo vindo do gerador público; limite subiu 2.000.
 // Em 2026-12-11: 657.558 com os perfis de prova fora da abertura; limite desceu 8.000.
 // Em 2026-12-15: 479.802 -> 424.689 com Disciplinas e Revisões sob demanda; limite ~5% acima.
-const STARTUP_BUDGET_GZIP = 446_000;
+// Em 2026-12-16: 424.689 -> 368.121 com Desempenho sob demanda; limite ~5% acima.
+const STARTUP_BUDGET_GZIP = 386_000;
 
 test(`abertura do app (principal + pré-carregados) cabe em ${STARTUP_BUDGET_GZIP.toLocaleString('pt-BR')} bytes gzip`, () => {
   const index = readFileSync(resolve(root, 'index.html'), 'utf8');
