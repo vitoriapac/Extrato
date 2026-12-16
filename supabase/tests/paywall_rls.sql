@@ -196,6 +196,8 @@ DO $$
 DECLARE
   uid uuid := '00000000-0000-0000-0000-0000000000b2';
 BEGIN
+  -- Sem token de usuário (como o service_role): try_as deixa o token do último usuário na transação.
+  PERFORM set_config('request.jwt.claims', '', true);
   UPDATE public.profiles SET subscription_status = 'past_due', subscription_period_end = now() - interval '2 days' WHERE id = uid;
   ASSERT public.has_active_pro(uid), 'past_due dentro da tolerância mantém o Pro';
   UPDATE public.profiles SET subscription_period_end = now() - interval '4 days' WHERE id = uid;
