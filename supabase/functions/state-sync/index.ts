@@ -61,11 +61,15 @@ serveWithAlerts('state-sync', async (req: Request) => {
   }
 
   if (req.method === 'GET' && url.pathname.endsWith('/version')) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('user_study_states')
       .select('server_updated_at, checksum_sha256')
       .eq('user_id', user.id)
       .maybeSingle();
+    // Erro não pode virar "nuvem vazia": o app leria isso como nada salvo.
+    if (error) {
+      return Response.json({ error: 'Falha ao ler a versão da nuvem.' }, { status: 500, headers: CORS_HEADERS });
+    }
 
     return Response.json(
       {
@@ -122,11 +126,14 @@ serveWithAlerts('state-sync', async (req: Request) => {
   }
 
   if (req.method === 'GET' && url.pathname.endsWith('/pull')) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('user_study_states')
       .select('state_json, server_updated_at, checksum_sha256')
       .eq('user_id', user.id)
       .maybeSingle();
+    if (error) {
+      return Response.json({ error: 'Falha ao ler a nuvem.' }, { status: 500, headers: CORS_HEADERS });
+    }
 
     return Response.json(
       {

@@ -329,4 +329,52 @@ BEGIN
     'reexecução idempotente não soma redeems_count de novo';
 END $$;
 
+-- is_admin / has_active_pro: usuário logado só consulta o próprio id; sem token de usuário, livre.
+CREATE FUNCTION pg_temp.check_as(claims jsonb, expr text) RETURNS boolean LANGUAGE plpgsql AS $$
+DECLARE r boolean;
+BEGIN
+  PERFORM set_config('request.jwt.claims', COALESCE(claims::text, ''), true);
+  IF claims IS NOT NULL THEN EXECUTE format('SET LOCAL ROLE %I', claims ->> 'role'); END IF;
+  EXECUTE 'SELECT ' || expr INTO r;
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claims', '', true);
+  RETURN r;
+END $$;
+
+DO $$
+DECLARE
+  free_c jsonb := '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+  pro_c jsonb := '{"sub":"00000000-0000-0000-0000-0000000000b2","role":"authenticated"}';
+  admin_c jsonb := '{"sub":"00000000-0000-0000-0000-0000000000a9","role":"authenticated"}';
+  is_adm text := 'public.is_admin(''00000000-0000-0000-0000-0000000000a9'')';
+  pro_ok text := 'public.has_active_pro(''00000000-0000-0000-0000-0000000000b2'')';
+BEGIN
+  ASSERT NOT pg_temp.check_as(free_c, is_adm), 'usuário não descobre se outro id é admin';
+  ASSERT NOT pg_temp.check_as(free_c, pro_ok), 'usuário não descobre se outro id é Pro';
+  ASSERT pg_temp.check_as(admin_c, is_adm), 'admin confirma o próprio papel';
+  ASSERT pg_temp.check_as(pro_c, pro_ok), 'Pro confirma o próprio plano';
+  ASSERT pg_temp.check_as(NULL, is_adm), 'sem token de usuário (service_role, cron) consulta qualquer id';
+  ASSERT pg_temp.check_as(NULL, pro_ok), 'sem token de usuário consulta qualquer Pro';
+END $$;
+
+-- join_pro_waitlist: visitante tem teto de 30 e-mails novos por hora; e-mail repetido e conta logada passam.
+INSERT INTO public.pro_waitlist (email)
+SELECT 'teto' || g || '@t.test' FROM generate_series(1, 30) g;
+DO $$
+DECLARE
+  anon_c jsonb := '{"role":"anon"}';
+BEGIN
+  PERFORM set_config('request.jwt.claims', anon_c::text, true);
+  SET LOCAL ROLE anon;
+  BEGIN
+    PERFORM public.join_pro_waitlist('novo@t.test');
+    RAISE EXCEPTION 'passou do teto';
+  EXCEPTION WHEN SQLSTATE '54000' THEN NULL;
+  END;
+  PERFORM public.join_pro_waitlist('teto1@t.test');
+  RESET ROLE;
+  ASSERT pg_temp.try_as('00000000-0000-0000-0000-0000000000a1', 'SELECT public.join_pro_waitlist(''logado@t.test'')') = 'ok',
+    'conta logada não entra no teto de visitantes';
+END $$;
+
 ROLLBACK;
