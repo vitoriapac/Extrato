@@ -14,4 +14,14 @@
   } catch (e) {
     document.documentElement.setAttribute('data-theme', 'light');
   }
+  // Primeira visita: o cartão de boas-vindas que já vem no HTML aparece sem esperar o JS (LCP).
+  // Com dados salvos, demonstração ou outra aba no endereço, ele some antes da primeira pintura.
+  try {
+    var returning = !!location.search || !/^(#dashboard)?$/.test(location.hash);
+    for (var i = 0; !returning && i < localStorage.length; i++)
+      if (/^bb-premium-(study-|mode)/.test(localStorage.key(i) || '')) returning = true;
+    if (returning) document.documentElement.setAttribute('data-returning', '');
+  } catch (e) {
+    document.documentElement.setAttribute('data-returning', '');
+  }
 })();
