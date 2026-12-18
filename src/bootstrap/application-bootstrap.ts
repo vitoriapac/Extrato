@@ -99,6 +99,7 @@ export function setupApplicationLifecycle(config: ApplicationLifecycleConfig): v
 
     const funnelEvents = new Set<TelemetryEventName>([
       'landing_cta_click',
+      'onboarding_step',
       'study_session_completed',
       'paywall_opened',
       'pro_trial_started',

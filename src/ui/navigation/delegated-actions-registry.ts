@@ -202,6 +202,7 @@ export function buildDelegatedActionHandlers(
       c.studyPlan?.calculateDailyPlanPreview?.(...args),
     clearDailyPlanPreview: (...args: unknown[]) => c.studyPlan?.clearDailyPlanPreview?.(...args),
     openAvailabilityAdjust: (...args: unknown[]) => c.studyPlan?.openAvailabilityAdjust?.(...args),
+    openGuidedOnboarding: () => c.onboarding?.openGuidedOnboarding?.(),
     openOnboardingContent: () => c.onboarding?.openGuidedOnboarding?.({ step: 'content' }),
     setRoadmapExamDate: (...args: unknown[]) => c.studyPlan?.setRoadmapExamDate?.(...args),
     openGoalsAdjust: (...args: unknown[]) => c.studyPlan?.openGoalsAdjust?.(...args),

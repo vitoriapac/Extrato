@@ -166,6 +166,17 @@ export function GuidedTourPopover({
               {step.message}
             </p>
 
+            {step.terms?.length ? (
+              <dl className="guided-tour-terms m-0 grid gap-1.5 rounded border border-on-brand/20 p-2.5 text-xs leading-relaxed">
+                {step.terms.map(([term, meaning]) => (
+                  <div key={term}>
+                    <dt className="inline font-semibold text-on-brand">{term}: </dt>
+                    <dd className="inline m-0 text-on-brand/85">{meaning}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+
             {showWarmupCta && onWarmupAction && (
               <div className="pt-1">
                 <Button

@@ -1,12 +1,14 @@
 export interface GuidedTourStep {
   id: string;
   order: number;
-  tab: 'dashboard' | 'hoje' | 'questoes' | 'desempenho' | 'metas';
+  tab: 'dashboard' | 'hoje' | 'questoes' | 'desempenho' | 'metas' | 'agenda';
   selector: string;
   title: string;
   message: string;
   badgeLabel?: string;
   ctaAction?: 'start-warmup' | 'finish';
+  /** Glossário da parada: termos que o iniciante encontra nesta tela, em uma frase cada. */
+  terms?: ReadonlyArray<readonly [term: string, meaning: string]>;
 }
 
 export interface GuidedTourState {
@@ -59,6 +61,13 @@ export const GUIDED_TOUR_STEPS: readonly GuidedTourStep[] = Object.freeze([
     message:
       'Veja sua evolução de Prontidão, compare períodos e descubra onde você ganha mais pontos por hora investida.',
     badgeLabel: '4 de 5 · Desempenho',
+    terms: [
+      [
+        'Prontidão',
+        'Um resumo de 0 a 100 do quanto do edital você cobriu e domina. Não é chance de aprovação.',
+      ],
+      ['Evidência', 'Quanto dado sustenta um número. Com pouco registro, a leitura é provisória.'],
+    ],
   },
   {
     id: 'weekly-planning',
@@ -104,37 +113,71 @@ export const ESSENTIAL_TOUR_STEPS: readonly GuidedTourStep[] = Object.freeze([
   },
 ]);
 
+// Um passo por parte do ciclo diário: planejar, estudar, registrar, revisar, voltar amanhã.
 export const NEW_USER_TOUR_STEPS: readonly GuidedTourStep[] = Object.freeze([
   {
     id: 'today-execution',
     order: 1,
     tab: 'hoje',
     selector: '.plano-hoje-card .plano-item, .plano-hoje-card',
-    title: 'Comece pelo plano de hoje',
+    title: 'Todo dia começa aqui',
     message:
-      'Cada bloco já vem com tempo e prioridade calculados para caber na sua rotina. Basta iniciar para abrir o cronômetro.',
-    badgeLabel: '1 de 3 · Hoje',
+      'Esta é a lista do que estudar hoje. O tempo de cada atividade já cabe nas horas que você informou.',
+    badgeLabel: '1 de 5 · Hoje',
+    terms: [
+      ['Estudar o tópico', 'A parte de teoria: ler, assistir ou resumir o conteúdo.'],
+      ['Questões', 'Resolver exercícios do tópico para fixar e medir o que aprendeu.'],
+    ],
   },
   {
     id: 'first-session-warmup',
     order: 2,
     tab: 'hoje',
     selector: '#firstStepsMissionCard, #study-timer',
-    title: 'Dê o primeiro passo em 15 min',
+    title: 'Estude com o cronômetro',
     message:
-      'Sem pressão: use o Aquecimento de 15 min ou a 1ª atividade. Cada minuto estudado entra no extrato e agenda revisões.',
-    badgeLabel: '2 de 3 · Primeiros Passos',
+      'Clique em Iniciar numa atividade do plano. Ao parar o cronômetro, os minutos ficam registrados sozinhos.',
+    badgeLabel: '2 de 5 · Cronômetro',
+  },
+  {
+    id: 'questions-log',
+    order: 3,
+    tab: 'questoes',
+    selector: '#panel-questoes .section-head',
+    title: 'Anote acertos e erros',
+    message:
+      'Depois de resolver questões, registre quantas acertou. É assim que o app descobre onde você precisa de mais tempo.',
+    badgeLabel: '3 de 5 · Questões',
+  },
+  {
+    id: 'agenda-reviews',
+    order: 4,
+    tab: 'agenda',
+    selector: '#panel-agenda .page-header',
+    title: 'As revisões vêm até você',
+    message:
+      'Ao concluir um tópico, o app agenda revisões para 1, 7 e 30 dias depois. Elas aparecem no Hoje no dia certo.',
+    badgeLabel: '4 de 5 · Agenda',
+    terms: [
+      [
+        'Revisão espaçada',
+        'Rever o conteúdo em intervalos crescentes para não esquecer o que já estudou.',
+      ],
+    ],
   },
   {
     id: 'overview-action',
-    order: 3,
+    order: 5,
     tab: 'dashboard',
     selector: '#overviewNextAction',
-    title: 'Sempre uma única próxima ação',
+    title: 'Na dúvida, siga a próxima ação',
     message:
-      'Ao voltar nos próximos dias, a Visão Geral destaca sua prioridade nº 1 cruzando edital, erros e revisões.',
-    badgeLabel: '3 de 3 · Visão Geral',
+      'Nos próximos dias, a Visão geral mostra uma única prioridade, escolhida pelo peso na prova, pelos seus erros e pelas revisões.',
+    badgeLabel: '5 de 5 · Visão geral',
     ctaAction: 'start-warmup',
+    terms: [
+      ['Peso na prova', 'Quanto o tópico costuma cair. Tópicos com mais peso ganham prioridade.'],
+    ],
   },
 ]);
 

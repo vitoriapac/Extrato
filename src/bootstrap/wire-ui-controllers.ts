@@ -1,3 +1,5 @@
+import { isFirstRun } from '../application/onboarding/build-first-steps-mission.js';
+import { dismissFirstVisitTip, syncFirstVisitTip } from '../ui/components/first-visit-tip.js';
 import { trapModalTab } from '../ui/accessibility.js';
 import { NOTEBOOK_HASH } from '../ui/controllers/error-notebook-controller.js';
 import { parseLocalDate } from '../core/date-utils.js';
@@ -156,6 +158,12 @@ export function wireUiControllers(deps: WireUiControllersDeps) {
       if (tab === 'questoes' && !reuse) showQuestionsSection(document, 'questoes');
       if (deps.renderTab) deps.renderTab(tab, reuse);
       else render(tab);
+      const state = deps.getState() || {};
+      // Primeiro acesso: o CSS esconde blocos vazios e adia o aviso de métricas até existir um plano.
+      document.body.classList.toggle('is-first-run', isFirstRun(state));
+      syncFirstVisitTip(document, tab, {
+        isBeginner: !state.studySessions?.length && !state.questoes?.length,
+      });
     },
     onResetLists: resetRecordListLimits,
     trapModalTab: event => trapModalTab(event, []),
@@ -164,6 +172,14 @@ export function wireUiControllers(deps: WireUiControllersDeps) {
   });
   const activateTab = (tabName: string, updateHash = true) =>
     tabRouter.activateTab(tabName, updateHash);
+  document.addEventListener('click', event => {
+    const button = (event.target as Element | null)?.closest?.<HTMLElement>(
+      '[data-first-visit-tip-dismiss]'
+    );
+    if (!button) return;
+    dismissFirstVisitTip(button.dataset.firstVisitTipDismiss || '');
+    button.closest('[data-first-visit-tip]')?.remove();
+  });
   // Link para "#questoes/caderno" com a aba já aberta: o roteador não reativa a aba, então o Caderno abre aqui.
   window.addEventListener?.('hashchange', () => {
     const notebook = practiceUi?.errorNotebookController;

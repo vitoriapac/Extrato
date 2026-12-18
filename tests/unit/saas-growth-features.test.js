@@ -470,6 +470,13 @@ test('novos componentes SaaS renderizam acessíveis, com tokens e zero emojis', 
   );
   assert.match(meterHtml, /role="progressbar"/);
   assert.match(meterHtml, /7 de 8 disciplinas ativas no plano Gratuito/);
+  const farMeter = { kind: 'subject', current: 1, limit: 8, percent: 13, nearLimit: false };
+  assert.equal(
+    renderToString(
+      h(PlanLimitMeter, { meter: { ...farMeter, atLimit: false }, onOpenUpgrade() {} })
+    ),
+    ''
+  );
   assert.equal(emojiRegex.test(meterHtml), false);
 
   const previewHtml = renderToString(

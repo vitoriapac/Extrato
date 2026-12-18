@@ -65,6 +65,13 @@ export function PlanRoadmap({
       <h4 class="plan-roadmap__title" id="planRoadmapTitle">
         Monte seu plano em 4 passos
       </h4>
+      {/* Mesmo caminho do cartão de boas-vindas: o assistente retoma do passo que falta. */}
+      <p class="plan-roadmap__guided">
+        Prefere ir passo a passo?{' '}
+        <button class="btn ghost small" type="button" data-delegated-click="openGuidedOnboarding()">
+          Fazer no assistente guiado
+        </button>
+      </p>
       <ol class="plan-roadmap__steps">
         {steps.map((step, index) => (
           <li

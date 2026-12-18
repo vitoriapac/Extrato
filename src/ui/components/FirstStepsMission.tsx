@@ -1,5 +1,8 @@
 import type { JSX } from 'preact';
-import type { FirstStepsMissionModel } from '../../application/onboarding/build-first-steps-mission.js';
+import type {
+  FirstStepsMissionModel,
+  MissionItem,
+} from '../../application/onboarding/build-first-steps-mission.js';
 import { Card } from '../primitives/card.js';
 import { Button } from '../primitives/button.js';
 import { ProgressBar } from '../primitives/progress-bar.js';
@@ -7,7 +10,7 @@ import { Badge } from '../primitives/badge.js';
 import { Icon } from '../primitives/icon.js';
 
 // O título acompanha o próximo passo pendente, para não pedir "comece" a quem já estudou.
-const MISSION_COPY: Record<'plan' | 'session' | 'questions', { title: string; text: string }> = {
+const MISSION_COPY: Record<MissionItem['id'], { title: string; text: string }> = {
   plan: {
     title: 'Monte seu plano de estudos',
     text: 'Com objetivo, rotina e matérias, o Extrato mostra o que estudar a cada dia.',
@@ -19,6 +22,14 @@ const MISSION_COPY: Record<'plan' | 'session' | 'questions', { title: string; te
   questions: {
     title: 'Falta um passo: registre questões',
     text: 'Sua primeira sessão já conta. Com questões registradas, o diagnóstico passa a medir seu acerto.',
+  },
+  review: {
+    title: 'Primeiros passos concluídos!',
+    text: 'Agora, os marcos da primeira semana: revisar o que estudou e fechar a semana.',
+  },
+  'weekly-close': {
+    title: 'Falta fechar sua primeira semana',
+    text: 'O fechamento mostra o que saiu do plano e ajusta a próxima semana ao seu ritmo real.',
   },
 };
 
@@ -74,7 +85,7 @@ export function FirstStepsMission({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-default pb-2">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase text-secondary">
-              PRIMEIROS PASSOS NA PRÁTICA
+              {model.stage === 2 ? 'PRÓXIMOS MARCOS' : 'PRIMEIROS PASSOS NA PRÁTICA'}
             </span>
             <Badge variant="info">
               {model.completedCount} de {model.totalCount} concluídos
@@ -173,7 +184,10 @@ export function FirstStepsMission({
                   </div>
                 </div>
 
-                {!isDone && (
+                {!isDone && mission.locked && (
+                  <span className="text-xs text-secondary">Depois do plano</span>
+                )}
+                {!isDone && !mission.locked && (
                   <div className="flex flex-wrap items-center gap-2">
                     {Boolean(mission.quickAction && mission.quickActionLabel) && (
                       <Button

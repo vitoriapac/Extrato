@@ -1,3 +1,4 @@
+import { trackOnboardingStep } from '../../application/telemetry/onboarding-funnel.js';
 import {
   buildOnboardingViewModel,
   isValidOnboardingTopic,
@@ -78,6 +79,7 @@ export interface OnboardingModalControllerDependencies {
   onStructuredImport?: () => void;
   updateExamBlueprint?: (field: string, val: any, opts?: any) => void;
   updateMetaHoursDay?: (day: string, hours: string, opts?: any) => void;
+  onPlanCreated?: () => void;
 }
 
 export function createOnboardingModalController(deps: OnboardingModalControllerDependencies) {
@@ -251,6 +253,8 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     syncDialogOpen(document as unknown as Document, 'guidedOnboardingOverlay', open);
   }
 
+  let lastTrackedStep: string | null = null;
+
   function renderGuidedOnboarding() {
     const entry = document.getElementById('guidedOnboarding');
     if (mountNode && lastModalOpen === null) {
@@ -292,6 +296,12 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       return;
     }
     syncGuidedModal(modalOpen);
+    // Funil: cada etapa vista conta uma vez por abertura do assistente.
+    if (!modalOpen) lastTrackedStep = null;
+    else if (uiState.onboarding.currentStep !== lastTrackedStep) {
+      lastTrackedStep = uiState.onboarding.currentStep;
+      trackOnboardingStep(`wizard_${lastTrackedStep}`);
+    }
     if (modalOpen && (!wasOpen || lastModalOpen === false)) {
       requestFrame(() => {
         const currentOverlay = document.getElementById('guidedOnboardingOverlay');
@@ -559,6 +569,7 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       return;
     }
     confirmStudyPlan();
+    trackOnboardingStep('plan_created');
     calculateDailyPlanPreview();
     const dailyPreview = getDailyPlanPreview();
     if (dailyPreview?.state === 'proposal') confirmDailyPlanPreview();
@@ -575,6 +586,8 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
         document.querySelector<HTMLElement>('#firstStepsMission button') ||
         document.querySelector<HTMLElement>('#planoHojeContent .btn');
       target?.focus?.({ preventScroll: true });
+      // O tour devolve o foco a este alvo ao terminar.
+      deps.onPlanCreated?.();
     });
   }
 

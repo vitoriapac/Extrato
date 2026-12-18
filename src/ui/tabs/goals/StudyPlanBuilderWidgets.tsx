@@ -328,17 +328,6 @@ export function StudyPlanRoadmapView({
         hasContent={hasContent}
         hasPlan={hasPlan}
       />
-      <p class="study-plan-more">
-        <button
-          class="btn tertiary"
-          type="button"
-          data-advanced="Simulador de Cenários — E se?"
-          data-advanced-key="e-se"
-          data-delegated-click="openWhatIfSimulator()"
-        >
-          Simular &quot;E se?&quot;
-        </button>
-      </p>
     </>
   );
 }

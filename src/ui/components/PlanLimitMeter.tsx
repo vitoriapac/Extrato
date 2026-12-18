@@ -10,14 +10,15 @@ export interface PlanLimitMeterProps {
 }
 
 /**
- * Medidor discreto da cota no plano Gratuito (disciplinas ou flashcards) com atalho suave ao Pro.
+ * Medidor da cota no plano Gratuito (disciplinas ou flashcards), só perto do limite, com atalho ao Pro.
  */
 export function PlanLimitMeter({
   meter,
   onOpenUpgrade,
   className = '',
 }: PlanLimitMeterProps): JSX.Element | null {
-  if (!meter) return null;
+  // Longe do limite (menos de 75% da cota) o medidor só seria propaganda para quem está começando.
+  if (!meter?.nearLimit) return null;
 
   const noun = meter.kind === 'subject' ? 'disciplinas ativas' : 'flashcards no caderno';
   const statusText = meter.atLimit

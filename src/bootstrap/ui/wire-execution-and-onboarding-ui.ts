@@ -1,3 +1,4 @@
+import { selectPlanningSubtab } from '../../ui/planning-subtabs.js';
 import { DIFFICULTY_OPTIONS } from '../../state/schema.js';
 import { formatDuration, formatPlanMinutes } from '../../core/format-duration.js';
 import { needsMaintenance } from '../../domain/study-eligibility.js';
@@ -224,6 +225,11 @@ export function wireExecutionAndOnboardingUi(deps: Record<string, any>) {
         if (!(getState().questoes || []).length) {
           (document.getElementById('addQuestaoRowBtn') as HTMLElement | null)?.click();
         }
+      } else if (action === 'open-agenda') {
+        activateTab('agenda');
+      } else if (action === 'open-weekly-close') {
+        activateTab('metas');
+        selectPlanningSubtab('fechamento', { doc: document, updateHash: true });
       } else if (action === 'start-quick-warmup') {
         const plan = todayTabController.todayDailyStudyPlan();
         const first = plan?.items?.find(
@@ -376,6 +382,7 @@ export function wireExecutionAndOnboardingUi(deps: Record<string, any>) {
       goalsBlueprintService.updateExamBlueprint(field as any, val, opts),
     updateMetaHoursDay: (day: string, hours: string, opts?: any) =>
       goalsBlueprintService.updateMetaHoursDay(day, hours, opts),
+    onPlanCreated: () => guidedTourController?.startIfNew(),
   };
   const onboardingModule = createLazyModule(() =>
     import('../../features/onboarding/onboarding-modal-controller.js').then(module => {

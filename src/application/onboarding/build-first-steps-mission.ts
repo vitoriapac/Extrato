@@ -1,5 +1,5 @@
 export interface MissionItem {
-  id: 'plan' | 'session' | 'questions';
+  id: 'plan' | 'session' | 'questions' | 'review' | 'weekly-close';
   label: string;
   description: string;
   done: boolean;
@@ -7,11 +7,15 @@ export interface MissionItem {
   ctaAction: string;
   quickActionLabel?: string;
   quickAction?: string;
+  /** Sem plano, estudar e registrar ainda não têm o que usar: a missão aparece sem botões. */
+  locked?: boolean;
 }
 
 export interface FirstStepsMissionModel {
   visible: boolean;
   canRestore: boolean;
+  /** 1: primeiros passos do dia 1; 2: marcos dos dias seguintes (revisão e fechamento). */
+  stage: 1 | 2;
   completedCount: number;
   totalCount: number;
   progressPercent: number;
@@ -19,26 +23,45 @@ export interface FirstStepsMissionModel {
   activeMission: MissionItem | null;
 }
 
+interface PlanState {
+  studyPlans?: unknown[];
+  dailyPlans?: Array<{ items?: unknown[] } | null>;
+  studySessions?: unknown[];
+  questoes?: unknown[];
+}
+
+/** Mesma regra do assistente de configuração: o plano diário automático não conta. */
+export function hasStudyPlan(state: PlanState): boolean {
+  return Array.isArray(state.studyPlans)
+    ? state.studyPlans.length > 0
+    : (state.dailyPlans || []).some(p => Array.isArray(p?.items) && p.items.length > 0);
+}
+
+/** Primeiro acesso: sem plano e sem nada registrado. Telas mostram só o essencial. */
+export function isFirstRun(state: PlanState): boolean {
+  return !hasStudyPlan(state) && !state.studySessions?.length && !state.questoes?.length;
+}
+
 export function buildFirstStepsMission({
   hasPlan = false,
   sessionsCount = 0,
   questionsCount = 0,
+  reviewsDoneCount = 0,
+  weeklyClosesCount = 0,
   dismissed = false,
 }: {
   hasPlan?: boolean;
   sessionsCount?: number;
   questionsCount?: number;
+  reviewsDoneCount?: number;
+  weeklyClosesCount?: number;
   dismissed?: boolean;
 } = {}): FirstStepsMissionModel {
-  const hasSession = sessionsCount > 0;
-  const hasQuestions = questionsCount > 0;
-  const allComplete = hasPlan && hasSession && hasQuestions;
-
-  const missions: readonly MissionItem[] = Object.freeze([
+  const firstSteps: readonly MissionItem[] = [
     {
       id: 'plan',
       label: 'Criar seu primeiro plano semanal',
-      description: 'Defina objetivo, disponibilidade e matérias no assistente.',
+      description: 'Responda 4 perguntas: prova, horas por dia, matérias e prévia.',
       done: hasPlan,
       ctaLabel: 'Configurar plano',
       ctaAction: 'open-onboarding',
@@ -47,7 +70,8 @@ export function buildFirstStepsMission({
       id: 'session',
       label: 'Concluir a 1ª sessão no cronômetro',
       description: 'Inicie sua primeira atividade guiada e credite os minutos no plano.',
-      done: hasSession,
+      done: sessionsCount > 0,
+      locked: !hasPlan,
       ctaLabel: 'Iniciar 1ª atividade',
       ctaAction: 'start-first-session',
       quickActionLabel: 'Aquecimento (15 min)',
@@ -57,18 +81,42 @@ export function buildFirstStepsMission({
       id: 'questions',
       label: 'Registrar ou importar sua 1ª bateria de questões',
       description: 'Lançamento manual ou importação de relatório CSV do QConcursos/Tec.',
-      done: hasQuestions,
+      done: questionsCount > 0,
+      locked: !hasPlan,
       ctaLabel: 'Registrar questões',
       ctaAction: 'open-questions',
     },
-  ]);
+  ];
+  const nextMilestones: readonly MissionItem[] = [
+    {
+      id: 'review',
+      label: 'Fazer sua 1ª revisão',
+      description: 'Conclua um tópico em Disciplinas: a revisão aparece em Hoje 1 dia depois.',
+      done: reviewsDoneCount > 0,
+      ctaLabel: 'Ver revisões',
+      ctaAction: 'open-agenda',
+    },
+    {
+      id: 'weekly-close',
+      label: 'Fechar sua 1ª semana',
+      description: 'No fim da semana, compare o planejado com o feito e ajuste a próxima.',
+      done: weeklyClosesCount > 0,
+      ctaLabel: 'Abrir fechamento',
+      ctaAction: 'open-weekly-close',
+    },
+  ];
 
+  const stage = firstSteps.every(m => m.done) ? 2 : 1;
+  const missions = Object.freeze(stage === 1 ? firstSteps : nextMilestones);
   const completedCount = missions.filter(m => m.done).length;
   const activeMission = missions.find(m => !m.done) || null;
+  const pending = Boolean(activeMission);
 
   return Object.freeze({
-    visible: hasPlan && !allComplete && !dismissed,
-    canRestore: hasPlan && !allComplete && dismissed,
+    // Visível desde o 1º acesso: o Hoje sem plano mostra o caminho inteiro, com o plano como passo 1.
+    visible: pending && !dismissed,
+    canRestore: pending && dismissed,
+    stage,
     completedCount,
     totalCount: missions.length,
     progressPercent: Math.round((completedCount / missions.length) * 100),

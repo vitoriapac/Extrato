@@ -14,7 +14,7 @@ export function TodayPlanEmptyState({
     return (
       <>
         <div class="upcoming-empty">
-          Ainda não há o que distribuir hoje. Cadastre disciplinas e tópicos ou ajuste suas horas
+          Ainda não há o que distribuir hoje. Monte seu plano (4 perguntas) ou ajuste suas horas
           disponíveis.
         </div>
         {hasSubjects ? (
@@ -22,9 +22,13 @@ export function TodayPlanEmptyState({
             Ajustar horas em Planejamento
           </a>
         ) : (
-          <a class="btn ghost small" href="#disciplinas">
-            Cadastrar disciplinas
-          </a>
+          <button
+            class="btn ghost small"
+            type="button"
+            data-delegated-click="openGuidedOnboarding()"
+          >
+            Montar meu plano
+          </button>
         )}
       </>
     );
@@ -42,9 +46,9 @@ export function TodayPlanEmptyState({
   return (
     <>
       <div class="upcoming-empty">Confirme um plano para organizar as atividades de hoje.</div>
-      <a class="btn ghost small" href="#planejamento">
+      <button class="btn ghost small" type="button" data-delegated-click="openGuidedOnboarding()">
         Montar meu plano
-      </a>
+      </button>
     </>
   );
 }

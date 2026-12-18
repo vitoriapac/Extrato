@@ -571,7 +571,7 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
       container.parentNode.insertBefore(meterMount, container);
     }
     if (meterMount) {
-      if (meter) {
+      if (meter?.nearLimit) {
         meterMount.hidden = false;
         mountPreact(
           h(PlanLimitMeter, {

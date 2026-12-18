@@ -1,3 +1,4 @@
+import { trackOnboardingStep } from '../../../application/telemetry/onboarding-funnel.js';
 import { createClock } from '../../../core/clock.js';
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
@@ -5,6 +6,8 @@ import { mountPreact, unmountPreact } from '../../preact-mount.js';
 import { FirstStepsMission } from '../../components/FirstStepsMission.js';
 import {
   buildFirstStepsMission,
+  hasStudyPlan,
+  isFirstRun,
   type FirstStepsMissionModel,
 } from '../../../application/onboarding/build-first-steps-mission.js';
 import { buildFinalStretchBanner } from '../../../domain/planning/final-stretch-policy.js';
@@ -42,6 +45,8 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
   } = ctx;
 
   let demoFirstStepsDismissed = false;
+  // Progresso visto na última renderização: só comemora o que mudou nesta visita, não ao recarregar.
+  let lastMissionProgress: number | null = null;
 
   function renderFirstStepsMissionHtml(model: FirstStepsMissionModel): string {
     if (!model.visible && !model.canRestore) return '';
@@ -130,11 +135,9 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
     const state = getState();
     const dismissed = isFirstStepsDismissed();
 
-    // Mesma regra do assistente de configuração: o plano diário automático não conta,
-    // então a missão só aparece quando a configuração termina e as duas listas não coexistem.
-    const hasPlan = Array.isArray(state.studyPlans)
-      ? state.studyPlans.length > 0
-      : (state.dailyPlans || []).some((p: any) => Array.isArray(p.items) && p.items.length > 0);
+    const hasPlan = hasStudyPlan(state);
+    // Criar o plano re-renderiza o Hoje: a marca de primeiro acesso sai aqui também.
+    doc.body?.classList?.toggle('is-first-run', isFirstRun(state));
     const sessionsCount = Array.isArray(state.studySessions) ? state.studySessions.length : 0;
     const questionsCount = Array.isArray(state.questoes) ? state.questoes.length : 0;
 
@@ -142,8 +145,26 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
       hasPlan,
       sessionsCount,
       questionsCount,
+      reviewsDoneCount: (state.reviewAgenda || []).filter(
+        (review: { status?: string } | null) => review?.status === 'Concluído'
+      ).length,
+      weeklyClosesCount: (state.weeklyCloseSnapshots || []).length,
       dismissed,
     });
+
+    const progress = (missionModel.stage - 1) * 10 + missionModel.completedCount;
+    if (lastMissionProgress !== null && progress > lastMissionProgress && !isDemoMode()) {
+      trackOnboardingStep('mission_progress', {
+        stage: missionModel.stage,
+        completed: missionModel.completedCount,
+      });
+      ctx.showToast?.(
+        missionModel.stage === 2 && missionModel.completedCount === 0
+          ? 'Primeiros passos concluídos! Veja os próximos marcos em Hoje.'
+          : 'Marco concluído! Continue pelo próximo passo em Hoje.'
+      );
+    }
+    lastMissionProgress = progress;
 
     slot.setAttribute(
       'data-first-session-pending',

@@ -1,3 +1,4 @@
+import { trackOnboardingStep } from '../../application/telemetry/onboarding-funnel.js';
 import { h } from 'preact';
 import {
   createGuidedTourState,
@@ -201,6 +202,8 @@ export function createGuidedTourController({
       onWarmupAction: showWarmupCta
         ? () => {
             markCompleted();
+            trackOnboardingStep('tour_completed', { via: 'warmup' });
+            tourState = closeTour(tourState);
             close();
             onCompleteAction?.();
           }
@@ -268,13 +271,28 @@ export function createGuidedTourController({
     }, 100);
   }
 
+  function getStore() {
+    return storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+  }
+
   function markCompleted() {
     try {
-      const store = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
-      store?.setItem(GUIDED_TOUR_COMPLETED_KEY, '1');
+      getStore()?.setItem(GUIDED_TOUR_COMPLETED_KEY, '1');
     } catch {
       // Falha silenciosa em ambientes sem storage
     }
+  }
+
+  /** Abre o tour de novo usuário logo após o primeiro plano, só se nunca foi concluído. */
+  function startIfNew() {
+    // Navegador automatizado (e2e) segue o fluxo sem o overlay, como o modal de primeiro acesso.
+    if (window?.navigator?.webdriver) return;
+    try {
+      if (getStore()?.getItem(GUIDED_TOUR_COMPLETED_KEY)) return;
+    } catch {
+      return;
+    }
+    start({ mode: 'new-user' });
   }
 
   function start(opts: { mode?: 'auto' | 'essential' | 'full' | 'new-user' } = {}) {
@@ -290,6 +308,7 @@ export function createGuidedTourController({
     });
     startedFromNewUserFlow = !context.isDemoMode && !context.hasStudyData && opts.mode !== 'full';
     tourState = createGuidedTourState(0, steps);
+    trackOnboardingStep('tour_started', { mode: opts.mode || 'auto', steps: steps.length });
     document.body?.classList?.add('guided-tour-active');
     document.addEventListener('keydown', handleKeyDown);
     window.addEventListener('resize', scheduleReposition, { passive: true });
@@ -300,6 +319,8 @@ export function createGuidedTourController({
   function next() {
     if (tourState.isLast) {
       markCompleted();
+      trackOnboardingStep('tour_completed');
+      tourState = closeTour(tourState);
       const destinationTab =
         startedFromNewUserFlow || originTab === 'hoje' || originTab === 'instrucoes'
           ? 'hoje'
@@ -356,6 +377,9 @@ export function createGuidedTourController({
 
   function close() {
     const restoreTab = originTab;
+    // Concluir também passa por aqui; só a saída antecipada conta como abandono.
+    if (tourState.active)
+      trackOnboardingStep('tour_closed', { at: tourState.currentStep?.id || null });
     tourState = closeTour(tourState);
     teardown();
     if (restoreTab && restoreTab !== 'hoje') {
@@ -384,6 +408,7 @@ export function createGuidedTourController({
 
   return {
     start,
+    startIfNew,
     next,
     prev,
     close,

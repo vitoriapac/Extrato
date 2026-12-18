@@ -3699,6 +3699,7 @@ body.timer-focus-active .achievement-toast-viewport{top:auto;bottom:max(var(--sp
 @media (max-width:760px),(pointer:coarse){.week-reconciliation__excess .btn{display:inline-flex;align-items:center;min-height:var(--touch-target);padding-inline:var(--space-2)}}
 /* Roteiro do perfil vazio (Semana): três passos, só o atual tem ação. */
 .plan-roadmap{margin:var(--space-2) 0 var(--space-3)}.plan-roadmap__title{margin:0 0 var(--space-2);font:600 1.125rem/1.3 var(--font-display);color:var(--heading)}
+.plan-roadmap__guided{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin:0 0 var(--space-2);font:var(--text-small) var(--font-body);color:var(--ink-soft)}
 .plan-roadmap__steps{display:grid;gap:0;margin:0;padding:0;list-style:none;border-top:1px solid var(--paper-line)}
 .plan-roadmap__step{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;align-items:center;gap:var(--space-3);padding:var(--space-3) 0;border-bottom:1px solid var(--paper-line);color:var(--ink-soft)}
 .plan-roadmap__mark{display:inline-flex;align-items:center;justify-content:center;width:1.75rem;height:1.75rem;border:1px solid var(--border-control);border-radius:50%;font:600 var(--text-small) var(--font-data)}
@@ -3903,7 +3904,15 @@ body:not(:has(#panel-dashboard.active)) .statement .mini-stats{display:none}
 .welcome-hero-card__steps span{color:var(--ink);font-weight:600}
 .welcome-hero-card__steps small{margin-left:auto;color:var(--ink-soft);font-size:var(--text-xs)}
 .welcome-hero-card__privacy{font-size:var(--text-xs);color:var(--ink-soft)}
-@media (max-width:640px){.welcome-hero-card__steps small{flex-basis:100%;margin-left:calc(1.25em + var(--space-2))}}
+.welcome-hero-card__loop{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);max-width:36rem}
+.welcome-hero-card__loop li{display:grid;grid-template-columns:auto 1fr;column-gap:var(--space-2);align-items:start;font-size:var(--text-sm)}
+.welcome-hero-card__loop svg{grid-row:span 2;margin-top:2px;color:var(--ink-soft)}
+.welcome-hero-card__loop span{color:var(--ink);font-weight:600}
+.welcome-hero-card__loop small{color:var(--ink-soft);font-size:var(--text-xs);line-height:1.35}
+.welcome-hero-card__kicker{font:600 var(--text-xs) var(--font-body);color:var(--ink-soft);padding-top:var(--space-1)}
+.welcome-hero-card__faq{max-width:36rem;font-size:var(--text-xs);color:var(--ink-soft);line-height:1.5}
+/* Celular: o cartão cabe acima da barra inferior; as 4 etapas reaparecem no topo do assistente. */
+@media (max-width:640px){.welcome-hero-card__loop{grid-template-columns:1fr;gap:var(--space-2)}.welcome-hero-card__kicker,.welcome-hero-card__steps{display:none}}
 
 /* Fechamento do dia: a linha de total do extrato, com o traço duplo de conta encerrada. */
 .session-result .day-closed{display:grid;gap:var(--space-1);margin:var(--space-3) 0;padding-top:var(--space-3);border-top:3px double var(--border-control)}
@@ -4067,3 +4076,25 @@ body:not(:has(#panel-dashboard.active)) .statement .mini-stats{display:none}
 .review-practice__count{display:grid;gap:8px;min-width:0}
 /* Modo foco: "Zerar" vira um link discreto, afastado de Pausar e Finalizar (ele ainda pede confirmação). */
 body.timer-focus-active .timer-reset-btn{width:auto;margin:var(--space-4) auto 0;border-color:transparent;background:none;color:var(--text-secondary);text-decoration:underline;text-underline-offset:3px}
+.first-visit-tip{display:flex;align-items:flex-start;gap:var(--space-3);margin:0 0 var(--space-4);padding:12px 14px;border:1px solid color-mix(in srgb,var(--secondary-strong) 45%,var(--border-default));border-radius:var(--radius-control);background:var(--secondary-bg);color:var(--text-primary)}
+.first-visit-tip>svg{margin-top:2px;color:var(--secondary-text)}
+.first-visit-tip>div{flex:1;min-width:0}
+.first-visit-tip strong{display:block;font:600 var(--text-sm) var(--font-body)}
+.first-visit-tip p{margin:2px 0 0;font-size:var(--text-xs);line-height:1.5;color:var(--text-secondary)}
+.first-visit-tip .btn{flex:0 0 auto}
+
+/* Primeiro acesso (sem plano e sem registros): só o essencial. O aviso de métricas espera o plano
+   para não cobrir "Montar meu plano"; o Hoje esconde blocos que ainda não têm o que mostrar. */
+body.is-first-run [data-telemetry-banner],
+body.is-first-run #todayExecutionModeMount,
+body.is-first-run #todayExecutionSummary,
+body.is-first-run .today-recommendation-card,
+body.is-first-run #todayAlertsFold,
+body.is-first-run .today-layout-grid__side,
+body.is-first-run #adaptivePlanningHistory,
+body.is-first-run .advanced-locked {
+  display: none !important;
+}
+body.is-first-run .today-layout-grid__main {
+  grid-column: 1 / -1;
+}

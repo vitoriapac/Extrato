@@ -8,7 +8,11 @@ import {
   calculatePlanFeasibility,
   formatWeeklyAvailabilitySummary,
 } from '../../src/application/onboarding/build-onboarding-view-model.js';
-import { buildFirstStepsMission } from '../../src/application/onboarding/build-first-steps-mission.js';
+import {
+  buildFirstStepsMission,
+  hasStudyPlan,
+  isFirstRun,
+} from '../../src/application/onboarding/build-first-steps-mission.js';
 import { validateManualSubjects } from '../../src/application/onboarding/manual-subject-drafts.js';
 import {
   createGuidedTourState,
@@ -86,10 +90,16 @@ test('buildOnboardingViewModel expõe atalhos de data e presets de rotina congel
   assert.equal(workStudy.hoursByDay['6'], 4);
 });
 
-test('buildFirstStepsMission exibe missões pós-plano e calcula progresso', () => {
-  // Cenário 1: Sem plano -> invisível
+test('buildFirstStepsMission exibe o caminho desde o 1º acesso e calcula progresso', () => {
+  // Cenário 1: Sem plano -> visível, com o plano como passo ativo
   const noPlan = buildFirstStepsMission({ hasPlan: false });
-  assert.equal(noPlan.visible, false);
+  assert.equal(noPlan.visible, true);
+  assert.equal(noPlan.stage, 1);
+  assert.equal(noPlan.activeMission?.ctaAction, 'open-onboarding');
+  assert.deepEqual(
+    noPlan.missions.map(m => Boolean(m.locked)),
+    [false, true, true]
+  );
 
   // Cenário 2: Tem plano mas sem sessões nem questões -> visível com 1/3 completo
   const planOnly = buildFirstStepsMission({
@@ -118,16 +128,33 @@ test('buildFirstStepsMission exibe missões pós-plano e calcula progresso', () 
   assert.equal(planAndSession.progressPercent, 67);
   assert.equal(planAndSession.activeMission?.id, 'questions');
 
-  // Cenário 4: Tudo completo -> invisível automaticamente
-  const allDone = buildFirstStepsMission({
+  // Cenário 4: Primeiros passos completos -> 2ª etapa com revisão e fechamento semanal
+  const firstStepsDone = buildFirstStepsMission({
     hasPlan: true,
     sessionsCount: 2,
     questionsCount: 15,
     dismissed: false,
   });
+  assert.equal(firstStepsDone.visible, true);
+  assert.equal(firstStepsDone.stage, 2);
+  assert.deepEqual(
+    firstStepsDone.missions.map(m => m.id),
+    ['review', 'weekly-close']
+  );
+  assert.equal(firstStepsDone.activeMission?.ctaAction, 'open-agenda');
+
+  // Cenário 4b: Marcos também concluídos -> invisível automaticamente
+  const allDone = buildFirstStepsMission({
+    hasPlan: true,
+    sessionsCount: 2,
+    questionsCount: 15,
+    reviewsDoneCount: 1,
+    weeklyClosesCount: 1,
+    dismissed: false,
+  });
   assert.equal(allDone.visible, false);
   assert.equal(allDone.canRestore, false);
-  assert.equal(allDone.completedCount, 3);
+  assert.equal(allDone.completedCount, 2);
   assert.equal(allDone.progressPercent, 100);
   assert.equal(allDone.activeMission, null);
 
@@ -280,11 +307,15 @@ test('ESSENTIAL_TOUR_STEPS — gerencia 3 paradas focadas no primeiro uso do est
 test('selectGuidedTourSteps adapta paradas para novo usuário sem sessões vs demo/recorrente', () => {
   const newUserSteps = selectGuidedTourSteps({ hasStudyData: false, isDemoMode: false });
   assert.equal(newUserSteps, NEW_USER_TOUR_STEPS);
-  assert.equal(newUserSteps.length, 3);
-  assert.equal(newUserSteps[0].tab, 'hoje');
+  // Um passo por parte do ciclo: Hoje, cronômetro, questões, revisões e Visão geral.
+  assert.deepEqual(
+    newUserSteps.map(step => step.tab),
+    ['hoje', 'hoje', 'questoes', 'agenda', 'dashboard']
+  );
   assert.equal(newUserSteps[1].id, 'first-session-warmup');
-  assert.equal(newUserSteps[2].tab, 'dashboard');
-  assert.equal(newUserSteps[2].ctaAction, 'start-warmup');
+  assert.equal(newUserSteps.at(-1).ctaAction, 'start-warmup');
+  assert.ok(newUserSteps.every((step, i) => step.badgeLabel.startsWith(`${i + 1} de 5`)));
+  assert.ok(newUserSteps.some(step => step.terms?.some(([term]) => term === 'Revisão espaçada')));
 
   assert.equal(
     selectGuidedTourSteps({ hasStudyData: true, isDemoMode: false }),
@@ -303,4 +334,46 @@ test('formatWeeklyAvailabilitySummary resume dias consecutivos e folgas', () => 
     'Seg–Sex 2h · Sáb 4h · Dom folga'
   );
   assert.equal(formatWeeklyAvailabilitySummary({}), 'Nenhum dia definido ainda');
+});
+
+test('trackOnboardingStep envia só o nome da etapa pelo canal de telemetria', async () => {
+  const { trackOnboardingStep } =
+    await import('../../src/application/telemetry/onboarding-funnel.js');
+  const previous = globalThis.document;
+  const sent = [];
+  globalThis.document = { dispatchEvent: event => sent.push(event) };
+  try {
+    trackOnboardingStep('wizard_goal');
+    trackOnboardingStep('tour_closed', { at: 'questions-log' });
+  } finally {
+    globalThis.document = previous;
+  }
+  assert.deepEqual(
+    sent.map(event => [event.type, event.detail]),
+    [
+      ['extrato:telemetry', { event: 'onboarding_step', properties: { step: 'wizard_goal' } }],
+      [
+        'extrato:telemetry',
+        { event: 'onboarding_step', properties: { step: 'tour_closed', at: 'questions-log' } },
+      ],
+    ]
+  );
+  // Sem documento (testes, workers), não faz nada.
+  globalThis.document = undefined;
+  try {
+    assert.doesNotThrow(() => trackOnboardingStep('plan_created'));
+  } finally {
+    globalThis.document = previous;
+  }
+});
+
+test('primeiro acesso: sem plano e sem registros; plano diário vazio não conta como plano', () => {
+  assert.equal(hasStudyPlan({}), false);
+  assert.equal(hasStudyPlan({ dailyPlans: [{ items: [] }, null] }), false);
+  assert.equal(hasStudyPlan({ dailyPlans: [{ items: [{}] }] }), true);
+  assert.equal(hasStudyPlan({ studyPlans: [{}], dailyPlans: [{ items: [{}] }] }), true);
+  assert.equal(isFirstRun({}), true);
+  assert.equal(isFirstRun({ studyPlans: [{}] }), false);
+  assert.equal(isFirstRun({ studySessions: [{}] }), false);
+  assert.equal(isFirstRun({ questoes: [{}] }), false);
 });

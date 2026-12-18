@@ -13,6 +13,13 @@ const WELCOME_STEPS: ReadonlyArray<readonly [string, string]> = [
   ['Prévia e Hoje', 'o primeiro plano, antes de salvar'],
 ];
 
+// The daily loop a beginner needs before the wizard: what they do, what the app does back.
+const WELCOME_LOOP: ReadonlyArray<readonly [string, string, string]> = [
+  ['calendar-event', 'Você abre o Hoje', 'o plano do dia já vem pronto'],
+  ['timer', 'Você estuda', 'no cronômetro, com o tempo sugerido'],
+  ['list-check', 'Você registra questões', 'o app agenda revisões e ajusta as prioridades'],
+];
+
 export interface NextActionSixQuestions {
   what: {
     subjectName: string;
@@ -122,9 +129,19 @@ export function NextActionCard({
               </h3>
               <p className="text-sm text-secondary m-0 leading-relaxed">
                 {emptyState.onboardingDescription ||
-                  'Organize sua rota de estudos no extrato em menos de 2 minutos.'}
+                  'Em cerca de 2 minutos você sai com o plano de hoje pronto. Depois, o app reorganiza o plano conforme você estuda.'}
               </p>
             </div>
+            <ol className="welcome-hero-card__loop" aria-label="Como funciona no dia a dia">
+              {WELCOME_LOOP.map(([icon, action, result]) => (
+                <li key={action}>
+                  <Icon name={icon} size={16} class="shrink-0" />
+                  <span>{action}</span>
+                  <small>{result}</small>
+                </li>
+              ))}
+            </ol>
+            <p className="welcome-hero-card__kicker m-0">Para montar o plano, 4 perguntas:</p>
             {/* The wizard's own four steps, as statement lines: the first plan is the sum of them. */}
             <ol className="welcome-hero-card__steps" aria-label="Etapas da configuração">
               {WELCOME_STEPS.map(([step, detail]) => (
@@ -134,6 +151,10 @@ export function NextActionCard({
                 </li>
               ))}
             </ol>
+            <p className="welcome-hero-card__faq m-0">
+              Sem edital em mãos? Escolha matérias do catálogo ou digite à mão. Sem data de prova?
+              Use um prazo estimado e troque depois.
+            </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
@@ -148,7 +169,7 @@ export function NextActionCard({
               </button>
               <button
                 type="button"
-                className="btn ghost text-secondary hover:text-primary inline-flex items-center gap-2"
+                className="btn ghost inline-flex items-center gap-2"
                 id="enterDemoHeroBtn"
                 onClick={() => {
                   if (emptyState.onOpenDemo) {
@@ -164,6 +185,14 @@ export function NextActionCard({
               >
                 <Icon name="player-play" size={14} class="shrink-0" />
                 <span>Explorar demonstração</span>
+              </button>
+              <button
+                type="button"
+                className="btn ghost inline-flex items-center gap-2"
+                data-help-topic-link="how-it-works"
+              >
+                <Icon name="help-circle" size={14} class="shrink-0" />
+                <span>Como funciona</span>
               </button>
             </div>
             <p className="welcome-hero-card__privacy m-0">

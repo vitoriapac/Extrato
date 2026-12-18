@@ -657,6 +657,11 @@
       "rationale": "Regra pura da agenda de contagens e do e-mail diário de revisões."
     },
     {
+      "file": "tests/unit/first-visit-tip.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato Node barato; dicas de primeira visita por aba, dispensa persistida e storage ilegível."
+    },
+    {
       "file": "tests/unit/posthog-telemetry.test.js",
       "tier": "FAST_GATE",
       "rationale": "Testes unitários do cliente PostHog opt-in respeitando consentimento LGPD e modo offline."

@@ -637,7 +637,7 @@ test('missão do primeiro dia é exibida na aba hoje e orienta ativação pós-p
   await expect(missionCard).toBeVisible();
 });
 
-test('tour guiado interativo percorre as 3 paradas contextuais de novo usuário e conclui com sucesso', async ({
+test('tour guiado interativo percorre as 5 paradas contextuais de novo usuário e conclui com sucesso', async ({
   page,
 }) => {
   await page.evaluate(() => {
@@ -673,25 +673,36 @@ test('tour guiado interativo percorre as 3 paradas contextuais de novo usuário 
   await expect(tourPopover).toBeVisible();
 
   // Parada 1: Hoje (destaca card/item do plano de hoje, não só h3)
-  await expect(tourPopover).toContainText('1 de 3 · Hoje');
-  await expect(tourPopover).toContainText('Comece pelo plano de hoje');
+  await expect(tourPopover).toContainText('1 de 5 · Hoje');
+  await expect(tourPopover).toContainText('Todo dia começa aqui');
   await expect(page.locator('#panel-hoje')).toBeVisible();
   await expect(
     page.locator('.plano-hoje-card .is-tour-highlighted, .plano-hoje-card.is-tour-highlighted')
   ).toHaveCount(1);
 
-  // Avança para Parada 2: Primeiros Passos / Aquecimento 15 min
+  // Avança para Parada 2: cronômetro / Aquecimento 15 min
   const nextBtn = tourPopover.locator('[data-guided-tour-next="true"]');
   await nextBtn.click();
   await expect(page.locator('#panel-hoje')).toBeVisible();
-  await expect(tourPopover).toContainText('2 de 3 · Primeiros Passos');
-  await expect(tourPopover).toContainText('Dê o primeiro passo em 15 min');
+  await expect(tourPopover).toContainText('2 de 5 · Cronômetro');
+  await expect(tourPopover).toContainText('Estude com o cronômetro');
 
-  // Avança para Parada 3: Visão Geral + CTA de aquecimento
+  // Parada 3: Questões
+  await nextBtn.click();
+  await expect(page.locator('#panel-questoes')).toBeVisible();
+  await expect(tourPopover).toContainText('3 de 5 · Questões');
+
+  // Parada 4: Agenda, com o termo explicado no glossário da parada
+  await nextBtn.click();
+  await expect(page.locator('#panel-agenda')).toBeVisible();
+  await expect(tourPopover).toContainText('4 de 5 · Agenda');
+  await expect(tourPopover.locator('.guided-tour-terms')).toContainText('Revisão espaçada');
+
+  // Parada 5: Visão Geral + CTA de aquecimento
   await nextBtn.click();
   await expect(page.locator('#panel-dashboard')).toBeVisible();
-  await expect(tourPopover).toContainText('3 de 3 · Visão Geral');
-  await expect(tourPopover).toContainText('Sempre uma única próxima ação');
+  await expect(tourPopover).toContainText('5 de 5 · Visão geral');
+  await expect(tourPopover).toContainText('Na dúvida, siga a próxima ação');
   await expect(tourPopover.locator('[data-guided-tour-warmup="true"]')).toBeVisible();
   await expect(nextBtn).toContainText('Concluir');
 
@@ -756,9 +767,9 @@ test('tour guiado atende critérios de acessibilidade e sem overflow em tela com
   // Navegação para trás por teclado (ArrowLeft)
   const nextBtn = tourPopover.locator('[data-guided-tour-next="true"]');
   await nextBtn.click();
-  await expect(tourPopover).toContainText('Dê o primeiro passo em 15 min');
+  await expect(tourPopover).toContainText('Estude com o cronômetro');
   await page.keyboard.press('ArrowLeft');
-  await expect(tourPopover).toContainText('Comece pelo plano de hoje');
+  await expect(tourPopover).toContainText('Todo dia começa aqui');
 
   // Encerramento por Escape restaura foco
   await page.keyboard.press('Escape');
@@ -776,7 +787,7 @@ test('gatilhos de entrada do tour iniciam o fluxo a partir de Instruções e Mod
 
   const tourPopover = page.locator('#guidedTourPopover');
   await expect(tourPopover).toBeVisible();
-  await expect(tourPopover).toContainText('Comece pelo plano de hoje');
+  await expect(tourPopover).toContainText('Todo dia começa aqui');
   await page.keyboard.press('Escape');
   await expect(tourPopover).toBeHidden();
 
@@ -790,7 +801,7 @@ test('gatilhos de entrada do tour iniciam o fluxo a partir de Instruções e Mod
   await demoTourBtn.click();
 
   await expect(tourPopover).toBeVisible();
-  await expect(tourPopover).toContainText('Comece pelo plano de hoje');
+  await expect(tourPopover).toContainText('Todo dia começa aqui');
   await page.keyboard.press('Escape');
   await expect(tourPopover).toBeHidden();
 });
