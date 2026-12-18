@@ -56,6 +56,6 @@ test('cartão do caderno: lista com botão de copiar; vazio explica o que falta'
   const empty = renderToString(
     h(WeeklyNotebookCard, { notebook: { banca: null, items: [] }, onCopy: () => {} })
   );
-  assert.match(empty, /domínio medido/);
+  assert.match(empty, /registrar questões com tópico/);
   assert.doesNotMatch(empty, /Copiar lista/);
 });

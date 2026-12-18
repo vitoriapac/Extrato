@@ -1723,6 +1723,7 @@ body.modal-open{overflow:hidden}
 @media(max-width:760px){.onboarding-entry{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px}.onboarding-entry-cta{width:100%;min-width:0}.onboarding-entry-steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}.onboarding-modal{max-height:94dvh}.onboarding-modal-header{padding:20px 16px 16px}.onboarding-modal-header h2{font-size:var(--text-xl)}.guided-onboarding-steps{padding:12px}.guided-onboarding-steps:before{left:14%;right:14%;top:27px}.guided-onboarding-steps em{font-size:var(--text-xs)}.onboarding-modal-body{grid-template-columns:1fr}.onboarding-modal-body>#guidedOnboardingContent,.onboarding-help{padding:20px 16px}.onboarding-help{border-top:1px solid var(--wizard-border);border-left:0}.onboarding-modal-actions{padding:12px 16px}.guided-levels label{grid-template-columns:1fr}}
 .guided-date-shortcuts,.guided-routine-presets{display:grid;gap:8px;margin-top:4px}
 .guided-shortcut-title{font-size:var(--text-sm);font-weight:600;color:var(--wizard-text-muted)}
+.guided-profile-hint{margin:0;font-size:var(--text-sm);line-height:1.45;color:var(--wizard-text-muted);flex-basis:100%}
 .guided-shortcut-chips{display:flex;flex-wrap:wrap;gap:8px}
 .guided-shortcut-btn,.guided-preset-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:var(--text-sm);padding:8px 12px;min-height:36px;cursor:pointer;background:var(--wizard-input-bg);color:var(--wizard-text);border:1px solid var(--wizard-border)}
 .guided-shortcut-btn:hover,.guided-preset-btn:hover{border-color:var(--secondary-strong);background:var(--secondary-bg);color:var(--wizard-text)}
@@ -4097,4 +4098,9 @@ body.is-first-run .advanced-locked {
 }
 body.is-first-run .today-layout-grid__main {
   grid-column: 1 / -1;
+}
+/* Cabeçalho do primeiro acesso: nº do plano e "0 min de 2 h 30" só depois de existir um plano. */
+body.is-first-run .compact-plan,
+body.is-first-run #compactToday {
+  display: none !important;
 }

@@ -6,6 +6,8 @@ export interface CandidateProfileDefinition {
   id: CandidateProfileId;
   label: string;
   description: string;
+  /** Para quem é, em linguagem simples (mostrado no assistente abaixo dos botões). */
+  audience: string;
   initialPhaseOverride: 'consolidation' | null;
   constructionRatios: { theory: number; questions: number; reviews: number };
 }
@@ -15,6 +17,7 @@ export const CANDIDATE_PROFILES: Readonly<Record<CandidateProfileId, CandidatePr
     iniciante: Object.freeze({
       id: 'iniciante',
       label: 'Iniciante',
+      audience: 'Para quem vai ver a maior parte das matérias pela primeira vez',
       description:
         'Primeiro contato com a maior parte do edital; base teórica com questões desde o dia 1 (45/40/15).',
       initialPhaseOverride: null,
@@ -23,6 +26,7 @@ export const CANDIDATE_PROFILES: Readonly<Record<CandidateProfileId, CandidatePr
     intermediario: Object.freeze({
       id: 'intermediario',
       label: 'Já estudei antes',
+      audience: 'Para quem já estudou parte das matérias e quer treinar mais com questões',
       description: 'Já viu parte da base e quer acelerar a prática de questões (35/45/20).',
       initialPhaseOverride: null,
       constructionRatios: Object.freeze({ theory: 0.35, questions: 0.45, reviews: 0.2 }),
@@ -30,6 +34,7 @@ export const CANDIDATE_PROFILES: Readonly<Record<CandidateProfileId, CandidatePr
     veterano: Object.freeze({
       id: 'veterano',
       label: 'Veterano no mesmo cargo',
+      audience: 'Para quem já fez esta prova e tem a base pronta: o plano começa revisando',
       description: 'Base já formada; pula a Construção e inicia direto em Consolidação (35/40/25).',
       initialPhaseOverride: 'consolidation',
       constructionRatios: Object.freeze({ theory: 0.35, questions: 0.4, reviews: 0.25 }),

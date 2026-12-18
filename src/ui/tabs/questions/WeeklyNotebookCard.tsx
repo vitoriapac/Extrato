@@ -18,7 +18,8 @@ export function WeeklyNotebookCard({
       </h3>
       {notebook.items.length === 0 ? (
         <p class="analytics-note">
-          Os tópicos aparecem quando houver domínio medido e incidência da prova para comparar.
+          Depois que você registrar questões com tópico, aqui aparecem os tópicos que mais valem
+          treino nesta semana: onde você erra mais e que mais caem na prova.
         </p>
       ) : (
         <>

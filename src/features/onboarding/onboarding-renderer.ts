@@ -189,8 +189,16 @@ export function renderOnboardingContent(
         return `<button type="button" class="btn ghost small guided-preset-btn${isActive ? ' is-active' : ''}" data-guided-candidate-profile="${escapeAttr(profile.id)}" aria-pressed="${isActive}" title="${escapeAttr(profile.description)}">${escapeHtml(profile.label)}</button>`;
       })
       .join('');
+    // O title só aparece ao passar o mouse: a explicação do perfil escolhido fica à vista.
+    const activeProfile =
+      (model.candidateProfiles || []).find((p: any) => p.id === model.candidateProfile) ||
+      model.candidateProfiles?.[0];
+    const ratios = activeProfile?.constructionRatios;
+    const profileHint = activeProfile?.audience
+      ? `<p class="guided-profile-hint">${escapeHtml(activeProfile.audience)}.${ratios ? ` Seu tempo fica em ${Math.round(ratios.theory * 100)}% teoria, ${Math.round(ratios.questions * 100)}% questões e ${Math.round(ratios.reviews * 100)}% revisões.` : ''}</p>`
+      : '';
     const profileField = profileButtons
-      ? `<div class="guided-date-shortcuts" role="group" aria-label="Seu momento de preparação"><span class="guided-shortcut-title">Seu momento de preparação</span><div class="guided-shortcut-chips">${profileButtons}</div></div>`
+      ? `<div class="guided-date-shortcuts" role="group" aria-label="Seu momento de preparação"><span class="guided-shortcut-title">Seu momento de preparação</span><div class="guided-shortcut-chips">${profileButtons}</div>${profileHint}</div>`
       : '';
     const bancaOptions = (model.knownBancas || [])
       .map(

@@ -129,7 +129,7 @@ export function createOverviewNextActionRenderer(deps: OverviewNextActionDeps) {
       label = recommendationActionLabel(action!),
       mastery =
         action!.evidence.mastery == null
-          ? 'Domínio ainda sem evidência'
+          ? 'Domínio: ainda sem questões registradas neste tópico'
           : `Domínio ${Math.round(action!.evidence.mastery)}/100`,
       minutes =
         action!.suggestedMinutes == null

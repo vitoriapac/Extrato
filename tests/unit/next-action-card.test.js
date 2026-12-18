@@ -126,7 +126,7 @@ test('NextActionCard — renderiza card estruturado respondendo às 6 perguntas 
   assert.ok(html.includes('45 min'));
 
   // 4. Importância?
-  assert.ok(html.includes('prioridade 88/100'));
+  assert.ok(html.includes('prioridade alta (88 de 100)'));
   assert.ok(html.includes('peso alto no edital'));
 
   // 5. Evidência?
@@ -236,4 +236,11 @@ test('NextActionCard — renderiza atalhos diretos para TEC Concursos e QConcurs
   );
   assert.ok(html.includes('Caderno'));
   assert.ok(html.includes('https://www.tecconcursos.com.br/questoes/cadernos/proprio/999'));
+});
+
+test('prioridade em palavras, com o número de apoio', async () => {
+  const { priorityText } = await import('../../src/ui/tabs/dashboard/NextActionCard.js');
+  assert.equal(priorityText(21.4), 'prioridade baixa (21 de 100)');
+  assert.equal(priorityText(40), 'prioridade média (40 de 100)');
+  assert.equal(priorityText(70), 'prioridade alta (70 de 100)');
 });

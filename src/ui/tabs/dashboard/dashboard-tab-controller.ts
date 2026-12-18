@@ -6,7 +6,7 @@ import {
   formatLocalDate,
   parseLocalDate as parseCoreLocalDate,
 } from '../../../core/date-utils.js';
-import { mountPreact } from '../../preact-mount.js';
+import { mountPreact, unmountPreact } from '../../preact-mount.js';
 import { HtmlSlot } from '../../components/HtmlSlot.js';
 import {
   buildConsistencyStrip,
@@ -623,6 +623,12 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
     const target = state.metas?.metaAprovacao ?? 80;
 
     const hasResults = accuracy != null;
+    // Sem nenhum registro, cinco indicadores em "—" e 0 só confundem quem está começando.
+    grid.hidden = !resolved && !hasResults && simulations == null && !late;
+    if (grid.hidden) {
+      unmountPreact(grid);
+      return;
+    }
     const shown = (value: any) => (value == null ? '—' : `${formatDecimal(value)}%`);
 
     mountPreact(

@@ -110,6 +110,18 @@ test('cabeçalho compacto oculta integralmente prova ausente', () => {
   );
   assert.equal(document.nodes.compactExamDate.hidden, true);
   assert.equal(document.nodes.compactExamDate.textContent, '');
+  const box = { hidden: false };
+  const withBox = fakeDocument(['compactReadiness', 'compactExamDate', 'compactPlanNumber']);
+  withBox.nodes.compactReadiness.parentElement = box;
+  const render = value =>
+    renderCompactHeader(
+      { readiness: { value }, exam: { date: null }, plan: { number: '1' } },
+      { document: withBox, formatDate: v => v }
+    );
+  render(null);
+  assert.equal(box.hidden, true, 'sem número, "Prontidão —" some');
+  render(55);
+  assert.equal(box.hidden, false);
 });
 
 test('fechamento semanal usa hierarquia semântica e comparação em quatro colunas', () => {

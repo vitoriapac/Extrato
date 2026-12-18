@@ -166,8 +166,12 @@ export function renderHeroHeader(model: Record<string, any>, { document }: any) 
 }
 
 export function renderCompactHeader(model: Record<string, any>, { document, formatDate }: any) {
-  document.getElementById('compactReadiness').textContent =
+  const compactReadiness = document.getElementById('compactReadiness');
+  compactReadiness.textContent =
     model.readiness.value == null ? '—' : model.readiness.value + '/100';
+  // "Prontidão —" sem número é só um termo a mais para quem ainda não tem dados.
+  if (compactReadiness.parentElement)
+    compactReadiness.parentElement.hidden = model.readiness.value == null;
   // O saldo é o último fechamento: a data diz de quando é o número, como no cabeçalho completo.
   const close = document.getElementById('compactReadinessClose');
   if (close) {

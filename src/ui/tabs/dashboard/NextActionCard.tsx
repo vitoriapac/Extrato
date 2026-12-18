@@ -20,6 +20,16 @@ const WELCOME_LOOP: ReadonlyArray<readonly [string, string, string]> = [
   ['list-check', 'Você registra questões', 'o app agenda revisões e ajusta as prioridades'],
 ];
 
+const PRIORITY_HINT =
+  'Mistura o peso do tópico na prova, seu acerto e o tempo sem revisar. Quanto maior, mais vale estudar agora.';
+
+/** "prioridade alta (72 de 100)": a palavra diz o que fazer, o número fica de apoio. */
+export function priorityText(score: number): string {
+  const value = Math.round(score);
+  const level = value >= 70 ? 'alta' : value >= 40 ? 'média' : 'baixa';
+  return `prioridade ${level} (${value} de 100)`;
+}
+
 export interface NextActionSixQuestions {
   what: {
     subjectName: string;
@@ -320,7 +330,10 @@ export function NextActionCard({
           <p className="daily-execution-metadata">
             <strong>{duration.minutesFormatted}</strong> · {nextStep.actionLabel}
             {importance.priorityScore != null && (
-              <> · prioridade {Math.round(importance.priorityScore)}/100</>
+              <>
+                {' '}
+                · <span title={PRIORITY_HINT}>{priorityText(importance.priorityScore)}</span>
+              </>
             )}
             {importance.impactLabel && <> · {importance.impactLabel}</>}
           </p>

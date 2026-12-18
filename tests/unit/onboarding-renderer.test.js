@@ -258,3 +258,16 @@ test('rótulo de avançar acompanha a data da prova e o passo', () => {
   );
   assert.equal(onboardingNextLabel({ current: { id: 'content' }, hasGoal: true }), 'Ver prévia');
 });
+
+test('momento de preparação explica o perfil escolhido à vista, sem depender do title', async () => {
+  const { CANDIDATE_PROFILE_LIST } =
+    await import('../../src/domain/onboarding/candidate-profile.js');
+  const html = renderOnboardingContent({
+    ...base,
+    current: { id: 'goal' },
+    candidateProfiles: CANDIDATE_PROFILE_LIST,
+    candidateProfile: 'veterano',
+  });
+  assert.match(html, /class="guided-profile-hint">Para quem já fez esta prova/);
+  assert.match(html, /35% teoria, 40% questões e 25% revisões/);
+});
