@@ -103,10 +103,20 @@ export interface QuestionRecord {
   blank?: number | null;
 }
 
-export type ErrorFlashcardStatus = 'pending' | 'reviewing' | 'mastered';
+export type ErrorFlashcardStatus = 'pending' | 'reviewing' | 'mastered' | 'suspended';
 export type FlashcardRating = 'again' | 'hard' | 'good' | 'easy';
-export type ErrorFlashcardQuestionType = 'open' | 'multiple_choice' | 'true_false';
+export type ErrorFlashcardQuestionType = 'open' | 'multiple_choice' | 'true_false' | 'cloze';
 export type ErrorFlashcardDifficulty = 'easy' | 'medium' | 'hard';
+
+export interface ImageOcclusionMask {
+  id: string;
+  /** Coordenadas normalizadas (0..100%) relativas às dimensões da imagem, independentes de viewport. */
+  xPct: number;
+  yPct: number;
+  wPct: number;
+  hPct: number;
+  label?: string;
+}
 
 export interface ErrorFlashcardReviewEntry {
   date: string;
@@ -121,7 +131,9 @@ export interface ErrorFlashcard {
   topicId: string;
   subjectId: string;
   questionId?: string | null;
+  simulationId?: string | null;
   statementSummary: string;
+  clozeText?: string | null;
   bancaTrap?: string;
   correctConcept: string;
   errorCategory?: string;
@@ -140,6 +152,12 @@ export interface ErrorFlashcard {
   imageId?: string | null;
   imageWidth?: number | null;
   imageHeight?: number | null;
+  imageMasks?: ImageOcclusionMask[];
+  imageCloudPath?: string | null;
+  imageSha256?: string | null;
+  lapseCount?: number;
+  isLeech?: boolean;
+  suspendedAt?: string | null;
   status: ErrorFlashcardStatus;
   reviewCount: number;
   consecutiveSuccesses: number;
@@ -803,6 +821,7 @@ export interface AppState {
   achievementsBaselined: boolean;
   metasPorDisciplina: SubjectGoal[];
   errorFlashcards?: ErrorFlashcard[];
+  dismissedFlashcardDraftIds?: string[];
   learningJournal?: LearningJournalEntry[];
   topicEquivalences?: TopicEquivalenceRecord[];
   studyMaterials?: StudyMaterial[];

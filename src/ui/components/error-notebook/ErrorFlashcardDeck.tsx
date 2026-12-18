@@ -1,15 +1,23 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { scheduledReviewDays } from '../../../domain/review-retention.js';
 import type { ErrorFlashcard, FlashcardRating } from '../../../core/types.js';
 import {
+  getCardIsLeech,
   getCardRecurrenceCount,
   reviewErrorFlashcard,
 } from '../../../domain/notebook/error-notebook-engine.js';
+import { hasClozeTokens } from '../../../domain/notebook/cloze-parser.js';
+import type {
+  FlashcardSessionSummary,
+  SessionSubjectAllocation,
+} from '../../../domain/notebook/flashcard-review-session.js';
 import { Badge } from '../../primitives/badge.js';
 import { Button } from '../../primitives/button.js';
 import { Icon } from '../../primitives/icon.js';
 import { SegmentedControl } from '../../primitives/tabs.js';
+import { ClozeTextRenderer } from './ClozeTextRenderer.js';
 import { ErrorFlashcardImagePreview } from './ErrorFlashcardImagePreview.js';
+import { ErrorFlashcardSessionSummary } from './ErrorFlashcardSessionSummary.js';
 import {
   DIFFICULTY_OPTIONS,
   ERROR_CATEGORY_LABELS,
@@ -27,14 +35,26 @@ export interface ErrorFlashcardDeckProps {
   onShuffleQueue: () => void;
   activeIndex: number;
   onChangeIndex: (index: number) => void;
+  activeCard?: ErrorFlashcard | null;
+  sessionPosition?: number;
+  sessionTotal?: number;
+  isRelearning?: boolean;
+  canUndo?: boolean;
+  onUndoLast?: () => void;
+  sessionFinishedSummary?: FlashcardSessionSummary | null;
+  sessionTimeLogged?: boolean;
+  onLogSessionTime?: (allocations: SessionSubjectAllocation[], totalMinutes: number) => void;
+  onRestartFiltered?: () => void;
   onReviewCard: (
     cardId: string,
     rating: FlashcardRating,
-    options?: { pickedOption?: string | null; wasGuess?: boolean }
+    options?: { pickedOption?: string | null; wasGuess?: boolean; elapsedSeconds?: number }
   ) => void;
   onLoadCardImage?: (imageId: string) => Promise<Blob | null>;
   onOpenCatalog: () => void;
   onCreateFirstCard?: () => void;
+  onEditCard?: (card: ErrorFlashcard) => void;
+  onScheduleTopicReview?: (card: ErrorFlashcard) => void;
   resolveSubjectName: (subjectId: string) => string;
   resolveTopicName: (subjectId: string, topicId: string) => string;
   recurrenceMap: Map<string, number>;
@@ -61,10 +81,22 @@ export function ErrorFlashcardDeck({
   onShuffleQueue,
   activeIndex,
   onChangeIndex,
+  activeCard: controlledActiveCard,
+  sessionPosition,
+  sessionTotal,
+  isRelearning = false,
+  canUndo = false,
+  onUndoLast,
+  sessionFinishedSummary = null,
+  sessionTimeLogged = false,
+  onLogSessionTime,
+  onRestartFiltered,
   onReviewCard,
   onLoadCardImage,
   onOpenCatalog,
   onCreateFirstCard,
+  onEditCard,
+  onScheduleTopicReview,
   resolveSubjectName,
   resolveTopicName,
   recurrenceMap,
@@ -75,14 +107,23 @@ export function ErrorFlashcardDeck({
 }: ErrorFlashcardDeckProps) {
   const [isRevealed, setIsRevealed] = useState(false);
   const [pickedOption, setPickedOption] = useState<string | null>(null);
+  const [peekedBlanks, setPeekedBlanks] = useState<number[]>([]);
+  const [peekedMaskIds, setPeekedMaskIds] = useState<string[]>([]);
+  const turnStartedAtRef = useRef<number>(Date.now());
 
+  const isControlledSession = controlledActiveCard !== undefined;
   const safeIndex = cards.length > 0 ? Math.min(activeIndex, cards.length - 1) : 0;
-  const activeCard = cards[safeIndex] || null;
+  const activeCard = isControlledSession ? controlledActiveCard : cards[safeIndex] || null;
+  const displayPosition = sessionPosition ?? safeIndex + 1;
+  const displayTotal = sessionTotal ?? cards.length;
 
   useEffect(() => {
     setIsRevealed(false);
     setPickedOption(null);
-  }, [activeCard?.id]);
+    setPeekedBlanks([]);
+    setPeekedMaskIds([]);
+    turnStartedAtRef.current = Date.now();
+  }, [activeCard?.id, displayPosition]);
 
   const selectableOptions =
     activeCard && activeCard.correctOption ? getSelectableOptionsForCard(activeCard) : [];
@@ -94,6 +135,9 @@ export function ErrorFlashcardDeck({
 
   function formatIntervalDays(rating: FlashcardRating): string {
     if (!activeCard) return '';
+    if (isRelearning) {
+      return rating === 'again' ? 'Rever hoje' : 'Concluir hoje';
+    }
     const days = scheduledReviewDays(
       reviewErrorFlashcard(activeCard, rating, { todayDate }).intervalDays,
       retentionTarget,
@@ -104,25 +148,32 @@ export function ErrorFlashcardDeck({
 
   function handleAnswer(rating: FlashcardRating, wasGuess = false) {
     if (!activeCard) return;
+    const elapsedSeconds = Math.max(0, Math.round((Date.now() - turnStartedAtRef.current) / 1000));
     onReviewCard(activeCard.id, rating, {
       pickedOption: pickedOption ?? undefined,
       wasGuess: wasGuess || undefined,
+      elapsedSeconds,
     });
     const effectiveRating: FlashcardRating = wasGuess ? 'again' : rating;
     onAnnounce?.(
-      `Card avaliado: ${RATING_LABELS[effectiveRating]}, agendado para ${formatIntervalDays(effectiveRating)}.`
+      isRelearning
+        ? `Reforço registrado: ${RATING_LABELS[effectiveRating]}.`
+        : `Card avaliado: ${RATING_LABELS[effectiveRating]}, agendado para ${formatIntervalDays(effectiveRating)}.`
     );
     setIsRevealed(false);
     setPickedOption(null);
-    if (safeIndex < cards.length - 1) {
-      onChangeIndex(safeIndex + 1);
-    } else {
-      onChangeIndex(0);
+    turnStartedAtRef.current = Date.now();
+    if (!isControlledSession) {
+      if (safeIndex < cards.length - 1) {
+        onChangeIndex(safeIndex + 1);
+      } else {
+        onChangeIndex(0);
+      }
     }
   }
 
   useEffect(() => {
-    if (typeof window === 'undefined' || modalOpen || !activeCard) return;
+    if (typeof window === 'undefined' || modalOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
@@ -137,6 +188,15 @@ export function ErrorFlashcardDeck({
       ) {
         return;
       }
+
+      if (event.key.toLowerCase() === 'z' && canUndo && onUndoLast) {
+        event.preventDefault();
+        onUndoLast();
+        onAnnounce?.('Última avaliação desfeita.');
+        return;
+      }
+
+      if (!activeCard) return;
 
       if (!showBack && hasInteractiveOptions) {
         const keyCode = event.key.toUpperCase();
@@ -175,7 +235,18 @@ export function ErrorFlashcardDeck({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [modalOpen, activeCard, showBack, hasInteractiveOptions, hasPicked, pickedCorrect, safeIndex]);
+  }, [
+    modalOpen,
+    activeCard,
+    showBack,
+    hasInteractiveOptions,
+    hasPicked,
+    pickedCorrect,
+    safeIndex,
+    displayPosition,
+    canUndo,
+    onUndoLast,
+  ]);
 
   const recurrenceCount = activeCard ? getCardRecurrenceCount(activeCard, recurrenceMap) : 0;
   const difficultyMeta = activeCard
@@ -201,14 +272,41 @@ export function ErrorFlashcardDeck({
           ]}
         />
 
-        {cards.length > 1 && (
-          <Button variant="ghost" size="small" iconLeft="arrows-shuffle" onClick={onShuffleQueue}>
-            Embaralhar fila
-          </Button>
-        )}
+        <div class="flex flex-wrap items-center gap-2">
+          {canUndo && onUndoLast && (
+            <Button
+              variant="ghost"
+              size="small"
+              iconLeft="arrow-back-up"
+              aria-label="Desfazer última avaliação"
+              onClick={() => {
+                onUndoLast();
+                onAnnounce?.('Última avaliação desfeita.');
+              }}
+            >
+              Desfazer <span class="hidden sm:inline text-content-tertiary">(Z)</span>
+            </Button>
+          )}
+          {displayTotal - displayPosition > 0 && (
+            <Button variant="ghost" size="small" iconLeft="arrows-shuffle" onClick={onShuffleQueue}>
+              Embaralhar fila
+            </Button>
+          )}
+        </div>
       </div>
 
-      {cards.length === 0 ? (
+      {!activeCard && sessionFinishedSummary && sessionFinishedSummary.uniqueReviewedCount > 0 ? (
+        <ErrorFlashcardSessionSummary
+          summary={sessionFinishedSummary}
+          timeLogged={sessionTimeLogged}
+          canUndo={canUndo}
+          hasFilteredCards={filteredCount > 0}
+          onUndoLast={onUndoLast}
+          onLogSessionTime={onLogSessionTime}
+          onRestartFiltered={onRestartFiltered}
+          onOpenCatalog={onOpenCatalog}
+        />
+      ) : !activeCard ? (
         <div class="text-center py-12 px-4 rounded-default border border-dashed border-border-default bg-surface-card space-y-3">
           <h3 class="text-base font-semibold text-content-primary m-0">
             {totalCards === 0
@@ -252,16 +350,26 @@ export function ErrorFlashcardDeck({
           <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-content-secondary px-1">
             <span>
               Card{' '}
-              <strong class="font-mono tabular-nums text-content-primary">{safeIndex + 1}</strong>{' '}
-              de <strong class="font-mono tabular-nums text-content-primary">{cards.length}</strong>
+              <strong class="font-mono tabular-nums text-content-primary">{displayPosition}</strong>{' '}
+              de <strong class="font-mono tabular-nums text-content-primary">{displayTotal}</strong>
             </span>
             <span class="flex flex-wrap items-center gap-2">
+              {isRelearning && (
+                <Badge variant="warning" icon="repeat">
+                  Reaprendizagem hoje
+                </Badge>
+              )}
               <Badge variant="default">{resolveSubjectName(activeCard.subjectId)}</Badge>
               <span class="text-content-tertiary">·</span>
               <span>{resolveTopicName(activeCard.subjectId, activeCard.topicId)}</span>
               {recurrenceCount > 1 && (
                 <Badge variant="danger" icon="repeat">
                   Recorrente ×{recurrenceCount}
+                </Badge>
+              )}
+              {getCardIsLeech(activeCard) && (
+                <Badge variant="danger" icon="alert-circle">
+                  Gargalo ×{Math.max(4, Number(activeCard.lapseCount) || 0)}
                 </Badge>
               )}
             </span>
@@ -287,15 +395,37 @@ export function ErrorFlashcardDeck({
                 </div>
               </div>
 
-              {activeCard.statementSummary && (
-                <p class="text-base font-medium text-content-primary leading-relaxed whitespace-pre-wrap m-0">
-                  {activeCard.statementSummary}
-                </p>
+              {activeCard.questionType === 'cloze' ||
+              hasClozeTokens(activeCard.clozeText || activeCard.statementSummary) ? (
+                <ClozeTextRenderer
+                  text={activeCard.clozeText || activeCard.statementSummary}
+                  revealed={showBack}
+                  revealedIndices={new Set(peekedBlanks)}
+                  onToggleBlank={index =>
+                    setPeekedBlanks(prev =>
+                      prev.includes(index) ? prev.filter(item => item !== index) : [...prev, index]
+                    )
+                  }
+                />
+              ) : (
+                activeCard.statementSummary && (
+                  <p class="text-base font-medium text-content-primary leading-relaxed whitespace-pre-wrap m-0">
+                    {activeCard.statementSummary}
+                  </p>
+                )
               )}
 
               <ErrorFlashcardImagePreview
                 imageId={activeCard.imageId}
                 onLoadCardImage={onLoadCardImage}
+                masks={activeCard.imageMasks}
+                masksRevealed={showBack}
+                revealedMaskIds={new Set(peekedMaskIds)}
+                onToggleMask={maskId =>
+                  setPeekedMaskIds(prev =>
+                    prev.includes(maskId) ? prev.filter(item => item !== maskId) : [...prev, maskId]
+                  )
+                }
               />
 
               {activeCard.tags && activeCard.tags.length > 0 && (
@@ -418,6 +548,35 @@ export function ErrorFlashcardDeck({
                     {activeCard.correctConcept}
                   </p>
                 </div>
+
+                {getCardIsLeech(activeCard) && (onEditCard || onScheduleTopicReview) && (
+                  <div class="rounded-default p-3 bg-red-bg border border-red text-xs flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-content-primary font-medium">
+                      Card gargalo (4+ recaídas): simplifique em lacunas ou reforce o tópico na
+                      Agenda.
+                    </span>
+                    <div class="flex flex-wrap gap-1.5">
+                      {onEditCard && (
+                        <Button
+                          variant="secondary"
+                          size="small"
+                          onClick={() => onEditCard(activeCard)}
+                        >
+                          Reescrever card
+                        </Button>
+                      )}
+                      {onScheduleTopicReview && (
+                        <Button
+                          variant="tonal"
+                          size="small"
+                          onClick={() => onScheduleTopicReview(activeCard)}
+                        >
+                          Agendar revisão teórica
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {hasPicked && !pickedCorrect ? (
                   <div class="flex flex-col gap-2 pt-1">

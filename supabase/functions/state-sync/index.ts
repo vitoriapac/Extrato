@@ -11,14 +11,18 @@
 import { serveWithAlerts } from '../_shared/ops-alert.ts';
 import { corsFor } from '../_shared/cors.ts';
 import {
+  ALLOWED_FLASHCARD_IMAGE_MIMES,
+  MAX_FLASHCARD_IMAGE_BYTES,
   MAX_REQUEST_BYTES,
   MAX_STATE_BYTES,
+  parseMediaRouteImageId,
   parsePushBody,
   replacementRisk,
   summarizeState,
 } from '../_shared/request-validation.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { isPaidSyncAllowed } from '../_shared/billing-guards.ts';
+import { createClient } from '../_shared/supabase.ts';
 
 async function computeSha256Hex(payload: string): Promise<string> {
   const bytes = new TextEncoder().encode(payload);
@@ -31,7 +35,7 @@ async function computeSha256Hex(payload: string): Promise<string> {
 serveWithAlerts('state-sync', async (req: Request) => {
   const CORS_HEADERS = corsFor(
     req,
-    'GET, POST, OPTIONS',
+    'GET, POST, PUT, DELETE, OPTIONS',
     'authorization, x-client-info, apikey, content-type, x-device-id'
   );
   if (req.method === 'OPTIONS') {
@@ -58,6 +62,67 @@ serveWithAlerts('state-sync', async (req: Request) => {
       { error: 'Sincronização na nuvem requer assinatura Extrato de Estudos Pro ativa.' },
       { status: 403, headers: CORS_HEADERS }
     );
+  }
+
+  const mediaImageId = parseMediaRouteImageId(url.pathname);
+  if (mediaImageId) {
+    const admin = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
+    const objectPath = `${user.id}/${mediaImageId}`;
+
+    if (req.method === 'PUT') {
+      const contentType = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      if (!ALLOWED_FLASHCARD_IMAGE_MIMES.has(contentType)) {
+        return Response.json({ error: 'Tipo de imagem não permitido.' }, { status: 415, headers: CORS_HEADERS });
+      }
+      const bytes = new Uint8Array(await req.arrayBuffer());
+      if (bytes.byteLength === 0 || bytes.byteLength > MAX_FLASHCARD_IMAGE_BYTES) {
+        return Response.json({ error: 'Imagem inválida ou acima de 256 KB.' }, { status: 413, headers: CORS_HEADERS });
+      }
+      const { error: uploadError } = await admin.storage
+        .from('error-card-images')
+        .upload(objectPath, bytes, { contentType, upsert: true });
+      if (uploadError) {
+        console.error('state-sync: falha no upload de mídia', uploadError.message);
+        return Response.json({ error: 'Falha ao enviar imagem.' }, { status: 500, headers: CORS_HEADERS });
+      }
+      return Response.json(
+        { ok: true, cloudPath: objectPath, bytes: bytes.byteLength },
+        { headers: CORS_HEADERS }
+      );
+    }
+
+    if (req.method === 'GET') {
+      const { data, error: downloadError } = await admin.storage
+        .from('error-card-images')
+        .download(objectPath);
+      if (downloadError || !data) {
+        return Response.json({ error: 'Imagem não encontrada.' }, { status: 404, headers: CORS_HEADERS });
+      }
+      return new Response(data, {
+        status: 200,
+        headers: {
+          ...CORS_HEADERS,
+          'Content-Type': data.type || 'image/webp',
+          'Cache-Control': 'private, max-age=31536000, immutable',
+        },
+      });
+    }
+
+    if (req.method === 'DELETE') {
+      const { error: removeError } = await admin.storage
+        .from('error-card-images')
+        .remove([objectPath]);
+      if (removeError) {
+        console.error('state-sync: falha ao remover mídia', removeError.message);
+        return Response.json({ error: 'Falha ao excluir imagem.' }, { status: 500, headers: CORS_HEADERS });
+      }
+      return Response.json({ ok: true }, { headers: CORS_HEADERS });
+    }
+
+    return Response.json({ error: 'Método não permitido.' }, { status: 405, headers: CORS_HEADERS });
   }
 
   if (req.method === 'GET' && url.pathname.endsWith('/version')) {

@@ -168,3 +168,164 @@ test('error-notebook-controller — edita card e exclui com suporte a Desfazer',
     configureUndo(null);
   }
 });
+
+test('error-notebook-controller — registra tempo de revisão via sessionService e abre rascunho de questão/simulado', () => {
+  const loggedSessions = /** @type {any[]} */ ([]);
+  const toasts = /** @type {string[]} */ ([]);
+  let capturedProps = /** @type {any} */ (null);
+  const state = /** @type {any} */ ({
+    subjects: [{ id: 's1', name: 'Português', topics: [{ id: 't1', name: 'Crase' }] }],
+    questoes: [
+      {
+        id: 'q_err_1',
+        date: '2026-12-10',
+        subjectId: 's1',
+        topicId: 't1',
+        resolved: 10,
+        correct: 7,
+        banca: 'FGV',
+        errorBreakdown: { pegadinha: 3 },
+      },
+    ],
+    simulados: [
+      {
+        id: 'sim_1',
+        nome: 'Simulado 1',
+        date: '2026-12-11',
+        correct: 8,
+        total: 10,
+        breakdown: [{ id: 'b1', subjectId: 's1', correct: 8, total: 10 }],
+      },
+    ],
+    errorFlashcards: [],
+    dismissedFlashcardDraftIds: [],
+  });
+
+  const controller = createErrorNotebookController({
+    getState: () => state,
+    getMount: () => /** @type {any} */ ({ hidden: true }),
+    getMainContainer: () => null,
+    getToggleBtn: () => null,
+    getDueAgendaMount: () => null,
+    getDueTodayMount: () => null,
+    todayISO: () => '2026-12-16',
+    nowISO: () => '2026-12-16T15:00:00.000Z',
+    persistAndRender: () => {},
+    showToast: msg => toasts.push(msg),
+    activateTab: () => {},
+    sessionService: {
+      complete: payload => loggedSessions.push(payload),
+    },
+    mount: vnode => {
+      capturedProps = vnode.props;
+    },
+    unmount: () => {},
+  });
+
+  controller.openForQuestion('q_err_1');
+  assert.equal(controller.isActive(), true);
+  assert.equal(capturedProps.externalDraft.questionId, 'q_err_1');
+  assert.equal(capturedProps.externalDraft.banca, 'FGV');
+  assert.equal(capturedProps.externalDraft.errorCategory, 'pegadinha');
+
+  controller.openForSimulation('sim_1');
+  assert.equal(capturedProps.externalDraft.simulationId, 'sim_1');
+  assert.equal(capturedProps.externalDraft.subjectId, 's1');
+
+  capturedProps.onLogReviewSessionTime(
+    [{ subjectId: 's1', cardCount: 4, durationSeconds: 240 }],
+    4
+  );
+  assert.equal(loggedSessions.length, 1);
+  assert.equal(loggedSessions[0].type, 'review');
+  assert.equal(loggedSessions[0].durationSeconds, 240);
+  assert.ok(toasts.some(t => t.includes('4 min de revisão registrados no Extrato.')));
+
+  capturedProps.onDismissDraft('q:q_err_1');
+  assert.deepEqual(state.dismissedFlashcardDraftIds, ['q:q_err_1']);
+});
+
+test('error-notebook-controller — suspende/reativa cards e agenda revisão teórica sem duplicar', () => {
+  const createdReviews = /** @type {any[]} */ ([]);
+  const toasts = /** @type {string[]} */ ([]);
+  let capturedProps = /** @type {any} */ (null);
+  const card = createErrorFlashcard({
+    id: 'efc_s1',
+    subjectId: 's1',
+    topicId: 't1',
+    statementSummary: 'Gargalo recorrente.',
+    correctConcept: 'Conceito base.',
+    todayDate: '2026-12-16',
+  });
+  const state = /** @type {any} */ ({
+    subjects: [{ id: 's1', name: 'Direito', topics: [{ id: 't1', name: 'Atos' }] }],
+    questoes: [],
+    simulados: [],
+    reviewAgenda: [],
+    errorFlashcards: [card],
+  });
+
+  const controller = createErrorNotebookController({
+    getState: () => state,
+    getMount: () => /** @type {any} */ ({ hidden: true }),
+    getMainContainer: () => null,
+    getToggleBtn: () => null,
+    getDueAgendaMount: () => null,
+    getDueTodayMount: () => null,
+    todayISO: () => '2026-12-17',
+    nowISO: () => '2026-12-17T10:00:00.000Z',
+    persistAndRender: () => {},
+    showToast: msg => toasts.push(msg),
+    activateTab: () => {},
+    reviewService: {
+      createManualReview: input => {
+        createdReviews.push(input);
+        state.reviewAgenda.push({ ...input, id: 'rev_1', status: 'Pendente' });
+      },
+    },
+    mount: vnode => {
+      capturedProps = vnode.props;
+    },
+    unmount: () => {},
+  });
+
+  controller.setActive(true);
+  controller.renderView();
+
+  capturedProps.onSuspendFlashcard('efc_s1');
+  assert.equal(state.errorFlashcards[0].status, 'suspended');
+  assert.equal(state.errorFlashcards[0].suspendedAt, '2026-12-17');
+
+  capturedProps.onResumeFlashcard('efc_s1');
+  assert.equal(state.errorFlashcards[0].status, 'pending');
+  assert.equal(state.errorFlashcards[0].suspendedAt, null);
+
+  // Nota: sem perfil Pro ativo, o gate é chamado; em modo Demonstração, agenda na Agenda.
+  const prevStorage = globalThis.sessionStorage;
+  globalThis.sessionStorage = /** @type {any} */ ({
+    getItem: (/** @type {string} */ key) => (key === 'bb-premium-mode' ? 'demo' : null),
+  });
+  try {
+    controller.renderView();
+    capturedProps.onScheduleTopicReview(state.errorFlashcards[0]);
+    assert.equal(createdReviews.length, 1);
+    assert.equal(createdReviews[0].date, '2026-12-18');
+    // 2ª chamada para o mesmo tópico não duplica revisão pendente
+    capturedProps.onScheduleTopicReview(state.errorFlashcards[0]);
+    assert.equal(createdReviews.length, 1);
+
+    capturedProps.onImportFlashcards([
+      {
+        subjectId: 's1',
+        topicId: 't1',
+        statementSummary: 'Card importado {{c1::Cloze}}',
+        questionType: 'cloze',
+        correctConcept: 'Fundamento importado',
+      },
+    ]);
+    assert.equal(state.errorFlashcards.length, 2);
+    assert.equal(state.errorFlashcards[0].questionType, 'cloze');
+  } finally {
+    globalThis.sessionStorage = prevStorage;
+  }
+});

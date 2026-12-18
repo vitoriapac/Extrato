@@ -5,7 +5,9 @@ import type {
 } from '../../../core/types.js';
 
 export const ERROR_CATEGORY_LABELS: Record<string, string> = {
+  letraLei: 'Letra de lei',
   leiSeca: 'Lei seca',
+  jurisprudencia: 'Jurisprudência',
   naoSabia: 'Não sabia a teoria',
   esqueci: 'Esqueci o conceito',
   interpretacao: 'Erro de interpretação',
@@ -33,6 +35,7 @@ export const QUESTION_TYPE_OPTIONS: Array<{
   { value: 'open', label: 'Sem alternativas' },
   { value: 'multiple_choice', label: 'Múltipla escolha (A–E)' },
   { value: 'true_false', label: 'Certo ou errado' },
+  { value: 'cloze', label: 'Lacuna (Cloze)' },
 ];
 
 export const MULTIPLE_CHOICE_CODES = ['A', 'B', 'C', 'D', 'E'] as const;

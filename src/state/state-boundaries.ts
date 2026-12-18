@@ -23,6 +23,7 @@ export const PERSISTENT_COLLECTIONS = Object.freeze([
   'metasPorDisciplina',
   'examProfiles',
   'errorFlashcards',
+  'dismissedFlashcardDraftIds',
   'learningJournal',
   'topicEquivalences',
   'studyMaterials',

@@ -1,8 +1,13 @@
 import type { ErrorFlashcard } from '../../../core/types.js';
-import { getTopicRecurrenceKey } from '../../../domain/notebook/error-notebook-engine.js';
+import {
+  getCardIsLeech,
+  getTopicRecurrenceKey,
+} from '../../../domain/notebook/error-notebook-engine.js';
+import { hasClozeTokens } from '../../../domain/notebook/cloze-parser.js';
 import { Badge } from '../../primitives/badge.js';
 import { Button } from '../../primitives/button.js';
 import { Dialog } from '../../primitives/dialog.js';
+import { ClozeTextRenderer } from './ClozeTextRenderer.js';
 import { ErrorFlashcardImagePreview } from './ErrorFlashcardImagePreview.js';
 import {
   DIFFICULTY_OPTIONS,
@@ -22,6 +27,9 @@ export interface ErrorFlashcardDetailModalProps {
   onEdit: (card: ErrorFlashcard) => void;
   onReviewSingle: (card: ErrorFlashcard) => void;
   onDelete: (cardId: string) => void;
+  onSuspendCard?: (cardId: string) => void;
+  onResumeCard?: (cardId: string) => void;
+  onScheduleTopicReview?: (card: ErrorFlashcard) => void;
   onSelectCard: (card: ErrorFlashcard) => void;
   onLoadCardImage?: (imageId: string) => Promise<Blob | null>;
 }
@@ -36,6 +44,9 @@ export function ErrorFlashcardDetailModal({
   onEdit,
   onReviewSingle,
   onDelete,
+  onSuspendCard,
+  onResumeCard,
+  onScheduleTopicReview,
   onSelectCard,
   onLoadCardImage,
 }: ErrorFlashcardDetailModalProps) {
@@ -74,6 +85,45 @@ export function ErrorFlashcardDetailModal({
             Excluir
           </Button>
           <div class="flex flex-wrap gap-2">
+            {card.status === 'suspended' && onResumeCard && (
+              <Button
+                variant="tonal"
+                size="small"
+                iconLeft="play"
+                onClick={() => {
+                  onClose();
+                  onResumeCard(card.id);
+                }}
+              >
+                Reativar card
+              </Button>
+            )}
+            {card.status !== 'suspended' && onSuspendCard && (
+              <Button
+                variant="ghost"
+                size="small"
+                iconLeft="pause"
+                onClick={() => {
+                  onClose();
+                  onSuspendCard(card.id);
+                }}
+              >
+                Suspender card
+              </Button>
+            )}
+            {getCardIsLeech(card) && onScheduleTopicReview && (
+              <Button
+                variant="tonal"
+                size="small"
+                iconLeft="calendar-plus"
+                onClick={() => {
+                  onClose();
+                  onScheduleTopicReview(card);
+                }}
+              >
+                Agendar revisão na Agenda
+              </Button>
+            )}
             <Button
               variant="secondary"
               size="small"
@@ -111,15 +161,24 @@ export function ErrorFlashcardDetailModal({
                 ? 'success'
                 : card.status === 'pending'
                   ? 'info'
-                  : 'warning'
+                  : card.status === 'suspended'
+                    ? 'default'
+                    : 'warning'
             }
           >
             {card.status === 'mastered'
               ? 'Dominado'
               : card.status === 'pending'
                 ? 'Pendente'
-                : 'Em fixação'}
+                : card.status === 'suspended'
+                  ? 'Suspenso'
+                  : 'Em fixação'}
           </Badge>
+          {getCardIsLeech(card) && (
+            <Badge variant="danger" icon="alert-circle">
+              Gargalo ×{Math.max(4, Number(card.lapseCount) || 0)}
+            </Badge>
+          )}
           {card.errorCategory && (
             <Badge variant="default">
               {ERROR_CATEGORY_LABELS[card.errorCategory] || card.errorCategory}
@@ -146,10 +205,24 @@ export function ErrorFlashcardDetailModal({
           <h4 class="text-xs font-semibold uppercase tracking-wider text-content-secondary m-0">
             Enunciado
           </h4>
-          <p class="text-content-primary leading-relaxed whitespace-pre-wrap m-0">
-            {card.statementSummary || '—'}
-          </p>
-          <ErrorFlashcardImagePreview imageId={card.imageId} onLoadCardImage={onLoadCardImage} />
+          {card.questionType === 'cloze' ||
+          hasClozeTokens(card.clozeText || card.statementSummary) ? (
+            <ClozeTextRenderer
+              text={card.clozeText || card.statementSummary}
+              revealed={true}
+              className="text-content-primary leading-relaxed whitespace-pre-wrap m-0"
+            />
+          ) : (
+            <p class="text-content-primary leading-relaxed whitespace-pre-wrap m-0">
+              {card.statementSummary || '—'}
+            </p>
+          )}
+          <ErrorFlashcardImagePreview
+            imageId={card.imageId}
+            onLoadCardImage={onLoadCardImage}
+            masks={card.imageMasks}
+            masksRevealed={true}
+          />
         </div>
 
         {selectable.length > 0 && (

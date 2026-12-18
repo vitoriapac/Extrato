@@ -1,15 +1,19 @@
-﻿import { useMemo, useState } from 'preact/hooks';
+﻿import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { formatLocalDate } from '../../core/date-utils.js';
 import type {
   ErrorFlashcard,
   ErrorFlashcardDifficulty,
   ErrorFlashcardStatus,
   FlashcardRating,
 } from '../../core/types.js';
+import { buildErrorNotebookAnalytics } from '../../domain/notebook/error-notebook-analytics.js';
+import { hasClozeTokens } from '../../domain/notebook/cloze-parser.js';
 import {
   calculateFlashcardDeckStats,
   filterFlashcards,
   FINAL_STRETCH_NOTEBOOK_FILTER,
   getAllFlashcardTags,
+  getCardIsLeech,
   getCardRecurrenceCount,
   getDueFlashcards,
   getFlashcardAccuracyRate,
@@ -17,13 +21,26 @@ import {
   groupFlashcardsByNorm,
   isFinalStretchNotebookFilter,
   selectWarmupFlashcards,
-  shuffleFlashcards,
   type CreateFlashcardInput,
   type ErrorFlashcardSortBy,
   type FlashcardDraft,
   type FlashcardFilters,
   type UpdateFlashcardInput,
 } from '../../domain/notebook/error-notebook-engine.js';
+import {
+  applySessionCardReview,
+  buildReviewSessionSummary,
+  createFlashcardReviewSession,
+  getActiveSessionCardId,
+  insertCardIntoSession,
+  isRelearningTurn,
+  markSessionTimeLogged,
+  resolveActiveSessionCursor,
+  shuffleRemainingSessionQueue,
+  undoSessionCardReview,
+  type FlashcardReviewSessionState,
+  type SessionSubjectAllocation,
+} from '../../domain/notebook/flashcard-review-session.js';
 import type { FreePlanUsageMeter } from '../../application/billing/paywall-triggers.js';
 import { PlanLimitMeter } from '../components/PlanLimitMeter.js';
 import { Badge } from '../primitives/badge.js';
@@ -37,6 +54,7 @@ import {
   ERROR_CATEGORY_LABELS,
   formatCardDateBr,
 } from '../components/error-notebook/error-notebook-constants.js';
+import { ClozeTextRenderer } from '../components/error-notebook/ClozeTextRenderer.js';
 import { ErrorFlashcardDeck } from '../components/error-notebook/ErrorFlashcardDeck.js';
 import {
   ErrorFlashcardFormModal,
@@ -45,8 +63,10 @@ import {
 } from '../components/error-notebook/ErrorFlashcardFormModal.js';
 import { ErrorFlashcardDetailModal } from '../components/error-notebook/ErrorFlashcardDetailModal.js';
 import { ErrorFlashcardImagePreview } from '../components/error-notebook/ErrorFlashcardImagePreview.js';
+import { ErrorFlashcardImportModal } from '../components/error-notebook/ErrorFlashcardImportModal.js';
+import { ErrorNotebookInsightsPanel } from '../components/error-notebook/ErrorNotebookInsightsPanel.js';
 
-export type SubjectWithTopics = ErrorNotebookSubject;
+export type SubjectWithTopics = ErrorNotebookSubject & { weight?: number | null };
 
 export interface ErrorNotebookViewProps {
   flashcards: ErrorFlashcard[];
@@ -58,17 +78,33 @@ export interface ErrorNotebookViewProps {
     rating: FlashcardRating,
     options?: { pickedOption?: string | null; wasGuess?: boolean }
   ) => void;
+  onRestoreFlashcard?: (snapshot: ErrorFlashcard) => void;
+  onLogReviewSessionTime?: (allocations: SessionSubjectAllocation[], totalMinutes: number) => void;
   onDeleteFlashcard?: (cardId: string) => void;
+  onSuspendFlashcard?: (cardId: string) => void;
+  onResumeFlashcard?: (cardId: string) => void;
+  onScheduleTopicReview?: (card: ErrorFlashcard) => void;
   onExportCsv?: (cards: ErrorFlashcard[], filterSummary: string) => void;
   onExportMarkdown?: (cards: ErrorFlashcard[], filterSummary: string, title: string) => void;
+  onExportAnkiTsv?: (cards: ErrorFlashcard[]) => void;
   onPrintNotebook?: (cards: ErrorFlashcard[], filterSummary: string, title: string) => void;
+  onImportFlashcards?: (items: CreateFlashcardInput[]) => void;
+  onUnlockImport?: () => void;
+  onUnlockAnalytics?: () => void;
+  canImportFlashcards?: boolean;
+  canUseAnalyticsPro?: boolean;
+  maxFlashcards?: number;
+  examBanca?: string | null;
   onSaveCardImage?: (
     blob: Blob
   ) => Promise<{ imageId: string; width: number; height: number } | null>;
   onLoadCardImage?: (imageId: string) => Promise<Blob | null>;
   onDeleteCardImage?: (imageId: string) => Promise<void>;
-  /** Registros de questões com erros que ainda não geraram flashcard (sugestões, nunca criação automática). */
+  /** Registros de questões/simulados com erros que ainda não geraram flashcard (sugestões, nunca criação automática). */
   questionDrafts?: FlashcardDraft[];
+  externalDraft?: ErrorFlashcardFormInitialDraft | null;
+  onExternalDraftConsumed?: () => void;
+  onDismissDraft?: (draftKey: string) => void;
   todayDate?: string;
   /** Meta de retenção das revisões; só muda o intervalo mostrado nos botões. */
   retentionTarget?: number | null;
@@ -92,25 +128,41 @@ export function ErrorNotebookView({
   onSaveFlashcard,
   onUpdateFlashcard,
   onReviewFlashcard,
+  onRestoreFlashcard,
+  onLogReviewSessionTime,
   onDeleteFlashcard,
+  onSuspendFlashcard,
+  onResumeFlashcard,
+  onScheduleTopicReview,
   onExportCsv,
   onExportMarkdown,
+  onExportAnkiTsv,
   onPrintNotebook,
+  onImportFlashcards,
+  onUnlockImport,
+  onUnlockAnalytics,
+  canImportFlashcards = true,
+  canUseAnalyticsPro = true,
+  maxFlashcards,
+  examBanca = null,
   onSaveCardImage,
   onLoadCardImage,
   onDeleteCardImage,
   questionDrafts = [],
+  externalDraft = null,
+  onExternalDraftConsumed,
+  onDismissDraft,
   todayDate,
   retentionTarget = null,
   finalStretchSweep = false,
   flashcardLimitMeter = null,
   onOpenUpgrade,
 }: ErrorNotebookViewProps) {
-  const [viewMode, setViewMode] = useState<'deck' | 'warmup' | 'catalog'>('deck');
+  const [viewMode, setViewMode] = useState<'deck' | 'warmup' | 'insights' | 'catalog'>('deck');
   const [queueSource, setQueueSource] = useState<'due' | 'filtered'>('due');
-  const [currentDeckIndex, setCurrentDeckIndex] = useState<number>(0);
-  const [shuffledIds, setShuffledIds] = useState<string[] | null>(null);
   const [singleReviewCardId, setSingleReviewCardId] = useState<string | null>(null);
+  const pendingInsertAfterCreateRef = useRef<boolean>(false);
+  const prevFlashcardIdsRef = useRef<Set<string>>(new Set(flashcards.map(c => c.id)));
 
   // Aquecimento pré-prova (sem mutar SM-2)
   const [warmupSubjectId, setWarmupSubjectId] = useState<string>('all');
@@ -130,16 +182,26 @@ export function ErrorNotebookView({
   const [filterDifficulty, setFilterDifficulty] = useState<ErrorFlashcardDifficulty | 'all'>('all');
   const [filterPeriodDays, setFilterPeriodDays] = useState<'' | '7' | '30'>('');
   const [filterOnlyRecurring, setFilterOnlyRecurring] = useState<boolean>(false);
+  const [filterOnlyLeeches, setFilterOnlyLeeches] = useState<boolean>(false);
   const [filterExcludeMastered, setFilterExcludeMastered] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<ErrorFlashcardSortBy>('recent');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Modais e acessibilidade
   const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [importModalOpen, setImportModalOpen] = useState<boolean>(false);
   const [editingCard, setEditingCard] = useState<ErrorFlashcard | null>(null);
   const [formDraft, setFormDraft] = useState<ErrorFlashcardFormInitialDraft | null>(null);
   const [detailCardId, setDetailCardId] = useState<string | null>(null);
   const [ariaAnnouncement, setAriaAnnouncement] = useState<string>('');
+
+  useEffect(() => {
+    if (!externalDraft) return;
+    setEditingCard(null);
+    setFormDraft(externalDraft);
+    setModalOpen(true);
+    onExternalDraftConsumed?.();
+  }, [externalDraft, onExternalDraftConsumed]);
 
   const recurrenceMap = useMemo(() => getTopicRecurrenceMap(flashcards), [flashcards]);
   const allTags = useMemo(() => getAllFlashcardTags(flashcards), [flashcards]);
@@ -147,6 +209,16 @@ export function ErrorNotebookView({
 
   const stats = calculateFlashcardDeckStats(flashcards, todayDate, { finalStretchSweep });
   const dueCards = getDueFlashcards(flashcards, todayDate, { finalStretchSweep });
+  const analyticsReport = useMemo(
+    () =>
+      buildErrorNotebookAnalytics({
+        cards: flashcards,
+        subjects,
+        todayDate: todayDate || formatLocalDate(new Date()) || '',
+        examBanca,
+      }),
+    [flashcards, subjects, todayDate, examBanca]
+  );
 
   const catalogFilters: FlashcardFilters = {
     subjectId: filterSubjectId === 'all' ? undefined : filterSubjectId,
@@ -159,6 +231,7 @@ export function ErrorNotebookView({
     tag: filterTag,
     difficulty: filterDifficulty,
     onlyRecurring: filterOnlyRecurring,
+    onlyLeeches: filterOnlyLeeches,
     periodDays: filterPeriodDays ? (Number(filterPeriodDays) as 7 | 30) : null,
     todayDate,
     sortBy,
@@ -168,21 +241,83 @@ export function ErrorNotebookView({
   const catalogFiltered = filterFlashcards(flashcards, catalogFilters);
   const isFinalStretchPresetActive = isFinalStretchNotebookFilter(catalogFilters);
 
-  const deckCards = useMemo(() => {
+  const cardsById = useMemo(() => new Map(flashcards.map(card => [card.id, card])), [flashcards]);
+  const existingCardIds = useMemo(() => new Set(cardsById.keys()), [cardsById]);
+
+  const baseQueueCards = useMemo(() => {
     if (singleReviewCardId) {
-      const single = flashcards.find(card => card.id === singleReviewCardId);
-      if (single) return [single];
+      const single = cardsById.get(singleReviewCardId);
+      return single ? [single] : [];
     }
-    const base = queueSource === 'due' ? dueCards : catalogFiltered;
-    if (!shuffledIds || shuffledIds.length === 0) return base;
-    const byId = new Map(base.map(card => [card.id, card]));
-    const ordered = shuffledIds.map(id => byId.get(id)).filter(Boolean) as ErrorFlashcard[];
-    const seen = new Set(ordered.map(card => card.id));
-    for (const card of base) {
-      if (!seen.has(card.id)) ordered.push(card);
+    return queueSource === 'due' ? dueCards : catalogFiltered;
+  }, [singleReviewCardId, cardsById, queueSource, dueCards, catalogFiltered]);
+
+  const sessionScopeKey = singleReviewCardId
+    ? `single:${singleReviewCardId}`
+    : queueSource === 'due'
+      ? 'due'
+      : `filtered:${JSON.stringify(catalogFilters)}`;
+
+  const [reviewSession, setReviewSession] = useState<FlashcardReviewSessionState>(() =>
+    createFlashcardReviewSession(baseQueueCards, sessionScopeKey)
+  );
+
+  const activeSession = useMemo(() => {
+    if (reviewSession.sessionKey !== sessionScopeKey) {
+      return createFlashcardReviewSession(baseQueueCards, sessionScopeKey);
     }
-    return ordered;
-  }, [singleReviewCardId, flashcards, queueSource, dueCards, catalogFiltered, shuffledIds]);
+    if (reviewSession.queueIds.length === 0 && baseQueueCards.length > 0) {
+      return createFlashcardReviewSession(baseQueueCards, sessionScopeKey);
+    }
+    if (
+      reviewSession.firstAttemptIds.length === 0 &&
+      reviewSession.undoStack.length === 0 &&
+      baseQueueCards.some(card => !reviewSession.queueIds.includes(card.id))
+    ) {
+      return createFlashcardReviewSession(baseQueueCards, sessionScopeKey);
+    }
+    return reviewSession;
+  }, [reviewSession, sessionScopeKey, baseQueueCards]);
+
+  useEffect(() => {
+    if (activeSession !== reviewSession) {
+      setReviewSession(activeSession);
+    }
+  }, [activeSession, reviewSession]);
+
+  useEffect(() => {
+    const prevIds = prevFlashcardIdsRef.current;
+    const addedIds = flashcards.map(c => c.id).filter(id => !prevIds.has(id));
+    prevFlashcardIdsRef.current = new Set(flashcards.map(c => c.id));
+    if (pendingInsertAfterCreateRef.current && addedIds.length > 0) {
+      pendingInsertAfterCreateRef.current = false;
+      setReviewSession(prev => {
+        let next = prev;
+        for (const id of addedIds) {
+          next = insertCardIntoSession(next, id);
+        }
+        return next;
+      });
+    } else if (addedIds.length === 0) {
+      pendingInsertAfterCreateRef.current = false;
+    }
+  }, [flashcards]);
+
+  const deckCards = useMemo(() => {
+    return activeSession.queueIds
+      .map(id => cardsById.get(id))
+      .filter((card): card is ErrorFlashcard => Boolean(card));
+  }, [activeSession.queueIds, cardsById]);
+
+  const activeSessionCursor = resolveActiveSessionCursor(activeSession, existingCardIds);
+  const activeSessionCardId = getActiveSessionCardId(activeSession, existingCardIds);
+  const activeSessionCard = activeSessionCardId ? cardsById.get(activeSessionCardId) || null : null;
+  const activeCardIsRelearning = isRelearningTurn(activeSession, activeSessionCardId);
+  const isSessionFinished = !activeSessionCard && activeSession.firstAttemptIds.length > 0;
+  const sessionFinishedSummary = useMemo(
+    () => (isSessionFinished ? buildReviewSessionSummary(activeSession, cardsById) : null),
+    [isSessionFinished, activeSession, cardsById]
+  );
 
   const warmupCards = selectWarmupFlashcards(flashcards, {
     subjectId: warmupSubjectId,
@@ -230,6 +365,7 @@ export function ErrorNotebookView({
     if (filterNormGroup !== 'all') parts.push(filterNormGroup);
     if (filterPeriodDays) parts.push(`últimos ${filterPeriodDays} dias`);
     if (filterOnlyRecurring) parts.push('recorrentes');
+    if (filterOnlyLeeches) parts.push('gargalos');
     if (searchQuery.trim()) parts.push(`"${searchQuery.trim()}"`);
     return parts.length > 0 ? parts.join(' · ') : 'todos os cartões';
   }
@@ -245,10 +381,10 @@ export function ErrorNotebookView({
     setFilterDifficulty('all');
     setFilterPeriodDays('');
     setFilterOnlyRecurring(false);
+    setFilterOnlyLeeches(false);
     setFilterExcludeMastered(false);
     setSortBy('recent');
     setSearchQuery('');
-    setShuffledIds(null);
   }
 
   function toggleFinalStretchPreset() {
@@ -293,6 +429,7 @@ export function ErrorNotebookView({
     filterDifficulty !== 'all' ||
     Boolean(filterPeriodDays) ||
     filterOnlyRecurring ||
+    filterOnlyLeeches ||
     filterExcludeMastered ||
     Boolean(searchQuery.trim());
 
@@ -323,7 +460,7 @@ export function ErrorNotebookView({
             label="Modo de visualização do caderno"
             value={viewMode}
             onChange={mode => {
-              const nextMode = mode as 'deck' | 'warmup' | 'catalog';
+              const nextMode = mode as 'deck' | 'warmup' | 'insights' | 'catalog';
               setViewMode(nextMode);
               setSingleReviewCardId(null);
               if (nextMode === 'warmup') {
@@ -334,9 +471,21 @@ export function ErrorNotebookView({
             options={[
               { value: 'deck', label: `Deck (${stats.dueCount})`, icon: 'cards' },
               { value: 'warmup', label: 'Aquecimento', icon: 'flame' },
+              { value: 'insights', label: 'Raio-X', icon: 'chart-bar' },
               { value: 'catalog', label: `Todos (${stats.total})`, icon: 'file-text' },
             ]}
           />
+
+          {(onImportFlashcards || onUnlockImport) && (
+            <Button
+              variant="secondary"
+              size="small"
+              iconLeft="file-import"
+              onClick={() => setImportModalOpen(true)}
+            >
+              Importar
+            </Button>
+          )}
 
           <Button variant="primary" size="small" iconLeft="plus" onClick={() => openNewCardModal()}>
             Novo Card
@@ -386,29 +535,103 @@ export function ErrorNotebookView({
           queueSource={queueSource}
           onChangeQueueSource={source => {
             setSingleReviewCardId(null);
-            setShuffledIds(null);
             setQueueSource(source);
           }}
           onShuffleQueue={() => {
-            setShuffledIds(shuffleFlashcards(deckCards).map(c => c.id));
-            setCurrentDeckIndex(0);
+            setReviewSession(prev => shuffleRemainingSessionQueue(prev));
           }}
-          activeIndex={currentDeckIndex}
-          onChangeIndex={setCurrentDeckIndex}
-          onReviewCard={(cardId, rating, options) => {
-            onReviewFlashcard?.(cardId, rating, options);
+          activeIndex={activeSessionCursor}
+          onChangeIndex={() => {}}
+          activeCard={activeSessionCard}
+          sessionPosition={activeSessionCursor + 1}
+          sessionTotal={activeSession.queueIds.length}
+          isRelearning={activeCardIsRelearning}
+          canUndo={activeSession.undoStack.length > 0}
+          onUndoLast={() => {
+            const undone = undoSessionCardReview(activeSession);
+            if (!undone) return;
+            setReviewSession(undone.session);
+            if (undone.didMutateCard) {
+              onRestoreFlashcard?.(undone.previousCard);
+            }
+          }}
+          sessionFinishedSummary={sessionFinishedSummary}
+          sessionTimeLogged={activeSession.timeLogged}
+          onLogSessionTime={(allocations, totalMinutes) => {
+            onLogReviewSessionTime?.(allocations, totalMinutes);
+            setReviewSession(prev => markSessionTimeLogged(prev));
+          }}
+          onRestartFiltered={() => {
             setSingleReviewCardId(null);
+            setQueueSource('filtered');
+            setReviewSession(createFlashcardReviewSession(catalogFiltered, 'filtered:restart'));
+          }}
+          onReviewCard={(cardId, rating, options) => {
+            const targetCard = cardsById.get(cardId);
+            if (!targetCard) return;
+            const result = applySessionCardReview(activeSession, targetCard, rating, {
+              todayDate,
+              pickedOption: options?.pickedOption,
+              wasGuess: options?.wasGuess,
+              retentionTarget,
+              elapsedSeconds: options?.elapsedSeconds,
+            });
+            setReviewSession(result.session);
+            if (result.didMutateCard) {
+              onReviewFlashcard?.(cardId, rating, {
+                pickedOption: options?.pickedOption,
+                wasGuess: options?.wasGuess,
+              });
+            }
+            if (result.isFinished && singleReviewCardId) {
+              setSingleReviewCardId(null);
+            }
           }}
           onLoadCardImage={onLoadCardImage}
           onOpenCatalog={() => setViewMode('catalog')}
           onCreateFirstCard={() => openNewCardModal(null)}
+          onEditCard={card => openEditCardModal(card)}
+          onScheduleTopicReview={onScheduleTopicReview}
           resolveSubjectName={resolveSubjectName}
           resolveTopicName={resolveTopicName}
           recurrenceMap={recurrenceMap}
           todayDate={todayDate}
           retentionTarget={retentionTarget}
-          modalOpen={modalOpen || Boolean(detailCard)}
+          modalOpen={modalOpen || importModalOpen || Boolean(detailCard)}
           onAnnounce={setAriaAnnouncement}
+        />
+      )}
+
+      {/* VISÃO 1C: RAIO-X ANALÍTICO DO CADERNO */}
+      {viewMode === 'insights' && (
+        <ErrorNotebookInsightsPanel
+          report={analyticsReport}
+          canUseAnalyticsPro={canUseAnalyticsPro}
+          onUnlockAnalytics={onUnlockAnalytics}
+          onCreateFirstCard={() => openNewCardModal(null)}
+          onTrainTopic={(subjectId, topicId) => {
+            clearCatalogFilters();
+            setFilterSubjectId(subjectId);
+            setFilterTopicId(topicId);
+            setSingleReviewCardId(null);
+            setQueueSource('filtered');
+            setViewMode('deck');
+          }}
+          onFilterByNorm={norm => {
+            clearCatalogFilters();
+            setFilterNormGroup(norm);
+            setViewMode('catalog');
+          }}
+          onFilterByBanca={banca => {
+            clearCatalogFilters();
+            setFilterBanca(banca);
+            setViewMode('catalog');
+          }}
+          onFilterLeeches={() => {
+            clearCatalogFilters();
+            setFilterOnlyLeeches(true);
+            setViewMode('catalog');
+          }}
         />
       )}
 
@@ -518,12 +741,24 @@ export function ErrorNotebookView({
                       )}
                     </div>
                   </div>
-                  <p class="text-base font-medium text-content-primary leading-relaxed whitespace-pre-wrap m-0">
-                    {activeWarmupCard.statementSummary}
-                  </p>
+                  {activeWarmupCard.questionType === 'cloze' ||
+                  hasClozeTokens(
+                    activeWarmupCard.clozeText || activeWarmupCard.statementSummary
+                  ) ? (
+                    <ClozeTextRenderer
+                      text={activeWarmupCard.clozeText || activeWarmupCard.statementSummary}
+                      revealed={warmupRevealed}
+                    />
+                  ) : (
+                    <p class="text-base font-medium text-content-primary leading-relaxed whitespace-pre-wrap m-0">
+                      {activeWarmupCard.statementSummary}
+                    </p>
+                  )}
                   <ErrorFlashcardImagePreview
                     imageId={activeWarmupCard.imageId}
                     onLoadCardImage={onLoadCardImage}
+                    masks={activeWarmupCard.imageMasks}
+                    masksRevealed={warmupRevealed}
                   />
                 </div>
 
@@ -611,6 +846,15 @@ export function ErrorNotebookView({
                   <span>Só tópicos recorrentes</span>
                 </label>
 
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-content-primary cursor-pointer px-2 py-1 rounded border border-border-default bg-surface-card min-h-control">
+                  <input
+                    type="checkbox"
+                    checked={filterOnlyLeeches}
+                    onChange={e => setFilterOnlyLeeches((e.target as HTMLInputElement).checked)}
+                  />
+                  <span>Só gargalos (4+ quedas)</span>
+                </label>
+
                 {hasActiveCatalogFilters && (
                   <Button variant="tertiary" size="small" onClick={clearCatalogFilters}>
                     Limpar filtros
@@ -651,6 +895,17 @@ export function ErrorNotebookView({
                     onClick={() => onExportMarkdown(catalogFiltered, filterSummary, exportTitle)}
                   >
                     Markdown
+                  </Button>
+                )}
+                {onExportAnkiTsv && (
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    iconLeft="download"
+                    disabled={catalogFiltered.length === 0}
+                    onClick={() => onExportAnkiTsv(catalogFiltered)}
+                  >
+                    Anki (.tsv)
                   </Button>
                 )}
                 {onPrintNotebook && (
@@ -733,6 +988,7 @@ export function ErrorNotebookView({
                     { value: 'pending', label: 'Pendentes' },
                     { value: 'reviewing', label: 'Em fixação' },
                     { value: 'mastered', label: 'Dominados' },
+                    { value: 'suspended', label: 'Suspensos' },
                   ]}
                 />
 
@@ -886,14 +1142,18 @@ export function ErrorNotebookView({
                               ? 'success'
                               : card.status === 'pending'
                                 ? 'info'
-                                : 'warning'
+                                : card.status === 'suspended'
+                                  ? 'default'
+                                  : 'warning'
                           }
                         >
                           {card.status === 'mastered'
                             ? 'Dominado'
                             : card.status === 'pending'
                               ? 'Pendente'
-                              : 'Em revisão'}
+                              : card.status === 'suspended'
+                                ? 'Suspenso'
+                                : 'Em revisão'}
                         </Badge>
                         {onUpdateFlashcard && (
                           <button
@@ -920,6 +1180,18 @@ export function ErrorNotebookView({
 
                     <div class="flex flex-wrap items-center gap-1.5">
                       {diffMeta && <Badge variant={diffMeta.badgeVariant}>{diffMeta.label}</Badge>}
+                      {getCardIsLeech(card) && (
+                        <button
+                          type="button"
+                          onClick={() => setDetailCardId(card.id)}
+                          class="cursor-pointer"
+                          title="Card com 4+ recaídas"
+                        >
+                          <Badge variant="danger" icon="alert-circle">
+                            Gargalo ×{Math.max(4, Number(card.lapseCount) || 0)}
+                          </Badge>
+                        </button>
+                      )}
                       {recurrence > 1 && (
                         <button
                           type="button"
@@ -944,9 +1216,18 @@ export function ErrorNotebookView({
                       ))}
                     </div>
 
-                    <p class="text-content-primary font-medium m-0">
-                      {card.statementSummary || '(questão registrada com imagem)'}
-                    </p>
+                    {card.questionType === 'cloze' ||
+                    hasClozeTokens(card.clozeText || card.statementSummary) ? (
+                      <ClozeTextRenderer
+                        text={card.clozeText || card.statementSummary}
+                        revealed={true}
+                        className="text-content-primary font-medium m-0"
+                      />
+                    ) : (
+                      <p class="text-content-primary font-medium m-0">
+                        {card.statementSummary || '(questão registrada com imagem)'}
+                      </p>
+                    )}
 
                     {card.bancaTrap && (
                       <div class="p-2 rounded bg-amber-bg text-amber text-xs">
@@ -982,54 +1263,92 @@ export function ErrorNotebookView({
         </div>
       )}
 
-      {/* Sugestões: registros de questões com erros ainda sem flashcard */}
-      {questionDrafts.length > 0 && (
-        <section
-          class="rounded-default border border-border-subtle bg-amber-bg p-3 text-xs space-y-2"
-          aria-label="Erros registrados sem flashcard"
-          data-testid="error-notebook-drafts"
-        >
-          <p class="m-0 font-semibold text-content-primary">
-            {questionDrafts.length === 1
+      {/* Sugestões: registros de questões e simulados com erros ainda sem flashcard */}
+      {questionDrafts.length > 0 &&
+        (() => {
+          const hasSimulationDraft = questionDrafts.some(d => d.sourceType === 'simulation');
+          const headingText = hasSimulationDraft
+            ? questionDrafts.length === 1
+              ? '1 registro com erros ainda não virou flashcard'
+              : `${questionDrafts.length} registros com erros ainda não viraram flashcard`
+            : questionDrafts.length === 1
               ? '1 registro de questões com erros ainda não virou flashcard'
-              : `${questionDrafts.length} registros de questões com erros ainda não viraram flashcard`}
-          </p>
-          <ul class="m-0 p-0 list-none space-y-2">
-            {questionDrafts.slice(0, MAX_VISIBLE_DRAFTS).map(draft => (
-              <li key={draft.questionId} class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-content-secondary">
-                  <span class="font-mono tabular-nums">
-                    {draft.date.split('-').reverse().join('/')}
-                  </span>{' '}
-                  · {resolveSubjectName(draft.subjectId)}
-                  {draft.topicId
-                    ? ` · ${resolveTopicName(draft.subjectId, draft.topicId)}`
-                    : ''} · {draft.errorCount === 1 ? '1 erro' : `${draft.errorCount} erros`}
-                </span>
-                <Button
-                  variant="tonal"
-                  size="small"
-                  onClick={() =>
-                    openNewCardModal({
-                      subjectId: draft.subjectId,
-                      topicId: draft.topicId || undefined,
-                      errorCategory: draft.errorCategory,
-                      questionId: draft.questionId,
-                    })
-                  }
-                >
-                  Criar flashcard
-                </Button>
-              </li>
-            ))}
-          </ul>
-          {questionDrafts.length > MAX_VISIBLE_DRAFTS && (
-            <p class="m-0 font-mono tabular-nums text-content-tertiary">
-              +{questionDrafts.length - MAX_VISIBLE_DRAFTS} registros
-            </p>
-          )}
-        </section>
-      )}
+              : `${questionDrafts.length} registros de questões com erros ainda não viraram flashcard`;
+
+          return (
+            <section
+              class="rounded-default border border-border-subtle bg-amber-bg p-3 text-xs space-y-2"
+              aria-label="Erros registrados sem flashcard"
+              data-testid="error-notebook-drafts"
+            >
+              <p class="m-0 font-semibold text-content-primary">{headingText}</p>
+              <ul class="m-0 p-0 list-none space-y-2">
+                {questionDrafts.slice(0, MAX_VISIBLE_DRAFTS).map(draft => {
+                  const draftKey =
+                    draft.draftKey ||
+                    (draft.simulationId
+                      ? `sim:${draft.simulationId}:${draft.subjectId}`
+                      : `q:${draft.questionId || ''}`);
+                  const hasPartial = (draft.linkedCount ?? 0) > 0 && draft.remainingCount != null;
+                  const countLabel = hasPartial
+                    ? `restam ${draft.remainingCount} de ${draft.errorCount} erros`
+                    : draft.errorCount === 1
+                      ? '1 erro'
+                      : `${draft.errorCount} erros`;
+
+                  return (
+                    <li key={draftKey} class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-content-secondary">
+                        <span class="font-mono tabular-nums">
+                          {draft.date ? draft.date.split('-').reverse().join('/') : '—'}
+                        </span>
+                        {draft.simulationName ? ` · ${draft.simulationName}` : ''} ·{' '}
+                        {resolveSubjectName(draft.subjectId)}
+                        {draft.topicId
+                          ? ` · ${resolveTopicName(draft.subjectId, draft.topicId)}`
+                          : ''}{' '}
+                        · {countLabel}
+                      </span>
+                      <div class="flex items-center gap-1.5">
+                        {onDismissDraft && (
+                          <Button
+                            variant="ghost"
+                            size="small"
+                            onClick={() => onDismissDraft(draftKey)}
+                          >
+                            Dispensar
+                          </Button>
+                        )}
+                        <Button
+                          variant="tonal"
+                          size="small"
+                          onClick={() =>
+                            openNewCardModal({
+                              subjectId: draft.subjectId,
+                              topicId: draft.topicId || undefined,
+                              errorCategory: draft.errorCategory,
+                              questionId: draft.questionId,
+                              simulationId: draft.simulationId || undefined,
+                              banca: draft.banca || undefined,
+                              errorDate: draft.date || undefined,
+                            })
+                          }
+                        >
+                          Criar flashcard
+                        </Button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              {questionDrafts.length > MAX_VISIBLE_DRAFTS && (
+                <p class="m-0 font-mono tabular-nums text-content-tertiary">
+                  +{questionDrafts.length - MAX_VISIBLE_DRAFTS} registros
+                </p>
+              )}
+            </section>
+          );
+        })()}
 
       <ErrorFlashcardFormModal
         open={modalOpen}
@@ -1044,9 +1363,10 @@ export function ErrorNotebookView({
         availableTags={allTags}
         recurrenceMap={recurrenceMap}
         todayDate={todayDate}
+        canCreateAnother={!flashcardLimitMeter || flashcards.length + 1 < flashcardLimitMeter.limit}
         onCreate={input => {
+          pendingInsertAfterCreateRef.current = true;
           onSaveFlashcard?.(input);
-          setCurrentDeckIndex(0);
         }}
         onUpdate={onUpdateFlashcard}
         onSaveCardImage={onSaveCardImage}
@@ -1064,12 +1384,26 @@ export function ErrorNotebookView({
         onEdit={card => openEditCardModal(card)}
         onReviewSingle={card => {
           setSingleReviewCardId(card.id);
-          setCurrentDeckIndex(0);
           setViewMode('deck');
         }}
         onDelete={cardId => onDeleteFlashcard?.(cardId)}
+        onSuspendCard={onSuspendFlashcard}
+        onResumeCard={onResumeFlashcard}
+        onScheduleTopicReview={onScheduleTopicReview}
         onSelectCard={card => setDetailCardId(card.id)}
         onLoadCardImage={onLoadCardImage}
+      />
+
+      <ErrorFlashcardImportModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        subjects={subjects}
+        existingCards={flashcards}
+        maxFlashcards={maxFlashcards ?? flashcardLimitMeter?.limit ?? 5000}
+        canImportFlashcards={canImportFlashcards}
+        todayDate={todayDate}
+        onConfirmImport={items => onImportFlashcards?.(items)}
+        onUnlockImport={onUnlockImport}
       />
     </div>
   );

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createErrorFlashcard } from '../../src/domain/notebook/error-notebook-engine.js';
 import {
   buildErrorNotebookPrintModel,
+  exportFlashcardsToAnkiTsv,
   exportFlashcardsToCsv,
   exportFlashcardsToMarkdown,
 } from '../../src/domain/notebook/error-notebook-export.js';
@@ -90,4 +91,48 @@ test('buildErrorNotebookPrintModel estrutura grupos e itens para folha A4 declar
   assert.equal(model.groups[0].subjectName, 'Direito Constitucional');
   assert.equal(model.groups[0].items[0].recurrenceCount, 2);
   assert.equal(model.groups[0].items[1].alternatives.length, 5);
+});
+
+test('buildErrorNotebookPrintModel resolve imageSrc quando imageSources contém o print', () => {
+  const withImg = createErrorFlashcard({
+    id: 'c_img',
+    subjectId: 's1',
+    topicId: 't1',
+    statementSummary: '',
+    correctConcept: 'Gabarito está na tabela.',
+    imageId: 'eci_print_1',
+    todayDate: '2026-12-08',
+  });
+  const model = buildErrorNotebookPrintModel([withImg], resolvers, {
+    generatedDate: '2026-12-08',
+    imageSources: new Map([['eci_print_1', 'blob:https://extrato/fake-1']]),
+  });
+  assert.equal(model.groups[0].items[0].imageSrc, 'blob:https://extrato/fake-1');
+  assert.equal(model.groups[0].items[0].statementSummary, '');
+});
+
+test('exportFlashcardsToAnkiTsv preserva Cloze, escapa HTML e formata tags por disciplina e banca', () => {
+  const clozeCard = createErrorFlashcard({
+    id: 'c_cloze',
+    subjectId: 's1',
+    topicId: 't1',
+    questionType: 'cloze',
+    statementSummary: 'O teto de compras é {{c1::25%}} e <script>alert(1)</script>.',
+    bancaTrap: 'Confundir com 50%.',
+    correctConcept: 'Art. 125 Lei 14.133/21.',
+    banca: 'FGV',
+    reference: 'Lei 14.133/21',
+    tags: ['Lei Seca'],
+    todayDate: '2026-12-17',
+  });
+
+  const tsv = exportFlashcardsToAnkiTsv([clozeCard], resolvers);
+  const lines = tsv.split('\n');
+  assert.equal(lines[0], '#separator:tab');
+  assert.equal(lines[1], '#html:true');
+  assert.equal(lines[2], '#tags column:3');
+  assert.ok(lines[3].includes('{{c1::25%}}'));
+  assert.ok(lines[3].includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+  assert.ok(!lines[3].includes('<script>'));
+  assert.ok(lines[3].endsWith('\textrato extrato::direito_constitucional banca::fgv lei_seca'));
 });

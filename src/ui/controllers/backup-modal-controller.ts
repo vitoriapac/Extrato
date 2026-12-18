@@ -26,6 +26,7 @@ export interface BackupModalControllerContext {
   sha256: (text: string) => Promise<string>;
   validate: (data: unknown) => BackupValidationResult;
   serialize: (state: AppState) => string;
+  serializeAsync?: (state: AppState) => Promise<string>;
   fileName: (date: string, options?: { recovery?: boolean }) => string;
   summary: (data: AppState, version: number) => string;
   getState: () => AppState;
@@ -49,6 +50,7 @@ export interface BackupModalControllerContext {
   ) => void;
   isDemoMode: () => boolean;
   onApplyBackup: (normalizedState: AppState) => boolean | Promise<boolean>;
+  onRestoreMediaFromRaw?: (parsedRaw: unknown) => Promise<void> | void;
   onResetComplete: () => void;
   /** Records that a backup file was downloaded (F7). */
   onExported?: () => void;
@@ -180,10 +182,19 @@ export function createBackupModalController(ctx: BackupModalControllerContext) {
     el.classList.toggle('is-stale', reminder.stale);
   };
 
-  const exportState = (state: AppState, date: string): boolean => {
+  const exportState = (state: AppState, date: string): boolean | Promise<boolean> => {
     if (ctx.isDemoMode()) {
       ctx.notify('Backups ficam indisponíveis durante a demonstração.');
       return false;
+    }
+    if (typeof ctx.serializeAsync === 'function') {
+      return ctx.serializeAsync(state).then(raw => {
+        download(raw, ctx.fileName(date));
+        ctx.onExported?.();
+        renderExportStatus();
+        ctx.notify('Backup exportado.');
+        return true;
+      });
     }
     download(ctx.serialize(state), ctx.fileName(date));
     ctx.onExported?.();
@@ -234,6 +245,12 @@ export function createBackupModalController(ctx: BackupModalControllerContext) {
       ctx.showConfirm(
         `${summaryText} Importar vai substituir todos os dados atuais.`,
         () => {
+          const maybePromise = ctx.onRestoreMediaFromRaw?.(parsed);
+          if (maybePromise && typeof (maybePromise as Promise<void>).then === 'function') {
+            return (maybePromise as Promise<void>).then(() => {
+              ctx.onApplyBackup(result.normalized);
+            });
+          }
           ctx.onApplyBackup(result.normalized);
         },
         undefined,

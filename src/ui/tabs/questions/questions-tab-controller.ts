@@ -40,6 +40,7 @@ import {
 } from '../../../domain/questions/question-log-filter.js';
 import { QuestionLogFilterBar } from './QuestionLogFilterBar.js';
 import { showQuestionsSection, wireQuestionsSectionNav } from './questions-section-nav.js';
+import { showActionToastViaEvent } from '../../action-toast.js';
 
 export function calcAcertoPct(correct: number, resolved: number): number {
   const r = Number(resolved) || 0;
@@ -240,7 +241,26 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
   }
 
   function saveQuestionEdit(): void {
-    if (!questionEditController.save()) cancelQuestionEdit();
+    const savedId = questionEditController.state?.editingId;
+    if (!questionEditController.save()) {
+      cancelQuestionEdit();
+      return;
+    }
+    const saved = (ctx.state.questoes || []).find(
+      (q: { id?: string; subjectId?: string | null }) => q.id === savedId
+    );
+    const errors = saved ? questionErrorCount(saved) : 0;
+    if (saved && saved.subjectId && errors > 0 && ctx.errorNotebookController?.openForQuestion) {
+      showActionToastViaEvent(ctx.document, {
+        message: `Bateria salva com ${errors} ${errors === 1 ? 'erro' : 'erros'}.`,
+        actionLabel: 'Criar card de erro',
+        onAction: () => ctx.errorNotebookController.openForQuestion(saved.id),
+      });
+    }
+  }
+
+  function createFlashcardFromQuestion(id: string): void {
+    ctx.errorNotebookController?.openForQuestion?.(id);
   }
 
   function renderQuestoes(): void {
@@ -562,5 +582,6 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
     addQuestaoRow,
     deleteQuestaoRow,
     updateQuestionError,
+    createFlashcardFromQuestion,
   };
 }

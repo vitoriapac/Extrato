@@ -672,6 +672,8 @@ export function validateNormalizedBackup(data: any): { valid: true } | BackupVal
     return fail('O backup contém metadados de prontidão inválidos.');
   const flashcardError = validateErrorFlashcards(data.errorFlashcards);
   if (flashcardError) return fail(flashcardError);
+  const dismissedError = validateDismissedFlashcardDraftIds(data.dismissedFlashcardDraftIds);
+  if (dismissedError) return fail(dismissedError);
   const journalError = validateLearningJournal(data.learningJournal);
   if (journalError) return fail(journalError);
   const equivalenceError = validateTopicEquivalences(data.topicEquivalences);
@@ -930,7 +932,7 @@ function validateStudyCycle(cycle: unknown): string {
   return '';
 }
 
-const FLASHCARD_STATUSES = ['pending', 'reviewing', 'mastered'];
+const FLASHCARD_STATUSES = ['pending', 'reviewing', 'mastered', 'suspended'];
 
 /**
  * Valida o Caderno de Erros. O campo é opcional (backups anteriores não o possuem) e referências
@@ -956,6 +958,8 @@ function validateErrorFlashcards(cards: unknown): string {
       return `O flashcard "${card.id}" possui um identificador de tópico ou disciplina inválido.`;
     if (card.questionId != null && !isSafeId(card.questionId))
       return `O flashcard "${card.id}" possui um identificador de questão inválido.`;
+    if (card.simulationId != null && !isSafeId(card.simulationId))
+      return `O flashcard "${card.id}" possui um identificador de simulado inválido.`;
     if (!FLASHCARD_STATUSES.includes(card.status))
       return `O flashcard "${card.id}" possui status inválido.`;
     if (!text(card.statementSummary, 5000) || !text(card.correctConcept, 5000, true))
@@ -982,9 +986,11 @@ function validateErrorFlashcards(cards: unknown): string {
       return `O flashcard "${card.id}" possui data de criação inválida.`;
     if (!isOptionalTimestamp(card.lastReviewedAt))
       return `O flashcard "${card.id}" possui data da última revisão inválida.`;
+    if (card.clozeText != null && !text(card.clozeText, 5000))
+      return `O flashcard "${card.id}" possui texto de lacunas (cloze) inválido.`;
     if (
       card.questionType !== undefined &&
-      !['open', 'multiple_choice', 'true_false'].includes(card.questionType)
+      !['open', 'multiple_choice', 'true_false', 'cloze'].includes(card.questionType)
     )
       return `O flashcard "${card.id}" possui tipo de questão inválido.`;
     if (card.alternatives !== undefined) {
@@ -1030,6 +1036,42 @@ function validateErrorFlashcards(cards: unknown): string {
     }
     if (card.imageId != null && !isSafeId(card.imageId))
       return `O flashcard "${card.id}" possui identificador de imagem inválido.`;
+    if (card.imageMasks !== undefined) {
+      if (!Array.isArray(card.imageMasks) || card.imageMasks.length > 12) {
+        return `O flashcard "${card.id}" possui máscaras de oclusão inválidas.`;
+      }
+      for (const mask of card.imageMasks) {
+        if (
+          !isPlainObject(mask) ||
+          !isSafeId(mask.id) ||
+          typeof mask.xPct !== 'number' ||
+          typeof mask.yPct !== 'number' ||
+          typeof mask.wPct !== 'number' ||
+          typeof mask.hPct !== 'number' ||
+          !Number.isFinite(mask.xPct) ||
+          !Number.isFinite(mask.yPct) ||
+          !Number.isFinite(mask.wPct) ||
+          !Number.isFinite(mask.hPct) ||
+          mask.xPct < 0 ||
+          mask.yPct < 0 ||
+          mask.xPct > 100 ||
+          mask.yPct > 100 ||
+          mask.wPct <= 0 ||
+          mask.hPct <= 0 ||
+          mask.wPct > 100 ||
+          mask.hPct > 100 ||
+          (mask.label != null && !text(mask.label, 80))
+        ) {
+          return `O flashcard "${card.id}" possui máscara de oclusão com coordenadas inválidas.`;
+        }
+      }
+    }
+    if (card.lapseCount !== undefined && !count(card.lapseCount))
+      return `O flashcard "${card.id}" possui contagem de recaídas inválida.`;
+    if (card.isLeech !== undefined && typeof card.isLeech !== 'boolean')
+      return `O flashcard "${card.id}" possui marcador de gargalo (leech) inválido.`;
+    if (card.suspendedAt != null && !isISODate(card.suspendedAt))
+      return `O flashcard "${card.id}" possui data de suspensão inválida.`;
     if (
       (card.imageWidth != null &&
         (!isFiniteNonNegative(card.imageWidth) || Number(card.imageWidth) > 10000)) ||
@@ -1037,6 +1079,31 @@ function validateErrorFlashcards(cards: unknown): string {
         (!isFiniteNonNegative(card.imageHeight) || Number(card.imageHeight) > 10000))
     )
       return `O flashcard "${card.id}" possui dimensões de imagem inválidas.`;
+    if (
+      card.imageCloudPath != null &&
+      (typeof card.imageCloudPath !== 'string' ||
+        card.imageCloudPath.length > 240 ||
+        card.imageCloudPath.includes('..'))
+    )
+      return `O flashcard "${card.id}" possui caminho de imagem na nuvem inválido.`;
+    if (
+      card.imageSha256 != null &&
+      (typeof card.imageSha256 !== 'string' || !/^[0-9a-f]{64}$/i.test(card.imageSha256))
+    )
+      return `O flashcard "${card.id}" possui hash de imagem inválido.`;
+  }
+  return '';
+}
+
+function validateDismissedFlashcardDraftIds(ids: unknown): string {
+  if (ids === undefined) return '';
+  if (!Array.isArray(ids)) return 'O campo "dismissedFlashcardDraftIds" deve ser uma lista.';
+  if (ids.length > 50000)
+    return 'O campo "dismissedFlashcardDraftIds" excede o limite seguro de 50.000 registros.';
+  for (const id of ids) {
+    if (typeof id !== 'string' || !id.trim() || id.length > 120) {
+      return 'O campo "dismissedFlashcardDraftIds" possui um identificador inválido.';
+    }
   }
   return '';
 }
@@ -1081,6 +1148,7 @@ export function validateBackupData(
     'topicHistory',
     'metasPorDisciplina',
     'errorFlashcards',
+    'dismissedFlashcardDraftIds',
     'learningJournal',
     'topicEquivalences',
     'studyMaterials',

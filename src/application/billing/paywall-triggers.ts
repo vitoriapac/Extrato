@@ -19,7 +19,9 @@ export type EntitlementGateKind =
   | 'cloud_sync'
   | 'pdf_syllabus'
   | 'banca_analysis'
-  | 'error_review_plan';
+  | 'error_review_plan'
+  | 'flashcard_import'
+  | 'error_notebook_analytics';
 
 export interface EntitlementGateResult {
   allowed: boolean;
@@ -68,6 +70,16 @@ const GATE_COPY: Record<
     title: 'Importação de edital em PDF (Plano Pro)',
     description: 'Extraia disciplinas e tópicos automaticamente de editais em PDF com o plano Pro.',
   },
+  flashcard_import: {
+    title: 'Importação em lote de flashcards (Plano Pro)',
+    description:
+      'Importe seus baralhos do Anki (.tsv), CSV ou tabelas do Notion direto para o Caderno de Erros com mapeamento automático de disciplinas.',
+  },
+  error_notebook_analytics: {
+    title: 'Raio-X avançado do Caderno de Erros (Plano Pro)',
+    description:
+      'Veja o ranking de armadilhas por banca, artigos/súmulas mais errados e reincidência cognitiva para atacar os gargalos certos.',
+  },
 };
 
 /** Texto do limite de disciplinas: diz o que muda com o Pro, a partir de quantas o aluno já tem. */
@@ -103,6 +115,8 @@ export function isEntitlementAllowed({
   if (kind === 'pdf_syllabus') return entitlements.canParsePdfSyllabus;
   if (kind === 'banca_analysis') return entitlements.canUseBancaAnalysis;
   if (kind === 'error_review_plan') return entitlements.canUseErrorReviewPlan;
+  if (kind === 'flashcard_import') return entitlements.canImportFlashcards;
+  if (kind === 'error_notebook_analytics') return entitlements.canUseErrorNotebookAnalytics;
   return entitlements.canExportStrategicPdf;
 }
 

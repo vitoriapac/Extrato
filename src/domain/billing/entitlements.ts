@@ -57,6 +57,8 @@ export interface FeatureEntitlements {
   canUseBancaAnalysis: boolean;
   canUseErrorReviewPlan: boolean;
   canUseErrorNotebook: boolean;
+  canImportFlashcards: boolean;
+  canUseErrorNotebookAnalytics: boolean;
   canExportStrategicPdf: boolean;
   maxActiveSubjects: number;
   maxActiveExams: number;
@@ -277,6 +279,8 @@ export function resolveEntitlements(
     canUseBancaAnalysis: hasProFeatures,
     canUseErrorReviewPlan: hasProFeatures,
     canUseErrorNotebook: true,
+    canImportFlashcards: hasProFeatures,
+    canUseErrorNotebookAnalytics: hasProFeatures,
     canExportStrategicPdf: hasProFeatures,
     maxActiveSubjects: hasProFeatures
       ? PRO_TIER_LIMITS.maxActiveSubjects

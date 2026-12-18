@@ -22,6 +22,7 @@ export function buildReviewQueueSummary({
     .filter(
       card =>
         card.status !== 'pending' &&
+        card.status !== 'suspended' &&
         card.nextReviewDate &&
         parseLocalDate(card.nextReviewDate) &&
         card.nextReviewDate > today

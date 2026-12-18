@@ -20,17 +20,23 @@ import type {
   ErrorFlashcardReviewEntry,
   ErrorFlashcardStatus,
   FlashcardRating,
+  ImageOcclusionMask,
   QuestionRecord,
 } from '../../core/types.js';
 
 export type ErrorFlashcardSortBy = 'recent' | 'oldest' | 'difficulty' | 'accuracy';
+
+export const LEARNING_GOOD_INTERVALS = Object.freeze([2, 5, 12] as const);
+export const LEECH_LAPSE_THRESHOLD = 4;
 
 export interface CreateFlashcardInput {
   id?: string;
   topicId: string;
   subjectId: string;
   questionId?: string | null;
+  simulationId?: string | null;
   statementSummary: string;
+  clozeText?: string | null;
   bancaTrap?: string;
   correctConcept: string;
   errorCategory?: string;
@@ -46,6 +52,7 @@ export interface CreateFlashcardInput {
   imageId?: string | null;
   imageWidth?: number | null;
   imageHeight?: number | null;
+  imageMasks?: ImageOcclusionMask[];
   createdAt?: string;
   todayDate?: string;
 }
@@ -54,6 +61,7 @@ export interface UpdateFlashcardInput {
   topicId?: string;
   subjectId?: string;
   statementSummary?: string;
+  clozeText?: string | null;
   bancaTrap?: string | undefined;
   correctConcept?: string;
   errorCategory?: string | undefined;
@@ -69,6 +77,10 @@ export interface UpdateFlashcardInput {
   imageId?: string | null;
   imageWidth?: number | null;
   imageHeight?: number | null;
+  imageMasks?: ImageOcclusionMask[];
+  lapseCount?: number;
+  isLeech?: boolean;
+  suspendedAt?: string | null;
   status?: ErrorFlashcardStatus;
 }
 
@@ -87,6 +99,8 @@ export interface FlashcardDeckStats {
   pendingCount: number;
   reviewingCount: number;
   masteredCount: number;
+  suspendedCount: number;
+  leechCount: number;
 }
 
 export interface FlashcardFilters {
@@ -99,6 +113,7 @@ export interface FlashcardFilters {
   tag?: string | 'all';
   difficulty?: ErrorFlashcardDifficulty | 'all';
   onlyRecurring?: boolean;
+  onlyLeeches?: boolean;
   excludeMastered?: boolean;
   periodDays?: 7 | 30 | null;
   todayDate?: string;
@@ -126,6 +141,7 @@ export function isFinalStretchNotebookFilter(filters: FlashcardFilters = {}): bo
     (!filters.normGroup || filters.normGroup === 'all') &&
     (!filters.tag || filters.tag === 'all') &&
     !filters.onlyRecurring &&
+    !filters.onlyLeeches &&
     !String(filters.query || '').trim()
   );
 }
@@ -172,11 +188,48 @@ function normalizeOptionCode(
   const code = String(value ?? '')
     .trim()
     .toUpperCase();
-  if (!code || questionType === 'open' || !questionType) return null;
+  if (!code || questionType === 'open' || questionType === 'cloze' || !questionType) return null;
   if (questionType === 'true_false') {
     return code === 'C' || code === 'E' ? code : null;
   }
   return ['A', 'B', 'C', 'D', 'E'].includes(code) ? code : null;
+}
+
+/** Normaliza máscaras de oclusão em coordenadas percentuais (0..100%) com teto seguro de 12 itens. */
+export function normalizeImageMasks(
+  masks: readonly ImageOcclusionMask[] | null | undefined
+): ImageOcclusionMask[] | undefined {
+  if (!Array.isArray(masks)) return undefined;
+  const out: ImageOcclusionMask[] = [];
+  for (const raw of masks) {
+    if (!raw || typeof raw !== 'object') continue;
+    const id = String(raw.id || '')
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]/g, '')
+      .slice(0, 48);
+    if (!id) continue;
+    const xPct = Math.max(0, Math.min(99, Number(raw.xPct) || 0));
+    const yPct = Math.max(0, Math.min(99, Number(raw.yPct) || 0));
+    const wPct = Math.max(0, Math.min(100 - xPct, Number(raw.wPct) || 0));
+    const hPct = Math.max(0, Math.min(100 - yPct, Number(raw.hPct) || 0));
+    if (wPct <= 0.5 || hPct <= 0.5) continue;
+    const label = raw.label ? String(raw.label).trim().slice(0, 80) : undefined;
+    out.push({
+      id,
+      xPct: Number(xPct.toFixed(2)),
+      yPct: Number(yPct.toFixed(2)),
+      wPct: Number(wPct.toFixed(2)),
+      hPct: Number(hPct.toFixed(2)),
+      ...(label ? { label } : {}),
+    });
+    if (out.length >= 12) break;
+  }
+  return out;
+}
+
+/** Retorna verdadeiro quando o cartão atingiu o limiar de gargalo recorrente (leech). */
+export function getCardIsLeech(card: Pick<ErrorFlashcard, 'isLeech' | 'lapseCount'>): boolean {
+  return Boolean(card.isLeech) || (Number(card.lapseCount) || 0) >= LEECH_LAPSE_THRESHOLD;
 }
 
 /**
@@ -200,10 +253,15 @@ export function createErrorFlashcard(input: CreateFlashcardInput): ErrorFlashcar
   const today = input.todayDate || getTodayString();
   const now = input.createdAt || new Date().toISOString();
   const questionType: ErrorFlashcardQuestionType = input.questionType || 'open';
+  const rawStatement = String(input.statementSummary || '').trim();
+  const clozeText =
+    questionType === 'cloze' ? String(input.clozeText || rawStatement).trim() || null : null;
+  const statementSummary = rawStatement || (clozeText ?? '');
   const alternatives = normalizeAlternatives(questionType, input.alternatives);
   const correctOption = normalizeOptionCode(questionType, input.correctOption);
   const markedOption = normalizeOptionCode(questionType, input.markedOption);
   const tags = normalizeFlashcardTags(input.tags);
+  const imageMasks = input.imageId ? normalizeImageMasks(input.imageMasks) : undefined;
   const errorDate =
     input.errorDate && /^\d{4}-\d{2}-\d{2}$/.test(input.errorDate) ? input.errorDate : today;
 
@@ -212,7 +270,9 @@ export function createErrorFlashcard(input: CreateFlashcardInput): ErrorFlashcar
     topicId: input.topicId,
     subjectId: input.subjectId,
     questionId: input.questionId || null,
-    statementSummary: String(input.statementSummary || '').trim(),
+    ...(input.simulationId ? { simulationId: input.simulationId } : {}),
+    statementSummary,
+    ...(clozeText ? { clozeText } : {}),
     bancaTrap: input.bancaTrap ? String(input.bancaTrap).trim() : undefined,
     correctConcept: String(input.correctConcept || '').trim(),
     errorCategory: input.errorCategory ? String(input.errorCategory).trim() : undefined,
@@ -229,6 +289,7 @@ export function createErrorFlashcard(input: CreateFlashcardInput): ErrorFlashcar
     ...(input.imageId ? { imageId: input.imageId } : {}),
     ...(input.imageWidth != null ? { imageWidth: input.imageWidth } : {}),
     ...(input.imageHeight != null ? { imageHeight: input.imageHeight } : {}),
+    ...(imageMasks && imageMasks.length > 0 ? { imageMasks } : {}),
     status: 'pending',
     reviewCount: 0,
     consecutiveSuccesses: 0,
@@ -251,19 +312,31 @@ export function updateErrorFlashcard(
     if (card.id !== cardId) return card;
     const questionType: ErrorFlashcardQuestionType =
       patch.questionType ?? card.questionType ?? 'open';
+    const nextStatement =
+      patch.statementSummary !== undefined
+        ? String(patch.statementSummary || '').trim()
+        : card.statementSummary;
+    const nextClozeText =
+      questionType === 'cloze'
+        ? String(
+            patch.clozeText !== undefined
+              ? patch.clozeText || nextStatement
+              : card.clozeText || nextStatement
+          ).trim() || null
+        : null;
     const alternatives =
       questionType === 'multiple_choice'
         ? normalizeAlternatives(questionType, patch.alternatives ?? card.alternatives)
         : undefined;
     const correctOption =
-      questionType === 'open'
+      questionType === 'open' || questionType === 'cloze'
         ? null
         : normalizeOptionCode(
             questionType,
             patch.correctOption !== undefined ? patch.correctOption : card.correctOption
           );
     const markedOption =
-      questionType === 'open'
+      questionType === 'open' || questionType === 'cloze'
         ? null
         : normalizeOptionCode(
             questionType,
@@ -272,15 +345,19 @@ export function updateErrorFlashcard(
     const nextTags =
       patch.tags !== undefined ? normalizeFlashcardTags(patch.tags) : card.tags || [];
     const nextImageId = patch.imageId !== undefined ? patch.imageId : (card.imageId ?? null);
+    const nextImageMasks =
+      nextImageId === null
+        ? undefined
+        : patch.imageMasks !== undefined
+          ? normalizeImageMasks(patch.imageMasks)
+          : card.imageMasks;
 
     return {
       ...card,
       subjectId: patch.subjectId !== undefined ? patch.subjectId : card.subjectId,
       topicId: patch.topicId !== undefined ? patch.topicId : card.topicId,
-      statementSummary:
-        patch.statementSummary !== undefined
-          ? String(patch.statementSummary || '').trim()
-          : card.statementSummary,
+      statementSummary: nextStatement || (nextClozeText ?? ''),
+      clozeText: nextClozeText,
       bancaTrap:
         patch.bancaTrap !== undefined
           ? String(patch.bancaTrap || '').trim() || undefined
@@ -323,6 +400,11 @@ export function updateErrorFlashcard(
           : patch.imageHeight !== undefined
             ? patch.imageHeight
             : (card.imageHeight ?? null),
+      imageMasks: nextImageMasks,
+      ...(nextImageId !== card.imageId ? { imageCloudPath: null, imageSha256: null } : {}),
+      ...(patch.lapseCount !== undefined ? { lapseCount: patch.lapseCount } : {}),
+      ...(patch.isLeech !== undefined ? { isLeech: patch.isLeech } : {}),
+      ...(patch.suspendedAt !== undefined ? { suspendedAt: patch.suspendedAt } : {}),
       status: patch.status !== undefined ? patch.status : card.status,
     };
   });
@@ -378,14 +460,16 @@ export function reviewErrorFlashcard(
 
     case 'good':
       if (consecutiveSuccesses === 0) {
-        intervalDays = 2;
+        intervalDays = LEARNING_GOOD_INTERVALS[0];
       } else if (consecutiveSuccesses === 1) {
-        intervalDays = 4;
+        intervalDays = LEARNING_GOOD_INTERVALS[1];
+      } else if (consecutiveSuccesses === 2) {
+        intervalDays = LEARNING_GOOD_INTERVALS[2];
       } else {
-        intervalDays = Math.max(1, Math.round((card.intervalDays || 1) * easeFactor));
+        intervalDays = Math.max(1, Math.round((card.intervalDays || 12) * easeFactor));
       }
       consecutiveSuccesses += 1;
-      status = consecutiveSuccesses >= 3 ? 'mastered' : 'reviewing';
+      status = card.status === 'mastered' || consecutiveSuccesses >= 4 ? 'mastered' : 'reviewing';
       if (status === 'mastered') {
         intervalDays = resolveMasteredIntervalDays(card);
       }
@@ -399,12 +483,17 @@ export function reviewErrorFlashcard(
       }
       consecutiveSuccesses += 1;
       easeFactor = Math.min(3.5, easeFactor + 0.15);
-      status = consecutiveSuccesses >= 2 ? 'mastered' : 'reviewing';
+      status = card.status === 'mastered' || consecutiveSuccesses >= 2 ? 'mastered' : 'reviewing';
       if (status === 'mastered') {
         intervalDays = resolveMasteredIntervalDays(card);
       }
       break;
   }
+
+  const prevLapses = Math.max(0, Math.floor(Number(card.lapseCount) || 0));
+  const nextLapses =
+    effectiveRating === 'again' && (card.reviewCount || 0) >= 1 ? prevLapses + 1 : prevLapses;
+  const nextIsLeech = Boolean(card.isLeech) || nextLapses >= LEECH_LAPSE_THRESHOLD;
 
   const nextReviewDate = addDaysToDate(
     today,
@@ -427,14 +516,57 @@ export function reviewErrorFlashcard(
     easeFactor: Number(easeFactor.toFixed(2)),
     lastReviewedAt: now,
     nextReviewDate,
+    lapseCount: nextLapses,
+    isLeech: nextIsLeech,
+    suspendedAt: null,
     reviewHistory: [...(card.reviewHistory || []), historyEntry],
   };
 }
 
+/** Suspende um cartão sem apagar seu histórico (sai das filas diária e de aquecimento). */
+export function suspendErrorFlashcard(
+  cards: ErrorFlashcard[] = [],
+  cardId: string,
+  todayDate = getTodayString()
+): ErrorFlashcard[] {
+  return cards.map(card => {
+    if (card.id !== cardId || card.status === 'suspended') return card;
+    return {
+      ...card,
+      status: 'suspended',
+      suspendedAt: todayDate,
+    };
+  });
+}
+
+/** Reativa um cartão suspenso colocando-o de volta em fixação a partir da data informada. */
+export function resumeErrorFlashcard(
+  cards: ErrorFlashcard[] = [],
+  cardId: string,
+  todayDate = getTodayString()
+): ErrorFlashcard[] {
+  return cards.map(card => {
+    if (card.id !== cardId || card.status !== 'suspended') return card;
+    const restoredStatus: ErrorFlashcardStatus =
+      (card.reviewCount || 0) === 0
+        ? 'pending'
+        : (card.consecutiveSuccesses || 0) >= 4
+          ? 'mastered'
+          : 'reviewing';
+    return {
+      ...card,
+      status: restoredStatus,
+      suspendedAt: null,
+      nextReviewDate:
+        !card.nextReviewDate || card.nextReviewDate < todayDate ? todayDate : card.nextReviewDate,
+    };
+  });
+}
+
 /**
  * Retorna os flashcards prontos para revisão na data estipulada (vencidos ou pendentes).
- * Cartões dominados retornam quando atingem seu intervalo longo (30/60/120 dias), ou
- * imediatamente durante a varredura de Reta Final (exceto os já revisados hoje).
+ * Cartões suspensos ficam fora da fila; dominados retornam no intervalo longo (30/60/120 dias)
+ * ou na varredura de Reta Final (exceto os já revisados hoje).
  */
 export function getDueFlashcards(
   cards: ErrorFlashcard[] = [],
@@ -442,6 +574,7 @@ export function getDueFlashcards(
   options: DueFlashcardsOptions = {}
 ): ErrorFlashcard[] {
   return cards.filter(card => {
+    if (card.status === 'suspended') return false;
     if (card.status === 'pending') return true;
     if (!card.nextReviewDate || card.nextReviewDate <= todayDate) return true;
     if (options.finalStretchSweep) {
@@ -464,11 +597,18 @@ export function calculateFlashcardDeckStats(
   let pendingCount = 0;
   let reviewingCount = 0;
   let masteredCount = 0;
+  let suspendedCount = 0;
+  let leechCount = 0;
 
   for (const card of cards) {
-    if (card.status === 'mastered') masteredCount++;
+    if (card.status === 'suspended') suspendedCount++;
+    else if (card.status === 'mastered') masteredCount++;
     else if (card.status === 'pending') pendingCount++;
     else reviewingCount++;
+
+    if (card.status !== 'suspended' && getCardIsLeech(card)) {
+      leechCount++;
+    }
   }
 
   return {
@@ -477,6 +617,8 @@ export function calculateFlashcardDeckStats(
     pendingCount,
     reviewingCount,
     masteredCount,
+    suspendedCount,
+    leechCount,
   };
 }
 
@@ -525,7 +667,7 @@ export function groupFlashcardsByNorm(cards: ErrorFlashcard[] = []): NormativeGr
     if (!group) continue;
     const entry = map.get(group) || { group, total: 0, pendingOrReviewing: 0 };
     entry.total += 1;
-    if (card.status !== 'mastered') {
+    if (card.status !== 'mastered' && card.status !== 'suspended') {
       entry.pendingOrReviewing += 1;
     }
     map.set(group, entry);
@@ -630,7 +772,9 @@ export function filterFlashcards(
       if (cardBanca !== filters.banca.trim().toLowerCase()) return false;
     }
     if (filters.status && filters.status !== 'all' && card.status !== filters.status) return false;
-    if (filters.excludeMastered && card.status === 'mastered') return false;
+    if (filters.excludeMastered && (card.status === 'mastered' || card.status === 'suspended'))
+      return false;
+    if (filters.onlyLeeches && !getCardIsLeech(card)) return false;
     if (filters.normGroup && filters.normGroup !== 'all') {
       if (extractNormativeGroup(card.reference) !== filters.normGroup) return false;
     }
@@ -651,12 +795,21 @@ export function filterFlashcards(
     if (filters.query && filters.query.trim()) {
       const q = filters.query.toLowerCase().trim();
       const matchStatement = card.statementSummary.toLowerCase().includes(q);
+      const matchCloze = card.clozeText ? card.clozeText.toLowerCase().includes(q) : false;
       const matchTrap = card.bancaTrap ? card.bancaTrap.toLowerCase().includes(q) : false;
       const matchConcept = card.correctConcept.toLowerCase().includes(q);
       const matchRef = card.reference ? card.reference.toLowerCase().includes(q) : false;
       const matchTags = (card.tags || []).some(tag => tag.toLowerCase().includes(q));
       const matchAlts = (card.alternatives || []).some(alt => alt.toLowerCase().includes(q));
-      if (!matchStatement && !matchTrap && !matchConcept && !matchRef && !matchTags && !matchAlts) {
+      if (
+        !matchStatement &&
+        !matchCloze &&
+        !matchTrap &&
+        !matchConcept &&
+        !matchRef &&
+        !matchTags &&
+        !matchAlts
+      ) {
         return false;
       }
     }
@@ -704,12 +857,24 @@ export function filterFlashcards(
  * o app apenas SUGERE o card e pré-preenche o contexto; o conteúdo é sempre escrito pelo estudante.
  */
 export interface FlashcardDraft {
-  questionId: string;
+  draftKey?: string;
+  sourceType?: 'question' | 'simulation';
+  questionId: string | null;
+  simulationId?: string | null;
+  simulationName?: string | null;
   subjectId: string;
   topicId: string | null;
   date: string;
   errorCount: number;
+  linkedCount?: number;
+  remainingCount?: number;
   errorCategory?: string;
+  banca?: string | null;
+}
+
+export interface FindAwaitingDraftsOptions {
+  dismissedDraftIds?: readonly string[];
+  includePartial?: boolean;
 }
 
 function dominantErrorCategory(question: QuestionRecord): string | undefined {
@@ -726,38 +891,160 @@ function dominantErrorCategory(question: QuestionRecord): string | undefined {
 }
 
 /**
- * Lista, do mais recente para o mais antigo, os registros de questões com erro (resolvidas maior
- * que acertos) sem nenhum flashcard vinculado. Função pura: não altera as entradas.
+ * Lista, do mais recente para o mais antigo, os registros de questões com erro sem flashcard
+ * completo vinculado. Por padrão (`includePartial = false`), oculta registros com ao menos 1 card;
+ * com `includePartial = true`, mantém visível enquanto `linkedCount < errorCount`.
  */
 export function findQuestionsAwaitingFlashcard(
   questions: QuestionRecord[] = [],
-  cards: ErrorFlashcard[] = []
+  cards: ErrorFlashcard[] = [],
+  options: FindAwaitingDraftsOptions = {}
 ): FlashcardDraft[] {
-  const linked = new Set(cards.map(card => card.questionId).filter(Boolean));
+  const linkedCounts = new Map<string, number>();
+  for (const card of cards) {
+    if (card.questionId) {
+      linkedCounts.set(card.questionId, (linkedCounts.get(card.questionId) || 0) + 1);
+    }
+  }
+  const dismissed = new Set(options.dismissedDraftIds || []);
+  const includePartial = Boolean(options.includePartial);
+
   return questions
     .filter(question => {
       const resolved = Number(question.resolved);
       const correct = Number(question.correct);
-      return (
-        Number.isFinite(resolved) &&
-        Number.isFinite(correct) &&
-        resolved > correct &&
-        !linked.has(question.id)
-      );
+      if (!Number.isFinite(resolved) || !Number.isFinite(correct) || resolved <= correct) {
+        return false;
+      }
+      const errorCount = questionErrorCount(question);
+      if (errorCount <= 0) return false;
+      const linkedCount = linkedCounts.get(question.id) || 0;
+      const draftKey = `q:${question.id}`;
+      if (dismissed.has(draftKey) || dismissed.has(question.id)) return false;
+      return includePartial ? linkedCount < errorCount : linkedCount === 0;
     })
-    .map(question => ({
-      questionId: question.id,
-      subjectId: question.subjectId,
-      topicId: question.topicId ?? null,
-      date: question.date,
-      errorCount: questionErrorCount(question),
-      errorCategory: dominantErrorCategory(question),
-    }))
+    .map(question => {
+      const errorCount = questionErrorCount(question);
+      const linkedCount = linkedCounts.get(question.id) || 0;
+      return {
+        draftKey: `q:${question.id}`,
+        sourceType: 'question' as const,
+        questionId: question.id,
+        simulationId: null,
+        subjectId: question.subjectId,
+        topicId: question.topicId ?? null,
+        date: question.date,
+        errorCount,
+        linkedCount,
+        remainingCount: Math.max(0, errorCount - linkedCount),
+        errorCategory: dominantErrorCategory(question),
+        banca: question.banca ?? null,
+      };
+    })
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+export interface SimulationDraftInput {
+  id: string;
+  nome?: string;
+  date?: string;
+  unsaved?: boolean;
+  breakdown?: Array<{
+    id?: string;
+    subjectId?: string | null;
+    disciplinaId?: string | null;
+    correct?: number;
+    total?: number;
+    wrong?: number | null;
+  }>;
+}
+
+/**
+ * Sugere rascunhos de flashcards a partir das disciplinas com erro nos simulados salvos.
+ */
+export function findSimulationErrorsAwaitingFlashcard(
+  simulations: SimulationDraftInput[] = [],
+  cards: ErrorFlashcard[] = [],
+  options: { dismissedDraftIds?: readonly string[]; defaultBanca?: string | null } = {}
+): FlashcardDraft[] {
+  const linkedCounts = new Map<string, number>();
+  for (const card of cards) {
+    if (card.simulationId && card.subjectId) {
+      const key = `${card.simulationId}|${card.subjectId}`;
+      linkedCounts.set(key, (linkedCounts.get(key) || 0) + 1);
+    }
+  }
+  const dismissed = new Set(options.dismissedDraftIds || []);
+  const drafts: FlashcardDraft[] = [];
+
+  for (const sim of simulations) {
+    if (!sim || sim.unsaved || !Array.isArray(sim.breakdown)) continue;
+    for (const item of sim.breakdown) {
+      const subjectId = item?.subjectId || item?.disciplinaId || null;
+      if (!subjectId) continue;
+      const total = Math.max(0, Number(item.total) || 0);
+      const correct = Math.max(0, Number(item.correct) || 0);
+      const errorCount =
+        item.wrong != null
+          ? Math.max(0, Math.floor(Number(item.wrong) || 0))
+          : Math.max(0, total - correct);
+      if (errorCount <= 0) continue;
+
+      const draftKey = `sim:${sim.id}:${subjectId}`;
+      if (dismissed.has(draftKey)) continue;
+      const linkedCount = linkedCounts.get(`${sim.id}|${subjectId}`) || 0;
+      const remainingCount = Math.max(0, errorCount - linkedCount);
+      if (remainingCount <= 0) continue;
+
+      drafts.push({
+        draftKey,
+        sourceType: 'simulation',
+        questionId: null,
+        simulationId: sim.id,
+        simulationName: sim.nome || 'Simulado',
+        subjectId,
+        topicId: null,
+        date: sim.date || '',
+        errorCount,
+        linkedCount,
+        remainingCount,
+        banca: options.defaultBanca ?? null,
+      });
+    }
+  }
+
+  return drafts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+export function findAllAwaitingFlashcardDrafts({
+  questions = [],
+  simulations = [],
+  cards = [],
+  dismissedDraftIds = [],
+  defaultBanca = null,
+}: {
+  questions?: QuestionRecord[];
+  simulations?: SimulationDraftInput[];
+  cards?: ErrorFlashcard[];
+  dismissedDraftIds?: readonly string[];
+  defaultBanca?: string | null;
+}): FlashcardDraft[] {
+  const questionDrafts = findQuestionsAwaitingFlashcard(questions, cards, {
+    dismissedDraftIds,
+    includePartial: true,
+  });
+  const simulationDrafts = findSimulationErrorsAwaitingFlashcard(simulations, cards, {
+    dismissedDraftIds,
+    defaultBanca,
+  });
+  return [...questionDrafts, ...simulationDrafts].sort((a, b) =>
+    a.date < b.date ? 1 : a.date > b.date ? -1 : 0
+  );
 }
 
 function flashcardKey(card: {
   questionId?: string | null;
+  simulationId?: string | null;
   subjectId: string;
   topicId: string;
   statementSummary: string;
@@ -766,7 +1053,9 @@ function flashcardKey(card: {
     .trim()
     .replace(/\s+/g, ' ')
     .toLowerCase();
-  return [card.questionId || '', card.subjectId, card.topicId, statement].join('|');
+  return [card.questionId || card.simulationId || '', card.subjectId, card.topicId, statement].join(
+    '|'
+  );
 }
 
 export interface AddFlashcardResult {
@@ -813,6 +1102,7 @@ export function selectWarmupFlashcards(
 
   return cards
     .filter(card => {
+      if (card.status === 'suspended') return false;
       if (subjectId && subjectId !== 'all' && card.subjectId !== subjectId) return false;
       if (errorCategory && errorCategory !== 'all' && card.errorCategory !== errorCategory) {
         return false;

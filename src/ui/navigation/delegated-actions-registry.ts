@@ -101,6 +101,8 @@ export function buildDelegatedActionHandlers(
     editSimulation: (...args: unknown[]) => c.simulations?.editSimulation?.(...args),
     openSimulatedRemediation: (...args: unknown[]) =>
       c.simulations?.openSimulatedRemediation?.(...args),
+    createFlashcardFromSimulation: (...args: unknown[]) =>
+      c.simulations?.createFlashcardFromSimulation?.(...args),
     saveSimulationEdit: (...args: unknown[]) => c.simulations?.saveSimulationEdit?.(...args),
     toggleBreakdown: (...args: unknown[]) => c.simulations?.toggleBreakdown?.(...args),
     updateSimulationDraft: (...args: unknown[]) => c.simulations?.updateSimulationDraft?.(...args),
@@ -129,6 +131,8 @@ export function buildDelegatedActionHandlers(
     updateQuestionDraft: (...args: unknown[]) => c.questions?.updateQuestionDraft?.(...args),
     stepQuestionDraft: (...args: unknown[]) => c.questions?.stepQuestionDraft?.(...args),
     updateQuestionError: (...args: unknown[]) => c.questions?.updateQuestionError?.(...args),
+    createFlashcardFromQuestion: (...args: unknown[]) =>
+      c.questions?.createFlashcardFromQuestion?.(...args),
     setErrorAnalysisFilter: (f: string, v: unknown) => {
       if (c.questions?.setErrorAnalysisFilter) {
         c.questions.setErrorAnalysisFilter(f, v);

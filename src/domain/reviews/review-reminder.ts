@@ -30,6 +30,7 @@ export function buildReminderDigest({
       .map(item => item.date)
       .sort(),
     flashcardDates: flashcards
+      .filter(card => card.status !== 'suspended')
       .map(card =>
         card.status === 'pending' || !card.nextReviewDate ? ALWAYS_DUE : card.nextReviewDate
       )

@@ -14,6 +14,12 @@ import { createDefaultState } from '../state/defaults.js';
 import { pickPersistentState } from '../state/state-boundaries.js';
 import { backupSummary } from '../storage/backup-validator.js';
 import { serializeBackup, backupFileName } from '../storage/backup-service.js';
+import { createErrorCardImageStore } from '../storage/error-card-image-store.js';
+import {
+  extractMediaBundleFromParsedBackup,
+  restoreMediaBundleToImageStore,
+  serializeBackupWithMedia,
+} from '../storage/error-card-media-bundle.js';
 import {
   calculateSha256,
   rotateAutomaticBackup as rotateAutomaticBackupService,
@@ -132,6 +138,8 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
     showToast: deps.showToast,
   });
 
+  const errorCardImageStore = createErrorCardImageStore();
+
   createBackupModalController({
     document: deps.document,
     window: deps.window,
@@ -148,6 +156,7 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
     sha256: sha256 as (text: string) => Promise<string>,
     validate: validateBackupData,
     serialize: serializeBackup,
+    serializeAsync: state => serializeBackupWithMedia(state, errorCardImageStore, serializeBackup),
     fileName: backupFileName,
     summary: backupSummary,
     getState: deps.getState,
@@ -157,6 +166,12 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
     showPrompt: deps.showPrompt,
     isDemoMode: () => deps.isDemoMode,
     onApplyBackup: backupRestoreCoordinator.applyImportedBackup,
+    onRestoreMediaFromRaw: async parsedRaw => {
+      const bundle = extractMediaBundleFromParsedBackup(parsedRaw);
+      if (bundle.size > 0) {
+        await restoreMediaBundleToImageStore(bundle, errorCardImageStore);
+      }
+    },
     onExported: () => {
       deps.getState().lastExportAt = deps.nowISO();
       deps.persistAndRender();

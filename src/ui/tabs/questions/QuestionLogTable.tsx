@@ -342,14 +342,26 @@ export function QuestionLogTable({
                         <div class="mobile-card-subtitle">{vm.topic}</div>
                         {details && <div class="mobile-card-subtitle">{details}</div>}
                       </div>
-                      <button
-                        type="button"
-                        class="btn ghost small"
-                        data-delegated-click={`editQuestion('${q.id}')`}
-                        aria-label={`Editar registro: ${vm.subject}, ${vm.topic}, ${vm.date}`}
-                      >
-                        Editar
-                      </button>
+                      <div class="flex items-center gap-1">
+                        {vm.errors > 0 && q.subjectId && (
+                          <button
+                            type="button"
+                            class="btn ghost small"
+                            data-delegated-click={`createFlashcardFromQuestion('${q.id}')`}
+                            aria-label={`Criar card de erro: ${vm.subject}, ${vm.topic}, ${vm.date}`}
+                          >
+                            + Card
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          class="btn ghost small"
+                          data-delegated-click={`editQuestion('${q.id}')`}
+                          aria-label={`Editar registro: ${vm.subject}, ${vm.topic}, ${vm.date}`}
+                        >
+                          Editar
+                        </button>
+                      </div>
                     </div>
                     <div class="mobile-card-metrics font-mono tabular-nums">
                       <span>{formatDecimal(vm.resolved)} questões</span>
@@ -384,6 +396,16 @@ export function QuestionLogTable({
                 <td>{errorToggle}</td>
                 <td>
                   <div class="row-actions">
+                    {vm.errors > 0 && q.subjectId && (
+                      <button
+                        type="button"
+                        class="btn ghost small"
+                        data-delegated-click={`createFlashcardFromQuestion('${q.id}')`}
+                        aria-label={`Criar card de erro: ${vm.subject}, ${vm.topic}, ${vm.date}`}
+                      >
+                        + Card
+                      </button>
+                    )}
                     <button
                       type="button"
                       class="btn ghost small"

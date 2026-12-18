@@ -123,4 +123,34 @@ test('ErrorNotebookView — exibe CTA "Criar primeiro card" quando não há card
   );
   assert.ok(html.includes('Nenhum card de erro cadastrado ainda'));
   assert.ok(html.includes('Criar primeiro card'));
+  assert.ok(html.includes('Raio-X'));
+});
+
+test('ErrorNotebookView — renderiza lacunas Cloze e selo Gargalo ×4 no deck sem expor resposta', () => {
+  const clozeLeech = createErrorFlashcard({
+    id: 'c_clz',
+    subjectId: 's1',
+    topicId: 't1',
+    questionType: 'cloze',
+    statementSummary:
+      'O prazo especial será de {{c1::quarenta e dois dias úteis::prazo especial}}.',
+    correctConcept: 'Fundamento específico.',
+    todayDate: '2026-12-17',
+  });
+  clozeLeech.lapseCount = 4;
+  clozeLeech.isLeech = true;
+
+  const html = render(
+    h(ErrorNotebookView, {
+      flashcards: [clozeLeech],
+      subjects: [{ id: 's1', name: 'Administrativo', topics: [{ id: 't1', name: 'Contratos' }] }],
+      todayDate: '2026-12-17',
+      onImportFlashcards: () => {},
+    })
+  );
+
+  assert.ok(html.includes('[prazo especial]'));
+  assert.ok(!html.includes('quarenta e dois dias úteis'));
+  assert.ok(html.includes('Gargalo ×4'));
+  assert.ok(html.includes('Importar'));
 });

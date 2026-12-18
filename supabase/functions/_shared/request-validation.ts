@@ -3,6 +3,13 @@
 export const MAX_STATE_BYTES = 5 * 1024 * 1024; // mesmo teto do CHECK em user_study_states
 export const MAX_REQUEST_BYTES = MAX_STATE_BYTES + 16 * 1024; // estado + envelope JSON
 export const MAX_CHECKOUT_BODY_BYTES = 8 * 1024;
+export const MAX_FLASHCARD_IMAGE_BYTES = 262_144; // 256 KB
+export const ALLOWED_FLASHCARD_IMAGE_MIMES = new Set(['image/webp', 'image/jpeg', 'image/png']);
+
+export function parseMediaRouteImageId(pathname: string): string | null {
+  const match = String(pathname || '').match(/\/media\/(eci_[a-z0-9_]{4,48})$/i);
+  return match ? match[1] : null;
+}
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const MAX_DEPTH = 64;

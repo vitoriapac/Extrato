@@ -2905,6 +2905,46 @@
       "file": "tests/unit/timer-status.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."
+    },
+    {
+      "file": "tests/unit/schema-migration-v41.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato de migração v40 -> v41 e validação de backup para vínculo de simulado, mídia e rascunhos dispensados."
+    },
+    {
+      "file": "tests/unit/flashcard-review-session.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Regras puras da sessão congelada do Caderno de Erros: re-fila sem dupla penalidade, Undo e rateio de tempo."
+    },
+    {
+      "file": "tests/unit/error-card-media-bundle.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Serialização de mídia em backup local, sincronização de prints na nuvem e validação de rota /media."
+    },
+    {
+      "file": "tests/unit/question-text-parser.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Parser determinístico Smart Paste para enunciados, alternativas, bancas e diplomas normativos."
+    },
+    {
+      "file": "tests/unit/schema-migration-v42.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Contrato de migração v41 -> v42 e validação de backup para Cloze, oclusão de imagem, gargalos (leech) e cards suspensos."
+    },
+    {
+      "file": "tests/unit/cloze-parser.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Parser puro de lacunas (Cloze Deletion) e manipulação de seleção."
+    },
+    {
+      "file": "tests/unit/error-notebook-analytics.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Cálculo determinístico de taxa de cura, reincidência cognitiva, bancas, normas e tópicos críticos no Raio-X."
+    },
+    {
+      "file": "tests/unit/error-notebook-import.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Prévia sem efeitos colaterais de importação Anki TSV, CSV e Markdown Notion com deduplicação e cota."
     }
   ]
 }

@@ -253,6 +253,9 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
     persistAndRender,
     showToast,
     activateTab,
+    sessionService: services.sessionService,
+    reviewService: services.reviewService,
+    document,
   });
 
   const questionsGroup = createLazyModule(() =>
@@ -281,6 +284,7 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
       'updateQuestionDraft',
       'stepQuestionDraft',
       'updateQuestionError',
+      'createFlashcardFromQuestion',
     ],
     questionsGroupFailed
   );
@@ -299,6 +303,7 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
       'updateBreakdownRow',
       'deleteBreakdownRow',
       'openSimulatedRemediation',
+      'createFlashcardFromSimulation',
     ],
     questionsGroupFailed
   );

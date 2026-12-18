@@ -36,6 +36,8 @@ test('resolveEntitlements — perfil nulo ou ausente retorna tier free com limit
   assert.equal(result.canExportStrategicPdf, false);
   assert.equal(result.canUseAutoStudyCycle, true);
   assert.equal(result.canUseErrorNotebook, true);
+  assert.equal(result.canImportFlashcards, false);
+  assert.equal(result.canUseErrorNotebookAnalytics, false);
   assert.equal(result.canUseOfficialExamCatalog, true);
   assert.equal(result.maxActiveSubjects, FREE_TIER_LIMITS.maxActiveSubjects);
   assert.equal(result.maxActiveSubjects, 8);
@@ -55,6 +57,8 @@ test('resolveEntitlements — modo demonstração (isDemoMode: true) libera degu
   assert.equal(result.canImportCsvQuestions, true);
   assert.equal(result.canUseFocusEnergyAnalytics, true);
   assert.equal(result.canExportStrategicPdf, true);
+  assert.equal(result.canImportFlashcards, true);
+  assert.equal(result.canUseErrorNotebookAnalytics, true);
   assert.equal(result.maxActiveSubjects, 100);
 });
 
@@ -74,6 +78,8 @@ test('resolveEntitlements — assinatura pro ativa libera cloud sync, ferramenta
   assert.equal(result.canImportCsvQuestions, true);
   assert.equal(result.canUseFocusEnergyAnalytics, true);
   assert.equal(result.canExportStrategicPdf, true);
+  assert.equal(result.canImportFlashcards, true);
+  assert.equal(result.canUseErrorNotebookAnalytics, true);
   assert.equal(result.maxActiveSubjects, 100);
   assert.equal(result.maxActiveExams, 10);
   assert.equal(result.maxErrorFlashcards, 5000);

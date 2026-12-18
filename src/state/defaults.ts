@@ -70,6 +70,7 @@ export function createDefaultState(): AppState {
     achievementsBaselined: false,
     metasPorDisciplina: [],
     errorFlashcards: [],
+    dismissedFlashcardDraftIds: [],
     learningJournal: [],
     topicEquivalences: [],
     studyMaterials: [],

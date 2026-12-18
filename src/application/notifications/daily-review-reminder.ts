@@ -22,7 +22,7 @@ function pendingReviewDates(
     if (!review?.completedAt && review?.scheduledDate) dates.push(review.scheduledDate);
   }
   for (const card of Array.isArray(state?.errorFlashcards) ? state!.errorFlashcards : []) {
-    if (!card) continue;
+    if (!card || card.status === 'suspended') continue;
     dates.push(card.status === 'pending' || !card.nextReviewDate ? todayIso : card.nextReviewDate);
   }
   return dates;

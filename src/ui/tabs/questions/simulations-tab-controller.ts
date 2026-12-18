@@ -15,6 +15,7 @@ import { runUndoable } from '../../undoable.js';
 import { DEFAULT_PAGE_SIZE } from '../../progressive-list.js';
 import { buildSimulationTrendVisual } from '../../../domain/practice/practice-visual-models.js';
 import { renderSimulationTrendChart } from '../../primitives/charts/charts.js';
+import { showActionToastViaEvent } from '../../action-toast.js';
 import {
   aggregateGuessPerformance,
   weightedSimulationScore,
@@ -34,7 +35,11 @@ const SimulatedRemediationModal = lazyView(() =>
 );
 
 export interface SimulationsTabControllerContext {
-  errorNotebookController?: { setActive: (value: boolean) => void; syncView?: () => boolean };
+  errorNotebookController?: {
+    setActive: (value: boolean) => void;
+    syncView?: () => boolean;
+    openForSimulation?: (simulationId: string, subjectId?: string | null) => void;
+  };
   document: Document;
   window?: Window;
   state: any;
@@ -296,11 +301,28 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
       return;
     }
     const saved = (ctx.state?.simulados || []).find(
-      (s: { id?: string; total?: number }) => s.id === savedId
+      (s: { id?: string; total?: number; correct?: number; wrong?: number | null }) =>
+        s.id === savedId
     );
     if (saved && Number(saved.total) > 0) {
       ctx.showToast('Simulado salvo. Abra o Raio-X para ver a Autópsia em 3 Passos.');
+      const totals = simulationTotals(saved);
+      const simErrors =
+        saved.wrong != null
+          ? Math.max(0, Number(saved.wrong) || 0)
+          : Math.max(0, totals.total - totals.correct);
+      if (simErrors > 0 && ctx.errorNotebookController?.openForSimulation) {
+        showActionToastViaEvent(ctx.document, {
+          message: `Simulado salvo com ${simErrors} ${simErrors === 1 ? 'erro' : 'erros'}.`,
+          actionLabel: 'Criar card de erro',
+          onAction: () => ctx.errorNotebookController?.openForSimulation?.(saved.id),
+        });
+      }
     }
+  }
+
+  function createFlashcardFromSimulation(simId: string, subjectId?: string | null): void {
+    ctx.errorNotebookController?.openForSimulation?.(simId, subjectId);
   }
 
   function renderSimulados(): void {
@@ -443,6 +465,7 @@ export function createSimulationsTabController(ctx: SimulationsTabControllerCont
     addSimuladoRow,
     deleteSimuladoRow,
     openSimulatedRemediation,
+    createFlashcardFromSimulation,
   };
 
   function openSimulatedRemediation(simId: string): void {

@@ -57,6 +57,11 @@ export function ensureStateDefaultsWithDeps(deps: EnsureStateDefaultsDependencie
   if (!Array.isArray(state.weeklyCloseSnapshots)) state.weeklyCloseSnapshots = [];
   if (!Array.isArray(state.planningCapacityHistory)) state.planningCapacityHistory = [];
   if (!Array.isArray(state.errorFlashcards)) state.errorFlashcards = [];
+  state.dismissedFlashcardDraftIds = Array.isArray(state.dismissedFlashcardDraftIds)
+    ? state.dismissedFlashcardDraftIds.filter(
+        (id): id is string => typeof id === 'string' && id.trim().length > 0 && id.length <= 120
+      )
+    : [];
   if (!Array.isArray(state.learningJournal)) state.learningJournal = [];
   if (!Array.isArray(state.topicEquivalences)) state.topicEquivalences = [];
   if (!Array.isArray(state.studyMaterials)) state.studyMaterials = [];

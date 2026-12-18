@@ -296,6 +296,15 @@ export function SimulationLogTable({
         const vm = getViewModel(sim);
         const expanded = openBreakdownIds.has(sim.id);
         const hasBreakdown = Boolean(sim.breakdown?.length);
+        const hasSimErrors =
+          Number(vm.total) > Number(vm.correct) ||
+          (sim.breakdown || []).some(item => {
+            const sid = item.subjectId || (item as { disciplinaId?: string | null }).disciplinaId;
+            if (!sid) return false;
+            return item.wrong != null
+              ? Number(item.wrong) > 0
+              : Number(item.total) > Number(item.correct);
+          });
 
         const detailsBtn = (
           <button
@@ -320,14 +329,26 @@ export function SimulationLogTable({
                         <div class="mobile-card-date">{vm.date}</div>
                         <div class="mobile-card-title">{vm.name}</div>
                       </div>
-                      <button
-                        type="button"
-                        class="btn ghost small"
-                        data-delegated-click={`editSimulation('${sim.id}')`}
-                        aria-label={`Editar simulado: ${vm.name}, ${vm.date}`}
-                      >
-                        Editar
-                      </button>
+                      <div class="flex items-center gap-1">
+                        {hasSimErrors && (
+                          <button
+                            type="button"
+                            class="btn ghost small"
+                            data-delegated-click={`createFlashcardFromSimulation('${sim.id}')`}
+                            aria-label={`Criar card de erro do simulado: ${vm.name}, ${vm.date}`}
+                          >
+                            + Card
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          class="btn ghost small"
+                          data-delegated-click={`editSimulation('${sim.id}')`}
+                          aria-label={`Editar simulado: ${vm.name}, ${vm.date}`}
+                        >
+                          Editar
+                        </button>
+                      </div>
                     </div>
                     <div class="mobile-card-metrics font-mono tabular-nums">
                       <span>
@@ -367,14 +388,26 @@ export function SimulationLogTable({
                 </td>
                 <td>{detailsBtn}</td>
                 <td>
-                  <button
-                    type="button"
-                    class="btn ghost small"
-                    data-delegated-click={`editSimulation('${sim.id}')`}
-                    aria-label={`Editar simulado: ${vm.name}, ${vm.date}`}
-                  >
-                    Editar
-                  </button>
+                  <div class="row-actions">
+                    {hasSimErrors && (
+                      <button
+                        type="button"
+                        class="btn ghost small"
+                        data-delegated-click={`createFlashcardFromSimulation('${sim.id}')`}
+                        aria-label={`Criar card de erro do simulado: ${vm.name}, ${vm.date}`}
+                      >
+                        + Card
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      class="btn ghost small"
+                      data-delegated-click={`editSimulation('${sim.id}')`}
+                      aria-label={`Editar simulado: ${vm.name}, ${vm.date}`}
+                    >
+                      Editar
+                    </button>
+                  </div>
                 </td>
               </tr>
             )}

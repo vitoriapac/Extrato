@@ -3,6 +3,7 @@ import type {
   ErrorFlashcardDifficulty,
   ErrorFlashcardStatus,
 } from '../../core/types.js';
+import { hasClozeTokens, stripClozeToPlainText } from './cloze-parser.js';
 import { getCardRecurrenceCount, getTopicRecurrenceMap } from './error-notebook-engine.js';
 
 export interface ExportFlashcardResolvers {
@@ -16,6 +17,7 @@ export interface ExportFlashcardOptions {
   filterSummary?: string;
   generatedDate?: string;
   recurrenceMap?: Map<string, number>;
+  imageSources?: ReadonlyMap<string, string>;
 }
 
 export interface ErrorNotebookPrintItem {
@@ -30,6 +32,8 @@ export interface ErrorNotebookPrintItem {
   reference: string | null;
   tags: string[];
   statementSummary: string;
+  imageId: string | null;
+  imageSrc: string | null;
   alternatives: Array<{ code: string; text: string }>;
   correctOptionLabel: string;
   markedOptionLabel: string;
@@ -61,12 +65,14 @@ const STATUS_LABELS: Record<ErrorFlashcardStatus, string> = {
   pending: 'Pendente',
   reviewing: 'Em fixação',
   mastered: 'Dominado',
+  suspended: 'Suspenso',
 };
 
 const QUESTION_TYPE_LABELS: Record<string, string> = {
   open: 'Sem alternativas',
   multiple_choice: 'Múltipla escolha',
   true_false: 'Certo ou errado',
+  cloze: 'Lacuna (Cloze)',
 };
 
 const MULTIPLE_CHOICE_CODES = ['A', 'B', 'C', 'D', 'E'] as const;
@@ -150,6 +156,11 @@ export function exportFlashcardsToCsv(
     const category = resolvers.resolveCategoryLabel
       ? resolvers.resolveCategoryLabel(card.errorCategory)
       : card.errorCategory || '';
+    const rawStatement = card.clozeText || card.statementSummary || '';
+    const displayStatement =
+      card.questionType === 'cloze' || hasClozeTokens(rawStatement)
+        ? stripClozeToPlainText(rawStatement, 'revealed')
+        : rawStatement;
     return [
       formatDateBr(getCardDateIso(card)),
       resolvers.resolveSubjectName(card.subjectId),
@@ -162,7 +173,7 @@ export function exportFlashcardsToCsv(
       (card.tags || []).join(', '),
       STATUS_LABELS[card.status],
       QUESTION_TYPE_LABELS[card.questionType || 'open'] || 'Sem alternativas',
-      card.statementSummary || '',
+      displayStatement,
       formatAlternativesCsv(card),
       formatOptionLabel(card.questionType, card.correctOption),
       formatOptionLabel(card.questionType, card.markedOption),
@@ -208,7 +219,12 @@ export function exportFlashcardsToMarkdown(
       const recurrence = getCardRecurrenceCount(card, recurrenceMap);
       const recTag = recurrence > 1 ? ` · recorrente ×${recurrence}` : '';
       output += `\n### ${topicName} (${diff}, ${dateBr})${recTag}\n\n`;
-      output += `**Enunciado:** ${card.statementSummary || '(ver imagem anexada no aplicativo)'}\n`;
+      const rawStatement = card.clozeText || card.statementSummary || '';
+      const mdStatement =
+        card.questionType === 'cloze' || hasClozeTokens(rawStatement)
+          ? stripClozeToPlainText(rawStatement, 'revealed')
+          : rawStatement;
+      output += `**Enunciado:** ${mdStatement || '(ver imagem anexada no aplicativo)'}\n`;
 
       const alts = buildAlternativesList(card);
       if (alts.length > 0) {
@@ -260,6 +276,13 @@ export function buildErrorNotebookPrintModel(
       subjectName,
       items: [],
     };
+    const imageId = card.imageId || null;
+    const imageSrc = imageId ? options.imageSources?.get(imageId) || null : null;
+    const rawStatement = card.clozeText || card.statementSummary || '';
+    const printStatement =
+      card.questionType === 'cloze' || hasClozeTokens(rawStatement)
+        ? stripClozeToPlainText(rawStatement, 'revealed')
+        : rawStatement;
     existing.items.push({
       id: card.id,
       topicName: resolvers.resolveTopicName(card.subjectId, card.topicId),
@@ -273,7 +296,10 @@ export function buildErrorNotebookPrintModel(
       banca: card.banca || null,
       reference: card.reference || null,
       tags: card.tags || [],
-      statementSummary: card.statementSummary || '(questão registrada com imagem no aplicativo)',
+      statementSummary:
+        printStatement || (imageSrc ? '' : '(questão registrada com imagem no aplicativo)'),
+      imageId,
+      imageSrc,
       alternatives: buildAlternativesList(card),
       correctOptionLabel: formatOptionLabel(card.questionType, card.correctOption),
       markedOptionLabel: formatOptionLabel(card.questionType, card.markedOption),
@@ -290,4 +316,82 @@ export function buildErrorNotebookPrintModel(
     totalCount: cards.length,
     groups: [...grouped.values()],
   };
+}
+
+function escapeAnkiHtml(raw: string): string {
+  return String(raw || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/\t/g, ' ')
+    .replace(/\r?\n/g, '<br>');
+}
+
+function slugAnkiTag(raw: string): string {
+  return String(raw || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_:-]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+/**
+ * Exporta os flashcards selecionados em TSV compatível com importação direta no Anki Desktop/Web.
+ * Preserva marcações `{{c1::...}}` em cards Cloze e escapa HTML antes de inserir `<br>`.
+ */
+export function exportFlashcardsToAnkiTsv(
+  cards: ErrorFlashcard[],
+  resolvers: ExportFlashcardResolvers
+): string {
+  const lines = ['#separator:tab', '#html:true', '#tags column:3'];
+
+  for (const card of cards) {
+    const subjectName = resolvers.resolveSubjectName(card.subjectId);
+    const topicName = resolvers.resolveTopicName(card.subjectId, card.topicId);
+    const rawFront = card.clozeText || card.statementSummary || '(imagem registrada no Extrato)';
+
+    const frontParts = [
+      `<b>${escapeAnkiHtml(`${subjectName} · ${topicName}`)}</b>`,
+      escapeAnkiHtml(rawFront),
+    ];
+    const alts = buildAlternativesList(card);
+    if (alts.length > 0) {
+      frontParts.push(
+        alts.map(alt => escapeAnkiHtml(`${alt.code}) ${alt.text || '...'}`)).join('<br>')
+      );
+    }
+
+    const backParts: string[] = [];
+    const correctLabel = formatOptionLabel(card.questionType, card.correctOption);
+    if (correctLabel) {
+      backParts.push(`<b>Gabarito:</b> ${escapeAnkiHtml(correctLabel)}`);
+    }
+    if (card.bancaTrap) {
+      backParts.push(`<b>Pegadinha:</b> ${escapeAnkiHtml(card.bancaTrap)}`);
+    }
+    backParts.push(`<b>Fundamento:</b> ${escapeAnkiHtml(card.correctConcept || '')}`);
+    if (card.reference) {
+      backParts.push(`<i>Ref.: ${escapeAnkiHtml(card.reference)}</i>`);
+    }
+
+    const tagSet = new Set<string>(['extrato']);
+    const subjTag = slugAnkiTag(subjectName);
+    if (subjTag) tagSet.add(`extrato::${subjTag}`);
+    if (card.banca) {
+      const bancaTag = slugAnkiTag(card.banca);
+      if (bancaTag) tagSet.add(`banca::${bancaTag}`);
+    }
+    for (const tag of card.tags || []) {
+      const clean = slugAnkiTag(tag);
+      if (clean) tagSet.add(clean);
+    }
+
+    lines.push(
+      [frontParts.join('<br><br>'), backParts.join('<br>'), [...tagSet].join(' ')].join('\t')
+    );
+  }
+
+  return lines.join('\n');
 }

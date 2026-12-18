@@ -54,9 +54,19 @@ export function ErrorNotebookPrintSheet({ model }: ErrorNotebookPrintSheetProps)
                   </span>
                 </div>
 
-                <p class="text-sm leading-relaxed whitespace-pre-wrap m-0">
-                  {item.statementSummary}
-                </p>
+                {item.statementSummary && (
+                  <p class="text-sm leading-relaxed whitespace-pre-wrap m-0">
+                    {item.statementSummary}
+                  </p>
+                )}
+
+                {item.imageSrc && (
+                  <img
+                    src={item.imageSrc}
+                    alt="Imagem anexada da questão"
+                    class="max-h-72 max-w-full rounded border border-border-default object-contain"
+                  />
+                )}
 
                 {item.alternatives.length > 0 && (
                   <ul class="m-0 pl-4 text-xs space-y-1 text-content-secondary">

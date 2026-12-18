@@ -49,6 +49,20 @@ serveWithAlerts('account-delete', async (req: Request) => {
   const email = auth.profile.emailVerified ? auth.profile.email : '';
   const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
 
+  // Limpa prints do Caderno de Erros no Storage antes de remover o perfil.
+  const { data: storedMedia } = await admin.storage
+    .from('error-card-images')
+    .list(id, { limit: 1000 })
+    .catch(() => ({ data: null }));
+  if (Array.isArray(storedMedia) && storedMedia.length > 0) {
+    const paths = storedMedia
+      .map(item => (item?.name ? `${id}/${item.name}` : ''))
+      .filter(Boolean);
+    if (paths.length > 0) {
+      await admin.storage.from('error-card-images').remove(paths).catch(() => undefined);
+    }
+  }
+
   // Banco primeiro: se o Clerk falhar, um novo login recria só um perfil free vazio e a pessoa repete.
   const steps = [
     admin.from('email_logs').delete().eq('user_id', id),

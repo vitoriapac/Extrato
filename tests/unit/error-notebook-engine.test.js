@@ -58,7 +58,7 @@ test('reviewErrorFlashcard — rating again reseta intervalo para 1 dia e reduz 
   assert.equal(reviewed.easeFactor, 2.3);
 });
 
-test('reviewErrorFlashcard — rating good progride intervalos e atinge mastered após 3 sucessos consecutivos', () => {
+test('reviewErrorFlashcard — rating good progride em 4 passos (2 → 5 → 12 → 30 → 60 → 120 dias)', () => {
   const initial = createErrorFlashcard({
     topicId: 't1',
     subjectId: 's1',
@@ -74,27 +74,34 @@ test('reviewErrorFlashcard — rating good progride intervalos e atinge mastered
   assert.equal(rev1.status, 'reviewing');
   assert.equal(rev1.nextReviewDate, '2026-10-03');
 
-  // 2ª revisão: good -> intervalo 4 dias
+  // 2ª revisão: good -> intervalo 5 dias
   const rev2 = reviewErrorFlashcard(rev1, 'good', { todayDate: '2026-10-03' });
-  assert.equal(rev2.intervalDays, 4);
+  assert.equal(rev2.intervalDays, 5);
   assert.equal(rev2.consecutiveSuccesses, 2);
   assert.equal(rev2.status, 'reviewing');
-  assert.equal(rev2.nextReviewDate, '2026-10-07');
+  assert.equal(rev2.nextReviewDate, '2026-10-08');
 
-  // 3ª revisão: good -> atinge mastered com intervalo longo inicial de 30 dias
-  const rev3 = reviewErrorFlashcard(rev2, 'good', { todayDate: '2026-10-07' });
-  assert.equal(rev3.intervalDays, 30);
+  // 3ª revisão: good -> intervalo 12 dias (ainda em fixação)
+  const rev3 = reviewErrorFlashcard(rev2, 'good', { todayDate: '2026-10-08' });
+  assert.equal(rev3.intervalDays, 12);
   assert.equal(rev3.consecutiveSuccesses, 3);
-  assert.equal(rev3.status, 'mastered');
-  assert.equal(rev3.nextReviewDate, '2026-11-06');
+  assert.equal(rev3.status, 'reviewing');
+  assert.equal(rev3.nextReviewDate, '2026-10-20');
 
-  // 4ª e 5ª revisões de cartão dominado progridem para 60 e 120 dias
-  const rev4 = reviewErrorFlashcard(rev3, 'good', { todayDate: '2026-11-06' });
+  // 4ª revisão: good -> atinge mastered com intervalo longo inicial de 30 dias
+  const rev4 = reviewErrorFlashcard(rev3, 'good', { todayDate: '2026-10-20' });
+  assert.equal(rev4.intervalDays, 30);
+  assert.equal(rev4.consecutiveSuccesses, 4);
   assert.equal(rev4.status, 'mastered');
-  assert.equal(rev4.intervalDays, 60);
-  const rev5 = reviewErrorFlashcard(rev4, 'easy', { todayDate: '2027-01-05' });
+  assert.equal(rev4.nextReviewDate, '2026-11-19');
+
+  // 5ª e 6ª revisões de cartão dominado progridem para 60 e 120 dias
+  const rev5 = reviewErrorFlashcard(rev4, 'good', { todayDate: '2026-11-19' });
   assert.equal(rev5.status, 'mastered');
-  assert.equal(rev5.intervalDays, 120);
+  assert.equal(rev5.intervalDays, 60);
+  const rev6 = reviewErrorFlashcard(rev5, 'easy', { todayDate: '2027-01-18' });
+  assert.equal(rev6.status, 'mastered');
+  assert.equal(rev6.intervalDays, 120);
 });
 
 test('getDueFlashcards e calculateFlashcardDeckStats — filtram corretamente vencidos e contabilizam status', () => {
@@ -326,4 +333,131 @@ test('recorrência, tags, ordenação, Caderno de Véspera e embaralhamento dete
     shuffled.map(c => c.id),
     ['c2', 'c3', 'c1']
   );
+});
+
+test('findAllAwaitingFlashcardDrafts rastreia múltiplos erros por bateria, simulados e itens dispensados', async () => {
+  const { findAllAwaitingFlashcardDrafts } =
+    await import('../../src/domain/notebook/error-notebook-engine.js');
+  const questions = [
+    {
+      id: 'q_multi',
+      date: '2026-12-10',
+      subjectId: 's1',
+      topicId: 't1',
+      resolved: 20,
+      correct: 14, // 6 erros
+      banca: 'FGV',
+      errorBreakdown: { letraLei: 4, pegadinha: 2 },
+    },
+    {
+      id: 'q_dismissed',
+      date: '2026-12-09',
+      subjectId: 's1',
+      topicId: 't1',
+      resolved: 10,
+      correct: 8,
+    },
+  ];
+  const simulados = [
+    {
+      id: 'sim_1',
+      nome: 'Simulado Nacional',
+      date: '2026-12-11',
+      correct: 15,
+      total: 20,
+      breakdown: [
+        { id: 'b1', subjectId: 's1', correct: 7, total: 10 }, // 3 erros
+        { id: 'b2', subjectId: 's2', correct: 10, total: 10 }, // 0 erros
+      ],
+    },
+  ];
+  const cards = [
+    createErrorFlashcard({
+      id: 'c_q1',
+      subjectId: 's1',
+      topicId: 't1',
+      questionId: 'q_multi',
+      statementSummary: 'Erro 1 da bateria',
+      correctConcept: 'Conceito 1',
+      todayDate: '2026-12-10',
+    }),
+    createErrorFlashcard({
+      id: 'c_sim1',
+      subjectId: 's1',
+      topicId: 't1',
+      simulationId: 'sim_1',
+      statementSummary: 'Erro 1 do simulado',
+      correctConcept: 'Conceito S1',
+      todayDate: '2026-12-11',
+    }),
+  ];
+
+  const drafts = findAllAwaitingFlashcardDrafts({
+    questions,
+    simulations: simulados,
+    cards,
+    dismissedDraftIds: ['q:q_dismissed'],
+    defaultBanca: 'Cebraspe',
+  });
+
+  assert.equal(drafts.length, 2);
+  assert.equal(drafts[0].sourceType, 'simulation');
+  assert.equal(drafts[0].simulationId, 'sim_1');
+  assert.equal(drafts[0].remainingCount, 2);
+  assert.equal(drafts[0].banca, 'Cebraspe');
+
+  assert.equal(drafts[1].sourceType, 'question');
+  assert.equal(drafts[1].questionId, 'q_multi');
+  assert.equal(drafts[1].remainingCount, 5);
+  assert.equal(drafts[1].banca, 'FGV');
+});
+
+test('SRS 2.0: detector de leech (4 recaídas), suspensão/reativação e exclusão das filas', async () => {
+  const { suspendErrorFlashcard, resumeErrorFlashcard, selectWarmupFlashcards } =
+    await import('../../src/domain/notebook/error-notebook-engine.js');
+
+  let card = createErrorFlashcard({
+    id: 'c_leech',
+    subjectId: 's1',
+    topicId: 't1',
+    questionType: 'cloze',
+    statementSummary: 'Prazo da licitação: {{c1::8 dias úteis}}.',
+    correctConcept: 'Art. 55 da Lei 14.133/21.',
+    todayDate: '2026-12-01',
+  });
+  assert.equal(card.questionType, 'cloze');
+  assert.equal(card.clozeText, 'Prazo da licitação: {{c1::8 dias úteis}}.');
+
+  // 1ª revisão errada não conta como recaída pós-revisão
+  card = reviewErrorFlashcard(card, 'again', { todayDate: '2026-12-01' });
+  assert.equal(card.lapseCount, 0);
+  assert.equal(card.isLeech, false);
+
+  // 4 recaídas subsequentes disparam isLeech
+  for (let i = 2; i <= 5; i++) {
+    card = reviewErrorFlashcard(card, 'again', { todayDate: `2026-12-0${i}` });
+  }
+  assert.equal(card.lapseCount, 4);
+  assert.equal(card.isLeech, true);
+
+  // Filtro onlyLeeches encontra o card
+  assert.equal(filterFlashcards([card], { onlyLeeches: true }).length, 1);
+
+  // Suspensão tira de due, warmup, stats de revisão e Reta Final, mas preserva no catálogo
+  const [suspended] = suspendErrorFlashcard([card], 'c_leech', '2026-12-10');
+  assert.equal(suspended.status, 'suspended');
+  assert.equal(suspended.suspendedAt, '2026-12-10');
+  assert.equal(getDueFlashcards([suspended], '2026-12-10').length, 0);
+  assert.equal(selectWarmupFlashcards([suspended], { subjectId: 's1' }).length, 0);
+
+  const stats = calculateFlashcardDeckStats([suspended], '2026-12-10');
+  assert.equal(stats.total, 1);
+  assert.equal(stats.suspendedCount, 1);
+  assert.equal(stats.reviewingCount, 0);
+  assert.equal(stats.leechCount, 0);
+
+  const [resumed] = resumeErrorFlashcard([suspended], 'c_leech', '2026-12-15');
+  assert.equal(resumed.status, 'reviewing');
+  assert.equal(resumed.suspendedAt, null);
+  assert.equal(resumed.nextReviewDate, '2026-12-15');
 });

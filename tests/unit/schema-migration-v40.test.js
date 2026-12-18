@@ -36,8 +36,8 @@ function baseCard(overrides = {}) {
   };
 }
 
-test('schema atual é 40', () => {
-  assert.equal(CURRENT_SCHEMA_VERSION, 40);
+test('schema atual é >= 40', () => {
+  assert.ok(CURRENT_SCHEMA_VERSION >= 40);
 });
 
 test('migração v1 e v39 para v40 preserva flashcards legados e snapshots históricos', () => {
@@ -50,7 +50,7 @@ test('migração v1 e v39 para v40 preserva flashcards legados e snapshots hist�
   };
 
   const migrated = migrateState(structuredClone(stateV39));
-  assert.equal(migrated.schemaVersion, 40);
+  assert.equal(migrated.schemaVersion, CURRENT_SCHEMA_VERSION);
   assert.deepEqual(migrated.errorFlashcards[0], legacyCard);
   assert.deepEqual(migrated.weeklyCloseSnapshots, historical().weeklyCloseSnapshots);
   assert.deepEqual(migrated.progressHistory, historical().progressHistory);
@@ -77,7 +77,7 @@ test('migração v1 e v39 para v40 preserva flashcards legados e snapshots hist�
     subjects: [],
     ...historical(),
   });
-  assert.equal(fromV1.schemaVersion, 40);
+  assert.equal(fromV1.schemaVersion, CURRENT_SCHEMA_VERSION);
   assert.deepEqual(fromV1.weeklyCloseSnapshots, historical().weeklyCloseSnapshots);
 });
 

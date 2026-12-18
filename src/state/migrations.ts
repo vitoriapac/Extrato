@@ -652,6 +652,144 @@ export function createStateMigrator({
     return data;
   }
 
+  // v41: vínculo opcional de simulado, mídia na nuvem e rascunhos dispensados do Caderno de Erros.
+  function migrateV40toV41(data: Record<string, unknown>) {
+    if (!Array.isArray(data.dismissedFlashcardDraftIds)) {
+      data.dismissedFlashcardDraftIds = [];
+    } else {
+      data.dismissedFlashcardDraftIds = (data.dismissedFlashcardDraftIds as unknown[]).filter(
+        (id): id is string => typeof id === 'string' && id.trim().length > 0 && id.length <= 120
+      );
+    }
+    if (Array.isArray(data.errorFlashcards)) {
+      (data.errorFlashcards as Array<Record<string, unknown>>).forEach(card => {
+        if (!card || typeof card !== 'object') return;
+        if (
+          card.simulationId !== undefined &&
+          card.simulationId !== null &&
+          typeof card.simulationId !== 'string'
+        ) {
+          card.simulationId = null;
+        }
+        if (
+          card.imageCloudPath !== undefined &&
+          card.imageCloudPath !== null &&
+          (typeof card.imageCloudPath !== 'string' || card.imageCloudPath.includes('..'))
+        ) {
+          card.imageCloudPath = null;
+        }
+        if (
+          card.imageSha256 !== undefined &&
+          card.imageSha256 !== null &&
+          (typeof card.imageSha256 !== 'string' || !/^[0-9a-f]{64}$/i.test(card.imageSha256))
+        ) {
+          card.imageSha256 = null;
+        }
+      });
+    }
+    data.schemaVersion = 41;
+    return data;
+  }
+
+  function sanitizeImageMaskEntry(raw: unknown): Record<string, unknown> | null {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const m = raw as Record<string, unknown>;
+    if (typeof m.id !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(m.id)) return null;
+    const xPct = Number(m.xPct);
+    const yPct = Number(m.yPct);
+    const rawW = Number(m.wPct);
+    const rawH = Number(m.hPct);
+    if (
+      !Number.isFinite(xPct) ||
+      !Number.isFinite(yPct) ||
+      !Number.isFinite(rawW) ||
+      !Number.isFinite(rawH) ||
+      xPct < 0 ||
+      yPct < 0 ||
+      xPct >= 100 ||
+      yPct >= 100 ||
+      rawW <= 0 ||
+      rawH <= 0 ||
+      xPct + rawW > 100.5 ||
+      yPct + rawH > 100.5
+    ) {
+      return null;
+    }
+    const wPct = Number(Math.min(rawW, 100 - xPct).toFixed(2));
+    const hPct = Number(Math.min(rawH, 100 - yPct).toFixed(2));
+    if (wPct <= 0 || hPct <= 0) return null;
+    const label =
+      typeof m.label === 'string' && m.label.trim() ? m.label.trim().slice(0, 80) : undefined;
+    return {
+      id: m.id,
+      xPct: Number(xPct.toFixed(2)),
+      yPct: Number(yPct.toFixed(2)),
+      wPct,
+      hPct,
+      ...(label ? { label } : {}),
+    };
+  }
+
+  function migrateV41toV42(data: Record<string, unknown>) {
+    if (Array.isArray(data.errorFlashcards)) {
+      (data.errorFlashcards as Array<Record<string, unknown>>).forEach(card => {
+        if (!card || typeof card !== 'object') return;
+        if (card.clozeText !== undefined && card.clozeText !== null) {
+          if (typeof card.clozeText !== 'string') {
+            card.clozeText = null;
+          } else if (card.clozeText.length > 5000) {
+            card.clozeText = card.clozeText.slice(0, 5000);
+          }
+        }
+        if (card.imageMasks !== undefined) {
+          if (Array.isArray(card.imageMasks)) {
+            card.imageMasks = card.imageMasks
+              .map(sanitizeImageMaskEntry)
+              .filter((entry): entry is Record<string, unknown> => entry !== null)
+              .slice(0, 12);
+          } else {
+            delete card.imageMasks;
+          }
+        }
+        const hasValidLapseCount =
+          Number.isInteger(card.lapseCount) && Number(card.lapseCount) >= 0;
+        const history = Array.isArray(card.reviewHistory) ? card.reviewHistory : [];
+        // A primeira tentativa não conta como recaída ('lapse'); quedas posteriores sim.
+        const derivedLapses = history
+          .slice(1)
+          .filter(
+            entry =>
+              entry &&
+              typeof entry === 'object' &&
+              ((entry as Record<string, unknown>).rating === 'again' ||
+                (entry as Record<string, unknown>).wasGuess === true)
+          ).length;
+        if (!hasValidLapseCount) {
+          if (derivedLapses > 0) {
+            card.lapseCount = derivedLapses;
+          } else if (card.lapseCount !== undefined) {
+            delete card.lapseCount;
+          }
+        }
+        const effectiveLapses = Number(card.lapseCount) || 0;
+        if (card.isLeech === true || effectiveLapses >= 4) {
+          card.isLeech = true;
+        } else if (card.isLeech !== undefined && typeof card.isLeech !== 'boolean') {
+          delete card.isLeech;
+        }
+        if (
+          card.suspendedAt !== undefined &&
+          card.suspendedAt !== null &&
+          (typeof card.suspendedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(card.suspendedAt))
+        ) {
+          card.suspendedAt = null;
+        }
+      });
+    }
+    data.schemaVersion = 42;
+    return data;
+  }
+
   // O formato é conferido pela validação do backup logo depois; aqui só sobe a versão.
   function migrateState(data: unknown): AppState {
     return runStateMigrations(data, {
@@ -696,6 +834,8 @@ export function createStateMigrator({
         37: migrateV37toV38,
         38: migrateV38toV39,
         39: migrateV39toV40,
+        40: migrateV40toV41,
+        41: migrateV41toV42,
       },
     }) as unknown as AppState;
   }

@@ -104,12 +104,21 @@ export type ReplaceConfirmer = (info: {
   local: CloudVersionSummary;
 }) => Promise<boolean>;
 
+export interface CloudMediaUploadResult {
+  success: boolean;
+  cloudPath?: string;
+  error?: string;
+}
+
 export interface CloudSaaSProvider {
   pushState: (state: AppState) => Promise<CloudPushResult>;
   pullState: () => Promise<CloudPullResult>;
   checkRemoteVersion: (localUpdatedAt?: string | null) => Promise<CloudVersionResult>;
   healthCheck: () => Promise<boolean>;
   getConfig: () => CloudSaaSConfig;
+  uploadMedia: (imageId: string, blob: Blob) => Promise<CloudMediaUploadResult>;
+  downloadMedia: (imageId: string) => Promise<Blob | null>;
+  deleteMedia: (imageId: string) => Promise<boolean>;
   /** Versões diárias guardadas na nuvem (Pro), da mais nova para a mais antiga. */
   listVersions: () => Promise<CloudVersionItem[] | null>;
   /** Baixa uma versão para restaurar; null se falhar. */
@@ -259,10 +268,18 @@ export function createCloudSaaSProvider({
     return `${rawUrl}/v1/state/${path}`;
   }
 
-  async function buildHeaders(): Promise<Record<string, string>> {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    };
+  function buildMediaEndpoint(imageId: string): string {
+    const rawUrl = String(config.apiUrl || '').replace(/\/+$/, '');
+    const safeId = encodeURIComponent(imageId);
+    if (rawUrl.endsWith('/state-sync') || rawUrl.includes('/functions/v1/state-sync')) {
+      return `${rawUrl}/media/${safeId}`;
+    }
+    return `${rawUrl}/v1/state/media/${safeId}`;
+  }
+
+  async function buildAuthHeaders(contentType?: string): Promise<Record<string, string>> {
+    const headers: Record<string, string> = {};
+    if (contentType) headers['Content-Type'] = contentType;
     const token = (config.getAuthToken ? await config.getAuthToken() : null) || config.authToken;
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
@@ -271,6 +288,10 @@ export function createCloudSaaSProvider({
       headers['X-Device-Id'] = config.deviceId;
     }
     return headers;
+  }
+
+  async function buildHeaders(): Promise<Record<string, string>> {
+    return buildAuthHeaders('application/json');
   }
 
   async function pushStateNow(state: AppState, confirmReplace = false): Promise<CloudPushResult> {
@@ -680,12 +701,85 @@ export function createCloudSaaSProvider({
     };
   }
 
+  async function uploadMedia(imageId: string, blob: Blob): Promise<CloudMediaUploadResult> {
+    if (!config.apiUrl || !imageId || !blob) {
+      return { success: false, error: 'Parâmetros inválidos.' };
+    }
+    if (config.encryptionPassphrase) {
+      return { success: false, error: 'e2ee_active' };
+    }
+    if (!checkOnline()) {
+      return { success: false, error: 'offline' };
+    }
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const mime = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/webp';
+      const response = await fetch(buildMediaEndpoint(imageId), {
+        method: 'PUT',
+        headers: await buildAuthHeaders(mime),
+        body: blob,
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (!response.ok) {
+        return { success: false, error: `Erro HTTP ${response.status}` };
+      }
+      const data = await response.json().catch(() => ({}));
+      return { success: true, cloudPath: data?.cloudPath || imageId };
+    } catch (err) {
+      return { success: false, error: errorText(err, 'Falha ao enviar imagem.') };
+    }
+  }
+
+  async function downloadMedia(imageId: string): Promise<Blob | null> {
+    if (!config.apiUrl || !imageId || config.encryptionPassphrase || !checkOnline()) {
+      return null;
+    }
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const response = await fetch(buildMediaEndpoint(imageId), {
+        method: 'GET',
+        headers: await buildAuthHeaders(),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (!response.ok) return null;
+      return await response.blob();
+    } catch {
+      return null;
+    }
+  }
+
+  async function deleteMedia(imageId: string): Promise<boolean> {
+    if (!config.apiUrl || !imageId || config.encryptionPassphrase || !checkOnline()) {
+      return false;
+    }
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const response = await fetch(buildMediaEndpoint(imageId), {
+        method: 'DELETE',
+        headers: await buildAuthHeaders(),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+
   return Object.freeze({
     pushState,
     pullState,
     checkRemoteVersion,
     healthCheck,
     getConfig: () => ({ ...config }),
+    uploadMedia,
+    downloadMedia,
+    deleteMedia,
     listVersions,
     setReplaceConfirmer: (confirmer: ReplaceConfirmer | null) => {
       replaceConfirmer = confirmer;

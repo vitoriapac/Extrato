@@ -141,11 +141,13 @@ export function createDialogFeedback(opts: DialogFeedbackOptions) {
     toastTimer = setTimeout(() => el.classList.remove('show'), durationMs);
   }
 
-  /**
-   * Notice with a "Desfazer" button (F6). It stays 10 s, pauses while pointed at or focused,
-   * and Ctrl+Z outside text fields triggers it too.
-   */
-  function showUndoToast(message: string, onUndo: () => void, durationMs = 10000): void {
+  function showInteractiveToast(
+    message: string,
+    actionLabel: string,
+    onAction: () => void,
+    durationMs = 10000,
+    bindUndoShortcut = false
+  ): void {
     if (mountNode) {
       endUndo?.();
       const hide = () => {
@@ -159,9 +161,9 @@ export function createDialogFeedback(opts: DialogFeedbackOptions) {
         if (toastTimer) clearTimeout(toastTimer);
       };
       const resume = () => arm(4000);
-      const undo = () => {
+      const triggerAction = () => {
         hide();
-        onUndo();
+        onAction();
       };
       const onKey = (event: KeyboardEvent) => {
         const target = event.target as HTMLElement | null;
@@ -175,18 +177,20 @@ export function createDialogFeedback(opts: DialogFeedbackOptions) {
         )
           return;
         event.preventDefault();
-        undo();
+        triggerAction();
       };
-      docObj.addEventListener('keydown', onKey);
-      endUndo = () => {
-        endUndo = null;
-        docObj.removeEventListener('keydown', onKey);
-      };
+      if (bindUndoShortcut) {
+        docObj.addEventListener('keydown', onKey);
+        endUndo = () => {
+          endUndo = null;
+          docObj.removeEventListener('keydown', onKey);
+        };
+      }
       toastState.renderSeq += 1;
       toastState.open = true;
       toastState.message = message;
-      toastState.actionLabel = 'Desfazer';
-      toastState.onAction = undo;
+      toastState.actionLabel = actionLabel;
+      toastState.onAction = triggerAction;
       toastState.onMouseEnter = pause;
       toastState.onMouseLeave = resume;
       toastState.onFocusIn = pause;
@@ -205,7 +209,7 @@ export function createDialogFeedback(opts: DialogFeedbackOptions) {
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = 'toast-action';
-    button.textContent = 'Desfazer';
+    button.textContent = actionLabel;
     const hide = () => {
       el.classList.remove('show', 'has-action');
       endUndo?.();
@@ -216,9 +220,9 @@ export function createDialogFeedback(opts: DialogFeedbackOptions) {
     };
     const pause = () => clearTimeout(toastTimer);
     const resume = () => arm(4000);
-    const undo = () => {
+    const triggerAction = () => {
       hide();
-      onUndo();
+      onAction();
     };
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -232,27 +236,60 @@ export function createDialogFeedback(opts: DialogFeedbackOptions) {
       )
         return;
       event.preventDefault();
-      undo();
+      triggerAction();
     };
-    button.addEventListener('click', undo);
+    button.addEventListener('click', triggerAction);
     el.addEventListener('mouseenter', pause);
     el.addEventListener('mouseleave', resume);
     el.addEventListener('focusin', pause);
     el.addEventListener('focusout', resume);
-    doc.addEventListener('keydown', onKey);
+    if (bindUndoShortcut) doc.addEventListener('keydown', onKey);
     endUndo = () => {
       endUndo = null;
-      button.removeEventListener('click', undo);
+      button.removeEventListener('click', triggerAction);
       el.removeEventListener('mouseenter', pause);
       el.removeEventListener('mouseleave', resume);
       el.removeEventListener('focusin', pause);
       el.removeEventListener('focusout', resume);
-      doc.removeEventListener('keydown', onKey);
+      if (bindUndoShortcut) doc.removeEventListener('keydown', onKey);
       el.classList.remove('has-action');
     };
     el.replaceChildren(text, button);
     el.classList.add('show', 'has-action');
     arm(durationMs);
+  }
+
+  /**
+   * Notice with a "Desfazer" button (F6). It stays 10 s, pauses while pointed at or focused,
+   * and Ctrl+Z outside text fields triggers it too.
+   */
+  function showUndoToast(message: string, onUndo: () => void, durationMs = 10000): void {
+    showInteractiveToast(message, 'Desfazer', onUndo, durationMs, true);
+  }
+
+  function showActionToast(
+    message: string,
+    actionLabel: string,
+    onAction: () => void,
+    durationMs = 7000
+  ): void {
+    showInteractiveToast(message, actionLabel, onAction, durationMs, false);
+  }
+
+  if (typeof (docObj as Document).addEventListener === 'function') {
+    (docObj as Document).addEventListener('extrato:action-toast', (event: Event) => {
+      const detail = (
+        event as CustomEvent<{
+          message?: string;
+          actionLabel?: string;
+          onAction?: () => void;
+          durationMs?: number;
+        }>
+      ).detail;
+      if (detail?.message && detail.actionLabel && typeof detail.onAction === 'function') {
+        showActionToast(detail.message, detail.actionLabel, detail.onAction, detail.durationMs);
+      }
+    });
   }
 
   function flashSaved(durationMs = 2000): void {
@@ -288,6 +325,7 @@ export function createDialogFeedback(opts: DialogFeedbackOptions) {
   return {
     showToast,
     showUndoToast,
+    showActionToast,
     flashSaved,
     showConfirm,
     showPrompt,
