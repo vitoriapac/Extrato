@@ -99,10 +99,12 @@ export function buildStudyPlan({
     };
   // Reserve one usable block when the average weekly need is smaller, without exceeding total remaining effort.
   const minimumUsefulMinutes = Math.min(15, remainingMinutes + maintenanceMinutes);
-  // O plano ocupa a capacidade menos a reserva; a distribuição diária reserva a mesma folga.
+  // O plano ocupa a capacidade informada (menos a reserva), não só o ritmo mínimo até a prova: com
+  // folga, quem disse ter 17 h por semana recebia ~3 h e achava o plano quebrado. Adiantar o edital
+  // deixa a reta final para revisão. Nunca passa do esforço que ainda falta.
   const weeklyBudget = Math.min(
     usableMinutes(availability),
-    Math.max(weeklyNeedMinutes!, minimumUsefulMinutes)
+    Math.max(weeklyNeedMinutes!, minimumUsefulMinutes, remainingMinutes + maintenanceMinutes)
   );
   const scored = configured
     .map(item => ({ ...scoreStudyDecision(item), capacityMinutes: effort(item) }))
@@ -121,12 +123,34 @@ export function buildStudyPlan({
   );
   let unallocated =
     weeklyBudget - [...allocations.values()].reduce((sum: number, value: number) => sum + value, 0);
+  // A sobra vai em rodadas de um bloco, alternando disciplinas (melhor tópico de cada uma, depois o
+  // segundo...): sem isso, a semana inteira ia para os tópicos de maior nota, quase sempre da mesma matéria.
+  const rankInSubject = new Map<string, number>();
+  const seen = new Map<string, number>();
   for (const item of scored) {
-    if (unallocated <= 0) break;
-    const current = allocations.get(item.id) || 0,
-      extra = Math.min(item.capacityMinutes - current, unallocated);
-    allocations.set(item.id, current + extra);
-    unallocated -= extra;
+    const key = String(item.subjectId ?? item.id);
+    const rank = seen.get(key) || 0;
+    rankInSubject.set(item.id, rank);
+    seen.set(key, rank + 1);
+  }
+  const fillOrder = scored
+    .map((item, index) => ({ item, index }))
+    .sort(
+      (a, b) => rankInSubject.get(a.item.id)! - rankInSubject.get(b.item.id)! || a.index - b.index
+    )
+    .map(entry => entry.item);
+  const LEFTOVER_BLOCK_MINUTES = 60;
+  for (let progressed = true; unallocated > 0 && progressed;) {
+    progressed = false;
+    for (const item of fillOrder) {
+      if (unallocated <= 0) break;
+      const current = allocations.get(item.id) || 0,
+        extra = Math.min(item.capacityMinutes - current, unallocated, LEFTOVER_BLOCK_MINUTES);
+      if (extra <= 0) continue;
+      allocations.set(item.id, current + extra);
+      unallocated -= extra;
+      progressed = true;
+    }
   }
   const items = scored
     .map(item => {

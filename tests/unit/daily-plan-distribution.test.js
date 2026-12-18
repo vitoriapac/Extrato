@@ -223,3 +223,25 @@ test('no dia, cada tópico vem na ordem teoria, questões e revisão', () => {
     ['study', 'questions', 'review']
   );
 });
+
+test('primeiro dia alterna disciplinas em vez de esgotar a de maior nota', () => {
+  const item = (id, subjectId) => ({ id, topicId: id, subjectId, minutes: 60 });
+  const proposal = buildDailyPlanProposal({
+    studyPlan: {
+      id: 'mix',
+      items: [
+        item('p1', 'pt'),
+        item('p2', 'pt'),
+        item('p3', 'pt'),
+        item('m1', 'mat'),
+        item('d1', 'dir'),
+      ],
+    },
+    days: [
+      { date: '2026-12-21', availableMinutes: 180 },
+      { date: '2026-12-22', availableMinutes: 180 },
+    ],
+  });
+  const firstDay = new Set(proposal.days[0].items.map(entry => entry.subjectId));
+  assert.deepEqual([...firstDay].sort(), ['dir', 'mat', 'pt']);
+});

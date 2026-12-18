@@ -190,12 +190,9 @@ export function renderOnboardingContent(
       })
       .join('');
     // O title só aparece ao passar o mouse: a explicação do perfil escolhido fica à vista.
-    const activeProfile =
-      (model.candidateProfiles || []).find((p: any) => p.id === model.candidateProfile) ||
-      model.candidateProfiles?.[0];
-    const ratios = activeProfile?.constructionRatios;
-    const profileHint = activeProfile?.audience
-      ? `<p class="guided-profile-hint">${escapeHtml(activeProfile.audience)}.${ratios ? ` Seu tempo fica em ${Math.round(ratios.theory * 100)}% teoria, ${Math.round(ratios.questions * 100)}% questões e ${Math.round(ratios.reviews * 100)}% revisões.` : ''}</p>`
+    const hintText = guidedProfileHintText(model);
+    const profileHint = hintText
+      ? `<p class="guided-profile-hint">${escapeHtml(hintText)}</p>`
       : '';
     const profileField = profileButtons
       ? `<div class="guided-date-shortcuts" role="group" aria-label="Seu momento de preparação"><span class="guided-shortcut-title">Seu momento de preparação</span><div class="guided-shortcut-chips">${profileButtons}</div>${profileHint}</div>`
@@ -229,8 +226,9 @@ export function renderOnboardingContent(
     return `<div class="guided-onboarding-panel"><h3>${copy.title}</h3><p>${copy.help}</p>${presetsGroup}<div class="guided-capacity"><div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1"><strong>${formatMinutes(model.availableMinutes)}</strong><span>de capacidade semanal</span></div>${summaryLine}</div><details id="guidedAvailabilityDetails" class="grid gap-3 border-t border-border-default pt-3"${customizeOpen ? ' open' : ''}><summary class="guided-disclosure-summary"><span>Personalizar dias e horários</span>${renderIconSvg('chevron-down', { size: 16, className: 'guided-disclosure-chevron' })}</summary><div class="grid gap-4 pt-3"><div class="guided-availability">${model.weekdays.map((item: any) => `<label for="guided-day-${item.day}"><span>${escapeHtml(item.label)}</span><input id="guided-day-${item.day}" type="number" min="0" max="24" step="0.25" value="${item.hours}" data-guided-day="${item.day}" aria-label="Horas disponíveis em ${escapeAttr(item.label)}"><small>h</small></label>`).join('')}</div><button type="button" class="btn ghost small justify-self-start inline-flex items-center gap-1.5" data-guided-action="rest-sunday" aria-label="Zerar domingo para descanso semanal">${renderIconSvg('sun', { size: 14, className: 'shrink-0' })}<span>Folga aos domingos</span></button></div></details>${sustainabilityCallout}</div>`;
   }
   if (step.id === 'content') {
+    const beginner = (model.candidateProfile || 'iniciante') === 'iniciante';
     const bulkLevels = model.subjects.length
-      ? `<div class="guided-bulk-levels" role="group" aria-label="Nivelamento rápido"><span>Aplicar a todas:</span><button type="button" class="btn ghost small" data-guided-bulk-level="Médio">Intermediária (Recomendado)</button><button type="button" class="btn ghost small" data-guided-bulk-level="Difícil">Começar da base</button><button type="button" class="btn ghost small" data-guided-bulk-level="Fácil">Tenho boa base</button></div>`
+      ? `<div class="guided-bulk-levels" role="group" aria-label="Nivelamento rápido"><span>Aplicar a todas:</span><button type="button" class="btn ghost small" data-guided-bulk-level="Médio">Intermediária${beginner ? '' : ' (Recomendado)'}</button><button type="button" class="btn ghost small" data-guided-bulk-level="Difícil">Começar da base${beginner ? ' (Recomendado)' : ''}</button><button type="button" class="btn ghost small" data-guided-bulk-level="Fácil">Tenho boa base</button></div>`
       : '';
     const starterPacks = model.starterPacks || [];
     const selectedPath = (model.contentPaths || []).find((path: any) => path.primary);
@@ -374,4 +372,26 @@ function renderOnboardingButtons(model: Record<string, any>) {
   if (id === 'plan')
     return `${previous}<button class="btn" data-guided-action="create-plan" ${model.canCreatePlan ? '' : 'disabled'}>Confirmar e criar meu plano</button>`;
   return `${previous}<button class="btn${onboardingNextLabel(model) === 'Continuar sem data' ? ' ghost' : ''}" data-guided-action="next" ${model.canAdvance ? '' : 'disabled'}>${onboardingNextLabel(model)}${renderIconSvg('arrow-right', { size: 14, className: 'icon-inline icon-inline--end' })}</button>`;
+}
+
+/** Texto do perfil no passo 1: mesmo número da prévia (perfil, fase e banca), para não prometer outra divisão. */
+type HintRatios = { theory: number; questions: number; reviews: number };
+export function guidedProfileHintText(model: {
+  candidateProfiles?: ReadonlyArray<{
+    id: string;
+    audience?: string;
+    constructionRatios?: HintRatios;
+  }>;
+  candidateProfile?: string;
+  activityMixRatios?: HintRatios | null;
+  examBanca?: string | null;
+}): string {
+  const activeProfile =
+    (model.candidateProfiles || []).find(p => p.id === model.candidateProfile) ||
+    model.candidateProfiles?.[0];
+  if (!activeProfile?.audience) return '';
+  const ratios = model.activityMixRatios || activeProfile.constructionRatios;
+  if (!ratios) return `${activeProfile.audience}.`;
+  const bancaNote = model.examBanca ? ` (ajustado à banca ${model.examBanca})` : '';
+  return `${activeProfile.audience}. Seu tempo fica em ${Math.round(ratios.theory * 100)}% teoria, ${Math.round(ratios.questions * 100)}% questões e ${Math.round(ratios.reviews * 100)}% revisões${bancaNote}.`;
 }

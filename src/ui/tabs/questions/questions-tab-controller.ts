@@ -358,12 +358,50 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
         )
         .find(q => q.subjectId && activeSubjects.some(s => s.id === q.subjectId));
       const defaultBanca = ctx.state.examBlueprint?.banca || newestWithSubject?.banca || null;
+      // Quem acabou de estudar registra as questões daquele tópico: disciplina e tópico já vêm prontos.
+      const lastStudied = [
+        ...((ctx.state.studySessions || []) as Array<{
+          createdAt?: string;
+          date?: string;
+          subjectId?: string | null;
+          topicId?: string | null;
+        }>),
+      ]
+        .sort((a, b) =>
+          String(b.createdAt || b.date || '').localeCompare(String(a.createdAt || a.date || ''))
+        )
+        .find(item => item.subjectId && activeSubjects.some(sub => sub.id === item.subjectId));
+      // Sem sessão nem questão ainda: a atividade de questões (ou a primeira) do plano de hoje.
+      const todayItems =
+        (
+          (ctx.state.dailyPlans || []) as Array<{
+            date?: string;
+            items?: Array<{ type?: string; subjectId?: string | null; topicId?: string | null }>;
+          }>
+        ).find(plan => plan.date === todayISO())?.items || [];
+      const plannedToday =
+        !lastStudied && !newestWithSubject
+          ? todayItems.find(item => item.type === 'questions') || todayItems[0]
+          : null;
+      const lastIsNewer =
+        lastStudied &&
+        String(lastStudied.createdAt || lastStudied.date || '') >=
+          String(newestWithSubject?.createdAt || newestWithSubject?.date || '');
       mountPreact(
         h(QuickQuestionEntryBar, {
           subjects: activeSubjects,
           topicsForSubject: (subId: string) =>
             ctx.topicsForSelection ? ctx.topicsForSelection(subId, null) : [],
-          defaultSubjectId: newestWithSubject?.subjectId || activeSubjects[0]?.id || null,
+          defaultSubjectId:
+            (lastIsNewer ? lastStudied?.subjectId : newestWithSubject?.subjectId) ||
+            plannedToday?.subjectId ||
+            activeSubjects[0]?.id ||
+            null,
+          defaultTopicId: lastIsNewer
+            ? lastStudied?.topicId || null
+            : plannedToday?.topicId || null,
+          expressByDefault: (ctx.state.questoes || []).length > 0,
+          topicCountsForExam: (ctx.state.examBlueprint?.activeExamTags || []).length > 0,
           defaultBanca,
           todayDate: todayISO(),
           scoringMode:

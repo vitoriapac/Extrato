@@ -69,3 +69,21 @@ test('dia só de questões cai no texto completo no celular; só simulado não g
   assert.match(cell(html, 5), /cal-studied-compact">35q</);
   assert.doesNotMatch(cell(html, 6), /cal-studied/);
 });
+
+test('dia futuro com plano diário mostra a carga planejada; dia passado não', () => {
+  const html = renderCalendarMonth({
+    month: new Date(2026, 9, 1),
+    events: [],
+    today: '2026-10-05',
+    daysUntil: () => 1,
+    escapeHtml: String,
+    escapeAttr: String,
+    planned: new Map([
+      ['2026-10-04', 90],
+      ['2026-10-06', 150],
+    ]),
+  }).html;
+  assert.match(html, />Plano 2h30</);
+  assert.match(html, /aria-label="Dia 6, 0 pendências, plano de [^"]+"/);
+  assert.doesNotMatch(html, />Plano 1h30</);
+});

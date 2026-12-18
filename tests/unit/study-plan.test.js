@@ -10,7 +10,8 @@ test('prazo longo produz bloco distribuível sem ultrapassar capacidade ou esfor
     topics: [{ id: 't', topicId: 't', subjectId: 's', estimatedMinutes: 75 }],
   });
   assert.equal(weekly.weeklyNeedMinutes, 3);
-  assert.equal(weekly.weeklyPlannedMinutes, 15);
+  // Com folga, o plano usa a capacidade: o tópico inteiro cabe na semana.
+  assert.equal(weekly.weeklyPlannedMinutes, 75);
   const daily = buildDailyPlanProposal({
     studyPlan: { ...weekly, id: 'w' },
     days: [{ date: '2026-11-06', availableMinutes: 120 }],
@@ -59,11 +60,12 @@ test('distribui o orçamento semanal sem ultrapassar disponibilidade', () => {
       },
     ],
   });
-  assert.equal(plan.weeklyPlannedMinutes, 60);
+  // Ocupa a disponibilidade menos a reserva (600 → 540), não só o ritmo mínimo (60).
+  assert.equal(plan.weeklyPlannedMinutes, 540);
   assert.ok(plan.subjects[0].minutes > plan.subjects[1].minutes);
   assert.equal(
     Object.values(plan.activityMix).reduce((sum, value) => sum + value, 0),
-    60
+    540
   );
 });
 
@@ -164,4 +166,29 @@ test('manutenção semanal conta revisões vencendo e tópicos frágeis, não to
   });
   // revisão vencida = 1 bloco de 15 min; frágil mantém a sessão semanal (60 min); só retenção espera a revisão.
   assert.equal(plan.weeklyNeedMinutes, 75);
+});
+
+test('com folga, a semana ocupa a capacidade e alterna disciplinas', () => {
+  const topic = (id, subjectId, examImpact) => ({
+    id,
+    topicId: id,
+    subjectId,
+    subjectName: subjectId,
+    estimatedMinutes: 120,
+    examImpact,
+    masteryGap: 70,
+  });
+  const plan = buildStudyPlan({
+    weeklyAvailableMinutes: 600,
+    weeksUntilExam: 26,
+    topics: [
+      ...['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].map(id => topic(id, 'pt', 95)),
+      topic('m1', 'mat', 40),
+      topic('d1', 'dir', 30),
+    ],
+  });
+  assert.equal(plan.weeklyPlannedMinutes, 540);
+  assert.deepEqual(plan.subjects.map(s => s.subjectId).sort(), ['dir', 'mat', 'pt']);
+  const pt = plan.subjects.find(s => s.subjectId === 'pt').minutes;
+  assert.ok(pt > 0 && pt < 540, 'Português não fica com a semana inteira');
 });

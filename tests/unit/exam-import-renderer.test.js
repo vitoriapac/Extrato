@@ -103,7 +103,19 @@ test('passo 2 mostra aviso antecipado do limite gratuito quando seleção excede
   assert.match(withLimit, /class="exam-import-limit"/);
   assert.match(withLimit, /até 8 disciplinas/);
   assert.match(withLimit, /Inglês, Física/);
-  assert.match(withLimit, /Desmarque disciplinas abaixo/);
+  assert.match(withLimit, /Desmarque outra disciplina/);
+  // Corte já aplicado na lista: diz o critério e como trocar.
+  const leftOut = renderSelectionStep(
+    {
+      preset: { examTags: [], subjects },
+      visibleSubjects: subjects,
+      stepLimitNotice: { beyondLimit: [], leftOut: ['Inglês'], subjectLimit: 8 },
+    },
+    { escapeHtml: esc, escapeAttr: esc }
+  );
+  assert.match(leftOut, /maior peso na prova/);
+  assert.match(leftOut, /Ficou desmarcada: Inglês/);
+  assert.match(leftOut, /Desmarque uma e marque a que preferir/);
   assert.doesNotMatch(
     renderSelectionStep(
       { preset: { examTags: [], subjects }, visibleSubjects: subjects },

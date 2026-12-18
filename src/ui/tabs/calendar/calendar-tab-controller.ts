@@ -1,4 +1,5 @@
 import { createClock } from '../../../core/clock.js';
+import { plannedMinutesForPlan } from '../../../application/goals/build-plan-execution.js';
 import { escapeHtml as coreEscapeHtml, pluralize as corePluralize } from '../../../core/utils.js';
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
@@ -52,6 +53,7 @@ export interface CalendarTabControllerContext {
   state: {
     calendar: CalendarItem[];
     reviewAgenda?: any[];
+    dailyPlans?: Array<{ date: string; plannedMinutes?: number; items?: unknown[] }>;
     simulados?: any[];
     subjects?: any[];
     examBlueprint?: { essayMinPercent?: number | null };
@@ -504,6 +506,9 @@ export function createCalendarTabController(ctx: CalendarTabControllerContext) {
       escapeAttr,
       maxEventsPerDay: MONTH_MAX_EVENTS_PER_DAY,
       studied: monthStudied(),
+      planned: new Map(
+        (ctx.state.dailyPlans || []).map(plan => [plan.date, plannedMinutesForPlan(plan)])
+      ),
     });
     const titleEl = doc.getElementById('calendarMonthTitle');
     if (titleEl) titleEl.textContent = result.title;

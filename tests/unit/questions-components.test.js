@@ -291,3 +291,27 @@ test('createQuestionsController — Questões em páginas de 10 com rodapé e p�
   controller.renderQuestionsHtml();
   assert.equal(listViewState.questionsPage, 3);
 });
+
+test('QuickQuestionEntryBar — iniciante vê "Quantas fez/acertou", tópico da última sessão e aviso sem tópico', () => {
+  const props = {
+    subjects: [{ id: 's1', name: 'Português' }],
+    topicsForSubject: () => [{ id: 't1', name: 'Crase' }],
+    onSaveEntry: () => {},
+  };
+  const simple = render(
+    h(QuickQuestionEntryBar, {
+      ...props,
+      expressByDefault: false,
+      defaultSubjectId: 's1',
+      defaultTopicId: 't1',
+    })
+  );
+  assert.match(simple, /Quantas fez/);
+  assert.match(simple, /Quantas acertou/);
+  assert.doesNotMatch(simple, /quickQuestionShorthandInput/);
+  assert.match(simple, /<option selected value="t1">/);
+  const noTopic = render(
+    h(QuickQuestionEntryBar, { ...props, expressByDefault: false, topicCountsForExam: true })
+  );
+  assert.match(noTopic, /não entram no seu acerto da prova/);
+});

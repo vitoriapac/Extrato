@@ -35,6 +35,12 @@ export interface QuickQuestionEntryBarProps {
   subjects: Array<{ id: string; name: string }>;
   topicsForSubject: (subjectId: string) => Array<{ id: string; name: string }>;
   defaultSubjectId?: string | null;
+  /** Tópico da última sessão estudada: quem acabou de estudar registra sem procurar o tópico. */
+  defaultTopicId?: string | null;
+  /** Quem já registra questões continua no formato de uma linha; quem começa vê dois campos simples. */
+  expressByDefault?: boolean;
+  /** Com edital ativo, questão sem tópico não entra no acerto da prova: avisa antes de salvar. */
+  topicCountsForExam?: boolean;
   defaultBanca?: string | null;
   todayDate?: string;
   scoringMode?: 'padrao' | 'certo-errado';
@@ -47,6 +53,9 @@ export function QuickQuestionEntryBar({
   subjects,
   topicsForSubject,
   defaultSubjectId = null,
+  defaultTopicId = null,
+  expressByDefault = true,
+  topicCountsForExam = false,
   defaultBanca = null,
   todayDate = '',
   scoringMode = 'padrao',
@@ -55,7 +64,10 @@ export function QuickQuestionEntryBar({
   onSaveBatch,
 }: QuickQuestionEntryBarProps): JSX.Element | null {
   const [subjectId, setSubjectId] = useState<string>(defaultSubjectId || subjects[0]?.id || '');
-  const [topicId, setTopicId] = useState<string>('');
+  const [topicId, setTopicId] = useState<string>(defaultTopicId || '');
+  const [mode, setMode] = useState<'simple' | 'express'>(expressByDefault ? 'express' : 'simple');
+  const [resolvedInput, setResolvedInput] = useState<string>('');
+  const [correctInput, setCorrectInput] = useState<string>('');
   const [shorthand, setShorthand] = useState<string>('');
   const [pasteOpen, setPasteOpen] = useState<boolean>(false);
   const [pasteText, setPasteText] = useState<string>('');
@@ -66,9 +78,16 @@ export function QuickQuestionEntryBar({
     if (!subjects.length) return;
     if (!subjectId || !subjects.some(s => s.id === subjectId)) {
       setSubjectId(defaultSubjectId || subjects[0].id);
-      setTopicId('');
+      setTopicId(defaultTopicId || '');
     }
   }, [subjects, defaultSubjectId]);
+
+  // Uma sessão nova muda o tópico padrão: a barra já montada acompanha.
+  useEffect(() => {
+    if (!defaultTopicId) return;
+    if (defaultSubjectId) setSubjectId(defaultSubjectId);
+    setTopicId(defaultTopicId);
+  }, [defaultSubjectId, defaultTopicId]);
 
   // "Colar do TEC" e "Caderno misto" ficam no menu do cabeçalho, fora deste componente.
   useEffect(() => {
@@ -114,13 +133,37 @@ export function QuickQuestionEntryBar({
       retry: Boolean(parsed.retry),
     });
     setShorthand('');
+    setResolvedInput('');
+    setCorrectInput('');
     setPasteText('');
     setPasteOpen(false);
     setSubmitError(null);
   };
 
+  const handleSubmitSimple = () => {
+    const resolved = Number(resolvedInput);
+    const correct = Number(correctInput);
+    if (!Number.isInteger(resolved) || resolved <= 0) {
+      setSubmitError('Informe quantas questões você fez.');
+      return;
+    }
+    if (correctInput.trim() === '' || !Number.isInteger(correct) || correct < 0) {
+      setSubmitError('Informe quantas você acertou (pode ser 0).');
+      return;
+    }
+    if (correct > resolved) {
+      setSubmitError(`Os acertos (${correct}) não podem passar das questões feitas (${resolved}).`);
+      return;
+    }
+    commitParsed({ resolved, correct, blank: null, minutes: null, banca: null });
+  };
+
   const handleSubmitShorthand = (event: Event) => {
     event.preventDefault();
+    if (mode === 'simple') {
+      handleSubmitSimple();
+      return;
+    }
     const res = parseQuickQuestionShorthand(shorthand);
     if (!res.ok) {
       setSubmitError(res.error || 'Formato não reconhecido.');
@@ -173,36 +216,71 @@ export function QuickQuestionEntryBar({
           ]}
         />
 
-        <div class="flex flex-col gap-1 min-w-[220px] flex-[2]">
-          <InputField
-            id="quickQuestionShorthandInput"
-            label="Lançamento expresso (Enter para salvar)"
-            size="compact"
-            type="text"
-            fullWidth
-            placeholder={
-              scoringMode === 'certo-errado'
-                ? 'Ex.: 30q 25c 2b fgv 35m ref ou 25/21 cebraspe'
-                : 'Ex.: 30q 25c fgv 35m ref ou 25/21'
-            }
-            aria-describedby={
-              submitError
-                ? 'quickQuestionShorthandHint quickQuestionShorthandError'
-                : 'quickQuestionShorthandHint'
-            }
-            aria-invalid={submitError ? 'true' : undefined}
-            value={shorthand}
-            onInput={e => {
-              setShorthand(e.currentTarget.value);
-              if (submitError) setSubmitError(null);
-            }}
-          />
-          {/* A sintaxe fica à vista: o exemplo do campo some ao digitar. */}
-          <p id="quickQuestionShorthandHint" class="text-xs text-content-secondary m-0">
-            q resolvidas · c acertos · {scoringMode === 'certo-errado' ? 'b em branco · ' : ''}m
-            minutos; banca e "ref" (refeitas) são opcionais.
-          </p>
-        </div>
+        {mode === 'simple' ? (
+          <>
+            <InputField
+              id="quickQuestionResolvedInput"
+              label="Quantas fez"
+              size="compact"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              className="w-[120px]"
+              value={resolvedInput}
+              onInput={e => {
+                setResolvedInput(e.currentTarget.value);
+                if (submitError) setSubmitError(null);
+              }}
+            />
+            <InputField
+              id="quickQuestionCorrectInput"
+              label="Quantas acertou"
+              size="compact"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              className="w-[120px]"
+              aria-describedby={submitError ? 'quickQuestionShorthandError' : undefined}
+              aria-invalid={submitError ? 'true' : undefined}
+              value={correctInput}
+              onInput={e => {
+                setCorrectInput(e.currentTarget.value);
+                if (submitError) setSubmitError(null);
+              }}
+            />
+          </>
+        ) : (
+          <div class="flex flex-col gap-1 min-w-[220px] flex-[2]">
+            <InputField
+              id="quickQuestionShorthandInput"
+              label="Lançamento expresso (Enter para salvar)"
+              size="compact"
+              type="text"
+              fullWidth
+              placeholder={
+                scoringMode === 'certo-errado'
+                  ? 'Ex.: 30q 25c 2b fgv 35m ref ou 25/21 cebraspe'
+                  : 'Ex.: 30q 25c fgv 35m ref ou 25/21'
+              }
+              aria-describedby={
+                submitError
+                  ? 'quickQuestionShorthandHint quickQuestionShorthandError'
+                  : 'quickQuestionShorthandHint'
+              }
+              aria-invalid={submitError ? 'true' : undefined}
+              value={shorthand}
+              onInput={e => {
+                setShorthand(e.currentTarget.value);
+                if (submitError) setSubmitError(null);
+              }}
+            />
+            {/* A sintaxe fica à vista: o exemplo do campo some ao digitar. */}
+            <p id="quickQuestionShorthandHint" class="text-xs text-content-secondary m-0">
+              q resolvidas · c acertos · {scoringMode === 'certo-errado' ? 'b em branco · ' : ''}m
+              minutos; banca e "ref" (refeitas) são opcionais.
+            </p>
+          </div>
+        )}
 
         <div class="flex flex-wrap items-center gap-2">
           <Button id="quickQuestionSubmitBtn" type="submit" variant="primary" size="small">
@@ -212,7 +290,28 @@ export function QuickQuestionEntryBar({
         </div>
       </form>
 
-      {parsedShorthand && parsedShorthand.ok && (
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-content-secondary">
+        <button
+          type="button"
+          class="bg-transparent border-0 p-0 underline cursor-pointer text-content-secondary hover:text-content-primary"
+          data-testid="quick-question-mode-toggle"
+          onClick={() => {
+            setMode(mode === 'simple' ? 'express' : 'simple');
+            setSubmitError(null);
+          }}
+        >
+          {mode === 'simple'
+            ? 'Prefere digitar numa linha? Usar o formato rápido'
+            : 'Usar campos separados (fez e acertou)'}
+        </button>
+        {topicCountsForExam && !topicId && (
+          <span data-testid="quick-question-topic-hint">
+            Sem tópico, estas questões não entram no seu acerto da prova.
+          </span>
+        )}
+      </div>
+
+      {mode === 'express' && parsedShorthand && parsedShorthand.ok && (
         <div
           class="flex flex-wrap items-center gap-2 text-xs text-content-secondary"
           role="status"

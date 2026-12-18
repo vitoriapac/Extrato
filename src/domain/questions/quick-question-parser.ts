@@ -116,7 +116,8 @@ export function parseQuickQuestionShorthand(input: string): QuickQuestionParseRe
       continue;
     }
 
-    if (!FILLER_WORDS.has(clean)) {
+    // Só palavras de banca conhecida: "10 questões, acertei 7" não pode virar banca "questões acertei".
+    if (!FILLER_WORDS.has(clean) && KNOWN_BANCA_TOKENS.has(clean)) {
       bancaWords.push(rawToken.replace(/[,;]+$/g, ''));
     }
   }

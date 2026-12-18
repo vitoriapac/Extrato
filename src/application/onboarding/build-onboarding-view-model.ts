@@ -135,7 +135,7 @@ export function calculatePlanFeasibility({
       coverageRatio: Math.round(coverageRatio * 100) / 100,
       badgeText: 'Com folga',
       verdictMessage:
-        'O prazo cobre o edital com folga. Por isso a semana não usa toda a sua disponibilidade: sobra tempo para revisões e imprevistos.',
+        'O prazo cobre o edital com folga. Usando suas horas, você termina a teoria antes da prova e chega à reta final só revisando.',
     };
   }
   if (coverageRatio >= 1.0) {
@@ -292,7 +292,16 @@ export function buildOnboardingViewModel({
           : 'Médio';
     return { id: subject.id, name: subject.name, level };
   });
-  const firstActivities = (planPreview?.items || []).slice(0, 5).map((item: Row) => ({
+  // Um tópico por disciplina antes de repetir matéria: a amostra mostra que o plano varia as disciplinas.
+  const previewItems: Row[] = planPreview?.items || [];
+  const seenSubjects = new Set<unknown>();
+  const sampleItems = [
+    ...previewItems.filter(
+      item => !seenSubjects.has(item.subjectId) && seenSubjects.add(item.subjectId)
+    ),
+    ...previewItems,
+  ].filter((item, index, list) => list.indexOf(item) === index);
+  const firstActivities = sampleItems.slice(0, 5).map((item: Row) => ({
     subject: item.subjectName || 'Sem disciplina',
     topic: item.topicName || item.name || 'Tópico sem nome',
     minutes: Math.max(0, Number(item.minutes) || 0),

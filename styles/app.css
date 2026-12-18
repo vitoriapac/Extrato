@@ -793,6 +793,7 @@
   .cal-legend .cal-event{padding:0 4px;}
   .cal-event-more{font-size:var(--text-xs);color:var(--ink-soft);font-family:var(--font-body);padding:2px 8px;}
   .cal-studied{font-family:var(--font-data);font-size:var(--text-xs);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;}
+  .cal-planned{color:var(--ink-soft);}
   .cal-studied-compact{display:none;}
   @media(max-width:760px){.cal-studied-full{display:none;}.cal-studied-compact{display:inline;}}
   table.cal{width:100%;border-collapse:collapse;font-size:var(--text-small);min-width:1000px;}
@@ -4101,6 +4102,7 @@ body.is-first-run .today-layout-grid__main {
 }
 /* Cabeçalho do primeiro acesso: nº do plano e "0 min de 2 h 30" só depois de existir um plano. */
 body.is-first-run .compact-plan,
+body.is-first-run .statement-account,
 body.is-first-run #compactToday {
   display: none !important;
 }

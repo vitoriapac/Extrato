@@ -205,7 +205,7 @@ test('sessões reduzem apenas o esforço de teoria e sessão de hoje não elimin
     weeksUntilExam: 3,
   });
   assert.equal(plan.remainingMinutes, 150);
-  assert.equal(plan.weeklyPlannedMinutes, 50);
+  assert.equal(plan.weeklyPlannedMinutes, 90);
 });
 
 test('revalida pré-requisitos antes de distribuir um plano já confirmado', () => {

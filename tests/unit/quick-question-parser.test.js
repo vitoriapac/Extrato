@@ -61,3 +61,11 @@ Tempo total: 1h 10m`;
   assert.equal(parsedQc.minutes, 35);
   assert.equal(parsedQc.banca, 'FGV');
 });
+
+test('texto natural não vira banca: "10 questões, acertei 7"', () => {
+  const parsed = parseQuickQuestionShorthand('10 questões, acertei 7');
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.resolved, 10);
+  assert.equal(parsed.correct, 7);
+  assert.equal(parsed.banca, null);
+});

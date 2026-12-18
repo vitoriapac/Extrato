@@ -2,7 +2,7 @@ import { h } from 'preact';
 import { mountPreact } from '../../ui/preact-mount.js';
 import { ExamImportModal } from '../../ui/modals/ExamImportModal.js';
 import { syncDialogOpen } from '../../ui/primitives/dialog.js';
-import { selectExamTopics } from './exam-import-actions.js';
+import { selectExamTopics, toggleExamSubject } from './exam-import-actions.js';
 import { createExamImportState, resetExamImportState } from './exam-import-state.js';
 import { buildExamImportViewModel } from './exam-import-view-model.js';
 import {
@@ -70,6 +70,8 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
     nextDisabled: false,
   };
   let examImportOrigin: string | null = null;
+  // Disciplinas que a própria tela desmarcou por limite do plano, para explicar e deixar trocar.
+  let limitLeftOut: string[] | null = null;
 
   function renderModal() {
     if (!mountNode) return;
@@ -208,12 +210,25 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
     const back = ctx.document.getElementById('examImportBackBtn');
     const next = ctx.document.getElementById('examImportNextBtn') as HTMLButtonElement | null;
     const preset = selectedExamPreset();
-    const limited =
+    let limited =
       examImportState.step === 2 || examImportState.step === 3 ? selectionWithinLimit() : null;
+    // Na primeira vez no passo 2, desmarca de verdade o que não cabe: a lista mostra o que entra
+    // e a pessoa troca uma disciplina por outra, em vez de ver tudo marcado e um corte escondido.
+    if (examImportState.step === 2 && limited && limitLeftOut === null) {
+      limitLeftOut = limited.beyondLimit.map(subject => subject.name);
+      limited.beyondLimit.forEach(subject =>
+        toggleExamSubject(examImportState, preset, subject.id, false)
+      );
+      if (limitLeftOut.length) {
+        syncExamSubjectCheckboxes();
+        limited = selectionWithinLimit();
+      }
+    }
     const stepLimitNotice =
-      limited && limited.beyondLimit.length
+      limited && (limited.beyondLimit.length || limitLeftOut?.length)
         ? {
             beyondLimit: limited.beyondLimit.map(subject => subject.name),
+            leftOut: limitLeftOut || [],
             subjectLimit: limited.maxSubjects,
           }
         : null;
@@ -279,6 +294,7 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
         await ctx.ensureExamPreset(preset.id);
       }
       examImportOrigin = origin;
+      limitLeftOut = null;
       resetExamImportState(
         examImportState,
         preset,

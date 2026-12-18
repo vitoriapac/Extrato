@@ -467,7 +467,11 @@ test('prazo longo mantém coerência entre prévia semanal e atividade diária',
   await overlay.getByLabel('Nome da disciplina').fill('Português de teste');
   await overlay.getByLabel('Tópico 1', { exact: true }).fill('Concordância');
   await overlay.locator('[data-guided-action="next"]').click();
-  await expect(overlay.locator('.onboarding-first-activities')).toContainText('15 min');
+  // Com folga, a semana usa a capacidade: o tópico inteiro entra, não só o ritmo mínimo de 15 min.
+  const previewMinutes = Number(
+    (await overlay.locator('.onboarding-first-activities b').first().innerText()).replace(/\D/g, '')
+  );
+  expect(previewMinutes).toBeGreaterThan(15);
   await expect(overlay).toContainText('07/05/2027');
   await expect(overlay).toContainText('Português de teste');
   await expect(overlay).toContainText('alocado na semana');
@@ -484,7 +488,7 @@ test('prazo longo mantém coerência entre prévia semanal e atividade diária',
       weeklyId: weekly.id,
     };
   });
-  expect(result.weekly).toBe(15);
+  expect(result.weekly).toBe(previewMinutes);
   expect(result.daily.reduce((sum, item) => sum + item.minutes, 0)).toBe(result.weekly);
   expect(result.daily.every(item => item.planId === result.weeklyId)).toBe(true);
 });

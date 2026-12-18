@@ -81,7 +81,23 @@ export function buildDailyPlanProposal({
         origin: 'review',
       })
     );
+  // Alterna disciplinas (melhor tópico de cada uma, depois o segundo...): os dias são preenchidos em
+  // ordem, e na ordem de nota os primeiros dias ficavam inteiros com a mesma matéria.
+  const rankInSubject = new Map<unknown, number>();
+  const subjectCount = new Map<unknown, number>();
+  for (const item of studyPlan.items) {
+    const key = item.subjectId ?? item.id;
+    const rank = subjectCount.get(key) || 0;
+    rankInSubject.set(item, rank);
+    subjectCount.set(key, rank + 1);
+  }
   studyPlan.items
+    .map((item: any, index: number) => ({ item, index }))
+    .sort(
+      (a: { item: unknown; index: number }, b: { item: unknown; index: number }) =>
+        rankInSubject.get(a.item)! - rankInSubject.get(b.item)! || a.index - b.index
+    )
+    .map(({ item }: { item: unknown }) => item)
     .filter((item: any) => allowed(item.topicId || item.id) && !existingKeys.has(item.id))
     .forEach((item: any) => {
       // Ordem de execução no dia: teoria antes de questões, revisão por último.

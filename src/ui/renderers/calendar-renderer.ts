@@ -71,6 +71,7 @@ export function renderCalendarMonth({
   escapeAttr,
   maxEventsPerDay = 3,
   studied,
+  planned,
 }: any & { studied?: Map<string, StudyDaySummary> }) {
   const year = month.getFullYear(),
     monthIndex = month.getMonth();
@@ -126,12 +127,17 @@ export function renderCalendarMonth({
       const tabIndex = iso === activeTabIso ? '0' : '-1';
       const study: StudyDaySummary | undefined = studied?.get(iso);
       const full = study ? formatStudyDayShort(study, false) : '';
-      // Dia com estudo: a linha ocupa o lugar de uma atividade, para a célula não crescer.
-      const maxEvents = full ? Math.max(0, maxEventsPerDay - 1) : maxEventsPerDay;
+      // Dia futuro (ou hoje) sem estudo e com plano diário: mostra a carga planejada, senão a Agenda
+      // fica vazia logo depois de criar o plano.
+      const plannedMinutes = !full && (!today || iso >= today) ? planned?.get(iso) || 0 : 0;
+      // Dia com estudo ou plano: a linha ocupa o lugar de uma atividade, para a célula não crescer.
+      const maxEvents = full || plannedMinutes ? Math.max(0, maxEventsPerDay - 1) : maxEventsPerDay;
       const studyLabel =
         study && full
           ? `, estudou ${[study.minutes ? formatPlanMinutes(study.minutes) : '', study.questions ? `${study.questions} ${study.questions === 1 ? 'questão' : 'questões'}` : ''].filter(Boolean).join(' e ')}`
-          : '';
+          : plannedMinutes
+            ? `, plano de ${formatPlanMinutes(plannedMinutes)}`
+            : '';
       html += `<div class="month-day ${outside ? 'outside' : ''} ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''} load-${loadLevel(load)}" data-calendar-date="${iso}" data-calendar-drop-date="${iso}" data-grid-index="${index}" role="gridcell" tabindex="${tabIndex}" aria-selected="${isSelected ? 'true' : 'false'}" aria-label="Dia ${day}, ${load} ${load === 1 ? 'pendência' : 'pendências'}${studyLabel}"${load ? ` title="${load} ${load === 1 ? 'atividade pendente' : 'atividades pendentes'}"` : ''}><div class="day-number">${day}${load ? `<span class="sr-only"> (${load} ${load === 1 ? 'atividade pendente' : 'atividades pendentes'})</span>` : ''}</div>`;
       dayEvents.slice(0, maxEvents).forEach((event: any) => {
         const stage = calendarEventStage(event, daysUntil);
@@ -147,6 +153,8 @@ export function renderCalendarMonth({
       if (dayEvents.length > maxEvents)
         html += `<div class="cal-event-more">+${dayEvents.length - maxEvents} mais</div>`;
       // Celular: só as horas; sem horas (dia só de questões), cai no texto completo.
+      if (plannedMinutes)
+        html += `<div class="cal-studied cal-planned" title="Plano do dia: ${formatPlanMinutes(plannedMinutes)}">Plano ${plannedMinutes >= 60 ? `${Math.floor(plannedMinutes / 60)}h${String(plannedMinutes % 60).padStart(2, '0')}` : `${plannedMinutes} min`}</div>`;
       if (study && full)
         html += `<div class="cal-studied"><span class="cal-studied-full">${full}</span><span class="cal-studied-compact">${formatStudyDayShort(study, true) || full}</span></div>`;
       html += '</div>';

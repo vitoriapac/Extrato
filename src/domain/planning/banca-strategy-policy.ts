@@ -100,7 +100,16 @@ export function suggestBancaRatios({
     bancaSpec &&
     (phaseState === 'construction' || phaseState === 'consolidation' || phaseState === 'undated')
   ) {
-    ratios = { ...bancaSpec.ratios };
+    // A banca ajusta o perfil em vez de substituí-lo: antes, com banca, Iniciante e Veterano davam
+    // a mesma proporção e o assistente prometia ao perfil números que a prévia não mostrava.
+    ratios =
+      phaseState === 'construction'
+        ? normalizeEditableRatios({
+            theory: ratios.theory + bancaSpec.ratios.theory,
+            questions: ratios.questions + bancaSpec.ratios.questions,
+            reviews: ratios.reviews + bancaSpec.ratios.reviews,
+          })
+        : { ...bancaSpec.ratios };
   }
 
   return {

@@ -14,6 +14,17 @@ import { buildPracticeLinks } from '../../../domain/questions/practice-link-gene
 import { orderByDiagnosisQueue } from '../../../application/diagnostics/build-next-best-action.js';
 import type { StudyRecommendationControllerDeps } from './study-recommendation-controller.js';
 
+/** Primeiro motivo da recomendação; um rótulo de evidência só entra se for uma frase, não um nível. */
+export function overviewReason(reasons: unknown, evidenceLabel: unknown): string {
+  const first = Array.isArray(reasons)
+    ? reasons.find(r => typeof r === 'string' && r.trim())
+    : null;
+  if (first) return first;
+  const label = typeof evidenceLabel === 'string' ? evidenceLabel.trim() : '';
+  if (label && !/^(alta|média|media|baixa|insuficiente)$/i.test(label)) return label;
+  return 'Escolhido pelo peso na prova e pelo que você ainda não estudou';
+}
+
 export type OverviewNextActionDeps = Pick<
   StudyRecommendationControllerDeps,
   | 'document'
@@ -171,11 +182,13 @@ export function createOverviewNextActionRenderer(deps: OverviewNextActionDeps) {
           topicName: item.topicName,
         },
         why: {
-          primaryReason:
-            action!.evidence.label ||
-            model.evidenceLabel ||
-            'Recomendação baseada em prioridade de edital',
-          additionalReasons: (item.reasons || []).slice(0, 3),
+          // O rótulo de evidência às vezes é só o nível ("Baixa"): sozinho, parece o motivo e
+          // contradiz a prioridade ao lado. Motivo é motivo; o nível fica fora.
+          primaryReason: overviewReason(
+            item.reasons,
+            action!.evidence.label || model.evidenceLabel
+          ),
+          additionalReasons: (item.reasons || []).slice(1, 4),
         },
         duration: {
           minutesFormatted: minutes,
@@ -184,7 +197,9 @@ export function createOverviewNextActionRenderer(deps: OverviewNextActionDeps) {
         importance: {
           priorityScore: action!.priority ?? null,
           impactLabel:
-            item.examImpact != null ? `impacto ${Math.round(item.examImpact)}/100` : undefined,
+            item.examImpact != null
+              ? `peso na prova ${Math.round(item.examImpact)} de 100`
+              : undefined,
         },
         evidence: {
           masteryLabel: mastery,

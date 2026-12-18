@@ -29,6 +29,7 @@ import {
   renderOnboardingActions,
   onboardingBlockedReason,
   onboardingNextLabel,
+  guidedProfileHintText,
 } from './onboarding-renderer.js';
 import { parseRawSyllabusText } from '../../application/subjects/raw-syllabus-parser.js';
 
@@ -211,6 +212,9 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
 
   function syncGuidedNext(model?: Record<string, any>) {
     const effectiveModel = model || onboardingModel();
+    // A data muda a fase (e a proporção) sem redesenhar o passo 1.
+    const profileHint = document.querySelector?.('.guided-profile-hint');
+    if (profileHint) profileHint.textContent = guidedProfileHintText(effectiveModel);
     const actions = document.getElementById('guidedOnboardingActions');
     const next = actions?.querySelector?.(
       '[data-guided-action="next"]'
@@ -263,7 +267,8 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     const overlay = document.getElementById('guidedOnboardingOverlay');
     if (!entry || !overlay) return;
     const uiState = getUiState();
-    const model = onboardingModel();
+    let model = onboardingModel();
+    if (applyBeginnerLevels()) model = onboardingModel();
     if (!uiState.onboarding.currentStep) uiState.onboarding.currentStep = model.current.id;
     const visible = model.visible && !isDemoMode();
     const overview = document.querySelector('#panel-dashboard .overview-now');
@@ -491,6 +496,33 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       }
     });
     uiState.onboarding.previousFocus = null;
+  }
+
+  /**
+   * Perfil Iniciante: as disciplinas recém-trazidas para o primeiro plano começam em "Preciso começar
+   * pela base", em vez de "Base intermediária". Uma vez por abertura; níveis já escolhidos à mão ficam.
+   */
+  function applyBeginnerLevels(): boolean {
+    const state = getState();
+    const uiState = getUiState();
+    if (!uiState.onboarding.open || uiState.onboarding.beginnerLevelsApplied) return false;
+    if ((state.studyPlans || []).length) return false;
+    if (normalizeCandidateProfile(state.metas?.candidateProfile) !== 'iniciante') return false;
+    type TopicRow = { archived?: boolean; fieldOrigins?: { difficulty?: string } };
+    const all: Array<{ id: string; archived?: boolean; topics?: TopicRow[] }> =
+      state.subjects || [];
+    const subjects = all.filter(subject => !subject.archived);
+    if (!subjects.length) return false;
+    uiState.onboarding.beginnerLevelsApplied = true;
+    let changed = false;
+    for (const subject of subjects) {
+      const topics = (subject.topics || []).filter(topic => !topic.archived);
+      if (!topics.length || topics.some(topic => topic.fieldOrigins?.difficulty === 'manual'))
+        continue;
+      setGuidedSubjectLevel(subject.id, 'Difícil', { refresh: false });
+      changed = true;
+    }
+    return changed;
   }
 
   function setGuidedSubjectLevel(
