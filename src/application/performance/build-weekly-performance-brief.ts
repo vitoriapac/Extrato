@@ -101,7 +101,8 @@ function computeWindowStats(
   questions: any[],
   sessions: any[],
   dailyPlans: any[],
-  simulations: any[]
+  simulations: any[],
+  openDay: string | null = null
 ): WeeklyWindowStats {
   const winQuestions = questions.filter(q => inDateWindow(q?.date, start, end));
   const winSessions = sessions.filter(s => inDateWindow(s?.date, start, end));
@@ -114,7 +115,22 @@ function computeWindowStats(
   );
   const studiedMinutes = Math.round(studiedSeconds / 60);
 
-  const plannedMinutes = Math.round(winPlans.reduce((sum, p) => sum + plannedMinutesForPlan(p), 0));
+  // O dia de hoje ainda não acabou: conta só o que já foi cumprido dele, senão o 1º dia de plano vira déficit.
+  const openDayStudied = openDay
+    ? winSessions
+        .filter(s => String(s?.date || '').slice(0, 10) === openDay)
+        .reduce((sum, s) => sum + Math.max(0, Number(s?.durationSeconds) || 0) / 60, 0)
+    : 0;
+  const plannedMinutes = Math.round(
+    winPlans.reduce(
+      (sum, p) =>
+        sum +
+        (openDay && String(p?.date || '').slice(0, 10) === openDay
+          ? Math.min(plannedMinutesForPlan(p), openDayStudied)
+          : plannedMinutesForPlan(p)),
+      0
+    )
+  );
   const planFulfillmentPct =
     plannedMinutes > 0 ? Math.round((studiedMinutes / plannedMinutes) * 100) : null;
 
@@ -399,7 +415,15 @@ export function buildWeeklyPerformanceBrief({
   const prevStart = addLocalDays(validToday, -13)!;
   const prevEnd = addLocalDays(validToday, -7)!;
 
-  const current = computeWindowStats(start, end, questions, sessions, dailyPlans, simulations);
+  const current = computeWindowStats(
+    start,
+    end,
+    questions,
+    sessions,
+    dailyPlans,
+    simulations,
+    validToday
+  );
   const previous = computeWindowStats(
     prevStart,
     prevEnd,

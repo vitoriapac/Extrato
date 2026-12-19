@@ -123,3 +123,21 @@ test('resumo curto: com matéria fraca e atrasos, a contagem de pendências não
   assert.doesNotMatch(brief.shortParagraph, /pendência/);
   assert.match(brief.shortParagraph, /Português/);
 });
+
+test('buildWeeklyPerformanceBrief — o plano de hoje só conta o que já foi cumprido (dia em andamento)', () => {
+  const brief = buildWeeklyPerformanceBrief({
+    today: '2026-12-18',
+    subjects: [],
+    sessions: [{ date: '2026-12-18', durationSeconds: 600 }],
+    dailyPlans: [
+      { date: '2026-12-17', items: [{ plannedMinutes: 30 }] },
+      { date: '2026-12-18', items: [{ plannedMinutes: 76 }] },
+    ],
+    questions: [],
+    reviews: [],
+    simulations: [],
+  });
+  // Ontem (30 min) inteiro + hoje só os 10 min já estudados: nada dos 66 min que ainda faltam hoje.
+  assert.equal(brief.current.plannedMinutes, 40);
+  assert.equal(brief.current.studiedMinutes, 10);
+});

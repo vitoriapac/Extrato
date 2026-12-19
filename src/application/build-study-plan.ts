@@ -106,9 +106,11 @@ export function buildStudyPlan({
     usableMinutes(availability),
     Math.max(weeklyNeedMinutes!, minimumUsefulMinutes, remainingMinutes + maintenanceMinutes)
   );
+  // Empate desfeito pela ordem do edital (a lista chega nela): o id é um UUID, e quem começa do zero
+  // recebia um tópico sorteado (ex.: INSS abria com "Pensão especial – Talidomida").
   const scored = configured
-    .map(item => ({ ...scoreStudyDecision(item), capacityMinutes: effort(item) }))
-    .sort((a, b) => b.score - a.score || String(a.id).localeCompare(String(b.id)));
+    .map((item, order) => ({ ...scoreStudyDecision(item), capacityMinutes: effort(item), order }))
+    .sort((a, b) => b.score - a.score || a.order - b.order);
   const totalScore = scored.reduce((sum, item) => sum + Math.max(1, item.score), 0);
   // Slices under one study block go back to the budget (unless the whole topic is that short); the queue below reassigns them by priority.
   const MIN_BLOCK_MINUTES = 15;

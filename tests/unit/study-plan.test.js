@@ -192,3 +192,18 @@ test('com folga, a semana ocupa a capacidade e alterna disciplinas', () => {
   const pt = plan.subjects.find(s => s.subjectId === 'pt').minutes;
   assert.ok(pt > 0 && pt < 540, 'Português não fica com a semana inteira');
 });
+
+test('empate de prioridade segue a ordem do edital, não o id', () => {
+  // Ids em ordem alfabética inversa à do edital: antes o 1º tópico era sorteado pelo UUID.
+  const plan = buildStudyPlan({
+    weeklyAvailableMinutes: 60,
+    weeksUntilExam: 26,
+    topics: ['z-origem', 'm-meio', 'a-talidomida'].map(id => ({
+      id,
+      topicId: id,
+      subjectId: 's',
+      estimatedMinutes: 120,
+    })),
+  });
+  assert.equal(plan.items[0].id, 'z-origem');
+});

@@ -166,10 +166,12 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
     }
     lastMissionProgress = progress;
 
-    // Enquanto faltar um dos 3 primeiros passos, a missão fica no topo do Hoje (no celular, sem rolar).
+    // Até a 1ª sessão a missão fica no topo do Hoje (no celular, sem rolar); depois, o plano volta a ser o 1º bloco.
     slot.setAttribute(
       'data-first-session-pending',
-      String(missionModel.visible && missionModel.stage === 1)
+      String(
+        missionModel.visible && ['plan', 'session'].includes(missionModel.activeMission?.id ?? '')
+      )
     );
     mountFirstStepsMission(slot, missionModel);
   }

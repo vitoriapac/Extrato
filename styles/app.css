@@ -4118,3 +4118,5 @@ body.has-no-questions .dashboard-layer-2,
 body.has-no-history #cockpitAnalyticsDisclosure {
   display: none !important;
 }
+/* Celular: o lançamento já rola para a vista ao salvar; subir o cartão empurrava o Plano de hoje para 2 telas abaixo. */
+@media(max-width:760px){.today-layout-grid__main>#study-timer.is-idle:has(>#sessionResult:not([hidden])){order:0}}
