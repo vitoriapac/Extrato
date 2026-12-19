@@ -56,6 +56,8 @@ export interface SessionFormValues {
   pagesRead?: number | null;
   videoBlocksCompleted?: number | null;
   endUnit?: number | null;
+  /** O estudante disse que terminou a teoria do tópico: marca concluído e agenda revisões. */
+  topicCompleted?: boolean;
 }
 
 export interface SessionModalEventHandlers {
@@ -145,6 +147,7 @@ export function createSessionModalController(opts: SessionModalControllerOptions
     energyValue: '',
     optionalOpen: false,
     notesValue: '',
+    topicDone: false,
     bookmark: emptyBookmarkState(),
   };
 
@@ -283,6 +286,11 @@ export function createSessionModalController(opts: SessionModalControllerOptions
         energyValue: viewState.energyValue,
         optionalOpen: viewState.optionalOpen,
         notesValue: viewState.notesValue,
+        topicDone: viewState.topicDone,
+        onTopicDoneChange: (value: boolean) => {
+          viewState.topicDone = value;
+          renderDeclarativeSheet();
+        },
         bookmark: { ...viewState.bookmark },
         onDurationMinutesChange: value => {
           viewState.durationMinutesValue = value;
@@ -512,6 +520,7 @@ export function createSessionModalController(opts: SessionModalControllerOptions
       viewState.activityHint = ACTIVITY_HINTS[viewState.activityType] || ACTIVITY_HINTS.study;
       viewState.resolvedValue = '';
       viewState.correctValue = '';
+      viewState.topicDone = false;
       viewState.quickShorthandValue = '';
       viewState.shorthandBlank = null;
       viewState.shorthandBanca = null;
@@ -698,6 +707,12 @@ export function createSessionModalController(opts: SessionModalControllerOptions
       pagesRead,
       videoBlocksCompleted,
       endUnit,
+      topicCompleted:
+        type === 'study' &&
+        Boolean(topicId) &&
+        Boolean(
+          (document.getElementById('sessionModalTopicDone') as HTMLInputElement | null)?.checked
+        ),
     };
   }
 

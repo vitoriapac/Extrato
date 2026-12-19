@@ -702,12 +702,14 @@ test('tour guiado interativo percorre as 5 paradas contextuais de novo usuário 
   await expect(tourPopover).toContainText('4 de 5 · Agenda');
   await expect(tourPopover.locator('.guided-tour-terms')).toContainText('Revisão espaçada');
 
-  // Parada 5: Visão Geral + CTA de aquecimento
+  // Parada 5: Visão Geral + a mesma 1ª atividade da missão
   await nextBtn.click();
   await expect(page.locator('#panel-dashboard')).toBeVisible();
   await expect(tourPopover).toContainText('5 de 5 · Visão geral');
   await expect(tourPopover).toContainText('Na dúvida, siga a próxima ação');
-  await expect(tourPopover.locator('[data-guided-tour-warmup="true"]')).toBeVisible();
+  await expect(tourPopover.locator('[data-guided-tour-warmup="true"]')).toHaveText(
+    'Iniciar 1ª atividade'
+  );
   await expect(nextBtn).toContainText('Concluir');
 
   // Concluir tour
@@ -810,7 +812,7 @@ test('gatilhos de entrada do tour iniciam o fluxo a partir de Instruções e Mod
   await expect(tourPopover).toBeHidden();
 });
 
-test('aquecimento de 15 min abre cronômetro com meta de 15 min e perfil do candidato alterna na Etapa 1', async ({
+test('a missão leva à 1ª atividade do plano (sem aquecimento à parte) e o perfil alterna na Etapa 1', async ({
   page,
 }) => {
   await page.locator(OPEN_GUIDED).first().click();
@@ -825,10 +827,13 @@ test('aquecimento de 15 min abre cronômetro com meta de 15 min e perfil do cand
   await overlay.locator('[data-guided-action="next"]').click();
   await overlay.locator('[data-guided-action="create-plan"]').click();
 
-  const warmupBtn = page.locator(
-    '#firstStepsMissionCard [data-first-steps-action="start-quick-warmup"]'
-  );
-  await expect(warmupBtn).toBeVisible();
-  await warmupBtn.click();
-  await expect(page.locator('#timerFocusSubtitle')).toContainText('Aquecimento · Meta de 15 min');
+  // Uma só primeira ação: a mesma da última parada do tour.
+  await expect(
+    page.locator('#firstStepsMissionCard [data-first-steps-action="start-quick-warmup"]')
+  ).toHaveCount(0);
+  await page
+    .locator('#firstStepsMissionCard [data-first-steps-action="start-first-session"]')
+    .click();
+  await expect(page.locator('#timerFocusSubtitle')).toContainText('Estudo teórico · Meta de');
+  await expect(page.locator('#timerFocusResume')).toContainText('Leia ou assista à teoria de');
 });

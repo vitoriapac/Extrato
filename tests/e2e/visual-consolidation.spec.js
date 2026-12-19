@@ -589,7 +589,7 @@ test('prontidão no topo tem anel e tendência acessíveis; sem dados não mostr
   await expect(ring).toHaveAttribute('aria-label', 'Índice de prontidão: sem dados suficientes');
   await expect(ring).toHaveClass(/chart-ring--empty/);
   // F8: no number yet; the figure says what is missing and each factor is an action (Prontidão v2 = 4 fatores).
-  await expect(page.locator('#balanceFigure')).toHaveText('faltam 4 de 4 fatores');
+  await expect(page.locator('#balanceFigure')).toHaveText('aguardando dados: faltam 4 de 4');
   await expect(page.locator('.readiness-factor-action')).toHaveCount(4);
   // Primeiro acesso: o corpo do cabeçalho fica recolhido; os controles continuam no DOM e respondem a clique programático.
   await page.locator('.readiness-factors > summary').evaluate(node => node.click());

@@ -145,7 +145,7 @@ function sessionEffects(
       : null;
   const readiness =
     after == null
-      ? { text: 'Índice em formação', delta: null }
+      ? null
       : before == null
         ? { text: `${after}/100`, delta: null }
         : comparison && comparison.state !== 'comparable'

@@ -163,6 +163,10 @@ export function wireExecutionAndOnboardingUi(deps: Record<string, any>) {
     showToast,
     showConfirm,
     getAchievementNote,
+    onTopicCompleted: (subjectId, topicId) =>
+      services.topicHistoryService?.add('topic_completed', subjectId, topicId, {
+        source: 'session',
+      }),
   });
   studyTimerRuntime.bindEvents();
 

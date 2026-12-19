@@ -250,7 +250,9 @@ export function applyDailyPlanProposal({
           source.type === 'questions'
             ? 'Resolver questões'
             : source.type === 'review'
-              ? 'Revisar o tópico'
+              ? source.origin === 'review'
+                ? 'Revisar o tópico'
+                : 'Fixar o tópico: resumo ou flashcards'
               : 'Estudar o tópico',
         recommendedQuestions: 0,
         originalDate: day.date,

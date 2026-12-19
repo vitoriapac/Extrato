@@ -156,7 +156,7 @@ export const NEW_USER_TOUR_STEPS: readonly GuidedTourStep[] = Object.freeze([
     selector: '#panel-agenda .page-header',
     title: 'As revisões vêm até você',
     message:
-      'Ao concluir um tópico, o app agenda revisões para 1, 7 e 30 dias depois. Elas aparecem no Hoje no dia certo.',
+      'Ao terminar um tópico, marque "Terminei este tópico" no registro da sessão: o app agenda as revisões espaçadas (a primeira para o dia seguinte). Elas aparecem no Hoje no dia certo.',
     badgeLabel: '4 de 5 · Agenda',
     terms: [
       [

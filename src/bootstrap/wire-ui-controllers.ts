@@ -1,4 +1,4 @@
-import { isFirstRun } from '../application/onboarding/build-first-steps-mission.js';
+import { syncDataBodyClasses } from '../ui/shell/sync-data-body-classes.js';
 import { dismissFirstVisitTip, syncFirstVisitTip } from '../ui/components/first-visit-tip.js';
 import { trapModalTab } from '../ui/accessibility.js';
 import { NOTEBOOK_HASH } from '../ui/controllers/error-notebook-controller.js';
@@ -159,10 +159,11 @@ export function wireUiControllers(deps: WireUiControllersDeps) {
       if (deps.renderTab) deps.renderTab(tab, reuse);
       else render(tab);
       const state = deps.getState() || {};
-      // Primeiro acesso: o CSS esconde blocos vazios e adia o aviso de métricas até existir um plano.
-      document.body.classList.toggle('is-first-run', isFirstRun(state));
+      syncDataBodyClasses(document.body, state);
+      // A dica fica até o "Entendi": quem estuda antes de explorar as abas ainda a vê na 1ª visita.
+      // Só quem já tem histórico longo (10+ sessões) não recebe dicas novas.
       syncFirstVisitTip(document, tab, {
-        isBeginner: !state.studySessions?.length && !state.questoes?.length,
+        isBeginner: (state.studySessions?.length || 0) < 10,
       });
     },
     onResetLists: resetRecordListLimits,
@@ -258,16 +259,14 @@ export function wireUiControllers(deps: WireUiControllersDeps) {
     openWeeklyClose: () => planningUi?.weeklyCloseModalController?.openWeeklyClose?.(),
     startGuidedTimerSession: (opts: any) =>
       executionUi?.studyTimerRuntime?.startGuidedTimerSession?.(opts),
-    startQuickWarmup: () => {
+    // Mesma 1ª ação da missão de primeiros passos: a primeira atividade do plano de hoje.
+    startFirstActivity: () => {
       const plan = executionUi?.todayTabController?.todayDailyStudyPlan?.();
       const first = plan?.items?.find(
         (it: any) => it.status !== 'completed' && it.status !== 'skipped'
       );
       if (first) {
-        executionUi?.studyTimerRuntime?.startPlannedActivity?.(first.id, {
-          targetMinutes: 15,
-          warmup: true,
-        });
+        executionUi?.studyTimerRuntime?.startPlannedActivity?.(first.id);
       } else {
         executionUi?.studyTimerRuntime?.startGuidedTimerSession?.({
           targetMinutes: 15,

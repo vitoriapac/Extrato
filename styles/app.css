@@ -4106,3 +4106,15 @@ body.is-first-run .statement-account,
 body.is-first-run #compactToday {
   display: none !important;
 }
+
+.session-topic-done{display:flex;gap:.6rem;align-items:flex-start;padding:.6rem .75rem;border:1px solid var(--border-default);border-radius:10px;cursor:pointer;}
+.session-topic-done input{margin-top:.2rem;width:1.1rem;height:1.1rem;flex-shrink:0;}
+.session-topic-done small{display:block;color:var(--text-secondary);font-size:var(--text-xs);margin-top:2px;}
+/* O aviso de métricas espera o tour terminar: um pedido por vez. */
+body.guided-tour-active [data-telemetry-banner]{display:none;}
+/* Visão geral sem dados: esconde os blocos que só teriam traços ("—", "Sem questões registradas"). */
+body.has-no-questions #overviewExamToday,
+body.has-no-questions .dashboard-layer-2,
+body.has-no-history #cockpitAnalyticsDisclosure {
+  display: none !important;
+}

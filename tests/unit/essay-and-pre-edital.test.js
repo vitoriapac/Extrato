@@ -76,11 +76,11 @@ test('tópicos estudados fora do edital ativo, com tempo e questões', () => {
   assert.deepEqual(studiedTopicsOutsideScope({ subjects, activeExamTags: [] }), []);
 });
 
-test('cabeçalho: Pré-edital sem data; com data, Pós-edital e a fase', () => {
+test('cabeçalho: Pré-edital sem data; com data, a fase até a prova', () => {
   assert.equal(editalPhaseLabel({ preEdital: true }), 'Pré-edital');
   assert.equal(
     editalPhaseLabel({ examDate: '2027-02-21', preEdital: true, phaseLabel: 'Consolidação' }),
-    'Pós-edital · Consolidação'
+    'Fase de consolidação'
   );
   // Sem data e sem marcar pré-edital, o app não sabe qual dos dois: não mostra nada.
   assert.equal(editalPhaseLabel({}), '');

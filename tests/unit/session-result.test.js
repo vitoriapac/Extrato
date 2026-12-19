@@ -189,7 +189,8 @@ test('resultado mostra variação da prontidão e revisões agendadas pela sess�
     ...options,
     outcome: { readiness: { before: null, after: null }, reviewDates: [] },
   });
-  assert.match(renderSessionResult(none, { escapeHtml: String }), /Índice em formação/);
+  // Sem índice formado, a linha some em vez de mostrar um traço sem explicação.
+  assert.doesNotMatch(renderSessionResult(none, { escapeHtml: String }), /Prontidão de hoje/);
 });
 
 test('resultado explica fatores comparáveis e não inventa variação quando a base muda', () => {

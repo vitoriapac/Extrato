@@ -290,3 +290,54 @@ export function suggestReviewRating(
           : 'good';
   return { rating, accuracy };
 }
+
+export interface TopicReviewDraft {
+  subjectId: string | null;
+  topicId: string;
+  topicRef: string;
+  date: string;
+  suggestedDate: string;
+  baseIntervalDays: number;
+  adaptive: false;
+  manualDate: false;
+  adaptiveReason: string;
+  tipo: string;
+  status: 'Não iniciado';
+  completedAt: null;
+}
+
+/** Revisões espaçadas de um tópico recém-concluído, sem repetir as que já existem. */
+export function buildTopicReviewDrafts(
+  topic: { id: string; subjectId?: string | null; difficulty?: TopicDifficulty | null },
+  completedOn: string,
+  existing: ReadonlyArray<{
+    topicId?: string | null;
+    topicRef?: string | null;
+    tipo?: string | null;
+  }>
+): TopicReviewDraft[] {
+  const intervals =
+    (topic.difficulty && DIFFICULTY_INTERVALS[topic.difficulty]) || AGENDA_INTERVALS;
+  const taken = new Set(
+    existing.filter(r => (r.topicId || r.topicRef) === topic.id).map(r => r.tipo)
+  );
+  return intervals
+    .filter(interval => !taken.has(interval.tipo))
+    .map(interval => {
+      const date = addLocalDays(completedOn, interval.dias) || completedOn;
+      return {
+        subjectId: topic.subjectId || null,
+        topicId: topic.id,
+        topicRef: topic.id,
+        date,
+        suggestedDate: date,
+        baseIntervalDays: interval.dias,
+        adaptive: false,
+        manualDate: false,
+        adaptiveReason: 'Agendada ao concluir o tópico.',
+        tipo: interval.tipo,
+        status: 'Não iniciado',
+        completedAt: null,
+      };
+    });
+}

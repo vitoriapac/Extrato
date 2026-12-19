@@ -48,7 +48,8 @@ function renderAchievement(
   note: Record<string, any> | null | undefined,
   escapeHtml: (value: any) => string
 ) {
-  if (!note?.text) return '';
+  // A conquista recém-ganha já aparece no aviso flutuante; aqui fica só a mais perto.
+  if (!note?.text || note.kind === 'unlocked') return '';
   return `<p class="session-achievement" data-achievement-note="${note.kind === 'unlocked' ? 'unlocked' : 'near'}">${renderIconSvg('award', { size: 14, className: 'icon-inline' })}<span>${escapeHtml(note.text)}</span></p>`;
 }
 export function renderSessionResult(
@@ -58,18 +59,20 @@ export function renderSessionResult(
   const questionSummary = model.questions
     ? ` · ${model.questions.resolved} questões · ${model.questions.correct} acertos (${model.questions.accuracy}%)`
     : '';
-  const button =
-    '<button class="btn ghost small" type="button" data-delegated-click="openNextSessionAction()">Voltar ao plano de hoje</button>';
+  // Um só botão principal: com plano, seguir para a próxima atividade; o resto é opcional.
+  const button = model.plan
+    ? '<button class="btn small" type="button" data-delegated-click="openNextSessionAction()">Ir para a próxima atividade →</button>'
+    : '<button class="btn ghost small" type="button" data-delegated-click="openNextSessionAction()">Voltar ao plano de hoje</button>';
   const chainQuestionsBtn =
     model.subjectId && model.rawType !== 'questions'
-      ? `<button class="btn small chain-questions-btn" type="button" data-delegated-click="chainQuestionsForTopic('${escapeAttr(model.subjectId)}', '${escapeAttr(model.topicId || '')}')">${renderIconSvg('list-check', { size: 14, className: 'icon-inline' })}Registrar questões deste tópico →</button>`
+      ? `<button class="btn ghost small chain-questions-btn" type="button" data-delegated-click="chainQuestionsForTopic('${escapeAttr(model.subjectId)}', '${escapeAttr(model.topicId || '')}')">${renderIconSvg('list-check', { size: 14, className: 'icon-inline' })}Registrar questões deste tópico →</button>`
       : '';
   const journalBtn = model.sessionId
     ? `<button class="btn ghost small session-journal-btn" type="button" data-delegated-click="openSessionJournalEntry('${escapeAttr(model.sessionId)}')">${renderIconSvg('book', { size: 14, className: 'icon-inline' })}Registrar o que aprendeu?</button>`
     : '';
   const actionCluster =
     chainQuestionsBtn || journalBtn
-      ? `<div class="session-result-actions">${chainQuestionsBtn}${journalBtn}${button}</div>`
+      ? `<div class="session-result-actions">${model.plan ? button : ''}${chainQuestionsBtn}${journalBtn}${model.plan ? '' : button}</div>`
       : button;
   const accountInvite =
     model.isFirstSession && !model.isAuthenticated

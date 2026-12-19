@@ -33,6 +33,10 @@ async function prepareStudyCase(page) {
     api.setState(state);
     api.renderAll();
   });
+  // Sem plano e sem histórico o app trata como 1º acesso e recolhe a recomendação; aqui o caso é o de quem volta sem plano.
+  await page.addStyleTag({
+    content: 'body.is-first-run .today-recommendation-card{display:block!important}',
+  });
 }
 
 for (const source of ['overview', 'today', 'diagnosis'])

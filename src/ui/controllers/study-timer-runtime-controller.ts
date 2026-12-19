@@ -39,6 +39,7 @@ import { scrollBehavior } from '../accessibility.js';
 import { TIMER_TAB } from './timer-ui-controller.js';
 import { studySessionCompletedProperties } from '../../application/telemetry/first-session-timing.js';
 import { loadCachedProfile } from '../../auth/saas-auth-service.js';
+import { buildTopicReviewDrafts } from '../../domain/reviews.js';
 
 export interface StudyTimerRuntimeControllerOptions {
   document: Document;
@@ -99,6 +100,8 @@ export interface StudyTimerRuntimeControllerOptions {
   ) => void;
   /** Conquista desbloqueada agora ou a mais perto, para o resultado da sessão. */
   getAchievementNote?: () => { kind: string; text: string } | null;
+  /** Registra no histórico que o tópico foi concluído pelo registro da sessão. */
+  onTopicCompleted?: (subjectId: string, topicId: string) => void;
 }
 
 export function createStudyTimerRuntimeController(options: StudyTimerRuntimeControllerOptions) {
@@ -799,6 +802,23 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
           const topic = subject?.topics?.find((t: any) => t.id === session.topicId);
           if (topic && topic.status === 'Não iniciado') {
             topic.status = 'Em andamento';
+          }
+          if (topic && formValues.topicCompleted && topic.status !== 'Concluído') {
+            const now = nowISO();
+            topic.status = 'Concluído';
+            if (!topic.firstCompletedAt) topic.firstCompletedAt = now;
+            topic.lastCompletedAt = now;
+            topic.completedAt = session.date || todayISO();
+            topic.completionCount = (Number(topic.completionCount) || 0) + 1;
+            state.reviewAgenda = state.reviewAgenda || [];
+            buildTopicReviewDrafts(
+              { ...topic, subjectId: session.subjectId },
+              session.date || todayISO(),
+              state.reviewAgenda
+            ).forEach(draft =>
+              state.reviewAgenda.push({ id: uid('review'), ...draft, createdAt: now })
+            );
+            options.onTopicCompleted?.(session.subjectId, session.topicId);
           }
         }
         const cycle = state.studyCycle as StudyCycleQueue | null | undefined;

@@ -2327,6 +2327,11 @@
       "rationale": "Teste unitário determinístico Node (< 1s)."
     },
     {
+      "file": "tests/unit/topic-review-drafts.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Teste unitário determinístico Node (< 1s)."
+    },
+    {
       "file": "tests/unit/topic-signals.test.js",
       "tier": "FAST_GATE",
       "rationale": "Contrato Node barato; inclui integrações, datas, invariantes e Demo unitária sem browser."

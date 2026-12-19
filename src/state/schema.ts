@@ -45,6 +45,10 @@ export const TIPO_AGENDA_OPTIONS: string[] = [
   'Revisão 14 dias',
   'Revisão 15 dias',
   'Revisão 30 dias',
+  // Gerados pelos intervalos longos e pela revisão pré-prova (domain/reviews.ts): sem eles, recarregar descartava o estado.
+  'Revisão 60 dias',
+  'Revisão 90 dias',
+  'Revisão geral pré-prova',
   'Revisão livre',
 ];
 export const DIFFICULTY_OPTIONS: TopicDifficulty[] = ['Fácil', 'Médio', 'Difícil'];

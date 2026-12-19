@@ -101,6 +101,10 @@ test.describe('validação dos fluxos recentes', () => {
       api.setState(state);
       api.renderAll();
     });
+    // Sem plano e sem histórico o app trata como 1º acesso e recolhe a recomendação; aqui o caso é o de quem volta sem plano.
+    await page.addStyleTag({
+      content: 'body.is-first-run .today-recommendation-card{display:block!important}',
+    });
     await activateTab(page, 'hoje');
     await page.evaluate(() =>
       document
@@ -201,6 +205,10 @@ test.describe('validação dos fluxos recentes', () => {
       state.dailyPlans = [];
       api.setState(state);
       api.renderAll();
+    });
+    // Sem plano e sem histórico o app trata como 1º acesso e recolhe a recomendação; aqui o caso é o de quem volta sem plano.
+    await page.addStyleTag({
+      content: 'body.is-first-run .today-recommendation-card{display:block!important}',
     });
     await activateTab(page, 'hoje');
     const empty = page.locator('#studyRecommendation .recommendation-empty-state');

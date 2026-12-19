@@ -140,8 +140,20 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
     const resumeEl = document.getElementById('timerFocusResume');
     if (resumeEl) {
       const resumeLabel = active.topicId ? topicResumeLabel(active.topicId) : '';
-      resumeEl.textContent = resumeLabel ? `Continuar de: ${resumeLabel}` : '';
-      resumeEl.hidden = !resumeLabel;
+      // Sem marcador, diz o que fazer: o iniciante não sabe o que é um bloco de teoria.
+      const what = topic || subject;
+      const guidance: Record<string, string> = {
+        study: `Leia ou assista à teoria de ${what} e anote os pontos principais.`,
+        review: `Releia suas anotações de ${what} e tente lembrar antes de conferir.`,
+        questions: `Resolva questões de ${what}. No fim, registre quantas fez e quantas acertou.`,
+        simulation: 'Faça o simulado como na prova: sem consulta e cronometrado.',
+      };
+      resumeEl.textContent = resumeLabel
+        ? `Continuar de: ${resumeLabel}`
+        : active.sessionOrigin === 'quick'
+          ? `Releia rapidamente ${what} para entrar no ritmo.`
+          : guidance[active.type || 'study'] || guidance.study;
+      resumeEl.hidden = !resumeEl.textContent;
     }
   }
 

@@ -92,7 +92,7 @@ export function renderHeroHeader(model: Record<string, any>, { document }: any) 
   mountPreact(
     readiness.value == null && missing ? (
       <span class="balance-missing">
-        faltam {missing} de {readiness.totalFactors} fatores
+        aguardando dados: faltam {missing} de {readiness.totalFactors}
       </span>
     ) : (
       <>

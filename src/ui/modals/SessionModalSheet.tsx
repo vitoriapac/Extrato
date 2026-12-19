@@ -50,6 +50,8 @@ export interface SessionModalSheetProps {
   energyValue: string;
   optionalOpen: boolean;
   notesValue: string;
+  topicDone?: boolean;
+  onTopicDoneChange?: (value: boolean) => void;
   bookmark: SessionBookmarkViewState;
   onDurationMinutesChange: (value: string) => void;
   onGuardianAdjust?: () => void;
@@ -150,6 +152,8 @@ export function SessionModalSheet({
   energyValue,
   optionalOpen,
   notesValue,
+  topicDone = false,
+  onTopicDoneChange = () => {},
   bookmark,
   onDurationMinutesChange,
   onGuardianAdjust = () => {},
@@ -351,6 +355,23 @@ export function SessionModalSheet({
             value={activityType}
             onChange={e => onActivityTypeChange(e.currentTarget.value)}
           />
+
+          {activityType === 'study' && topicId && (
+            <label class="session-topic-done">
+              <input
+                id="sessionModalTopicDone"
+                type="checkbox"
+                checked={topicDone}
+                onChange={e => onTopicDoneChange(e.currentTarget.checked)}
+              />
+              <span>
+                Terminei este tópico
+                <small>
+                  Marca como concluído e agenda as revisões espaçadas, a primeira para amanhã.
+                </small>
+              </span>
+            </label>
+          )}
 
           <section
             class="session-activity-fields"

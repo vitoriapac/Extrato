@@ -156,7 +156,7 @@ export function wireAnalyticsAndShellUi(deps: Record<string, any>) {
         activeTab: activeTabName?.(),
       };
     },
-    onCompleteAction: () => deps.startQuickWarmup?.(),
+    onCompleteAction: () => deps.startFirstActivity?.(),
   });
 
   const analysisNavigationController = createAnalysisNavigationController({

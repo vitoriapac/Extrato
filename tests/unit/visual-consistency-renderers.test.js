@@ -79,7 +79,7 @@ test('fatores que faltam viram ações; com 5 de 5 volta o número (F8)', () => 
     },
     { document: empty }
   );
-  assert.match(empty.nodes.balanceFigure.innerHTML, /faltam 4 de 5 fatores/);
+  assert.match(empty.nodes.balanceFigure.innerHTML, /aguardando dados: faltam 4 de 5/);
   const sub = empty.nodes.balanceSub.innerHTML;
   assert.equal(sub.split('data-delegated-click="unlockReadinessFactor').length - 1, 4);
   assert.ok(sub.includes(`unlockReadinessFactor('mastery')">Domínio: registrar questões`));

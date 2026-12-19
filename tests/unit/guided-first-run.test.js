@@ -113,8 +113,9 @@ test('buildFirstStepsMission exibe o caminho desde o 1º acesso e calcula progre
   assert.equal(planOnly.totalCount, 3);
   assert.equal(planOnly.progressPercent, 33);
   assert.equal(planOnly.activeMission?.id, 'session');
-  assert.equal(planOnly.activeMission?.quickAction, 'start-quick-warmup');
-  assert.ok(planOnly.activeMission?.quickActionLabel?.includes('Aquecimento'));
+  // Uma só primeira ação: a 1ª atividade do plano, sem o aquecimento como alternativa.
+  assert.equal(planOnly.activeMission?.ctaAction, 'start-first-session');
+  assert.equal(planOnly.activeMission?.quickAction, undefined);
 
   // Cenário 3: Tem plano e 1 sessão -> 2/3 completo
   const planAndSession = buildFirstStepsMission({

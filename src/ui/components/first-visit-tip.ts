@@ -2,12 +2,12 @@ import { renderIconSvg } from '../primitives/icon.js';
 
 export const FIRST_VISIT_TIPS_KEY = 'extrato:first-visit-tips-dismissed';
 
-// Uma frase por aba, para quem ainda não registrou nada: o que é a tela e quando ela ganha vida.
+// Uma frase por aba, para quem está começando (até o "Entendi"): o que é a tela e quando ela ganha vida.
 // O Hoje não tem dica: a missão de primeiros passos já guia o iniciante ali.
 export const FIRST_VISIT_TIPS: Readonly<Record<string, { title: string; text: string }>> = {
   agenda: {
     title: 'A agenda se preenche sozinha',
-    text: 'Quando você conclui um tópico, as revisões aparecem aqui para 1, 7 e 30 dias depois. Você também pode marcar simulados e compromissos.',
+    text: 'Quando você marca "Terminei este tópico" ao salvar a sessão, as revisões aparecem aqui, a primeira no dia seguinte. Você também pode marcar simulados e compromissos.',
   },
   questoes: {
     title: 'Resolveu questões? Anote aqui',

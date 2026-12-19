@@ -3,11 +3,11 @@ import { createClock } from '../../../core/clock.js';
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
 import { mountPreact, unmountPreact } from '../../preact-mount.js';
+import { syncDataBodyClasses } from '../../shell/sync-data-body-classes.js';
 import { FirstStepsMission } from '../../components/FirstStepsMission.js';
 import {
   buildFirstStepsMission,
   hasStudyPlan,
-  isFirstRun,
   type FirstStepsMissionModel,
 } from '../../../application/onboarding/build-first-steps-mission.js';
 import { buildFinalStretchBanner } from '../../../domain/planning/final-stretch-policy.js';
@@ -137,7 +137,7 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
 
     const hasPlan = hasStudyPlan(state);
     // Criar o plano re-renderiza o Hoje: a marca de primeiro acesso sai aqui também.
-    doc.body?.classList?.toggle('is-first-run', isFirstRun(state));
+    syncDataBodyClasses(doc.body, state);
     const sessionsCount = Array.isArray(state.studySessions) ? state.studySessions.length : 0;
     const questionsCount = Array.isArray(state.questoes) ? state.questoes.length : 0;
 
@@ -166,9 +166,10 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
     }
     lastMissionProgress = progress;
 
+    // Enquanto faltar um dos 3 primeiros passos, a missão fica no topo do Hoje (no celular, sem rolar).
     slot.setAttribute(
       'data-first-session-pending',
-      String(missionModel.visible && sessionsCount === 0)
+      String(missionModel.visible && missionModel.stage === 1)
     );
     mountFirstStepsMission(slot, missionModel);
   }

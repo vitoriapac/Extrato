@@ -74,8 +74,6 @@ export function buildFirstStepsMission({
       locked: !hasPlan,
       ctaLabel: 'Iniciar 1ª atividade',
       ctaAction: 'start-first-session',
-      quickActionLabel: 'Aquecimento (15 min)',
-      quickAction: 'start-quick-warmup',
     },
     {
       id: 'questions',

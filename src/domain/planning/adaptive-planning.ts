@@ -26,7 +26,7 @@ export function withPreEdital<T extends { state: string }>(phase: T, preEdital: 
     : phase;
 }
 
-/** Rótulo do cabeçalho: pré-edital sem data; com data, pós-edital e a fase até a prova. */
+/** Rótulo do cabeçalho: pré-edital sem data; com data, a fase até a prova (a data pode ser só estimada). */
 export function editalPhaseLabel({
   examDate,
   preEdital,
@@ -36,7 +36,7 @@ export function editalPhaseLabel({
   preEdital?: boolean | null;
   phaseLabel?: string | null;
 }): string {
-  if (examDate) return phaseLabel ? `Pós-edital · ${phaseLabel}` : 'Pós-edital';
+  if (examDate) return phaseLabel ? `Fase de ${phaseLabel.toLocaleLowerCase('pt-BR')}` : '';
   return preEdital ? 'Pré-edital' : '';
 }
 

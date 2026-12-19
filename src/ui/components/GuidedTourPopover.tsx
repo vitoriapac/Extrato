@@ -187,7 +187,7 @@ export function GuidedTourPopover({
                   className="w-full justify-center font-semibold"
                   iconLeft="timer"
                 >
-                  Iniciar aquecimento (15 min)
+                  Iniciar 1ª atividade
                 </Button>
               </div>
             )}
