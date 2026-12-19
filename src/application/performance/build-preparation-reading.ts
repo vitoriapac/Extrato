@@ -188,7 +188,11 @@ export function buildPreparationReading({
       : null;
   // Sem plano ativo, a mensagem "Sem plano ativo" abaixo já explica a falta de referência: uma só (T17).
   if (!rhythmText && nextBestAction?.activePlanId)
-    evidence.push('Sem tempo planejado nos últimos 7 dias: o ritmo não tem referência.');
+    evidence.push(
+      week?.openDayHasPlan
+        ? 'O ritmo aparece depois do 1º dia completo do plano.'
+        : 'Sem tempo planejado nos últimos 7 dias: o ritmo não tem referência.'
+    );
   const resolved = Number(model.current?.resolved) || 0;
   if (resolved > 0 && resolved < 30)
     evidence.push('Amostra pequena (menos de 30 questões): leia o acerto como indício.');

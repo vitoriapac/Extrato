@@ -99,7 +99,7 @@ test('CalendarTable Preact Component — exibe estado vazio e renderiza linhas d
       renderEditRow: () => '',
     })
   );
-  assert.match(emptyHtml, /Nenhum item encontrado no calendário/);
+  assert.match(emptyHtml, /Nenhuma tarefa ou compromisso avulso/);
 
   const controller = createCalendarTabController({
     state: {

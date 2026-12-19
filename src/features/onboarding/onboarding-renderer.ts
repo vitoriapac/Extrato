@@ -283,13 +283,15 @@ export function renderOnboardingContent(
     ? 'Você poderá editar tópicos, reorganizar matérias ou ajustar sua rotina semanal a qualquer momento na aba Disciplinas.'
     : 'Você poderá adicionar novas matérias, editar tópicos ou ajustar sua rotina semanal a qualquer momento na aba Disciplinas.';
   const flexibilityNote = `<p class="guided-flexibility-note text-xs text-content-secondary mt-3 leading-relaxed">${renderIconSvg('info-circle', { size: 14, className: 'shrink-0 mt-0.5' })}<span class="min-w-0"><strong>Total flexibilidade:</strong> ${flexibilityCopy}</span></p>`;
-  const title = model.hasGoal ? copy.title : 'Sua configuração está pronta para explorar';
+  const title = model.hasGoal ? copy.title : 'Falta só o prazo da prova';
   const help = model.hasGoal
     ? copy.help
-    : 'Sem data de prova, não dá para calcular o prazo e criar um plano semanal. Você pode abrir o app agora e informar a data depois em Planejamento.';
+    : 'Sem data de prova, o plano precisa de um prazo. Use um prazo estimado de 6 meses (dá para trocar depois em Planejamento) ou explore o app sem plano.';
   const examDate = /^\d{4}-\d{2}-\d{2}$/.test(model.examDate || '')
     ? model.examDate.split('-').reverse().join('/')
     : 'Não informada';
+  // Prazo vindo do atalho "6 meses"/"1 ano" sem data publicada: diz que é estimado.
+  const examLabel = model.activeDateShortcut ? 'Prazo estimado' : 'Prova';
   const subjectNames = (model.subjects || [])
     .map((subject: any) => escapeHtml(subject.name))
     .join(', ');
@@ -306,7 +308,7 @@ export function renderOnboardingContent(
       ? ''
       : ` (${model.weeksUntilExam} ${model.weeksUntilExam === 1 ? 'semana' : 'semanas'})`;
   const strategyHtml = `<section class="guided-feasibility-card" aria-labelledby="guidedStrategyMixTitle"><div class="guided-feasibility-header"><strong id="guidedStrategyMixTitle">Proporção sugerida (${escapeHtml(model.effectivePhase?.label || 'Construção')}${model.examBanca ? ` · ${escapeHtml(model.examBanca)}` : ''})</strong><p class="guided-feasibility-message">${escapeHtml(model.bancaStrategy?.focusNote || '')}</p>${blocksHtml ? `<div class="flex flex-wrap gap-1.5 mt-1">${blocksHtml}</div>` : ''}</div><details class="guided-strategy-details border-t border-border-default pt-2 mt-1"><summary class="guided-disclosure-summary"><span class="guided-strategy-summary-text">${tPct}% Teoria · ${qPct}% Questões · ${rPct}% Revisões — Ajustar</span>${renderIconSvg('chevron-down', { size: 16, className: 'guided-disclosure-chevron' })}</summary><div class="grid grid-cols-3 gap-2 pt-3"><label class="text-xs" for="guidedRatioTheory">Teoria (%)<input id="guidedRatioTheory" type="number" min="0" max="100" step="5" value="${tPct}" data-guided-ratio="theory" aria-label="Percentual de teoria"></label><label class="text-xs" for="guidedRatioQuestions">Questões (%)<input id="guidedRatioQuestions" type="number" min="0" max="100" step="5" value="${qPct}" data-guided-ratio="questions" aria-label="Percentual de questões"></label><label class="text-xs" for="guidedRatioReviews">Revisões (%)<input id="guidedRatioReviews" type="number" min="0" max="100" step="5" value="${rPct}" data-guided-ratio="reviews" aria-label="Percentual de revisões"></label></div></details></section>`;
-  return `<div class="guided-onboarding-panel"><h3>${title}</h3><p>${help}</p><p class="guided-plan-overview">Prova: <strong>${escapeHtml(examDate)}</strong>${escapeHtml(weeksLabel)} · Matérias: ${subjectNames || 'Nenhuma'}</p><div class="study-plan-summary onboarding-plan-summary"><div><strong>${formatMinutes(model.availableMinutes)}</strong><span>capacidade semanal</span></div><div><strong>${formatMinutes(model.weeklyPlannedMinutes || 0)}</strong><span>alocado na semana</span></div><div><strong>${model.topicCount}</strong><span>tópicos ativos</span></div><div><strong>${formatMinutes(model.estimatedNeedMinutes)}</strong><span>carga estimada</span></div></div>${feasibilityHtml}${lightAllocationNote}${strategyHtml}${activities ? `<section class="onboarding-first-activities" aria-labelledby="onboardingFirstActivitiesTitle"><h4 id="onboardingFirstActivitiesTitle">Distribuição semanal por tópico</h4><ul>${activities}</ul></section>` : ''}${flexibilityNote}${
+  return `<div class="guided-onboarding-panel"><h3>${title}</h3><p>${help}</p><p class="guided-plan-overview">${examLabel}: <strong>${escapeHtml(examDate)}</strong>${escapeHtml(weeksLabel)} · Matérias: ${subjectNames || 'Nenhuma'}</p><div class="study-plan-summary onboarding-plan-summary"><div><strong>${formatMinutes(model.availableMinutes)}</strong><span>capacidade semanal</span></div><div><strong>${formatMinutes(model.weeklyPlannedMinutes || 0)}</strong><span>alocado na semana</span></div><div><strong>${model.topicCount}</strong><span>tópicos ativos</span></div><div><strong>${formatMinutes(model.estimatedNeedMinutes)}</strong><span>carga estimada</span></div></div>${feasibilityHtml}${lightAllocationNote}${strategyHtml}${activities ? `<section class="onboarding-first-activities" aria-labelledby="onboardingFirstActivitiesTitle"><h4 id="onboardingFirstActivitiesTitle">Distribuição semanal por tópico</h4><ul>${activities}</ul>${model.moreActivitiesCount ? `<p class="text-xs text-content-secondary m-0">e mais ${model.moreActivitiesCount} ${model.moreActivitiesCount === 1 ? 'tópico' : 'tópicos'} na semana</p>` : ''}</section>` : ''}${flexibilityNote}${
     model.canCreatePlan
       ? '<p class="confidence-note">Os minutos acima são alocações semanais por tópico. A distribuição diária divide essa carga em atividades conforme a disponibilidade.</p>'
       : model.canConfigurePlan
@@ -368,7 +370,7 @@ function renderOnboardingButtons(model: Record<string, any>) {
   if (id === 'content')
     return `${previous}<button class="btn" data-guided-action="next" ${model.hasContent ? '' : 'disabled'}>${onboardingNextLabel(model)}${renderIconSvg('arrow-right', { size: 14, className: 'icon-inline icon-inline--end' })}</button>`;
   if (id === 'plan' && model.canExploreWithoutPlan)
-    return `${previous}<button class="btn" data-guided-action="explore-no-plan">Explorar o app sem criar plano</button>`;
+    return `${previous}<button class="btn ghost" data-guided-action="explore-no-plan">Explorar sem plano</button><button class="btn" data-guided-action="estimate-date">Usar prazo de 6 meses e criar plano</button>`;
   if (id === 'plan')
     return `${previous}<button class="btn" data-guided-action="create-plan" ${model.canCreatePlan ? '' : 'disabled'}>Confirmar e criar meu plano</button>`;
   return `${previous}<button class="btn${onboardingNextLabel(model) === 'Continuar sem data' ? ' ghost' : ''}" data-guided-action="next" ${model.canAdvance ? '' : 'disabled'}>${onboardingNextLabel(model)}${renderIconSvg('arrow-right', { size: 14, className: 'icon-inline icon-inline--end' })}</button>`;

@@ -1,3 +1,4 @@
+import { dailyActivityType } from '../../domain/planning/execution-contract.js';
 import { h } from 'preact';
 import { sameStudyActionTarget } from '../../application/recommendations/recommendation-action.js';
 import { mountPreact } from '../preact-mount.js';
@@ -819,6 +820,29 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
             ).forEach(draft =>
               state.reviewAgenda.push({ id: uid('review'), ...draft, createdAt: now })
             );
+            // Tópico terminado: a teoria que sobrava dele hoje fecha como cumprida, em vez de o
+            // resultado mandar "Continuar esta atividade" do que a pessoa acabou de concluir.
+            type ExecItem = {
+              id: string;
+              topicId?: string;
+              type?: string;
+              remainingSeconds: number;
+            };
+            const remaining = new Map<string, number>(
+              ((getDailyExecutionItems().items || []) as ExecItem[])
+                .filter(
+                  item =>
+                    item.topicId === session.topicId &&
+                    dailyActivityType(item.type) === 'study' &&
+                    item.remainingSeconds > 0
+                )
+                .map(item => [item.id, item.remainingSeconds / 60])
+            );
+            for (const plan of state.dailyPlans || [])
+              for (const item of plan.items || [])
+                if (remaining.has(item.id))
+                  item.closedEarlyMinutes =
+                    (Number(item.closedEarlyMinutes) || 0) + remaining.get(item.id)!;
             options.onTopicCompleted?.(session.subjectId, session.topicId);
           }
         }

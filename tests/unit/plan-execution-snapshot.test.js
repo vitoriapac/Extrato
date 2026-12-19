@@ -94,3 +94,19 @@ test('execution snapshot records examProfileId, defaulting to null', () => {
   assert.equal(a.executionSnapshot.examProfileId, 'prova-2');
   assert.equal(b.executionSnapshot.examProfileId, null);
 });
+
+test('teoria encerrada antes ("Terminei este tópico") sai do planejado, com ou sem retrato', async () => {
+  const { plannedMinutesForPlan } =
+    await import('../../src/application/goals/build-plan-execution.js');
+  const legacy = { id: 'a', type: 'study', plannedMinutes: 36, closedEarlyMinutes: 30 };
+  assert.equal(historicalExecutionItem(legacy).plannedMinutes, 6);
+  const snap = {
+    id: 'b',
+    plannedMinutes: 36,
+    transferredMinutes: 6,
+    closedEarlyMinutes: 10,
+    executionSnapshot: { version: 1, plannedMinutes: 36, type: 'study' },
+  };
+  assert.equal(historicalExecutionItem(snap).plannedMinutes, 20);
+  assert.equal(plannedMinutesForPlan({ items: [legacy, { plannedMinutes: 16 }] }), 22);
+});

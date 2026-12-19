@@ -635,10 +635,19 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     renderGuidedOnboarding();
   }
 
-  /** Quem ainda não informou horas começa com uma folga semanal, sem perder horas na semana. */
+  /** Quem ainda não informou horas começa na rotina "Trabalho + Estudo" (14 h, folga no domingo),
+   * e não nas 17 h 30 do padrão, que pesam para quem está começando. */
   function suggestRestDayOnFirstVisit() {
-    if (getUiState().onboarding.currentStep === 'availability' && !isCapacityInformed(getState()))
-      applyRestDayHours();
+    if (getUiState().onboarding.currentStep !== 'availability' || isCapacityInformed(getState()))
+      return;
+    const preset = AVAILABILITY_PRESETS.find(p => p.id === 'work_study');
+    if (!preset) return applyRestDayHours();
+    for (let day = 0; day <= 6; day++)
+      deps.updateMetaHoursDay?.(String(day), String(preset.hoursByDay[String(day)] ?? 0), {
+        refresh: false,
+      });
+    syncGuidedNext(onboardingModel());
+    renderGuidedOnboarding();
   }
 
   let lastAutoInferredBanca: string | null = null;
@@ -873,6 +882,15 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
       suggestRestDayOnFirstVisit();
     }
     if (action === 'create-plan') createGuidedInitialPlan();
+    // Sem data, o iniciante saía sem plano e "Montar meu plano" voltava a esta tela: um prazo estimado
+    // de 6 meses cria o plano já, e a data se troca depois em Planejamento.
+    if (action === 'estimate-date') {
+      deps.updateExamBlueprint?.('examDate', applyOnboardingDateShortcut(todayISO(), 180), {
+        refresh: false,
+      });
+      renderGuidedOnboarding();
+      return;
+    }
     if (action === 'explore-no-plan') {
       closeGuidedOnboarding();
       activateTab('hoje');

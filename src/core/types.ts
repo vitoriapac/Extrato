@@ -647,6 +647,8 @@ export interface DailyPlanItem {
   createdAt?: string | null;
   prioritySnapshot?: Record<string, unknown> | null;
   executionSnapshot?: Record<string, unknown> | null;
+  /** Minutos de teoria encerrados antes do previsto ao marcar "Terminei este tópico". */
+  closedEarlyMinutes?: number;
 }
 
 export interface StudyPlanOperation {

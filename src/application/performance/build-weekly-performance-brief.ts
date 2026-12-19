@@ -39,6 +39,8 @@ export interface WeeklyWindowStats {
   studiedMinutes: number;
   plannedMinutes: number;
   planFulfillmentPct: number | null;
+  /** Há plano para hoje (o dia em aberto), mesmo que nada dele conte ainda no planejado. */
+  openDayHasPlan?: boolean;
   sessionCount: number;
   activeDays: number;
   resolved: number;
@@ -161,6 +163,12 @@ function computeWindowStats(
     studiedMinutes,
     plannedMinutes,
     planFulfillmentPct,
+    openDayHasPlan: Boolean(
+      openDay &&
+      winPlans.some(
+        p => String(p?.date || '').slice(0, 10) === openDay && plannedMinutesForPlan(p) > 0
+      )
+    ),
     sessionCount: winSessions.length,
     activeDays: activeDateSet.size,
     resolved,

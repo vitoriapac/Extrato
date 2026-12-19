@@ -20,17 +20,17 @@ async function showSessions(page) {
   });
 }
 
-test('calendário móvel explica a rolagem e mantém lista e teclado acessíveis', async ({ page }) => {
+test('calendário móvel: o mês cabe na tela, sem rolagem lateral, e a lista segue acessível', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await openDemo(page);
   await activateTab(page, 'agenda');
   const grid = page.locator('#monthCalendar .month-grid-wrap');
-  await expect(page.locator('#calendarScrollHelp')).toContainText('deslize a grade');
   await expect(grid).toHaveAttribute('aria-describedby', 'calendarScrollHelp');
   await page.locator('.calendar-view-btn[data-calendar-view="month"]').click();
-  await grid.focus();
-  await expect(grid).toBeFocused();
-  await page.keyboard.press('ArrowRight');
+  // Abaixo de 480px a grade encolhe para caber: os 7 dias aparecem sem arrastar.
+  expect(await grid.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await expectNoPageOverflow(page);
   await page.locator('.calendar-view-btn[data-calendar-view="agenda"]').click();
   await expect(page.locator('#panel-agenda')).toHaveAttribute('data-calendar-view', 'agenda');
@@ -39,7 +39,7 @@ test('calendário móvel explica a rolagem e mantém lista e teclado acessíveis
 
 for (const [width, view] of [
   [1280, 'month'],
-  [375, 'agenda'],
+  [375, 'month'],
 ]) {
   test(`agenda abre em ${view === 'month' ? 'Mês' : 'Lista'} a ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

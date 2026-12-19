@@ -78,7 +78,7 @@ test('rótulo traz tipo e período', () => {
 
 test('visão inicial: 1280 abre em Mês, abaixo de 760 abre em Lista, escolha lembrada vence', () => {
   assert.equal(initialCalendarView(createCalendarState(), false), 'month');
-  assert.equal(initialCalendarView(createCalendarState(), true), 'agenda');
+  assert.equal(initialCalendarView(createCalendarState(), true), 'month');
   assert.equal(initialCalendarView(createCalendarState({ view: 'month' }), true), 'month');
   assert.equal(initialCalendarView(createCalendarState({ view: 'agenda' }), false), 'agenda');
   const state = createCalendarState();

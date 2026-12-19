@@ -393,7 +393,7 @@ test('onboardingModalController: fechamento restaura foco em fallback visível q
   assert.equal(dashboardTab.isFocused, true);
 });
 
-test('onboardingModalController: quem ainda não informou horas chega à rotina com folga no domingo', () => {
+test('onboardingModalController: quem ainda não informou horas chega à rotina Trabalho + Estudo (14 h, folga no domingo)', () => {
   const { document } = createMockDom();
   const defaultHours = { 0: 2.5, 1: 2.5, 2: 2.5, 3: 2.5, 4: 2.5, 5: 2.5, 6: 2.5 };
   const run = metas => {
@@ -450,7 +450,7 @@ test('onboardingModalController: quem ainda não informou horas chega à rotina 
   assert.equal(fresh['0'], 0);
   assert.equal(
     Object.values(fresh).reduce((a, b) => a + b, 0),
-    17.5
+    14
   );
   assert.deepEqual(run({ horasPorDia: { ...defaultHours }, horasInformadas: true }), {});
 });

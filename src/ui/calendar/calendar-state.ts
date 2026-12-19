@@ -23,15 +23,16 @@ export function createCalendarState(initial: any = {}) {
   };
 }
 
-// Abaixo de 760px a Lista é o padrão inicial; uma visão já escolhida pela usuária sempre vence.
+// O Mês é o padrão também no celular (a grade cabe na tela e mostra o plano; a Lista só tem
+// avulsos e abria vazia); uma visão já escolhida pela usuária sempre vence.
 export function initialCalendarView(
   state: { view?: string; viewChosen?: boolean },
-  narrow: boolean
+  _narrow: boolean
 ) {
   if (state.viewChosen) {
     if (state.view === 'agenda') return 'agenda';
     if (state.view === 'week') return 'week';
     return 'month';
   }
-  return narrow ? 'agenda' : 'month';
+  return 'month';
 }

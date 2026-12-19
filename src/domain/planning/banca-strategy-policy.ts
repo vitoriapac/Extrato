@@ -127,7 +127,7 @@ export function suggestBancaRatios({
         ? `Nesta fase o foco é aprender a teoria e fixar com questões. O treino no estilo da ${normalizedBanca} ganha espaço depois.`
         : bancaSpec
           ? bancaSpec.focusNote
-          : 'Proporção padrão da fase atual. Você pode ajustar os percentuais na prévia do plano.',
+          : 'Proporção padrão da fase atual. Você pode ajustar os percentuais logo abaixo.',
     recommendedBlocks: bancaSpec && !beginnerBase ? bancaSpec.recommendedBlocks : Object.freeze([]),
     editable: true,
   };

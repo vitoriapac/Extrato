@@ -149,6 +149,14 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
         (review: { status?: string } | null) => review?.status === 'Concluído'
       ).length,
       weeklyClosesCount: (state.weeklyCloseSnapshots || []).length,
+      nextReviewDate:
+        (state.reviewAgenda || [])
+          .filter(
+            (review: { status?: string; date?: string } | null) =>
+              review?.status !== 'Concluído' && typeof review?.date === 'string'
+          )
+          .map((review: { date?: string }) => review.date as string)
+          .sort()[0] || null,
       dismissed,
     });
 

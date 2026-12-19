@@ -184,6 +184,8 @@ test('primeiro uso preserva escolhas e chega à prévia do plano', async ({ page
   await page.locator('#guidedExamDate').fill('2027-03-14');
   await clickButton('Continuar');
   await expect(overlay).toContainText('Quanto tempo cabe na sua semana?');
+  // A rotina sugerida já vem escolhida: os campos por dia ficam em "Personalizar".
+  await page.locator('#guidedAvailabilityDetails').evaluate(d => (d.open = true));
   await page.locator('[data-guided-day="1"]').fill('2');
   await clickButton('Continuar');
   await expect(overlay).toContainText('Quais conteúdos entram no plano?');
@@ -336,6 +338,8 @@ for (const theme of ['light', 'dark'])
       await page.locator('#guidedExamDate').fill('2027-03-14');
       await next().click();
       await assertLayering(1);
+      // A rotina sugerida já vem escolhida: os campos por dia ficam em "Personalizar".
+      await page.locator('#guidedAvailabilityDetails').evaluate(d => (d.open = true));
       await page.locator('[data-guided-day="1"]').fill('2');
       await next().click();
       await assertLayering(2);
@@ -350,6 +354,8 @@ test('cancelar edital devolve foco e escolhas ao onboarding sem diálogos concor
   await page.locator(OPEN_GUIDED).first().click();
   await page.locator('#guidedExamDate').fill('2027-03-14');
   await page.locator('#guidedOnboardingOverlay [data-guided-action="next"]').click();
+  // A rotina sugerida já vem escolhida: os campos por dia ficam em "Personalizar".
+  await page.locator('#guidedAvailabilityDetails').evaluate(d => (d.open = true));
   await page.locator('[data-guided-day="1"]').fill('2');
   await page.locator('#guidedOnboardingOverlay [data-guided-action="next"]').click();
   await page.getByText('Escolher outra forma de adicionar conteúdo').click();
@@ -373,6 +379,8 @@ test('importação CSV retorna à prévia do onboarding sem sobrepor diálogos',
   await page.locator(OPEN_GUIDED).first().click();
   await page.locator('#guidedExamDate').fill('2027-03-14');
   await page.locator('#guidedOnboardingOverlay [data-guided-action="next"]').click();
+  // A rotina sugerida já vem escolhida: os campos por dia ficam em "Personalizar".
+  await page.locator('#guidedAvailabilityDetails').evaluate(d => (d.open = true));
   await page.locator('[data-guided-day="1"]').fill('2');
   await page.locator('#guidedOnboardingOverlay [data-guided-action="next"]').click();
   await page.getByText('Escolher outra forma de adicionar conteúdo').click();
@@ -512,8 +520,8 @@ test('sem data, explorar preserva matérias sem criar plano semanal ou diário',
   await overlay.getByLabel('Nome da disciplina').fill('Matéria sem data');
   await overlay.getByLabel('Tópico 1', { exact: true }).fill('Tópico de teste');
   await overlay.locator('[data-guided-action="next"]').click();
-  await expect(overlay).toContainText('não dá para calcular o prazo');
-  await overlay.getByRole('button', { name: 'Explorar o app sem criar plano' }).click();
+  await expect(overlay).toContainText('o plano precisa de um prazo');
+  await overlay.getByRole('button', { name: 'Explorar sem plano' }).click();
   const result = await page.evaluate(() => {
     const state = window.__EXTRATO_TEST__.getState();
     return {
@@ -527,6 +535,31 @@ test('sem data, explorar preserva matérias sem criar plano semanal ou diário',
   expect(result.daily).toBe(0);
 });
 
+test('sem data, o prazo estimado de 6 meses cria o plano na própria prévia', async ({ page }) => {
+  await page.evaluate(() => {
+    const api = window.__EXTRATO_TEST__,
+      state = structuredClone(api.getState());
+    state.subjects = [];
+    state.studyPlans = [];
+    state.dailyPlans = [];
+    api.setState(state);
+    api.renderAll();
+  });
+  await page.locator(OPEN_GUIDED).first().click();
+  const overlay = page.locator('#guidedOnboardingOverlay');
+  await overlay.getByRole('button', { name: 'Continuar sem data' }).click();
+  await overlay.locator('[data-guided-action="next"]').click();
+  await overlay.getByText('Escolher outra forma de adicionar conteúdo').click();
+  await overlay.locator('[data-guided-action="manual"]').click();
+  await overlay.getByLabel('Nome da disciplina').fill('Matéria sem data');
+  await overlay.getByLabel('Tópico 1', { exact: true }).fill('Tópico de teste');
+  await overlay.locator('[data-guided-action="next"]').click();
+  await overlay.getByRole('button', { name: 'Usar prazo de 6 meses e criar plano' }).click();
+  await overlay.locator('[data-guided-action="create-plan"]').click();
+  const weekly = await page.evaluate(() => window.__EXTRATO_TEST__.getState().studyPlans.length);
+  expect(weekly).toBe(1);
+});
+
 test('campos da configuração possuem nomes acessíveis e retorno por teclado', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const open = page.locator(OPEN_GUIDED).first();
@@ -537,6 +570,8 @@ test('campos da configuração possuem nomes acessíveis e retorno por teclado',
   await expect(overlay.getByLabel('Data da prova', { exact: true })).toBeVisible();
   await overlay.getByLabel('Data da prova', { exact: true }).fill('2027-03-14');
   await overlay.locator('[data-guided-action="next"]').click();
+  // A rotina sugerida já vem escolhida: os campos por dia ficam em "Personalizar".
+  await page.locator('#guidedAvailabilityDetails').evaluate(d => (d.open = true));
   const fields = overlay.locator('[data-guided-day]');
   await expect(fields).toHaveCount(7);
   for (const field of await fields.all())

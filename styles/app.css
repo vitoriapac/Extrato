@@ -4129,3 +4129,7 @@ body:has(#sessionResult:not([hidden])) [data-telemetry-banner]{display:none}
 body.is-beginner .statement-account,body.is-beginner #overviewOpenCopilot{display:none !important}
 /* Assistente no computador com altura fixa: abrir/fechar "Personalizar dias" ou escolher uma rotina não muda o "Continuar" de lugar. */
 @media(min-width:761px){.onboarding-modal{height:min(720px,calc(100dvh - 48px))}}
+/* Iniciante (menos de 10 sessões): números e ajustes avançados esperam ter dados. */
+body.is-beginner #mixedReviewBatchMount,body.is-beginner .compact-meta>span:has(#compactReadiness),body.is-beginner #overviewExamToday,body.is-beginner .subjects-subtabs-list,body.is-beginner .next-action-priority{display:none!important}
+/* Celular: o mês cabe na tela (antes só Dom–Qua apareciam e era preciso arrastar). */
+@media(max-width:480px){.cal-planned-word,.calendar-scroll-help{display:none}.month-grid{min-width:0}.month-day{min-width:0;padding:3px}.month-day .cal-event,.month-day .cal-studied,.month-day .cal-event-more{font-size:var(--text-xs);padding:1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

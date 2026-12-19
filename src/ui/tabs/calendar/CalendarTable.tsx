@@ -97,7 +97,11 @@ export function CalendarTable({
       <tr>
         <td colSpan={7}>
           <div class="empty-state border-0">
-            <p>Nenhum item encontrado no calendário.</p>
+            {/* A Lista só tem tarefas e compromissos avulsos: "nada no calendário" fazia achar que as revisões sumiram. */}
+            <p>
+              Nenhuma tarefa ou compromisso avulso. As revisões ficam na aba Status e filas e o
+              plano de cada dia aparece no Mês.
+            </p>
             <Button
               type="button"
               variant="ghost"

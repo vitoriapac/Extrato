@@ -1,17 +1,17 @@
 # Graph Report - Extrato  (2026-12-19)
 
 ## Corpus Check
-- 1845 files · ~3,204,494 words
+- 1845 files · ~3,205,444 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 32 file(s) not represented in the graph (top: (none) 14, .woff2 6, .css 6)
 
 ## Summary
-- 10761 nodes · 31433 edges · 409 communities (393 shown, 16 thin omitted)
+- 10761 nodes · 31442 edges · 412 communities (398 shown, 14 thin omitted)
 - Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 2573 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2b4addba`
+- Built from commit: `abef9534`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,10 +22,10 @@
 - CareerBenchmarkCard.tsx
 - createSubjectsTabController
 - simulations-tab-controller.ts
-- smoke-money-flow.mjs
+- final-stretch-policy.ts
 - Análise de usuário analítico: divergências, redundâncias e repetições
 - build-weekly-close-adherence.ts
-- Icon
+- preact
 - charts.tsx
 - Button
 - edital-pages.ts
@@ -45,9 +45,9 @@
 - study-candidate-service.ts
 - createStudyTimerRuntimeController
 - Desempenho: o que sobra, o que diverge e como enxugar
-- pluralize
+- utils.ts
 - saas-auth-service.ts
-- free-tools-calc.ts
+- FreeToolApp.tsx
 - build-study-candidates.ts
 - createTopicDiagnosisService
 - charts.tsx
@@ -77,9 +77,9 @@
 - Foco da revisão
 - createStudyMetricsSelectors
 - reconcile-daily-execution.ts
-- preact-render-to-string
+- subjects-tab-controller.ts
 - guide-pages.ts
-- learning-cycle.ts
+- outcome-service.ts
 - phase-strategy.ts
 - createOnboardingModalController
 - calculatePlanFeasibility
@@ -115,10 +115,10 @@
 - free-tool-handoff.ts
 - question-import-normalizer.ts
 - Estratégia de validação por risco
-- buildRecommendationExplanation
+- build-next-best-action.ts
 - wire-analytics-and-shell-ui.ts
 - Fase 5 — Fluxos, clareza e confiança
-- exam-matrix-controller.ts
+- createExam
 - activity-heatmap-models.ts
 - learning-journal-engine.ts
 - structured-content-import.ts
@@ -126,7 +126,7 @@
 - formatDateBR
 - renderEvidenceQuality
 - build-sustainability-model.ts
-- Plano de Evolução SaaS: do lançamento ao crescimento
+- Fase 1: Fundação para vender sem medo
 - Lista de tarefas
 - admin-service.ts
 - Contrato da experiência de decisão
@@ -140,11 +140,11 @@
 - topic-bookmark.ts
 - achievement-projection-history.test.js
 - exam-catalog.ts
-- app-telemetry-coordinator.ts
+- syncExamProfiles
 - compilerOptions
-- distribute-study-plan.ts
+- ref_node_assert
 - AppState
-- vocabulary.test.js
+- free-tools-calc.ts
 - scripts
 - tool-pages.ts
 - delegated-actions-registry.ts
@@ -153,7 +153,7 @@
 - shell-ui-controller.test.js
 - build-cockpit-sidebar-view-model.ts
 - formatDecimal
-- exam-catalog-loader.ts
+- analytics.test.js
 - 2. Divergências numéricas (mesma grandeza, valores diferentes)
 - transpetro-2026.mjs
 - tse-unificado-2024.mjs
@@ -162,7 +162,7 @@
 - application-bootstrap.ts
 - state-sync/index.ts
 - utils.ts
-- capturePlanPriority
+- captureTopicPriorityProfile
 - apply-recovery-plan.ts
 - topic-strategy.ts
 - Histórico de Planos Concluídos — StudyTrack
@@ -179,7 +179,7 @@
 - ui-primitives-astryx.test.js
 - createPerformanceTabController
 - undoable.ts
-- Fase 9: Desacoplamento Analítico, Planejamento & Fechamento Semanal — CONCLUÍDA ✅
+- readiness-overview.tsx
 - select-affected-tests.mjs
 - tests.js
 - remote-sync-provider.ts
@@ -196,7 +196,7 @@
 - createGuidedTourController
 - study-timer-runtime-controller.ts
 - build-prod.mjs
-- expectNoPageOverflow
+- openPlanningSubtab
 - Testes
 - camara-2025.mjs
 - Product
@@ -209,7 +209,7 @@
 - Plano: redistribuir o conteúdo de Desempenho para subir a nota (meta 32/40)
 - 6. Manual Prático de Conexão e Ativação com Supabase, Clerk e AbacatePay
 - Superfícies e plataformas de regressão visual
-- ref_node_assert
+- collection-repository.ts
 - Plano consolidado de implementação — Extrato de Estudos
 - generate-seo-assets.mjs
 - trt4-2026.mjs
@@ -222,15 +222,15 @@
 - wire-analytics-and-shell-ui.ts
 - correios-2024.mjs
 - abacatepay-v2.ts
-- report-template.ts
+- report-data.ts
 - addLocalDays
 - build-volatile-mastery-view-model.ts
 - createCloudSaaSProvider
 - build-strategic-timeline.ts
-- build-plateau-detector-view-model.ts
+- ExamFitCard.tsx
 - calendar-renderer.ts
 - createSessionModalController
-- sleep-log.ts
+- onboarding-renderer.ts
 - Fase 9: Correções das críticas 8 e 9
 - Spec: modo-sessao
 - Lista de tarefas (índice; detalhes em `tasks/arquivo/todo-visual.md`)
@@ -241,7 +241,7 @@
 - createStudyPlanBuilderController
 - createMasterRenderer
 - createKeyboardShortcutsController
-- planning-visual-models.ts
+- subjectColorOf
 - ImageOcclusionEditor
 - webhook-logic.ts
 - cnu.mjs
@@ -262,22 +262,22 @@
 - Spec: build-hygiene
 - pf-administrativo-2025.mjs
 - Fase 12: Dobras fechadas (enxugar, fundir, mover)
-- Extrato de Estudos — Governança, Engenharia e Estratégia de Testes
+- Microcopy das análises
 - unmountPreact
 - createShellUiController
-- gen-lib.mjs
-- Pré-edital: cobertura, horas do mês e retenção
+- createClock
+- calendar-renderer.ts
 - createGoalsBlueprintService
-- build-preparation-reading.ts
+- Recovery e execução diária
 - Navegação de conteúdo e leitura dos indicadores
-- study-plan-builder-controller.ts
-- acquisition-context.ts
+- 4. Divergências e incoerências (com evidência)
+- stability-phase-comparison.test.js
 - achievement-notifier.ts
 - exam-import-modal-controller.ts
 - recovery-plan.test.js
 - Evidência de retenção e composição da execução
 - question-text-parser.ts
-- buildStudyAction
+- product-journey-profiles.js
 - wire-cloud-saas-sync.ts
 - qr-matrix.ts
 - analysis-navigation-controller.ts
@@ -291,7 +291,7 @@
 - Fase 4 — Conforto
 - HelpTopicCard.tsx
 - createQuestionsTabController
-- Fase 1: Fundação para vender sem medo
+- Fase 2 — Ícones
 - Análise de UI e UX: Extrato de Estudos (28/11/2026)
 - Inteligência consolidada
 - build-analytics-view-model.ts
@@ -305,7 +305,7 @@
 - Plano de implementação — auditoria visual do Extrato
 - Fase 7: Visual e iniciante
 - achievement-dates.ts
-- Fase 2: Conversão
+- persistent-storage.ts
 - error-notebook-analytics.ts
 - 8. Plano Diretor de Modularização do `app.ts` (Fases 1 a 10 — 100% Concluído)
 - Spec: remote-sync
@@ -318,7 +318,7 @@
 - import-exam-json.ts
 - recovery-mission-engine.ts
 - app-footer.test.js
-- final-stretch-policy.ts
+- product-consolidation.spec.js
 - Desempenho: análise de conteúdo, personas e críticas, e como distribuir para subir a nota
 - performance-tab-controller.ts
 - Notas de corte: fontes oficiais consultadas (T25, 14/11/2026)
@@ -330,29 +330,30 @@
 - revisoes-pendentes.md
 - exam-count-controller.ts
 - first-visit-tip.ts
-- decorateAdvancedReveals
+- build-recommendation-outcome-view-model.ts
 - performance-forecast.ts
 - _shared/coupons.ts
 - exam-matrix-renderer.ts
 - Plano de Publicação SaaS, SEO e Crescimento — Extrato de Estudos
 - Hierarquia visual do StudyTrack
 - Percurso da Casey (celular, polegar, interrupções) em 15/11/2026
-- build-performance-overview.ts
+- product-profiles.js
 - Seleção por impacto e métricas
 - Contrato das evidências da projeção
 - error-analysis.ts
 - calculateSubjectRadar
-- schema.ts
+- 13. Decisões da segunda rodada (13/11/2026) e ordem de execução
 - SaaSAccountIsland.tsx
-- preparation-signals.test.js
+- 8. Plano em fases
 - reviews-renderer.ts
 - diagnostics-tab-controller.ts
 - essay-scoring.ts
+- capacity-review-preview.test.js
 - ops-alert.ts
 - Contrato de hierarquia da informação
 - Fase 4: Cortar repetições
 - Audit: first-use onboarding
-- state-undo.ts
+- Fase 13: Números e prioridade única
 - build-next-best-action.ts
 - HelpTopicCard.tsx
 - createStateMigrator
@@ -361,7 +362,7 @@
 - pwa-device.test.js
 - exam-import-renderer.ts
 - Fase 3: Coerência
-- announceTimerEvent
+- Fase 1 — Fundação visual (um PR, um commit por tarefa; snapshots só na V6)
 - Roteiro de Auditoria Manual com NVDA — StudyTrack
 - MemoryStorage
 - Tarefas: enxugar e tornar coerente a aba Desempenho
@@ -371,12 +372,13 @@
 - Tarefas: Implementação visual do StudyTrack
 - Roadmap Futuro de SEO (Itens 5, 7, 8 e Operação)
 - Pacotes de implementação
-- Plano Diretor de Modularização do `src/app.ts`
+- backup-schema24-cycle.spec.js
 - .mcp.json
 - types.ts
 - Fase 6 — Ajuste da documentação
 - Publicação da landing e da rota /app
-- first-session-timing.test.js
+- 11. Onde colocar as Conquistas
+- 3. Divergências (o mesmo assunto, respostas diferentes)
 - Massa de Teste Realista (6+ Meses de Uso)
 - edital-index-search.js
 - error-card-image-store.ts
@@ -391,19 +393,22 @@
 - study-recommendation-controller.test.js
 - Fase 5 — validação visual e acessibilidade
 - build-period-comparison-view-model.ts
-- preact
-- syncDialogOpen
+- Fase 0: Defeitos e investigação
+- Inventário de densidade — consolidação de produto
 - Fase 6: Referência de ritmo e notas de corte
 - ErrorFlashcard
-- Fase 4: Prova e metas
+- Inventário da suíte de testes
+- 12. Referência de ritmo: o que dá para afirmar sobre aprovados
 - 14. Deixar a aba mais visual e ajustar o tamanho dos gráficos
+- 5. O que é útil para quem
 - Requisitos
 - ux-baseline.spec.js
-- AGENTS.md
+- Consolidação da Visão Geral e Central de Ajuda
+- Gate de experiência do produto
 - 9. Plano de Excelência no Onboarding e Primeiro Uso Guiado para Iniciantes (Fases 1 a 4)
 - onboarding-modal-controller.ts
+- Segurança
 - Fase 1: Conquistas em Hoje
-- build-overview-view-model.ts
 - help-controller.ts
 - Consolidação da experiência de decisão
 - Documentação
@@ -444,95 +449,95 @@
 ## Import Cycles
 - None detected.
 
-## Communities (409 total, 16 thin omitted)
+## Communities (412 total, 14 thin omitted)
 
 ### Community 0 - "app.ts"
 Cohesion: 0.05
-Nodes (58): R3 — Data padrão local (#6), achievementNotifier, activateInitialTab(), appClock, applicationRenderer, appSelectors, checkAchievementUnlocks(), coreServices (+50 more)
+Nodes (55): R3 — Data padrão local (#6), achievementNotifier, activateInitialTab(), appClock, applicationRenderer, appSelectors, checkAchievementUnlocks(), coreServices (+47 more)
 
 ### Community 1 - "collapsible.tsx"
-Cohesion: 0.18
-Nodes (12): CollapsibleChevronPosition, CollapsibleDensity, CollapsibleGroup(), CollapsibleGroupContext, CollapsibleGroupContextValue, CollapsibleGroupProps, CollapsibleGroupType, CollapsibleProps (+4 more)
+Cohesion: 0.04
+Nodes (61): FirstStepsMission(), MISSION_COPY, ImportActionMenuProps, QUESTIONS_ITEMS, SUBJECTS_ITEMS, PLANNING_SUBTAB_DEFS, PlanningSubtabKey, PlanningSubtabsNavProps (+53 more)
 
 ### Community 2 - "mountPreact"
-Cohesion: 0.05
-Nodes (75): AllocationBalanceRow, AllocationBalanceViewModel, BuildAllocationBalanceParams, buildAllocationBalanceViewModel(), BuildCriticalVulnerabilitiesParams, buildCriticalVulnerabilitiesViewModel(), CriticalVulnerabilitiesViewModel, CriticalVulnerabilityItem (+67 more)
+Cohesion: 0.04
+Nodes (90): AllocationBalanceRow, AllocationBalanceViewModel, BuildAllocationBalanceParams, buildAllocationBalanceViewModel(), BuildCriticalVulnerabilitiesParams, buildCriticalVulnerabilitiesViewModel(), CriticalVulnerabilitiesViewModel, CriticalVulnerabilityItem (+82 more)
 
 ### Community 3 - "CareerBenchmarkCard.tsx"
 Cohesion: 0.10
 Nodes (28): updateExamBlueprint(), ExamCutoff, aggregateRecentActivity(), BenchmarkMetricComparison, BenchmarkStatus, buildPlanCapacityNote(), calculateCareerBenchmarkComparison(), CAREER_BENCHMARKS (+20 more)
 
 ### Community 4 - "createSubjectsTabController"
-Cohesion: 0.06
-Nodes (47): buildSubjectWeeklyAccuracy(), dayNumber(), deleteQuestaoRow(), createSubjectsController(), buildVNode(), getActiveSubjects(), getArchivedSubjects(), getFilteredSubjects() (+39 more)
+Cohesion: 0.08
+Nodes (32): createSubjectsTabController(), addHistoryEvent(), addTopic(), bindEvents(), clearSubjectFilters(), dependencyTotal(), getSubjectDependencies(), getTopicAnalyticsStateModel() (+24 more)
 
 ### Community 5 - "simulations-tab-controller.ts"
-Cohesion: 0.05
-Nodes (73): Fase 6: Gestão de Conteúdo (Disciplinas, Editais, Questões e Simulados) — CONCLUÍDA ✅, Global Constraints, Dados, buildPerformanceSimulations(), inRange(), accuracy(), breakdownBySubject(), buildSimulationComparison() (+65 more)
+Cohesion: 0.06
+Nodes (73): Global Constraints, Dados, buildPerformanceSimulations(), inRange(), accuracy(), breakdownBySubject(), buildSimulationComparison(), Tally (+65 more)
 
-### Community 6 - "smoke-money-flow.mjs"
-Cohesion: 0.13
-Nodes (18): anonKey, callFn(), clerk(), clerkSecret, fnUrl(), supabaseUrl, token(), webhook() (+10 more)
+### Community 6 - "final-stretch-policy.ts"
+Cohesion: 0.07
+Nodes (40): anonKey, callFn(), clerk(), clerkSecret, fnUrl(), supabaseUrl, token(), webhook() (+32 more)
 
 ### Community 7 - "Análise de usuário analítico: divergências, redundâncias e repetições"
 Cohesion: 0.09
 Nodes (22): 10. Nielsen (0–4), 11. Ações recomendadas (ordem de impacto), 12. O que não foi verificado, 1. Veredito em uma página, 3. Redundâncias e repetições, 4. Vocabulário e navegação inconsistentes, 5. Primeira visita (sem dados), 6. Demonstração (+14 more)
 
 ### Community 8 - "build-weekly-close-adherence.ts"
-Cohesion: 0.09
-Nodes (31): ADHERENCE_STATUS_POLICY, adherenceStatus(), labels, buildAdherenceTarget(), normalizeAdherenceTarget(), validAdherenceTarget(), buildAdherenceChangeExplanation(), direction() (+23 more)
+Cohesion: 0.06
+Nodes (45): ADHERENCE_STATUS_POLICY, adherenceStatus(), labels, buildAdherenceTarget(), normalizeAdherenceTarget(), validAdherenceTarget(), buildAdherenceChangeExplanation(), direction() (+37 more)
 
-### Community 9 - "Icon"
+### Community 9 - "preact"
 Cohesion: 0.03
-Nodes (100): 4. Matriz de Entregas e Status de Execução, Fase 2: Iconografia Tabler em Escala, 2. Matriz de Auditoria por Fluxo, PlateauDetectorViewModel, RhythmGoalWarning, ESSAY_CRITERIA, EssayEvolutionSummary, ErrorNotebookAnalyticsReport (+92 more)
+Nodes (128): 4. Matriz de Entregas e Status de Execução, Fase 2: Iconografia Tabler em Escala, Fase 2: Controle de Planos e Feature Gates (`src/domain/billing/entitlements.ts`) [CONCLUÍDA], 2. Matriz de Auditoria por Fluxo, preact, PlateauDetectorViewModel, RhythmGoalWarning, evaluateLawRecency() (+120 more)
 
 ### Community 10 - "charts.tsx"
-Cohesion: 0.05
-Nodes (95): Estrutura, Migração incremental para Preact (.tsx), Componentes de tela das abas e modais (Preact `.tsx`), Primitivos de gráfico (SVG puro), Fase 3: Gráficos em SVG Puro & Cockpit da Visão Geral, 1. Resumo do Status Atual das Fases e Marcos Técnicos, 11.1. Entregas Realizadas, 14.1. Entregas Realizadas (+87 more)
+Cohesion: 0.04
+Nodes (113): Estrutura, Migração incremental para Preact (.tsx), Componentes de tela das abas e modais (Preact `.tsx`), Primitivos de gráfico (SVG puro), Fase 3: Gráficos em SVG Puro & Cockpit da Visão Geral, 1. Resumo do Status Atual das Fases e Marcos Técnicos, 11.1. Entregas Realizadas, 14.1. Entregas Realizadas (+105 more)
 
 ### Community 11 - "Button"
-Cohesion: 0.08
-Nodes (36): formatPlanMinutes(), DailyCalendarLoad, StudyDaySummary, StudyCycleSubjectShare, MixedReviewBatch, WeeklyReviewBudgetEvaluation, suggestReviewRating(), ExamOthersBadge() (+28 more)
+Cohesion: 0.09
+Nodes (27): formatPlanMinutes(), DailyCalendarLoad, StudyDaySummary, StudyCycleSubjectShare, MixedReviewBatch, WeeklyReviewBudgetEvaluation, suggestReviewRating(), StudyCycleBlockList() (+19 more)
 
 ### Community 12 - "edital-pages.ts"
-Cohesion: 0.09
-Nodes (42): index, catalogDir, index, outDir, models, outDir, EDITAL_CAREER_SLUGS, EditalCareerSlug (+34 more)
+Cohesion: 0.13
+Nodes (34): models, outDir, EDITAL_CAREER_SLUGS, EditalCareerSlug, careerSlugForEditalId(), EDITAL_CAREER_HUBS, EditalCareerHub, editalPrefix() (+26 more)
 
 ### Community 13 - "formatDateBR"
-Cohesion: 0.15
-Nodes (29): buildWeeklyDecisionGuidance(), buildWeeklyDecisionSummary(), formatPeriodBR(), READINESS_WEIGHTS, diagnosticSignalLabel(), renderDisclosure(), planMin(), priorityMinutesLabel() (+21 more)
+Cohesion: 0.14
+Nodes (31): buildWeeklyDecisionGuidance(), buildWeeklyDecisionSummary(), SHARED_SIGNALS_LIMITATION, formatPeriodBR(), READINESS_WEIGHTS, diagnosticSignalLabel(), renderContextualHelp(), renderDisclosure() (+23 more)
 
 ### Community 14 - "chartSize"
-Cohesion: 0.10
-Nodes (28): ENTITIES, escape(), renderChartEmptyState(), renderChartFrame(), renderChartLegend(), renderChartTooltip(), renderPerformanceTopicDialog(), shown() (+20 more)
+Cohesion: 0.08
+Nodes (31): SimulationTrendVisualModel, ENTITIES, escape(), renderChartEmptyState(), renderChartFrame(), renderChartLegend(), renderChartTooltip(), renderPerformanceTopicDialog() (+23 more)
 
 ### Community 15 - "reviews-tab-controller.ts"
-Cohesion: 0.10
-Nodes (25): applyReviewMoves(), buildReviewRedistribution(), MINUTES_PER_REVIEW, revertReviewMoves(), ReviewMove, shiftDate(), weekday(), MixedReviewAgendaEntry (+17 more)
+Cohesion: 0.06
+Nodes (39): applyReviewMoves(), buildReviewRedistribution(), MINUTES_PER_REVIEW, revertReviewMoves(), ReviewMove, shiftDate(), weekday(), MixedReviewAgendaEntry (+31 more)
 
 ### Community 16 - "entitlements.ts"
 Cohesion: 0.04
-Nodes (84): Fase 2: Controle de Planos e Feature Gates (`src/domain/billing/entitlements.ts`) [CONCLUÍDA], CatalogSubject, EntitlementGateKind, EntitlementGateResult, GATE_COPY, GateInput, getFreePlanUsageMeter(), isEntitlementAllowed() (+76 more)
+Nodes (83): CatalogSubject, EntitlementGateKind, EntitlementGateResult, GATE_COPY, GateInput, getFreePlanUsageMeter(), isEntitlementAllowed(), planReleasedAdvancedKeys() (+75 more)
 
 ### Community 17 - "study-timer-runtime-controller.ts"
-Cohesion: 0.13
-Nodes (23): buildCompletedSessionRecord(), BuildSessionRecordInput, DailyPlanItemMatch, findDailyPlanItem(), formatTimer(), preparePlannedActivityStart(), releaseActivePlanItem(), resolveSessionBookmark() (+15 more)
+Cohesion: 0.09
+Nodes (21): BuildSessionRecordInput, DailyPlanItemMatch, findDailyPlanItem(), preparePlannedActivityStart(), releaseActivePlanItem(), resolveSessionBookmark(), ResolveSessionBookmarkParams, SESSION_BOOKMARK_FIELDS (+13 more)
 
 ### Community 18 - "app-selectors.ts"
 Cohesion: 0.17
 Nodes (33): getSubjectWeeklyTrend(), activeSubjects(), activeTopics(), addDays(), allTopics(), AppSelectorsDependencies, collectMonthKeys(), createAppSelectors() (+25 more)
 
 ### Community 19 - "learning-cycle.ts"
-Cohesion: 0.07
-Nodes (40): buildStudyTrack32ViewModel(), inRange(), Row, selectWeeklyPlans(), buildSubjectAccuracy(), summarize(), buildTopicGapInputs(), buildWeeklyDecisionCycle() (+32 more)
+Cohesion: 0.11
+Nodes (24): buildStudyTrack32ViewModel(), inRange(), Row, selectWeeklyPlans(), buildSubjectAccuracy(), summarize(), buildTopicGapInputs(), buildWeeklyDecisionCycle() (+16 more)
 
 ### Community 20 - "Tarefas: aba Planejamento coerente, visual e para dois perfis"
 Cohesion: 0.05
-Nodes (38): 2ª crítica do Checkpoint 2 (14/11/2026): 27/40 (antes 26), 3ª crítica do Checkpoint 2 (15/11/2026): 28/40 (26 → 27 → 28), Checkpoint 0: Defeitos, Checkpoint 1 (14/11/2026), Checkpoint 2, Checkpoint 3: Perfis, Checkpoint 5 (15/11/2026), Checkpoint 5: Fechamento e Histórico (+30 more)
+Nodes (42): 2ª crítica do Checkpoint 2 (14/11/2026): 27/40 (antes 26), 3ª crítica do Checkpoint 2 (15/11/2026): 28/40 (26 → 27 → 28), Checkpoint 1 (14/11/2026), Checkpoint 2, Checkpoint 3: Perfis, Checkpoint 3: Perfis (15/11/2026), Checkpoint 4: Prova e metas, Checkpoint 5 (15/11/2026) (+34 more)
 
 ### Community 21 - "study-recommendation-controller.ts"
-Cohesion: 0.06
-Nodes (58): applyPlanSwap(), Plan, PlanItem, planSwapCandidate(), priorityOf(), orderByDiagnosisQueue(), createReplanController(), buildRecommendationExplanation() (+50 more)
+Cohesion: 0.05
+Nodes (72): applyPlanSwap(), Plan, PlanItem, planSwapCandidate(), priorityOf(), revalidateNextBestAction(), createReplanController(), recommendationActionKind() (+64 more)
 
 ### Community 22 - "ErrorFlashcardFormModal.tsx"
 Cohesion: 0.15
@@ -543,8 +548,8 @@ Cohesion: 0.22
 Nodes (11): createLazyModule(), wirePlanningAndGoalsUi(), wirePracticeAndCatalogUi(), wireUiControllers(), WireUiControllersDeps, trapModalTab(), initialCalendarView(), NOTEBOOK_HASH (+3 more)
 
 ### Community 24 - "createCalendarTabController"
-Cohesion: 0.12
-Nodes (45): Task 4: "Estudado" na célula, na semana e na gaveta do dia, buildEssayEvolutionSummary(), summarizeStudyByDay(), renderCalendarEdit(), renderCalendarRead(), openActivityModalForDate(), openActivityModalForEdit(), renderActivityModal() (+37 more)
+Cohesion: 0.13
+Nodes (44): buildEssayEvolutionSummary(), renderCalendarEdit(), renderCalendarRead(), createCalendarActivityModalController(), criterionPercent(), openActivityModalForDate(), openActivityModalForEdit(), renderActivityModal() (+36 more)
 
 ### Community 25 - "ErrorNotebookView.tsx"
 Cohesion: 0.12
@@ -552,31 +557,31 @@ Nodes (33): calculateFlashcardDeckStats(), FINAL_STRETCH_NOTEBOOK_FILTER, getAll
 
 ### Community 26 - "study-candidate-service.ts"
 Cohesion: 0.06
-Nodes (45): 13. Implementado em 20/11/2026 (sem commit), profilesWithLiveFocus(), createStudyCandidateService(), collectStudyCandidates(), computeAlertasInteligentes(), computeIntelligenceCandidates(), computeStudyPriorities(), intelligenceCandidates() (+37 more)
+Nodes (54): União (o que estudar) × foco (se passa nesta prova), 13. Implementado em 20/11/2026 (sem commit), Task 5: Recorte do plano pela união das provas e mapa de consumidores, profilesWithLiveFocus(), createStudyCandidateService(), collectStudyCandidates(), computeAlertasInteligentes(), computeIntelligenceCandidates() (+46 more)
 
 ### Community 27 - "createStudyTimerRuntimeController"
-Cohesion: 0.13
-Nodes (37): R6 — Janela flutuante (Document Picture-in-Picture), studySessionCompletedProperties(), loadCachedProfile(), buildTopicReviewDrafts(), shouldMarkHidden(), createStudyTimerRuntimeController(), advanceGuidedStrategy(), bindEvents() (+29 more)
+Cohesion: 0.12
+Nodes (40): R6 — Janela flutuante (Document Picture-in-Picture), buildCompletedSessionRecord(), studySessionCompletedProperties(), loadCachedProfile(), formatDuration(), buildTopicReviewDrafts(), shouldMarkHidden(), createStudyTimerRuntimeController() (+32 more)
 
 ### Community 28 - "Desempenho: o que sobra, o que diverge e como enxugar"
-Cohesion: 0.05
-Nodes (40): 10. Limites desta análise, 11. Onde colocar as Conquistas, 12. Referência de ritmo: o que dá para afirmar sobre aprovados, 13. Decisões da segunda rodada (13/11/2026) e ordem de execução, 1. Resumo em cinco linhas, 2. Inventário atual (medido), 3.1 "Qual é o meu ponto mais fraco?" tem quatro respostas, 3.2 Mesmas grandezas com valores, escalas e nomes diferentes (+32 more)
+Cohesion: 0.25
+Nodes (8): 10. Limites desta análise, 1. Resumo em cinco linhas, 2. Inventário atual (medido), 4. Repetições (o mesmo conteúdo em mais de um lugar), 6. Princípio para enxugar, 7. Nova distribuição (proposta), 9. Decisões tomadas (13/11/2026), Desempenho: o que sobra, o que diverge e como enxugar
 
-### Community 29 - "pluralize"
-Cohesion: 0.15
-Nodes (20): buildPerformanceExecutiveSummary(), finite(), PerformanceExecutiveSummary, Row, pluralize(), formatStudyMinuteDelta(), formatStudyMinutes(), renderPerformanceConsistency() (+12 more)
+### Community 29 - "utils.ts"
+Cohesion: 0.11
+Nodes (23): escapeAttr, escapeHtml(), HTML_ESCAPES, SAFE_ID_PATTERN, renderReplanProposal(), renderTopicStrategyEditor(), createPerformanceAnalyticsController(), renderRadarHtml() (+15 more)
 
 ### Community 30 - "saas-auth-service.ts"
 Cohesion: 0.06
-Nodes (53): rootEl, Window, ANALYTICS_SESSION_TOKEN_KEY, AnalyticsAuthBackendConfig, AnalyticsLoginResult, authenticateAnalyticsCredentials(), buildAdminProfileFromResponse(), enterLocalAnalyticsSandbox() (+45 more)
+Nodes (52): rootEl, Window, ANALYTICS_SESSION_TOKEN_KEY, AnalyticsAuthBackendConfig, AnalyticsLoginResult, authenticateAnalyticsCredentials(), buildAdminProfileFromResponse(), enterLocalAnalyticsSandbox() (+44 more)
 
-### Community 31 - "free-tools-calc.ts"
-Cohesion: 0.05
-Nodes (63): serializeCycleHandoff(), BOTTLENECK_CATALOG, buildErrorNotebookSheetModel(), calculateCebraspeNetScore(), calculateHoursUntilExam(), calculateQuestionGoalPlan(), calculateWeightedExamScore(), CebraspeScoreInput (+55 more)
+### Community 31 - "FreeToolApp.tsx"
+Cohesion: 0.10
+Nodes (28): ToolPageModel, serializeCycleHandoff(), buildErrorNotebookSheetModel(), CycleSubjectInput, WeightedDisciplineInput, serializeExamWeightHandoff(), TOOL_PAGE_SLUGS, ToolPageSlug (+20 more)
 
 ### Community 32 - "build-study-candidates.ts"
-Cohesion: 0.06
-Nodes (54): buildStudyCandidates(), CombinedExamProfile, buildStudyPlan(), positive(), topicReviewHealthScore(), usableMinutes(), RECOMMENDATION_WEIGHTS, recommendStudy() (+46 more)
+Cohesion: 0.08
+Nodes (45): Task 4: Impacto combinado na prioridade, buildStudyCandidates(), CombinedExamProfile, buildStudyPlan(), positive(), topicReviewHealthScore(), usableMinutes(), RECOMMENDATION_WEIGHTS (+37 more)
 
 ### Community 33 - "createTopicDiagnosisService"
 Cohesion: 0.10
@@ -584,15 +589,15 @@ Nodes (44): createTopicDiagnosisService(), buildErrorProfile(), classifyAccuracy
 
 ### Community 34 - "charts.tsx"
 Cohesion: 0.06
-Nodes (52): 3. Verificação de Sobreposições (Confirmadas vs. Descartadas / Resolvidas), 16.1. Escopo e Entregas, buildErrorParetoVisual(), ErrorParetoItemVisual, ErrorParetoVisualModel, SimulationBreakdownVisualModel, SimulationSubjectBreakdownRowVisual, SimulationTrendPointVisual (+44 more)
+Nodes (51): 16.1. Escopo e Entregas, 17. Modernização Visual da Aba de Planejamento com Cores das Disciplinas, buildPlanImpactAlignmentVisual(), buildSubjectStudyDistributionVisual(), PHASE_GUIDANCE, PhaseRoadmapVisualModel, PlanImpactAlignmentRowVisual, PlanImpactAlignmentVisualModel (+43 more)
 
 ### Community 35 - "preact"
 Cohesion: 0.03
-Nodes (127): 5. Harmonização Cromática nas Listagens e Tabelas, preact, QuestionRecord, Subject, TopicStageChecklist, TopicStatus, evaluateLawRecency(), FreshVsRetryStats (+119 more)
+Nodes (106): 5. Harmonização Cromática nas Listagens e Tabelas, QuestionRecord, FreshVsRetryStats, DraftOverloadPreview, ESSAY_CRITERIA, buildSimulationBreakdownVisual(), BatchQuestionBuildResult, IdleTimerGuardianResult (+98 more)
 
 ### Community 36 - "essential-mode.ts"
-Cohesion: 0.06
-Nodes (38): Global Constraints, Modo essencial por evidência e "Estudado no dia": plano de implementação, Task 2: Decoração das análises no modo essencial, Anti-objetivos, Comportamento, Célula do mês, Dados, Decisões minhas depois da revisão do construtor (+30 more)
+Cohesion: 0.05
+Nodes (39): Task 1: Regras de liberação por evidência, Task 2: Decoração das análises no modo essencial, Anti-objetivos, Comportamento, Critérios (aprovados pela autora), Célula do mês, Dados, Decisões minhas depois da revisão do construtor (+31 more)
 
 ### Community 37 - "run-test-gate.mjs"
 Cohesion: 0.06
@@ -611,20 +616,20 @@ Cohesion: 0.07
 Nodes (30): Checkpoint 10: Crítica, Checkpoint 11: Dobras (crítica 13: 27/40; H4, H6 e H8 em 2; fica aberto), Checkpoint 13: Crítica (rodada 14: 28/40; H4 e H8 em 2; fica aberto), Checkpoint 14: Crítica (rodada 15: 27/40; fica aberto), Checkpoint 15: Crítica, Checkpoint 1: Conquistas, Checkpoint 2: Números, Checkpoint 3: Coerência (+22 more)
 
 ### Community 41 - "4. Divergências e incoerências (com evidência)"
-Cohesion: 0.07
-Nodes (27): 1. Resposta curta, 2. O que já foi resolvido desde a crítica de 11/11, 3. Inventário por subaba (demonstração), 4.10 Comparação de período parcial com período fechado, 4.11 Dois modelos de salvamento, 4.1 "Planejado" tem cinco valores para a mesma semana, 4.2 Colunas invertidas em "Distribuição entre disciplinas", 4.3 Meta de questões: três números (+19 more)
+Cohesion: 0.13
+Nodes (15): 1. Resposta curta, 2. O que já foi resolvido desde a crítica de 11/11, 3. Inventário por subaba (demonstração), 5. Repetições, 6. Utilidade por perfil, 7. Plano para enxugar, 8.1 Decisão 2: o que serve ao estudante avançado e vai para Desempenho, 8.2 O que a crítica impeccable de 14/11 acrescentou (+7 more)
 
 ### Community 42 - "backup-validator.ts"
-Cohesion: 0.14
-Nodes (30): Ciclo 3 — Central de Materiais por URL e Modo Estudo Rápido, isFiniteNonNegative(), isISODate(), isOptionalTimestamp(), isPlainObject(), isSafeId(), COVERAGE, optionalText() (+22 more)
+Cohesion: 0.08
+Nodes (45): Ciclo 3 — Central de Materiais por URL e Modo Estudo Rápido, SleepEntry, SleepQuality, isFiniteNonNegative(), isISODate(), isOptionalTimestamp(), isPlainObject(), isSafeId() (+37 more)
 
 ### Community 43 - "scrollBehavior"
-Cohesion: 0.13
-Nodes (22): goToWeeklyDecision(), scrollBehavior(), GlobalCommandPaletteProps, createSearchController(), executeCommandSpec(), filterCommandsForQuery(), mount(), openSimulationRecord() (+14 more)
+Cohesion: 0.12
+Nodes (24): goToWeeklyDecision(), scrollBehavior(), GlobalCommandPaletteProps, createSearchController(), executeCommandSpec(), filterCommandsForQuery(), mount(), openSimulationRecord() (+16 more)
 
 ### Community 44 - "gen-lib.mjs"
-Cohesion: 0.12
-Nodes (16): fgvDisciplines(), af, afBas, afEsp, anexo, at, atBas, atEsp (+8 more)
+Cohesion: 0.10
+Nodes (27): addExam(), cap(), cleanPiece(), fgvDisciplines(), fgvItems(), parseItems(), slug(), SMALL (+19 more)
 
 ### Community 45 - "exam-import-service.test.js"
 Cohesion: 0.24
@@ -635,12 +640,12 @@ Cohesion: 0.10
 Nodes (18): analysisGuide, BASE_HELP_CATEGORIES, calendarEntry, dataGuide, examGuide, first, planningCategory, planningGuide (+10 more)
 
 ### Community 47 - "build-performance-page-model.ts"
-Cohesion: 0.09
-Nodes (38): buildPerformancePageModel(), buildSubjectsMatrix(), countExcludedQuestionsInRange(), buildPerformanceSubjects(), correct(), difference(), inRange(), precision() (+30 more)
+Cohesion: 0.05
+Nodes (60): buildHeaderViewModel(), displayReadinessValue(), hasEnoughReadinessEvidence(), MIN_READINESS_FACTORS, STRUCTURAL_READINESS_FACTORS, lastWeeklyCloseReadiness(), buildPerformanceComparison(), classify() (+52 more)
 
 ### Community 48 - "utils.ts"
-Cohesion: 0.08
-Nodes (33): buildProjectionEvidenceExplanation(), buildProjectionRequirements(), renderReplanProposal(), renderDecisionExplanation(), descriptions, EVIDENCE_STATES, formatEvidencePercent(), presentEvidence() (+25 more)
+Cohesion: 0.06
+Nodes (49): buildPerformanceExecutiveSummary(), finite(), PerformanceExecutiveSummary, Row, buildProjectionEvidenceExplanation(), buildProjectionRequirements(), renderDecisionExplanation(), descriptions (+41 more)
 
 ### Community 49 - "build-topic-intelligence.ts"
 Cohesion: 0.12
@@ -651,8 +656,8 @@ Cohesion: 0.09
 Nodes (26): impact, selection, visualFiles, all, discover(), visit(), impact, root (+18 more)
 
 ### Community 51 - "wire-dependencies.ts"
-Cohesion: 0.06
-Nodes (44): 3. Arquitetura Alvo, createAppContext(), REQUIRED_STORAGE_METHODS, createTopicHistoryService(), historyEventLocalDate(), IGNORED_ACTIVITY_TYPES, Row, ToLocalDate (+36 more)
+Cohesion: 0.05
+Nodes (41): Carregamento sob demanda, 1. Contexto e Motivação, 2.1 Distribuição de Linhas por Domínio / Responsabilidade, 2.2 Principais Anti-Patterns Diagnosticados, 2. Diagnóstico Estrutural, 3. Arquitetura Alvo, 5. Governança e Validação Contínua, Plano Diretor de Modularização do `src/app.ts` (+33 more)
 
 ### Community 52 - "wire-import-controllers.ts"
 Cohesion: 0.19
@@ -671,8 +676,8 @@ Cohesion: 0.06
 Nodes (31): 1. Gráfico de Barras Agrupadas: Planejado × Realizado por Disciplina, 1. Linha do Tempo Diária (Colunas Empilhadas), 1. Tendência Semanal da Matéria (Curva de Precisão + Colunas de Volume), 2. Barras Duplas de Alinhamento com o Edital (Plano × Impacto), 2. Distribuição de Falhas e Pareto 80/20 (Error Pareto Chart), 2. Tempo de Estudo por Disciplina (Donut Chart), 3. Barra Contínua de Capacidade Semanal e Mix Pedagógico, 3. Desempenho por Disciplina (Evolução Multilinear de Precisão) (+23 more)
 
 ### Community 56 - "ref_node_url"
-Cohesion: 0.03
-Nodes (51): esbuild, areas, evidence, files, inventory, output, read(), root (+43 more)
+Cohesion: 0.04
+Nodes (46): esbuild, areas, evidence, files, inventory, output, read(), root (+38 more)
 
 ### Community 57 - "error-notebook-engine.ts"
 Cohesion: 0.07
@@ -683,32 +688,32 @@ Cohesion: 0.10
 Nodes (18): Desvio do spec (confirmar com a autora), Foco da revisão, Restrições globais, Task 1: Política de equilíbrio e escolha do foco (domínio puro), Task 6: Snapshots com `examProfileId`, Task 8: Demonstração com duas provas e E2E, Task 9: Documentação, Várias provas-alvo — plano de implementação (+10 more)
 
 ### Community 59 - "createStudyMetricsSelectors"
-Cohesion: 0.04
-Nodes (60): Task 5: Recorte do plano pela união das provas e mapa de consumidores, Global Constraints, Task 2: "Restantes" e ritmo da prova em foco, Várias provas: foco manual — Implementation Plan, Decisões minhas, "Restantes" da prova em foco, computeRitmo(), createStudyMetricsSelectors() (+52 more)
+Cohesion: 0.07
+Nodes (33): createStudyMetricsSelectors(), addHistoryEvent(), computeStreak(), computeWeeklyHistory(), contarTopicosConcluidosNoPeriodo(), eventLocalDate(), evidenceScopeForTopic(), examEvidenceContext() (+25 more)
 
 ### Community 60 - "reconcile-daily-execution.ts"
-Cohesion: 0.19
-Nodes (21): buildDailyExecutionModel(), buildDailyPriority(), buildDailyProgress(), dailyItemEligible(), reconcileDailyExecution(), Row, scopeKey(), buildStrategicExecution() (+13 more)
+Cohesion: 0.14
+Nodes (29): buildDailyExecutionModel(), buildDailyPriority(), buildDailyProgress(), dailyItemEligible(), reconcileDailyExecution(), Row, scopeKey(), buildStrategicExecution() (+21 more)
 
-### Community 61 - "preact-render-to-string"
-Cohesion: 0.08
-Nodes (32): Diagnóstico e direção, preact-render-to-string, TopicBookmark, selectPlannedSimulationsForTodayView(), BookmarkBadge(), BookmarkBadgeProps, StackedBarPart, LedgerLine() (+24 more)
+### Community 61 - "subjects-tab-controller.ts"
+Cohesion: 0.09
+Nodes (24): TopicBookmark, TopicStageChecklist, TopicStatus, BookmarkBadge(), BookmarkBadgeProps, SUBJECTS_SUBTAB_DEFS, SubjectsSubtabKey, SubjectsSubtabsNav() (+16 more)
 
 ### Community 62 - "guide-pages.ts"
-Cohesion: 0.12
-Nodes (28): outDir, payload, buildIndexNowPayload(), extractSitemapUrls(), runCli(), escapeHtml(), getGuidePageBySlug(), GUIDE_MAP (+20 more)
-
-### Community 63 - "learning-cycle.ts"
 Cohesion: 0.10
-Nodes (40): captureRecommendationBaseline(), captureRecommendationSnapshot(), measureRecommendationOutcome(), recommendationOutcomeConfidence(), asBoolean(), canReuseRecommendationPresentation(), completeRecommendationFeedback(), createRecommendationPresentation() (+32 more)
+Nodes (30): outDir, payload, buildIndexNowPayload(), extractSitemapUrls(), runCli(), escapeHtml(), getGuidePageBySlug(), GUIDE_MAP (+22 more)
+
+### Community 63 - "outcome-service.ts"
+Cohesion: 0.32
+Nodes (10): captureRecommendationBaseline(), captureRecommendationSnapshot(), measureRecommendationOutcome(), recommendationOutcomeConfidence(), buildDemoRecommendations(), evaluateRecommendationOutcome(), METRICS, normalizeRecommendationMetrics() (+2 more)
 
 ### Community 64 - "phase-strategy.ts"
 Cohesion: 0.13
 Nodes (25): buildPhasePlanningPreview(), scope(), createStudyPlanService(), CANDIDATE_PROFILE_LIST, CANDIDATE_PROFILES, CandidateProfileDefinition, CandidateProfileId, normalizeCandidateProfile() (+17 more)
 
 ### Community 65 - "createOnboardingModalController"
-Cohesion: 0.13
-Nodes (42): createOnboardingModalController(), applyBeginnerLevels(), applyGuidedEffortDefaults(), applyRestDayHours(), bindEvents(), closeGuidedOnboarding(), createGuidedInitialPlan(), handleOverlayClick() (+34 more)
+Cohesion: 0.20
+Nodes (30): createOnboardingModalController(), applyBeginnerLevels(), applyGuidedEffortDefaults(), applyRestDayHours(), bindEvents(), closeGuidedOnboarding(), createGuidedInitialPlan(), handleOverlayClick() (+22 more)
 
 ### Community 66 - "calculatePlanFeasibility"
 Cohesion: 0.12
@@ -716,11 +721,11 @@ Nodes (17): 2.1. Fase 1: Decisão Rápida, UX do Painel & Primeiro Uso, 2.2. Fas
 
 ### Community 67 - "buildTopicExamProfile"
 Cohesion: 0.13
-Nodes (22): Ciclo de vida da prova, Demonstração, Design, Equilíbrio: o fator `examImpact` combinado, Interface (mínimo), Migração v38 → v39, Pertinência do tópico a uma prova, Prova em foco (automática) (+14 more)
+Nodes (21): Ciclo de vida da prova, Demonstração, Design, Equilíbrio: o fator `examImpact` combinado, Interface (mínimo), Migração v38 → v39, Pertinência do tópico a uma prova, Quem usa o quê (+13 more)
 
 ### Community 68 - "Recomendações de melhorias --- StudyTrack"
-Cohesion: 0.11
-Nodes (18): 🔵 Arquitetura e qualidade, 🟡 Demo 2.0, 🟡 Design e UI, Direção estratégica, 🟡 Fechamento semanal, 🔵 Funcionalidades futuras de alto potencial, 🟠 Inteligência da Prova, 🟠 Metas e produtividade (+10 more)
+Cohesion: 0.13
+Nodes (15): 🔵 Arquitetura e qualidade, 🟡 Demo 2.0, 🟡 Design e UI, 🟡 Fechamento semanal, 🔵 Funcionalidades futuras de alto potencial, 🟠 Inteligência da Prova, 🟠 Metas e produtividade, 🟡 Navegação e UX (+7 more)
 
 ### Community 69 - "remote-sync-controller.ts"
 Cohesion: 0.16
@@ -755,12 +760,12 @@ Cohesion: 0.12
 Nodes (26): ErrorFlashcard, AddFlashcardResult, CreateFlashcardInput, buildContextKey(), decodeHtmlText(), detectCsvDelimiter(), detectFormat(), FlashcardImportFormat (+18 more)
 
 ### Community 77 - "Desempenho — inventário e regras de composição"
-Cohesion: 0.12
-Nodes (22): Contratos de migração, Definições para os primeiros três pacotes, Desempenho — inventário e regras de composição, Situação após os pacotes 4–9, buildPlanExecution(), excluded, minutes(), plannedMinutesForPlan() (+14 more)
+Cohesion: 0.07
+Nodes (39): Contratos de migração, Definições para os primeiros três pacotes, Desempenho — inventário e regras de composição, Situação após os pacotes 4–9, recentPerformance(), availableKeys(), buildReadinessEvolution(), compareReadinessSnapshots() (+31 more)
 
 ### Community 78 - "createExamMatrixController"
-Cohesion: 0.06
-Nodes (72): Transição de escopo, Task 3: `syncExamProfiles` e ciclo de vida da prova, Task 7: Tela "Minhas provas" e selo no cabeçalho, Review Focus, Task 1: Campo, regra do foco e ação, Task 3: "Pôr em foco" em Minhas provas, Task 4: Selo do cabeçalho e E2E, Abordagens (+64 more)
+Cohesion: 0.07
+Nodes (57): Task 7: Tela "Minhas provas" e selo no cabeçalho, Task 3: "Pôr em foco" em Minhas provas, applyFocusBlueprint(), blueprintFromProfile(), draftExamProfile(), ensureCatalogExamProfiles(), setExamFocusOverride(), upsertExamProfile() (+49 more)
 
 ### Community 79 - "planning-subtabs.ts"
 Cohesion: 0.14
@@ -803,12 +808,12 @@ Cohesion: 0.14
 Nodes (14): Achado que orienta o pacote 4, Auditoria de jornadas e simplificação, Consolidação da experiência — cinco perfis, Encerramento local da fase, Execução reproduzível, Interpretação das medidas, Pacote 8 — coerência do produto, Pacotes 5 a 7 — apresentação, listas e microcopy (+6 more)
 
 ### Community 91 - "weekly-close-modal-controller.ts"
-Cohesion: 0.05
-Nodes (69): buildAdherenceCloseHistory(), buildCloseComparison(), captureCloseComparisonMetrics(), number(), Row, buildPhaseComparison(), finite(), phaseOrder (+61 more)
+Cohesion: 0.07
+Nodes (49): buildAdherenceCloseHistory(), buildStrategicFocusHistory(), minutes(), percent(), Row, rowOf(), scopeKey(), validPeriod() (+41 more)
 
 ### Community 92 - "utils.ts"
 Cohesion: 0.06
-Nodes (48): buildErrorAnalysisViewModel(), ICONS, LABELS, WeeklyNotebook, ErrorReviewTopic, planErrorReviews(), PlannedErrorReview, escapeAttr (+40 more)
+Nodes (43): buildErrorAnalysisViewModel(), ICONS, LABELS, WeeklyNotebook, ErrorReviewTopic, planErrorReviews(), PlannedErrorReview, buildErrorParetoVisual() (+35 more)
 
 ### Community 93 - "wire-domain-analytics.ts"
 Cohesion: 0.17
@@ -820,15 +825,15 @@ Nodes (21): BUILTIN_BLUEPRINTS, BUILTIN_EXAM_CATALOG, PRESET_BACKED_BLUEPRINTS, 
 
 ### Community 95 - "createGoalsTabController"
 Cohesion: 0.07
-Nodes (49): buildPlanImpactAlignment(), buildWeeklyAvailability(), clampHours(), buildHandoffBlocks(), CYCLE_HANDOFF_PARAM, CYCLE_HANDOFF_STORAGE_KEY, CycleHandoff, encodeSharedCycle() (+41 more)
+Nodes (54): buildPlanImpactAlignment(), buildWeeklyAvailability(), clampHours(), buildHandoffBlocks(), CYCLE_HANDOFF_PARAM, CYCLE_HANDOFF_STORAGE_KEY, CycleHandoff, encodeSharedCycle() (+46 more)
 
 ### Community 96 - "calendar-tab-controller.ts"
-Cohesion: 0.10
-Nodes (40): buildUnifiedCalendarItems(), buildUnifiedReviews(), resolveCalendarKind(), resolveCalendarTitle(), unifiedReviewLabel(), CalendarItem, buildCalendarIcs(), compactDate() (+32 more)
+Cohesion: 0.08
+Nodes (48): buildUnifiedCalendarItems(), buildUnifiedReviews(), resolveCalendarKind(), resolveCalendarTitle(), unifiedReviewLabel(), CalendarActivityKind, CalendarItem, CalendarRecurrenceRule (+40 more)
 
 ### Community 98 - "free-tool-handoff.ts"
-Cohesion: 0.11
-Nodes (37): BaseToolHandoffDeps, ConsumeAllToolHandoffDeps, consumeAnyFreeToolHandoffFromLocation(), ConsumeHoursHandoffDeps, consumeHoursHandoffFromLocation(), consumeStoredToolPayload(), buildHoursByDayFromHandoff(), HOURS_HANDOFF_PARAM (+29 more)
+Cohesion: 0.12
+Nodes (35): BaseToolHandoffDeps, ConsumeAllToolHandoffDeps, consumeAnyFreeToolHandoffFromLocation(), ConsumeHoursHandoffDeps, consumeHoursHandoffFromLocation(), consumeStoredToolPayload(), buildHoursByDayFromHandoff(), HOURS_HANDOFF_PARAM (+27 more)
 
 ### Community 99 - "question-import-normalizer.ts"
 Cohesion: 0.14
@@ -838,9 +843,9 @@ Nodes (21): Estilo, R2 — Datas inválidas são rejeitadas (#5), createQuestion
 Cohesion: 0.15
 Nodes (13): Cobertura cara e limitações atuais, Comandos e roteamento do CI, Contrato dos gates, Estado da implementação, Estratégia de validação por risco, Funcionamento e falhas, Manifesto e verificação, Política e execução contextual (+5 more)
 
-### Community 101 - "buildRecommendationExplanation"
-Cohesion: 0.26
-Nodes (9): buildOpportunityCost(), Row, PHASES, renderAdaptiveAllocationAdvice(), renderExamPhase(), escape(), renderOpportunityCost(), escape() (+1 more)
+### Community 101 - "build-next-best-action.ts"
+Cohesion: 0.08
+Nodes (38): Ciclo 1 — Próxima Ação e Ficha Inteligente do Tópico, Contratos dos Ciclos 1, 2 e 3 — Ficha Inteligente, Identidade Canônica e Materiais, buildNextBestAction(), orderByDiagnosisQueue(), RevalidateNextBestActionInput, RevalidateNextBestActionResult, buildRecommendationExplanation(), IMPACT_SOURCE_LABELS (+30 more)
 
 ### Community 102 - "wire-analytics-and-shell-ui.ts"
 Cohesion: 0.09
@@ -848,43 +853,43 @@ Nodes (26): AchievementSessionNote, buildSessionAchievementNote(), DO_TODAY_LIMI
 
 ### Community 103 - "Fase 5 — Fluxos, clareza e confiança"
 Cohesion: 0.12
-Nodes (15): Carregamento sob demanda, DemoGenerator, loadDemoGenerator(), Checkpoint 5, F10: Modo Essencial, F11: Carregamento por aba, F1: Planejamento em sub-abas, F2: Aviso compacto (+7 more)
+Nodes (16): Avisos, confirmação e desfazer, captureUndo(), userData(), VOLATILE, Checkpoint 5, F10: Modo Essencial, F1: Planejamento em sub-abas, F2: Aviso compacto (+8 more)
 
-### Community 104 - "exam-matrix-controller.ts"
-Cohesion: 0.12
-Nodes (22): reviewExamClassification(), buildDemoExams(), buildExamMasteryMatrix(), Row, createExam(), createExamQuestion(), METHODS, validateExamQuestion() (+14 more)
+### Community 104 - "createExam"
+Cohesion: 0.38
+Nodes (7): reviewExamClassification(), buildDemoExams(), createExam(), createExamQuestion(), METHODS, validateExamQuestion(), input
 
 ### Community 105 - "activity-heatmap-models.ts"
 Cohesion: 0.15
 Nodes (22): 20. Modernização do Activity Heatmap no Padrão EasyUI (Dual Modes: Calendário e Horários 24h), ActivityCalendarHeatmapVisualModel, ActivityHoursHeatmapVisualModel, buildActivityCalendarHeatmapVisual(), buildActivityHoursHeatmapVisual(), CalendarHeatmapDayVisual, getMondayFirstWeekday(), HoursHeatmapCellVisual (+14 more)
 
 ### Community 106 - "learning-journal-engine.ts"
-Cohesion: 0.12
-Nodes (28): LearningJournalTag, buildJournalReviewProposal(), deleteLearningJournalEntry(), filterLearningJournalEntries(), LEARNING_JOURNAL_MAX_NEXT_STEP_LENGTH, LEARNING_JOURNAL_MAX_NOTE_LENGTH, LEARNING_JOURNAL_TAG_LABELS, LEARNING_JOURNAL_TAGS (+20 more)
+Cohesion: 0.11
+Nodes (30): LearningJournalTag, buildJournalReviewProposal(), deleteLearningJournalEntry(), filterLearningJournalEntries(), LEARNING_JOURNAL_MAX_NEXT_STEP_LENGTH, LEARNING_JOURNAL_MAX_NOTE_LENGTH, LEARNING_JOURNAL_TAG_LABELS, LEARNING_JOURNAL_TAGS (+22 more)
 
 ### Community 107 - "structured-content-import.ts"
 Cohesion: 0.17
 Nodes (18): clean(), compareTopic(), createStructuredContentImportService(), DIFFICULTIES, fieldLabel, finite(), headerAliases, IMPORTABLE_FIELDS (+10 more)
 
 ### Community 108 - "wire-storage-and-sync.ts"
-Cohesion: 0.04
-Nodes (65): ApprovalReadinessServiceDependencies, enterDemoMode(), exitDemoMode(), ModeStorage, readAppMode(), resetDemoMode(), StudyMetricsSelectorsDependencies, wireStorageAndSync() (+57 more)
+Cohesion: 0.05
+Nodes (48): ApprovalReadinessServiceDependencies, enterDemoMode(), exitDemoMode(), ModeStorage, readAppMode(), resetDemoMode(), StudyMetricsSelectorsDependencies, wireStorageAndSync() (+40 more)
 
 ### Community 109 - "formatDateBR"
-Cohesion: 0.09
-Nodes (38): Componentes, Fundação, Hierarquia editorial — pacotes 1–6, Pacote 6 — revisão dirigida, Pacotes 4–5 — registros e microcopy, Validação local dos pacotes 1–3, Validação local dos pacotes 4–6, Visão Geral (+30 more)
+Cohesion: 0.13
+Nodes (25): Componentes, Fundação, Hierarquia editorial — pacotes 1–6, Pacote 6 — revisão dirigida, Pacotes 4–5 — registros e microcopy, Validação local dos pacotes 1–3, Validação local dos pacotes 4–6, Visão Geral (+17 more)
 
 ### Community 110 - "renderEvidenceQuality"
-Cohesion: 0.13
-Nodes (18): buildEvidenceQuality(), buildCompositeScoreProjection(), clamp100(), CompositeScoreProjectionInput, CompositeScoreProjectionResult, GradedEssayLike, ObjectiveScoreBand, ProjectionAccuracySummary (+10 more)
+Cohesion: 0.28
+Nodes (9): buildEvidenceQuality(), escape(), renderEvidenceQuality(), renderExamIntelligence(), escape(), renderPerformanceAnalysis(), score(), escape() (+1 more)
 
 ### Community 111 - "build-sustainability-model.ts"
-Cohesion: 0.14
-Nodes (21): buildCapacityPattern(), quantile(), Row, buildCapacityReviewPreview(), buildExecutionPattern(), Row, buildSustainabilityInsights(), messages (+13 more)
+Cohesion: 0.18
+Nodes (18): buildCapacityPattern(), quantile(), Row, buildExecutionPattern(), Row, buildSustainabilityInsights(), messages, buildSustainabilityModel() (+10 more)
 
-### Community 112 - "Plano de Evolução SaaS: do lançamento ao crescimento"
-Cohesion: 0.15
-Nodes (13): 4.1 🔧 Páginas públicas de editais (`/editais/<concurso>`), 4.2 🔧 Programa de indicação, 4.3 Afiliados e mentores (antes do módulo B2B), 4.4 ✅ Micro-ferramentas gratuitas, 5.1 🟡 Painel de receita no admin, 5.2 ✅ Exportação de dados em autoatendimento (LGPD art. 18), 5.3 ✅ Página de status e central de ajuda, 5.4 ✅ Onde ficam os estudos, em palavras claras (+5 more)
+### Community 112 - "Fase 1: Fundação para vender sem medo"
+Cohesion: 0.07
+Nodes (30): 1.1 🔧 Teste de ponta a ponta do fluxo de dinheiro, 1.2 🔧 Ambiente de staging, 1.3 ✅ Monitoramento de erros e alertas, 1.4 🔧 Backup com restauração testada, 1.5 ✅ Publicação automatizada (CI/CD), 1.6 ✅ Um só estado do Pro em todas as entradas, 1.7 ✅ Ciclo escolhido preservado e total em destaque, 2.1 Funil no PostHog (primeiro, antes de mudar preço ou paywall) (+22 more)
 
 ### Community 113 - "Lista de tarefas"
 Cohesion: 0.08
@@ -931,32 +936,32 @@ Cohesion: 0.25
 Nodes (9): BookmarkResourceType, BOOKMARK_RESOURCE_TYPES, bookmarkProgress(), normalizeTopicBookmark(), text(), TYPE_LABELS, unit(), UNIT_LABELS (+1 more)
 
 ### Community 124 - "achievement-projection-history.test.js"
-Cohesion: 0.06
-Nodes (39): buildDecisionCoherenceReport(), DECISION_REASON_CODES, DECISION_REASON_LABELS, decisionReasonCode(), achievementProjectionHistory(), captureAchievementProjection(), scope(), validAchievementProjectionSnapshot() (+31 more)
+Cohesion: 0.09
+Nodes (24): achievementProjectionHistory(), captureAchievementProjection(), scope(), validAchievementProjectionSnapshot(), validPercent(), buildProjectionCloseContext(), buildProjectionPageModel(), buildProjectionTopicRisks() (+16 more)
 
 ### Community 125 - "exam-catalog.ts"
-Cohesion: 0.11
-Nodes (22): CATALOG_METADATA, clone(), CURATED_TI_TOPICS, CUTOFF_REQUIRED_TEXT, cutoffScoresFor(), enrichedSubjects, EXAM_CATALOG, isOfficialSourceUrl() (+14 more)
+Cohesion: 0.08
+Nodes (29): index, catalogDir, index, outDir, CATALOG_METADATA, catalogForExamTags(), clone(), CURATED_TI_TOPICS (+21 more)
 
-### Community 126 - "app-telemetry-coordinator.ts"
-Cohesion: 0.15
-Nodes (17): AppTelemetryAuthContext, AppTelemetryCoordinator, createAppTelemetryCoordinator(), sendToSupabase(), track(), createClientErrorReporter(), createPostHogClient(), capture() (+9 more)
+### Community 126 - "syncExamProfiles"
+Cohesion: 0.06
+Nodes (51): Transição de escopo, Task 3: `syncExamProfiles` e ciclo de vida da prova, Global Constraints, Review Focus, Task 1: Campo, regra do foco e ação, Task 2: "Restantes" e ritmo da prova em foco, Task 4: Selo do cabeçalho e E2E, Várias provas: foco manual — Implementation Plan (+43 more)
 
 ### Community 127 - "compilerOptions"
 Cohesion: 0.07
 Nodes (27): compilerOptions, allowImportingTsExtensions, allowJs, allowUnreachableCode, allowUnusedLabels, alwaysStrict, checkJs, jsx (+19 more)
 
-### Community 128 - "distribute-study-plan.ts"
-Cohesion: 0.14
-Nodes (12): ACTIVE_STATUSES, applyDailyPlanProposal(), buildDailyPlanProposal(), clampMinutes(), existingSourceKeys(), undoDailyPlanGeneration(), WEEKLY_PLAN_ITEM_REASON, PLAN_RESERVE_RATIO (+4 more)
+### Community 128 - "ref_node_assert"
+Cohesion: 0.06
+Nodes (22): ACTIVE_STATUSES, applyDailyPlanProposal(), buildDailyPlanProposal(), clampMinutes(), existingSourceKeys(), undoDailyPlanGeneration(), WEEKLY_PLAN_ITEM_REASON, PLAN_RESERVE_RATIO (+14 more)
 
 ### Community 129 - "AppState"
-Cohesion: 0.12
-Nodes (19): createAppStateStore(), enqueueSave(), enqueueStateTransaction(), flushSaves(), persistAndRender(), saveState(), scheduleSave(), loadPersistedState() (+11 more)
+Cohesion: 0.11
+Nodes (20): AppStateStoreOptions, createAppStateStore(), enqueueSave(), enqueueStateTransaction(), flushSaves(), persistAndRender(), saveState(), scheduleSave() (+12 more)
 
-### Community 130 - "vocabulary.test.js"
-Cohesion: 0.15
-Nodes (15): BuildPedagogicalMatrixOptions, classifyPedagogicalQuadrant(), PedagogicalMatrixItem, PedagogicalMatrixModel, PedagogicalQuadrant, renderPedagogicalMatrixSection(), Row, value() (+7 more)
+### Community 130 - "free-tools-calc.ts"
+Cohesion: 0.08
+Nodes (36): BOTTLENECK_CATALOG, calculateCebraspeNetScore(), calculateHoursUntilExam(), calculateQuestionGoalPlan(), calculateWeightedExamScore(), CebraspeScoreInput, CebraspeScoreResult, clampNumber() (+28 more)
 
 ### Community 131 - "scripts"
 Cohesion: 0.07
@@ -964,7 +969,7 @@ Nodes (29): scripts, build, build:prod, check, check:all, check:bundle, check:fo
 
 ### Community 132 - "tool-pages.ts"
 Cohesion: 0.22
-Nodes (14): examPresets, outDir, buildExamWeightPresets(), escapeHtml(), getToolPageBySlug(), renderToolHead(), renderToolIndexHtml(), renderToolPageHtml() (+6 more)
+Nodes (14): examPresets, outDir, EDITAL_PAGE_IDS, buildExamWeightPresets(), escapeHtml(), getToolPageBySlug(), renderToolHead(), renderToolIndexHtml() (+6 more)
 
 ### Community 133 - "delegated-actions-registry.ts"
 Cohesion: 0.16
@@ -983,16 +988,16 @@ Cohesion: 0.19
 Nodes (3): createMockEnvironment(), MockClassList, MockElement
 
 ### Community 137 - "build-cockpit-sidebar-view-model.ts"
-Cohesion: 0.20
-Nodes (15): 5. Histórico e Conclusão das Fases, 23. Reestruturação do Cockpit da Visão Geral em 3 Camadas Simétricas & Heatmap GitHub Full-Width, CockpitSidebarSources, CockpitSidebarViewModel, ConsistencyMiniHeatmapData, MiniHeatmapDay, MONTH_NAMES, ReviewLoadDay (+7 more)
+Cohesion: 0.16
+Nodes (17): 5. Histórico e Conclusão das Fases, 23. Reestruturação do Cockpit da Visão Geral em 3 Camadas Simétricas & Heatmap GitHub Full-Width, CockpitSidebarSources, CockpitSidebarViewModel, ConsistencyMiniHeatmapData, MiniHeatmapDay, MONTH_NAMES, ReviewLoadDay (+9 more)
 
 ### Community 138 - "formatDecimal"
-Cohesion: 0.12
-Nodes (25): formatDecimal(), formatDelta(), formatters, finite(), metric(), renderGapImpactChart(), Row, decimal() (+17 more)
+Cohesion: 0.09
+Nodes (36): 3. Verificação de Sobreposições (Confirmadas vs. Descartadas / Resolvidas), formatDecimal(), formatDelta(), formatters, classifyPedagogicalQuadrant(), finite(), metric(), renderGapImpactChart() (+28 more)
 
-### Community 139 - "exam-catalog-loader.ts"
-Cohesion: 0.25
-Nodes (8): createExamCatalogLoader(), ensureExamCatalog(), ensureExamPreset(), ExamCatalogLoaderOptions, ExamCatalogPresetEntry, CATALOG_VERSION, EXAM_PRESET_OPTIONS, createLoaderHarness()
+### Community 139 - "analytics.test.js"
+Cohesion: 0.10
+Nodes (24): subjectProgress(), calculateTopicCoverage(), CONFIDENCE_THRESHOLDS, confidenceLabel(), createMetricEvidence(), calculateWeightedConfidence(), summarizeStudyRecords(), calculateTopicMastery() (+16 more)
 
 ### Community 140 - "2. Divergências numéricas (mesma grandeza, valores diferentes)"
 Cohesion: 0.11
@@ -1015,20 +1020,20 @@ Cohesion: 0.16
 Nodes (14): toHtml(), BrandedEmailOptions, sanitizeHref(), base64ToBytes(), constantTimeEqual(), emailStatusForEvent(), escapeHtml(), EVENT_STATUS (+6 more)
 
 ### Community 145 - "application-bootstrap.ts"
-Cohesion: 0.13
-Nodes (15): getTelemetryAccessToken(), setTelemetryTokenProvider(), ApplicationLifecycleConfig, AppRuntimeConfig, bootstrapAppRuntime(), mountTestBridge(), ProgressiveListsConfig, setupApplicationLifecycle() (+7 more)
+Cohesion: 0.06
+Nodes (45): AppTelemetryAuthContext, AppTelemetryCoordinator, createAppTelemetryCoordinator(), sendToSupabase(), track(), FIRST_OPEN_KEY, KeyValueStorage, markFirstOpen() (+37 more)
 
 ### Community 146 - "state-sync/index.ts"
 Cohesion: 0.20
 Nodes (13): ALLOWED_FLASHCARD_IMAGE_MIMES, FORBIDDEN_KEYS, hasForbiddenKey(), MAX_CHECKOUT_BODY_BYTES, MAX_FLASHCARD_IMAGE_BYTES, MAX_REQUEST_BYTES, MAX_STATE_BYTES, parsePushBody() (+5 more)
 
 ### Community 147 - "utils.ts"
-Cohesion: 0.06
-Nodes (74): PreparationLink, PreparationReading, formatInteger(), formatPercent(), formatPoints(), renderMetricCard(), clamp(), renderBeforeAfterChart() (+66 more)
+Cohesion: 0.07
+Nodes (73): formatInteger(), formatPercent(), formatPoints(), pluralize(), renderMetricCard(), formatStudyMinutes(), clamp(), renderBeforeAfterChart() (+65 more)
 
-### Community 148 - "capturePlanPriority"
-Cohesion: 0.29
-Nodes (7): buildWeeklyCloseActionProposal(), createWeeklyCloseController(), capturePlanPriority(), numeric(), PLAN_PRIORITY_POLICY_VERSION, PLAN_PRIORITY_THRESHOLD, setup()
+### Community 148 - "captureTopicPriorityProfile"
+Cohesion: 0.16
+Nodes (16): buildPriorityHistory(), number(), buildWeeklyCloseActionProposal(), createWeeklyCloseController(), capturePlanPriority(), numeric(), PLAN_PRIORITY_POLICY_VERSION, PLAN_PRIORITY_THRESHOLD (+8 more)
 
 ### Community 149 - "apply-recovery-plan.ts"
 Cohesion: 0.23
@@ -1056,11 +1061,11 @@ Nodes (25): clearCachedProfile(), createSaaSAuthService(), buildSupabaseHeaders(
 
 ### Community 155 - "demo-generator.ts"
 Cohesion: 0.06
-Nodes (53): addDemoEssays(), buildDemoReviews(), buildDemoSimulations(), clamp(), stamp(), BuildDemoFlashcardOptions, buildDemoFlashcards(), RAW_DEMO_CARDS (+45 more)
+Nodes (48): addDemoEssays(), buildDemoReviews(), buildDemoSimulations(), clamp(), stamp(), BuildDemoFlashcardOptions, buildDemoFlashcards(), RAW_DEMO_CARDS (+40 more)
 
 ### Community 156 - "Plano: Desempenho que responde "como estou" e "como melhoro""
-Cohesion: 0.08
-Nodes (25): 10. Pendências fora da Fase 5 (levantadas em 10/11/2026), 11. Fase 5 (crítica final, 10/11/2026): 27/40, meta de 32 não atingida, 12. Lote P2 e distill (10/11/2026, sem commit), 1. Onde estamos, 2. Análise das personas, 4. Como deixar Desempenho analítico e ligado ao planejamento, 5. Tarefas, 6. Ordem e dependências (+17 more)
+Cohesion: 0.07
+Nodes (26): 10. Pendências fora da Fase 5 (levantadas em 10/11/2026), 11. Fase 5 (crítica final, 10/11/2026): 27/40, meta de 32 não atingida, 12. Lote P2 e distill (10/11/2026, sem commit), 1. Onde estamos, 2. Análise das personas, 4. Como deixar Desempenho analítico e ligado ao planejamento, 5. Tarefas, 6. Ordem e dependências (+18 more)
 
 ### Community 157 - "readiness-score.ts"
 Cohesion: 0.19
@@ -1075,28 +1080,28 @@ Cohesion: 0.12
 Nodes (14): ATU, BANC, BB, cat, COMP, counts, EN, EST (+6 more)
 
 ### Community 160 - "simulation-pacing.ts"
-Cohesion: 0.48
-Nodes (5): analyzeSimulationTimeCost(), round1(), SimulationTimeCost, SimulationTimePatternSummary, summarizeSimulationTimePatterns()
+Cohesion: 0.39
+Nodes (6): SimulationRecord, analyzeSimulationTimeCost(), round1(), SimulationTimeCost, SimulationTimePatternSummary, summarizeSimulationTimePatterns()
 
 ### Community 161 - "adaptive-planning.ts"
-Cohesion: 0.06
-Nodes (57): buildStrategicAchievements(), buildWeeklyStrategicFocus(), seconds(), buildExamDataQuality(), buildExamMatrix(), byName(), options(), percentage() (+49 more)
+Cohesion: 0.07
+Nodes (51): buildStrategicAchievements(), buildWeeklyStrategicFocus(), seconds(), buildExamDataQuality(), buildExamMatrix(), byName(), options(), percentage() (+43 more)
 
 ### Community 162 - "ui-primitives-astryx.test.js"
-Cohesion: 0.03
-Nodes (101): GlobalCommandPalette(), collectVisibleCommandItems(), CommandPalette(), CommandPaletteContext, CommandPaletteContextValue, CommandPaletteEmpty(), CommandPaletteEmptyProps, CommandPaletteFooter() (+93 more)
+Cohesion: 0.04
+Nodes (87): GlobalCommandPalette(), collectVisibleCommandItems(), CommandPalette(), CommandPaletteContext, CommandPaletteContextValue, CommandPaletteEmpty(), CommandPaletteFooter(), CommandPaletteFooterProps (+79 more)
 
 ### Community 163 - "createPerformanceTabController"
 Cohesion: 0.22
 Nodes (14): buildShiftEnergyViewModel(), compareStudyBySleep(), applyScale(), fitCharts(), isFittable(), watchCharts(), watched, renderProgressChart() (+6 more)
 
 ### Community 164 - "undoable.ts"
-Cohesion: 0.15
-Nodes (4): configureUndo(), UndoDeps, createMockDom(), createMockDom()
+Cohesion: 0.09
+Nodes (5): configureUndo(), UndoDeps, createMockDom(), createMockDom(), createMockDom()
 
-### Community 165 - "Fase 9: Desacoplamento Analítico, Planejamento & Fechamento Semanal — CONCLUÍDA ✅"
-Cohesion: 0.24
-Nodes (15): Fase 9: Desacoplamento Analítico, Planejamento & Fechamento Semanal — CONCLUÍDA ✅, confirmWeeklyCloseActions(), previewWeeklyCloseActions(), toggleWeeklyPriority(), createDashboardHeatmapController(), bindHeatmapKeys(), getStreakView(), heatmapTooltip() (+7 more)
+### Community 165 - "readiness-overview.tsx"
+Cohesion: 0.12
+Nodes (21): buildCompositeScoreProjection(), clamp100(), CompositeScoreProjectionInput, CompositeScoreProjectionResult, GradedEssayLike, ObjectiveScoreBand, ProjectionAccuracySummary, AnyRecord (+13 more)
 
 ### Community 166 - "select-affected-tests.mjs"
 Cohesion: 0.12
@@ -1115,8 +1120,8 @@ Cohesion: 0.10
 Nodes (11): CloudPullResult, CloudPushResult, CloudSaaSConfig, CloudVersionItem, CloudVersionResult, LAST_SYNCED_KEY, PENDING_SYNC_KEY, ReconcileOptions (+3 more)
 
 ### Community 170 - "app-state.js"
-Cohesion: 0.12
-Nodes (11): reopenWithStorage(), seed(), seedBbAndCaixaProfiles(), seedProPlan(), waitForAppReady(), waitForImportReady(), openExamImport(), openStableDemo() (+3 more)
+Cohesion: 0.15
+Nodes (7): reopenWithStorage(), seed(), seedBbAndCaixaProfiles(), seedProPlan(), waitForAppReady(), waitForImportReady(), prepare()
 
 ### Community 171 - "Consolidação da experiência — ciclo iniciado em c28b51d"
 Cohesion: 0.14
@@ -1148,23 +1153,23 @@ Nodes (11): Design System: Extrato de Estudos — Cada estudo soma, Encerramento
 
 ### Community 178 - "pip-timer-controller.ts"
 Cohesion: 0.11
-Nodes (20): Testes, DocumentPictureInPicture, buildTimerMiniView(), BuildTimerMiniViewParams, createPipTimerController(), build(), cleanup(), close() (+12 more)
+Nodes (21): Testes, DocumentPictureInPicture, buildTimerMiniView(), BuildTimerMiniViewParams, createPipTimerController(), build(), cleanup(), close() (+13 more)
 
 ### Community 179 - "createGuidedTourController"
 Cohesion: 0.15
 Nodes (34): EXAM_DATE_SHORTCUTS, trackOnboardingStep(), closeTour(), createGuidedTourState(), ESSENTIAL_TOUR_STEPS, GUIDED_TOUR_STEPS, GuidedTourState, NEW_USER_TOUR_STEPS (+26 more)
 
 ### Community 180 - "study-timer-runtime-controller.ts"
-Cohesion: 0.20
-Nodes (15): renderActiveStudyTimerNotice(), ActiveTimerData, activeTimerMatchesRecommendation(), advanceGuidedStrategyStep(), computeTimerSeconds(), createTimerController(), pause(), reset() (+7 more)
+Cohesion: 0.15
+Nodes (19): ActiveTimerData, activeTimerMatchesRecommendation(), advanceGuidedStrategyStep(), computeTimerSeconds(), createTimerController(), pause(), reset(), restore() (+11 more)
 
 ### Community 181 - "build-prod.mjs"
 Cohesion: 0.16
 Nodes (10): buildProductionDist(), cloudflareHeaders(), collectFilesRecursively(), distRoot, projectRoot, ROOT_FILES, skipCompile, SRC_RUNTIME_FILES (+2 more)
 
-### Community 182 - "expectNoPageOverflow"
-Cohesion: 0.42
-Nodes (6): assertHistoryPreserved(), capacity(), getState(), prepare(), buildStrategicCycleFixture(), STRATEGIC_CYCLE_TODAY
+### Community 182 - "openPlanningSubtab"
+Cohesion: 0.18
+Nodes (9): openPlanningSubtab(), selectSubjectCombobox(), withPixelAlignedCapture(), assertHistoryPreserved(), capacity(), getState(), prepare(), buildStrategicCycleFixture() (+1 more)
 
 ### Community 183 - "Testes"
 Cohesion: 0.50
@@ -1180,7 +1185,7 @@ Nodes (11): Accessibility & Inclusion, Brand Commitments, Capabilities and Const
 
 ### Community 186 - "createStudyTimerViewController"
 Cohesion: 0.13
-Nodes (24): formatDuration(), shortTopicName(), ActiveTimerState, formatTimerTitle(), createStudyTimerViewController(), getSelectedSubjectId(), populateTimerContextControls(), populateTimerTopicSelect() (+16 more)
+Nodes (21): shortTopicName(), ActiveTimerState, createStudyTimerViewController(), getSelectedSubjectId(), populateTimerContextControls(), populateTimerTopicSelect(), renderGuidedStrategy(), renderSubjectCombobox() (+13 more)
 
 ### Community 187 - "compilerOptions"
 Cohesion: 0.18
@@ -1195,8 +1200,8 @@ Cohesion: 0.16
 Nodes (15): createDialogFeedback(), flashSaved(), hideDeclarativeToast(), renderToast(), showActionToast(), showConfirm(), showInteractiveToast(), showPrompt() (+7 more)
 
 ### Community 190 - "session-history-controller.ts"
-Cohesion: 0.07
-Nodes (36): Fase 8: Desacoplamento do Hub de Execução Diária & Onboarding — CONCLUÍDA ✅, openPerformanceSection(), buildSessionHistoryPresentation(), renderStudySessionRead(), SESSION_TYPE_ICONS, sessionTypeIcon(), filterStudySessions(), groupStudySessionsByDate() (+28 more)
+Cohesion: 0.08
+Nodes (34): Fase 8: Desacoplamento do Hub de Execução Diária & Onboarding — CONCLUÍDA ✅, buildSessionHistoryPresentation(), renderStudySessionRead(), SESSION_TYPE_ICONS, sessionTypeIcon(), filterStudySessions(), groupStudySessionsByDate(), Row (+26 more)
 
 ### Community 191 - "public-legal-pages.ts"
 Cohesion: 0.22
@@ -1211,12 +1216,12 @@ Cohesion: 0.10
 Nodes (21): 1. Acesso Direto por Parâmetros de URL (Deep-Linking Nativo), 2. Acesso ao Painel Admin pelo Menu do Usuário (Header / Avatar), 3. Como Promover um Usuário a Administrador (Passo a Passo), 4. Arquitetura de Segurança e Defesa em Profundidade, 6.1. Configuração do Supabase (PostgreSQL, RLS e Edge Functions), 6.2. Configuração do Clerk (Autenticação, JWT Template e Avatar), 6.3. Configuração da AbacatePay (Gateway Híbrido PIX & Cartão), 6.4. Configuração do Cliente Frontend (`window.APP_CONFIG`) (+13 more)
 
 ### Community 197 - "Superfícies e plataformas de regressão visual"
-Cohesion: 0.10
-Nodes (20): Atualização das referências após auditoria tipográfica e de contraste (`f1bbf09` / `bf12d2e`), Atualização das referências após clarify, distill, harden e layout (2026-11-02), Atualização das referências após typeset e layout pós-crítica (2026-10-31), Atualização das referências Windows após adoção da Grade Híbrida de 8 Pontos (11/11/2026), Auditoria visual de novembro de 2026, Cascata `@layer legacy` e Onda 4 de primitivos (11/11/2026), Consolidação da experiência — captura de sustentabilidade, Encerramento da consolidação — aderência (+12 more)
+Cohesion: 0.12
+Nodes (17): Atualização das referências após auditoria tipográfica e de contraste (`f1bbf09` / `bf12d2e`), Atualização das referências após clarify, distill, harden e layout (2026-11-02), Atualização das referências após typeset e layout pós-crítica (2026-10-31), Auditoria visual de novembro de 2026, Cascata `@layer legacy` e Onda 4 de primitivos (11/11/2026), Consolidação da experiência — captura de sustentabilidade, Encerramento da consolidação — aderência, Plataforma oficial de comparação de pixels (+9 more)
 
-### Community 198 - "ref_node_assert"
-Cohesion: 0.05
-Nodes (36): buildTopicScopeIndex(), snapshotEvidenceScopes(), topicIdOf(), buildResultGoalsViewModel(), number(), createGuidedStudyService(), GUIDED_STUDY_VERSION, createQuestionController() (+28 more)
+### Community 198 - "collection-repository.ts"
+Cohesion: 0.13
+Nodes (19): createReviewService(), REVIEW_TYPES, reviewTypeForDays(), Row, cleanName(), createSubjectService(), DEFAULT_SUBJECT_NAMES, CollectionRepository (+11 more)
 
 ### Community 199 - "Plano consolidado de implementação — Extrato de Estudos"
 Cohesion: 0.08
@@ -1235,12 +1240,12 @@ Cohesion: 0.14
 Nodes (22): parseLegalQueryParam(), FIRST_ACCESS_STORAGE_KEY, FirstAccessEvaluationOptions, isFirstAccessSession(), LEGACY_FIRST_ACCESS_STORAGE_KEY, markFirstAccessDismissed(), createFirstAccessModalController(), bindGlobalTriggers() (+14 more)
 
 ### Community 203 - "Operação do SaaS: staging, publicação, alertas e backup"
-Cohesion: 0.18
-Nodes (10): 1. Staging com branch do Supabase (item 1.2), 2. Teste do fluxo de dinheiro (item 1.1), 3. Publicação (item 1.5), 4. Alertas (item 1.3), 5. Backup e restauração (item 1.4), 6. Redirecionamento `www` → domínio raiz (301), 7. Checklist de Deploy Backend & Smoke Test D-Zero (Sprint 2), A cada teste (antes de uma migração ou de mexer em pagamento) (+2 more)
+Cohesion: 0.12
+Nodes (16): 1. Staging com branch do Supabase (item 1.2), 2. Teste do fluxo de dinheiro (item 1.1), 3. Publicação (item 1.5), 4. Alertas (item 1.3), 5. Backup e restauração (item 1.4), 6. Redirecionamento `www` → domínio raiz (301), 7. Checklist de Deploy Backend & Smoke Test D-Zero (Sprint 2), 8. Funil Orgânico (PostHog) & Indexação (Search Console / Bing) — Sprint 3 (+8 more)
 
 ### Community 204 - "strategic.ts"
-Cohesion: 0.22
-Nodes (13): buildExamTodaySignals(), ExamTodaySignals, Row, buildRangeCellProps(), dateBR(), decimalBR(), ExamTodaySignalsView(), renderExamTodaySignals() (+5 more)
+Cohesion: 0.19
+Nodes (14): buildExamTodaySignals(), ExamTodaySignals, Row, PROJECTION_EVIDENCE_POLICY, buildRangeCellProps(), dateBR(), decimalBR(), ExamTodaySignalsView() (+6 more)
 
 ### Community 205 - "Decisões do usuário (bloqueiam tarefas marcadas)"
 Cohesion: 0.18
@@ -1255,8 +1260,8 @@ Cohesion: 0.17
 Nodes (16): ENERGY_LEVEL_VALUES, finiteOrNull(), FOCUS_LEVEL_VALUES, isLocalDate(), nonNegative(), nonNegativeInteger(), normalizeStudySession(), normalizeStudySessions() (+8 more)
 
 ### Community 208 - "wire-analytics-and-shell-ui.ts"
-Cohesion: 0.12
-Nodes (23): buildDiagnosisPageModel(), buildNextBestAction(), RevalidateNextBestActionInput, RevalidateNextBestActionResult, buildReviewDebt(), clamp(), generateDiagnosis(), wireAnalyticsAndShellUi() (+15 more)
+Cohesion: 0.11
+Nodes (25): buildPreparationSignals(), count(), inRange(), Row, totals(), buildDiagnosisPageModel(), buildReviewDebt(), clamp() (+17 more)
 
 ### Community 209 - "correios-2024.mjs"
 Cohesion: 0.09
@@ -1266,57 +1271,57 @@ Nodes (16): AN, analista, anBase, anBasicos, CART, cartBlocks, cartDs, carteiro 
 Cohesion: 0.11
 Nodes (23): Ideia 1 — Cartão de Crédito com Recorrência Automática e Parcelamento em 12x, ABACATEPAY_V2_URL, buildCheckoutBody(), buildRecurringSubscriptionBody(), cancelProviderSubscription(), createProCheckout(), ensureProviderCoupon(), Envelope (+15 more)
 
-### Community 211 - "report-template.ts"
-Cohesion: 0.15
-Nodes (24): summarizeRecommendationHistory(), printStrategicReport(), buildStrategicReport(), inPeriod(), ReportDiagnosis, ReportPeriodInput, reportToday(), resolveReportPeriod() (+16 more)
+### Community 211 - "report-data.ts"
+Cohesion: 0.05
+Nodes (52): createExamCatalogLoader(), ensureExamCatalog(), ensureExamPreset(), ExamCatalogLoaderOptions, ExamCatalogPresetEntry, buildRecommendationOutcomeAudit(), resultOf(), Row (+44 more)
 
 ### Community 212 - "addLocalDays"
 Cohesion: 0.06
-Nodes (56): 2. Invariantes Protegidas, Auditoria de datas, Datas civis, Instantes absolutos, Regra para novas alterações, buildCockpitSidebarViewModel(), groupStrategicTimeline(), localLabel() (+48 more)
+Nodes (59): 2. Invariantes Protegidas, Auditoria de datas, Datas civis, Instantes absolutos, Regra para novas alterações, buildCockpitSidebarViewModel(), buildStudyTimeViewModel(), daySpan() (+51 more)
 
 ### Community 213 - "build-volatile-mastery-view-model.ts"
-Cohesion: 0.23
-Nodes (10): BuildVolatileMasteryParams, buildVolatileMasteryViewModel(), VolatileMasteryItem, VolatileMasteryViewModel, analyzeTopicVolatileMastery(), identifyVolatileTopics(), parseDayTimestamp(), QuestionEvent (+2 more)
+Cohesion: 0.29
+Nodes (8): BuildVolatileMasteryParams, buildVolatileMasteryViewModel(), VolatileMasteryItem, analyzeTopicVolatileMastery(), identifyVolatileTopics(), parseDayTimestamp(), QuestionEvent, VolatileMasteryDiagnostic
 
 ### Community 214 - "createCloudSaaSProvider"
 Cohesion: 0.19
 Nodes (27): createCloudSaaSProvider(), bindWindowEvents(), buildAuthHeaders(), buildEndpoint(), buildHeaders(), buildMediaEndpoint(), checkRemoteVersion(), currentBaseVersion() (+19 more)
 
 ### Community 215 - "build-strategic-timeline.ts"
-Cohesion: 0.11
-Nodes (25): Composição atual da aba (10/11/2026), buildPriorityHistory(), number(), buildRecoveryTimelineDetail(), minutes(), Row, trajectoryLabels, buildStrategicTimeline() (+17 more)
+Cohesion: 0.10
+Nodes (29): Composição atual da aba (10/11/2026), buildCloseComparison(), captureCloseComparisonMetrics(), number(), Row, buildRecoveryTimelineDetail(), minutes(), Row (+21 more)
 
-### Community 216 - "build-plateau-detector-view-model.ts"
-Cohesion: 0.19
-Nodes (13): BuildPlateauDetectorParams, CONFIDENCE_LABELS, PlateauTopicItem, STRATEGY_LABELS, STRATEGY_VARIANTS, buildWeeklyRollingWindows(), detectAllPlateaus(), detectTopicPlateau() (+5 more)
+### Community 216 - "ExamFitCard.tsx"
+Cohesion: 0.15
+Nodes (20): AccuracySample, BancaSubjectRow, buildExamFitAnalysis(), delta(), EXAM_FIT_MIN_QUESTIONS, EXAM_FIT_WINDOW_DAYS, ExamFitAnalysis, round1() (+12 more)
 
 ### Community 217 - "calendar-renderer.ts"
-Cohesion: 0.08
-Nodes (23): AgendaBucket, buildAgendaBuckets(), count(), describeBucket(), isEvent(), isNext7(), isOverdueItem(), isPending() (+15 more)
+Cohesion: 0.13
+Nodes (17): AgendaBucket, buildAgendaBuckets(), count(), describeBucket(), isEvent(), isNext7(), isOverdueItem(), isPending() (+9 more)
 
 ### Community 218 - "createSessionModalController"
-Cohesion: 0.28
-Nodes (19): createSessionModalController(), bindEvents(), buildBookmarkState(), buildSubjectOptions(), buildTopicOptions(), clearSessionBookmarkFields(), durationError(), fillSessionBookmarkFields() (+11 more)
+Cohesion: 0.26
+Nodes (20): formatTimer(), createSessionModalController(), bindEvents(), buildBookmarkState(), buildSubjectOptions(), buildTopicOptions(), clearSessionBookmarkFields(), durationError() (+12 more)
 
-### Community 219 - "sleep-log.ts"
-Cohesion: 0.21
-Nodes (10): SleepEntry, SleepQuality, recordSleep(), SLEEP_LABELS, SLEEP_MIN_DAYS, SLEEP_QUALITIES, SleepGroup, SleepCheckin() (+2 more)
+### Community 219 - "onboarding-renderer.ts"
+Cohesion: 0.18
+Nodes (15): BLOCKED_REASONS, entryStepLabels, guidedProfileHintText(), HintRatios, onboardingNextLabel(), presetCategoryLabel(), PresetOptionSummary, renderGroupedPresetOptions() (+7 more)
 
 ### Community 220 - "Fase 9: Correções das críticas 8 e 9"
 Cohesion: 0.07
-Nodes (32): Arquitetura, Auditoria final da modularização, Build e verificações, Ciclo de estabilização, Cockpit Panorâmico (Visão Geral), Contrato de ação de estudo, Fluxo de dependências, Persistência (+24 more)
+Nodes (27): Arquitetura, Auditoria final da modularização, Build e verificações, Ciclo de estabilização, Cockpit Panorâmico (Visão Geral), Contrato de ação de estudo, Fluxo de dependências, Persistência (+19 more)
 
 ### Community 221 - "Spec: modo-sessao"
-Cohesion: 0.10
-Nodes (20): Pilha Tecnológica e Diretrizes Inegociáveis de Engenharia, Comandos, Critérios de sucesso, Decisões (aprovadas em 2026-10-22), Estilo, Estrutura, Fora de escopo, Limites (+12 more)
+Cohesion: 0.07
+Nodes (27): Antes de concluir uma tarefa normal, Durante a implementação, Escolha de cobertura nova, Extrato de Estudos — Governança, Engenharia e Estratégia de Testes, Integridade de Dados, Contratos e Fusos Horários, Orçamentos, Pilha Tecnológica e Diretrizes Inegociáveis de Engenharia, Quando executar Full (+19 more)
 
 ### Community 222 - "Lista de tarefas (índice; detalhes em `tasks/arquivo/todo-visual.md`)"
 Cohesion: 0.11
 Nodes (18): Ajustes à estrutura do plano, Checkpoint 0 — Decisões (sem código) — fechado em 01/11/2026, Checkpoint 1, Checkpoint 2, Checkpoint 3 (decidir quais gráficos de média e baixa prioridade entram), Checkpoint 4, Checkpoint 5, Decisões que vêm antes do código (Checkpoint 0 — fechado em 01/11/2026; só o item 8 fica para o Checkpoint 4) (+10 more)
 
 ### Community 223 - "achievement-unlocks.ts"
-Cohesion: 0.31
-Nodes (10): AchievementUnlock, AchievementUnlocks, byDate(), dateOf(), dateOfNth(), dateReaching(), inferCumulativeUnlockDates(), Row (+2 more)
+Cohesion: 0.24
+Nodes (11): AchievementUnlock, AchievementUnlocks, byDate(), dateOf(), dateOfNth(), dateReaching(), inferCumulativeUnlockDates(), Row (+3 more)
 
 ### Community 224 - "subject-target-editor-controller.ts"
 Cohesion: 0.14
@@ -1331,8 +1336,8 @@ Cohesion: 0.28
 Nodes (10): OptionalModulesDialog(), Choices, createOptionalModulesController(), apply(), init(), render(), OPTIONAL_MODULES, OptionalModuleKey (+2 more)
 
 ### Community 227 - "createStudyPlanBuilderController"
-Cohesion: 0.10
-Nodes (33): filterTopicsByExamScope(), statePlanScopeTags(), createStudyPlanBuilderController(), buildCurrentStudyPlanProposal(), calculateDailyPlanPreview(), calculateStudyPlanPreview(), cancelPhaseStrategy(), clearDailyPlanPreview() (+25 more)
+Cohesion: 0.06
+Nodes (67): Fase 9: Desacoplamento Analítico, Planejamento & Fechamento Semanal — CONCLUÍDA ✅, DEFAULT_DAILY_HOURS, isCapacityInformed(), createPhaseStrategyController(), signature(), filterTopicsByExamScope(), statePlanScopeTags(), buildWeeklyAllocationBarVisual() (+59 more)
 
 ### Community 228 - "createMasterRenderer"
 Cohesion: 0.16
@@ -1342,9 +1347,9 @@ Nodes (12): 4. Roteiro de Execução em 10 Fases (100% Concluído ✅), Fase 1: 
 Cohesion: 0.26
 Nodes (8): createKeyboardShortcutsController(), handleActionMenuClick(), handleActionMenuKeydown(), handlePrimaryActionKeydown(), handleTimerFocusKeydown(), register(), KeyboardShortcutsDocumentLike, KeyboardShortcutsOptions
 
-### Community 230 - "planning-visual-models.ts"
-Cohesion: 0.09
-Nodes (32): 17. Modernização Visual da Aba de Planejamento com Cores das Disciplinas, BuildStudyDistributionOptions, StudyDistributionModel, StudyDistributionSession, StudyDistributionSlice, SubjectMeta, buildPlanImpactAlignmentVisual(), buildSubjectStudyDistributionVisual() (+24 more)
+### Community 230 - "subjectColorOf"
+Cohesion: 0.16
+Nodes (15): BuildPedagogicalMatrixOptions, PedagogicalMatrixItem, PedagogicalMatrixModel, PedagogicalQuadrant, BuildStudyDistributionOptions, StudyDistributionModel, StudyDistributionSession, StudyDistributionSlice (+7 more)
 
 ### Community 231 - "ImageOcclusionEditor"
 Cohesion: 0.24
@@ -1359,8 +1364,8 @@ Cohesion: 0.17
 Nodes (17): fineItems(), cap(), cat, clean(), counts, eixos(), eixoSubject(), exams (+9 more)
 
 ### Community 234 - ""Fiz a prova": nota por disciplina e recursos"
-Cohesion: 0.15
-Nodes (12): Abordagens consideradas, Anti-objetivos, Cartão "Depois da prova" (Visão geral), Deixado para quem constrói, Design, "Fiz a prova": nota por disciplina e recursos, Fora do escopo, Janela "Por disciplina" (+4 more)
+Cohesion: 0.14
+Nodes (13): Abordagens consideradas, Anti-objetivos, Cartão "Depois da prova" (Visão geral), Decisões minhas depois da revisão do construtor, Deixado para quem constrói, Design, "Fiz a prova": nota por disciplina e recursos, Fora do escopo (+5 more)
 
 ### Community 235 - "Plano do dia, sugestões e metas iniciais"
 Cohesion: 0.33
@@ -1383,7 +1388,7 @@ Cohesion: 0.10
 Nodes (25): GoalsBlueprintServiceDependencies, LawRecencyInput, LawRecencyStatus, LITERAL_BANCAS, ALIASES, CANONICAL, KNOWN_BANCAS, normalizeBanca() (+17 more)
 
 ### Community 240 - "plan-execution-renderer.ts"
-Cohesion: 0.11
+Cohesion: 0.14
 Nodes (26): 1.1. Aba Planejamento (`#panel-metas` em `index.html`), 2. Fórmulas e Limiares Verificados no Código, renderPlanExecution(), escape(), fmt(), renderStrategicExecution(), assessWeekRecoverability(), buildWeekReconciliation() (+18 more)
 
 ### Community 241 - "pdf-texto.cjs"
@@ -1391,7 +1396,7 @@ Cohesion: 0.13
 Nodes (8): pdfText(), fs, [inp, out], { pdfText }, zlib, Adicionar editais ao catálogo, Fluxo, Regras que já custaram caro
 
 ### Community 242 - "mount-topic-intelligence-modal.tsx"
-Cohesion: 0.26
+Cohesion: 0.25
 Nodes (14): StudyMaterial, StudyMaterialKind, archiveStudyMaterial(), createStudyMaterial(), normalizeKind(), sanitizeMaterialUrl(), setPrimaryStudyMaterial(), STUDY_MATERIAL_KIND_LABELS (+6 more)
 
 ### Community 243 - "session-modal-controller.ts"
@@ -1403,16 +1408,16 @@ Cohesion: 0.12
 Nodes (16): devDependencies, @axe-core/playwright, @babel/core, @babel/eslint-parser, @babel/preset-react, @babel/preset-typescript, esbuild, eslint (+8 more)
 
 ### Community 245 - "build-achievement-projection.ts"
-Cohesion: 0.18
-Nodes (15): buildAchievementProjection(), percent(), buildProjectionConfidence(), buildProjectionExplanation(), buildProjectionRecovery(), ACHIEVEMENT_PROJECTION_VERSION, PROJECTION_STATUS, planFit() (+7 more)
+Cohesion: 0.17
+Nodes (16): buildAchievementProjection(), percent(), buildProjectionConfidence(), buildProjectionExplanation(), buildProjectionRecovery(), ACHIEVEMENT_PROJECTION_VERSION, PROJECTION_STATUS, planFit() (+8 more)
 
 ### Community 246 - "Sustentabilidade do planejamento"
 Cohesion: 0.22
 Nodes (9): Modelo longitudinal — pacote 2, Pacote 1 — Integridade histórica, Pacote 3 — Classificação e explicações, Pacote 4 — Fechamento e decisão, Pacote 5 — Mudanças de aderência, Pacote 6 — Desempenho e Metas, Pacote 7 — Demo e regressão integrada, Sustentabilidade do planejamento (+1 more)
 
 ### Community 247 - "Escopo analítico por concurso"
-Cohesion: 0.08
-Nodes (26): Checagem estática de tipos e compilação (TypeScript + JSDoc), Demo da trajetória e fechamento orientado à decisão, Endurecimento de tipagem estrita (TypeScript Compiler Options), Escopo analítico por concurso, Execução diária compartilhada, Experiência de decisão, Explicações e consequências das decisões, Fluxo do Edital Inteligente (+18 more)
+Cohesion: 0.13
+Nodes (15): Checagem estática de tipos e compilação (TypeScript + JSDoc), Demo da trajetória e fechamento orientado à decisão, Endurecimento de tipagem estrita (TypeScript Compiler Options), Escopo analítico por concurso, Execução diária compartilhada, Experiência de decisão, Explicações e consequências das decisões, Fluxo do Edital Inteligente (+7 more)
 
 ### Community 248 - "Spec: build-hygiene"
 Cohesion: 0.11
@@ -1426,9 +1431,9 @@ Nodes (13): basicos, basicSeg, cargoAt(), CARGOS, cat, counts, espAt, exams (+5 
 Cohesion: 0.22
 Nodes (9): Checkpoint 11, Fase 12: Dobras fechadas (enxugar, fundir, mover), Tarefa 49: Despejos de "sem evidência", Tarefa 50: Uma só explicação da projeção, Tarefa 51: Um "Como ler esta aba" por subaba, Tarefa 52: Tirar as redundâncias, Tarefa 53: Por disciplina e tempo sem repetição, Tarefa 54: Mover e normalizar (+1 more)
 
-### Community 251 - "Extrato de Estudos — Governança, Engenharia e Estratégia de Testes"
-Cohesion: 0.14
-Nodes (13): Antes de concluir uma tarefa normal, Durante a implementação, Escolha de cobertura nova, Extrato de Estudos — Governança, Engenharia e Estratégia de Testes, Integridade de Dados, Contratos e Fusos Horários, Orçamentos, Quando executar Full, Diretrizes de Tom Acolhedor e Semana Real (Pedagogia Anti-Culpa) (+5 more)
+### Community 251 - "Microcopy das análises"
+Cohesion: 0.33
+Nodes (6): Diretrizes de Tom Acolhedor e Semana Real (Pedagogia Anti-Culpa), Disclosure "Limites", Microcopy das análises, Revisão do pacote 7, Selos de janela e de evidência em Desempenho, Textos mantidos após a revisão
 
 ### Community 252 - "unmountPreact"
 Cohesion: 0.08
@@ -1438,33 +1443,33 @@ Nodes (34): buildFirstStepsMission(), FirstStepsMissionModel, hasStudyPlan(), is
 Cohesion: 0.28
 Nodes (13): Gerenciamento de Dados e Backups, createShellUiController(), getModalLayers(), initBackToTop(), initControlsPlacement(), initExecutionModeSwitchers(), initGoHomeNavigation(), initGuidedTourAndFirstSteps() (+5 more)
 
-### Community 254 - "gen-lib.mjs"
-Cohesion: 0.28
-Nodes (11): addExam(), cap(), cleanPiece(), fgvItems(), parseItems(), slug(), SMALL, STOP (+3 more)
+### Community 254 - "createClock"
+Cohesion: 0.27
+Nodes (12): buildSubjectWeeklyAccuracy(), dayNumber(), asDate(), ClockOptions, createClock(), createSubjectsController(), buildVNode(), getActiveSubjects() (+4 more)
 
-### Community 255 - "Pré-edital: cobertura, horas do mês e retenção"
-Cohesion: 0.20
-Nodes (9): Abordagens, Anti-objetivos, Decisões minhas, Design, Fora do escopo, Objetivos, Por quê, Pré-edital: cobertura, horas do mês e retenção (+1 more)
+### Community 255 - "calendar-renderer.ts"
+Cohesion: 0.08
+Nodes (23): Global Constraints, Modo essencial por evidência e "Estudado no dia": plano de implementação, Review Focus, Task 3: Resumo do que foi estudado por dia, Task 4: "Estudado" na célula, na semana e na gaveta do dia, Task 5: Documentação e gate, Abordagens, Anti-objetivos (+15 more)
 
 ### Community 256 - "createGoalsBlueprintService"
 Cohesion: 0.18
 Nodes (14): Fatiamento arquitetural do orquestrador (`src/app.ts`), Fase 10: Desacoplamento Final (Ondas 1, 2 e 3) e Purificação Definitiva do `src/app.ts` — CONCLUÍDA ✅, 28. Refinamento Impeccable da Aba Planejamento — adapt, distill, harden, clarify, layout e polish (11/11/2026), createGoalsBlueprintService(), applyTodayGoalToAllDays(), clearWeekendGoals(), deleteMetaDisciplina(), metaHoursForDate() (+6 more)
 
-### Community 257 - "build-preparation-reading.ts"
-Cohesion: 0.11
-Nodes (23): buildHeaderViewModel(), displayReadinessValue(), hasEnoughReadinessEvidence(), MIN_READINESS_FACTORS, readinessPreviewText(), STRUCTURAL_READINESS_FACTORS, lastWeeklyCloseReadiness(), buildPreparationReading() (+15 more)
+### Community 257 - "Recovery e execução diária"
+Cohesion: 0.17
+Nodes (12): Análise semanal — pacote 4, Card Hoje e sessões, Consolidação da aderência — pacotes 1 e 2, Demo e regressão — pacote 7, Desempenho — pacote 5, Fechamento e pendências recorrentes — pacote 6, Meta pessoal opcional — pacote 8, Modelo compartilhado da execução diária (+4 more)
 
 ### Community 258 - "Navegação de conteúdo e leitura dos indicadores"
 Cohesion: 0.40
 Nodes (4): Disciplinas, Navegação de conteúdo e leitura dos indicadores, Tempo e revisões, Validação
 
-### Community 259 - "study-plan-builder-controller.ts"
-Cohesion: 0.15
-Nodes (21): createPhaseStrategyController(), signature(), buildWeeklyAllocationBarVisual(), renderAllocationBar(), renderPhaseStrategy(), PlanRoadmap(), StudyPlanBuilderControllerDeps, AdaptiveHistoryEntry (+13 more)
+### Community 259 - "4. Divergências e incoerências (com evidência)"
+Cohesion: 0.17
+Nodes (12): 4.10 Comparação de período parcial com período fechado, 4.11 Dois modelos de salvamento, 4.1 "Planejado" tem cinco valores para a mesma semana, 4.2 Colunas invertidas em "Distribuição entre disciplinas", 4.3 Meta de questões: três números, 4.4 Meta de acerto por disciplina editável em dois lugares, 4.5 Metas que não conversam com o ritmo, 4.6 O plano confirmado não é o plano medido (+4 more)
 
-### Community 260 - "acquisition-context.ts"
-Cohesion: 0.24
-Nodes (10): AcquisitionContext, acquisitionEventProperties(), classifyInternalPath(), EntryOrigin, extractAcquisitionContext(), FIRST_TOUCH_STORAGE_KEY, hasStrongSignal(), KeyValueStorage (+2 more)
+### Community 260 - "stability-phase-comparison.test.js"
+Cohesion: 0.31
+Nodes (8): buildPhaseComparison(), finite(), phaseOrder, rounded(), validPhase(), display(), escape(), renderPhaseComparison()
 
 ### Community 261 - "achievement-notifier.ts"
 Cohesion: 0.30
@@ -1476,7 +1481,7 @@ Nodes (27): catalogSubjectsBeyondLimit(), catalogSubjectScore(), createEditalImp
 
 ### Community 263 - "recovery-plan.test.js"
 Cohesion: 0.16
-Nodes (13): buildRecoveryCandidates(), buildRecoveryDecisionRecord(), base(), buildRecoveryPlan(), scope(), RECOVERY_STATUS, createProjectionController(), recoveryScenario() (+5 more)
+Nodes (12): buildRecoveryCandidates(), buildRecoveryDecisionRecord(), base(), buildRecoveryPlan(), scope(), RECOVERY_STATUS, recoveryScenario(), input (+4 more)
 
 ### Community 264 - "Evidência de retenção e composição da execução"
 Cohesion: 0.40
@@ -1486,9 +1491,9 @@ Nodes (4): Evidência de retenção e composição da execução, Execução, Re
 Cohesion: 0.13
 Nodes (19): ErrorFlashcardQuestionType, normalizeFlashcardTags(), extractBancaFromHeader(), extractExplicitAnswer(), extractNormativeReferences(), extractQuestionCode(), isPureMetadataLine(), KNOWN_BANCA_SEARCH_TERMS (+11 more)
 
-### Community 266 - "buildStudyAction"
-Cohesion: 0.19
-Nodes (14): Ciclo 1 — Próxima Ação e Ficha Inteligente do Tópico, Contratos dos Ciclos 1, 2 e 3 — Ficha Inteligente, Identidade Canônica e Materiais, revalidateNextBestAction(), ACTION_LABELS, buildStudyAction(), finiteOrNull(), freezeDeep(), recommendationActionKind() (+6 more)
+### Community 266 - "product-journey-profiles.js"
+Cohesion: 0.24
+Nodes (6): AUDIT_PROFILES, AUDIT_TODAY, buildJourneyProfile(), card(), prepare(), runSession()
 
 ### Community 267 - "wire-cloud-saas-sync.ts"
 Cohesion: 0.24
@@ -1504,7 +1509,7 @@ Nodes (9): analysisContextInScope(), createAnalysisContext(), scope(), hydrateLa
 
 ### Community 270 - "progressive-list.ts"
 Cohesion: 0.04
-Nodes (71): Listas longas: paginação ou "Mostrar mais", 7.7. Desacoplamento do Gerenciamento de Dados e Backup, goToListPage(), resetRecordListLimits(), renderCollectionFooter(), renderGroupHeader(), CONTROLLER_PAGED, ControllerPagedSpec (+63 more)
+Nodes (72): Listas longas: paginação ou "Mostrar mais", 7.7. Desacoplamento do Gerenciamento de Dados e Backup, goToListPage(), resetRecordListLimits(), renderCollectionFooter(), renderGroupHeader(), CONTROLLER_PAGED, ControllerPagedSpec (+64 more)
 
 ### Community 271 - "raw-syllabus-parser.ts"
 Cohesion: 0.06
@@ -1519,16 +1524,16 @@ Cohesion: 0.16
 Nodes (14): between(), parseDisciplines(), area(), base, blocks(), cat, common, counts (+6 more)
 
 ### Community 274 - "post-exam.ts"
-Cohesion: 0.05
-Nodes (75): Aplicação: `src/application/exams/archive-post-exam-cycle.ts`, Domínio, Fase 1 — "Fiz a prova", Inteligência de Provas e acurácia histórica, Interface, Validação técnica, "Fiz a prova": nota por disciplina e recursos — Plano de implementação, Review Focus, Task 1: Domínio — detalhamento, recursos e nota ponderada (+67 more)
+Cohesion: 0.06
+Nodes (73): Aplicação: `src/application/exams/archive-post-exam-cycle.ts`, Domínio, Fase 1 — "Fiz a prova", Inteligência de Provas e acurácia histórica, Interface, Validação técnica, "Fiz a prova": nota por disciplina e recursos — Plano de implementação, Review Focus, Task 1: Domínio — detalhamento, recursos e nota ponderada (+65 more)
 
 ### Community 275 - "reviews.ts"
-Cohesion: 0.11
-Nodes (21): TopicDifficulty, DEFAULT_RETENTION_TARGET, normalizeRetentionTarget(), RETENTION_TARGETS, retentionIntervalFactor(), RetentionTarget, spacing(), AGENDA_INTERVALS (+13 more)
+Cohesion: 0.08
+Nodes (34): TopicDifficulty, PRIORITY_ALGORITHM_VERSION, EXAM_INTELLIGENCE_VERSION, count(), date(), normalizeLaw(), positiveInt(), ADAPTIVE_PLANNING_VERSION (+26 more)
 
 ### Community 276 - "createTodayTabController"
-Cohesion: 0.08
-Nodes (37): Análise semanal — pacote 4, Card Hoje e sessões, Consolidação da aderência — pacotes 1 e 2, Demo e regressão — pacote 7, Desempenho — pacote 5, Fechamento e pendências recorrentes — pacote 6, Meta pessoal opcional — pacote 8, Modelo compartilhado da execução diária (+29 more)
+Cohesion: 0.11
+Nodes (26): buildResultGoalsViewModel(), number(), buildTodayViewModel(), canGenerateAutomaticTodayPlan(), INITIAL_GOAL_VALUES, initialGoalSuggestions(), createTodayTabController(), applyDailyFocusVisibility() (+18 more)
 
 ### Community 277 - "Fase 4 — Conforto"
 Cohesion: 0.18
@@ -1539,12 +1544,12 @@ Cohesion: 0.26
 Nodes (8): calculateEvidenceConfidence(), EvidenceSimulationResult, EbbinghausSimulator(), EvidenceConfidenceSimulator(), HelpVisualData, HelpVisualProps, HelpVisualRenderer(), num()
 
 ### Community 279 - "createQuestionsTabController"
-Cohesion: 0.05
-Nodes (70): buildPlateauDetectorViewModel(), guardEntitlementLimit(), AccuracySample, BancaSubjectRow, buildExamFitAnalysis(), delta(), EXAM_FIT_MIN_QUESTIONS, EXAM_FIT_WINDOW_DAYS (+62 more)
+Cohesion: 0.08
+Nodes (50): Fase 6: Gestão de Conteúdo (Disciplinas, Editais, Questões e Simulados) — CONCLUÍDA ✅, buildPlateauDetectorViewModel(), guardEntitlementLimit(), calculateFreshVsRetryStats(), normalizeQuestionBlank(), questionErrorCount(), collectQuestionLogBancas(), DEFAULT_QUESTION_LOG_FILTERS (+42 more)
 
-### Community 280 - "Fase 1: Fundação para vender sem medo"
+### Community 280 - "Fase 2 — Ícones"
 Cohesion: 0.22
-Nodes (9): 1.1 🔧 Teste de ponta a ponta do fluxo de dinheiro, 1.2 🔧 Ambiente de staging, 1.3 ✅ Monitoramento de erros e alertas, 1.4 🔧 Backup com restauração testada, 1.5 ✅ Publicação automatizada (CI/CD), 1.6 ✅ Um só estado do Pro em todas as entradas, 1.7 ✅ Ciclo escolhido preservado e total em destaque, Fase 1: Fundação para vender sem medo (+1 more)
+Nodes (9): Atualização das referências Windows após adoção da Grade Híbrida de 8 Pontos (11/11/2026), Checkpoint 2, Fase 2 — Ícones, I1: Ícones novos + medição do bundle, I2: Ícones nos primitivos, I3: Abas e barra inferior com ícones, I4: Cronômetro, sessões, revisão e botões de criar, I5: Dados, filtros, demo e alertas (+1 more)
 
 ### Community 281 - "Análise de UI e UX: Extrato de Estudos (28/11/2026)"
 Cohesion: 0.17
@@ -1555,8 +1560,8 @@ Cohesion: 0.17
 Nodes (11): Cobertura, Consolidação de produto — pacotes 3–5, Consolidação de produto — pacotes 6–7, Estado dos pacotes 4–8, Inteligência consolidada, Pacote 1 — Estabilização, Pacote 2 — Contrato dos sinais e vocabulário, Pacote 3 — Consolidação e precedência (+3 more)
 
 ### Community 283 - "build-analytics-view-model.ts"
-Cohesion: 0.23
-Nodes (13): buildDiagnosisViewModel(), buildHeatmapViewModel(), evidenceRow(), numericValue(), presentDiagnosisItem(), Row, severityFor(), titleFor() (+5 more)
+Cohesion: 0.15
+Nodes (21): buildDiagnosisViewModel(), buildHeatmapViewModel(), evidenceRow(), numericValue(), presentDiagnosisItem(), Row, severityFor(), titleFor() (+13 more)
 
 ### Community 284 - "weekly-close-record-renderer.ts"
 Cohesion: 0.26
@@ -1578,9 +1583,13 @@ Nodes (11): batchKey(), EMAIL_BATCH_SIZE, pixReminderStage(), postBatch(), Queue
 Cohesion: 0.24
 Nodes (8): createTabRouter(), activateInitialTab(), activateTab(), activeTabName(), focusQuickQuestionEntry(), redirectLegacyHash(), registerShortcuts(), tabFromHash()
 
+### Community 289 - "docs/README.md"
+Cohesion: 0.10
+Nodes (5): Contribuindo, Fechamento e ajuda contextual, Direção estratégica, Princípio de produto, Top 10 --- Roadmap recomendado
+
 ### Community 290 - "error-card-image-store.ts"
-Cohesion: 0.08
-Nodes (23): APP_SHELL, countDue(), localToday(), remindDueReviews(), reminderKey(), reminderText(), studyNudgeText(), createIndexedDbProvider() (+15 more)
+Cohesion: 0.07
+Nodes (27): APP_SHELL, countDue(), localToday(), remindDueReviews(), reminderKey(), reminderText(), studyNudgeText(), backupFileName() (+19 more)
 
 ### Community 291 - "Plano de implementação — auditoria visual do Extrato"
 Cohesion: 0.20
@@ -1594,9 +1603,9 @@ Nodes (7): Checkpoint final, Fase 7: Visual e iniciante, Tarefa 28: Régua da Pr
 Cohesion: 0.25
 Nodes (10): buildDemoAchievementUnlocks(), dateOf(), dayNumber(), DemoState, Exam, Feedback, nth(), Session (+2 more)
 
-### Community 294 - "Fase 2: Conversão"
-Cohesion: 0.25
-Nodes (8): 2.1 Funil no PostHog (primeiro, antes de mudar preço ou paywall), 2.2 ✅ Teste grátis do Pro por 7 dias, sem cartão, 2.3 ✅ Paywall que mostra o resultado, 2.4 🔧 Plano anual em destaque, 2.5 ✅ Demo que cumpre a promessa do botão, 2.6 ✅ Linguagem e hierarquia unificadas, 2.7 ✅ "Minha assinatura" como gestão, e estados do PIX, Fase 2: Conversão
+### Community 294 - "persistent-storage.ts"
+Cohesion: 0.36
+Nodes (7): ensurePersistentStorage(), formatPersistentStorageSummary(), getPersistentStorageStatus(), PersistentStorageResult, PersistentStorageStatus, resolveStorageManager(), StorageManagerLike
 
 ### Community 295 - "error-notebook-analytics.ts"
 Cohesion: 0.19
@@ -1611,16 +1620,16 @@ Cohesion: 0.14
 Nodes (10): Capability Map: correções da revisão (sync WebDAV, importação de questões, tipagem), Comandos, Critérios de sucesso, Decisões (aprovadas em 2026-10-20), Estrutura, Fora de escopo, Limites, Objetivo (+2 more)
 
 ### Community 298 - "Auditoria de segurança — StudyTrack"
-Cohesion: 0.13
-Nodes (13): Auditoria de segurança — StudyTrack, Backend SaaS (`supabase/`, ainda não lançado), Cabeçalhos HTTP, Cache PWA, Escape de HTML, Estado atual, Pendência de CSP, Risco residual aceito: `connect-src https:` (+5 more)
+Cohesion: 0.20
+Nodes (10): Auditoria de segurança — StudyTrack, Backend SaaS (`supabase/`, ainda não lançado), Cabeçalhos HTTP, Cache PWA, Escape de HTML, Estado atual, Pendência de CSP, Risco residual aceito: `connect-src https:` (+2 more)
 
 ### Community 299 - "quick-study-engine.ts"
 Cohesion: 0.09
-Nodes (48): JurisprudenceKind, JurisprudenceRecord, LawRecord, StudyActivityType, TimerStrategy, JURISPRUDENCE_KIND_LABELS, JURISPRUDENCE_KINDS, JURISPRUDENCE_REVIEW_DAYS (+40 more)
+Nodes (47): JurisprudenceKind, JurisprudenceRecord, LawRecord, StudyActivityType, Subject, TimerStrategy, JURISPRUDENCE_KIND_LABELS, JURISPRUDENCE_KINDS (+39 more)
 
 ### Community 300 - "consolidated-signal.ts"
-Cohesion: 0.08
-Nodes (46): adaptDiagnosticSignals(), identity(), Row, rows(), scope(), strength(), archived(), buildConsolidatedSignals() (+38 more)
+Cohesion: 0.10
+Nodes (42): adaptDiagnosticSignals(), identity(), Row, rows(), scope(), strength(), archived(), buildConsolidatedSignals() (+34 more)
 
 ### Community 301 - "Fase 4 (parcial, 15/11/2026)"
 Cohesion: 0.21
@@ -1646,9 +1655,9 @@ Nodes (9): BuildStudyCopilotInput, BuildRecoveryMissionOptions, buildRecoveryMis
 Cohesion: 0.57
 Nodes (4): APP_FOOTER_SHORTCUTS, AppFooter(), AppFooterProps, mountAppFooter()
 
-### Community 307 - "final-stretch-policy.ts"
-Cohesion: 0.42
-Nodes (9): buildFinalStretchBanner(), calculateFinalStretchWeightMultiplier(), FINAL_STRETCH_RATIOS, FINAL_STRETCH_THRESHOLD_DAYS, FinalStretchTopicInput, isFinalStretchActive(), resolveEffectivePresence(), resolvePhaseRatios() (+1 more)
+### Community 307 - "product-consolidation.spec.js"
+Cohesion: 0.29
+Nodes (5): openSessionLog(), showSessions(), openStableDemo(), screenshotOptions, viewports
 
 ### Community 308 - "Desempenho: análise de conteúdo, personas e críticas, e como distribuir para subir a nota"
 Cohesion: 0.18
@@ -1663,12 +1672,12 @@ Cohesion: 0.50
 Nodes (3): Notas de corte: fontes oficiais consultadas (T25, 14/11/2026), Observações para as próximas tarefas, Por que o CNU não foi cadastrado
 
 ### Community 311 - "HtmlSlot"
-Cohesion: 0.09
-Nodes (37): Fase 4: Migração das Telas Pesadas, Matrizes e Editores para seus Respectivos Módulos de UI — CONCLUÍDA ✅, buildProjectionCalibration(), captureProjection(), projectionComposition(), Row, scope(), buildRecommendationOutcomeAudit(), resultOf() (+29 more)
+Cohesion: 0.08
+Nodes (35): Fase 4: Migração das Telas Pesadas, Matrizes e Editores para seus Respectivos Módulos de UI — CONCLUÍDA ✅, buildProjectionCalibration(), captureProjection(), projectionComposition(), Row, scope(), classifyApprovalScore(), HtmlSlot() (+27 more)
 
 ### Community 312 - "ShiftEnergyCard.tsx"
-Cohesion: 0.09
-Nodes (29): BuildShiftEnergyParams, ShiftCardItem, ShiftEnergyViewModel, buildPerformanceComparison(), classify(), COMPARISON_THRESHOLDS, metric(), rounded() (+21 more)
+Cohesion: 0.12
+Nodes (23): BuildShiftEnergyParams, ShiftCardItem, ShiftEnergyViewModel, analyzeFocusAndEnergy(), DayShift, FocusEnergyDiagnostic, resolveDayShift(), SessionEnergyRecord (+15 more)
 
 ### Community 313 - "email-templates.ts"
 Cohesion: 0.44
@@ -1694,9 +1703,9 @@ Nodes (9): CountState, createExamCountController(), ExamCountDeps, ExamCountForm
 Cohesion: 0.33
 Nodes (7): defaultStorage(), dismissFirstVisitTip(), FIRST_VISIT_TIPS, FIRST_VISIT_TIPS_KEY, readDismissed(), syncFirstVisitTip(), TipStorage
 
-### Community 319 - "decorateAdvancedReveals"
-Cohesion: 0.22
-Nodes (7): DEFAULT_DAILY_HOURS, isCapacityInformed(), decorateAdvancedReveals(), decorateReveals(), placePlanCard(), StudyPlanGuidance(), Checkpoint 2 fechado com ressalva (15/11/2026)
+### Community 319 - "build-recommendation-outcome-view-model.ts"
+Cohesion: 0.38
+Nodes (5): buildRecommendationOutcomeViewModel(), LABELS, numeric(), STATE_LABELS, STATE_MAP
 
 ### Community 320 - "performance-forecast.ts"
 Cohesion: 0.36
@@ -1711,19 +1720,19 @@ Cohesion: 0.19
 Nodes (13): cellText(), escape(), level(), options(), renderExamMatrix(), tagLabel(), computeIncidenceThreshold(), escape() (+5 more)
 
 ### Community 323 - "Plano de Publicação SaaS, SEO e Crescimento — Extrato de Estudos"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (13): 1. Situação Atual vs. O que Falta para Publicar, 2. Roteiro de Publicação em Produção (4 Fases), 3. Melhorias Recomendadas para Consolidar como SaaS, 4. Estratégias para Dar Mais Visibilidade ao Projeto, 5. Backlog Aprovado de Evolução SaaS (Próximas Entregas), Fase 1 — Fechamento Técnico e SEO Base [Concluída em Código], Fase 2 — Infraestrutura, Domínio e Deploy, Fase 3 — SEO Técnico Avançado e Indexação [Concluída] (+5 more)
 
 ### Community 324 - "Hierarquia visual do StudyTrack"
-Cohesion: 0.12
-Nodes (14): Contrato de leitura, Decisões e limites, Inventário de densidade — consolidação de produto, Inventário por área, Aplicação por pacote, Auditoria de dados densos, Central de Ajuda visual — ciclo concluído, Contratos e estados (+6 more)
+Cohesion: 0.20
+Nodes (10): Aplicação por pacote, Auditoria de dados densos, Central de Ajuda visual — ciclo concluído, Contratos e estados, Execução diária: hierarquia e estados, Hierarquia visual do StudyTrack, Mapa das áreas atuais, Níveis de informação (+2 more)
 
-### Community 326 - "build-performance-overview.ts"
-Cohesion: 0.11
-Nodes (26): recentPerformance(), availableKeys(), buildReadinessEvolution(), compareReadinessSnapshots(), finite(), labels, Row, weightsFor() (+18 more)
+### Community 326 - "product-profiles.js"
+Cohesion: 0.10
+Nodes (23): buildHistoricalReadinessMetrics(), clamp(), factor(), READINESS_SNAPSHOT_VERSION, Row, scopeKey(), buildDecisionCoherenceReport(), DECISION_REASON_CODES (+15 more)
 
 ### Community 327 - "Seleção por impacto e métricas"
-Cohesion: 0.29
+Cohesion: 0.33
 Nodes (6): Integração com os gates e CI, Mapa e dependências, Métricas, Seleção por impacto e métricas, Uso local, Validação do pacote 6
 
 ### Community 328 - "Contrato das evidências da projeção"
@@ -1738,17 +1747,17 @@ Nodes (7): buildCognitiveProfile(), COGNITIVE_CONFIDENCE_LIMITS, cognitiveConfid
 Cohesion: 0.60
 Nodes (4): subjectRadarModel(), calculateSubjectRadar(), clamp(), interpretRadar()
 
-### Community 331 - "schema.ts"
-Cohesion: 0.11
-Nodes (21): CalendarActivityKind, CalendarRecurrenceRule, EssayKind, EssayScoringMode, EssayEvolutionEntry, CALENDAR_ACTIVITY_KINDS, CALENDAR_ACTIVITY_LABELS, CALENDAR_RECURRENCE_OPTIONS (+13 more)
+### Community 331 - "13. Decisões da segunda rodada (13/11/2026) e ordem de execução"
+Cohesion: 0.29
+Nodes (7): 13. Decisões da segunda rodada (13/11/2026) e ordem de execução, Ordem nova, T1.1. Data de desbloqueio e migração, T2. Investigar se as incoerências vêm da demo ou do produto, T3. Números divergentes dentro do app, T4. Notas de corte no catálogo de editais, T5. Pesquisa de notas de corte de outros concursos
 
 ### Community 332 - "SaaSAccountIsland.tsx"
 Cohesion: 0.03
-Nodes (130): Entregue nesta rodada (Ideias 2, 3, 5 e 6), getRetentionDates(), getWeeklyShareCardData(), GetWeeklyShareCardOptions, captureReferralCodeFromLocation(), clearCapturedReferralCode(), loadCapturedReferralCode(), REFERRAL_STORAGE_KEY (+122 more)
+Nodes (126): Entregue nesta rodada (Ideias 2, 3, 5 e 6), getRetentionDates(), getWeeklyShareCardData(), GetWeeklyShareCardOptions, captureReferralCodeFromLocation(), clearCapturedReferralCode(), loadCapturedReferralCode(), REFERRAL_STORAGE_KEY (+118 more)
 
-### Community 333 - "preparation-signals.test.js"
-Cohesion: 0.31
-Nodes (8): buildPreparationSignals(), count(), inRange(), Row, totals(), questions, sessions, subjects
+### Community 333 - "8. Plano em fases"
+Cohesion: 0.29
+Nodes (7): 8. Plano em fases, Fase 1: coerência sem mudar a navegação (baixo risco), Fase 2: cortar repetições (médio risco, sem mudar rotas), Fase 3: reorganizar as abas (alto risco; muda rotas, E2E e capturas), Fase 3B: Conquistas em Hoje (detalhe na seção 11), Fase 3C: referência de ritmo com base verificável (detalhe na seção 12), Fase 4: iniciante × avançado
 
 ### Community 334 - "reviews-renderer.ts"
 Cohesion: 0.31
@@ -1759,8 +1768,8 @@ Cohesion: 0.09
 Nodes (28): dismissAlert(), reconcileAlerts(), Row, severityOrder, buildExecutiveSummary(), dropSuggestedTopic(), Row, AlertState (+20 more)
 
 ### Community 336 - "essay-scoring.ts"
-Cohesion: 0.22
-Nodes (11): calculateCebraspeEssayScore(), calculateMultibancaEssayScore(), CebraspeEssayScoreInput, CebraspeEssayScoreResult, clampScore(), EssayBancaKey, MultibancaEssayScoreInput, MultibancaEssayScoreResult (+3 more)
+Cohesion: 0.27
+Nodes (8): calculateCebraspeEssayScore(), calculateMultibancaEssayScore(), CebraspeEssayScoreInput, CebraspeEssayScoreResult, clampScore(), EssayBancaKey, MultibancaEssayScoreInput, MultibancaEssayScoreResult
 
 ### Community 338 - "ops-alert.ts"
 Cohesion: 0.20
@@ -1778,21 +1787,21 @@ Nodes (7): Checkpoint 4, Fase 4: Cortar repetições, Tarefa 13: Resumo da seman
 Cohesion: 0.25
 Nodes (7): Audit: first-use onboarding, Before and after, Findings, Four-layer alignment, Not checked, Screen seen, Surface classification
 
-### Community 342 - "state-undo.ts"
-Cohesion: 0.32
-Nodes (5): Avisos, confirmação e desfazer, captureUndo(), userData(), VOLATILE, F6: Desfazer no lugar de confirmar
+### Community 342 - "Fase 13: Números e prioridade única"
+Cohesion: 0.33
+Nodes (6): Checkpoint 13, Fase 13: Números e prioridade única, Tarefa 56: Tendência da Prontidão independente do período, Tarefa 57: Um formatador por grandeza, Tarefa 58: Um rótulo por contagem de "sem evidência", Tarefa 59: Uma prioridade só
 
 ### Community 343 - "build-next-best-action.ts"
-Cohesion: 0.18
-Nodes (13): 22. Modernização Impeccable: Migração Preact de Visão Geral/Prontidão e Extrato do Dia em Hoje, NEXT_BEST_ACTION_STATES, AlertListItem(), AnyRecord, BadgeIcon(), OverviewAlerts(), WeeklyCloseView(), renderIntelligentAlerts() (+5 more)
+Cohesion: 0.42
+Nodes (8): 22. Modernização Impeccable: Migração Preact de Visão Geral/Prontidão e Extrato do Dia em Hoje, AlertListItem(), AnyRecord, BadgeIcon(), OverviewAlerts(), WeeklyCloseView(), renderIntelligentAlerts(), renderWeeklyCloseSummary()
 
 ### Community 344 - "HelpTopicCard.tsx"
 Cohesion: 0.39
 Nodes (4): computeTopicMetadata(), TopicMetadata, HelpTopicCard(), HelpTopicCardProps
 
 ### Community 345 - "createStateMigrator"
-Cohesion: 0.04
-Nodes (90): Task 2: Tipo `ExamProfile`, normalização e migração v37 → v38, Modelo de dados (schema v39), buildMigratedUnlocks(), ExamBlueprint, ExamPriority, ExamProfile, nowISO(), PRIORITY_ALGORITHM_VERSION (+82 more)
+Cohesion: 0.05
+Nodes (77): Task 2: Tipo `ExamProfile`, normalização e migração v37 → v38, Modelo de dados (schema v39), buildMigratedUnlocks(), buildTopicScopeIndex(), snapshotEvidenceScopes(), topicIdOf(), ExamBlueprint, ExamPriority (+69 more)
 
 ### Community 346 - "7. Infraestrutura de Produção, DNS, Custom Domain e Entregabilidade"
 Cohesion: 0.40
@@ -1810,17 +1819,17 @@ Nodes (4): keepScreenOn(), requestWakeLock(), syncAgendaTabBadge(), original
 Cohesion: 0.46
 Nodes (5): renderExamImport(), renderPresetStep(), renderPreviewStep(), renderSelectionStep(), syncExamSubjectCheckboxes()
 
-### Community 351 - "announceTimerEvent"
-Cohesion: 0.36
-Nodes (4): announceAriaLive(), announceTimerEvent(), TIMER_MESSAGES, TimerEvent
+### Community 351 - "Fase 1 — Fundação visual (um PR, um commit por tarefa; snapshots só na V6)"
+Cohesion: 0.33
+Nodes (6): Checkpoint 1, Fase 1 — Fundação visual (um PR, um commit por tarefa; snapshots só na V6), V1: Tokens Sálvia + cores fixas do app.css, V2: Marca fora do CSS, V5: Botões em três níveis (4.3), V6: Documentação e snapshots
 
 ### Community 352 - "Roteiro de Auditoria Manual com NVDA — StudyTrack"
-Cohesion: 0.25
+Cohesion: 0.29
 Nodes (7): 1. Ambiente e Configuração Recomendada, 3. Roteiro Passo a Passo, 4. Registro de Ocorrências e Débitos Técnicos, Fluxo 1: Cronômetro de Estudos (`#overview-timer`), Fluxo 2: Modal de Novo Card no Caderno de Erros, Fluxo 3: Tour Guiado (`GuidedTourPopover`), Roteiro de Auditoria Manual com NVDA — StudyTrack
 
 ### Community 354 - "Tarefas: enxugar e tornar coerente a aba Desempenho"
-Cohesion: 0.05
-Nodes (37): Checkpoint 13, Checkpoint 14, Checkpoint 15, Checkpoint 16, Checkpoint 2, Checkpoint 5, Checkpoint 8, Fase 13: Números e prioridade única (+29 more)
+Cohesion: 0.06
+Nodes (31): Checkpoint 14, Checkpoint 15, Checkpoint 16, Checkpoint 2, Checkpoint 5, Checkpoint 8, Fase 14: Enxugar o Diagnóstico, Fase 15: Prioridade única (+23 more)
 
 ### Community 355 - "Fase 0 — linha de base visual da Demo"
 Cohesion: 0.29
@@ -1832,11 +1841,11 @@ Nodes (7): @clerk/localizations, attachClerkListener(), initializeClerk(), resol
 
 ### Community 357 - "decision-coherence-scenarios.test.js"
 Cohesion: 0.21
-Nodes (8): renderDailyExecution(), TYPE_LABELS, typeLabel(), minutes(), renderNextBestAction(), PlannedActionCard(), planned(), render()
+Nodes (10): NEXT_BEST_ACTION_STATES, renderDailyExecution(), renderPlannedAction(), TYPE_LABELS, typeLabel(), minutes(), renderNextBestAction(), PlannedActionCard() (+2 more)
 
 ### Community 358 - "Tarefas: Implementação visual do StudyTrack"
-Cohesion: 0.12
-Nodes (16): Checkpoint 0 — Decisões (sem código) — FECHADO em 01/11/2026, Checkpoint 2, Checkpoint 3B, Fase 2 — Ícones, Fase 3B — Gráficos aprovados no Checkpoint 3, G10: Foco profundo por turno, G11: Pareto do perfil de erros, G7: Primitivo de colunas + histórico de metas (+8 more)
+Cohesion: 0.18
+Nodes (10): Checkpoint 0 — Decisões (sem código) — FECHADO em 01/11/2026, Checkpoint 3B, Fase 3B — Gráficos aprovados no Checkpoint 3, G10: Foco profundo por turno, G11: Pareto do perfil de erros, G7: Primitivo de colunas + histórico de metas, G8: Disponibilidade semanal, Grids Analíticos de Decisão na Visão Geral (Cockpit) & Modelos Visuais nas Demais Abas (+2 more)
 
 ### Community 359 - "Roadmap Futuro de SEO (Itens 5, 7, 8 e Operação)"
 Cohesion: 0.15
@@ -1846,25 +1855,29 @@ Nodes (13): Fundações de SEO entregues (Itens 1, 2, 3, 4, 6, 9 e 10), Ideia 4 
 Cohesion: 0.22
 Nodes (9): Evoluções posteriores, P1 — Entrada guiada completa — concluído, P2 — Importador totalmente modular — concluído, P3 — Recuperação explicável — concluído, P4 — Gate de qualidade e publicação — concluído, P5 — Ações especializadas das recomendações — concluído, P6 — Fechamento semanal aplicável — concluído, Pacotes de implementação (+1 more)
 
-### Community 361 - "Plano Diretor de Modularização do `src/app.ts`"
-Cohesion: 0.33
-Nodes (6): 1. Contexto e Motivação, 2.1 Distribuição de Linhas por Domínio / Responsabilidade, 2.2 Principais Anti-Patterns Diagnosticados, 2. Diagnóstico Estrutural, 5. Governança e Validação Contínua, Plano Diretor de Modularização do `src/app.ts`
+### Community 361 - "backup-schema24-cycle.spec.js"
+Cohesion: 0.47
+Nodes (3): clearAndReload(), exportBackup(), openDataManagement()
 
 ### Community 364 - "types.ts"
 Cohesion: 0.05
 Nodes (45): Task 4: Agenda em filas rotuladas (calendário mantido), buildReviewQueueSummary(), buildTodayReviewLoad(), FLASHCARD_MINUTES, TOPIC_REVIEW_MINUTES, AdaptivePlanningEntry, Clock, DailyPlan (+37 more)
 
 ### Community 365 - "Fase 6 — Ajuste da documentação"
-Cohesion: 0.33
-Nodes (6): Como validar a documentação, Documentos a atualizar, Fase 6 — Ajuste da documentação, Onde o plano fica no repositório, historical(), v37()
+Cohesion: 0.50
+Nodes (4): Como validar a documentação, Documentos a atualizar, Fase 6 — Ajuste da documentação, Onde o plano fica no repositório
 
 ### Community 366 - "Publicação da landing e da rota /app"
 Cohesion: 0.40
 Nodes (4): Evidência local e limites, Preparação, Publicação da landing e da rota /app, Retorno
 
-### Community 368 - "first-session-timing.test.js"
-Cohesion: 0.20
-Nodes (9): 8. Funil Orgânico (PostHog) & Indexação (Search Console / Bing) — Sprint 3, 3.1 🟡 Onboarding em até 60 segundos, 3.2 ✅ E-mails de reativação, 3.3 ✅ Pesquisa de cancelamento, Fase 3: Retenção, FIRST_OPEN_KEY, KeyValueStorage, markFirstOpen() (+1 more)
+### Community 367 - "11. Onde colocar as Conquistas"
+Cohesion: 0.40
+Nodes (5): 11. Onde colocar as Conquistas, Decisão (13/11/2026): Conquistas vivem em Hoje, O papel de uma conquista, O que existe hoje, Opções avaliadas
+
+### Community 368 - "3. Divergências (o mesmo assunto, respostas diferentes)"
+Cohesion: 0.40
+Nodes (5): 3.1 "Qual é o meu ponto mais fraco?" tem quatro respostas, 3.2 Mesmas grandezas com valores, escalas e nomes diferentes, 3.3 Janelas de tempo, 3.4 Coerência interna duvidosa (conferir com dados reais), 3. Divergências (o mesmo assunto, respostas diferentes)
 
 ### Community 369 - "Massa de Teste Realista (6+ Meses de Uso)"
 Cohesion: 0.40
@@ -1883,8 +1896,8 @@ Cohesion: 0.40
 Nodes (5): dependencies, @clerk/localizations, preact, preact-render-to-string, tailwindcss
 
 ### Community 373 - "helpers.js"
-Cohesion: 0.06
-Nodes (31): @axe-core/playwright, @playwright/test, finishQuestionSession(), prepare(), SECTIONS, prepare(), activateTab(), assertCriticalResponsive() (+23 more)
+Cohesion: 0.07
+Nodes (26): @axe-core/playwright, @playwright/test, finishQuestionSession(), prepare(), SECTIONS, activateTab(), assertCriticalResponsive(), expectNoPageOverflow() (+18 more)
 
 ### Community 374 - "Plano: pendências da crítica de design (28/40)"
 Cohesion: 0.29
@@ -1907,24 +1920,24 @@ Cohesion: 0.17
 Nodes (6): Decisões de arquitetura, Grafo de dependências, Perguntas em aberto, Plano de implementação: enxugar e tornar coerente a aba Desempenho, Riscos e mitigações, Visão geral
 
 ### Community 379 - "summary"
-Cohesion: 0.15
-Nodes (13): Contrato de interação e acessibilidade, Atualização das referências após o refinamento de interface do branch `fix/theming-drift`, F1. Preservar o estado aberto das dobras, F2. Componente de selo de janela, Fase A: fundamentos, Checkpoint 1, Fase 1 — Fundação visual (um PR, um commit por tarefa; snapshots só na V6), V1: Tokens Sálvia + cores fixas do app.css (+5 more)
+Cohesion: 0.29
+Nodes (7): Contrato de interação e acessibilidade, Atualização das referências após o refinamento de interface do branch `fix/theming-drift`, F1. Preservar o estado aberto das dobras, F2. Componente de selo de janela, Fase A: fundamentos, V4: Tipografia (4.1), summary()
 
 ### Community 381 - "Fase 5 — validação visual e acessibilidade"
 Cohesion: 0.50
 Nodes (4): Comparação de referências Windows, Fase 5 — validação visual e acessibilidade, Inspeção dirigida, Limites
 
 ### Community 382 - "build-period-comparison-view-model.ts"
-Cohesion: 0.11
-Nodes (23): Global Constraints, Pré-edital: cobertura, horas do mês e retenção — Implementation Plan, Review Focus, Task 1: Função pura do resumo pré-edital, Task 2: Linha no cabeçalho da Visão geral, aggregate(), buildPeriodComparisonViewModel(), entryDate() (+15 more)
+Cohesion: 0.12
+Nodes (22): Global Constraints, Pré-edital: cobertura, horas do mês e retenção — Implementation Plan, Review Focus, Task 1: Função pura do resumo pré-edital, Task 2: Linha no cabeçalho da Visão geral, aggregate(), buildPeriodComparisonViewModel(), entryDate() (+14 more)
 
-### Community 383 - "preact"
-Cohesion: 0.06
-Nodes (36): SyllabusTriageItem, AccountMergeConflictModal(), AccountMergeConflictModalProps, CATEGORY_TABS, CloudExamCatalogModal(), ConfirmPromptModal(), ConfirmPromptModalProps, FirstAccessModal() (+28 more)
+### Community 383 - "Fase 0: Defeitos e investigação"
+Cohesion: 0.40
+Nodes (5): Checkpoint 0: Defeitos, Fase 0: Defeitos e investigação, Tarefa 1: Meta global de questões chega ao editor por disciplina, Tarefa 2: Investigar o "Distribuir nos próximos 7 dias", Tarefa 3: Corrigir a legenda invertida em "Distribuição entre disciplinas"
 
-### Community 384 - "syncDialogOpen"
-Cohesion: 1.00
-Nodes (3): createModalController(), renderDeclarativeModal(), syncDialogOpen()
+### Community 384 - "Inventário de densidade — consolidação de produto"
+Cohesion: 0.50
+Nodes (4): Contrato de leitura, Decisões e limites, Inventário de densidade — consolidação de produto, Inventário por área
 
 ### Community 385 - "Fase 6: Referência de ritmo e notas de corte"
 Cohesion: 0.29
@@ -1934,13 +1947,21 @@ Nodes (7): Checkpoint 6, Fase 6: Referência de ritmo e notas de corte, Tarefa 2
 Cohesion: 0.10
 Nodes (21): 1. Visão Geral e Propósito Pedagógico, 2. Parâmetros e Variáveis de Estado, 3.1. `again` (Errei), 3.2. `hard` (Difícil), 3.3. `good` (Bom), 3.4. `easy` (Fácil), 3.5. Meta de retenção (85%, 90% ou 95%), 3. Classificações e Regras de Agendamento (+13 more)
 
-### Community 388 - "Fase 4: Prova e metas"
-Cohesion: 0.29
-Nodes (7): Checkpoint 4: Prova e metas, Fase 4: Prova e metas, Tarefa 14: Subaba "Prova e metas" (5 → 4 subabas), Tarefa 15a: Tabela única de leitura por disciplina, com acerto contra meta em barra, Tarefa 15b: Edição na linha, lote em todas as colunas e um único salvar, Tarefa 16: Três alvos viram um no modo Essencial, Tarefa 17: Ritmo ao lado da meta de tópicos, com aviso
+### Community 387 - "Inventário da suíte de testes"
+Cohesion: 0.50
+Nodes (4): Arquivos, Inventário da suíte de testes, Sobreposições a investigar, Tempos observados
+
+### Community 388 - "12. Referência de ritmo: o que dá para afirmar sobre aprovados"
+Cohesion: 0.50
+Nodes (4): 12. Referência de ritmo: o que dá para afirmar sobre aprovados, Decisão (13/11/2026): seguir a recomendação abaixo, mantendo a referência visível (decisão 4C), O que existe de dado público (pesquisa de 13/11/2026), O que o app diz hoje
 
 ### Community 389 - "14. Deixar a aba mais visual e ajustar o tamanho dos gráficos"
 Cohesion: 0.33
 Nodes (6): 14.1 Medição dos gráficos atuais (demo, 13/11/2026), 14.2 Problemas de tamanho e leitura, 14.3 Regras de tamanho (propostas), 14.4 Gráficos novos ou trocados, por subaba, 14.5 Tarefa T6: visual e tamanho dos gráficos, 14. Deixar a aba mais visual e ajustar o tamanho dos gráficos
+
+### Community 390 - "5. O que é útil para quem"
+Cohesion: 0.50
+Nodes (4): 5. O que é útil para quem, Avançado (meses de dados, quer decidir onde mexer), Iniciante (primeiras semanas, poucos dados, quer saber o que fazer), O que as personas das críticas anteriores pediam e ainda falta
 
 ### Community 391 - "Requisitos"
 Cohesion: 0.25
@@ -1950,9 +1971,13 @@ Nodes (8): R1 — Confirmação antes de sobrescrever a nuvem (#3), R2 — Envia
 Cohesion: 0.29
 Nodes (3): prepareDemo(), prepareDiagnosisScreenshot(), screenshotOptions
 
-### Community 393 - "AGENTS.md"
-Cohesion: 0.12
-Nodes (13): Auditoria Técnica Complementar — Planejamento e Desempenho, Cobertura dirigida, Consolidação da Visão Geral e Central de Ajuda, Contratos preservados, Entregas, Fechamento local — 4 de outubro de 2026, Fechamento da fase, Gate de experiência do produto (+5 more)
+### Community 393 - "Consolidação da Visão Geral e Central de Ajuda"
+Cohesion: 0.40
+Nodes (5): Cobertura dirigida, Consolidação da Visão Geral e Central de Ajuda, Contratos preservados, Entregas, Fechamento local — 4 de outubro de 2026
+
+### Community 394 - "Gate de experiência do produto"
+Cohesion: 0.67
+Nodes (3): Fechamento da fase, Gate de experiência do produto, Integração remota
 
 ### Community 395 - "9. Plano de Excelência no Onboarding e Primeiro Uso Guiado para Iniciantes (Fases 1 a 4)"
 Cohesion: 0.33
@@ -1962,13 +1987,13 @@ Nodes (6): 9.1. Fase 1: Hero Welcome State no Dashboard & Eliminação de Links 
 Cohesion: 0.11
 Nodes (24): applyOnboardingDateShortcut(), AVAILABILITY_PRESETS, AvailabilityPreset, buildOnboardingViewModel(), calculatePlanFeasibility(), CONTENT_PATHS, ExamDateShortcut, formatWeeklyAvailabilitySummary() (+16 more)
 
+### Community 397 - "Segurança"
+Cohesion: 0.67
+Nodes (3): Dados locais, Relatar vulnerabilidades, Segurança
+
 ### Community 400 - "Fase 1: Conquistas em Hoje"
 Cohesion: 0.29
 Nodes (7): Checkpoint 1, Fase 1: Conquistas em Hoje, Tarefa 1: Registro de desbloqueio e migração 30 → 31, Tarefa 2: Aviso de conquista desbloqueada, Tarefa 3: Resultado da sessão mostra conquista ganha ou a mais perto, Tarefa 4: Subaba "Conquistas" em Hoje e redirecionamento, Tarefa 5: Marca no plano do dia
-
-### Community 402 - "build-overview-view-model.ts"
-Cohesion: 0.38
-Nodes (3): buildStudyTimeViewModel(), daySpan(), Row
 
 ### Community 404 - "help-controller.ts"
 Cohesion: 0.22
@@ -2003,7 +2028,7 @@ Cohesion: 0.40
 Nodes (4): Estratégia por fase e prévia integrada, Integração e confirmação, Política preservada, Validação local
 
 ### Community 415 - "Consolidação do ciclo estratégico"
-Cohesion: 0.33
+Cohesion: 0.40
 Nodes (5): Consolidação do ciclo estratégico, Fronteiras do código, Gate de publicação, Jornada atual, Leitura dos indicadores
 
 ### Community 416 - "fetch-all.test.js"
@@ -2021,22 +2046,22 @@ Nodes (5): buildSessionResultViewModel(), sessionEffects(), day, options, sessio
 ## Knowledge Gaps
 - **13 isolated node(s):** `@babel/core`, `@babel/preset-react`, `@babel/preset-typescript`, `@tailwindcss/cli`, `@types/node` (+8 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3586 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `preact` connect `preact` to `collapsible.tsx`, `mountPreact`, `CareerBenchmarkCard.tsx`, `smoke-money-flow.mjs`, `Icon`, `charts.tsx`, `Button`, `chartSize`, `reviews-tab-controller.ts`, `entitlements.ts`, `study-timer-runtime-controller.ts`, `learning-cycle.ts`, `study-recommendation-controller.ts`, `ErrorFlashcardFormModal.tsx`, `wire-ui-controllers.ts`, `ErrorNotebookView.tsx`, `study-candidate-service.ts`, `saas-auth-service.ts`, `free-tools-calc.ts`, `charts.tsx`, `five-features-master-plan.test.js`, `scrollBehavior`, `wire-import-controllers.ts`, `preact-render-to-string`, `guide-pages.ts`, `remote-sync-controller.ts`, `AdminDashboardView.tsx`, `error-notebook-controller.ts`, `createExamMatrixController`, `planning-subtabs.ts`, `preact-mount.ts`, `navigation-controller.test.js`, `weekly-close-modal-controller.ts`, `utils.ts`, `cloud-catalog-service.ts`, `createGoalsTabController`, `calendar-tab-controller.ts`, `free-tool-handoff.ts`, `wire-analytics-and-shell-ui.ts`, `exam-matrix-controller.ts`, `activity-heatmap-models.ts`, `wire-storage-and-sync.ts`, `formatDateBR`, `review-reminder-controller.ts`, `package.json`, `vocabulary.test.js`, `tool-pages.ts`, `clerk-login.test.js`, `build-cockpit-sidebar-view-model.ts`, `utils.ts`, `ui-primitives-astryx.test.js`, `cloud-saas-provider.ts`, `help-runtime.ts`, `usage-telemetry-service.ts`, `createGuidedTourController`, `createStudyTimerViewController`, `quick-study-engine.ts`, `session-history-controller.ts`, `public-legal-pages.ts`, `createFirstAccessModalController`, `strategic.ts`, `wire-analytics-and-shell-ui.ts`, `addLocalDays`, `build-volatile-mastery-view-model.ts`, `sleep-log.ts`, `subject-target-editor-controller.ts`, `optional-modules-controller.ts`, `ImageOcclusionEditor`, `performance-page.ts`, `plan-execution-renderer.ts`, `session-modal-controller.ts`, `unmountPreact`, `build-preparation-reading.ts`, `study-plan-builder-controller.ts`, `achievement-notifier.ts`, `exam-import-modal-controller.ts`, `progressive-list.ts`, `post-exam.ts`, `HelpTopicCard.tsx`, `createQuestionsTabController`, `build-analytics-view-model.ts`, `quick-study-engine.ts`, `HelpTopicCard.tsx`, `app-footer.test.js`, `performance-tab-controller.ts`, `HtmlSlot`, `ShiftEnergyCard.tsx`, `exam-count-controller.ts`, `SaaSAccountIsland.tsx`, `diagnostics-tab-controller.ts`, `build-next-best-action.ts`, `HelpTopicCard.tsx`, `decision-coherence-scenarios.test.js`, `types.ts`, `preact`, `onboarding-modal-controller.ts`, `help-controller.ts`?**
+- **Why does `preact` connect `preact` to `collapsible.tsx`, `mountPreact`, `CareerBenchmarkCard.tsx`, `simulations-tab-controller.ts`, `final-stretch-policy.ts`, `charts.tsx`, `Button`, `chartSize`, `reviews-tab-controller.ts`, `entitlements.ts`, `study-timer-runtime-controller.ts`, `learning-cycle.ts`, `study-recommendation-controller.ts`, `ErrorFlashcardFormModal.tsx`, `wire-ui-controllers.ts`, `ErrorNotebookView.tsx`, `study-candidate-service.ts`, `saas-auth-service.ts`, `FreeToolApp.tsx`, `charts.tsx`, `preact`, `five-features-master-plan.test.js`, `backup-validator.ts`, `scrollBehavior`, `utils.ts`, `wire-import-controllers.ts`, `subjects-tab-controller.ts`, `guide-pages.ts`, `remote-sync-controller.ts`, `AdminDashboardView.tsx`, `error-notebook-controller.ts`, `createExamMatrixController`, `planning-subtabs.ts`, `preact-mount.ts`, `navigation-controller.test.js`, `weekly-close-modal-controller.ts`, `utils.ts`, `cloud-catalog-service.ts`, `createGoalsTabController`, `calendar-tab-controller.ts`, `free-tool-handoff.ts`, `build-next-best-action.ts`, `wire-analytics-and-shell-ui.ts`, `activity-heatmap-models.ts`, `wire-storage-and-sync.ts`, `review-reminder-controller.ts`, `package.json`, `free-tools-calc.ts`, `tool-pages.ts`, `clerk-login.test.js`, `build-cockpit-sidebar-view-model.ts`, `formatDecimal`, `utils.ts`, `ui-primitives-astryx.test.js`, `readiness-overview.tsx`, `cloud-saas-provider.ts`, `help-runtime.ts`, `usage-telemetry-service.ts`, `createGuidedTourController`, `study-timer-runtime-controller.ts`, `createStudyTimerViewController`, `quick-study-engine.ts`, `session-history-controller.ts`, `public-legal-pages.ts`, `createFirstAccessModalController`, `strategic.ts`, `wire-analytics-and-shell-ui.ts`, `addLocalDays`, `ExamFitCard.tsx`, `subject-target-editor-controller.ts`, `optional-modules-controller.ts`, `createStudyPlanBuilderController`, `ImageOcclusionEditor`, `performance-page.ts`, `plan-execution-renderer.ts`, `session-modal-controller.ts`, `unmountPreact`, `achievement-notifier.ts`, `exam-import-modal-controller.ts`, `progressive-list.ts`, `post-exam.ts`, `HelpTopicCard.tsx`, `createQuestionsTabController`, `build-analytics-view-model.ts`, `quick-study-engine.ts`, `HelpTopicCard.tsx`, `app-footer.test.js`, `performance-tab-controller.ts`, `HtmlSlot`, `ShiftEnergyCard.tsx`, `exam-count-controller.ts`, `SaaSAccountIsland.tsx`, `diagnostics-tab-controller.ts`, `build-next-best-action.ts`, `HelpTopicCard.tsx`, `decision-coherence-scenarios.test.js`, `types.ts`, `onboarding-modal-controller.ts`, `help-controller.ts`?**
   _High betweenness centrality (0.128) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `Icon()` (e.g. with `Estrutura` and `createPreferencesController()`) actually correct?**
   _`Icon()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `@babel/core`, `@babel/preset-react`, `@babel/preset-typescript` to the rest of the system?**
   _13 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `app.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.048287971905179985 - nodes in this community are weakly interconnected._
-- **Why does `mountPreact()` connect `mountPreact` to `syncDialogOpen`, `build-preparation-reading.ts`, `study-plan-builder-controller.ts`, `createSubjectsTabController`, `achievement-notifier.ts`, `exam-import-modal-controller.ts`, `simulations-tab-controller.ts`, `Icon`, `charts.tsx`, `onboarding-modal-controller.ts`, `progressive-list.ts`, `reviews-tab-controller.ts`, `study-timer-runtime-controller.ts`, `post-exam.ts`, `help-controller.ts`, `study-recommendation-controller.ts`, `createTodayTabController`, `wire-ui-controllers.ts`, `createCalendarTabController`, `createQuestionsTabController`, `study-candidate-service.ts`, `createStudyTimerRuntimeController`, `build-analytics-view-model.ts`, `createPerformanceTabController`, `preact`, `Fase 9: Desacoplamento Analítico, Planejamento & Fechamento Semanal — CONCLUÍDA ✅`, `five-features-master-plan.test.js`, `scrollBehavior`, `quick-study-engine.ts`, `Fase 4 (parcial, 15/11/2026)`, `usage-telemetry-service.ts`, `app-footer.test.js`, `createGuidedTourController`, `wire-import-controllers.ts`, `performance-tab-controller.ts`, `HtmlSlot`, `createStudyTimerViewController`, `exam-count-controller.ts`, `quick-study-engine.ts`, `session-history-controller.ts`, `preact-render-to-string`, `createOnboardingModalController`, `remote-sync-controller.ts`, `createFirstAccessModalController`, `error-notebook-controller.ts`, `createExamMatrixController`, `planning-subtabs.ts`, `essay-scoring.ts`, `diagnostics-tab-controller.ts`, `createReviewsTabController`, `wire-analytics-and-shell-ui.ts`, `addLocalDays`, `preact-mount.ts`, `navigation-controller.test.js`, `createSessionModalController`, `sleep-log.ts`, `utils.ts`, `createGoalsTabController`, `calendar-tab-controller.ts`, `subject-target-editor-controller.ts`, `optional-modules-controller.ts`, `createStudyPlanBuilderController`, `wire-analytics-and-shell-ui.ts`, `Tarefas: Implementação visual do StudyTrack`, `exam-matrix-controller.ts`, `learning-journal-engine.ts`, `wire-storage-and-sync.ts`, `mount-topic-intelligence-modal.tsx`, `session-modal-controller.ts`, `review-reminder-controller.ts`, `unmountPreact`, `build-period-comparison-view-model.ts`, `preact`?**
+  _Cohesion score 0.050595238095238096 - nodes in this community are weakly interconnected._
+- **Why does `mountPreact()` connect `mountPreact` to `createSubjectsTabController`, `achievement-notifier.ts`, `exam-import-modal-controller.ts`, `simulations-tab-controller.ts`, `preact`, `charts.tsx`, `onboarding-modal-controller.ts`, `progressive-list.ts`, `reviews-tab-controller.ts`, `study-timer-runtime-controller.ts`, `post-exam.ts`, `help-controller.ts`, `study-recommendation-controller.ts`, `createTodayTabController`, `wire-ui-controllers.ts`, `createCalendarTabController`, `createQuestionsTabController`, `study-candidate-service.ts`, `createStudyTimerRuntimeController`, `build-analytics-view-model.ts`, `createPerformanceTabController`, `preact`, `five-features-master-plan.test.js`, `backup-validator.ts`, `scrollBehavior`, `quick-study-engine.ts`, `Fase 4 (parcial, 15/11/2026)`, `usage-telemetry-service.ts`, `app-footer.test.js`, `createGuidedTourController`, `wire-import-controllers.ts`, `study-timer-runtime-controller.ts`, `performance-tab-controller.ts`, `HtmlSlot`, `createStudyTimerViewController`, `exam-count-controller.ts`, `quick-study-engine.ts`, `subjects-tab-controller.ts`, `session-history-controller.ts`, `createOnboardingModalController`, `remote-sync-controller.ts`, `createFirstAccessModalController`, `error-notebook-controller.ts`, `createExamMatrixController`, `planning-subtabs.ts`, `diagnostics-tab-controller.ts`, `createReviewsTabController`, `wire-analytics-and-shell-ui.ts`, `addLocalDays`, `preact-mount.ts`, `navigation-controller.test.js`, `createSessionModalController`, `calendar-renderer.ts`, `utils.ts`, `createGoalsTabController`, `calendar-tab-controller.ts`, `subject-target-editor-controller.ts`, `optional-modules-controller.ts`, `createStudyPlanBuilderController`, `build-next-best-action.ts`, `wire-analytics-and-shell-ui.ts`, `Tarefas: Implementação visual do StudyTrack`, `learning-journal-engine.ts`, `wire-storage-and-sync.ts`, `mount-topic-intelligence-modal.tsx`, `session-modal-controller.ts`, `review-reminder-controller.ts`, `unmountPreact`, `build-period-comparison-view-model.ts`?**
   _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `mountPreact()` (e.g. with `Estrutura` and `Grids Analíticos de Decisão na Visão Geral (Cockpit) & Modelos Visuais nas Demais Abas`) actually correct?**
   _`mountPreact()` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Should `mountPreact` be split into smaller, more focused modules?**
-  _Cohesion score 0.048903508771929824 - nodes in this community are weakly interconnected._
+- **Should `collapsible.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.04272043745727956 - nodes in this community are weakly interconnected._

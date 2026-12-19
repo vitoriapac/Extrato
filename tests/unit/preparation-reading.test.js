@@ -265,6 +265,16 @@ test('leitura da preparação: com plano ativo e sem tempo planejado, a falta de
   assert.doesNotMatch(text, /Sem plano ativo/);
 });
 
+test('leitura da preparação: no 1º dia do plano, o ritmo espera o dia completo', () => {
+  const reading = buildPreparationReading({
+    nextBestAction: action({ activePlanId: 'plano-1' }),
+    weeklyBrief: { current: { plannedMinutes: 0, planFulfillmentPct: null, openDayHasPlan: true } },
+  });
+  const text = reading.evidence.join(' ');
+  assert.match(text, /depois do 1º dia completo do plano/);
+  assert.doesNotMatch(text, /Sem tempo planejado/);
+});
+
 test('uma Próxima ação só: com outro item pendente no Plano de hoje, a sugestão do diagnóstico vira apoio', () => {
   const planned = {
     subjectId: 'p',

@@ -306,6 +306,8 @@ export function buildOnboardingViewModel({
     topic: item.topicName || item.name || 'Tópico sem nome',
     minutes: Math.max(0, Number(item.minutes) || 0),
   }));
+  // A lista mostra 5; o resto vira "e mais N tópicos" para o total alocado bater com o que se lê.
+  const moreActivitiesCount = Math.max(0, sampleItems.length - firstActivities.length);
   const weeklyPlannedMinutes = (planPreview?.items || []).reduce(
     (sum: number, item: Row) => sum + Math.max(0, Number(item.minutes) || 0),
     0
@@ -428,6 +430,7 @@ export function buildOnboardingViewModel({
       : CONTENT_PATHS.map(path => ({ ...path, primary: false })),
     packsFirst: !selectedPreset,
     firstActivities,
+    moreActivitiesCount,
     weeklyPlannedMinutes,
     hasLightStarterAllocation,
     planPreviewState: planPreview?.state || null,

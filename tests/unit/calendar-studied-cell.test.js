@@ -83,7 +83,21 @@ test('dia futuro com plano diário mostra a carga planejada; dia passado não', 
       ['2026-10-06', 150],
     ]),
   }).html;
-  assert.match(html, />Plano 2h30</);
+  assert.match(html, />Plano <\/span>2h30</);
   assert.match(html, /aria-label="Dia 6, 0 pendências, plano de [^"]+"/);
-  assert.doesNotMatch(html, />Plano 1h30</);
+  assert.doesNotMatch(html, />Plano <\/span>1h30</);
+});
+
+test('hoje com estudo registrado ainda mostra o plano do dia', () => {
+  const html = renderCalendarMonth({
+    month: new Date(2026, 9, 1),
+    events: [],
+    today: '2026-10-05',
+    daysUntil: () => 0,
+    escapeHtml: String,
+    escapeAttr: String,
+    studied: new Map([['2026-10-05', summary('2026-10-05', { minutes: 0, questions: 10 })]]),
+    planned: new Map([['2026-10-05', 135]]),
+  }).html;
+  assert.match(html, />Plano <\/span>2h15</);
 });

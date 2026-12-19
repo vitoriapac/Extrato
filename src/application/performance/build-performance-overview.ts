@@ -113,7 +113,9 @@ export function buildPerformanceOverview({
   // Os dois últimos fechamentos salvos, qualquer que seja o período: a tendência da Prontidão não muda ao trocar de janela.
   const closings = readinessHistoryForScope(readinessSnapshots, activeExamTags, null, null);
   const latestClosing = closings.at(-1) || null;
-  const previousClosing = closings.at(-2) || null;
+  // Retratos do mesmo dia (ex.: antes de mudar a data e antes de confirmar o plano) não são uma tendência.
+  const previousClosing =
+    closings.filter(row => latestClosing && row.date < latestClosing.date).at(-1) || null;
   const closingComparison = compareReadinessSnapshots(previousClosing, latestClosing);
   const readinessClosingDelta =
     closingComparison.state === 'comparable' ? closingComparison.delta : null;

@@ -129,9 +129,11 @@ export function renderCalendarMonth({
       const full = study ? formatStudyDayShort(study, false) : '';
       // Dia futuro (ou hoje) sem estudo e com plano diário: mostra a carga planejada, senão a Agenda
       // fica vazia logo depois de criar o plano.
-      const plannedMinutes = !full && (!today || iso >= today) ? planned?.get(iso) || 0 : 0;
+      // Hoje mostra o plano mesmo com estudo registrado: "10q" sozinho escondia o plano do dia.
+      const plannedMinutes =
+        (!full || iso === today) && (!today || iso >= today) ? planned?.get(iso) || 0 : 0;
       // Dia com estudo ou plano: a linha ocupa o lugar de uma atividade, para a célula não crescer.
-      const maxEvents = full || plannedMinutes ? Math.max(0, maxEventsPerDay - 1) : maxEventsPerDay;
+      const maxEvents = Math.max(0, maxEventsPerDay - (full ? 1 : 0) - (plannedMinutes ? 1 : 0));
       const studyLabel =
         study && full
           ? `, estudou ${[study.minutes ? formatPlanMinutes(study.minutes) : '', study.questions ? `${study.questions} ${study.questions === 1 ? 'questão' : 'questões'}` : ''].filter(Boolean).join(' e ')}`
@@ -154,7 +156,7 @@ export function renderCalendarMonth({
         html += `<div class="cal-event-more">+${dayEvents.length - maxEvents} mais</div>`;
       // Celular: só as horas; sem horas (dia só de questões), cai no texto completo.
       if (plannedMinutes)
-        html += `<div class="cal-studied cal-planned" title="Plano do dia: ${formatPlanMinutes(plannedMinutes)}">Plano ${plannedMinutes >= 60 ? `${Math.floor(plannedMinutes / 60)}h${String(plannedMinutes % 60).padStart(2, '0')}` : `${plannedMinutes} min`}</div>`;
+        html += `<div class="cal-studied cal-planned" title="Plano do dia: ${formatPlanMinutes(plannedMinutes)}"><span class="cal-planned-word">Plano </span>${plannedMinutes >= 60 ? `${Math.floor(plannedMinutes / 60)}h${String(plannedMinutes % 60).padStart(2, '0')}` : `${plannedMinutes} min`}</div>`;
       if (study && full)
         html += `<div class="cal-studied"><span class="cal-studied-full">${full}</span><span class="cal-studied-compact">${formatStudyDayShort(study, true) || full}</span></div>`;
       html += '</div>';

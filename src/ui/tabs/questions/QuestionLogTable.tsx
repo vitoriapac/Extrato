@@ -269,7 +269,7 @@ export function QuestionLogTable({
                       checked={draft.retry === true}
                       data-delegated-change="updateQuestionDraft('retry',this.checked)"
                     />{' '}
-                    Questões refeitas
+                    Já tinha feito estas questões antes
                   </label>
                   <div class="inline-edit-actions">
                     <button

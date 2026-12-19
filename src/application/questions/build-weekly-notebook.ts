@@ -35,7 +35,10 @@ export function buildWeeklyNotebook(
     topicName: (id: string) => string | null;
   }
 ): WeeklyNotebook {
-  const rows = buildTopicGapInputs(candidates, { subjectName, topicName });
+  // Só tópicos com domínio medido: sem ele, o caderno listava tópico nunca estudado como "Alta".
+  const rows = buildTopicGapInputs(candidates, { subjectName, topicName }).filter(
+    row => row.mastery != null
+  );
   const items = buildGapMap(rows, { limit: Number.MAX_SAFE_INTEGER })
     .items.filter(
       item =>

@@ -48,6 +48,7 @@ export function buildFirstStepsMission({
   questionsCount = 0,
   reviewsDoneCount = 0,
   weeklyClosesCount = 0,
+  nextReviewDate = null,
   dismissed = false,
 }: {
   hasPlan?: boolean;
@@ -55,6 +56,8 @@ export function buildFirstStepsMission({
   questionsCount?: number;
   reviewsDoneCount?: number;
   weeklyClosesCount?: number;
+  /** Data (AAAA-MM-DD) da próxima revisão pendente; com ela, o marco diz quando é. */
+  nextReviewDate?: string | null;
   dismissed?: boolean;
 } = {}): FirstStepsMissionModel {
   const firstSteps: readonly MissionItem[] = [
@@ -88,8 +91,12 @@ export function buildFirstStepsMission({
   const nextMilestones: readonly MissionItem[] = [
     {
       id: 'review',
-      label: 'Fazer sua 1ª revisão',
-      description: 'Conclua um tópico em Disciplinas: a revisão aparece em Hoje 1 dia depois.',
+      label: nextReviewDate
+        ? `Sua 1ª revisão é em ${nextReviewDate.slice(8, 10)}/${nextReviewDate.slice(5, 7)}`
+        : 'Fazer sua 1ª revisão',
+      description: nextReviewDate
+        ? 'No dia, ela aparece em Hoje. Revisar ajuda a não esquecer o que estudou.'
+        : 'Marque "Terminei este tópico" ao salvar uma sessão: a revisão aparece em Hoje 1 dia depois.',
       done: reviewsDoneCount > 0,
       ctaLabel: 'Ver revisões',
       ctaAction: 'open-agenda',

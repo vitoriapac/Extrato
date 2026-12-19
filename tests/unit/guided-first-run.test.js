@@ -378,3 +378,10 @@ test('primeiro acesso: sem plano e sem registros; plano diário vazio não conta
   assert.equal(isFirstRun({ studySessions: [{}] }), false);
   assert.equal(isFirstRun({ questoes: [{}] }), false);
 });
+
+test('marco da 1ª revisão: com revisão agendada, diz a data', () => {
+  const base = { hasPlan: true, sessionsCount: 1, questionsCount: 1 };
+  const scheduled = buildFirstStepsMission({ ...base, nextReviewDate: '2026-12-20' });
+  assert.equal(scheduled.activeMission.label, 'Sua 1ª revisão é em 20/12');
+  assert.equal(buildFirstStepsMission(base).activeMission.label, 'Fazer sua 1ª revisão');
+});

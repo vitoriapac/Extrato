@@ -49,14 +49,22 @@ export function freezePlanExecution(item: Row, context?: ExecutionContext) {
 // Callers spread the result into new items; a Row spread would drop the index signature.
 export function historicalExecutionItem(item: Row): any {
   const snapshot = item.executionSnapshot;
-  if (snapshot?.version !== 1) return item;
+  // Minutos encerrados antes do previsto (tópico marcado "Terminei" com teoria sobrando).
+  const closedEarly = Math.max(0, Number(item.closedEarlyMinutes) || 0);
+  if (snapshot?.version !== 1)
+    return closedEarly
+      ? { ...item, plannedMinutes: Math.max(0, (Number(item.plannedMinutes) || 0) - closedEarly) }
+      : item;
   return {
     ...item,
     subjectId: snapshot.subjectId,
     topicId: snapshot.topicId,
     type: snapshot.type,
     studyPlanId: snapshot.studyPlanId,
-    plannedMinutes: Math.max(0, snapshot.plannedMinutes - (Number(item.transferredMinutes) || 0)),
+    plannedMinutes: Math.max(
+      0,
+      snapshot.plannedMinutes - (Number(item.transferredMinutes) || 0) - closedEarly
+    ),
     prioritySnapshot: snapshot.prioritySnapshot,
   };
 }

@@ -12,7 +12,11 @@ export const plannedMinutesForPlan = (plan: Record<string, any>) =>
   Array.isArray(plan.items) && plan.items.length
     ? plan.items
         .filter((item: any) => !excluded.has(item.status))
-        .reduce((sum: any, item: any) => sum + minutes(item.plannedMinutes), 0)
+        .reduce(
+          (sum: any, item: any) =>
+            sum + Math.max(0, minutes(item.plannedMinutes) - minutes(item.closedEarlyMinutes)),
+          0
+        )
     : minutes(plan.plannedMinutes);
 
 export function buildPlanExecution({

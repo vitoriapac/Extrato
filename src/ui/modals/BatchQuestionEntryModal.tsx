@@ -250,7 +250,7 @@ export function BatchQuestionEntryModal({
             checked={retry}
             onChange={e => setRetry(e.currentTarget.checked)}
           />
-          <span>Questões refeitas (bateria de repetição — conta meio peso no domínio)</span>
+          <span>Já tinha feito estas questões antes (contam meio peso no domínio)</span>
         </label>
 
         <div class="max-h-72 overflow-y-auto border border-border-subtle rounded-default">

@@ -330,10 +330,10 @@ export function NextActionCard({
           <p className="daily-execution-metadata">
             <strong>{duration.minutesFormatted}</strong> · {nextStep.actionLabel}
             {importance.priorityScore != null && (
-              <>
+              <span className="next-action-priority">
                 {' '}
                 · <span title={PRIORITY_HINT}>{priorityText(importance.priorityScore)}</span>
-              </>
+              </span>
             )}
             {importance.impactLabel && <> · {importance.impactLabel}</>}
           </p>

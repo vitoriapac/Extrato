@@ -252,8 +252,8 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
     const errors = saved ? questionErrorCount(saved) : 0;
     if (saved && saved.subjectId && errors > 0 && ctx.errorNotebookController?.openForQuestion) {
       showActionToastViaEvent(ctx.document, {
-        message: `Bateria salva com ${errors} ${errors === 1 ? 'erro' : 'erros'}.`,
-        actionLabel: 'Criar card de erro',
+        message: `Questões salvas: ${errors} ${errors === 1 ? 'erro' : 'erros'}. Anote o motivo para não repetir.`,
+        actionLabel: 'Anotar erro',
         onAction: () => ctx.errorNotebookController.openForQuestion(saved.id),
       });
     }
