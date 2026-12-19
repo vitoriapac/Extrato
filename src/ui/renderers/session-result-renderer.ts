@@ -61,25 +61,26 @@ export function renderSessionResult(
     : '';
   // Um só botão principal: com plano, seguir para a próxima atividade; o resto é opcional.
   const button = model.plan
-    ? '<button class="btn small" type="button" data-delegated-click="openNextSessionAction()">Ir para a próxima atividade →</button>'
+    ? `<button class="btn small" type="button" data-delegated-click="openNextSessionAction()">${model.plan.continues ? 'Continuar esta atividade →' : 'Ir para a próxima atividade →'}</button>`
     : '<button class="btn ghost small" type="button" data-delegated-click="openNextSessionAction()">Voltar ao plano de hoje</button>';
   const chainQuestionsBtn =
     model.subjectId && model.rawType !== 'questions'
       ? `<button class="btn ghost small chain-questions-btn" type="button" data-delegated-click="chainQuestionsForTopic('${escapeAttr(model.subjectId)}', '${escapeAttr(model.topicId || '')}')">${renderIconSvg('list-check', { size: 14, className: 'icon-inline' })}Registrar questões deste tópico →</button>`
       : '';
-  const journalBtn = model.sessionId
-    ? `<button class="btn ghost small session-journal-btn" type="button" data-delegated-click="openSessionJournalEntry('${escapeAttr(model.sessionId)}')">${renderIconSvg('book', { size: 14, className: 'icon-inline' })}Registrar o que aprendeu?</button>`
-    : '';
+  // Na 1ª sessão, o diário é mais um pedido na tela; aparece a partir da 2ª.
+  const journalBtn =
+    model.sessionId && !model.isFirstSession
+      ? `<button class="btn ghost small session-journal-btn" type="button" data-delegated-click="openSessionJournalEntry('${escapeAttr(model.sessionId)}')">${renderIconSvg('book', { size: 14, className: 'icon-inline' })}Registrar o que aprendeu?</button>`
+      : '';
   const actionCluster =
     chainQuestionsBtn || journalBtn
       ? `<div class="session-result-actions">${model.plan ? button : ''}${chainQuestionsBtn}${journalBtn}${model.plan ? '' : button}</div>`
       : button;
-  const accountInvite =
-    model.isFirstSession && !model.isAuthenticated
-      ? `<aside class="mt-3 p-3 rounded-default border border-border-subtle bg-surface-subtle flex flex-wrap items-center justify-between gap-2 text-xs" aria-label="Salvar progresso com conta gratuita"><span class="inline-flex items-center gap-2 text-content-secondary min-w-0">${renderIconSvg('inbox', { size: 15, className: 'shrink-0 text-accent' })}<span>Primeira sessão registrada! Crie sua conta grátis para receber o resumo semanal por e-mail.</span></span><button class="btn tonal small shrink-0" type="button" data-delegated-click="openAccountModal()">Criar conta grátis</button></aside>`
-      : '';
+  const accountInvite = model.inviteAccount
+    ? `<aside class="mt-3 p-3 rounded-default border border-border-subtle bg-surface-subtle flex flex-wrap items-center justify-between gap-2 text-xs" aria-label="Salvar progresso com conta gratuita"><span class="inline-flex items-center gap-2 text-content-secondary min-w-0">${renderIconSvg('inbox', { size: 15, className: 'shrink-0 text-accent' })}<span>3 sessões registradas! Crie sua conta grátis para receber o resumo semanal por e-mail.</span></span><button class="btn tonal small shrink-0" type="button" data-delegated-click="openAccountModal()">Criar conta grátis</button></aside>`
+    : '';
   const next = model.plan
-    ? `<p>Próxima atividade do plano: <strong>${escapeHtml(model.plan.label)}</strong></p>${model.plan.suggestion ? `<p>Depois do plano, o diagnóstico sugere: ${escapeHtml(model.plan.suggestion)}</p>` : ''}${actionCluster}${accountInvite}`
+    ? `<p>${model.plan.continues ? 'Falta desta atividade' : 'Próxima atividade do plano'}: <strong>${escapeHtml(model.plan.label)}</strong></p>${model.plan.suggestion ? `<p>Depois do plano, o diagnóstico sugere: ${escapeHtml(model.plan.suggestion)}</p>` : ''}${actionCluster}${accountInvite}`
     : model.next
       ? `<p>${model.next.changed ? 'Nova prioridade' : 'Sua prioridade principal continua sendo'}: <strong>${escapeHtml(model.next.label)}</strong></p>${actionCluster}${accountInvite}`
       : model.simulation

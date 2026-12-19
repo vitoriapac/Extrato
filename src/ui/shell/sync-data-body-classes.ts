@@ -10,4 +10,6 @@ export function syncDataBodyClasses(body: HTMLElement | null | undefined, state:
   // Sem questões nem simulados, nota, saúde do edital e curva de acertos só mostrariam traços.
   body.classList.toggle('has-no-questions', !state.questoes?.length && !state.simulados?.length);
   body.classList.toggle('has-no-history', !state.studySessions?.length && !state.questoes?.length);
+  // Iniciante (menos de 10 sessões, o mesmo corte das dicas das abas): esconde atalhos e enfeites avançados.
+  body.classList.toggle('is-beginner', (state.studySessions?.length || 0) < 10);
 }

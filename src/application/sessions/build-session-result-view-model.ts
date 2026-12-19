@@ -14,6 +14,7 @@ export function buildSessionResultViewModel(
     formatDate = (iso: string) => iso,
     isFirstSession = false,
     isAuthenticated = false,
+    sessionsCount = null,
   }: any = {}
 ) {
   const typeLabels: Record<string, string> = {
@@ -97,7 +98,11 @@ export function buildSessionResultViewModel(
     plan: planNext
       ? {
           label: `${planNext.subjectName || 'Disciplina'} — ${planNext.topicName || 'Sem tópico'} · ${formatMinutes(Math.ceil(planNext.remainingSeconds / 60))}`,
+          // Atividade já começada (parcial): o passo seguinte é continuar a mesma, não "a próxima".
+          continues: Number(planNext.executedSeconds) > 0,
+          // Iniciante (menos de 10 sessões) vê só o plano; a sugestão do motor é ruído nessa fase.
           suggestion:
+            !(sessionsCount != null && sessionsCount < 10) &&
             nextPriority &&
             !(
               nextPriority.subjectId === planNext.subjectId &&
@@ -117,6 +122,8 @@ export function buildSessionResultViewModel(
     simulation: session.type === 'simulation',
     isFirstSession: Boolean(isFirstSession),
     isAuthenticated: Boolean(isAuthenticated),
+    // Convite à conta na 3ª sessão, quando o hábito começou; na 1ª ele disputava com o resultado.
+    inviteAccount: sessionsCount === 3 && !isAuthenticated,
   };
 }
 

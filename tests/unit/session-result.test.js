@@ -273,3 +273,31 @@ test('a sessão que conclui a última atividade fecha o dia, uma vez só', () =>
     null
   );
 });
+
+test('iniciante: continuar a atividade parcial, sem sugestão do motor, diário só da 2ª e conta na 3ª', () => {
+  const planNext = {
+    subjectId: 's',
+    topicId: 't',
+    subjectName: 'Português',
+    topicName: 'Crase',
+    remainingSeconds: 1800,
+    executedSeconds: 600,
+  };
+  const other = { subjectId: 'x', topicId: 'y', subjectName: 'Inglês', topicName: 'Leitura' };
+  const render = extra =>
+    renderSessionResult(
+      buildSessionResultViewModel({ ...session, id: 'sess' }, other, false, {
+        ...options,
+        planNext,
+        ...extra,
+      }),
+      { escapeHtml: String }
+    );
+  const first = render({ sessionsCount: 1, isFirstSession: true });
+  assert.match(first, /Continuar esta atividade →/);
+  assert.match(first, /Falta desta atividade: <strong>Português — Crase/);
+  assert.doesNotMatch(first, /diagnóstico sugere|Registrar o que aprendeu|Criar conta grátis/);
+  assert.match(render({ sessionsCount: 3 }), /3 sessões registradas!.*Criar conta grátis/);
+  assert.match(render({ sessionsCount: 3 }), /Registrar o que aprendeu/);
+  assert.match(render({ sessionsCount: 12 }), /diagnóstico sugere: Inglês — Leitura/);
+});

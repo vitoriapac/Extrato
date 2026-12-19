@@ -127,6 +127,7 @@ export const NEW_USER_TOUR_STEPS: readonly GuidedTourStep[] = Object.freeze([
     terms: [
       ['Estudar o tópico', 'A parte de teoria: ler, assistir ou resumir o conteúdo.'],
       ['Questões', 'Resolver exercícios do tópico para fixar e medir o que aprendeu.'],
+      ['Fixar', 'No fim do dia, um resumo curto ou flashcards do que estudou, para não esquecer.'],
     ],
   },
   {

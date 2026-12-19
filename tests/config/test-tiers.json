@@ -2017,6 +2017,11 @@
       "rationale": "Cálculo analítico de eficiência e foco cognitivo por turno (manhã, tarde, noite)."
     },
     {
+      "file": "tests/unit/short-topic-name.test.js",
+      "tier": "FAST_GATE",
+      "rationale": "Teste unitário determinístico Node (< 1s)."
+    },
+    {
       "file": "tests/unit/simulated-remediation-modal.test.js",
       "tier": "FAST_GATE",
       "rationale": "Renderização declarativa Preact do modal de Raio-X pós-simulado e plano de 7 dias."

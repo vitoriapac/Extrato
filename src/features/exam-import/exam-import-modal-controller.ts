@@ -304,6 +304,29 @@ export function createExamImportModalController(ctx: ExamImportModalControllerCo
         examImportState.step = 2;
         selectExamTopics(examImportState, preset, () => true);
       }
+      // 1º acesso com o concurso já escolhido: importa o edital inteiro direto, sem os modais de seleção
+      // e de conferência (o ajuste fino fica em Disciplinas). Com disciplinas ou limite do plano, segue o modal.
+      if (
+        origin === 'onboarding' &&
+        examImportState.step === 2 &&
+        !(ctx.state.subjects || []).some((s: { archived?: boolean }) => !s?.archived)
+      ) {
+        editalImportFacade.begin(examImportState.presetId!);
+        const { subjectIds, beyondLimit } = selectionWithinLimit();
+        if (!beyondLimit.length) {
+          const result = editalImportFacade.confirm(subjectIds, examImportState.topicIds);
+          applyPresetBlueprintDefaults(preset);
+          if (ctx.uiState?.onboarding) ctx.uiState.onboarding.presetId = preset.id;
+          examImportOrigin = null;
+          ctx.persistAndRender();
+          ctx.resumeGuidedOnboarding?.('content');
+          ctx.showToast(
+            `Edital carregado: ${ctx.pluralize(result.addedSubjects, 'disciplina', 'disciplinas')} e ${ctx.pluralize(result.addedTopics, 'tópico', 'tópicos')}. Dá para tirar tópicos depois em Disciplinas.`
+          );
+          return;
+        }
+        editalImportFacade.cancel();
+      }
       if (origin === 'onboarding' && ctx.suspendGuidedOnboarding) {
         ctx.suspendGuidedOnboarding();
       }

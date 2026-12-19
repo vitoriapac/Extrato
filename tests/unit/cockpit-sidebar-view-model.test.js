@@ -34,7 +34,7 @@ test('buildCockpitSidebarViewModel: estado vazio não inventa meta nem revisões
   assert.equal(result.todayGoal.questionsDone, 0);
   assert.equal(result.reviewLoad.days.length, 7);
   assert.equal(result.reviewLoad.overdueCount, 0);
-  assert.match(result.reviewLoad.tip, /Nenhuma tarefa ou revisão agendada/);
+  assert.match(result.reviewLoad.tip, /Nenhuma revisão ou tarefa extra nesta semana/);
   assert.equal(result.consistency.days.length, 28);
   assert.equal(result.consistency.activeDaysCount, 0);
 });

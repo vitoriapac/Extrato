@@ -96,8 +96,13 @@ export function suggestBancaRatios({
     ratios = { ...CANDIDATE_PROFILES[profileId].constructionRatios };
   }
 
+  // Iniciante na construção: a banca muda o estilo das questões, não quanto de teoria precisa quem
+  // ainda vai ver a matéria pela 1ª vez. Proporção e texto ficam os do perfil, sem jargão da banca.
+  const beginnerBase =
+    profileId === 'iniciante' && (phaseState === 'construction' || phaseState === 'undated');
   if (
     bancaSpec &&
+    !beginnerBase &&
     (phaseState === 'construction' || phaseState === 'consolidation' || phaseState === 'undated')
   ) {
     // A banca ajusta o perfil em vez de substituí-lo: antes, com banca, Iniciante e Veterano davam
@@ -117,10 +122,13 @@ export function suggestBancaRatios({
     phaseState,
     candidateProfile: profileId,
     ratios,
-    focusNote: bancaSpec
-      ? bancaSpec.focusNote
-      : 'Proporção padrão da fase atual. Você pode ajustar os percentuais na prévia do plano.',
-    recommendedBlocks: bancaSpec ? bancaSpec.recommendedBlocks : Object.freeze([]),
+    focusNote:
+      bancaSpec && beginnerBase
+        ? `Nesta fase o foco é aprender a teoria e fixar com questões. O treino no estilo da ${normalizedBanca} ganha espaço depois.`
+        : bancaSpec
+          ? bancaSpec.focusNote
+          : 'Proporção padrão da fase atual. Você pode ajustar os percentuais na prévia do plano.',
+    recommendedBlocks: bancaSpec && !beginnerBase ? bancaSpec.recommendedBlocks : Object.freeze([]),
     editable: true,
   };
 }

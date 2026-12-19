@@ -1,3 +1,4 @@
+import { plannedMinutesForPlan } from '../../../application/goals/build-plan-execution.js';
 import { showQuestionsSection } from '../questions/questions-section-nav.js';
 import { h } from 'preact';
 import { render } from 'preact-render-to-string';
@@ -828,12 +829,21 @@ export function createDashboardTabController(deps: DashboardTabControllerDeps = 
       model.readiness.value
     );
     renderHeroHeader({ ...model, readinessTrend }, { document: doc });
+    const todayPlan = (state.dailyPlans || []).find(
+      (plan: { date?: string }) => plan?.date === today
+    );
+    const todayPlanMinutes = todayPlan ? plannedMinutesForPlan(todayPlan) : 0;
     renderCompactHeader(
       {
         ...model,
         todayStudy: {
           seconds: deps.segundosEstudadosHoje?.() ?? 0,
-          goalSeconds: Math.round((deps.metaHoursToday?.() ?? 0) * 3600),
+          // Com plano de hoje, a meta é ele (a reserva deixa o plano abaixo das horas informadas e o
+          // cabeçalho mostrava 1 h 30 contra 1 h 16 no plano); sem plano, as horas do dia.
+          goalSeconds:
+            todayPlanMinutes > 0
+              ? todayPlanMinutes * 60
+              : Math.round((deps.metaHoursToday?.() ?? 0) * 3600),
         },
       },
       { document: doc, formatDate: formatDatePt }

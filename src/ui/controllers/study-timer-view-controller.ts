@@ -8,6 +8,7 @@
  * Camada: UI Controller.
  */
 
+import { shortTopicName } from '../../core/short-topic-name.js';
 import { h } from 'preact';
 import { formatDuration, formatPlanMinutes } from '../../core/format-duration.js';
 import { formatTimerTitle } from './pip-timer-controller.js';
@@ -126,7 +127,10 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
     const minutes = Math.max(0, Number(active.targetMinutes) || 0);
 
     const titleEl = document.getElementById('timerFocusTitle');
-    if (titleEl) titleEl.textContent = [subject, topic].filter(Boolean).join(' — ');
+    if (titleEl) {
+      titleEl.textContent = [subject, topic].filter(Boolean).join(' — ');
+      titleEl.title = topic;
+    }
 
     const subtitleEl = document.getElementById('timerFocusSubtitle');
     if (subtitleEl) {
@@ -141,7 +145,7 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
     if (resumeEl) {
       const resumeLabel = active.topicId ? topicResumeLabel(active.topicId) : '';
       // Sem marcador, diz o que fazer: o iniciante não sabe o que é um bloco de teoria.
-      const what = topic || subject;
+      const what = shortTopicName(topic) || subject;
       const guidance: Record<string, string> = {
         study: `Leia ou assista à teoria de ${what} e anote os pontos principais.`,
         review: `Releia suas anotações de ${what} e tente lembrar antes de conferir.`,
@@ -190,7 +194,7 @@ export function createStudyTimerViewController(opts: StudyTimerViewControllerOpt
         const difference = targetSeconds - timerSeconds;
         const planItem = active.planItemId ? findDailyPlanItem(active.planItemId)?.item : null;
         const context = planItem
-          ? `${[planItem.subjectId && getSubjectName(planItem.subjectId), planItem.topicId && getTopicName(planItem.topicId)].filter(Boolean).join(' — ') || 'Sessão livre'} · `
+          ? `${[planItem.subjectId && getSubjectName(planItem.subjectId), planItem.topicId && shortTopicName(getTopicName(planItem.topicId))].filter(Boolean).join(' — ') || 'Sessão livre'} · `
           : '';
         targetEl.textContent =
           context +

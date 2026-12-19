@@ -385,6 +385,7 @@ export function guidedProfileHintText(model: {
   candidateProfile?: string;
   activityMixRatios?: HintRatios | null;
   examBanca?: string | null;
+  bancaStrategy?: { recommendedBlocks?: readonly string[] } | null;
 }): string {
   const activeProfile =
     (model.candidateProfiles || []).find(p => p.id === model.candidateProfile) ||
@@ -392,6 +393,9 @@ export function guidedProfileHintText(model: {
   if (!activeProfile?.audience) return '';
   const ratios = model.activityMixRatios || activeProfile.constructionRatios;
   if (!ratios) return `${activeProfile.audience}.`;
-  const bancaNote = model.examBanca ? ` (ajustado à banca ${model.examBanca})` : '';
+  const bancaNote =
+    model.examBanca && model.bancaStrategy?.recommendedBlocks?.length
+      ? ` (ajustado à banca ${model.examBanca})`
+      : '';
   return `${activeProfile.audience}. Seu tempo fica em ${Math.round(ratios.theory * 100)}% teoria, ${Math.round(ratios.questions * 100)}% questões e ${Math.round(ratios.reviews * 100)}% revisões${bancaNote}.`;
 }

@@ -678,7 +678,7 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
         </div>
         <div class="plano-item-title flex items-start gap-2">
           <span class="subject-color-swatch subject-color-${colorSlot} shrink-0 mt-1" aria-hidden="true"></span>
-          <span class="min-w-0 flex-1">${escapeHtml(item.subjectName || getSubjectName(item.subjectId) || 'Disciplina')} — ${escapeHtml(item.topicName || getTopicName(item.topicId) || 'Tópico')}</span>
+          <span class="plano-item-title__text min-w-0 flex-1" title="${escapeAttr(item.topicName || getTopicName(item.topicId) || '')}">${escapeHtml(item.subjectName || getSubjectName(item.subjectId) || 'Disciplina')} — ${escapeHtml(item.topicName || getTopicName(item.topicId) || 'Tópico')}</span>
         </div>
         ${item.reason && item.reason !== WEEKLY_PLAN_ITEM_REASON ? `<div class="plano-item-reason">${escapeHtml(item.reason)}</div>` : ''}
         <div class="plano-item-reason">${[formatPlanMinutes(item.plannedMinutes), item.action && escapeHtml(item.action), item.recommendedQuestions && item.recommendedQuestions + ' questões'].filter(Boolean).join(' · ')}</div>

@@ -4120,3 +4120,12 @@ body.has-no-history #cockpitAnalyticsDisclosure {
 }
 /* Celular: o lançamento já rola para a vista ao salvar; subir o cartão empurrava o Plano de hoje para 2 telas abaixo. */
 @media(max-width:760px){.today-layout-grid__main>#study-timer.is-idle:has(>#sessionResult:not([hidden])){order:0}}
+/* Nomes de tópico de edital chegam a 300 caracteres: 2 linhas no Hoje e 3 no modo foco (nome inteiro no title). */
+.plano-item-title__text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+#timerFocusTitle{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+/* Um aviso por vez: o pedido de métricas espera o lançamento da sessão sair da tela. */
+body:has(#sessionResult:not([hidden])) [data-telemetry-banner]{display:none}
+/* Iniciante: "Nº do plano" é enfeite do extrato e a Leitura do Extrato é avançada; aparecem a partir da 10ª sessão. */
+body.is-beginner .statement-account,body.is-beginner #overviewOpenCopilot{display:none !important}
+/* Assistente no computador com altura fixa: abrir/fechar "Personalizar dias" ou escolher uma rotina não muda o "Continuar" de lugar. */
+@media(min-width:761px){.onboarding-modal{height:min(720px,calc(100dvh - 48px))}}

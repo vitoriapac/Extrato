@@ -29,10 +29,24 @@ test('banca-strategy-policy — sugere proporções por banca e preserva Reta Fi
     candidateProfile: 'iniciante',
   });
   assert.equal(fcc.banca, 'FCC');
-  assert.ok(fcc.recommendedBlocks.includes('Bloco de Lei Seca'));
+  // Iniciante na construção: proporção do perfil (45/40/15), sem blocos nem jargão da banca.
+  assert.deepEqual(fcc.ratios, { theory: 0.45, questions: 0.4, reviews: 0.15 });
+  assert.deepEqual([...fcc.recommendedBlocks], []);
+  assert.doesNotMatch(fcc.focusNote, /Lei Seca/);
+  // Antes de escolher a data (fase sem data) vale o mesmo: a banca não tira teoria do iniciante.
+  assert.equal(
+    suggestBancaRatios({ banca: 'Cebraspe', phaseState: 'undated' }).ratios.theory,
+    0.45
+  );
   assert.equal(fcc.editable, true);
+  const fccIntermediario = suggestBancaRatios({
+    banca: 'FCC',
+    phaseState: 'construction',
+    candidateProfile: 'intermediario',
+  });
+  assert.ok(fccIntermediario.recommendedBlocks.includes('Bloco de Lei Seca'));
 
-  // Na construção, a banca ajusta o perfil: Iniciante segue com mais teoria que Veterano.
+  // Na construção, a banca não puxa o Iniciante: ele segue com mais teoria que Veterano.
   const iniciante = suggestBancaRatios({ banca: 'Vunesp', phaseState: 'construction' });
   const veterano = suggestBancaRatios({
     banca: 'Vunesp',

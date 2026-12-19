@@ -667,6 +667,7 @@ export function createStudyTimerRuntimeController(options: StudyTimerRuntimeCont
               formatDate: formatDateBR,
               isFirstSession,
               isAuthenticated,
+              sessionsCount: (state.studySessions || []).length,
             }),
             achievement: getAchievementNote(),
           },

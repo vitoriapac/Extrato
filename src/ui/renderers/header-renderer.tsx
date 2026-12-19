@@ -124,6 +124,10 @@ export function renderHeroHeader(model: Record<string, any>, { document }: any) 
   }
 
   const trend = document.getElementById('balanceTrend');
+  // Sem 2 pontos de prontidão não há tendência: o gráfico diz "histórico insuficiente" e o rótulo "8 semanas" sai.
+  const trendPoints = (model.readinessTrend || []).filter(
+    (value: unknown) => value != null && Number.isFinite(Number(value))
+  ).length;
   if (trend) {
     mountPreact(
       <>
@@ -132,7 +136,7 @@ export function renderHeroHeader(model: Record<string, any>, { document }: any) 
           label="Prontidão nas últimas 8 semanas"
           unit="pontos"
         />
-        <small>8 semanas</small>
+        {trendPoints >= 2 && <small>8 semanas</small>}
       </>,
       trend
     );

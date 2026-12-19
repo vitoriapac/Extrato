@@ -190,7 +190,8 @@ export function buildCockpitSidebarViewModel(
 
   let tip = 'Tarefas e revisões distribuídas ao longo da semana.';
   if (maxCount === 0 && overdueCount === 0)
-    tip = 'Nenhuma tarefa ou revisão agendada para esta semana.';
+    tip =
+      'Nenhuma revisão ou tarefa extra nesta semana. O estudo de cada dia está no Plano de hoje.';
   if (peakDayName && maxCount >= 3) {
     const fullDayName =
       peakDayName === 'Seg'
