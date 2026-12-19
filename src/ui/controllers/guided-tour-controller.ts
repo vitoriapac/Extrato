@@ -98,7 +98,7 @@ export function createGuidedTourController({
     const rect = target.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const popoverWidth = Math.min(380, Math.max(280, vw - 24));
+    let popoverWidth = Math.min(380, Math.max(280, vw - 24));
     const bottomNavMargin = vw <= 760 ? 80 : 16;
     const stickyBottom =
       document.querySelector<HTMLElement>('.sticky-shell')?.getBoundingClientRect().bottom ?? 0;
@@ -112,11 +112,13 @@ export function createGuidedTourController({
     if (top + popoverHeight > vh - bottomNavMargin) {
       if (rect.top - popoverHeight - 12 >= topSafeMargin) {
         top = rect.top - popoverHeight - 12;
-      } else if (vw >= 900 && rect.width < vw - popoverWidth - 48) {
+      } else if (vw >= 900 && rect.width < vw - 300 - 48) {
         // Alvo alto em desktop: tenta posicionar ao lado direito ou esquerdo do alvo
         const rightSpace = vw - rect.right - 24;
         const leftSpace = rect.left - 24;
-        if (rightSpace >= popoverWidth) {
+        // Ao lado cabe um cartão um pouco mais estreito (até 300 px) em vez de cobrir o próprio alvo.
+        if (rightSpace >= 300) {
+          popoverWidth = Math.min(popoverWidth, rightSpace);
           left = rect.right + 16;
           top = Math.max(topSafeMargin, Math.min(rect.top, vh - popoverHeight - bottomNavMargin));
         } else if (leftSpace >= popoverWidth) {
@@ -139,16 +141,18 @@ export function createGuidedTourController({
   }
 
   function resolveVisibleTarget(selector: string): HTMLElement | null {
-    const candidates = Array.from(document.querySelectorAll<HTMLElement>(selector));
-    return (
-      candidates.find(el => {
-        if (el.hidden || el.closest?.('[hidden]')) return false;
-        const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0;
-      }) ||
-      candidates[0] ||
-      null
-    );
+    // A lista "a, b" é ordem de preferência (o 1º visível ganha), não ordem do documento.
+    const visible = (el: HTMLElement) => {
+      if (el.hidden || el.closest?.('[hidden]')) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    };
+    const parts = selector.split(',').map(part => part.trim());
+    for (const part of parts) {
+      const found = Array.from(document.querySelectorAll<HTMLElement>(part)).find(visible);
+      if (found) return found;
+    }
+    return document.querySelector<HTMLElement>(selector);
   }
 
   function mountPopoverForStep({ focusNext = false } = {}) {

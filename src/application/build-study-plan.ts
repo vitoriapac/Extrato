@@ -114,13 +114,17 @@ export function buildStudyPlan({
   const totalScore = scored.reduce((sum, item) => sum + Math.max(1, item.score), 0);
   // Slices under one study block go back to the budget (unless the whole topic is that short); the queue below reassigns them by priority.
   const MIN_BLOCK_MINUTES = 15;
+  const NEW_TOPIC_MIN_MINUTES = 40;
   const allocations = new Map<string, number>(
     scored.map(item => {
       const share = Math.min(
         item.capacityMinutes,
         Math.floor((weeklyBudget * Math.max(1, item.score)) / totalScore)
       );
-      return [item.id, share < MIN_BLOCK_MINUTES && share < item.capacityMinutes ? 0 : share];
+      // Tópico novo pede teoria + questões no mesmo bloco: abaixo de 40 min virava 25 min só de teoria
+      // espalhados por 20+ tópicos na semana, sem nenhuma questão. A sobra concentra em menos tópicos.
+      const minBlock = item.covered ? MIN_BLOCK_MINUTES : NEW_TOPIC_MIN_MINUTES;
+      return [item.id, share < minBlock && share < item.capacityMinutes ? 0 : share];
     })
   );
   let unallocated =
@@ -149,7 +153,10 @@ export function buildStudyPlan({
       const current = allocations.get(item.id) || 0,
         extra = Math.min(item.capacityMinutes - current, unallocated, LEFTOVER_BLOCK_MINUTES);
       if (extra <= 0) continue;
-      allocations.set(item.id, current + extra);
+      const total = current + extra;
+      const tooShort = total < NEW_TOPIC_MIN_MINUTES && total < item.capacityMinutes;
+      if (!item.covered && tooShort && weeklyBudget >= NEW_TOPIC_MIN_MINUTES) continue;
+      allocations.set(item.id, total);
       unallocated -= extra;
       progressed = true;
     }

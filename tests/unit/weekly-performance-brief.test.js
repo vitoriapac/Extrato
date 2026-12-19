@@ -146,6 +146,8 @@ test('buildWeeklyPerformanceBrief — o plano de hoje só conta o que já foi cu
   // Ontem (30 min) inteiro + hoje só os 10 min já estudados: nada dos 66 min que ainda faltam hoje.
   assert.equal(brief.current.plannedMinutes, 40);
   assert.equal(brief.current.studiedMinutes, 10);
+  // O que falta hoje fica guardado: a leitura não pode dizer "semana cumprida" ainda.
+  assert.equal(brief.current.openDayPendingMinutes, 66);
 });
 
 test('resumo curto: com uma matéria só, não fala em "menor acerto"', () => {

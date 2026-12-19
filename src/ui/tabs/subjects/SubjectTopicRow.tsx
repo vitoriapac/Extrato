@@ -9,12 +9,8 @@ import {
 } from './TopicAnalyticsStateCard.js';
 import { TopicStrategyEditorCard } from './TopicStrategyEditorCard.js';
 
-/** Mesmas palavras do assistente: o valor gravado continua Fácil/Médio/Difícil. */
-export const DIFFICULTY_LABELS: Record<string, string> = {
-  Fácil: 'Tenho base',
-  Médio: 'Intermediário',
-  Difícil: 'Começar pela base',
-};
+import { DIFFICULTY_LABELS } from '../../../domain/onboarding/level-labels.js';
+export { DIFFICULTY_LABELS };
 
 export interface SubjectTopicRowProps {
   subjectId: string;

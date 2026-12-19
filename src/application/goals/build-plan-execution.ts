@@ -47,13 +47,17 @@ export function buildPlanExecution({
       (studyByDate.get(session.date) || 0) + Math.max(0, Number(session.durationSeconds) || 0) / 60
     );
   }
+  // Quem começou no sábado não "deve" as horas de segunda a sexta: dias antes do 1º plano ou sessão não contam.
+  const firstDate = [...plansByDate.keys(), ...studyByDate.keys()].sort()[0] || null;
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = addLocalDays(start, index),
       plan = plansByDate.get(date);
     const hours = Number((hoursByDay as any)[String(parseLocalDate(date!)?.getDay())]) || 0;
     return {
       date,
-      capacityMinutes: minutes(Math.max(0, Math.min(24, hours)) * 60),
+      capacityMinutes:
+        firstDate && date! < firstDate ? 0 : minutes(Math.max(0, Math.min(24, hours)) * 60),
+      rawCapacityMinutes: minutes(Math.max(0, Math.min(24, hours)) * 60),
       plannedMinutes: plan ? plan.minutes : null,
       studiedMinutes: minutes(studyByDate.get(date)),
       future: date! > today,
@@ -80,9 +84,16 @@ export function buildPlanExecution({
       adherence: planned ? Math.round((studied / planned) * 100) : null,
     };
   });
-  const capacityMinutes = Object.values(hoursByDay as Record<string, number>).reduce(
-    (sum, hours) => sum + Math.max(0, Math.min(24, Number(hours) || 0)) * 60,
+  const beforeStartMinutes = days.reduce(
+    (sum, day) => sum + (firstDate && day.date! < firstDate ? day.rawCapacityMinutes : 0),
     0
+  );
+  const capacityMinutes = Math.max(
+    0,
+    Object.values(hoursByDay as Record<string, number>).reduce(
+      (sum, hours) => sum + Math.max(0, Math.min(24, Number(hours) || 0)) * 60,
+      0
+    ) - beforeStartMinutes
   );
   const plannedMinutes = days.reduce((sum, day) => sum + (day.plannedMinutes || 0), 0);
   const studiedMinutes = days

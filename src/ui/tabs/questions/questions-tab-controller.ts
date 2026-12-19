@@ -254,9 +254,20 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
       showActionToastViaEvent(ctx.document, {
         message: `Questões salvas: ${errors} ${errors === 1 ? 'erro' : 'erros'}. Anote o motivo para não repetir.`,
         actionLabel: 'Anotar erro',
-        onAction: () => ctx.errorNotebookController.openForQuestion(saved.id),
+        // Motivo do erro é a contagem leve da linha (Não sabia, Desatenção...), não um flashcard com enunciado.
+        onAction: () => openQuestionErrorReasons(String(saved.id)),
       });
     }
+  }
+
+  function openQuestionErrorReasons(id: string): void {
+    if (!openQuestionErrorIds.has(id)) toggleQuestionErrors(id);
+    const toggle = ctx.document.querySelector<HTMLElement>(
+      `[data-delegated-click="toggleQuestionErrors('${id}')"]`
+    );
+    toggle?.scrollIntoView({ block: 'center' });
+    const row = toggle?.closest('tr');
+    row?.nextElementSibling?.querySelector<HTMLInputElement>('input')?.focus();
   }
 
   function createFlashcardFromQuestion(id: string): void {

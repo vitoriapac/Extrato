@@ -142,8 +142,16 @@ export function createOverviewNextActionRenderer(deps: OverviewNextActionDeps) {
         action!.evidence.mastery == null
           ? 'Domínio: ainda sem questões registradas neste tópico'
           : `Domínio ${Math.round(action!.evidence.mastery)}/100`,
-      minutes =
-        action!.suggestedMinutes == null
+      // Mesmo tópico do plano: o tempo é o que falta no plano, não a estimativa do motor (35 × 42 min).
+      planMatch =
+        priority?.nextItem &&
+        priority.nextItem.subjectId === item.subjectId &&
+        priority.nextItem.topicId === item.topicId
+          ? priority.nextItem
+          : null,
+      minutes = planMatch
+        ? formatPlanMinutes(Math.ceil(planMatch.remainingSeconds / 60))
+        : action!.suggestedMinutes == null
           ? 'Tempo não estimado'
           : formatPlanMinutes(action!.suggestedMinutes);
     const inProgress = activeTimerMatchesRecommendation(item),

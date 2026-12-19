@@ -41,6 +41,7 @@ export interface WeeklyWindowStats {
   planFulfillmentPct: number | null;
   /** Há plano para hoje (o dia em aberto), mesmo que nada dele conte ainda no planejado. */
   openDayHasPlan?: boolean;
+  openDayPendingMinutes?: number;
   sessionCount: number;
   activeDays: number;
   resolved: number;
@@ -133,6 +134,12 @@ function computeWindowStats(
       0
     )
   );
+  // O que ainda falta do plano de hoje: "semana cumprida" só vale depois de fechar o dia.
+  const openDayPendingMinutes = Math.round(
+    winPlans
+      .filter(p => openDay && String(p?.date || '').slice(0, 10) === openDay)
+      .reduce((sum, p) => sum + Math.max(0, plannedMinutesForPlan(p) - openDayStudied), 0)
+  );
   const planFulfillmentPct =
     plannedMinutes > 0 ? Math.round((studiedMinutes / plannedMinutes) * 100) : null;
 
@@ -163,6 +170,7 @@ function computeWindowStats(
     studiedMinutes,
     plannedMinutes,
     planFulfillmentPct,
+    openDayPendingMinutes,
     openDayHasPlan: Boolean(
       openDay &&
       winPlans.some(

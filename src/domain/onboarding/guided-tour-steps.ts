@@ -134,7 +134,7 @@ export const NEW_USER_TOUR_STEPS: readonly GuidedTourStep[] = Object.freeze([
     id: 'first-session-warmup',
     order: 2,
     tab: 'hoje',
-    selector: '#firstStepsMissionCard, #study-timer',
+    selector: '.plano-hoje-card .plano-item, #study-timer',
     title: 'Estude com o cronômetro',
     message:
       'Aperte Iniciar numa atividade do plano. Ao parar o cronômetro, os minutos ficam registrados sozinhos.',
@@ -144,7 +144,7 @@ export const NEW_USER_TOUR_STEPS: readonly GuidedTourStep[] = Object.freeze([
     id: 'questions-log',
     order: 3,
     tab: 'questoes',
-    selector: '#panel-questoes .section-head',
+    selector: '#quickQuestionEntryMount, #panel-questoes .section-head',
     title: 'Anote acertos e erros',
     message:
       'Depois de resolver questões, registre quantas acertou. É assim que o app descobre onde você precisa de mais tempo.',

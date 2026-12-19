@@ -382,3 +382,20 @@ test('matriz operacional preserva atividade do plano, sessão ativa e ausência 
   assert.match(render(emptyModel), /Abrir planejamento/);
   assert.equal(planned(emptyModel), '');
 });
+
+test('sobra de poucos minutos não vira a próxima ação do dia', async () => {
+  const { buildDailyPriority } =
+    await import('../../src/application/daily-execution/build-daily-priority.js');
+  const priority = buildDailyPriority({
+    items: [
+      { id: 'a', subjectId: 's', topicId: 't', type: 'study', remainingSeconds: 120 },
+      { id: 'b', subjectId: 's', topicId: 'u', type: 'study', remainingSeconds: 1500 },
+    ],
+    nextBestAction: { action: { subjectId: 's', topicId: 't', activityType: 'study' } },
+  });
+  assert.equal(priority.nextItem.id, 'b');
+  assert.deepEqual(
+    priority.following.map(item => item.id),
+    ['a']
+  );
+});

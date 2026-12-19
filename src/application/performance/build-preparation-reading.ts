@@ -286,7 +286,12 @@ export function buildPreparationReading({
     steady.push(
       `O resultado central dos simulados comparáveis (${round(simulation)}%) está na meta de ${round(simulationTarget)}%.`
     );
-  if (week && week.plannedMinutes > 0 && week.studiedMinutes >= week.plannedMinutes)
+  if (
+    week &&
+    week.plannedMinutes > 0 &&
+    !week.openDayPendingMinutes &&
+    week.studiedMinutes >= week.plannedMinutes
+  )
     steady.push(
       `Semana cumprida: ${formatStudyMinutes(week.studiedMinutes)} estudados de ${formatStudyMinutes(week.plannedMinutes)} planejados nos últimos 7 dias.`
     );

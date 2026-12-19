@@ -1,4 +1,5 @@
 import { trackOnboardingStep } from '../../application/telemetry/onboarding-funnel.js';
+import { DIFFICULTY_LABELS } from '../../domain/onboarding/level-labels.js';
 import {
   buildOnboardingViewModel,
   isValidOnboardingTopic,
@@ -425,6 +426,9 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     const index = Math.max(0, Math.min(model.steps.length - 1, model.currentIndex + direction));
     uiState.onboarding.currentStep = model.steps[index].id;
     renderGuidedOnboarding();
+    // Passo novo começa do topo: a prévia abria rolada onde o passo anterior tinha parado.
+    let node: HTMLElement | null = document.getElementById('guidedOnboardingContent');
+    for (; node; node = node.parentElement) if (node.scrollTop) node.scrollTop = 0;
   }
 
   async function openGuidedOnboarding({ step = null }: { step?: string | null } = {}) {
@@ -651,6 +655,14 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
   }
 
   let lastAutoInferredBanca: string | null = null;
+  // O que a pessoa digitou no filtro vira o nome sugerido se ela escolher "Outro concurso".
+  let lastExamQuery = '';
+  // updateExamBlueprint não conhece "customTitle": o nome de "Outro concurso" se perdia ao salvar.
+  function saveCustomExamName(name: string) {
+    const state = getState();
+    state.examBlueprint = { ...(state.examBlueprint || {}), customTitle: name.trim() || undefined };
+    scheduleSave();
+  }
 
   function inferPresetBanca(preset: any): string | null {
     if (!preset) return null;
@@ -741,12 +753,7 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
           if (on) button.dataset.active = 'true';
           else delete button.dataset.active;
         });
-        const words: Record<string, string> = {
-          Fácil: 'Tenho boa base',
-          Médio: 'Intermediária',
-          Difícil: 'Começar da base',
-        };
-        showToast(`Todas as disciplinas em "${words[level] || level}".`);
+        showToast(`Todas as disciplinas em "${DIFFICULTY_LABELS[level] || level}".`);
       }
       return;
     }
@@ -801,6 +808,15 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
           showToast('Não foi possível adicionar as matérias. Revise e tente novamente.');
           return;
         }
+        // Matéria digitada à mão segue o nível já escolhido para as outras (ex.: "Começar pela base").
+        const levels = new Set(
+          (model.subjects || [])
+            .filter((subject: { id?: string }) => !String(subject.id).startsWith('manual-draft-'))
+            .map((subject: { level?: string }) => subject.level)
+            .filter(Boolean)
+        );
+        const shared = levels.size === 1 ? String([...levels][0]) : null;
+        if (shared) created.forEach(id => setGuidedSubjectLevel(id, shared, { refresh: false }));
         manualDrafts = [];
         manualOpen = false;
         scheduleSave();
@@ -947,7 +963,9 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
             .toLowerCase()
             .trim();
         const query = normalize(target.value || '');
+        lastExamQuery = (target.value || '').trim();
         const selected = select.value;
+        let matches = 0;
         select.querySelectorAll('optgroup').forEach(group => {
           let visibleInGroup = 0;
           const groupMatch = query ? normalize(group.label || '').includes(query) : false;
@@ -961,7 +979,15 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
             if (keep) visibleInGroup++;
           });
           group.hidden = visibleInGroup === 0;
+          matches += visibleInGroup;
         });
+        const hint = document.getElementById('guidedExamSearchHint');
+        if (hint) {
+          hint.hidden = !query || matches > 0;
+          hint.textContent = hint.hidden
+            ? ''
+            : `Nenhum concurso com "${lastExamQuery}" no catálogo. Escolha "Outro concurso ou exame..." e o nome vem preenchido.`;
+        }
       });
       overlay.addEventListener('change', (event: any) => {
         const target = event.target as HTMLElement;
@@ -970,6 +996,8 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
           if (ui.onboarding) {
             const presetId = (target as HTMLInputElement).value;
             ui.onboarding.presetId = presetId;
+            if (presetId === 'custom' && lastExamQuery && !getState().examBlueprint?.customTitle)
+              saveCustomExamName(lastExamQuery);
             const state = getState();
             const currentBanca = state.metas?.examBanca || null;
             if (!currentBanca || currentBanca === lastAutoInferredBanca) {
@@ -988,8 +1016,7 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
           return;
         }
         if (target?.id === 'guidedCustomExamName') {
-          const customName = (target as HTMLInputElement).value;
-          deps.updateExamBlueprint?.('customTitle', customName, { refresh: false });
+          saveCustomExamName((target as HTMLInputElement).value);
           return;
         }
         if (target?.id === 'guidedExamBanca') {

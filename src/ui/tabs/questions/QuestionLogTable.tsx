@@ -431,7 +431,7 @@ export function QuestionLogTable({
                     </div>
                     <div class="error-breakdown-grid">
                       {Object.entries(errorCategories).map(([key, meta]) => (
-                        <label key={key} class="error-breakdown-field">
+                        <label key={key} class="error-breakdown-field" data-error-key={key}>
                           <span>
                             <Icon name={meta.icon as any} size={14} /> {meta.label}
                           </span>

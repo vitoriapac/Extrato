@@ -59,7 +59,7 @@ test('recomendação e plano usam a mesma pontuação e ordenação para histór
   const recommendations = recommendStudy(candidates, { availableMinutes: 30 });
   const plan = buildStudyPlan({
     topics: candidates.map(item => ({ ...item, estimatedMinutes: item.remainingMinutes })),
-    weeklyAvailableMinutes: 120,
+    weeklyAvailableMinutes: 300,
     weeksUntilExam: 4,
   });
   assert.deepEqual(

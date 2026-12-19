@@ -4148,3 +4148,16 @@ body.is-beginner .plano-item-head,body.is-beginner .today-mode-fold,body.is-begi
 body.is-beginner .performance-reading__also,body.is-beginner .performance-reading__readiness,body.is-beginner #performanceToolbar,body.is-beginner #performanceChromeArea .btn.ghost{display:none}
 /* Iniciante em Questões: registrar e ver o histórico; análises (inéditas, KPIs, lacunas) esperam mais dados. */
 body.is-beginner [data-testid="fresh-vs-retry-strip"],body.is-beginner #questionsPart-questoes #kpiGrid,body.is-beginner #weakTopicsMount,body.is-beginner #weeklyNotebookMount{display:none}
+/* Iniciante não vê o botão "Só o plano de hoje" (.today-mode-fold): o aviso que manda desligá-lo some junto. */
+body.is-beginner #todayFocusModeNotice{display:none}
+/* Modo foco: subtítulo e "onde parou" centralizados sob o título (tinham largura máxima, mas ficavam à esquerda). */
+.timer-focus-context p{margin-inline:auto}
+/* Questões: a dica "anote aqui" sai depois do 1º registro; para o iniciante, sem flashcards, filtros e evolução ainda. */
+#panel-questoes:has(#questoesBody tr.history-read-row) .first-visit-tip[data-first-visit-tip="questoes"]{display:none}
+body.is-beginner #errorNotebookToggleBtn,body.is-beginner #panel-questoes [data-performance-jump="questions"],body.is-beginner #questionsFilterBarMount,body.is-beginner [data-delegated-click^="createFlashcardFromQuestion"]{display:none}
+/* Iniciante anota o motivo com 4 opções comuns; as outras 6 aparecem depois. */
+body.is-beginner .error-breakdown-field:not([data-error-key="naoSabia"]):not([data-error-key="esqueci"]):not([data-error-key="interpretacao"]):not([data-error-key="desatencao"]){display:none}
+/* Visão geral do iniciante: sem Prontidão, saúde do edital, tendência de 8 semanas e consistência de 28 dias. */
+body.is-beginner .statement .balance-block,body.is-beginner #cockpitSyllabusHealthMount,body.is-beginner #cockpitPerformanceMount,body.is-beginner .overview-consistency{display:none}
+/* Planejamento do iniciante: resumo da semana e o plano; simuladores, ciclo, replanejamento e comparações esperam semanas de uso. */
+body.is-beginner #panel-metas .advanced-locked,body.is-beginner .week-reconciliation__balance .chart-stacked,body.is-beginner #metasCycleCenterMount,body.is-beginner #panel-metas details.result-goals-card,body.is-beginner .metas-replan{display:none}

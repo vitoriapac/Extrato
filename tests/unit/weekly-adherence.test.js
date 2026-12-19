@@ -226,3 +226,17 @@ test('execução da semana: capacidade por dia e âmbar só quando o planejado p
   );
   assert.doesNotMatch(html, /plan-execution-days/);
 });
+
+test('a semana não cobra as horas dos dias antes do primeiro plano', () => {
+  // 2026-12-14 é segunda; quem começou no sábado (19/12) tem só sábado e domingo.
+  const hoursByDay = { 0: 1.5, 1: 1.5, 2: 1.5, 3: 1.5, 4: 1.5, 5: 1.5, 6: 1.5 };
+  const result = buildPlanExecution({
+    today: '2026-12-19',
+    dailyPlans: [plan('2026-12-19', [activity('sat')])],
+    sessions: [],
+    subjects,
+    hoursByDay,
+  });
+  assert.equal(result.capacityMinutes, 180);
+  assert.equal(result.days[0].capacityMinutes, 0);
+});

@@ -207,3 +207,16 @@ test('empate de prioridade segue a ordem do edital, não o id', () => {
   });
   assert.equal(plan.items[0].id, 'z-origem');
 });
+
+test('semana de iniciante com muitos tópicos novos concentra e inclui questões', () => {
+  const topics = Array.from({ length: 22 }, (_, index) => ({
+    id: `t${index}`,
+    topicId: `t${index}`,
+    subjectId: `s${index % 6}`,
+    estimatedMinutes: 180,
+  }));
+  const plan = buildStudyPlan({ weeklyAvailableMinutes: 567, weeksUntilExam: 18, topics });
+  assert.ok(plan.items.length < 22, String(plan.items.length));
+  assert.ok(plan.items.every(item => item.minutes >= 40));
+  assert.ok(plan.items.some(item => item.activityMix.questions > 0));
+});

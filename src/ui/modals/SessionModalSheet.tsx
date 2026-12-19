@@ -91,9 +91,9 @@ const ACTIVITY_TYPE_OPTIONS: SelectOption[] = [
 ];
 
 const DIFFICULTY_OPTIONS: SelectOption[] = [
-  { value: '', label: 'Ainda não avaliada' },
+  { value: '', label: 'Ainda não avaliado' },
   { value: 'easy', label: 'Fácil' },
-  { value: 'medium', label: 'Média' },
+  { value: 'medium', label: 'Médio' },
   { value: 'hard', label: 'Difícil' },
 ];
 

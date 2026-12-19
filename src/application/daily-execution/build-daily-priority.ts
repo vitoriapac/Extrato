@@ -19,7 +19,7 @@ export function buildDailyPriority({
     record.subjectId === action.subjectId &&
     record.topicId === action.topicId &&
     dailyActivityType(record.type) === dailyActivityType(action.activityType);
-  const pending = items.filter((item: any) => item.remainingSeconds > 0),
+  const pending = (items as any[]).filter(item => item.remainingSeconds > 0),
     planned = action ? pending.find(matches) : null;
   const linkedSessions = action
     ? todaySessions.filter(
@@ -46,13 +46,23 @@ export function buildDailyPriority({
         minutes > 0 &&
         (!Number.isFinite(threshold) || threshold <= 0 || minutes >= threshold)))
   );
+  // Sobra de poucos minutos (ex.: 2 min de 42) não é "a próxima ação": vai para o fim da fila.
+  const SMALL_REMAINDER_SECONDS = 300;
+  const ordered = [
+    ...pending.filter(item => item.remainingSeconds >= SMALL_REMAINDER_SECONDS),
+    ...pending.filter(item => item.remainingSeconds < SMALL_REMAINDER_SECONDS),
+  ];
+  const nextItem =
+    (planned && planned.remainingSeconds >= SMALL_REMAINDER_SECONDS ? planned : null) ||
+    ordered[0] ||
+    null;
   return {
     action,
     executed,
     executedMinutes: minutes,
     planned: Boolean(planned || completedItem),
-    nextItem: planned || pending[0] || null,
-    following: pending.filter((item: any) => item.id !== (planned || pending[0])?.id),
+    nextItem,
+    following: ordered.filter(item => item.id !== nextItem?.id),
     unplannedAction: action && !planned && !completedItem && !executed ? action : null,
     reasons: [...(nextBestAction?.reasons || action?.reasons || [])].slice(0, 3),
   };

@@ -166,11 +166,9 @@ export function createTodayBannersController(ctx: TodayTabControllerContext) {
         stage: missionModel.stage,
         completed: missionModel.completedCount,
       });
-      ctx.showToast?.(
-        missionModel.stage === 2 && missionModel.completedCount === 0
-          ? 'Primeiros passos concluídos! Veja os próximos marcos em Hoje.'
-          : 'Marco concluído! Continue pelo próximo passo em Hoje.'
-      );
+      // Marco isolado já aparece no cartão e no resultado da sessão; um aviso a mais cobria o das conquistas.
+      if (missionModel.stage === 2 && missionModel.completedCount === 0)
+        ctx.showToast?.('Primeiros passos concluídos! Veja os próximos marcos em Hoje.');
     }
     lastMissionProgress = progress;
 
