@@ -308,6 +308,17 @@ export function buildOnboardingViewModel({
   }));
   // A lista mostra 5; o resto vira "e mais N tópicos" para o total alocado bater com o que se lê.
   const moreActivitiesCount = Math.max(0, sampleItems.length - firstActivities.length);
+  // Matérias do edital escolhido que não entraram (ex.: limite do plano gratuito): a prévia avisa.
+  const activeKeys = new Set(
+    activeSubjects.flatMap((subject: Row) => [subject.catalogId, subject.name].filter(Boolean))
+  );
+  const leftOutSubjects: string[] = activeSubjects.length
+    ? (selectedPreset?.subjects || [])
+        .filter(
+          (subject: Row) => !activeKeys.has(subject.catalogId) && !activeKeys.has(subject.name)
+        )
+        .map((subject: Row) => String(subject.name))
+    : [];
   const weeklyPlannedMinutes = (planPreview?.items || []).reduce(
     (sum: number, item: Row) => sum + Math.max(0, Number(item.minutes) || 0),
     0
@@ -431,6 +442,7 @@ export function buildOnboardingViewModel({
     packsFirst: !selectedPreset,
     firstActivities,
     moreActivitiesCount,
+    leftOutSubjects,
     weeklyPlannedMinutes,
     hasLightStarterAllocation,
     planPreviewState: planPreview?.state || null,

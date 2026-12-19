@@ -207,7 +207,7 @@ export function createTopicDiagnosisService(deps: TopicDiagnosisServiceDependenc
     return calculateTopicMastery({
       topic: found.topic,
       performance: calculateWeightedTopicPerformance(validQuestionRecords(), topicId, {
-        targetBanca: state.examBlueprint?.banca || null,
+        targetBanca: state.metas?.examBanca || state.examBlueprint?.banca || null,
         referenceDate: today,
         scoringMode: state.examBlueprint?.scoringMode || 'padrao',
       }),

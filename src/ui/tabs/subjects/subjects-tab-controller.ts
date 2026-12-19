@@ -393,7 +393,7 @@ export function createSubjectsTabController(ctx: SubjectsTabControllerContext) {
       h(VerticalizedSyllabusView, {
         subjects: subjectsData,
         todayDate: ctx.todayISO?.() || '',
-        targetBanca: ctx.state.examBlueprint?.banca || null,
+        targetBanca: ctx.state.metas?.examBanca || ctx.state.examBlueprint?.banca || null,
         onMarkLawRead: (topicId: string) => {
           const found = ctx.getTopicById?.(topicId);
           if (!found) return;

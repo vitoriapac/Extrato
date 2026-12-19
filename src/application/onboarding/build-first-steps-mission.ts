@@ -72,7 +72,7 @@ export function buildFirstStepsMission({
     {
       id: 'session',
       label: 'Concluir a 1ª sessão no cronômetro',
-      description: 'Inicie sua primeira atividade guiada e credite os minutos no plano.',
+      description: 'Aperte Iniciar na 1ª atividade do plano; os minutos contam sozinhos.',
       done: sessionsCount > 0,
       locked: !hasPlan,
       ctaLabel: 'Iniciar 1ª atividade',
@@ -80,8 +80,9 @@ export function buildFirstStepsMission({
     },
     {
       id: 'questions',
-      label: 'Registrar ou importar sua 1ª bateria de questões',
-      description: 'Lançamento manual ou importação de relatório CSV do QConcursos/Tec.',
+      label: 'Anotar suas primeiras questões',
+      description:
+        'Resolveu questões em qualquer site ou livro? Anote quantas fez e quantas acertou.',
       done: questionsCount > 0,
       locked: !hasPlan,
       ctaLabel: 'Registrar questões',

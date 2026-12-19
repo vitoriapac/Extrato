@@ -314,7 +314,7 @@ export function QuestionLogTable({
             aria-label={`${categorized} de ${vm.errors} erros categorizados: ${vm.subject}, ${vm.topic}, ${vm.date}`}
             data-delegated-click={`toggleQuestionErrors('${q.id}')`}
           >
-            {categorized}/{vm.errors} categorizados
+            {categorized}/{vm.errors} erros com motivo
           </button>
         );
 

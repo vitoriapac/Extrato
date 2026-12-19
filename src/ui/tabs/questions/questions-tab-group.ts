@@ -60,7 +60,7 @@ export function createQuestionsTabGroup(d: Record<string, any>) {
     todayISO,
     buildWeeklyNotebook: () =>
       buildWeeklyNotebook(d.analytics?.studyCandidateService?.intelligenceCandidates?.() || [], {
-        banca: getState().examBlueprint?.banca || null,
+        banca: getState().metas?.examBanca || getState().examBlueprint?.banca || null,
         subjectName: getSubjectName,
         topicName: getTopicName,
       }),

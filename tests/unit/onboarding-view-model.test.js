@@ -99,3 +99,23 @@ test('onboarding expõe caminhos de conteúdo incluindo colar edital PDF', () =>
   const sixMonths = model.dateShortcuts.find(item => item.offsetDays === 180);
   assert.equal(sixMonths?.sublabel, 'Prazo longo');
 });
+
+test('prévia lista as matérias do edital escolhido que ficaram fora do plano', () => {
+  const model = buildOnboardingViewModel({
+    examDate: '2027-08-15',
+    hoursByDay: { 1: 2 },
+    presetId: 'tj',
+    presets: [
+      {
+        id: 'tj',
+        name: 'TJ',
+        subjects: [
+          { catalogId: 'pt', name: 'Português' },
+          { catalogId: 'red', name: 'Redação' },
+        ],
+      },
+    ],
+    subjects: [{ catalogId: 'pt', name: 'Língua Portuguesa', topics: [{ name: 'Crase' }] }],
+  });
+  assert.deepEqual(model.leftOutSubjects, ['Redação']);
+});

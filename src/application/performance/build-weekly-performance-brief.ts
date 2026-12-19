@@ -238,6 +238,8 @@ function findSubjectHighlights(
   const bestSubject = topCandidate && topCandidate.accuracy >= 70 ? topCandidate : null;
   let weakestSubject: WeeklySubjectHighlight | null = null;
 
+  // "Menor acerto" só compara quando há ao menos duas matérias com questões.
+  if (pool.length < 2) return { bestSubject, weakestSubject: null };
   if (bottomCandidate && bottomCandidate.accuracy < 70) {
     if (!bestSubject || bottomCandidate.id !== bestSubject.id) {
       weakestSubject = bottomCandidate;

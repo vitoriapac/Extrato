@@ -735,7 +735,18 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
             setGuidedSubjectLevel(subjectId, level, { refresh: false });
           }
         });
-        showToast(`Todas as disciplinas definidas como ${level}.`);
+        document.querySelectorAll('[data-guided-bulk-level]').forEach((button: HTMLElement) => {
+          const on = button.dataset.guidedBulkLevel === level;
+          button.setAttribute('aria-pressed', String(on));
+          if (on) button.dataset.active = 'true';
+          else delete button.dataset.active;
+        });
+        const words: Record<string, string> = {
+          Fácil: 'Tenho boa base',
+          Médio: 'Intermediária',
+          Difícil: 'Começar da base',
+        };
+        showToast(`Todas as disciplinas em "${words[level] || level}".`);
       }
       return;
     }

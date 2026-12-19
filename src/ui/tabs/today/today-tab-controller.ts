@@ -691,8 +691,9 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
               ? running
                 ? 'Sessão em andamento · cronômetro rodando'
                 : 'Sessão em andamento · pausada'
-              : planItemStatusLabel(item.status) ===
-                  (item.statusLabel || planItemStatusLabel(item.status))
+              : item.status === 'planned' ||
+                  planItemStatusLabel(item.status) ===
+                    (item.statusLabel || planItemStatusLabel(item.status))
                 ? ''
                 : escapeHtml(planItemStatusLabel(item.status)),
             item.executedSeconds > 0 ? `${formatDuration(item.executedSeconds)} executado` : '',
@@ -714,7 +715,7 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
         ? `
       <div class="today-plan-hint text-xs text-content-secondary mb-3 p-3 rounded bg-surface-subtle border border-border-subtle flex items-center gap-2">
         <span class="text-brand dark:text-accent shrink-0 inline-flex">${renderIconSvg('bulb', { size: 15 })}</span>
-        <span>Clique em <strong>Iniciar</strong> no bloco para estudar com o cronômetro integrado ou registre seu tempo após finalizar a sessão.</span>
+        <span>Aperte <strong>Iniciar</strong> numa atividade para estudar com o cronômetro, ou registre o tempo depois de estudar.</span>
       </div>
     `
         : '';

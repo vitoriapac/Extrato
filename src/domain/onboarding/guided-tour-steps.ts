@@ -137,7 +137,7 @@ export const NEW_USER_TOUR_STEPS: readonly GuidedTourStep[] = Object.freeze([
     selector: '#firstStepsMissionCard, #study-timer',
     title: 'Estude com o cronômetro',
     message:
-      'Clique em Iniciar numa atividade do plano. Ao parar o cronômetro, os minutos ficam registrados sozinhos.',
+      'Aperte Iniciar numa atividade do plano. Ao parar o cronômetro, os minutos ficam registrados sozinhos.',
     badgeLabel: '2 de 5 · Cronômetro',
   },
   {

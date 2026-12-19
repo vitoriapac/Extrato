@@ -755,6 +755,8 @@ export interface SubjectGoal {
 }
 
 export interface Metas {
+  /** Banca escolhida no assistente; prevalece sobre examBlueprint.banca. */
+  examBanca?: string | null;
   semanal: number;
   mensal: number;
   questoesSemanal: number;

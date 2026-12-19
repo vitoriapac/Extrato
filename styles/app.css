@@ -4133,3 +4133,18 @@ body.is-beginner .statement-account,body.is-beginner #overviewOpenCopilot{displa
 body.is-beginner #mixedReviewBatchMount,body.is-beginner .compact-meta>span:has(#compactReadiness),body.is-beginner #overviewExamToday,body.is-beginner .subjects-subtabs-list,body.is-beginner .next-action-priority{display:none!important}
 /* Celular: o mês cabe na tela (antes só Dom–Qua apareciam e era preciso arrastar). */
 @media(max-width:480px){.cal-planned-word,.calendar-scroll-help{display:none}.month-grid{min-width:0}.month-day{min-width:0;padding:3px}.month-day .cal-event,.month-day .cal-studied,.month-day .cal-event-more{font-size:var(--text-xs);padding:1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* Registro do tópico aberto: o registro rápido sai, para não haver dois botões "Registrar". */
+#panel-questoes:has(#questionDraft-resolved) [data-testid="quick-question-entry-bar"]{display:none}
+/* Caixa "Já tinha feito estas questões antes": no celular o input ocupava a linha toda. */
+.inline-edit-form label:has(>input[type="checkbox"][data-delegated-change^="updateQuestionDraft"]){display:flex;flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:normal;font-weight:400}
+label>input[type="checkbox"][data-delegated-change^="updateQuestionDraft"]{width:auto;min-width:0;min-height:0;flex:0 0 auto;margin:0}
+/* Iniciante: sem oferta do Pro na 1ª semana; no celular, o aviso do limite no modal fica curto. */
+body.is-beginner .plan-limit-upgrade{display:none}
+@media(max-width:760px){.exam-import-limit p:nth-of-type(2){display:none}}
+.guided-bulk-levels [data-active="true"]{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* Iniciante no Hoje: sem o selo de origem do item, o seletor de modo e os blocos vazios da coluna. */
+body.is-beginner .plano-item-head,body.is-beginner .today-mode-fold,body.is-beginner .today-agenda-sidebar-list>section:not(:first-child):not(:has(li:not(.upcoming-empty))){display:none}
+/* Iniciante no Desempenho: uma ação só, sem Prontidão na leitura nem filtros de período. */
+body.is-beginner .performance-reading__also,body.is-beginner .performance-reading__readiness,body.is-beginner #performanceToolbar,body.is-beginner #performanceChromeArea .btn.ghost{display:none}
+/* Iniciante em Questões: registrar e ver o histórico; análises (inéditas, KPIs, lacunas) esperam mais dados. */
+body.is-beginner [data-testid="fresh-vs-retry-strip"],body.is-beginner #questionsPart-questoes #kpiGrid,body.is-beginner #weakTopicsMount,body.is-beginner #weeklyNotebookMount{display:none}

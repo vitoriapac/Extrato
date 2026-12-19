@@ -155,7 +155,7 @@ export function QuickQuestionEntryBar({
       setSubmitError(`Os acertos (${correct}) não podem passar das questões feitas (${resolved}).`);
       return;
     }
-    commitParsed({ resolved, correct, blank: null, minutes: null, banca: null });
+    commitParsed({ resolved, correct, blank: null, minutes: null, banca: defaultBanca || null });
   };
 
   const handleSubmitShorthand = (event: Event) => {

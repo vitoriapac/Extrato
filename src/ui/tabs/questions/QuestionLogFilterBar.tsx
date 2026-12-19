@@ -103,7 +103,7 @@ export function QuestionLogFilterBar({
           label="Por página"
           size="compact"
           value={String(pageSize)}
-          options={PAGE_SIZE_OPTIONS.map(n => ({ value: String(n), label: `${n} lotes` }))}
+          options={PAGE_SIZE_OPTIONS.map(n => ({ value: String(n), label: `${n} registros` }))}
           onChange={event =>
             onChangePageSize(Number((event.currentTarget as HTMLSelectElement).value) || 10)
           }
@@ -113,8 +113,8 @@ export function QuestionLogFilterBar({
       <div class="flex flex-wrap items-center gap-2 text-xs text-content-secondary">
         <span data-testid="question-filter-count" aria-live="polite">
           {hasActiveFilter
-            ? `${filteredCount} de ${totalCount} ${totalCount === 1 ? 'lote' : 'lotes'}`
-            : `${totalCount} ${totalCount === 1 ? 'lote no histórico' : 'lotes no histórico'}`}
+            ? `${filteredCount} de ${totalCount} ${totalCount === 1 ? 'registro' : 'registros'}`
+            : `${totalCount} ${totalCount === 1 ? 'registro no histórico' : 'registros no histórico'}`}
         </span>
         {hasActiveFilter && (
           <Button id="questionFilterResetBtn" variant="ghost" size="small" onClick={onClearFilters}>

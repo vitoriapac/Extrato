@@ -1,3 +1,4 @@
+import { Collapsible } from '../primitives/collapsible.js';
 import type { JSX } from 'preact';
 import type { IdleTimerGuardianResult } from '../../domain/sessions/idle-timer-guardian.js';
 import { parseQuickQuestionShorthand } from '../../domain/questions/quick-question-parser.js';
@@ -198,10 +199,10 @@ export function SessionModalSheet({
       hidden={!hasFieldGroup('study questions')}
       aria-labelledby="sessionDifficultyTitle"
     >
-      <h4 id="sessionDifficultyTitle">Percepção do esforço</h4>
+      <h4 id="sessionDifficultyTitle">Como foi?</h4>
       <SelectField
         id="sessionModalDifficulty"
-        label="Dificuldade percebida"
+        label="O conteúdo foi"
         aria-label="Dificuldade percebida na sessão"
         fullWidth
         className="w-full min-w-0"
@@ -212,6 +213,44 @@ export function SessionModalSheet({
     </section>
   );
 
+  const targetFields = (
+    <>
+      <SelectField
+        id="sessionModalSubject"
+        label="Disciplina"
+        aria-label="Disciplina da sessão"
+        hint={
+          suggestedFromPlan
+            ? 'Sugestão do plano de hoje. Troque se estudou outra coisa.'
+            : undefined
+        }
+        fullWidth
+        options={subjectOptions}
+        value={subjectId}
+        onChange={e => onSubjectChange(e.currentTarget.value)}
+      />
+
+      <SelectField
+        id="sessionModalTopic"
+        label="Tópico"
+        aria-label="Tópico da sessão"
+        fullWidth
+        options={topicOptions}
+        value={topicId}
+        onChange={e => onTopicChange(e.currentTarget.value)}
+      />
+
+      <SelectField
+        id="sessionModalType"
+        label="Atividade"
+        aria-label="Tipo da sessão"
+        fullWidth
+        options={ACTIVITY_TYPE_OPTIONS}
+        value={activityType}
+        onChange={e => onActivityTypeChange(e.currentTarget.value)}
+      />
+    </>
+  );
   return (
     <BottomSheet
       id="sessionModalOverlay"
@@ -321,40 +360,31 @@ export function SessionModalSheet({
         )}
 
         <div class="session-modal-fields">
-          <SelectField
-            id="sessionModalSubject"
-            label="Disciplina"
-            aria-label="Disciplina da sessão"
-            hint={
-              suggestedFromPlan
-                ? 'Sugestão do plano de hoje. Troque se estudou outra coisa.'
-                : undefined
-            }
-            fullWidth
-            options={subjectOptions}
-            value={subjectId}
-            onChange={e => onSubjectChange(e.currentTarget.value)}
-          />
-
-          <SelectField
-            id="sessionModalTopic"
-            label="Tópico"
-            aria-label="Tópico da sessão"
-            fullWidth
-            options={topicOptions}
-            value={topicId}
-            onChange={e => onTopicChange(e.currentTarget.value)}
-          />
-
-          <SelectField
-            id="sessionModalType"
-            label="Atividade"
-            aria-label="Tipo da sessão"
-            fullWidth
-            options={ACTIVITY_TYPE_OPTIONS}
-            value={activityType}
-            onChange={e => onActivityTypeChange(e.currentTarget.value)}
-          />
+          {(() => {
+            // Sessão vinda do plano já sabe o que foi estudado: mostra uma linha e deixa trocar.
+            if (manual || !subjectId || !topicId) return targetFields;
+            const label = (options: SelectOption[], value: string) =>
+              options.find(option => option.value === value)?.label || '';
+            return (
+              <Collapsible
+                className="session-modal-target"
+                density="compact"
+                keepMounted
+                {...{
+                  title: [
+                    label(subjectOptions, subjectId),
+                    label(topicOptions, topicId),
+                    label(ACTIVITY_TYPE_OPTIONS, activityType),
+                  ]
+                    .filter(Boolean)
+                    .join(' · '),
+                }}
+                badge="Trocar"
+              >
+                {targetFields}
+              </Collapsible>
+            );
+          })()}
 
           {activityType === 'study' && topicId && (
             <label class="session-topic-done">

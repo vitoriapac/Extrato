@@ -65,7 +65,7 @@ export function PlanLimitMeter({
         size="small"
         iconLeft="crown"
         onClick={onOpenUpgrade}
-        className="rounded shrink-0 whitespace-nowrap"
+        className="rounded shrink-0 whitespace-nowrap plan-limit-upgrade"
       >
         Liberar até {meter.kind === 'subject' ? '100' : '5.000'} no Pro
       </Button>

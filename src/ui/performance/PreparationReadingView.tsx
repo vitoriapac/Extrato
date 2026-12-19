@@ -97,7 +97,7 @@ export function PreparationReadingView({ reading }: { reading: PreparationReadin
                     <span class="performance-reading__support">· no Plano de hoje</span>
                   </p>
                   <p
-                    class="m-0 performance-reading__support"
+                    class="m-0 performance-reading__support performance-reading__also"
                     data-recommendation-id={action.recommendationId ?? ''}
                   >
                     O diagnóstico também sugere: {action.label} · {action.text}
@@ -135,7 +135,7 @@ export function PreparationReadingView({ reading }: { reading: PreparationReadin
           <h4 id="performanceReadingHow">Como estou</h4>
           {readiness ? (
             <>
-              <p class="m-0">
+              <p class="m-0 performance-reading__readiness">
                 <strong class="performance-reading__figure">
                   <span data-term="prontidao">Prontidão</span> {readiness.value}/100
                 </strong>{' '}

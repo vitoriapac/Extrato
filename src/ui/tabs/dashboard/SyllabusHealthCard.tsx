@@ -99,7 +99,7 @@ export function SyllabusHealthCard({
                           subject.pointsAtStake > 0 && (
                             <span class="text-content-primary font-medium">
                               {' '}
-                              · ≈ {formatDecimal(subject.pointsAtStake)} pt em jogo
+                              · ≈ {formatDecimal(subject.pointsAtStake)} pontos a ganhar na prova
                             </span>
                           )}
                       </>
@@ -163,7 +163,7 @@ export function SyllabusHealthCard({
                       {!hasAccuracy
                         ? '—'
                         : isAttention
-                          ? formatPoints(subject.gap)
+                          ? `${formatPoints(subject.gap)} da meta`
                           : subject.status === 'ok'
                             ? 'OK'
                             : 'amostra baixa'}

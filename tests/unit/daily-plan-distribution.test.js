@@ -245,3 +245,17 @@ test('primeiro dia alterna disciplinas em vez de esgotar a de maior nota', () =>
   const firstDay = new Set(proposal.days[0].items.map(entry => entry.subjectId));
   assert.deepEqual([...firstDay].sort(), ['dir', 'mat', 'pt']);
 });
+
+test('teoria não vira bloco picado: com 16 min sobrando, o resto vai para o dia seguinte', () => {
+  const plan = { id: 'p', items: [{ id: 'x', topicId: 't9', minutes: 40 }] };
+  const result = buildDailyPlanProposal({
+    studyPlan: plan,
+    reserveRatio: 0,
+    days: [
+      { date: '2026-11-06', availableMinutes: 16 },
+      { date: '2026-11-07', availableMinutes: 60 },
+    ],
+  });
+  const minutes = result.days.flatMap(day => day.items.map(item => item.minutes));
+  assert.ok(minutes.length > 0 && minutes.every(value => value >= 25), String(minutes));
+});

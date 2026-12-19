@@ -9,6 +9,13 @@ import {
 } from './TopicAnalyticsStateCard.js';
 import { TopicStrategyEditorCard } from './TopicStrategyEditorCard.js';
 
+/** Mesmas palavras do assistente: o valor gravado continua Fácil/Médio/Difícil. */
+export const DIFFICULTY_LABELS: Record<string, string> = {
+  Fácil: 'Tenho base',
+  Médio: 'Intermediário',
+  Difícil: 'Começar pela base',
+};
+
 export interface SubjectTopicRowProps {
   subjectId: string;
   topic: any;
@@ -142,7 +149,10 @@ export function SubjectTopicRow({
             aria-label={`Dificuldade de ${topic.name || 'tópico sem nome'}`}
             data-delegated-change={`updateTopic('${subjectId}','${topic.id}','difficulty', this.value)`}
             value={topic.difficulty}
-            options={difficultyOptions.map(opt => ({ value: opt, label: opt }))}
+            options={difficultyOptions.map(opt => ({
+              value: opt,
+              label: DIFFICULTY_LABELS[opt] || opt,
+            }))}
           />
         </td>
         <td>

@@ -1,6 +1,6 @@
 import { formatPercent } from '../../../core/format-number.js';
 import { formatDateBR } from '../../../core/format-date.js';
-import { SubjectTopicRow } from './SubjectTopicRow.js';
+import { SubjectTopicRow, DIFFICULTY_LABELS } from './SubjectTopicRow.js';
 import { CollectionFooter } from '../../components/CollectionFooter.js';
 import { Icon } from '../../primitives/icon.js';
 import { SelectField } from '../../primitives/select-field.js';
@@ -263,8 +263,11 @@ export function SubjectBlock({
                   data-delegated-change={`setSubjectTopicFilter('${subject.id}','difficulty',this.value)`}
                   value={topicFilter.difficulty}
                   options={[
-                    { value: '', label: 'Todas as dificuldades' },
-                    ...difficultyOptions.map(opt => ({ value: opt, label: opt })),
+                    { value: '', label: 'Todos os níveis' },
+                    ...difficultyOptions.map(opt => ({
+                      value: opt,
+                      label: DIFFICULTY_LABELS[opt] || opt,
+                    })),
                   ]}
                 />
               </div>

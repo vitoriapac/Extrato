@@ -182,7 +182,7 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
       topicId: question.topicId || undefined,
       errorCategory: dominantCategory || undefined,
       questionId: question.id,
-      banca: question.banca || state.examBlueprint?.banca || undefined,
+      banca: question.banca || state.metas?.examBanca || state.examBlueprint?.banca || undefined,
       errorDate: question.date || undefined,
     });
   }
@@ -215,7 +215,7 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
     openWithDraft({
       subjectId: resolvedSubjectId,
       simulationId: sim.id,
-      banca: state.examBlueprint?.banca || undefined,
+      banca: state.metas?.examBanca || state.examBlueprint?.banca || undefined,
       errorDate: sim.date || undefined,
     });
   }
@@ -280,7 +280,7 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
           simulations: state.simulados || [],
           cards: flashcardsList,
           dismissedDraftIds: state.dismissedFlashcardDraftIds || [],
-          defaultBanca: state.examBlueprint?.banca || null,
+          defaultBanca: state.metas?.examBanca || state.examBlueprint?.banca || null,
         }),
         externalDraft: pendingExternalDraft,
         onExternalDraftConsumed: () => {
@@ -316,7 +316,7 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
         canImportFlashcards,
         canUseAnalyticsPro,
         maxFlashcards,
-        examBanca: state.examBlueprint?.banca ?? null,
+        examBanca: (state.metas?.examBanca || state.examBlueprint?.banca) ?? null,
         onOpenUpgrade: () =>
           guardEntitlementLimit({ kind: 'flashcard', currentCount: flashcardsList.length }),
         onUnlockImport: () => guardEntitlementLimit({ kind: 'flashcard_import' }),

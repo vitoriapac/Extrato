@@ -110,10 +110,16 @@ test('buildWeeklyPerformanceBrief e renderWeeklyPerformanceBriefCard — estado 
 test('resumo curto: com matéria fraca e atrasos, a contagem de pendências não é repetida (D-G)', () => {
   const brief = buildWeeklyPerformanceBrief({
     today: '2026-11-07',
-    subjects: [{ id: 's1', name: 'Português' }],
+    subjects: [
+      { id: 's1', name: 'Português' },
+      { id: 's2', name: 'Direito' },
+    ],
     sessions: [{ date: '2026-11-03', durationSeconds: 3600 }],
     dailyPlans: [],
-    questions: [{ date: '2026-11-03', subjectId: 's1', resolved: 40, correct: 20 }],
+    questions: [
+      { date: '2026-11-03', subjectId: 's1', resolved: 40, correct: 20 },
+      { date: '2026-11-03', subjectId: 's2', resolved: 20, correct: 18 },
+    ],
     reviews: [
       { date: '2026-11-04', status: 'Pendente' },
       { date: '2026-11-05', status: 'Pendente' },
@@ -140,4 +146,17 @@ test('buildWeeklyPerformanceBrief — o plano de hoje só conta o que já foi cu
   // Ontem (30 min) inteiro + hoje só os 10 min já estudados: nada dos 66 min que ainda faltam hoje.
   assert.equal(brief.current.plannedMinutes, 40);
   assert.equal(brief.current.studiedMinutes, 10);
+});
+
+test('resumo curto: com uma matéria só, não fala em "menor acerto"', () => {
+  const brief = buildWeeklyPerformanceBrief({
+    today: '2026-11-07',
+    subjects: [{ id: 's1', name: 'Português' }],
+    sessions: [{ date: '2026-11-03', durationSeconds: 3600 }],
+    dailyPlans: [],
+    questions: [{ date: '2026-11-03', subjectId: 's1', resolved: 10, correct: 6 }],
+    reviews: [],
+    simulations: [],
+  });
+  assert.doesNotMatch(brief.shortParagraph, /menor acerto/);
 });

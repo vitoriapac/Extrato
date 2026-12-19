@@ -15,7 +15,7 @@ export const FIRST_VISIT_TIPS: Readonly<Record<string, { title: string; text: st
   },
   desempenho: {
     title: 'Os gráficos precisam de alguns registros',
-    text: 'Depois de umas 3 sessões e 1 bateria de questões, esta aba mostra onde você evolui. Até lá, a leitura é provisória.',
+    text: 'Depois de umas 3 sessões e alguns registros de questões, esta aba mostra onde você evolui. Até lá, a leitura é provisória.',
   },
   disciplinas: {
     title: 'Suas matérias e tópicos do edital',

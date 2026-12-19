@@ -357,7 +357,11 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
           String(b.createdAt || b.date || '').localeCompare(String(a.createdAt || a.date || ''))
         )
         .find(q => q.subjectId && activeSubjects.some(s => s.id === q.subjectId));
-      const defaultBanca = ctx.state.examBlueprint?.banca || newestWithSubject?.banca || null;
+      const defaultBanca =
+        ctx.state.metas?.examBanca ||
+        ctx.state.examBlueprint?.banca ||
+        newestWithSubject?.banca ||
+        null;
       // Quem acabou de estudar registra as questões daquele tópico: disciplina e tópico já vêm prontos.
       const lastStudied = [
         ...((ctx.state.studySessions || []) as Array<{
@@ -513,7 +517,12 @@ export function createQuestionsTabController(ctx: QuestionsTabControllerContext)
       (q: any) => q.subjectId && active.some((s: any) => s.id === q.subjectId)
     )?.subjectId;
     // Quem treina para uma prova costuma repetir a banca: a última usada já vem preenchida.
-    const lastBanca = newestFirst.find((q: any) => q.banca)?.banca || null;
+    // Sem registro anterior com banca, vale a banca da prova (antes o 1º registro ficava sem banca).
+    const lastBanca =
+      newestFirst.find((q: any) => q.banca)?.banca ||
+      ctx.state.metas?.examBanca ||
+      ctx.state.examBlueprint?.banca ||
+      null;
     const subjectId = initial.subjectId || lastSubjectId || active[0]?.id || null;
     // Com um único tópico possível, já o seleciona para reduzir o atrito do primeiro registro.
     let topicId = initial.topicId || null;

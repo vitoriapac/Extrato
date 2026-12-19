@@ -147,8 +147,10 @@ export function buildDailyPlanProposal({
       : slots;
     for (const slot of ordered) {
       while (remaining > 0 && slot.remaining > 0) {
+        // Teoria picada (ex.: 16 min) não rende: abaixo de 25 min o resto vai para o dia seguinte.
+        const minChunk = candidate.type === 'study' ? 25 : 15;
         const chunk = Math.min(60, remaining, slot.remaining),
-          minutes = chunk < 15 && chunk < remaining ? 0 : chunk;
+          minutes = chunk < minChunk && chunk < remaining ? 0 : chunk;
         if (!minutes) break;
         slot.items.push({ ...candidate, minutes });
         slot.remaining -= minutes;

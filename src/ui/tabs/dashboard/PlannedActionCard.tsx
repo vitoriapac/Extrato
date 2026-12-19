@@ -1,3 +1,4 @@
+import { WEEKLY_PLAN_ITEM_REASON } from '../../../application/planning/distribute-study-plan.js';
 import type { JSX } from 'preact';
 
 export function PlannedActionCard({
@@ -34,7 +35,10 @@ export function PlannedActionCard({
         <h3>
           {next.subjectName || 'Disciplina'} · {next.topicName || 'Sem tópico'}
         </h3>
-        {reasons[0] && <p class="overview-action-reason">{reasons[0]}</p>}
+        {/* O motivo-padrão do plano repete a linha abaixo ("prevista no plano de hoje"). */}
+        {reasons[0] && reasons[0] !== WEEKLY_PLAN_ITEM_REASON && (
+          <p class="overview-action-reason">{reasons[0]}</p>
+        )}
         <p class="daily-execution-metadata">
           <strong>{minutes}</strong> · {typeLabel} · prevista no plano de hoje
         </p>
