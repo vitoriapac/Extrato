@@ -2,7 +2,7 @@
 
 Gerado por `node scripts/audit-test-suite.mjs`. Base medida: `4b4fe2334fc1be960ae8b416975bc8f1f5bb9555`.
 
-481 arquivos Node e 90 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
+484 arquivos Node e 90 arquivos E2E. Integrações existentes estão em tests/unit; não há uma suíte de integração separada.
 
 ## Tempos observados
 
@@ -288,6 +288,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/first-access-modal.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/first-activity-date.test.js | node | Datas | critical | — | contract | none |
 | tests/unit/first-session-timing.test.js | node | Sessões | functional | — | contract | none |
+| tests/unit/first-visit-tip.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/five-features-master-plan.test.js | node | Planejamento | functional | — | contract | none |
 | tests/unit/flashcard-review-session.test.js | node | Sessões | functional | — | contract | none |
 | tests/unit/focus-energy-analytics.test.js | node | Aplicação | functional | — | contract | none |
@@ -481,6 +482,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/session-service.test.js | node | Sessões | functional | — | contract | none |
 | tests/unit/shell-ui-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/shift-energy-view-model.test.js | node | Aplicação | functional | — | contract | none |
+| tests/unit/short-topic-name.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/simulated-remediation-modal.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/simulated-remediation-quick-wins.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/simulated-remediation.test.js | node | Aplicação | functional | — | contract | none |
@@ -551,6 +553,7 @@ Medições locais em Windows, não tempos do GitHub Actions. Duração por arqui
 | tests/unit/topic-intelligence.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/topic-mastery-calibration.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/topic-performance.test.js | node | Desempenho | functional | — | contract | none |
+| tests/unit/topic-review-drafts.test.js | node | Revisões | functional | — | contract | none |
 | tests/unit/topic-signals.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/topic-strategy-controller.test.js | node | Aplicação | functional | — | contract | none |
 | tests/unit/topic-strategy-editor-view.test.js | node | Aplicação | functional | — | contract | none |
