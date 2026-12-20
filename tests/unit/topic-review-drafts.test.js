@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildTopicReviewDrafts } from '../../src/domain/reviews.ts';
 
 test('concluir o tópico agenda as revisões espaçadas sem repetir as que já existem', () => {
-  const topic = { id: 't1', subjectId: 's1', difficulty: 'Médio' };
+  const topic = { id: 't1', subjectId: 's1', difficulty: /** @type {const} */ ('Médio') };
   const drafts = buildTopicReviewDrafts(topic, '2026-12-18', [
     { topicId: 't1', tipo: 'Revisão 24h' },
   ]);

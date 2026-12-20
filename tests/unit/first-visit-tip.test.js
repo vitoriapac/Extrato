@@ -22,11 +22,11 @@ function fakeDocument(tabs) {
       },
     ])
   );
-  return {
+  return /** @type {any} */ ({
     panels,
     getElementById: id => panels[id] || null,
     querySelector: () => tip,
-  };
+  });
 }
 
 function memoryStorage(initial = {}) {

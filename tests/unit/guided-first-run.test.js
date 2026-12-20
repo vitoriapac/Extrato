@@ -342,7 +342,12 @@ test('trackOnboardingStep envia só o nome da etapa pelo canal de telemetria', a
     await import('../../src/application/telemetry/onboarding-funnel.js');
   const previous = globalThis.document;
   const sent = [];
-  globalThis.document = { dispatchEvent: event => sent.push(event) };
+  globalThis.document = /** @type {any} */ ({
+    dispatchEvent: event => {
+      sent.push(event);
+      return true;
+    },
+  });
   try {
     trackOnboardingStep('wizard_goal');
     trackOnboardingStep('tour_closed', { at: 'questions-log' });
