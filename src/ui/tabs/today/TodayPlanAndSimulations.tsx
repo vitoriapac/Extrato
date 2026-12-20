@@ -28,8 +28,8 @@ export function TodayPlanEmptyState({
     return (
       <>
         <div class="upcoming-empty">
-          {isRestDay ? 'Hoje é folga na sua rotina.' : 'Hoje ficou sem atividades no seu plano.'}{' '}
-          A próxima é {upcoming.dayLabel}: {upcoming.label} ({upcoming.minutes} min).
+          {isRestDay ? 'Hoje é folga na sua rotina.' : 'Hoje ficou sem atividades no seu plano.'} A
+          próxima é {upcoming.dayLabel}: {upcoming.label} ({upcoming.minutes} min).
         </div>
         {onStartUpcoming ? (
           <button class="btn tonal small" type="button" onClick={onStartUpcoming}>
