@@ -1,15 +1,45 @@
 import type { JSX } from 'preact';
 import { Button } from '../../primitives/button.js';
 
+export interface UpcomingPlanActivity {
+  /** "amanhã", "na segunda-feira", "no sábado"... */
+  dayLabel: string;
+  minutes: number;
+  label: string;
+}
+
 export interface TodayPlanEmptyStateProps {
-  kind: 'no-content' | 'no-today-items' | 'no-plan';
+  kind: 'no-content' | 'no-today-items' | 'no-plan' | 'upcoming';
   hasSubjects?: boolean;
+  /** Com kind 'upcoming': hoje tem 0 h na rotina (folga) ou só ficou fora da distribuição. */
+  isRestDay?: boolean;
+  upcoming?: UpcomingPlanActivity | null;
+  onStartUpcoming?: () => void;
 }
 
 export function TodayPlanEmptyState({
   kind,
   hasSubjects = false,
+  isRestDay = false,
+  upcoming = null,
+  onStartUpcoming,
 }: TodayPlanEmptyStateProps): JSX.Element {
+  if (kind === 'upcoming' && upcoming) {
+    return (
+      <>
+        <div class="upcoming-empty">
+          {isRestDay ? 'Hoje é folga na sua rotina.' : 'Hoje ficou sem atividades no seu plano.'}{' '}
+          A próxima é {upcoming.dayLabel}: {upcoming.label} ({upcoming.minutes} min).
+        </div>
+        {onStartUpcoming ? (
+          <button class="btn tonal small" type="button" onClick={onStartUpcoming}>
+            {isRestDay ? 'Estudar hoje mesmo assim' : 'Estudar essa atividade agora'}
+          </button>
+        ) : null}
+      </>
+    );
+  }
+
   if (kind === 'no-content') {
     return (
       <>

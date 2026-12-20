@@ -104,3 +104,39 @@ test('todayTabController: dismissFirstSteps e restoreFirstSteps em demo mode', (
   controller.restoreFirstSteps();
   assert.equal(controller.isFirstStepsDismissed(), false);
 });
+
+test('todayTabController: startUpcomingActivityToday estuda hoje a 1ª atividade aberta do próximo dia', () => {
+  const started = [];
+  const state = {
+    dailyPlans: [
+      { date: '2026-12-19', items: [{ subjectId: 'old', status: 'planned', plannedMinutes: 10 }] },
+      {
+        date: '2026-12-22',
+        items: [{ subjectId: 'later', topicId: 't9', status: 'planned', plannedMinutes: 30 }],
+      },
+      {
+        date: '2026-12-21',
+        items: [
+          { subjectId: 'done', status: 'completed', plannedMinutes: 20 },
+          { subjectId: 's1', topicId: 't1', type: 'study', status: 'planned', plannedMinutes: 42 },
+        ],
+      },
+    ],
+  };
+  const controller = createTodayTabController({
+    formatPlanMinutes: m => `${m}m`,
+    formatDatePt: d => d,
+    getState: () => state,
+    todayISO: () => '2026-12-20',
+    startGuidedTimerSession: opts => {
+      started.push(opts);
+      return true;
+    },
+  });
+
+  assert.equal(controller.startUpcomingActivityToday(), true);
+  assert.deepEqual(started, [{ subjectId: 's1', topicId: 't1', type: 'study', targetMinutes: 42 }]);
+
+  state.dailyPlans = [];
+  assert.equal(controller.startUpcomingActivityToday(), false);
+});

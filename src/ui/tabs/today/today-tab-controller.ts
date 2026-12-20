@@ -394,6 +394,41 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
     return (state.dailyPlans || []).find((plan: any) => plan.date === todayISO()) || null;
   }
 
+  const CLOSED_PLAN_STATUSES = ['completed', 'skipped', 'deferred', 'replaced', 'discarded'];
+
+  /** 1ª atividade aberta do próximo dia com plano (ex.: hoje é folga e o plano começa amanhã). */
+  function nextUpcomingPlanItem() {
+    const today = todayISO();
+    const isOpen = (item: Record<string, unknown>) =>
+      !CLOSED_PLAN_STATUSES.includes(String(item.status));
+    const plans: Array<{ date: string; items?: Array<Record<string, unknown>> }> =
+      getState().dailyPlans || [];
+    const plan = plans
+      .filter(row => row.date > today && (row.items || []).some(isOpen))
+      .sort((a, b) => a.date.localeCompare(b.date))[0];
+    const item = plan?.items?.find(isOpen);
+    return plan && item ? { date: plan.date, item } : null;
+  }
+
+  /** Estuda hoje a próxima atividade do plano sem mexer na distribuição (sessão avulsa). */
+  function startUpcomingActivityToday(): boolean {
+    const next = nextUpcomingPlanItem();
+    if (!next || !ctx.startGuidedTimerSession) return false;
+    const { item } = next;
+    return ctx.startGuidedTimerSession({
+      subjectId: item.subjectId || null,
+      topicId: item.topicId || null,
+      type: item.type || 'study',
+      targetMinutes: Number(item.plannedMinutes) || null,
+    });
+  }
+
+  function upcomingDayLabel(date: string) {
+    if (ctx.addDays?.(todayISO(), 1) === date) return 'amanhã';
+    const weekday = new Date(`${date}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long' });
+    return `na ${weekday}`.replace('na sábado', 'no sábado').replace('na domingo', 'no domingo');
+  }
+
   function ensureTodayDailyStudyPlan(priorities: any[], availableMinutes: number) {
     return (
       todayDailyStudyPlan() ||
@@ -588,6 +623,23 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
     assistant.render();
     journal.render();
 
+    const upcoming = !plan && latestStudyPlan() ? nextUpcomingPlanItem() : null;
+    if (upcoming) {
+      mountPreact(
+        h(TodayPlanEmptyState, {
+          kind: 'upcoming',
+          isRestDay: availableMinutes === 0,
+          upcoming: {
+            dayLabel: upcomingDayLabel(upcoming.date),
+            minutes: Math.round(Number(upcoming.item.plannedMinutes) || 0),
+            label: [upcoming.item.subjectName, upcoming.item.topicName].filter(Boolean).join(' — '),
+          },
+          onStartUpcoming: startUpcomingActivityToday,
+        }),
+        container
+      );
+      return;
+    }
     if (!plan && priorities.length === 0) {
       mountPreact(
         h(TodayPlanEmptyState, {
@@ -878,7 +930,7 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
             }
             renderDailyExecutionCard();
             _renderOverviewDecisionArea();
-          } else {
+          } else if (!startUpcomingActivityToday()) {
             _activateTab('hoje');
             doc.getElementById('study-timer')?.scrollIntoView({ behavior: 'smooth' });
           }
@@ -898,6 +950,7 @@ export function createTodayTabController(ctx: TodayTabControllerContext) {
     mountFirstStepsMission,
     buildDailyStudyPlan,
     materializeDailyStudyPlan,
+    startUpcomingActivityToday,
     todayDailyStudyPlan,
     ensureTodayDailyStudyPlan,
     planItemStatusLabel,
