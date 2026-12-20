@@ -95,12 +95,17 @@ export function createTimerUiController(options: TimerUiControllerOptions) {
     }
 
     if (active) {
-      document
-        .querySelector?.('#study-timer .timer-block')
-        ?.scrollIntoView?.({ block: 'center', behavior: scrollBehavior() });
-      rAF(() =>
-        document.getElementById(isTimerRunning() ? 'timerPauseBtn' : 'timerStartBtn')?.focus?.()
-      );
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+      const timerPanel = document.getElementById('study-timer');
+      if (timerPanel) timerPanel.scrollTop = 0;
+      rAF(() => {
+        document
+          .querySelector?.('#study-timer .timer-block')
+          ?.scrollIntoView?.({ block: 'nearest', behavior: scrollBehavior() });
+        document.getElementById(isTimerRunning() ? 'timerPauseBtn' : 'timerStartBtn')?.focus?.();
+      });
     } else if (timerFocusReturnTab) {
       const tab = timerFocusReturnTab;
       timerFocusReturnTab = null;

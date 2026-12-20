@@ -180,11 +180,11 @@ export function GuidedTourPopover({
             {showWarmupCta && onWarmupAction && (
               <div className="pt-1">
                 <Button
-                  variant="secondary"
+                  variant="primary"
                   size="small"
                   onClick={onWarmupAction}
                   data-guided-tour-warmup="true"
-                  className="w-full justify-center font-semibold"
+                  className="guided-tour-warmup-btn w-full justify-center font-semibold"
                   iconLeft="timer"
                 >
                   Iniciar 1ª atividade

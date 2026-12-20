@@ -234,7 +234,7 @@ export function renderOnboardingContent(
       return ` aria-pressed="${on}"${on ? ' data-active="true"' : ''}`;
     };
     const bulkLevels = model.subjects.length
-      ? `<div class="guided-bulk-levels" role="group" aria-label="Nivelamento rápido"><span>Aplicar a todas:</span><button type="button" class="btn ghost small" data-guided-bulk-level="Médio"${pressed('Médio')}>${DIFFICULTY_LABELS.Médio}${beginner ? '' : ' (Recomendado)'}</button><button type="button" class="btn ghost small" data-guided-bulk-level="Difícil"${pressed('Difícil')}>${DIFFICULTY_LABELS.Difícil}${beginner ? ' (Recomendado)' : ''}</button><button type="button" class="btn ghost small" data-guided-bulk-level="Fácil"${pressed('Fácil')}>${DIFFICULTY_LABELS.Fácil}</button></div>`
+      ? `<div class="guided-bulk-levels" role="group" aria-label="Nivelamento rápido"><span>Aplicar a todas:</span><button type="button" class="btn ghost small" data-guided-bulk-level="Fácil"${pressed('Fácil')}>${DIFFICULTY_LABELS.Fácil}</button><button type="button" class="btn ghost small" data-guided-bulk-level="Médio"${pressed('Médio')}>${DIFFICULTY_LABELS.Médio}${beginner ? '' : ' (Recomendado)'}</button><button type="button" class="btn ghost small" data-guided-bulk-level="Difícil"${pressed('Difícil')}>${DIFFICULTY_LABELS.Difícil}${beginner ? ' (Recomendado)' : ''}</button></div>`
       : '';
     const starterPacks = model.starterPacks || [];
     const selectedPath = (model.contentPaths || []).find((path: any) => path.primary);

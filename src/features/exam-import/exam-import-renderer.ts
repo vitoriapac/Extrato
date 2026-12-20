@@ -25,11 +25,25 @@ export function renderSelectionStep(
 ) {
   if (!model.preset?.subjects?.length && !(model.visibleSubjects || []).length)
     return '<p>O modelo vazio não adiciona disciplinas. Você poderá cadastrá-las manualmente.</p>';
-  // Filtros BB/Caixa só fazem sentido em editais bancários.
+  // Filtros BB/Caixa só fazem sentido para os escopos realmente presentes no edital selecionado.
   const presetTags: string[] = model.preset?.examTags || [];
-  const bankFilters =
-    !presetTags.length ||
-    presetTags.some(tag => ['bb-escriturario', 'caixa-tbn', 'caixa-tbn-ti'].includes(tag));
+  const hasBb = !presetTags.length || presetTags.includes('bb-escriturario');
+  const hasCaixa = !presetTags.length || presetTags.includes('caixa-tbn');
+  const hasCaixaTi = !presetTags.length || presetTags.includes('caixa-tbn-ti');
+  const bankFilterButtons = [
+    hasBb && (hasCaixa || hasCaixaTi)
+      ? '<button class="btn ghost small" data-exam-select="common">Somente comuns</button>'
+      : '',
+    hasBb ? '<button class="btn ghost small" data-exam-select="bb">Somente BB</button>' : '',
+    hasCaixa || hasCaixaTi
+      ? '<button class="btn ghost small" data-exam-select="caixa">Somente Caixa</button>'
+      : '',
+    hasCaixaTi
+      ? '<button class="btn ghost small" data-exam-select="caixa-ti">Somente Caixa TI</button>'
+      : '',
+  ]
+    .filter(Boolean)
+    .join('');
   const beyondLimit: string[] = model.stepLimitNotice?.beyondLimit || [];
   const leftOut: string[] = model.stepLimitNotice?.leftOut || [];
   const names = (list: string[]) => list.map(name => escapeHtml(name)).join(', ');
@@ -39,7 +53,7 @@ export function renderSelectionStep(
     : leftOut.length
       ? `<div class="exam-import-limit" role="status">${limitTitle}<p>Deixamos marcadas as de maior peso na prova (as que valem mais questões). ${leftOut.length === 1 ? 'Ficou desmarcada' : 'Ficaram desmarcadas'}: ${names(leftOut)}.</p><p>Quer outra? Desmarque uma e marque a que preferir. As desmarcadas entram no Pro ou quando você arquivar uma disciplina.</p></div>`
       : '';
-  return `<p>Selecione as disciplinas e os tópicos que deseja importar.</p><div class="exam-import-tools"><input type="search" id="examImportSearch" value="${escapeAttr(model.query || '')}" placeholder="Buscar disciplina, tópico, alias ou origem..." aria-label="Buscar no edital"><div><button class="btn ghost small" data-exam-select="all">Selecionar tudo</button>${bankFilters ? '<button class="btn ghost small" data-exam-select="common">Somente comuns</button><button class="btn ghost small" data-exam-select="bb">Somente BB</button><button class="btn ghost small" data-exam-select="caixa">Somente Caixa</button><button class="btn ghost small" data-exam-select="caixa-ti">Somente Caixa TI</button>' : ''}<button class="btn ghost small" data-exam-select="none">Limpar</button></div></div>${stepLimitBanner}<div class="exam-selection-count">${model.selectedTopics || 0} de ${model.totalTopics || 0} tópicos selecionados</div><div class="exam-subject-list">${(model.visibleSubjects || []).map((subject: any) => `<section class="exam-subject-choice"><label><input type="checkbox" data-exam-subject="${escapeAttr(subject.id)}" ${subject.checked ? 'checked' : ''}><span>${escapeHtml(subject.name)} <small>${subject.selectedCount || 0} / ${subject.totalCount || 0} selecionados</small></span></label><div class="exam-topic-list">${(subject.topics || []).map((topic: any) => `<label><input type="checkbox" data-exam-topic="${escapeAttr(topic.key)}" ${topic.checked ? 'checked' : ''}><span>${escapeHtml(topic.name)} <small>${renderBadges(topic)}</small></span></label>`).join('')}</div></section>`).join('')}</div>`;
+  return `<p>Selecione as disciplinas e os tópicos que deseja importar.</p><div class="exam-import-tools"><input type="search" id="examImportSearch" value="${escapeAttr(model.query || '')}" placeholder="Buscar disciplina, tópico, alias ou origem..." aria-label="Buscar no edital"><div><button class="btn ghost small" data-exam-select="all">Selecionar tudo</button>${bankFilterButtons}<button class="btn ghost small" data-exam-select="none">Limpar</button></div></div>${stepLimitBanner}<div class="exam-selection-count">${model.selectedTopics || 0} de ${model.totalTopics || 0} tópicos selecionados</div><div class="exam-subject-list">${(model.visibleSubjects || []).map((subject: any) => `<section class="exam-subject-choice"><label><input type="checkbox" data-exam-subject="${escapeAttr(subject.id)}" ${subject.checked ? 'checked' : ''}><span>${escapeHtml(subject.name)} <small>${subject.selectedCount || 0} / ${subject.totalCount || 0} selecionados</small></span></label><div class="exam-topic-list">${(subject.topics || []).map((topic: any) => `<label><input type="checkbox" data-exam-topic="${escapeAttr(topic.key)}" ${topic.checked ? 'checked' : ''}><span>${escapeHtml(topic.name)} <small>${renderBadges(topic)}</small></span></label>`).join('')}</div></section>`).join('')}</div>`;
 }
 export function renderPreviewStep(
   model: Record<string, any>,

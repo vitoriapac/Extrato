@@ -105,6 +105,10 @@ export function createNavigationController({
             (document.getElementById('globalSearchOpenBtn') as HTMLElement | null)?.click();
             return;
           }
+          if (action === 'account') {
+            (document.querySelector('#saasAccountMount button') as HTMLElement | null)?.click();
+            return;
+          }
           if (action === 'questions') {
             activateTabRef('questoes');
             (document.getElementById('addQuestaoRowBtn') as HTMLElement | null)?.click();

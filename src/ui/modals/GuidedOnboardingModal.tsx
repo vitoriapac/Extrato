@@ -25,7 +25,9 @@ export function GuidedOnboardingModal({ open, onClose }: GuidedOnboardingModalPr
       <div class="onboarding-modal" role="document">
         <header class="onboarding-modal-header">
           <div>
-            <h2 id="guidedOnboardingTitle">Vamos montar o seu plano</h2>
+            <h2 id="guidedOnboardingTitle" tabIndex={-1}>
+              Vamos montar o seu plano
+            </h2>
             <p id="guidedOnboardingSubtitle">
               Em quatro passos, seu edital vira um plano que cabe na rotina.
             </p>

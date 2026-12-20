@@ -4,7 +4,7 @@ import { BottomSheet } from '../primitives/bottom-sheet.js';
 import { Icon, type IconName } from '../primitives/icon.js';
 import { getTimerStatus, onTimerStatus } from '../timer-status.js';
 
-export type MobileQuickAction = 'timer' | 'session' | 'questions' | 'search';
+export type MobileQuickAction = 'timer' | 'session' | 'questions' | 'search' | 'account';
 
 export interface MobileMoreMenuProps {
   activeTab: string;
@@ -136,19 +136,34 @@ export function MobileMoreMenu({
           </nav>
           {/* No celular a linha de busca só aparece na Visão; aqui ela fica a um toque de qualquer aba. */}
           {onQuickAction && (
-            <button
-              type="button"
-              class="mobile-more-action"
-              data-more-action="search"
-              onClick={() => {
-                navigatingRef.current = true;
-                afterSheetCloses('mobileMoreMenu', () => onQuickAction('search'));
-                close();
-              }}
-            >
-              <Icon name="search" size={20} />
-              <span>Buscar ações, páginas e tópicos</span>
-            </button>
+            <>
+              <button
+                type="button"
+                class="mobile-more-action"
+                data-more-action="search"
+                onClick={() => {
+                  navigatingRef.current = true;
+                  afterSheetCloses('mobileMoreMenu', () => onQuickAction('search'));
+                  close();
+                }}
+              >
+                <Icon name="search" size={20} />
+                <span>Buscar ações, páginas e tópicos</span>
+              </button>
+              <button
+                type="button"
+                class="mobile-more-action"
+                data-more-action="account"
+                onClick={() => {
+                  navigatingRef.current = true;
+                  afterSheetCloses('mobileMoreMenu', () => onQuickAction('account'));
+                  close();
+                }}
+              >
+                <Icon name="user" size={20} />
+                <span>Entrar / Minha conta</span>
+              </button>
+            </>
           )}
         </BottomSheet>
       )}

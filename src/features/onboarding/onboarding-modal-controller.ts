@@ -316,7 +316,10 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
           getUiState().onboarding.open &&
           (!active || active === document.body || !currentOverlay?.contains?.(active))
         ) {
-          document.getElementById('guidedOnboardingClose')?.focus?.();
+          (
+            document.getElementById('guidedOnboardingTitle') ||
+            document.getElementById('guidedOnboardingClose')
+          )?.focus?.();
         }
       });
     }
@@ -619,7 +622,7 @@ export function createOnboardingModalController(deps: OnboardingModalControllerD
     showToast('Plano semanal pronto! Comece pela primeira atividade de hoje.');
     requestFrame(() => {
       const target =
-        document.querySelector<HTMLElement>('#firstStepsMission button') ||
+        document.querySelector<HTMLElement>('#firstStepsMissionCard button') ||
         document.querySelector<HTMLElement>('#planoHojeContent .btn');
       target?.focus?.({ preventScroll: true });
       // O tour devolve o foco a este alvo ao terminar.

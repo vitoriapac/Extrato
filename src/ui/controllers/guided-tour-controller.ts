@@ -131,6 +131,9 @@ export function createGuidedTourController({
         top = Math.max(topSafeMargin, vh - popoverHeight - bottomNavMargin);
       }
     }
+    if (top + popoverHeight > vh - bottomNavMargin) {
+      top = Math.max(topSafeMargin, vh - popoverHeight - bottomNavMargin);
+    }
     if (top < topSafeMargin) top = topSafeMargin;
 
     return {
@@ -259,7 +262,13 @@ export function createGuidedTourController({
       const target = resolveVisibleTarget(step.selector);
       if (target) {
         openSectionFor(target);
-        target.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const targetRect = target.getBoundingClientRect();
+        const isCompactTallTarget =
+          window.innerWidth <= 760 && targetRect.height > window.innerHeight * 0.42;
+        target.scrollIntoView({
+          block: isCompactTallTarget ? 'start' : 'center',
+          behavior: 'instant',
+        });
         // O cabeçalho fixo não pode cobrir o topo do alvo destacado.
         const stickyHeight =
           document.querySelector<HTMLElement>('.sticky-shell')?.getBoundingClientRect().bottom ?? 0;
