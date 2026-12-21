@@ -84,3 +84,30 @@ test('setDurable grava fora do localStorage e libera a cópia local da chave', a
   });
   assert.equal(await quiet(() => offline.setDurable('backup', 'novo')), false);
 });
+
+test('set evita reescrita redundante no localStorage quando IndexedDB já gravou o mesmo valor ou payload grande', async () => {
+  const payload = copy('2026-10-03T10:00:00Z', 'sync');
+  let localSetCalls = 0;
+  const indexedDb = fakeIndexedDb();
+  const local = {
+    values: { state: payload },
+    get: key => local.values[key] ?? null,
+    set: (key, value) => {
+      localSetCalls += 1;
+      local.values[key] = value;
+      return true;
+    },
+    remove: key => delete local.values[key],
+  };
+  const manager = createStorageManager(undefined, { indexedDb, local, windowStorage: null });
+  assert.equal(await manager.set('state', payload), true);
+  assert.equal(localSetCalls, 0);
+
+  const bigPayload = JSON.stringify({
+    updatedAt: '2026-10-04T10:00:00Z',
+    blob: 'x'.repeat(1_600_000),
+  });
+  assert.equal(await manager.set('state', bigPayload), true);
+  assert.equal(localSetCalls, 0);
+  assert.equal(indexedDb.values.state, bigPayload);
+});

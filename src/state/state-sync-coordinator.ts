@@ -4,7 +4,7 @@ import type { AppState } from '../core/types.js';
 import { structuredCloneSafe } from '../core/utils.js';
 import { createAppStateStore } from './app-state-store.js';
 import { loadPersistedState } from './load-persisted-state.js';
-import { pickPersistentState } from './state-boundaries.js';
+import { pickHotPersistentState, pickPersistentState } from './state-boundaries.js';
 
 export interface StateSyncCoordinatorOptions {
   instanceId: string;
@@ -102,6 +102,7 @@ export function createStateSyncCoordinator(options: StateSyncCoordinatorOptions)
   const appStateStore = createAppStateStore({
     getState,
     pickPersistentState,
+    pickHotPersistentState,
     writeLocalState,
     readLocalState,
     STORAGE_KEY: storageKey,

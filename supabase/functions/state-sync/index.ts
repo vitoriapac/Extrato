@@ -17,8 +17,6 @@ import {
   MAX_STATE_BYTES,
   parseMediaRouteImageId,
   parsePushBody,
-  replacementRisk,
-  summarizeState,
 } from '../_shared/request-validation.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { isPaidSyncAllowed } from '../_shared/billing-guards.ts';
@@ -235,39 +233,14 @@ serveWithAlerts('state-sync', async (req: Request) => {
     if (serialized.length > MAX_STATE_BYTES) return tooBig();
     const checksum = await computeSha256Hex(serialized);
 
-    // shortcut: lê o estado inteiro da nuvem a cada envio; se pesar, guardar as contagens numa coluna.
-    const { data: current, error: currentError } = await supabase
-      .from('user_study_states')
-      .select('state_json')
-      .eq('user_id', user.id)
-      .maybeSingle();
-    if (currentError) {
-      return Response.json({ error: 'Falha ao salvar.' }, { status: 500, headers: CORS_HEADERS });
-    }
     // Vai para o painel de saúde dos dados do backoffice; falha ao registrar não muda a resposta.
     const logGuard = (eventName: string) =>
       supabase
         .from('app_usage_events')
         .insert({ user_id: user.id, event_name: eventName, feature_key: 'cloud_sync' })
         .then(({ error }) => error && console.warn('state-sync: evento não registrado', error.message));
-    // Sem base, o cliente não sabe o que há na nuvem: com dados lá, ele precisa baixar antes de enviar.
-    if (baseServerUpdatedAt === null && (summarizeState(current?.state_json)?.subjects ?? 0) > 0) {
-      await logGuard('sync_base_required');
-      return Response.json(
-        { error: 'Baixe a versão da nuvem antes de enviar.', code: 'base_required' },
-        { status: 409, headers: CORS_HEADERS }
-      );
-    }
-    const risk = confirmReplace ? null : replacementRisk(current?.state_json, stateJson);
-    if (risk) {
-      await logGuard('sync_replace_blocked');
-      return Response.json(
-        { error: 'O envio apagaria boa parte da nuvem.', code: 'replace_requires_confirmation', ...risk },
-        { status: 409, headers: CORS_HEADERS }
-      );
-    }
 
-    // Compare-and-set + snapshot do estado anterior, atômicos no banco (migration push_user_state_rpc).
+    // Compare-and-set, guardas (base_required / replace_requires_confirmation) e snapshot atômicos no banco.
     const { data: pushed, error: pushError } = await supabase.rpc('push_user_state', {
       p_schema_version: schemaVersion,
       p_state: stateJson,
@@ -275,6 +248,7 @@ serveWithAlerts('state-sync', async (req: Request) => {
       p_device_id: deviceId,
       p_client_updated_at: clientUpdatedAt,
       p_base_version: baseServerUpdatedAt,
+      p_confirm_replace: confirmReplace,
     });
 
     if (pushError) {
@@ -287,6 +261,27 @@ serveWithAlerts('state-sync', async (req: Request) => {
             : 'Falha ao salvar.',
         },
         { status: denied ? 403 : 500, headers: CORS_HEADERS }
+      );
+    }
+
+    if (pushed?.status === 'base_required') {
+      await logGuard('sync_base_required');
+      return Response.json(
+        { error: 'Baixe a versão da nuvem antes de enviar.', code: 'base_required' },
+        { status: 409, headers: CORS_HEADERS }
+      );
+    }
+
+    if (pushed?.status === 'replace_requires_confirmation') {
+      await logGuard('sync_replace_blocked');
+      return Response.json(
+        {
+          error: 'O envio apagaria boa parte da nuvem.',
+          code: 'replace_requires_confirmation',
+          remote: pushed.remote,
+          local: pushed.local,
+        },
+        { status: 409, headers: CORS_HEADERS }
       );
     }
 

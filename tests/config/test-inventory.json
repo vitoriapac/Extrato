@@ -4656,7 +4656,7 @@
         "../../src/storage/cloud-saas-provider.js",
         "../../src/ui/components/CloudSyncBadge.js"
       ],
-      "staticTestDeclarations": 18,
+      "staticTestDeclarations": 21,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -6070,7 +6070,7 @@
         "../../supabase/functions/_shared/cors.ts",
         "../../supabase/functions/_shared/request-validation.ts"
       ],
-      "staticTestDeclarations": 11,
+      "staticTestDeclarations": 12,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -14766,7 +14766,7 @@
         "../../src/state/state-boundaries.js",
         ",\n    previews: { plan: {} },\n  });\n  assert.deepEqual(persisted, { schemaVersion: 19, subjects: [], metas: { semanal: 5 } });\n});\n\ntest("
       ],
-      "staticTestDeclarations": 3,
+      "staticTestDeclarations": 4,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -14857,7 +14857,7 @@
         "node:assert/strict",
         "../../src/storage/repository.js"
       ],
-      "staticTestDeclarations": 4,
+      "staticTestDeclarations": 5,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

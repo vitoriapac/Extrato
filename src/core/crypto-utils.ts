@@ -34,7 +34,7 @@ export function bytesToBase64(bytes: Uint8Array): string {
   return globalThis.btoa(binary);
 }
 
-function base64ToBytes(base64: string): Uint8Array<ArrayBuffer> {
+export function base64ToBytes(base64: string): Uint8Array<ArrayBuffer> {
   const nodeBuffer = (globalThis as Record<string, any>).Buffer;
   if (nodeBuffer) {
     return new Uint8Array(nodeBuffer.from(base64, 'base64'));

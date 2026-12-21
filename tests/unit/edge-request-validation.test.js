@@ -257,3 +257,17 @@ test('replacementRisk: aparelho vazio ou com menos da metade dos tópicos precis
   );
   assert.equal(replacementRisk(null, { subjects: [] }), null);
 });
+
+test('replacementRiskFromSummary e ALLOWED_FLASHCARD_IMAGE_MIMES cobrem summary pré-calculado e mídia E2EE', async () => {
+  const { replacementRiskFromSummary, ALLOWED_FLASHCARD_IMAGE_MIMES } =
+    await import('../../supabase/functions/_shared/request-validation.ts');
+  assert.equal(ALLOWED_FLASHCARD_IMAGE_MIMES.has('application/octet-stream'), true);
+  assert.equal(
+    replacementRiskFromSummary(
+      { subjects: 4, topics: 40, sessions: 5, questions: 20 },
+      { subjects: [] }
+    )?.remote.topics,
+    40
+  );
+  assert.equal(replacementRiskFromSummary(null, { subjects: [] }), null);
+});

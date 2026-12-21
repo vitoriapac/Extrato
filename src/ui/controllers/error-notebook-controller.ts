@@ -134,6 +134,12 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
         void imageSync.syncPendingCards(context.getState()?.errorFlashcards || []);
       }
     });
+    const win = resolvedDoc.defaultView || (typeof window !== 'undefined' ? window : null);
+    if (win && typeof win.addEventListener === 'function') {
+      win.addEventListener('online', () => {
+        void imageSync.syncPendingCards(context.getState()?.errorFlashcards || []);
+      });
+    }
   }
   let active = false;
   let pendingExternalDraft: ErrorFlashcardFormInitialDraft | null = null;

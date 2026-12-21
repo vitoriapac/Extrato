@@ -17,8 +17,11 @@ export function createIndexedDbProvider({
   storeName = '',
   indexedDB = globalThis.indexedDB,
 }: IndexedDbProviderConfig = {}): IndexedDbProvider {
-  const open = (): Promise<IDBDatabase> =>
-    new Promise((resolve, reject) => {
+  let dbPromise: Promise<IDBDatabase> | null = null;
+
+  const open = (): Promise<IDBDatabase> => {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise<IDBDatabase>((resolve, reject) => {
       if (!indexedDB) {
         reject(new Error('IndexedDB indisponível'));
         return;
@@ -28,9 +31,25 @@ export function createIndexedDbProvider({
         if (!request.result.objectStoreNames.contains(storeName))
           request.result.createObjectStore(storeName);
       };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onclose = () => {
+          dbPromise = null;
+        };
+        db.onversionchange = () => {
+          dbPromise = null;
+          db.close();
+        };
+        resolve(db);
+      };
+      request.onerror = () => {
+        dbPromise = null;
+        reject(request.error);
+      };
     });
+    return dbPromise;
+  };
+
   const transaction = async <T = unknown>(
     mode: IDBTransactionMode,
     operation: (store: IDBObjectStore) => IDBRequest
@@ -44,13 +63,10 @@ export function createIndexedDbProvider({
       };
       request.onerror = () => reject(request.error);
       tx.oncomplete = () => {
-        db.close();
         if (mode !== 'readonly') resolve(true as T);
       };
-      tx.onerror = () => {
-        db.close();
-        reject(tx.error);
-      };
+      tx.onabort = () => reject(tx.error || new Error('Transação IndexedDB abortada'));
+      tx.onerror = () => reject(tx.error);
     });
   };
   return {

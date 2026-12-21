@@ -8,7 +8,12 @@
  * 4. Observabilidade do estado de sincronização ('synced', 'syncing', 'pending', 'offline', 'error').
  */
 
-import { decryptPayload, encryptPayload } from '../core/crypto-utils.js';
+import {
+  base64ToBytes,
+  bytesToBase64,
+  decryptPayload,
+  encryptPayload,
+} from '../core/crypto-utils.js';
 import type { AppState } from '../core/types.js';
 
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'pending' | 'offline' | 'error';
@@ -146,6 +151,7 @@ export interface CloudSaaSProvider {
 
 export const PENDING_SYNC_KEY = 'extrato_pending_cloud_sync_v1';
 export const LAST_SYNCED_KEY = 'extrato_last_cloud_synced_at_v1';
+export const LAST_CHECKSUM_KEY = 'extrato_last_cloud_checksum_v1';
 
 const errorText = (err: unknown, fallback: string) => {
   const { name, message } = (err ?? {}) as Partial<Error>;
@@ -176,10 +182,14 @@ export function createCloudSaaSProvider({
   const lastSyncedKey = config.accountId
     ? `${LAST_SYNCED_KEY}:${config.accountId}`
     : LAST_SYNCED_KEY;
+  const lastChecksumKey = config.accountId
+    ? `${LAST_CHECKSUM_KEY}:${config.accountId}`
+    : LAST_CHECKSUM_KEY;
   const pendingSyncKey = config.accountId
     ? `${PENDING_SYNC_KEY}:${config.accountId}`
     : PENDING_SYNC_KEY;
   let lastSyncedAt: string | null = storage?.getItem(lastSyncedKey) || null;
+  let lastSyncedChecksum: string | null = storage?.getItem(lastChecksumKey) || null;
   let lastError: string | null = null;
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   let pendingStateSnapshot: AppState | null = null;
@@ -225,10 +235,12 @@ export function createCloudSaaSProvider({
     }
   }
 
-  function markLastSynced(dateIso: string) {
+  function markLastSynced(dateIso: string, checksum?: string | null) {
     lastSyncedAt = dateIso;
+    if (checksum) lastSyncedChecksum = checksum;
     try {
       storage?.setItem(lastSyncedKey, dateIso);
+      if (checksum) storage?.setItem(lastChecksumKey, checksum);
     } catch {
       // Ignora erro
     }
@@ -352,8 +364,10 @@ export function createCloudSaaSProvider({
           pendingStateSnapshot = null;
           markPendingSync(false);
           lastSyncedAt = null;
+          lastSyncedChecksum = null;
           try {
             storage?.removeItem(lastSyncedKey);
+            storage?.removeItem(lastChecksumKey);
           } catch {
             // Ignora erro
           }
@@ -379,7 +393,7 @@ export function createCloudSaaSProvider({
 
       pendingStateSnapshot = null;
       markPendingSync(false);
-      markLastSynced(confirmedServerTime);
+      markLastSynced(confirmedServerTime, data.checksum || null);
       notifyStatus('synced');
 
       return {
@@ -536,9 +550,12 @@ export function createCloudSaaSProvider({
       const data = await response.json();
       const serverTime = data.serverUpdatedAt ? Date.parse(data.serverUpdatedAt) : 0;
       const localTime = localUpdatedAt ? Date.parse(localUpdatedAt) : 0;
+      const sameChecksum = Boolean(
+        data.checksum && lastSyncedChecksum && data.checksum === lastSyncedChecksum
+      );
 
       return {
-        hasUpdate: serverTime > localTime,
+        hasUpdate: serverTime > localTime && !sameChecksum,
         serverUpdatedAt: data.serverUpdatedAt,
         checksum: data.checksum,
       };
@@ -648,7 +665,7 @@ export function createCloudSaaSProvider({
     }
 
     if (pullResult.serverUpdatedAt) {
-      markLastSynced(pullResult.serverUpdatedAt);
+      markLastSynced(pullResult.serverUpdatedAt, pullResult.checksum || null);
     }
     notifyStatus('synced');
     return true;
@@ -678,6 +695,10 @@ export function createCloudSaaSProvider({
     };
 
     const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden' && checkOnline() && hasPendingSync()) {
+        void flushPendingSync(options.getCurrentState()).catch(() => undefined);
+        return;
+      }
       if (document.visibilityState === 'visible' && checkOnline()) {
         const state = options.getCurrentState();
         // Estado remoto recusado já avisa quem usa; sem catch vira "Uncaught (in promise)".
@@ -686,17 +707,32 @@ export function createCloudSaaSProvider({
           onRemoteStateApplied: options.onRemoteStateApplied,
           onBackupBeforeApply: options.onBackupBeforeApply,
           migrateState: options.migrateState,
-        }).catch(() => undefined);
+        })
+          .then(pulled => {
+            if (!pulled && hasPendingSync()) {
+              return flushPendingSync(options.getCurrentState());
+            }
+            return null;
+          })
+          .catch(() => undefined);
+      }
+    };
+
+    const handlePageHide = () => {
+      if (checkOnline() && hasPendingSync()) {
+        void flushPendingSync(options.getCurrentState()).catch(() => undefined);
       }
     };
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
+    window.addEventListener('pagehide', handlePageHide);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('pagehide', handlePageHide);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }
@@ -705,20 +741,27 @@ export function createCloudSaaSProvider({
     if (!config.apiUrl || !imageId || !blob) {
       return { success: false, error: 'Parâmetros inválidos.' };
     }
-    if (config.encryptionPassphrase) {
-      return { success: false, error: 'e2ee_active' };
-    }
     if (!checkOnline()) {
       return { success: false, error: 'offline' };
     }
     try {
+      let bodyBlob: Blob = blob;
+      let mime = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/webp';
+      if (config.encryptionPassphrase) {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        const envelope = await encryptPayload(
+          JSON.stringify({ mime, data: bytesToBase64(bytes) }),
+          config.encryptionPassphrase
+        );
+        bodyBlob = new Blob([JSON.stringify(envelope)], { type: 'application/octet-stream' });
+        mime = 'application/octet-stream';
+      }
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
-      const mime = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/webp';
       const response = await fetch(buildMediaEndpoint(imageId), {
         method: 'PUT',
         headers: await buildAuthHeaders(mime),
-        body: blob,
+        body: bodyBlob,
         signal: controller.signal,
       });
       clearTimeout(timer);
@@ -733,7 +776,7 @@ export function createCloudSaaSProvider({
   }
 
   async function downloadMedia(imageId: string): Promise<Blob | null> {
-    if (!config.apiUrl || !imageId || config.encryptionPassphrase || !checkOnline()) {
+    if (!config.apiUrl || !imageId || !checkOnline()) {
       return null;
     }
     try {
@@ -746,14 +789,22 @@ export function createCloudSaaSProvider({
       });
       clearTimeout(timer);
       if (!response.ok) return null;
-      return await response.blob();
+      const blob = await response.blob();
+      if (config.encryptionPassphrase) {
+        const text = await blob.text();
+        const plain = await decryptPayload(text, config.encryptionPassphrase);
+        const parsed = JSON.parse(plain) as { mime?: string; data?: string };
+        if (!parsed?.data) return null;
+        return new Blob([base64ToBytes(parsed.data)], { type: parsed.mime || 'image/webp' });
+      }
+      return blob;
     } catch {
       return null;
     }
   }
 
   async function deleteMedia(imageId: string): Promise<boolean> {
-    if (!config.apiUrl || !imageId || config.encryptionPassphrase || !checkOnline()) {
+    if (!config.apiUrl || !imageId || !checkOnline()) {
       return false;
     }
     try {

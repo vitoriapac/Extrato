@@ -33,6 +33,13 @@ export const PERSISTENT_COLLECTIONS = Object.freeze([
   'archivedExamCycles',
 ] as const);
 
+export const COLD_ARCHIVE_COLLECTIONS = Object.freeze([
+  'archivedExamCycles',
+  'weeklyCloseSnapshots',
+] as const);
+
+const COLD_ARCHIVE_SET = new Set<string>(COLD_ARCHIVE_COLLECTIONS);
+
 export const PERSISTENT_OBJECTS = Object.freeze([
   'metas',
   'examBlueprint',
@@ -99,4 +106,17 @@ export function pickPersistentState(source: Record<string, any> = {}): Record<st
     result[key] = Array.isArray(value) ? value.filter(item => item?.unsaved !== true) : value;
   }
   return result;
+}
+
+/** Remove coleções históricas frias (ciclos arquivados e fechamentos) para caber no fallback síncrono do localStorage. */
+export function pickHotPersistentState(
+  source: Record<string, unknown> = {}
+): Record<string, unknown> {
+  const full = pickPersistentState(source);
+  for (const key of COLD_ARCHIVE_SET) {
+    if (Array.isArray(full[key])) {
+      full[key] = [];
+    }
+  }
+  return full;
 }

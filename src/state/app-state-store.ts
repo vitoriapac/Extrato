@@ -3,6 +3,7 @@ import type { AppState } from '../core/types.js';
 export interface AppStateStoreOptions {
   getState: () => any;
   pickPersistentState: (state: any) => any;
+  pickHotPersistentState?: (state: Record<string, unknown>) => Record<string, unknown>;
   writeLocalState: (value: string, key?: string) => boolean | void;
   readLocalState: (key?: string) => string | null;
   STORAGE_KEY: string;
@@ -84,7 +85,11 @@ export function createAppStateStore(opts: AppStateStoreOptions) {
     state.updatedAt = opts.nowISO();
     const serialized = serialize(state);
     lastSerialized = serialized;
-    opts.writeLocalState(serialized);
+    const localPayload =
+      serialized.length > 1_500_000 && typeof opts.pickHotPersistentState === 'function'
+        ? JSON.stringify(opts.pickHotPersistentState(state))
+        : serialized;
+    opts.writeLocalState(localPayload);
     clearTimeout(saveTimeout);
     pendingNotify = pendingNotify || notify;
     saveTimeout = setTimeout(() => {
@@ -138,10 +143,8 @@ export function createAppStateStore(opts: AppStateStoreOptions) {
         const backupSuccess = await opts.rotateAutomaticBackup(previousRaw);
         if (backupSuccess) {
           state.lastBackupAt = opts.nowISO();
-          const parsed = JSON.parse(serialized);
-          parsed.lastBackupAt = state.lastBackupAt;
-          parsed.updatedAt = state.updatedAt;
-          serialized = JSON.stringify(parsed);
+          serialized = serialize(state);
+          lastSerialized = serialized;
           opts.writeLocalState(serialized);
         } else {
           backupWarning = true;

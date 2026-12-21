@@ -601,3 +601,142 @@ test('envio que encolhe muito a nuvem: confirmado reenvia com confirmReplace; re
     'sem base, a próxima reconciliação baixa a nuvem'
   );
 });
+
+test('checkRemoteVersion evita pull redundante quando checksum coincide com o último sincronizado', async () => {
+  const storage = new MemoryStorage();
+  const mockFetch = async url => {
+    if (String(url).endsWith('/push')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          serverUpdatedAt: '2026-12-10T12:00:00Z',
+          checksum: 'sha256_igual',
+        }),
+      };
+    }
+    if (String(url).endsWith('/version')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          serverUpdatedAt: '2026-12-10T12:05:00Z',
+          checksum: 'sha256_igual',
+        }),
+      };
+    }
+    throw new Error('URL inesperada');
+  };
+
+  const provider = createCloudSaaSProvider({
+    config: { apiUrl: 'https://x.supabase.co/functions/v1/state-sync', storage, accountId: 'u2' },
+    fetch: /** @type {any} */ (mockFetch),
+  });
+  await provider.pushState(/** @type {any} */ ({ schemaVersion: 42, subjects: [] }));
+  const version = await provider.checkRemoteVersion('2026-12-10T12:00:00Z');
+  assert.equal(version.hasUpdate, false);
+  assert.equal(version.checksum, 'sha256_igual');
+});
+
+test('uploadMedia e downloadMedia cifram e decifram imagem quando E2EE está ativa', async () => {
+  let storedBytes = null;
+  let storedContentType = '';
+  const mockFetch = async (_url, init = {}) => {
+    if (init.method === 'PUT') {
+      storedContentType = init.headers['Content-Type'];
+      storedBytes = new Uint8Array(await init.body.arrayBuffer());
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ ok: true, cloudPath: 'u1/eci_img_1' }),
+      };
+    }
+    if (init.method === 'GET') {
+      return {
+        ok: true,
+        status: 200,
+        blob: async () => new Blob([storedBytes], { type: storedContentType }),
+      };
+    }
+    throw new Error('Método inesperado');
+  };
+
+  const provider = createCloudSaaSProvider({
+    config: {
+      apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+      encryptionPassphrase: 'senha-secreta-midia-e2ee',
+    },
+    fetch: /** @type {any} */ (mockFetch),
+  });
+
+  const rawBytes = new Uint8Array([1, 2, 3, 4, 5, 6]);
+  const uploadRes = await provider.uploadMedia('eci_img_1', new Blob([rawBytes], { type: 'image/webp' }));
+  assert.equal(uploadRes.success, true);
+  assert.equal(storedContentType, 'application/octet-stream');
+  const envelope = JSON.parse(new TextDecoder().decode(storedBytes));
+  assert.equal(envelope.algorithm, 'AES-GCM-256');
+
+  const downloaded = await provider.downloadMedia('eci_img_1');
+  assert.ok(downloaded);
+  assert.equal(downloaded.type, 'image/webp');
+  assert.deepEqual(Array.from(new Uint8Array(await downloaded.arrayBuffer())), [1, 2, 3, 4, 5, 6]);
+});
+
+test('bindWindowEvents faz flush pendente em pagehide e visibilitychange hidden', async () => {
+  let pushCalls = 0;
+  const mockFetch = async () => {
+    pushCalls += 1;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ serverUpdatedAt: '2026-12-10T12:00:00Z', checksum: 'c1' }),
+    };
+  };
+
+  const winListeners = new Map();
+  const docListeners = new Map();
+  const origWindow = globalThis.window;
+  const origDoc = globalThis.document;
+  globalThis.window = /** @type {any} */ ({
+    addEventListener: (ev, fn) => winListeners.set(ev, fn),
+    removeEventListener: ev => winListeners.delete(ev),
+  });
+  globalThis.document = /** @type {any} */ ({
+    visibilityState: 'hidden',
+    addEventListener: (ev, fn) => docListeners.set(ev, fn),
+    removeEventListener: ev => docListeners.delete(ev),
+  });
+
+  try {
+    const provider = createCloudSaaSProvider({
+      config: {
+        apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+        debounceMs: 5000,
+        storage: new MemoryStorage(),
+      },
+      fetch: /** @type {any} */ (mockFetch),
+    });
+
+    const state = /** @type {any} */ ({ schemaVersion: 42, subjects: [{ id: 's1' }] });
+    const unbind = provider.bindWindowEvents({
+      getCurrentState: () => state,
+      onRemoteStateApplied: () => {},
+    });
+
+    provider.schedulePush(state);
+    assert.equal(provider.hasPendingSync(), true);
+    winListeners.get('pagehide')();
+    await new Promise(r => setTimeout(r, 20));
+    assert.equal(pushCalls, 1);
+    assert.equal(provider.hasPendingSync(), false);
+
+    provider.schedulePush(state);
+    docListeners.get('visibilitychange')();
+    await new Promise(r => setTimeout(r, 20));
+    assert.equal(pushCalls, 2);
+    unbind();
+  } finally {
+    globalThis.window = origWindow;
+    globalThis.document = origDoc;
+  }
+});

@@ -4,7 +4,12 @@ export const MAX_STATE_BYTES = 5 * 1024 * 1024; // mesmo teto do CHECK em user_s
 export const MAX_REQUEST_BYTES = MAX_STATE_BYTES + 16 * 1024; // estado + envelope JSON
 export const MAX_CHECKOUT_BODY_BYTES = 8 * 1024;
 export const MAX_FLASHCARD_IMAGE_BYTES = 262_144; // 256 KB
-export const ALLOWED_FLASHCARD_IMAGE_MIMES = new Set(['image/webp', 'image/jpeg', 'image/png']);
+export const ALLOWED_FLASHCARD_IMAGE_MIMES = new Set([
+  'image/webp',
+  'image/jpeg',
+  'image/png',
+  'application/octet-stream',
+]);
 
 export function parseMediaRouteImageId(pathname: string): string | null {
   const match = String(pathname || '').match(/\/media\/(eci_[a-z0-9_]{4,48})$/i);
@@ -58,15 +63,21 @@ export function summarizeState(state: unknown): StateSummary | null {
  * Envio que apagaria boa parte da nuvem (sem disciplinas, ou menos da metade dos tópicos):
  * devolve os dois resumos para o aluno confirmar. Foi assim que um aparelho vazio apagou um plano.
  */
-export function replacementRisk(
-  existing: unknown,
+export function replacementRiskFromSummary(
+  remote: StateSummary | null | undefined,
   incoming: unknown
 ): { remote: StateSummary; local: StateSummary } | null {
-  const remote = summarizeState(existing);
   const local = summarizeState(incoming);
   if (!remote || !local || remote.subjects === 0) return null;
   if (local.subjects === 0 || local.topics * 2 < remote.topics) return { remote, local };
   return null;
+}
+
+export function replacementRisk(
+  existing: unknown,
+  incoming: unknown
+): { remote: StateSummary; local: StateSummary } | null {
+  return replacementRiskFromSummary(summarizeState(existing), incoming);
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/;
