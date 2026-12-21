@@ -2744,6 +2744,7 @@ body:has(#panel-dashboard.active [data-welcome-hero]) #demoEmptyCta{display:none
 .month-day.load-1,.cal-load-swatch .load-1{background:color-mix(in srgb,var(--chart-series-primary) 8%,var(--surface-card))}
 .month-day.load-2,.cal-load-swatch .load-2{background:color-mix(in srgb,var(--chart-series-primary) 16%,var(--surface-card))}
 .month-day.load-3,.cal-load-swatch .load-3{background:color-mix(in srgb,var(--chart-series-primary) 26%,var(--surface-card))}
+.month-day.load-3 .month-num,.month-day.load-3 .cal-event-more,.month-day.load-3 .cal-planned,.month-day.load-3 .cal-planned-word{color:var(--ink)}
 .month-day.outside.load-1,.month-day.outside.load-2,.month-day.outside.load-3{background:var(--month-outside-bg)}
 .cal-load-swatch{display:inline-flex;margin-right:8px;border:1px solid var(--border-subtle);vertical-align:middle}.cal-load-swatch i{display:block;width:10px;height:12px}
 .performance-progress{display:grid;gap:var(--space-4);margin-top:var(--space-8);padding-top:var(--space-6);border-top:1px solid var(--border-subtle)}
@@ -4096,8 +4097,7 @@ body.is-first-run #todayExecutionSummary,
 body.is-first-run .today-recommendation-card,
 body.is-first-run #todayAlertsFold,
 body.is-first-run .today-layout-grid__side,
-body.is-first-run #adaptivePlanningHistory,
-body.is-first-run .advanced-locked {
+body.is-first-run #adaptivePlanningHistory {
   display: none !important;
 }
 body.is-first-run .today-layout-grid__main {
@@ -4133,9 +4133,9 @@ body.is-beginner .statement-account,body.is-beginner #overviewOpenCopilot{displa
 /* Assistente no computador com altura fixa: abrir/fechar "Personalizar dias" ou escolher uma rotina não muda o "Continuar" de lugar. */
 @media(min-width:761px){.onboarding-modal{height:min(720px,calc(100dvh - 48px))}}
 /* Iniciante (menos de 10 sessões): números e ajustes avançados esperam ter dados. */
-body.is-beginner #mixedReviewBatchMount,body.is-beginner .compact-meta>span:has(#compactReadiness),body.is-beginner #overviewExamToday,body.is-beginner .subjects-subtabs-list,body.is-beginner .next-action-priority{display:none!important}
-/* Celular: o mês cabe na tela (antes só Dom–Qua apareciam e era preciso arrastar). */
-@media(max-width:480px){.cal-planned-word,.calendar-scroll-help{display:none}.month-grid{min-width:0}.month-day{min-width:0;padding:3px}.month-day .cal-event,.month-day .cal-studied,.month-day .cal-event-more{font-size:var(--text-xs);padding:1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+body.is-beginner .compact-meta>span:has(#compactReadiness),body.is-beginner #overviewExamToday,body.is-beginner .subjects-subtabs-list,body.is-beginner .next-action-priority{display:none!important}
+/* Celular: mantém células compactas sem estourar e preserva a rolagem da grade com o aviso visível. */
+@media(max-width:480px){.cal-planned-word{display:none}.month-day{min-width:0;padding:3px}.month-day .cal-event,.month-day .cal-studied,.month-day .cal-event-more{font-size:var(--text-xs);padding:1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 /* Registro do tópico aberto: o registro rápido sai, para não haver dois botões "Registrar". */
 #panel-questoes:has(#questionDraft-resolved) [data-testid="quick-question-entry-bar"]{display:none}
 /* Caixa "Já tinha feito estas questões antes": no celular o input ocupava a linha toda. */
@@ -4157,7 +4157,7 @@ body.is-beginner #todayFocusModeNotice{display:none}
 .timer-focus-context p{margin-inline:auto}
 /* Questões: a dica "anote aqui" sai depois do 1º registro; para o iniciante, sem flashcards, filtros e evolução ainda. */
 #panel-questoes:has(#questoesBody tr.history-read-row) .first-visit-tip[data-first-visit-tip="questoes"]{display:none}
-body.is-beginner #errorNotebookToggleBtn,body.is-beginner #panel-questoes [data-performance-jump="questions"],body.is-beginner #questionsFilterBarMount,body.is-beginner [data-delegated-click^="createFlashcardFromQuestion"]{display:none}
+body.is-beginner #panel-questoes [data-performance-jump="questions"],body.is-beginner #questionsFilterBarMount,body.is-beginner [data-delegated-click^="createFlashcardFromQuestion"]{display:none}
 /* Iniciante anota o motivo com 4 opções comuns; as outras 6 aparecem depois. */
 body.is-beginner .error-breakdown-field:not([data-error-key="naoSabia"]):not([data-error-key="esqueci"]):not([data-error-key="interpretacao"]):not([data-error-key="desatencao"]){display:none}
 /* Visão geral do iniciante: sem Prontidão, saúde do edital, tendência de 8 semanas e consistência de 28 dias. */
