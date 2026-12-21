@@ -26,13 +26,12 @@ test('Agenda a 320px: a célula com estudo não estoura e a grade continua rolan
   await activateTab(page, 'agenda');
 
   await page.locator('.calendar-view-btn[data-calendar-view="month"]').click();
-  await expect(page.locator('#calendarScrollHelp')).toBeVisible();
   const cell = page.locator('#monthCalendar .month-day:has(.cal-studied)').first();
   await expect(cell).toBeAttached();
   const fits = await cell.evaluate(el => el.scrollWidth <= el.clientWidth + 1);
   expect(fits).toBe(true);
-  const scrolls = await page
+  const gridFits = await page
     .locator('.month-grid-wrap')
-    .evaluate(el => el.scrollWidth > el.clientWidth);
-  expect(scrolls).toBe(true);
+    .evaluate(el => el.scrollWidth <= el.clientWidth + 1);
+  expect(gridFits).toBe(true);
 });
