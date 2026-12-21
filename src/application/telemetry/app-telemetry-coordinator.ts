@@ -20,6 +20,17 @@ export interface AppTelemetryCoordinator {
   posthog: TelemetryClient;
 }
 
+const PENDING_TELEMETRY_KEY = 'extrato_pending_telemetry_v1';
+const MAX_PENDING_TELEMETRY = 20;
+const DIAGNOSTIC_EVENTS = new Set<TelemetryEventName>(['data_state_unreadable']);
+
+interface PendingTelemetryRow {
+  event_name: TelemetryEventName;
+  feature_key: string | null;
+  properties: Record<string, unknown>;
+  occurred_on: string;
+}
+
 /**
  * Orquestra o envio dual de telemetria (PostHog opt-in + tabela `public.app_usage_events` no Supabase).
  */
@@ -47,42 +58,75 @@ export function createAppTelemetryCoordinator({
   const supabaseUrl = String(config.supabaseUrl || '').replace(/\/+$/, '');
   const supabaseAnonKey = String(config.supabaseAnonKey || '');
 
+  function readQueue(): PendingTelemetryRow[] {
+    try {
+      const raw = storage?.getItem(PENDING_TELEMETRY_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as PendingTelemetryRow[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeQueue(items: PendingTelemetryRow[]): void {
+    try {
+      if (items.length === 0) storage?.removeItem(PENDING_TELEMETRY_KEY);
+      else
+        storage?.setItem(
+          PENDING_TELEMETRY_KEY,
+          JSON.stringify(items.slice(-MAX_PENDING_TELEMETRY))
+        );
+    } catch {
+      // Ignora erro de quota
+    }
+  }
+
+  async function postRows(rows: PendingTelemetryRow[], accessToken: string): Promise<boolean> {
+    const response = await fetchImpl(`${supabaseUrl}/rest/v1/app_usage_events`, {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: supabaseAnonKey,
+        Authorization: `Bearer ${accessToken}`,
+        Prefer: 'return=minimal',
+      },
+      body: JSON.stringify(rows.length === 1 ? rows[0] : rows),
+    });
+    return response.ok;
+  }
+
   async function sendToSupabase(
     event: TelemetryEventName,
     properties: Record<string, unknown>,
     featureKey: string | undefined,
     auth: AppTelemetryAuthContext
   ): Promise<boolean> {
-    // LGPD: o canal próprio respeita o mesmo consentimento do PostHog.
-    if (
-      !posthog.hasConsent() ||
-      !supabaseUrl ||
-      !supabaseAnonKey ||
-      !auth.accessToken ||
-      !fetchImpl
-    ) {
+    const allowedByConsent = posthog.hasConsent() || DIAGNOSTIC_EVENTS.has(event);
+    if (!allowedByConsent || !supabaseUrl || !supabaseAnonKey || !auth.accessToken || !fetchImpl) {
       return false;
     }
 
+    const row: PendingTelemetryRow = {
+      event_name: event,
+      feature_key: featureKey || null,
+      properties,
+      occurred_on: createClock().today(),
+    };
+    const queued = readQueue();
+    const batch = queued.length > 0 ? [...queued, row] : [row];
+
     try {
-      const response = await fetchImpl(`${supabaseUrl}/rest/v1/app_usage_events`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: supabaseAnonKey,
-          Authorization: `Bearer ${auth.accessToken}`,
-          Prefer: 'return=minimal',
-        },
-        // user_id fica com o default do banco (current_profile_id): o id do Clerk não é o do perfil.
-        body: JSON.stringify({
-          event_name: event,
-          feature_key: featureKey || null,
-          properties,
-          occurred_on: createClock().today(),
-        }),
-      });
-      return response.ok;
+      const ok = await postRows(batch, auth.accessToken);
+      if (ok) {
+        if (queued.length > 0) writeQueue([]);
+        return true;
+      }
+      writeQueue(batch);
+      return false;
     } catch {
+      writeQueue(batch);
       return false;
     }
   }

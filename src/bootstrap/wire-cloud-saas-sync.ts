@@ -12,6 +12,17 @@ export const CLOUD_PROVIDER_EVENT = 'extrato:cloud-provider';
 export const CLOUD_SYNC_NOW_EVENT = 'extrato:cloud-sync-now';
 /** Restaurar uma versão diária da nuvem: detail { state, label, done(ok) }. */
 export const CLOUD_RESTORE_VERSION_EVENT = 'extrato:cloud-restore-version';
+/** Mídia de flashcards restaurada de backup local: dispara envio pendente se Pro estiver ativo. */
+export const CLOUD_MEDIA_RESTORED_EVENT = 'extrato:media-restored';
+
+function stateContentSignature(state: AppState | null | undefined): string | null {
+  if (!state || typeof state !== 'object') return null;
+  try {
+    return JSON.stringify({ ...state, updatedAt: undefined });
+  } catch {
+    return null;
+  }
+}
 
 /** Resumo do estado deste aparelho para comparar com as versões: detail { summary } preenchido na hora. */
 export const CLOUD_CURRENT_SUMMARY_EVENT = 'extrato:cloud-current-summary';
@@ -61,6 +72,7 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
   let unbind: (() => void) | null = null;
   // Aplicar o estado remoto salva localmente; esse salvamento não deve voltar para a nuvem.
   let applyingRemote = false;
+  let lastSyncedSignature: string | null = null;
 
   const applyRemote = (remote: unknown) => {
     const validation = deps.validate(remote);
@@ -73,6 +85,7 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
     applyingRemote = true;
     try {
       if (deps.applyRemoteState(validation.normalized)) {
+        lastSyncedSignature = stateContentSignature(deps.getPersistentState());
         deps.notify('Dados sincronizados da nuvem.');
       }
     } finally {
@@ -96,7 +109,11 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
       return; // estado remoto inválido: já avisado, nada enviado por cima
     }
     if (!pulled && provider === current) {
-      await current.flushPendingSync(deps.getPersistentState());
+      const currentState = deps.getPersistentState();
+      const res = await current.flushPendingSync(currentState);
+      if (res?.success) {
+        lastSyncedSignature = stateContentSignature(currentState);
+      }
     }
   }
 
@@ -177,10 +194,12 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
       applyingRemote = false;
     }
     if (applied) {
+      const currentState = deps.getPersistentState();
+      lastSyncedSignature = stateContentSignature(currentState);
       deps.notify(
         `Estudos restaurados para a cópia de ${detail.label}. O estado anterior ficou no backup automático deste aparelho.`
       );
-      if (provider) void provider.flushPendingSync(deps.getPersistentState());
+      if (provider) void provider.flushPendingSync(currentState);
     }
     detail.done?.(applied);
   });
@@ -192,7 +211,14 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
   return {
     /** Chamado a cada salvamento local agendado. */
     onLocalSave() {
-      if (provider && !applyingRemote) provider.schedulePush(deps.getPersistentState());
+      if (!provider || applyingRemote) return;
+      const currentState = deps.getPersistentState();
+      const sig = stateContentSignature(currentState);
+      if (sig && sig === lastSyncedSignature && !provider.hasPendingSync?.()) {
+        return;
+      }
+      lastSyncedSignature = sig;
+      provider.schedulePush(currentState);
     },
   };
 }

@@ -323,6 +323,7 @@ uiControllers = wireUiControllers({
   openStructuredImportFromOnboarding: () => importControllers.openStructuredImportFromOnboarding(),
   scheduleSave: storageAndSync.scheduleSave,
   createSafetyBackup: storageAndSync.createSafetyBackup,
+  errorCardImageStore: storageAndSync.errorCardImageStore,
   render: (scope?: string) => render(scope),
   renderTab: (tab, reuse) => renderTab(tab, reuse),
   invalidateTabs: () => tabFreshness.invalidate(),

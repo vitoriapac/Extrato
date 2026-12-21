@@ -20,7 +20,43 @@ import {
 } from '../_shared/request-validation.ts';
 import { authenticateRequest } from '../_shared/auth.ts';
 import { isPaidSyncAllowed } from '../_shared/billing-guards.ts';
-import { createClient } from '../_shared/supabase.ts';
+
+const COLD_ARCHIVE_KEYS = ['archivedExamCycles', 'weeklyCloseSnapshots'] as const;
+
+function splitColdArchives(stateJson: Record<string, unknown>): {
+  hotState: Record<string, unknown>;
+  coldState: Record<string, unknown> | null;
+} {
+  if (stateJson.encrypted) return { hotState: stateJson, coldState: null };
+  let hasColdData = false;
+  const coldState: Record<string, unknown> = {};
+  const hotState: Record<string, unknown> = { ...stateJson };
+  for (const key of COLD_ARCHIVE_KEYS) {
+    const value = stateJson[key];
+    if (Array.isArray(value) && value.length > 0) {
+      coldState[key] = value;
+      hotState[key] = [];
+      hasColdData = true;
+    }
+  }
+  return { hotState, coldState: hasColdData ? coldState : null };
+}
+
+function mergeColdArchives(
+  stateJson: Record<string, unknown> | null,
+  coldJson: Record<string, unknown> | null
+): Record<string, unknown> | null {
+  if (!stateJson || stateJson.encrypted || !coldJson) return stateJson;
+  const merged = { ...stateJson };
+  for (const key of COLD_ARCHIVE_KEYS) {
+    const hotValue = merged[key];
+    const coldValue = coldJson[key];
+    if ((!Array.isArray(hotValue) || hotValue.length === 0) && Array.isArray(coldValue) && coldValue.length > 0) {
+      merged[key] = coldValue;
+    }
+  }
+  return merged;
+}
 
 async function computeSha256Hex(payload: string): Promise<string> {
   const bytes = new TextEncoder().encode(payload);
@@ -64,10 +100,6 @@ serveWithAlerts('state-sync', async (req: Request) => {
 
   const mediaImageId = parseMediaRouteImageId(url.pathname);
   if (mediaImageId) {
-    const admin = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
     const objectPath = `${user.id}/${mediaImageId}`;
 
     if (req.method === 'PUT') {
@@ -79,7 +111,7 @@ serveWithAlerts('state-sync', async (req: Request) => {
       if (bytes.byteLength === 0 || bytes.byteLength > MAX_FLASHCARD_IMAGE_BYTES) {
         return Response.json({ error: 'Imagem inválida ou acima de 256 KB.' }, { status: 413, headers: CORS_HEADERS });
       }
-      const { error: uploadError } = await admin.storage
+      const { error: uploadError } = await supabase.storage
         .from('error-card-images')
         .upload(objectPath, bytes, { contentType, upsert: true });
       if (uploadError) {
@@ -93,7 +125,7 @@ serveWithAlerts('state-sync', async (req: Request) => {
     }
 
     if (req.method === 'GET') {
-      const { data, error: downloadError } = await admin.storage
+      const { data, error: downloadError } = await supabase.storage
         .from('error-card-images')
         .download(objectPath);
       if (downloadError || !data) {
@@ -110,7 +142,7 @@ serveWithAlerts('state-sync', async (req: Request) => {
     }
 
     if (req.method === 'DELETE') {
-      const { error: removeError } = await admin.storage
+      const { error: removeError } = await supabase.storage
         .from('error-card-images')
         .remove([objectPath]);
       if (removeError) {
@@ -189,18 +221,30 @@ serveWithAlerts('state-sync', async (req: Request) => {
   }
 
   if (req.method === 'GET' && url.pathname.endsWith('/pull')) {
-    const { data, error } = await supabase
-      .from('user_study_states')
-      .select('state_json, server_updated_at, checksum_sha256')
-      .eq('user_id', user.id)
-      .maybeSingle();
+    const [{ data, error }, { data: coldRow }] = await Promise.all([
+      supabase
+        .from('user_study_states')
+        .select('state_json, server_updated_at, checksum_sha256')
+        .eq('user_id', user.id)
+        .maybeSingle(),
+      supabase
+        .from('user_cold_archives')
+        .select('cold_json')
+        .eq('user_id', user.id)
+        .maybeSingle(),
+    ]);
     if (error) {
       return Response.json({ error: 'Falha ao ler a nuvem.' }, { status: 500, headers: CORS_HEADERS });
     }
 
+    const mergedState = mergeColdArchives(
+      (data?.state_json as Record<string, unknown> | null) ?? null,
+      (coldRow?.cold_json as Record<string, unknown> | null) ?? null
+    );
+
     return Response.json(
       {
-        stateJson: data?.state_json ?? null,
+        stateJson: mergedState,
         serverUpdatedAt: data?.server_updated_at ?? null,
         checksum: data?.checksum_sha256 ?? null,
       },
@@ -215,8 +259,17 @@ serveWithAlerts('state-sync', async (req: Request) => {
 
     let body: unknown;
     try {
-      const raw = await req.text();
-      if (raw.length > MAX_REQUEST_BYTES) return tooBig();
+      const encoding = (req.headers.get('content-encoding') || '').toLowerCase();
+      let raw: string;
+      if (encoding.includes('gzip') && req.body) {
+        const decompressedStream = req.body.pipeThrough(new DecompressionStream('gzip'));
+        const bytes = new Uint8Array(await new Response(decompressedStream).arrayBuffer());
+        if (bytes.byteLength > MAX_REQUEST_BYTES) return tooBig();
+        raw = new TextDecoder().decode(bytes);
+      } else {
+        raw = await req.text();
+        if (new TextEncoder().encode(raw).length > MAX_REQUEST_BYTES) return tooBig();
+      }
       body = JSON.parse(raw);
     } catch {
       return Response.json({ error: 'Payload inválido.' }, { status: 400, headers: CORS_HEADERS });
@@ -229,9 +282,15 @@ serveWithAlerts('state-sync', async (req: Request) => {
     const { stateJson, schemaVersion, clientUpdatedAt, baseServerUpdatedAt, confirmReplace } = parsed;
     const deviceId = (req.headers.get('X-Device-Id') || '').slice(0, 128) || null;
 
+    const encoder = new TextEncoder();
     const serialized = JSON.stringify(stateJson);
-    if (serialized.length > MAX_STATE_BYTES) return tooBig();
+    if (encoder.encode(serialized).length > MAX_STATE_BYTES) return tooBig();
     const checksum = await computeSha256Hex(serialized);
+
+    const { hotState, coldState } = splitColdArchives(stateJson);
+    const hotSerialized = coldState ? JSON.stringify(hotState) : serialized;
+    if (coldState && encoder.encode(hotSerialized).length > MAX_STATE_BYTES) return tooBig();
+    const coldChecksum = coldState ? await computeSha256Hex(JSON.stringify(coldState)) : null;
 
     // Vai para o painel de saúde dos dados do backoffice; falha ao registrar não muda a resposta.
     const logGuard = (eventName: string) =>
@@ -243,12 +302,14 @@ serveWithAlerts('state-sync', async (req: Request) => {
     // Compare-and-set, guardas (base_required / replace_requires_confirmation) e snapshot atômicos no banco.
     const { data: pushed, error: pushError } = await supabase.rpc('push_user_state', {
       p_schema_version: schemaVersion,
-      p_state: stateJson,
+      p_state: hotState,
       p_checksum: checksum,
       p_device_id: deviceId,
       p_client_updated_at: clientUpdatedAt,
       p_base_version: baseServerUpdatedAt,
       p_confirm_replace: confirmReplace,
+      p_cold_state: coldState,
+      p_cold_checksum: coldChecksum,
     });
 
     if (pushError) {

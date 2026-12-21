@@ -152,3 +152,46 @@ test('erros do cliente: no máximo 5 por página, mensagem e origem truncadas', 
   assert.equal(calls[0][1].message.length, 200);
   assert.equal(calls[0][1].source, 'https://x.com/app.js');
 });
+
+test('createAppTelemetryCoordinator retém fila offline e envia data_state_unreadable autenticado', async () => {
+  let failNetwork = true;
+  const sentBatches = [];
+  const storage = createMemoryStorage();
+  const coordinator = createAppTelemetryCoordinator({
+    config: {
+      supabaseUrl: 'https://exemplo.supabase.co',
+      supabaseAnonKey: 'anon_key',
+      posthogKey: 'phc_key',
+    },
+    storage,
+    getAuthContext: async () => ({ accessToken: 'clerk_jwt' }),
+    fetchImpl: async (url, init) => {
+      if (!String(url).includes('/rest/v1/app_usage_events')) {
+        return new Response('', { status: 204 });
+      }
+      if (failNetwork) throw new Error('offline');
+      sentBatches.push({
+        keepalive: init?.keepalive,
+        body: JSON.parse(String(init?.body || 'null')),
+      });
+      return new Response('', { status: 201 });
+    },
+  });
+
+  // Evento diagnóstico é enfileirado mesmo sem opt-in do PostHog e sem rede
+  const offlineRes = await coordinator.track('data_state_unreadable', {
+    featureKey: 'local_state',
+  });
+  assert.equal(offlineRes.supabaseSent, false);
+
+  // Ao voltar a rede, drena a fila junto com o próximo evento com keepalive=true
+  failNetwork = false;
+  coordinator.posthog.setConsent(true);
+  const onlineRes = await coordinator.track('app_opened');
+  assert.equal(onlineRes.supabaseSent, true);
+  assert.equal(sentBatches.length, 1);
+  assert.equal(sentBatches[0].keepalive, true);
+  assert.equal(sentBatches[0].body.length, 2);
+  assert.equal(sentBatches[0].body[0].event_name, 'data_state_unreadable');
+  assert.equal(sentBatches[0].body[1].event_name, 'app_opened');
+});

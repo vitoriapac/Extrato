@@ -670,7 +670,10 @@ test('uploadMedia e downloadMedia cifram e decifram imagem quando E2EE está ati
   });
 
   const rawBytes = new Uint8Array([1, 2, 3, 4, 5, 6]);
-  const uploadRes = await provider.uploadMedia('eci_img_1', new Blob([rawBytes], { type: 'image/webp' }));
+  const uploadRes = await provider.uploadMedia(
+    'eci_img_1',
+    new Blob([rawBytes], { type: 'image/webp' })
+  );
   assert.equal(uploadRes.success, true);
   assert.equal(storedContentType, 'application/octet-stream');
   const envelope = JSON.parse(new TextDecoder().decode(storedBytes));
@@ -739,4 +742,177 @@ test('bindWindowEvents faz flush pendente em pagehide e visibilitychange hidden'
     globalThis.window = origWindow;
     globalThis.document = origDoc;
   }
+});
+
+test('getOrCreateDeviceId gera, persiste e reutiliza identificador estável por navegador', async () => {
+  const { getOrCreateDeviceId } = await import('../../src/storage/cloud-saas-provider.js');
+  const storage = new MemoryStorage();
+  const first = getOrCreateDeviceId(storage);
+  assert.ok(first && first.length >= 8);
+  const second = getOrCreateDeviceId(storage);
+  assert.equal(second, first);
+});
+
+test('bindWindowEvents ao voltar online reconcilia antes de enviar pendências para evitar 409', async () => {
+  const calls = [];
+  let online = false;
+  /** @type {any} */
+  const mockFetch = async url => {
+    calls.push(String(url));
+    if (String(url).includes('/version')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ serverUpdatedAt: '2026-12-20T12:00:00Z', checksum: 'remote-c2' }),
+      };
+    }
+    if (String(url).includes('/pull')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          stateJson: { schemaVersion: 42, subjects: [{ id: 'remote-s2' }] },
+          serverUpdatedAt: '2026-12-20T12:00:00Z',
+          checksum: 'remote-c2',
+        }),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ serverUpdatedAt: '2026-12-20T12:05:00Z', checksum: 'c3' }),
+    };
+  };
+
+  const winListeners = new Map();
+  const docListeners = new Map();
+  const origWindow = globalThis.window;
+  const origDoc = globalThis.document;
+  globalThis.window = /** @type {any} */ ({
+    addEventListener: (ev, fn) => winListeners.set(ev, fn),
+    removeEventListener: ev => winListeners.delete(ev),
+  });
+  globalThis.document = /** @type {any} */ ({
+    visibilityState: 'visible',
+    addEventListener: (ev, fn) => docListeners.set(ev, fn),
+    removeEventListener: ev => docListeners.delete(ev),
+  });
+
+  try {
+    const provider = createCloudSaaSProvider({
+      config: {
+        apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+        debounceMs: 5000,
+        storage: new MemoryStorage(),
+        isOnline: () => online,
+      },
+      fetch: /** @type {any} */ (mockFetch),
+    });
+
+    const applied = [];
+    const unbind = provider.bindWindowEvents({
+      getCurrentState: () =>
+        /** @type {any} */ ({ schemaVersion: 42, subjects: [{ id: 'local-s1' }] }),
+      onRemoteStateApplied: state => {
+        applied.push(state);
+      },
+    });
+
+    provider.schedulePush(
+      /** @type {any} */ ({ schemaVersion: 42, subjects: [{ id: 'local-s1' }] })
+    );
+    assert.equal(provider.hasPendingSync(), true);
+
+    online = true;
+    winListeners.get('online')();
+    await new Promise(r => setTimeout(r, 30));
+
+    assert.ok(calls.some(c => c.includes('/version')));
+    assert.ok(calls.some(c => c.includes('/pull')));
+    assert.equal(
+      calls.some(c => c.includes('/push')),
+      false
+    );
+    assert.equal(applied.length, 1);
+    assert.equal(applied[0].subjects[0].id, 'remote-s2');
+    unbind();
+  } finally {
+    globalThis.window = origWindow;
+    globalThis.document = origDoc;
+  }
+});
+
+test('reconcileWithRemote preserva sessões e questões criadas offline quando há pendência local', async () => {
+  const pushedStates = [];
+  const mockFetch = async (url, options) => {
+    if (String(url).includes('/version')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ serverUpdatedAt: '2026-12-20T12:00:00Z', checksum: 'remote-c2' }),
+      };
+    }
+    if (String(url).includes('/pull')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          stateJson: {
+            schemaVersion: 42,
+            subjects: [{ id: 's1' }],
+            studySessions: [{ id: 'sess-remote-1' }],
+            questoes: [{ id: 'q-remote-1' }],
+          },
+          serverUpdatedAt: '2026-12-20T12:00:00Z',
+          checksum: 'remote-c2',
+        }),
+      };
+    }
+    if (String(url).includes('/push')) {
+      pushedStates.push(JSON.parse(options.body).stateJson);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ serverUpdatedAt: '2026-12-20T12:05:00Z', checksum: 'merged-c3' }),
+      };
+    }
+    return { ok: false, status: 404 };
+  };
+
+  const provider = createCloudSaaSProvider({
+    config: {
+      apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+      storage: new MemoryStorage(),
+      isOnline: () => false,
+    },
+    fetch: /** @type {any} */ (mockFetch),
+  });
+
+  const localState = /** @type {any} */ ({
+    schemaVersion: 42,
+    subjects: [{ id: 's1' }],
+    studySessions: [{ id: 'sess-remote-1' }, { id: 'sess-offline-2' }],
+    questoes: [{ id: 'q-offline-2' }],
+  });
+  provider.schedulePush(localState);
+  assert.equal(provider.hasPendingSync(), true);
+
+  let applied = null;
+  const pulled = await provider.reconcileWithRemote({
+    localState,
+    onRemoteStateApplied: state => {
+      applied = state;
+    },
+  });
+
+  assert.equal(pulled, true);
+  assert.deepEqual(
+    applied.studySessions.map(s => s.id),
+    ['sess-remote-1', 'sess-offline-2']
+  );
+  assert.deepEqual(
+    applied.questoes.map(q => q.id),
+    ['q-remote-1', 'q-offline-2']
+  );
+  assert.equal(provider.hasPendingSync(), true);
 });

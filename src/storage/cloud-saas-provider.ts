@@ -15,6 +15,7 @@ import {
   encryptPayload,
 } from '../core/crypto-utils.js';
 import type { AppState } from '../core/types.js';
+import { mergeConflictingStates } from './state-conflict-merge.js';
 
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'pending' | 'offline' | 'error';
 
@@ -38,6 +39,8 @@ export interface CloudSaaSConfig {
   isOnline?: () => boolean;
   /** Conta dona da sincronização: base e pendência ficam separadas por conta no mesmo navegador. */
   accountId?: string;
+  /** Comprime payloads JSON grandes (>32 KB) com gzip no /push quando o navegador suportar. */
+  compressPush?: boolean;
 }
 
 export interface CloudPushResult {
@@ -152,6 +155,27 @@ export interface CloudSaaSProvider {
 export const PENDING_SYNC_KEY = 'extrato_pending_cloud_sync_v1';
 export const LAST_SYNCED_KEY = 'extrato_last_cloud_synced_at_v1';
 export const LAST_CHECKSUM_KEY = 'extrato_last_cloud_checksum_v1';
+export const DEVICE_ID_KEY = 'extrato_device_id_v1';
+
+/** Gera ou recupera um identificador estável para este navegador/aparelho. */
+export function getOrCreateDeviceId(
+  storage: Storage | undefined = typeof globalThis !== 'undefined'
+    ? globalThis.localStorage
+    : undefined
+): string | undefined {
+  try {
+    const existing = storage?.getItem(DEVICE_ID_KEY);
+    if (existing && /^[a-z0-9_-]{8,128}$/i.test(existing)) return existing;
+    const generated =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+    storage?.setItem(DEVICE_ID_KEY, generated);
+    return generated;
+  } catch {
+    return undefined;
+  }
+}
 
 const errorText = (err: unknown, fallback: string) => {
   const { name, message } = (err ?? {}) as Partial<Error>;
@@ -335,16 +359,36 @@ export function createCloudSaaSProvider({
         };
       }
 
+      const jsonBody = JSON.stringify({
+        schemaVersion: state.schemaVersion,
+        stateJson: payloadJson,
+        clientUpdatedAt: state.updatedAt || new Date().toISOString(),
+        baseServerUpdatedAt: currentBaseVersion() || undefined,
+        ...(confirmReplace ? { confirmReplace: true } : {}),
+      });
+      const headers = await buildHeaders();
+      let requestBody: BodyInit = jsonBody;
+      if (
+        config.compressPush &&
+        jsonBody.length > 32_768 &&
+        typeof CompressionStream === 'function'
+      ) {
+        try {
+          const stream = new Blob([jsonBody]).stream().pipeThrough(new CompressionStream('gzip'));
+          const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+          if (compressed.byteLength > 0 && compressed.byteLength < jsonBody.length) {
+            requestBody = compressed;
+            headers['Content-Encoding'] = 'gzip';
+          }
+        } catch {
+          // Fallback silencioso para JSON puro se o stream falhar
+        }
+      }
+
       const response = await fetch(buildEndpoint('push'), {
         method: 'POST',
-        headers: await buildHeaders(),
-        body: JSON.stringify({
-          schemaVersion: state.schemaVersion,
-          stateJson: payloadJson,
-          clientUpdatedAt: state.updatedAt || new Date().toISOString(),
-          baseServerUpdatedAt: currentBaseVersion() || undefined,
-          ...(confirmReplace ? { confirmReplace: true } : {}),
-        }),
+        headers,
+        body: requestBody,
         signal: controller.signal,
       });
 
@@ -660,6 +704,13 @@ export function createCloudSaaSProvider({
       }
     }
 
+    let mergedPendingCount = 0;
+    if (hasPendingSync() && localState) {
+      const merged = mergeConflictingStates(localState, nextState);
+      nextState = merged.mergedState;
+      mergedPendingCount = merged.addedCount;
+    }
+
     if (typeof onRemoteStateApplied === 'function') {
       await onRemoteStateApplied(nextState);
     }
@@ -667,7 +718,13 @@ export function createCloudSaaSProvider({
     if (pullResult.serverUpdatedAt) {
       markLastSynced(pullResult.serverUpdatedAt, pullResult.checksum || null);
     }
-    notifyStatus('synced');
+    if (mergedPendingCount > 0) {
+      pendingStateSnapshot = nextState;
+      markPendingSync(true);
+      notifyStatus('pending');
+    } else {
+      notifyStatus('synced');
+    }
     return true;
   }
 
@@ -682,12 +739,25 @@ export function createCloudSaaSProvider({
     }
 
     const handleOnline = () => {
-      if (hasPendingSync()) {
-        const state = options.getCurrentState();
-        flushPendingSync(state);
-      } else {
+      if (!hasPendingSync()) {
         notifyStatus('idle');
+        return;
       }
+      const state = options.getCurrentState();
+      // Reconcilia antes de enviar pendências offline: evita conflito 409 cego se outro aparelho avançou.
+      reconcileWithRemote({
+        localState: state,
+        onRemoteStateApplied: options.onRemoteStateApplied,
+        onBackupBeforeApply: options.onBackupBeforeApply,
+        migrateState: options.migrateState,
+      })
+        .then(pulled => {
+          if (!pulled && hasPendingSync()) {
+            return flushPendingSync(options.getCurrentState());
+          }
+          return null;
+        })
+        .catch(() => undefined);
     };
 
     const handleOffline = () => {

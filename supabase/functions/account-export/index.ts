@@ -26,9 +26,10 @@ serveWithAlerts('account-export', async (req: Request) => {
   const { id } = auth.profile;
   const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
 
-  const [profile, studyState, snapshots, orders, refunds, emails, events, waitlist, adminActions] = await Promise.all([
+  const [profile, studyState, coldArchives, snapshots, orders, refunds, emails, events, waitlist, adminActions] = await Promise.all([
     admin.from('profiles').select('*').eq('id', id).maybeSingle(),
     admin.from('user_study_states').select('*').eq('user_id', id).maybeSingle(),
+    admin.from('user_cold_archives').select('*').eq('user_id', id).maybeSingle(),
     admin.from('user_state_snapshots').select('*').eq('user_id', id).order('created_at', { ascending: false }),
     admin.from('billing_orders').select('*').eq('user_id', id).order('created_at', { ascending: false }),
     admin.from('refund_requests').select('*').eq('user_id', id),
@@ -39,7 +40,7 @@ serveWithAlerts('account-export', async (req: Request) => {
     admin.from('admin_audit_logs').select('action, reason, metadata, created_at').eq('target_user_id', id),
   ]);
 
-  const failed = [profile, studyState, snapshots, orders, refunds, emails, events, waitlist, adminActions].find(r => r.error);
+  const failed = [profile, studyState, coldArchives, snapshots, orders, refunds, emails, events, waitlist, adminActions].find(r => r.error);
   if (failed?.error) {
     console.error('account-export: falha no banco', failed.error.message);
     return Response.json({ error: 'Não foi possível reunir seus dados agora.' }, { status: 500, headers: CORS_HEADERS });
@@ -59,6 +60,7 @@ serveWithAlerts('account-export', async (req: Request) => {
       exportedAt: new Date().toISOString(),
       profile: profile.data,
       cloudStudyState: studyState.data,
+      cloudColdArchives: coldArchives.data,
       cloudSnapshots: snapshots.data || [],
       billingOrders: orders.data || [],
       billingRenewals: renewals.data || [],

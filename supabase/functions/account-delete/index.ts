@@ -49,18 +49,23 @@ serveWithAlerts('account-delete', async (req: Request) => {
   const email = auth.profile.emailVerified ? auth.profile.email : '';
   const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
 
-  // Limpa prints do Caderno de Erros no Storage antes de remover o perfil.
-  const { data: storedMedia } = await admin.storage
-    .from('error-card-images')
-    .list(id, { limit: 1000 })
-    .catch(() => ({ data: null }));
-  if (Array.isArray(storedMedia) && storedMedia.length > 0) {
+  // Limpa prints do Caderno de Erros no Storage (com paginação) antes de remover o perfil.
+  let offset = 0;
+  const PAGE_SIZE = 1000;
+  while (true) {
+    const { data: storedMedia } = await admin.storage
+      .from('error-card-images')
+      .list(id, { limit: PAGE_SIZE, offset })
+      .catch(() => ({ data: null }));
+    if (!Array.isArray(storedMedia) || storedMedia.length === 0) break;
     const paths = storedMedia
       .map(item => (item?.name ? `${id}/${item.name}` : ''))
       .filter(Boolean);
     if (paths.length > 0) {
       await admin.storage.from('error-card-images').remove(paths).catch(() => undefined);
     }
+    if (storedMedia.length < PAGE_SIZE) break;
+    offset += PAGE_SIZE;
   }
 
   // Banco primeiro: se o Clerk falhar, um novo login recria só um perfil free vazio e a pessoa repete.

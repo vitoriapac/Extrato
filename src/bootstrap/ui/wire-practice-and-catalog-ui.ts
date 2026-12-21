@@ -30,6 +30,7 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
     populateTimerContextControls,
     openStudyTimerFocus,
     openExamImport,
+    errorCardImageStore,
   } = deps;
 
   const {
@@ -255,6 +256,7 @@ export function wirePracticeAndCatalogUi(deps: Record<string, any>) {
     activateTab,
     sessionService: services.sessionService,
     reviewService: services.reviewService,
+    imageStore: errorCardImageStore,
     document,
   });
 

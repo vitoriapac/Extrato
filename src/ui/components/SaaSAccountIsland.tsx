@@ -44,7 +44,11 @@ import {
 } from '../../domain/billing/entitlements.js';
 import { normalizeCouponCode } from '../../domain/billing/coupons.js';
 import { resolveSubscriptionBannerState } from '../../domain/billing/subscription-status-banner.js';
-import { createCloudSaaSProvider, type SyncStatus } from '../../storage/cloud-saas-provider.js';
+import {
+  createCloudSaaSProvider,
+  getOrCreateDeviceId,
+  type SyncStatus,
+} from '../../storage/cloud-saas-provider.js';
 import type { AuthAccountModalProps } from './AuthAccountModal.js';
 import { ClerkUserAvatarButton } from './ClerkUserAvatarButton.js';
 import { MentorNoteNotice, latestUnseenMentorNote, type MentorNote } from './MentorNoteNotice.js';
@@ -498,6 +502,10 @@ export function SaaSAccountIsland() {
         apiUrl: `${baseUrl}/functions/v1/state-sync`,
         getAuthToken: () => authService.getClerkToken(),
         accountId: profile?.userId || undefined,
+        deviceId: getOrCreateDeviceId(
+          typeof localStorage !== 'undefined' ? localStorage : undefined
+        ),
+        compressPush: true,
       },
     });
   }, [authService, profile?.userId, sessionReady, hasPaidPlan]);

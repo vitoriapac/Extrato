@@ -180,3 +180,21 @@ test('resumo atual: a fiação responde com as contagens do estado deste aparelh
     questions: 30,
   });
 });
+
+test('wireCloudSaaSSync — ignora schedulePush redundante quando apenas updatedAt mudou', async () => {
+  const remoteState = { schemaVersion: 24, updatedAt: '2026-12-20T10:00:00Z', v: 'remote' };
+  const { sync, calls, publish, provider, tick } = setup({ remote: remoteState });
+  publish(provider);
+  await tick();
+  assert.equal(calls.applied.length, 1);
+
+  // Mesmo conteúdo, apenas updatedAt atualizado pelo salvamento local
+  remoteState.updatedAt = '2026-12-20T10:01:00Z';
+  sync.onLocalSave();
+  assert.equal(calls.pushes.length, 0);
+
+  // Alteração real no conteúdo agenda envio normalmente
+  remoteState.v = 'remote-edited';
+  sync.onLocalSave();
+  assert.equal(calls.pushes.length, 1);
+});

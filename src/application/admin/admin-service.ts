@@ -13,6 +13,7 @@ import {
   calculateAdminKpis,
   calculateNetRevenue,
 } from '../../domain/admin/admin-metrics.js';
+import { SAAS_PUBLIC_CONFIG } from '../../config/saas-public-config.js';
 
 export interface AdminDashboardData {
   profiles: AdminUserProfile[];
@@ -343,6 +344,8 @@ function resolveApi(options: AdminServiceOptions) {
     options.fetchImpl || (typeof fetch !== 'undefined' ? fetch.bind(globalThis) : null);
   const apiUrl =
     options.apiUrl ||
+    SAAS_PUBLIC_CONFIG.adminApiUrl ||
+    SAAS_PUBLIC_CONFIG.supabaseUrl ||
     (typeof window !== 'undefined'
       ? (window as { APP_CONFIG?: { SUPABASE_URL?: string } }).APP_CONFIG?.SUPABASE_URL
       : '') ||

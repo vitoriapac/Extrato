@@ -32,7 +32,7 @@ import { createBackupModalController } from '../ui/controllers/backup-modal-cont
 import { createRemoteSyncProvider } from '../storage/remote-sync-provider.js';
 import { createRemoteSyncController } from '../ui/controllers/remote-sync-controller.js';
 import { createDemoController } from '../ui/controllers/demo-controller.js';
-import { wireCloudSaaSSync } from './wire-cloud-saas-sync.js';
+import { CLOUD_MEDIA_RESTORED_EVENT, wireCloudSaaSSync } from './wire-cloud-saas-sync.js';
 import { enterDemoMode, exitDemoMode, resetDemoMode } from '../application/demo/demo-mode.js';
 import { ensurePersistentStorage } from '../storage/persistent-storage.js';
 
@@ -170,6 +170,7 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
       const bundle = extractMediaBundleFromParsedBackup(parsedRaw);
       if (bundle.size > 0) {
         await restoreMediaBundleToImageStore(bundle, errorCardImageStore);
+        deps.document.dispatchEvent(new CustomEvent(CLOUD_MEDIA_RESTORED_EVENT));
       }
     },
     onExported: () => {
@@ -263,6 +264,7 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
     stateSyncCoordinator,
     backupRestoreCoordinator,
     demoController,
+    errorCardImageStore,
     appStateStore: stateSyncCoordinator.appStateStore,
     scheduleSave: (options?: { silent?: boolean }) => {
       if (!deps.isDemoMode && !persistentStorageRequested) {

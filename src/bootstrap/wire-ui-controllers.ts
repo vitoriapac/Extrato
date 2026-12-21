@@ -34,6 +34,7 @@ export interface WireUiControllersDeps {
   openStructuredImportFromOnboarding: () => void;
   scheduleSave: (options?: { silent?: boolean }) => void;
   createSafetyBackup?: () => Promise<unknown> | unknown;
+  errorCardImageStore?: unknown;
   render: (scope?: string) => void;
   /** Desenha a aba, ou a mantém como está quando `reuse` e os dados não mudaram. */
   renderTab?: (tab: string, reuse?: boolean) => void;

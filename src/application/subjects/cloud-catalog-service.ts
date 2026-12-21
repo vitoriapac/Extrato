@@ -11,6 +11,46 @@ import {
   BUILTIN_EXAM_CATALOG,
   PRESET_BACKED_BLUEPRINTS,
 } from './cloud-catalog-data.js';
+import { SAAS_PUBLIC_CONFIG } from '../../config/saas-public-config.js';
+
+const CATALOG_FETCH_TIMEOUT_MS = 5000;
+
+function resolveCatalogSupabaseConfig(explicitUrl?: string): { apiUrl: string; anonKey: string } {
+  const winConfig =
+    typeof window !== 'undefined'
+      ? (window as { APP_CONFIG?: { SUPABASE_URL?: string; SUPABASE_ANON_KEY?: string } })
+          .APP_CONFIG
+      : undefined;
+  return {
+    apiUrl: explicitUrl || SAAS_PUBLIC_CONFIG.supabaseUrl || winConfig?.SUPABASE_URL || '',
+    anonKey: SAAS_PUBLIC_CONFIG.supabaseAnonKey || winConfig?.SUPABASE_ANON_KEY || '',
+  };
+}
+
+async function fetchCatalogWithTimeout(
+  fetchFn: typeof fetch,
+  url: string,
+  anonKey: string,
+  externalSignal?: AbortSignal
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), CATALOG_FETCH_TIMEOUT_MS);
+  const onAbort = () => controller.abort();
+  externalSignal?.addEventListener('abort', onAbort, { once: true });
+  try {
+    return await fetchFn(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(anonKey ? { apikey: anonKey } : {}),
+      },
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+    externalSignal?.removeEventListener('abort', onAbort);
+  }
+}
 
 export { BUILTIN_BLUEPRINTS, BUILTIN_EXAM_CATALOG };
 
@@ -147,25 +187,14 @@ export async function fetchCatalogList(
   } = {}
 ): Promise<CloudExamCatalogItem[]> {
   const fetchFn = options.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
-  const apiUrl =
-    options.apiUrl ||
-    (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_URL : '');
+  const { apiUrl, anonKey } = resolveCatalogSupabaseConfig(options.apiUrl);
 
   let items: CloudExamCatalogItem[] = [];
 
   if (fetchFn && apiUrl) {
     try {
       const endpoint = `${apiUrl.replace(/\/+$/, '')}/rest/v1/exam_catalog_templates?select=id,slug,title,organizer_banca,exam_year,category,is_premium,version,description,subjects_count,topics_count,published_at&order=published_at.desc`;
-      const res = await fetchFn(endpoint, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey:
-            (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_ANON_KEY : '') ||
-            '',
-        },
-        signal: options.signal,
-      });
+      const res = await fetchCatalogWithTimeout(fetchFn, endpoint, anonKey, options.signal);
 
       if (res.ok) {
         const rows = await res.json();
@@ -274,23 +303,12 @@ export async function fetchExamBlueprint(
   } = {}
 ): Promise<ExamCatalogBlueprint | null> {
   const fetchFn = options.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
-  const apiUrl =
-    options.apiUrl ||
-    (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_URL : '');
+  const { apiUrl, anonKey } = resolveCatalogSupabaseConfig(options.apiUrl);
 
   if (fetchFn && apiUrl) {
     try {
       const endpoint = `${apiUrl.replace(/\/+$/, '')}/rest/v1/exam_catalog_templates?slug=eq.${encodeURIComponent(slug)}&select=blueprint_json`;
-      const res = await fetchFn(endpoint, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey:
-            (typeof window !== 'undefined' ? (window as any).APP_CONFIG?.SUPABASE_ANON_KEY : '') ||
-            '',
-        },
-        signal: options.signal,
-      });
+      const res = await fetchCatalogWithTimeout(fetchFn, endpoint, anonKey, options.signal);
 
       if (res.ok) {
         const rows = await res.json();
