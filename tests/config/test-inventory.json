@@ -3211,7 +3211,7 @@
         "../../src/application/admin/admin-service.js",
         "../../src/ui/views/AdminDashboardView.js"
       ],
-      "staticTestDeclarations": 18,
+      "staticTestDeclarations": 19,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -4524,11 +4524,12 @@
         "preact-render-to-string",
         "../../src/auth/saas-auth-service.js",
         "../../src/domain/auth/account-merge.js",
+        "../../src/domain/billing/entitlements.js",
         "../../src/ui/components/ClerkUserAvatarButton.js",
         "../../src/ui/components/AccountMergeConflictModal.js",
         "../../src/ui/components/AuthAccountModal.js"
       ],
-      "staticTestDeclarations": 9,
+      "staticTestDeclarations": 10,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -4654,9 +4655,11 @@
         "preact",
         "preact-render-to-string",
         "../../src/storage/cloud-saas-provider.js",
+        "../../src/storage/state-conflict-merge.js",
+        "../../src/storage/backup-validator.js",
         "../../src/ui/components/CloudSyncBadge.js"
       ],
-      "staticTestDeclarations": 27,
+      "staticTestDeclarations": 32,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -6414,7 +6417,7 @@
         "../../src/storage/error-card-image-sync.js",
         "../../supabase/functions/_shared/request-validation.ts"
       ],
-      "staticTestDeclarations": 4,
+      "staticTestDeclarations": 5,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -6510,7 +6513,7 @@
         "../../src/domain/notebook/error-notebook-engine.js",
         "../../src/ui/undoable.js"
       ],
-      "staticTestDeclarations": 5,
+      "staticTestDeclarations": 6,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -14888,9 +14891,10 @@
         "../../src/storage/migration-service.js",
         "../../src/storage/backup-service.js",
         "../../src/repositories/collection-repository.js",
-        "../../src/storage/local-storage-provider.js"
+        "../../src/storage/local-storage-provider.js",
+        "../../src/state/state-sync-coordinator.js"
       ],
-      "staticTestDeclarations": 4,
+      "staticTestDeclarations": 5,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -17786,7 +17790,7 @@
         "node:assert/strict",
         "../../src/bootstrap/wire-cloud-saas-sync.ts"
       ],
-      "staticTestDeclarations": 10,
+      "staticTestDeclarations": 13,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

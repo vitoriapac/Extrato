@@ -65,36 +65,55 @@ serveWithAlerts('admin-api', async (req: Request) => {
 
   const url = new URL(req.url);
 
-  // 1. Dashboard: lista perfis, pedidos e logs de auditoria
+  // 1. Dashboard: lista perfis, pedidos e logs de auditoria com projeção enxuta e agregação SQL
   if (url.pathname.endsWith('/dashboard') && req.method === 'GET') {
-    // Linhas cruas do banco (snake_case); o painel normaliza em admin-service. Lê todas as
-    // páginas: o teto de 1.000 linhas cortava a receita em silêncio.
-    const [profiles, orders, { data: auditLogs }, refunds, syncRows, cancelRows] = await Promise.all([
-      fetchAll((from, to) =>
-        adminClient.from('profiles').select('*').order('created_at', { ascending: false }).order('id').range(from, to)
-      ),
-      fetchAll((from, to) =>
-        adminClient.from('billing_orders').select('*').order('created_at', { ascending: false }).order('id').range(from, to)
-      ),
-      adminClient.from('admin_audit_logs').select('*').order('created_at', { ascending: false }).limit(100),
-      fetchAll((from, to) =>
-        adminClient.from('refund_requests').select('reason_code').order('id').range(from, to)
-      ),
-      fetchAll((from, to) =>
-        adminClient.from('user_study_states').select('user_id, server_updated_at').order('user_id').range(from, to)
-      ),
-      fetchAll((from, to) =>
-        adminClient.from('cancellation_events').select('reason_code, action_taken').order('id').range(from, to)
-      ),
-    ]);
-    const lastSyncedAt: Record<string, string> = {};
-    for (const row of syncRows) {
-      if (row.server_updated_at) lastSyncedAt[row.user_id] = row.server_updated_at;
+    const [profiles, orders, { data: auditLogs }, { data: extras, error: extrasError }] =
+      await Promise.all([
+        fetchAll((from, to) =>
+          adminClient
+            .from('profiles')
+            .select(
+              'id, email, display_name, avatar_url, plan_tier, subscription_status, payment_method, card_brand, card_last4, subscription_period_end, cancel_at_period_end, role, created_at'
+            )
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(from, to)
+        ),
+        fetchAll((from, to) =>
+          adminClient
+            .from('billing_orders')
+            .select(
+              'id, user_id, plan_id, amount_cents, fee_cents, payment_method, status, created_at, paid_at, coupon_code, discount_cents, campaign_tag'
+            )
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(from, to)
+        ),
+        adminClient
+          .from('admin_audit_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(100),
+        adminClient.rpc('admin_dashboard_extras'),
+      ]);
+
+    if (extrasError) {
+      console.error('admin-api: falha ao agregar metadados do dashboard', extrasError.message);
+      return Response.json(
+        { error: 'Falha ao carregar o dashboard.' },
+        { status: 500, headers: CORS_HEADERS }
+      );
     }
-    const cancelReasons: Record<string, number> = {};
-    for (const row of [...refunds, ...cancelRows]) {
-      const code = row.reason_code || 'not_informed';
-      cancelReasons[code] = (cancelReasons[code] || 0) + 1;
+
+    const parsedExtras = (extras ?? {}) as {
+      cancelReasons?: Record<string, number>;
+      syncMeta?: Record<string, { lastSyncedAt?: string | null; storageUsageKb?: number }>;
+    };
+    const cancelReasons: Record<string, number> = parsedExtras.cancelReasons ?? {};
+    const syncMeta = parsedExtras.syncMeta ?? {};
+    const lastSyncedAt: Record<string, string> = {};
+    for (const [userId, meta] of Object.entries(syncMeta)) {
+      if (meta?.lastSyncedAt) lastSyncedAt[userId] = meta.lastSyncedAt;
     }
 
     return Response.json(
@@ -103,6 +122,7 @@ serveWithAlerts('admin-api', async (req: Request) => {
         orders,
         auditLogs: auditLogs || [],
         cancelReasons,
+        syncMeta,
         lastSyncedAt,
       },
       { headers: CORS_HEADERS }

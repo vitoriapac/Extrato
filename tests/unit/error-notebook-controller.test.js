@@ -329,3 +329,57 @@ test('error-notebook-controller — suspende/reativa cards e agenda revisão te�
     globalThis.sessionStorage = prevStorage;
   }
 });
+
+test('error-notebook-controller — aciona pruneOrphanedImages após extrato:cloud-provider concluir syncPendingCards', async () => {
+  const doc = new EventTarget();
+  const prunedCalls = [];
+  const cardWithCloudPath = createErrorFlashcard({
+    id: 'efc_keep',
+    subjectId: 's1',
+    topicId: 't1',
+    statementSummary: 'Com print',
+    correctConcept: 'Regra',
+    imageId: 'eci_keep_1',
+    todayDate: '2026-12-22',
+  });
+  cardWithCloudPath.imageCloudPath = 'u1/eci_keep_1';
+  const state = /** @type {any} */ ({
+    subjects: [{ id: 's1', name: 'Direito', topics: [{ id: 't1', name: 'Atos' }] }],
+    questoes: [],
+    errorFlashcards: [cardWithCloudPath],
+  });
+
+  createErrorNotebookController({
+    getState: () => state,
+    getMount: () => null,
+    getMainContainer: () => null,
+    getToggleBtn: () => null,
+    getDueAgendaMount: () => null,
+    getDueTodayMount: () => null,
+    todayISO: () => '2026-12-22',
+    nowISO: () => '2026-12-22T12:00:00.000Z',
+    persistAndRender: () => {},
+    showToast: () => {},
+    activateTab: () => {},
+    document: /** @type {any} */ (doc),
+    imageStore: /** @type {any} */ ({
+      saveImage: async () => true,
+      loadImage: async () => null,
+      deleteImage: async () => true,
+    }),
+  });
+
+  const provider = {
+    uploadMedia: async () => ({ success: false }),
+    downloadMedia: async () => null,
+    deleteMedia: async () => true,
+    pruneMedia: async activeIds => {
+      prunedCalls.push(activeIds);
+      return 1;
+    },
+  };
+
+  doc.dispatchEvent(new CustomEvent('extrato:cloud-provider', { detail: { provider } }));
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.deepEqual(prunedCalls, [['eci_keep_1']]);
+});

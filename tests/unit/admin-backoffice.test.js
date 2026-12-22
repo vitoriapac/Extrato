@@ -365,3 +365,38 @@ test('saúde dos dados: lê a rota data-health e trata resposta incompleta', asy
   assert.equal(health.events.sync_replace_blocked?.total, 2);
   assert.deepEqual(await fetchAdminDataHealth({}), { shrunkAccounts: [], events: {} });
 });
+
+test('fetchAdminDashboard — lê syncMeta (lastSyncedAt + storageUsageKb) e mantém fallback legado', async () => {
+  const withSyncMeta = async () =>
+    new Response(
+      JSON.stringify({
+        profiles: [
+          { id: 'u1', email: 'a@b.c', plan_tier: 'pro' },
+          { id: 'u2', email: 'd@e.f', plan_tier: 'free' },
+        ],
+        orders: [],
+        auditLogs: [],
+        cancelReasons: { price: 2 },
+        syncMeta: {
+          u1: { lastSyncedAt: '2026-12-22T10:00:00Z', storageUsageKb: 412 },
+        },
+        lastSyncedAt: {
+          u2: '2026-12-21T09:00:00Z',
+        },
+      }),
+      { status: 200 }
+    );
+
+  const dash = await fetchAdminDashboard({
+    apiUrl: 'https://x.supabase.co',
+    authToken: 'tok',
+    fetchImpl: withSyncMeta,
+  });
+
+  const u1 = dash.profiles.find(p => p.id === 'u1');
+  const u2 = dash.profiles.find(p => p.id === 'u2');
+  assert.equal(u1?.lastSyncedAt, '2026-12-22T10:00:00Z');
+  assert.equal(u1?.storageUsageKb, 412);
+  assert.equal(u2?.lastSyncedAt, '2026-12-21T09:00:00Z');
+  assert.equal(dash.cancelReasons?.price, 2);
+});

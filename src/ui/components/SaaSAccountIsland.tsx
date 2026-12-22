@@ -44,11 +44,15 @@ import {
 } from '../../domain/billing/entitlements.js';
 import { normalizeCouponCode } from '../../domain/billing/coupons.js';
 import { resolveSubscriptionBannerState } from '../../domain/billing/subscription-status-banner.js';
+import { createClock } from '../../core/clock.js';
+import { backupFileName, serializeBackup } from '../../storage/backup-service.js';
 import {
   createCloudSaaSProvider,
   getOrCreateDeviceId,
+  type InitialMergeChoice,
   type SyncStatus,
 } from '../../storage/cloud-saas-provider.js';
+import type { AccountMergeConflictModalProps } from './AccountMergeConflictModal.js';
 import type { AuthAccountModalProps } from './AuthAccountModal.js';
 import { ClerkUserAvatarButton } from './ClerkUserAvatarButton.js';
 import { MentorNoteNotice, latestUnseenMentorNote, type MentorNote } from './MentorNoteNotice.js';
@@ -59,6 +63,7 @@ import {
   CLOUD_RESTORE_VERSION_EVENT,
   CLOUD_SYNC_NOW_EVENT,
   readCurrentCloudSummary,
+  readCurrentPersistentState,
 } from '../../bootstrap/wire-cloud-saas-sync.js';
 import type { PaywallModalProps, PixCheckoutData } from './PaywallModal.js';
 import type {
@@ -187,12 +192,23 @@ function track(event: TelemetryEventName, properties: Record<string, unknown> = 
   document.dispatchEvent(new CustomEvent('extrato:telemetry', { detail: { event, properties } }));
 }
 
-function readLocalReviewSlice(): ReviewStateSlice | null {
+function readLiveOrStoredState(): Record<string, unknown> | null {
+  const live = typeof document !== 'undefined' ? readCurrentPersistentState(document) : null;
+  if (live && typeof live === 'object') {
+    return live as unknown as Record<string, unknown>;
+  }
   try {
-    return JSON.parse(repositoryReadLocalState(STORAGE_KEY) || 'null') as ReviewStateSlice | null;
+    return JSON.parse(repositoryReadLocalState(STORAGE_KEY) || 'null') as Record<
+      string,
+      unknown
+    > | null;
   } catch {
     return null;
   }
+}
+
+function readLocalReviewSlice(): ReviewStateSlice | null {
+  return readLiveOrStoredState() as ReviewStateSlice | null;
 }
 
 function countLocalDueReviews(todayIso: string): number {
@@ -240,12 +256,7 @@ function writeMentorLinksMarker(value: '0' | '1'): void {
 }
 
 async function currentMentorSnapshot(displayName?: string | null) {
-  let localState: unknown = {};
-  try {
-    localState = JSON.parse(repositoryReadLocalState(STORAGE_KEY) || '{}');
-  } catch {
-    localState = {};
-  }
+  const localState: unknown = readLiveOrStoredState() ?? {};
   const { buildSanitizedMentorSnapshot } = await import('../../domain/mentor/mentor-snapshot.js');
   const card = getWeeklyShareCardData({ displayName });
   return buildSanitizedMentorSnapshot(localState, {
@@ -257,16 +268,10 @@ async function currentMentorSnapshot(displayName?: string | null) {
 
 function studySnapshot() {
   const card = getWeeklyShareCardData();
-  let sessions: WeeklyShareSessionInput[] = [];
-  try {
-    const parsed = JSON.parse(repositoryReadLocalState(STORAGE_KEY) || 'null') as {
-      studySessions?: unknown;
-    } | null;
-    if (Array.isArray(parsed?.studySessions))
-      sessions = parsed.studySessions as WeeklyShareSessionInput[];
-  } catch {
-    sessions = [];
-  }
+  const parsed = readLiveOrStoredState() as { studySessions?: unknown } | null;
+  const sessions: WeeklyShareSessionInput[] = Array.isArray(parsed?.studySessions)
+    ? (parsed.studySessions as WeeklyShareSessionInput[])
+    : [];
   return {
     ...summarizeAllTimeSessions(sessions),
     streakDays: card.streakDays,
@@ -278,26 +283,21 @@ function studySnapshot() {
 const WELCOME_EMAIL_FLAG = 'extrato_welcome_email_v1';
 
 function readLocalSubjectsAndSessionsCount(): { subjectsCount: number; sessionsCount: number } {
-  try {
-    const raw = repositoryReadLocalState(STORAGE_KEY);
-    if (!raw) return { subjectsCount: 0, sessionsCount: 0 };
-    const parsed = JSON.parse(raw) as {
-      subjects?: Array<{ archived?: boolean }>;
-      studySessions?: unknown[];
-      estudos?: unknown[];
-    } | null;
-    const subjectsCount = Array.isArray(parsed?.subjects)
-      ? parsed!.subjects.filter(s => !s?.archived).length
-      : 0;
-    const sessionsList = Array.isArray(parsed?.studySessions)
-      ? parsed!.studySessions
-      : Array.isArray(parsed?.estudos)
-        ? parsed!.estudos
-        : [];
-    return { subjectsCount, sessionsCount: sessionsList.length };
-  } catch {
-    return { subjectsCount: 0, sessionsCount: 0 };
-  }
+  const parsed = readLiveOrStoredState() as {
+    subjects?: Array<{ archived?: boolean }>;
+    studySessions?: unknown[];
+    estudos?: unknown[];
+  } | null;
+  if (!parsed) return { subjectsCount: 0, sessionsCount: 0 };
+  const subjectsCount = Array.isArray(parsed.subjects)
+    ? parsed.subjects.filter(s => !s?.archived).length
+    : 0;
+  const sessionsList = Array.isArray(parsed.studySessions)
+    ? parsed.studySessions
+    : Array.isArray(parsed.estudos)
+      ? parsed.estudos
+      : [];
+  return { subjectsCount, sessionsCount: sessionsList.length };
 }
 
 /**
@@ -351,6 +351,13 @@ export function SaaSAccountIsland() {
   const [PaywallModalComp, setPaywallModalComp] = useState<LazyModal<PaywallModalProps>>(null);
   const [ShareModalComp, setShareModalComp] = useState<LazyModal<WeeklyShareCardModalProps>>(null);
   const [PdfModalComp, setPdfModalComp] = useState<LazyModal<PdfReportPreviewModalProps>>(null);
+  const [MergeModalComp, setMergeModalComp] =
+    useState<LazyModal<AccountMergeConflictModalProps>>(null);
+  const [mergeConflict, setMergeConflict] = useState<{
+    localUpdatedAt: string | null;
+    remoteUpdatedAt: string | null;
+  } | null>(null);
+  const mergeResolverRef = useRef<((choice: InitialMergeChoice) => void) | null>(null);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -380,9 +387,8 @@ export function SaaSAccountIsland() {
   displayNameRef.current = profile?.displayName;
 
   const [sessionReady, setSessionReady] = useState(false);
-  const hasPaidPlan =
-    (profile?.planTier === 'pro' || profile?.planTier === 'mentor') &&
-    (profile?.subscriptionStatus === 'active' || profile?.subscriptionStatus === 'trialing');
+  const entitlements = resolveEntitlements(profile);
+  const canCloudSync = entitlements.canCloudSync;
   const statusBanner = resolveSubscriptionBannerState(profile);
   const localCounts = readLocalSubjectsAndSessionsCount();
 
@@ -413,7 +419,10 @@ export function SaaSAccountIsland() {
         setSessionReady(Boolean(session));
         if (!backFromCheckout) return;
         // shortcut: quem já era Pro (renovação) vê "ativado" na hora; comparar o vencimento se isso confundir.
-        if (session?.profile.planTier === 'pro') {
+        if (
+          (session?.profile.planTier === 'pro' || session?.profile.planTier === 'mentor') &&
+          resolveEntitlements(session.profile).canCloudSync
+        ) {
           setCheckoutReturn('activated');
           clearCheckoutParams();
           return;
@@ -442,7 +451,7 @@ export function SaaSAccountIsland() {
 
   // Lembrete diário: reenvia a agenda ao abrir e ao sair do app (revisões feitas saem da contagem).
   useEffect(() => {
-    if (!sessionReady || !profile?.userId || !dailyReviewsOptIn || !hasPaidPlan) return;
+    if (!sessionReady || !profile?.userId || !dailyReviewsOptIn || !canCloudSync) return;
     const push = () => void authService.saveDailyReviews(true, localReviewSchedule());
     push();
     const onHidden = () => {
@@ -450,7 +459,7 @@ export function SaaSAccountIsland() {
     };
     document.addEventListener('visibilitychange', onHidden);
     return () => document.removeEventListener('visibilitychange', onHidden);
-  }, [authService, sessionReady, profile?.userId, dailyReviewsOptIn, hasPaidPlan]);
+  }, [authService, sessionReady, profile?.userId, dailyReviewsOptIn, canCloudSync]);
 
   // Boas-vindas na hora do cadastro: uma chamada por conta neste aparelho (o servidor também deduplica).
   useEffect(() => {
@@ -496,7 +505,7 @@ export function SaaSAccountIsland() {
 
   const cloudProvider = useMemo(() => {
     const baseUrl = SAAS_PUBLIC_CONFIG.supabaseUrl?.replace(/\/+$/, '');
-    if (!baseUrl || !profile?.userId || !sessionReady || !hasPaidPlan) return null;
+    if (!baseUrl || !profile?.userId || !sessionReady || !canCloudSync) return null;
     return createCloudSaaSProvider({
       config: {
         apiUrl: `${baseUrl}/functions/v1/state-sync`,
@@ -508,13 +517,26 @@ export function SaaSAccountIsland() {
         compressPush: true,
       },
     });
-  }, [authService, profile?.userId, sessionReady, hasPaidPlan]);
+  }, [authService, profile?.userId, sessionReady, canCloudSync]);
 
   useEffect(() => {
     if (!cloudProvider) {
       setSyncStatus('idle');
       return;
     }
+    cloudProvider.setInitialMergeConfirmer?.(info => {
+      return new Promise<InitialMergeChoice>(resolve => {
+        mergeResolverRef.current?.('cancel');
+        mergeResolverRef.current = resolve;
+        setMergeConflict({
+          localUpdatedAt: info.localUpdatedAt,
+          remoteUpdatedAt: info.remoteUpdatedAt,
+        });
+        void import('./AccountMergeConflictModal.js').then(m =>
+          setMergeModalComp(() => m.AccountMergeConflictModal)
+        );
+      });
+    });
     const unsubscribeSync = cloudProvider.onSyncStatusChanged(event => {
       setSyncStatus(event.status);
       if (event.lastSyncedAt !== undefined) setLastSyncedAt(event.lastSyncedAt);
@@ -524,6 +546,13 @@ export function SaaSAccountIsland() {
       new CustomEvent(CLOUD_PROVIDER_EVENT, { detail: { provider: cloudProvider } })
     );
     return () => {
+      cloudProvider.setInitialMergeConfirmer?.(null);
+      if (mergeResolverRef.current) {
+        const pending = mergeResolverRef.current;
+        mergeResolverRef.current = null;
+        pending('cancel');
+      }
+      setMergeConflict(null);
       unsubscribeSync();
       document.dispatchEvent(new CustomEvent(CLOUD_PROVIDER_EVENT, { detail: { provider: null } }));
     };
@@ -652,7 +681,7 @@ export function SaaSAccountIsland() {
   }, [pdfPreviewOpen, PdfModalComp]);
 
   useEffect(() => {
-    if (!accountOpen || !sessionReady || !hasPaidPlan) return;
+    if (!accountOpen || !sessionReady || !canCloudSync) return;
     let cancelled = false;
     setMentorLinksLoading(true);
     void authService.listMentorLinks().then(list => {
@@ -665,11 +694,11 @@ export function SaaSAccountIsland() {
     return () => {
       cancelled = true;
     };
-  }, [accountOpen, sessionReady, hasPaidPlan, authService]);
+  }, [accountOpen, sessionReady, canCloudSync, authService]);
 
   // O mentor vê o resumo de quando o app foi aberto pela última vez, não o do dia em que o link nasceu.
   useEffect(() => {
-    if (!sessionReady || !hasPaidPlan || readMentorLinksMarker() === '0') return;
+    if (!sessionReady || !canCloudSync || readMentorLinksMarker() === '0') return;
     void currentMentorSnapshot(profile?.displayName)
       .then(snapshot => authService.refreshMentorLinks(snapshot))
       .then(updated => {
@@ -687,7 +716,7 @@ export function SaaSAccountIsland() {
         }
         setMentorNote(latestUnseenMentorNote(list, seenAt));
       });
-  }, [authService, sessionReady, hasPaidPlan, profile?.userId]);
+  }, [authService, sessionReady, canCloudSync, profile?.userId]);
 
   async function handleSelectCheckout(
     cycle: BillingCycle,
@@ -824,22 +853,36 @@ export function SaaSAccountIsland() {
   async function handleExportData(): Promise<{ ok: boolean; error?: string }> {
     const cloud = await authService.exportAccountData();
     if (!cloud.ok) return cloud;
-    let localState: unknown = null;
-    try {
-      localState = JSON.parse(repositoryReadLocalState(STORAGE_KEY) || 'null');
-    } catch {
-      localState = null;
-    }
+    const localState: unknown = readLiveOrStoredState();
     const payload = { app: 'Extrato de Estudos', format: 1, localState, cloud: cloud.data };
     const url = URL.createObjectURL(
       new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
     );
     const link = document.createElement('a');
     link.href = url;
-    link.download = `extrato-meus-dados-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `extrato-meus-dados-${createClock().today()}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     return { ok: true };
+  }
+
+  function resolveInitialMerge(choice: InitialMergeChoice) {
+    const resolver = mergeResolverRef.current;
+    mergeResolverRef.current = null;
+    setMergeConflict(null);
+    resolver?.(choice);
+  }
+
+  function handleDownloadLocalConflictBackup() {
+    const localState = readLiveOrStoredState();
+    if (!localState) return;
+    const content = serializeBackup(localState);
+    const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = backupFileName(createClock().today());
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   async function handleDeleteAccount(): Promise<{ ok: boolean; error?: string }> {
@@ -1011,7 +1054,7 @@ export function SaaSAccountIsland() {
           weeklyDigestOptIn={weeklyDigestOptIn}
           onToggleWeeklyDigest={handleToggleWeeklyDigest}
           dailyReviewsOptIn={dailyReviewsOptIn}
-          onToggleDailyReviews={hasPaidPlan ? handleToggleDailyReviews : undefined}
+          onToggleDailyReviews={canCloudSync ? handleToggleDailyReviews : undefined}
           engagementEmailsOptIn={engagementEmailsOptIn}
           onToggleEngagementEmails={handleToggleEngagementEmails}
           onOpenShareCard={handleOpenShareCard}
@@ -1120,7 +1163,7 @@ export function SaaSAccountIsland() {
           pixCheckoutData={pixCheckoutData}
           defaultEmail={profile?.email || ''}
           onJoinWaitlist={handleJoinWaitlist}
-          onStartTrial={!profile?.trialUsed && !hasPaidPlan ? handleStartTrial : undefined}
+          onStartTrial={!profile?.trialUsed && !canCloudSync ? handleStartTrial : undefined}
         />
       )}
 
@@ -1157,6 +1200,18 @@ export function SaaSAccountIsland() {
             setPdfPreviewOpen(false);
             guardEntitlementLimit({ kind: 'pdf_export' });
           }}
+        />
+      )}
+
+      {MergeModalComp && mergeConflict && (
+        <MergeModalComp
+          open={Boolean(mergeConflict)}
+          onClose={() => resolveInitialMerge('cancel')}
+          localUpdatedAt={mergeConflict.localUpdatedAt}
+          remoteUpdatedAt={mergeConflict.remoteUpdatedAt}
+          onChooseRemote={() => resolveInitialMerge('remote')}
+          onChooseLocal={() => resolveInitialMerge('local')}
+          onDownloadBackup={handleDownloadLocalConflictBackup}
         />
       )}
     </>

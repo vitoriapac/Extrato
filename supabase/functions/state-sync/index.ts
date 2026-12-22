@@ -44,15 +44,36 @@ function splitColdArchives(stateJson: Record<string, unknown>): {
 
 function mergeColdArchives(
   stateJson: Record<string, unknown> | null,
-  coldJson: Record<string, unknown> | null
+  coldJson: Record<string, unknown> | null,
+  options?: { maxCreatedAtIso?: string }
 ): Record<string, unknown> | null {
   if (!stateJson || stateJson.encrypted || !coldJson) return stateJson;
+  const cutoffMs = options?.maxCreatedAtIso ? Date.parse(options.maxCreatedAtIso) : NaN;
+  const hasCutoff = Number.isFinite(cutoffMs);
+  const cutoffDateIso = hasCutoff ? new Date(cutoffMs).toISOString().slice(0, 10) : '';
   const merged = { ...stateJson };
   for (const key of COLD_ARCHIVE_KEYS) {
     const hotValue = merged[key];
     const coldValue = coldJson[key];
     if ((!Array.isArray(hotValue) || hotValue.length === 0) && Array.isArray(coldValue) && coldValue.length > 0) {
-      merged[key] = coldValue;
+      if (!hasCutoff) {
+        merged[key] = coldValue;
+      } else if (key === 'weeklyCloseSnapshots') {
+        merged[key] = coldValue.filter(item => {
+          const savedAt = (item as { savedAt?: unknown } | null)?.savedAt;
+          if (typeof savedAt !== 'string' || !savedAt) return true;
+          const savedMs = Date.parse(savedAt);
+          return Number.isNaN(savedMs) || savedMs <= cutoffMs;
+        });
+      } else if (key === 'archivedExamCycles') {
+        merged[key] = coldValue.filter(item => {
+          const archivedAt = (item as { archivedAt?: unknown } | null)?.archivedAt;
+          if (typeof archivedAt !== 'string' || !archivedAt) return true;
+          return archivedAt <= cutoffDateIso;
+        });
+      } else {
+        merged[key] = coldValue;
+      }
     }
   }
   return merged;
@@ -238,7 +259,8 @@ serveWithAlerts('state-sync', async (req: Request) => {
       }
       const mergedSnapshot = mergeColdArchives(
         (data.state_json as Record<string, unknown> | null) ?? null,
-        (coldRow?.cold_json as Record<string, unknown> | null) ?? null
+        (coldRow?.cold_json as Record<string, unknown> | null) ?? null,
+        { maxCreatedAtIso: data.created_at }
       );
       return Response.json(
         { id: data.id, stateJson: mergedSnapshot, createdAt: data.created_at },
@@ -405,12 +427,14 @@ serveWithAlerts('state-sync', async (req: Request) => {
     const encoder = new TextEncoder();
     const serialized = JSON.stringify(stateJson);
     if (encoder.encode(serialized).length > MAX_STATE_BYTES) return tooBig();
-    const checksum = await computeSha256Hex(serialized);
 
     const { hotState, coldState } = splitColdArchives(stateJson);
     const hotSerialized = coldState ? JSON.stringify(hotState) : serialized;
     if (coldState && encoder.encode(hotSerialized).length > MAX_STATE_BYTES) return tooBig();
     const coldChecksum = coldState ? await computeSha256Hex(JSON.stringify(coldState)) : null;
+    const checksum = coldState
+      ? await computeSha256Hex(`${hotSerialized}|${coldChecksum}`)
+      : await computeSha256Hex(hotSerialized);
 
     // Vai para o painel de saúde dos dados do backoffice; falha ao registrar não muda a resposta.
     const logGuard = (eventName: string) =>
@@ -430,7 +454,7 @@ serveWithAlerts('state-sync', async (req: Request) => {
       p_confirm_replace: confirmReplace,
       p_cold_state: coldState,
       p_cold_checksum: coldChecksum,
-      p_clear_cold: !stateJson.encrypted && coldState === null,
+      p_clear_cold: Boolean(stateJson.encrypted) || coldState === null,
     });
 
     if (pushError) {

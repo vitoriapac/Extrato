@@ -9,11 +9,18 @@ export type CloudMediaProvider = Pick<
   pruneMedia?: CloudSaaSProvider['pruneMedia'];
 };
 
+export interface CloudPathSyncEntry {
+  imageId: string;
+  cloudPath: string;
+  sha256: string | null;
+}
+
 export interface ErrorCardImageSyncOptions {
   imageStore: ErrorCardImageStore;
   document?: Pick<Document, 'addEventListener'> | null;
   providerEventName?: string;
   onCloudPathSynced?: (imageId: string, cloudPath: string, sha256: string | null) => void;
+  onCloudPathsBatchSynced?: (items: CloudPathSyncEntry[]) => void;
 }
 
 async function computeBlobSha256(blob: Blob): Promise<string | null> {
@@ -37,6 +44,7 @@ export function createErrorCardImageSyncService(options: ErrorCardImageSyncOptio
     document: doc,
     providerEventName = 'extrato:cloud-provider',
     onCloudPathSynced,
+    onCloudPathsBatchSynced,
   } = options;
 
   let activeProvider: CloudMediaProvider | null = null;
@@ -55,9 +63,13 @@ export function createErrorCardImageSyncService(options: ErrorCardImageSyncOptio
     activeProvider = provider;
   }
 
-  async function uploadInBackground(imageId: string, blob: Blob): Promise<CloudMediaUploadResult> {
+  async function uploadInBackground(
+    imageId: string,
+    blob: Blob,
+    uploadOptions: { suppressNotify?: boolean } = {}
+  ): Promise<CloudMediaUploadResult & { sha256: string | null }> {
     if (!activeProvider || !imageId || !blob || inFlightUploads.has(imageId)) {
-      return { success: false };
+      return { success: false, sha256: null };
     }
     inFlightUploads.add(imageId);
     try {
@@ -65,10 +77,10 @@ export function createErrorCardImageSyncService(options: ErrorCardImageSyncOptio
         computeBlobSha256(blob),
         activeProvider.uploadMedia(imageId, blob),
       ]);
-      if (res.success && res.cloudPath) {
+      if (!uploadOptions.suppressNotify && res.success && res.cloudPath) {
         onCloudPathSynced?.(imageId, res.cloudPath, sha256);
       }
-      return res;
+      return { ...res, sha256 };
     } finally {
       inFlightUploads.delete(imageId);
     }
@@ -126,7 +138,7 @@ export function createErrorCardImageSyncService(options: ErrorCardImageSyncOptio
     const pending = cards.filter(card => card.imageId && !card.imageCloudPath);
     if (pending.length === 0) return 0;
 
-    let uploaded = 0;
+    const syncedBatch: CloudPathSyncEntry[] = [];
     const CONCURRENCY = 2;
     for (let i = 0; i < pending.length; i += CONCURRENCY) {
       const batch = pending.slice(i, i + CONCURRENCY);
@@ -134,14 +146,28 @@ export function createErrorCardImageSyncService(options: ErrorCardImageSyncOptio
         batch.map(async card => {
           const imageId = card.imageId!;
           const blob = await imageStore.loadImage(imageId);
-          if (!blob) return false;
-          const res = await uploadInBackground(imageId, blob);
-          return res.success;
+          if (!blob) return null;
+          const res = await uploadInBackground(imageId, blob, { suppressNotify: true });
+          if (res.success && res.cloudPath) {
+            return { imageId, cloudPath: res.cloudPath, sha256: res.sha256 };
+          }
+          return null;
         })
       );
-      uploaded += results.filter(Boolean).length;
+      for (const entry of results) {
+        if (entry) syncedBatch.push(entry);
+      }
     }
-    return uploaded;
+    if (syncedBatch.length > 0) {
+      if (onCloudPathsBatchSynced) {
+        onCloudPathsBatchSynced(syncedBatch);
+      } else if (onCloudPathSynced) {
+        for (const entry of syncedBatch) {
+          onCloudPathSynced(entry.imageId, entry.cloudPath, entry.sha256);
+        }
+      }
+    }
+    return syncedBatch.length;
   }
 
   async function pruneOrphanedImages(cards: readonly ErrorFlashcard[] = []): Promise<number> {

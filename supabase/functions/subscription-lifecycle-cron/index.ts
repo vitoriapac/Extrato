@@ -43,6 +43,21 @@ import {
 /** Mesma tolerância de has_active_pro (banco) e resolveEntitlements (app). */
 const GRACE_DAYS = 3;
 const DAY_MS = 86_400_000;
+const BATCH_CHUNK_SIZE = 200;
+
+async function inChunks<T>(
+  items: string[],
+  size: number,
+  fn: (chunk: string[]) => Promise<T[]>
+): Promise<T[]> {
+  const unique = Array.from(new Set(items.filter(Boolean)));
+  const out: T[] = [];
+  for (let i = 0; i < unique.length; i += size) {
+    const rows = await fn(unique.slice(i, i + size));
+    out.push(...rows);
+  }
+  return out;
+}
 
 function formatDatePtBr(iso: string): string {
   const date = new Date(iso);
@@ -81,16 +96,35 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       .range(from, to)
   );
 
-  // Escolha entre dois marcos: quem já recebeu um ganha a vez do outro. Nos demais, o lote confere a chave.
-  const alreadySent = async (key: string): Promise<boolean> => {
-    const { data } = await adminClient
-      .from('email_logs')
-      .select('id')
-      .eq('idempotency_key', key)
-      .neq('status', 'failed')
-      .limit(1);
-    return Boolean(data && data.length > 0);
-  };
+  // Escolha entre dois marcos é feita em lote (sentHourMilestoneKeys); nos demais, o lote confere a chave.
+
+  // Pré-carrega pedidos pagos dos assinantes PIX elegíveis em lote (evita N+1).
+  const pixProfileIds = profiles
+    .filter(
+      p =>
+        Boolean(p.email) &&
+        p.subscription_status !== 'past_due' &&
+        (p.payment_method ?? 'pix') === 'pix' &&
+        Boolean(p.subscription_period_end)
+    )
+    .map(p => p.id);
+  const paidOrdersByUser = new Map<string, Array<{ plan_id: string }>>();
+  if (pixProfileIds.length > 0) {
+    const allPaidOrders = await inChunks(pixProfileIds, BATCH_CHUNK_SIZE, async chunk => {
+      const { data } = await adminClient
+        .from('billing_orders')
+        .select('user_id, plan_id, paid_at')
+        .in('user_id', chunk)
+        .eq('status', 'PAID')
+        .order('paid_at', { ascending: false });
+      return (data ?? []) as Array<{ user_id: string; plan_id: string; paid_at: string | null }>;
+    });
+    for (const order of allPaidOrders) {
+      const list = paidOrdersByUser.get(order.user_id) ?? [];
+      if (list.length < 5) list.push({ plan_id: order.plan_id });
+      paidOrdersByUser.set(order.user_id, list);
+    }
+  }
 
   let sentCount = 0;
   let failedCount = 0;
@@ -150,14 +184,8 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       const periodIsoDay = String(profile.subscription_period_end).slice(0, 10);
       const periodBr = formatDatePtBr(profile.subscription_period_end);
 
-      // Descobre o último plano pago do usuário para deep-link e convite Mensal -> Anual.
-      const { data: paidOrders } = await adminClient
-        .from('billing_orders')
-        .select('plan_id')
-        .eq('user_id', profile.id)
-        .eq('status', 'PAID')
-        .order('paid_at', { ascending: false })
-        .limit(5);
+      // Pedidos pagos já pré-carregados em lote (ordenados do mais recente ao mais antigo).
+      const paidOrders = paidOrdersByUser.get(profile.id) ?? [];
 
       const latestPlanId = paidOrders?.[0]?.plan_id;
       const latestPlan =
@@ -308,14 +336,48 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       .range(from, to)
   );
   const pixPendingUsers = new Set<string>();
+  const uniquePendingOrders: typeof pendingPix = [];
   for (const order of pendingPix) {
     if (!order.user_id || pixPendingUsers.has(order.user_id)) continue;
     pixPendingUsers.add(order.user_id);
-    const { data: profile } = await adminClient
-      .from('profiles')
-      .select('email, display_name, email_verified, plan_tier, subscription_period_end')
-      .eq('id', order.user_id)
-      .maybeSingle();
+    uniquePendingOrders.push(order);
+  }
+  const pendingProfilesMap = new Map<
+    string,
+    {
+      id: string;
+      email: string | null;
+      display_name: string | null;
+      email_verified: boolean;
+      plan_tier: string;
+      subscription_period_end: string | null;
+    }
+  >();
+  if (uniquePendingOrders.length > 0) {
+    const rows = await inChunks(
+      uniquePendingOrders.map(order => order.user_id),
+      BATCH_CHUNK_SIZE,
+      async chunk => {
+        const { data } = await adminClient
+          .from('profiles')
+          .select('id, email, display_name, email_verified, plan_tier, subscription_period_end')
+          .in('id', chunk);
+        return (data ?? []) as Array<{
+          id: string;
+          email: string | null;
+          display_name: string | null;
+          email_verified: boolean;
+          plan_tier: string;
+          subscription_period_end: string | null;
+        }>;
+      }
+    );
+    for (const row of rows) {
+      pendingProfilesMap.set(row.id, row);
+    }
+  }
+  for (const order of uniquePendingOrders) {
+    const profile = pendingProfilesMap.get(order.user_id);
     if (!profile?.email || !profile.email_verified) continue;
     // Já é Pro com dias pagos (pagou outro pedido): nada a cobrar.
     if (profile.plan_tier === 'pro' && profile.subscription_period_end && Date.parse(profile.subscription_period_end) > nowMs) continue;
@@ -377,6 +439,31 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
       .order('id')
       .range(from, to)
   );
+  // Pré-carrega em lote chaves de marcos de horas já enviadas (evita N+1 em email_logs).
+  const candidateHourMilestoneKeys: string[] = [];
+  for (const profile of snapshotProfiles) {
+    if (!profile.email) continue;
+    const snapshotAgeDays = (nowMs - Date.parse(profile.study_snapshot_at)) / DAY_MS;
+    if (snapshotAgeDays > 2) continue;
+    const snapshot = (profile.study_snapshot ?? {}) as Record<string, unknown>;
+    const hours = highestMilestone((Number(snapshot.totalMinutesAllTime) || 0) / 60, HOUR_MILESTONES);
+    if (hours !== null) candidateHourMilestoneKeys.push(`milestone-hours-${profile.id}-${hours}`);
+  }
+  const sentHourMilestoneKeys = new Set<string>();
+  if (candidateHourMilestoneKeys.length > 0) {
+    const loggedKeys = await inChunks(candidateHourMilestoneKeys, BATCH_CHUNK_SIZE, async chunk => {
+      const { data } = await adminClient
+        .from('email_logs')
+        .select('idempotency_key')
+        .in('idempotency_key', chunk)
+        .neq('status', 'failed');
+      return (data ?? []) as Array<{ idempotency_key: string }>;
+    });
+    for (const row of loggedKeys) {
+      if (row.idempotency_key) sentHourMilestoneKeys.add(row.idempotency_key);
+    }
+  }
+
   for (const profile of snapshotProfiles) {
     if (!profile.email) continue;
     const snapshot = (profile.study_snapshot ?? {}) as Record<string, unknown>;
@@ -408,7 +495,7 @@ serveWithAlerts('subscription-lifecycle-cron', async (req: Request) => {
     if (snapshotAgeDays > 2) continue;
     const hours = highestMilestone((Number(snapshot.totalMinutesAllTime) || 0) / 60, HOUR_MILESTONES);
     const streak = highestMilestone(Number(snapshot.streakDays) || 0, STREAK_MILESTONES);
-    if (hours !== null && !(await alreadySent(`milestone-hours-${profile.id}-${hours}`))) {
+    if (hours !== null && !sentHourMilestoneKeys.has(`milestone-hours-${profile.id}-${hours}`)) {
       await sendEngagement(profile, `milestone-hours-${profile.id}-${hours}`, 'milestone_hours', url =>
         buildMilestoneEmail(profile.display_name, { kind: 'hours', value: hours }, url)
       );

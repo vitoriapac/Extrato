@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { createCloudSaaSProvider } from '../../src/storage/cloud-saas-provider.js';
+import {
+  extractSyncBaseIds,
+  mergeConflictingStates,
+} from '../../src/storage/state-conflict-merge.js';
+import { validateBackupData } from '../../src/storage/backup-validator.js';
 import { CloudSyncBadge } from '../../src/ui/components/CloudSyncBadge.js';
 
 class MemoryStorage {
@@ -1175,4 +1180,431 @@ test('pushState usa /push-delta quando apenas coleções de log recebem novos it
   assert.equal(fallbackRes.success, true);
   assert.ok(calls[2].url.endsWith('/push-delta'));
   assert.ok(calls[3].url.endsWith('/push'));
+});
+
+test('duas abas no mesmo storage: aba B não envia /push-delta com base obsoleta avançada pela aba A', async () => {
+  const storage = new MemoryStorage();
+  const requests = [];
+  let seq = 0;
+  const mockFetch = async (url, options) => {
+    const endpoint = String(url).endsWith('/push-delta') ? '/push-delta' : '/push';
+    requests.push({ endpoint, body: options?.body ? JSON.parse(options.body) : null });
+    seq += 1;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        serverUpdatedAt: `2026-12-22T10:00:0${seq}Z`,
+        checksum: `chk-${seq}`,
+      }),
+    };
+  };
+
+  const tabA = createCloudSaaSProvider({
+    config: {
+      apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+      storage,
+      accountId: 'u-tabs',
+      isOnline: () => true,
+    },
+    fetch: /** @type {any} */ (mockFetch),
+  });
+  const tabB = createCloudSaaSProvider({
+    config: {
+      apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+      storage,
+      accountId: 'u-tabs',
+      isOnline: () => true,
+    },
+    fetch: /** @type {any} */ (mockFetch),
+  });
+
+  const base = /** @type {any} */ ({
+    schemaVersion: 42,
+    subjects: [{ id: 's1' }],
+    studySessions: [{ id: 'sess-1' }],
+    questoes: [],
+  });
+  await tabA.pushState(base);
+  // Aba B sincronizou a mesma base inicial (v1)
+  storage.setItem('extrato_last_cloud_synced_at_v1:u-tabs', '2026-12-22T10:00:01Z');
+  await tabB.pushState(base); // snapshot de B está em v2
+
+  // Aba A avança LAST_SYNCED_KEY via delta (para v3)
+  await tabA.pushState(
+    /** @type {any} */ ({
+      ...base,
+      studySessions: [...base.studySessions, { id: 'sess-2' }],
+    })
+  );
+  // Agora LAST_SYNCED_KEY é v3, mas o snapshot em memória de B ainda é v2
+  requests.length = 0;
+  await tabB.pushState(
+    /** @type {any} */ ({
+      ...base,
+      studySessions: [...base.studySessions, { id: 'sess-b' }],
+    })
+  );
+  assert.equal(requests.length, 1);
+  assert.equal(
+    requests[0].endpoint,
+    '/push',
+    'aba B deve cair para /push completo em vez de delta obsoleto'
+  );
+  assert.equal(requests[0].body.baseServerUpdatedAt, '2026-12-22T10:00:03Z');
+});
+
+test('reconcileWithRemote limpa hasPendingSync e chama onLocalChangesArchived quando merge não mantém pendência', async () => {
+  const storage = new MemoryStorage();
+  let archivedCalled = 0;
+  const mockFetch = async url => {
+    if (String(url).includes('/version')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ serverUpdatedAt: '2026-12-22T12:00:00Z', checksum: 'c2' }),
+      };
+    }
+    if (String(url).includes('/pull')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          stateJson: {
+            schemaVersion: 42,
+            subjects: [{ id: 's1' }],
+            studySessions: [{ id: 'sess-1' }],
+          },
+          serverUpdatedAt: '2026-12-22T12:00:00Z',
+          checksum: 'c2',
+        }),
+      };
+    }
+    return { ok: false, status: 404 };
+  };
+
+  const provider = createCloudSaaSProvider({
+    config: {
+      apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+      storage,
+      isOnline: () => false,
+    },
+    fetch: /** @type {any} */ (mockFetch),
+  });
+
+  // Estado local pendente sem novos itens/exclusões em relação à nuvem
+  const local = /** @type {any} */ ({
+    schemaVersion: 42,
+    subjects: [{ id: 's1' }],
+    studySessions: [{ id: 'sess-1' }],
+  });
+  provider.schedulePush(local);
+  assert.equal(provider.hasPendingSync(), true);
+
+  const pulled = await provider.reconcileWithRemote({
+    localState: local,
+    onRemoteStateApplied: () => {},
+    onLocalChangesArchived: () => {
+      archivedCalled += 1;
+    },
+  });
+  assert.equal(pulled, true);
+  assert.equal(provider.hasPendingSync(), false);
+  assert.equal(provider.getSyncStatus(), 'synced');
+  assert.equal(archivedCalled, 1);
+});
+
+test('mergeConflictingStates mescla disciplinas/tópicos offline, limpa FKs órfãs e gera backup válido', () => {
+  const emptyCollections = {
+    calendar: [],
+    reviewAgenda: [],
+    simulados: [],
+    exams: [],
+    examQuestions: [],
+    progressHistory: [],
+    readinessSnapshots: [],
+    projectionSnapshots: [],
+    dailyPlans: [],
+    studyPlans: [],
+    planAdjustments: [],
+    adaptivePlanningHistory: [],
+    recommendationFeedback: [],
+    recommendationHistory: [],
+    weeklyCloseSnapshots: [],
+    planningCapacityHistory: [],
+    alertStates: [],
+    topicHistory: [],
+    metasPorDisciplina: [],
+    metas: { horasPorDia: {} },
+    activeTimer: { accumulatedSeconds: 0, subjectId: null, topicId: null, planItemId: null },
+    examBlueprint: { examDate: null, targetScore: 80, configuredAt: null, subjects: [] },
+    algorithmVersions: { planning: 1 },
+  };
+  const makeTopic = (id, name, prerequisites = []) => ({
+    id,
+    name,
+    status: 'Não iniciado',
+    difficulty: 'Médio',
+    tags: [],
+    examImportance: null,
+    estimatedStudyMinutes: null,
+    prerequisites,
+  });
+  const makeSession = (id, subjectId, topicId, planItemId, date) => ({
+    id,
+    subjectId,
+    topicId,
+    planItemId,
+    date,
+    durationSeconds: 1800,
+    questionsResolved: 0,
+    correctAnswers: 0,
+    type: 'study',
+    notes: '',
+  });
+  const makeDailyPlan = () => ({
+    id: 'dp1',
+    date: '2026-12-20',
+    availableMinutes: 60,
+    items: [
+      {
+        id: 'pi-old',
+        plannedMinutes: 30,
+        executedSeconds: 0,
+        type: 'study',
+        status: 'planned',
+      },
+    ],
+  });
+  const baseState = /** @type {any} */ ({
+    schemaVersion: 42,
+    ...emptyCollections,
+    subjects: [{ id: 's1', name: 'Português', topics: [makeTopic('t1', 'Crase')] }],
+    dailyPlans: [makeDailyPlan()],
+    studySessions: [makeSession('sess-1', 's1', 't1', 'pi-old', '2026-12-20')],
+    questoes: [
+      { id: 'q-1', subjectId: 's1', topicId: 't1', resolved: 10, correct: 8, date: '2026-12-20' },
+    ],
+  });
+  const remoteState = /** @type {any} */ ({
+    schemaVersion: 42,
+    ...emptyCollections,
+    subjects: [
+      { id: 's1', name: 'Português', topics: [makeTopic('t1', 'Crase')] },
+      { id: 's2', name: 'Direito', topics: [makeTopic('t2', 'Atos')] },
+    ],
+    dailyPlans: [],
+    studySessions: [],
+    questoes: [
+      { id: 'q-1', subjectId: 's1', topicId: 't1', resolved: 10, correct: 8, date: '2026-12-20' },
+    ],
+  });
+  const localState = /** @type {any} */ ({
+    schemaVersion: 42,
+    ...emptyCollections,
+    subjects: [
+      {
+        id: 's1',
+        name: 'Português',
+        topics: [
+          makeTopic('t1', 'Crase'),
+          makeTopic('t-off', 'Regência', ['t1', 't-missing', 't-off']),
+        ],
+      },
+      {
+        id: 's-off',
+        name: 'Offline',
+        topics: [makeTopic('t-s-off', 'Intro', ['missing'])],
+      },
+    ],
+    dailyPlans: [makeDailyPlan()],
+    studySessions: [makeSession('sess-off', 's1', 't-off', 'pi-old', '2026-12-21')],
+    questoes: [
+      { id: 'q-1', subjectId: 's1', topicId: 't1', resolved: 10, correct: 8, date: '2026-12-20' },
+      {
+        id: 'q-off',
+        subjectId: 's-off',
+        topicId: 't-s-off',
+        studySessionId: 'sess-missing',
+        resolved: 5,
+        correct: 4,
+        date: '2026-12-21',
+      },
+    ],
+  });
+
+  const merged = mergeConflictingStates(localState, remoteState, {
+    baseIds: extractSyncBaseIds(baseState),
+  });
+  assert.ok(merged.mergedState.subjects.some(s => s.id === 's-off'));
+  const s1 = merged.mergedState.subjects.find(s => s.id === 's1');
+  const tOff = s1.topics.find(t => t.id === 't-off');
+  assert.ok(tOff);
+  assert.deepEqual(tOff.prerequisites, ['t1']);
+  const offSession = merged.mergedState.studySessions.find(s => s.id === 'sess-off');
+  assert.equal(offSession.planItemId, null);
+  const offQ = merged.mergedState.questoes.find(q => q.id === 'q-off');
+  assert.equal(offQ.studySessionId, null);
+  const validation = validateBackupData(merged.mergedState);
+  assert.equal(
+    validation.valid,
+    true,
+    validation.valid === false ? validation.message : 'backup mesclado deve ser válido'
+  );
+});
+
+test('bindWindowEvents envia keepalive: true em pagehide e visibilitychange hidden para payload compacto', async () => {
+  const keepalives = [];
+  const mockFetch = async (_url, init = {}) => {
+    keepalives.push(Boolean(init.keepalive));
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ serverUpdatedAt: '2026-12-22T12:00:00Z', checksum: 'k1' }),
+    };
+  };
+  const winListeners = new Map();
+  const docListeners = new Map();
+  const origWindow = globalThis.window;
+  const origDoc = globalThis.document;
+  globalThis.window = /** @type {any} */ ({
+    addEventListener: (ev, fn) => winListeners.set(ev, fn),
+    removeEventListener: ev => winListeners.delete(ev),
+  });
+  globalThis.document = /** @type {any} */ ({
+    visibilityState: 'hidden',
+    addEventListener: (ev, fn) => docListeners.set(ev, fn),
+    removeEventListener: ev => docListeners.delete(ev),
+  });
+  try {
+    const provider = createCloudSaaSProvider({
+      config: {
+        apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+        debounceMs: 5000,
+        storage: new MemoryStorage(),
+        isOnline: () => true,
+      },
+      fetch: /** @type {any} */ (mockFetch),
+    });
+    const state = /** @type {any} */ ({ schemaVersion: 42, subjects: [{ id: 's1' }] });
+    const unbind = provider.bindWindowEvents({
+      getCurrentState: () => state,
+      onRemoteStateApplied: () => {},
+    });
+    provider.schedulePush(state);
+    winListeners.get('pagehide')();
+    await new Promise(r => setTimeout(r, 20));
+    provider.schedulePush(state);
+    docListeners.get('visibilitychange')();
+    await new Promise(r => setTimeout(r, 20));
+    assert.deepEqual(keepalives, [true, true]);
+    unbind();
+  } finally {
+    globalThis.window = origWindow;
+    globalThis.document = origDoc;
+  }
+});
+
+test('setInitialMergeConfirmer trata cancel, local (confirmReplace) e remote no primeiro login', async () => {
+  const makeFixture = () => {
+    const pushed = [];
+    const applied = [];
+    const mockFetch = async (url, init = {}) => {
+      if (String(url).includes('/version')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ serverUpdatedAt: '2026-12-22T12:00:00Z', checksum: 'rem-chk' }),
+        };
+      }
+      if (String(url).includes('/pull')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            stateJson: {
+              schemaVersion: 42,
+              updatedAt: '2026-12-22T12:00:00Z',
+              subjects: [{ id: 's-rem' }],
+              studySessions: [{ id: 'sess-rem' }],
+            },
+            serverUpdatedAt: '2026-12-22T12:00:00Z',
+            checksum: 'rem-chk',
+          }),
+        };
+      }
+      if (String(url).includes('/push')) {
+        pushed.push(JSON.parse(init.body));
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ serverUpdatedAt: '2026-12-22T12:05:00Z', checksum: 'loc-chk' }),
+        };
+      }
+      return { ok: false, status: 404 };
+    };
+    const provider = createCloudSaaSProvider({
+      config: {
+        apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+        storage: new MemoryStorage(),
+        accountId: 'first-login',
+        isOnline: () => true,
+      },
+      fetch: /** @type {any} */ (mockFetch),
+    });
+    const localState = /** @type {any} */ ({
+      schemaVersion: 42,
+      updatedAt: '2026-12-22T11:00:00Z',
+      subjects: [{ id: 's-loc' }],
+      studySessions: [{ id: 'sess-loc' }],
+    });
+    return { provider, localState, pushed, applied };
+  };
+
+  // 1) Cancel
+  const cancelCase = makeFixture();
+  cancelCase.provider.setInitialMergeConfirmer?.(async () => 'cancel');
+  await assert.rejects(
+    cancelCase.provider.reconcileWithRemote({
+      localState: cancelCase.localState,
+      onRemoteStateApplied: s => {
+        cancelCase.applied.push(s);
+      },
+    }),
+    /merge_conflict_deferred/
+  );
+  assert.equal(cancelCase.applied.length, 0);
+  assert.equal(cancelCase.pushed.length, 0);
+
+  // 2) Local (envia confirmReplace: true)
+  const localCase = makeFixture();
+  localCase.provider.setInitialMergeConfirmer?.(async () => 'local');
+  const localRes = await localCase.provider.reconcileWithRemote({
+    localState: localCase.localState,
+    onRemoteStateApplied: s => {
+      localCase.applied.push(s);
+    },
+  });
+  assert.equal(localRes, true);
+  assert.equal(localCase.pushed.length, 1);
+  assert.equal(localCase.pushed[0].confirmReplace, true);
+  assert.equal(localCase.applied.length, 0);
+
+  // 3) Remote (descarta merge de itens anônimos)
+  const remoteCase = makeFixture();
+  remoteCase.provider.schedulePush(remoteCase.localState);
+  remoteCase.provider.setInitialMergeConfirmer?.(async () => 'remote');
+  const remoteRes = await remoteCase.provider.reconcileWithRemote({
+    localState: remoteCase.localState,
+    onRemoteStateApplied: s => {
+      remoteCase.applied.push(s);
+    },
+  });
+  assert.equal(remoteRes, true);
+  assert.equal(remoteCase.applied.length, 1);
+  assert.deepEqual(
+    remoteCase.applied[0].subjects.map(s => s.id),
+    ['s-rem']
+  );
+  assert.equal(remoteCase.provider.hasPendingSync(), false);
 });

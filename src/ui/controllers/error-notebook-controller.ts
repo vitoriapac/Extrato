@@ -110,28 +110,56 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
   const resolvedDoc =
     context.document ||
     (typeof globalThis.document !== 'undefined' ? globalThis.document : undefined);
+  let pruneOrphansTimer: ReturnType<typeof setTimeout> | null = null;
+  const schedulePruneOrphans = () => {
+    if (pruneOrphansTimer) clearTimeout(pruneOrphansTimer);
+    pruneOrphansTimer = setTimeout(() => {
+      pruneOrphansTimer = null;
+      const cards = context.getState()?.errorFlashcards;
+      if (Array.isArray(cards)) {
+        void imageSync.pruneOrphanedImages(cards);
+      }
+    }, 30_000);
+    (pruneOrphansTimer as { unref?: () => void }).unref?.();
+  };
+
+  const applyCloudPathEntries = (
+    items: Array<{ imageId: string; cloudPath: string; sha256: string | null }>
+  ) => {
+    const liveCards = context.getState()?.errorFlashcards;
+    if (!Array.isArray(liveCards) || items.length === 0) return;
+    const byId = new Map(items.map(item => [item.imageId, item]));
+    let changed = false;
+    for (const card of liveCards) {
+      if (!card.imageId) continue;
+      const entry = byId.get(card.imageId);
+      if (entry && card.imageCloudPath !== entry.cloudPath) {
+        card.imageCloudPath = entry.cloudPath;
+        if (entry.sha256) card.imageSha256 = entry.sha256;
+        changed = true;
+      }
+    }
+    if (changed) context.persistAndRender();
+  };
+
   const imageSync = createErrorCardImageSyncService({
     imageStore,
     document: resolvedDoc,
     onCloudPathSynced: (imageId, cloudPath, sha256) => {
-      const liveCards = context.getState()?.errorFlashcards;
-      if (!Array.isArray(liveCards)) return;
-      let changed = false;
-      for (const card of liveCards) {
-        if (card.imageId === imageId && card.imageCloudPath !== cloudPath) {
-          card.imageCloudPath = cloudPath;
-          if (sha256) card.imageSha256 = sha256;
-          changed = true;
-        }
-      }
-      if (changed) context.persistAndRender();
+      applyCloudPathEntries([{ imageId, cloudPath, sha256 }]);
     },
+    onCloudPathsBatchSynced: applyCloudPathEntries,
   });
   if (resolvedDoc && typeof resolvedDoc.addEventListener === 'function') {
     resolvedDoc.addEventListener('extrato:cloud-provider', (event: Event) => {
       const provider = (event as CustomEvent<{ provider?: unknown }>).detail?.provider;
       if (provider) {
-        void imageSync.syncPendingCards(context.getState()?.errorFlashcards || []);
+        void imageSync.syncPendingCards(context.getState()?.errorFlashcards || []).then(() => {
+          const cards = context.getState()?.errorFlashcards;
+          if (Array.isArray(cards)) {
+            void imageSync.pruneOrphanedImages(cards);
+          }
+        });
       }
     });
     resolvedDoc.addEventListener('extrato:media-restored', () => {
@@ -447,6 +475,7 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
           if (!Array.isArray(state.errorFlashcards)) return;
           const index = state.errorFlashcards.findIndex(c => c.id === cardId);
           if (index < 0) return;
+          const hadImage = Boolean(state.errorFlashcards[index]?.imageId);
           if (hasUndoConfigured()) {
             runUndoable(
               'Card de erro removido.',
@@ -463,6 +492,7 @@ export function createErrorNotebookController(context: ErrorNotebookControllerCo
             context.persistAndRender();
             context.showToast('Card de erro removido.');
           }
+          if (hadImage) schedulePruneOrphans();
         },
         onSuspendFlashcard: (cardId: string) => {
           const live = context.getState();

@@ -14,6 +14,7 @@ import {
   decryptPayload,
   encryptPayload,
 } from '../core/crypto-utils.js';
+import { determineMergeDecision } from '../domain/auth/account-merge.js';
 import type { AppState } from '../core/types.js';
 import {
   computeAppendOnlyDelta,
@@ -74,6 +75,7 @@ export interface ReconcileOptions {
   localState: AppState;
   onRemoteStateApplied: (remoteState: AppState) => Promise<void> | void;
   onBackupBeforeApply?: (localState: AppState) => Promise<void> | void;
+  onLocalChangesArchived?: () => void;
   migrateState?: (state: unknown) => AppState;
 }
 
@@ -117,6 +119,19 @@ export type ReplaceConfirmer = (info: {
   local: CloudVersionSummary;
 }) => Promise<boolean>;
 
+export type InitialMergeChoice = 'remote' | 'local' | 'cancel';
+
+export type InitialMergeConfirmer = (info: {
+  localUpdatedAt: string | null;
+  remoteUpdatedAt: string | null;
+  localSummary: CloudVersionSummary;
+  remoteSummary: CloudVersionSummary | null;
+}) => Promise<InitialMergeChoice>;
+
+export interface FlushPendingSyncOptions {
+  keepalive?: boolean;
+}
+
 export interface CloudMediaUploadResult {
   success: boolean;
   cloudPath?: string;
@@ -139,10 +154,15 @@ export interface CloudSaaSProvider {
   fetchVersion: (id: string) => Promise<unknown>;
   /** Quem pergunta ao aluno antes de trocar a nuvem por um estado bem menor; sem ele, o envio fica parado. */
   setReplaceConfirmer: (confirmer: ReplaceConfirmer | null) => void;
+  /** Resolve conflito no 1º login desta conta quando há estudos locais e remotos divergentes. */
+  setInitialMergeConfirmer?: (confirmer: InitialMergeConfirmer | null) => void;
 
   // Recursos Avançados da Fase 3
   schedulePush: (state: AppState, customDebounceMs?: number) => void;
-  flushPendingSync: (currentState: AppState) => Promise<CloudPushResult | null>;
+  flushPendingSync: (
+    currentState: AppState,
+    options?: FlushPendingSyncOptions
+  ) => Promise<CloudPushResult | null>;
   cancelScheduledPush: () => void;
   reconcileWithRemote: (options: ReconcileOptions) => Promise<boolean>;
   hasPendingSync: () => boolean;
@@ -228,9 +248,11 @@ export function createCloudSaaSProvider({
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   let pendingStateSnapshot: AppState | null = null;
   let lastSyncedStateSnapshot: AppState | null = null;
+  let lastSyncedSnapshotVersion: string | null = null;
 
   const listeners: Set<(event: SyncStatusEvent) => void> = new Set();
   let replaceConfirmer: ReplaceConfirmer | null = null;
+  let initialMergeConfirmer: InitialMergeConfirmer | null = null;
   let boundWindowOptions: {
     getCurrentState: () => AppState;
     onRemoteStateApplied: (remoteState: AppState) => Promise<void> | void;
@@ -295,7 +317,9 @@ export function createCloudSaaSProvider({
       const raw = storage?.getItem(lastBaseIdsKey);
       if (!raw) return undefined;
       const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' ? (parsed as Record<string, string[]>) : undefined;
+      return parsed && typeof parsed === 'object'
+        ? (parsed as Record<string, string[]>)
+        : undefined;
     } catch {
       return undefined;
     }
@@ -314,10 +338,20 @@ export function createCloudSaaSProvider({
     return Date.parse(stored) > Date.parse(lastSyncedAt) ? stored : lastSyncedAt;
   }
 
+  const KEEPALIVE_MAX_BYTES = 60_000;
+  const textEncoder = new TextEncoder();
+
+  function canUseKeepalive(body: BodyInit, requested?: boolean): boolean {
+    if (!requested) return false;
+    if (typeof body === 'string') return textEncoder.encode(body).byteLength <= KEEPALIVE_MAX_BYTES;
+    if (body instanceof Uint8Array) return body.byteLength <= KEEPALIVE_MAX_BYTES;
+    return false;
+  }
+
   // Envios em fila: dois envios simultâneos mandariam a mesma base e o segundo voltaria 409.
   let pushChain: Promise<unknown> = Promise.resolve();
-  function pushState(state: AppState): Promise<CloudPushResult> {
-    const run = pushChain.then(() => pushStateNow(state));
+  function pushState(state: AppState, options?: FlushPendingSyncOptions): Promise<CloudPushResult> {
+    const run = pushChain.then(() => pushStateNow(state, false, true, options));
     pushChain = run.catch(() => undefined);
     return run;
   }
@@ -366,7 +400,8 @@ export function createCloudSaaSProvider({
   async function pushStateNow(
     state: AppState,
     confirmReplace = false,
-    allowConflictRetry = true
+    allowConflictRetry = true,
+    options?: FlushPendingSyncOptions
   ): Promise<CloudPushResult> {
     if (!config.apiUrl) {
       notifyStatus('error', 'URL da API SaaS não configurada.');
@@ -384,21 +419,30 @@ export function createCloudSaaSProvider({
 
     try {
       const baseVersion = currentBaseVersion();
-      if (!confirmReplace && !config.encryptionPassphrase && baseVersion && lastSyncedStateSnapshot) {
+      // Só usa delta se o snapshot em memória corresponder exatamente à base compartilhada entre abas.
+      if (
+        !confirmReplace &&
+        !config.encryptionPassphrase &&
+        baseVersion &&
+        lastSyncedStateSnapshot &&
+        lastSyncedSnapshotVersion === baseVersion
+      ) {
         const appendDelta = computeAppendOnlyDelta(lastSyncedStateSnapshot, state);
         if (appendDelta) {
+          const deltaBody = JSON.stringify({
+            schemaVersion: state.schemaVersion,
+            append: appendDelta,
+            clientUpdatedAt: state.updatedAt || new Date().toISOString(),
+            baseServerUpdatedAt: baseVersion,
+          });
           const deltaController = new AbortController();
           const deltaTimer = setTimeout(() => deltaController.abort(), timeoutMs);
           try {
             const deltaResponse = await fetch(buildEndpoint('push-delta'), {
               method: 'POST',
               headers: await buildHeaders(),
-              body: JSON.stringify({
-                schemaVersion: state.schemaVersion,
-                append: appendDelta,
-                clientUpdatedAt: state.updatedAt || new Date().toISOString(),
-                baseServerUpdatedAt: baseVersion,
-              }),
+              body: deltaBody,
+              ...(canUseKeepalive(deltaBody, options?.keepalive) ? { keepalive: true } : {}),
               signal: deltaController.signal,
             });
             clearTimeout(deltaTimer);
@@ -407,6 +451,7 @@ export function createCloudSaaSProvider({
               const confirmedServerTime = deltaData.serverUpdatedAt || new Date().toISOString();
               pendingStateSnapshot = null;
               lastSyncedStateSnapshot = state;
+              lastSyncedSnapshotVersion = confirmedServerTime;
               markPendingSync(false);
               markLastSynced(confirmedServerTime, deltaData.checksum || null, state);
               notifyStatus('synced');
@@ -428,7 +473,12 @@ export function createCloudSaaSProvider({
                       migrateState: boundWindowOptions.migrateState,
                     });
                     if (hasPendingSync()) {
-                      return pushStateNow(boundWindowOptions.getCurrentState(), false, false);
+                      return pushStateNow(
+                        boundWindowOptions.getCurrentState(),
+                        false,
+                        false,
+                        options
+                      );
                     }
                     return {
                       success: true,
@@ -497,6 +547,7 @@ export function createCloudSaaSProvider({
         method: 'POST',
         headers,
         body: requestBody,
+        ...(canUseKeepalive(requestBody, options?.keepalive) ? { keepalive: true } : {}),
         signal: controller.signal,
       });
 
@@ -511,9 +562,11 @@ export function createCloudSaaSProvider({
             !confirmReplace && replaceConfirmer && remote && local
               ? await replaceConfirmer({ remote, local }).catch(() => false)
               : false;
-          if (confirmed) return pushStateNow(state, true);
+          if (confirmed) return pushStateNow(state, true, allowConflictRetry, options);
           // Recusado: a nuvem fica como está, e sem base a próxima reconciliação a baixa (com backup do local).
           pendingStateSnapshot = null;
+          lastSyncedStateSnapshot = null;
+          lastSyncedSnapshotVersion = null;
           markPendingSync(false);
           lastSyncedAt = null;
           lastSyncedChecksum = null;
@@ -541,7 +594,7 @@ export function createCloudSaaSProvider({
               migrateState: boundWindowOptions.migrateState,
             });
             if (hasPendingSync()) {
-              return pushStateNow(boundWindowOptions.getCurrentState(), false, false);
+              return pushStateNow(boundWindowOptions.getCurrentState(), false, false, options);
             }
             return {
               success: true,
@@ -565,6 +618,7 @@ export function createCloudSaaSProvider({
 
       pendingStateSnapshot = null;
       lastSyncedStateSnapshot = state;
+      lastSyncedSnapshotVersion = confirmedServerTime;
       markPendingSync(false);
       markLastSynced(confirmedServerTime, data.checksum || null, state);
       notifyStatus('synced');
@@ -778,14 +832,17 @@ export function createCloudSaaSProvider({
     }, delay);
   }
 
-  async function flushPendingSync(currentState: AppState): Promise<CloudPushResult | null> {
+  async function flushPendingSync(
+    currentState: AppState,
+    options?: FlushPendingSyncOptions
+  ): Promise<CloudPushResult | null> {
     if (debounceTimer) {
       clearTimeout(debounceTimer);
       debounceTimer = null;
     }
     const stateToSend = currentState || pendingStateSnapshot;
     if (!stateToSend) return null;
-    return await pushState(stateToSend);
+    return await pushState(stateToSend, options);
   }
 
   function cancelScheduledPush() {
@@ -796,11 +853,18 @@ export function createCloudSaaSProvider({
   }
 
   async function reconcileWithRemote(options: ReconcileOptions): Promise<boolean> {
-    const { localState, onRemoteStateApplied, onBackupBeforeApply, migrateState } = options;
+    const {
+      localState,
+      onRemoteStateApplied,
+      onBackupBeforeApply,
+      onLocalChangesArchived,
+      migrateState,
+    } = options;
     // Compara a versão da nuvem com a última que este aparelho sincronizou, nunca com a hora da última
     // edição local: um aparelho vazio "editado" depois do último envio apagava a nuvem ao entrar.
     // Sem base (aparelho novo para esta conta) e com dados na nuvem, baixa (com backup do local antes).
-    const versionCheck = await checkRemoteVersion(currentBaseVersion());
+    const baseBeforePull = currentBaseVersion();
+    const versionCheck = await checkRemoteVersion(baseBeforePull);
     // Sem saber o que há na nuvem, quem chama não deve enviar o local por cima.
     if (versionCheck.error) {
       throw new Error('remote_version_unavailable');
@@ -824,6 +888,52 @@ export function createCloudSaaSProvider({
       }
     }
 
+    let explicitRemoteChoice = false;
+    if (baseBeforePull === null && initialMergeConfirmer && localState) {
+      const localSummary = summarizeAppState(localState);
+      const remoteSummary = summarizeAppState(nextState);
+      const hasLocalData = Boolean(
+        localSummary &&
+        (localSummary.subjects > 0 || localSummary.sessions > 0 || localSummary.questions > 0)
+      );
+      const hasRemoteData = Boolean(
+        remoteSummary
+          ? remoteSummary.subjects > 0 || remoteSummary.sessions > 0 || remoteSummary.questions > 0
+          : nextState &&
+              typeof nextState === 'object' &&
+              (nextState as { encrypted?: unknown }).encrypted
+      );
+      const decision = determineMergeDecision({
+        hasLocalData,
+        localUpdatedAt: localState?.updatedAt ?? null,
+        localChecksum: lastSyncedChecksum,
+        hasRemoteData,
+        remoteUpdatedAt: pullResult.serverUpdatedAt ?? null,
+        remoteChecksum: pullResult.checksum ?? null,
+      });
+      if (decision.type === 'conflict' && localSummary) {
+        const choice = await initialMergeConfirmer({
+          localUpdatedAt: localState?.updatedAt ?? null,
+          remoteUpdatedAt: pullResult.serverUpdatedAt ?? null,
+          localSummary,
+          remoteSummary,
+        }).catch(() => 'cancel' as InitialMergeChoice);
+        if (choice === 'cancel') {
+          notifyStatus('idle');
+          throw new Error('merge_conflict_deferred');
+        }
+        if (choice === 'local') {
+          const baseTime = pullResult.serverUpdatedAt || new Date().toISOString();
+          markLastSynced(baseTime, pullResult.checksum || null, localState);
+          lastSyncedStateSnapshot = localState;
+          lastSyncedSnapshotVersion = baseTime;
+          await pushStateNow(localState, true, false);
+          return true;
+        }
+        explicitRemoteChoice = true;
+      }
+    }
+
     // Salva backup de segurança do estado local antes de aplicar os dados da nuvem
     if (typeof onBackupBeforeApply === 'function' && localState) {
       try {
@@ -833,8 +943,9 @@ export function createCloudSaaSProvider({
       }
     }
 
+    const wasPendingBeforePull = hasPendingSync();
     let mergedPendingCount = 0;
-    if (hasPendingSync() && localState) {
+    if (wasPendingBeforePull && !explicitRemoteChoice && localState) {
       const merged = mergeConflictingStates(localState, nextState, { baseIds: readBaseIds() });
       nextState = merged.mergedState;
       mergedPendingCount = merged.addedCount + merged.deletedCount;
@@ -846,6 +957,7 @@ export function createCloudSaaSProvider({
 
     if (pullResult.serverUpdatedAt) {
       lastSyncedStateSnapshot = nextState;
+      lastSyncedSnapshotVersion = pullResult.serverUpdatedAt;
       markLastSynced(pullResult.serverUpdatedAt, pullResult.checksum || null, nextState);
     }
     if (mergedPendingCount > 0) {
@@ -854,7 +966,12 @@ export function createCloudSaaSProvider({
       notifyStatus('pending');
       schedulePush(nextState);
     } else {
+      pendingStateSnapshot = null;
+      markPendingSync(false);
       notifyStatus('synced');
+      if (wasPendingBeforePull) {
+        onLocalChangesArchived?.();
+      }
     }
     return true;
   }
@@ -900,7 +1017,9 @@ export function createCloudSaaSProvider({
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden' && checkOnline() && hasPendingSync()) {
-        void flushPendingSync(options.getCurrentState()).catch(() => undefined);
+        void flushPendingSync(options.getCurrentState(), { keepalive: true }).catch(
+          () => undefined
+        );
         return;
       }
       if (document.visibilityState === 'visible' && checkOnline()) {
@@ -924,7 +1043,9 @@ export function createCloudSaaSProvider({
 
     const handlePageHide = () => {
       if (checkOnline() && hasPendingSync()) {
-        void flushPendingSync(options.getCurrentState()).catch(() => undefined);
+        void flushPendingSync(options.getCurrentState(), { keepalive: true }).catch(
+          () => undefined
+        );
       }
     };
 
@@ -1065,6 +1186,9 @@ export function createCloudSaaSProvider({
     listVersions,
     setReplaceConfirmer: (confirmer: ReplaceConfirmer | null) => {
       replaceConfirmer = confirmer;
+    },
+    setInitialMergeConfirmer: (confirmer: InitialMergeConfirmer | null) => {
+      initialMergeConfirmer = confirmer;
     },
     fetchVersion,
     schedulePush,

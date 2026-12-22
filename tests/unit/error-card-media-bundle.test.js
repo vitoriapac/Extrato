@@ -125,3 +125,50 @@ test('parseMediaRouteImageId aceita apenas IDs válidos e rejeita path traversal
   assert.equal(parseMediaRouteImageId('/v1/state/media/../secret'), null);
   assert.equal(parseMediaRouteImageId('/v1/state/push'), null);
 });
+
+test('syncPendingCards notifica em lote via onCloudPathsBatchSynced uma única vez', async () => {
+  const { store } = makeMemoryStore();
+  const blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/webp' });
+  await store.saveImage('eci_batch_1', blob);
+  await store.saveImage('eci_batch_2', blob);
+
+  const batches = [];
+  const perItem = [];
+  const sync = createErrorCardImageSyncService({
+    imageStore: store,
+    onCloudPathsBatchSynced: items => batches.push(items),
+    onCloudPathSynced: (imageId, cloudPath) => perItem.push({ imageId, cloudPath }),
+  });
+  sync.setProvider({
+    uploadMedia: async imageId => ({ success: true, cloudPath: `u1/${imageId}` }),
+    downloadMedia: async () => null,
+    deleteMedia: async () => true,
+  });
+
+  const cards = [
+    createErrorFlashcard({
+      id: 'cb1',
+      subjectId: 's1',
+      topicId: 't1',
+      statementSummary: 'Card 1',
+      correctConcept: 'C1',
+      imageId: 'eci_batch_1',
+      todayDate: '2026-12-22',
+    }),
+    createErrorFlashcard({
+      id: 'cb2',
+      subjectId: 's1',
+      topicId: 't1',
+      statementSummary: 'Card 2',
+      correctConcept: 'C2',
+      imageId: 'eci_batch_2',
+      todayDate: '2026-12-22',
+    }),
+  ];
+
+  const synced = await sync.syncPendingCards(cards);
+  assert.equal(synced, 2);
+  assert.equal(batches.length, 1);
+  assert.equal(perItem.length, 0);
+  assert.deepEqual(batches[0].map(entry => entry.imageId).sort(), ['eci_batch_1', 'eci_batch_2']);
+});

@@ -8,6 +8,7 @@ import {
 } from '../../src/storage/backup-service.js';
 import { createCollectionRepository } from '../../src/repositories/collection-repository.js';
 import { createLocalStorageProvider } from '../../src/storage/local-storage-provider.js';
+import { createStateSyncCoordinator } from '../../src/state/state-sync-coordinator.js';
 
 test('executa migrações sequenciais e detecta lacunas', () => {
   const migrated = runStateMigrations(
@@ -72,4 +73,79 @@ test('provider local contém falhas e mantém o contrato', () => {
     }).get('x'),
     null
   );
+});
+
+test('createStateSyncCoordinator aplica teto de 1,5 MB e inicializa defaults/timer ao receber BroadcastChannel', async () => {
+  const listeners = new Map();
+  const origBC = globalThis.BroadcastChannel;
+  globalThis.BroadcastChannel = /** @type {any} */ (
+    class FakeBC {
+      addEventListener(ev, fn) {
+        listeners.set(ev, fn);
+      }
+      postMessage() {}
+      close() {}
+    }
+  );
+  try {
+    let state = /** @type {any} */ ({ schemaVersion: 42, updatedAt: '2026-12-20T10:00:00Z' });
+    let writtenLocal = '';
+    let defaultsCalls = 0;
+    let timerCalls = 0;
+    const hugeArchive = 'x'.repeat(1_550_000);
+    const incoming = {
+      schemaVersion: 42,
+      updatedAt: '2026-12-22T12:00:00Z',
+      subjects: [{ id: 's1' }],
+      archivedExamCycles: [{ id: 'cyc1', payload: hugeArchive }],
+    };
+    const serialized = JSON.stringify(incoming);
+    assert.ok(serialized.length > 1_500_000);
+
+    createStateSyncCoordinator({
+      instanceId: 'tab-b',
+      isDemoMode: false,
+      storageKey: 'k',
+      backupIndexKey: 'bi',
+      modeFlashKey: 'mf',
+      currentSchemaVersion: 42,
+      storageManager: {
+        get: async () => serialized,
+        set: async () => true,
+      },
+      readLocalState: () => null,
+      writeLocalState: value => {
+        writtenLocal = value;
+        return true;
+      },
+      validateBackupData: raw => ({ valid: true, normalized: /** @type {any} */ (raw) }),
+      sha256: async () => null,
+      rotateAutomaticBackup: async () => true,
+      nowISO: () => '2026-12-22T12:00:00Z',
+      getState: () => state,
+      setState: next => {
+        state = next;
+      },
+      ensureStateDefaults: () => {
+        defaultsCalls += 1;
+      },
+      observePlanningCapacity: () => {},
+      restoreTimerFromState: () => {
+        timerCalls += 1;
+      },
+      render: () => {},
+      flashSaved: () => {},
+      showToast: () => {},
+    });
+
+    await listeners.get('message')({
+      data: { source: 'tab-a', updatedAt: '2026-12-22T12:00:00Z' },
+    });
+    assert.equal(defaultsCalls, 1);
+    assert.equal(timerCalls, 1);
+    assert.ok(writtenLocal.length > 0 && writtenLocal.length < serialized.length);
+    assert.deepEqual(JSON.parse(writtenLocal).archivedExamCycles, []);
+  } finally {
+    globalThis.BroadcastChannel = origBC;
+  }
 });

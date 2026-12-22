@@ -35,12 +35,24 @@ function stateContentSignature(
 
 /** Resumo do estado deste aparelho para comparar com as versões: detail { summary } preenchido na hora. */
 export const CLOUD_CURRENT_SUMMARY_EVENT = 'extrato:cloud-current-summary';
+/** Estado persistente completo em memória (inclui coleções frias acima de 1,5 MB): detail { state }. */
+export const CLOUD_CURRENT_STATE_EVENT = 'extrato:cloud-current-state';
 
 /** Lê o resumo do estado local pela fiação da sincronização; null se ninguém respondeu. */
 export function readCurrentCloudSummary(doc: Document): CloudVersionSummary | null {
   const detail: { summary: CloudVersionSummary | null } = { summary: null };
   doc.dispatchEvent(new CustomEvent(CLOUD_CURRENT_SUMMARY_EVENT, { detail }));
   return detail.summary;
+}
+
+/** Lê o estado persistente completo em memória pela fiação da sincronização; null se ninguém respondeu. */
+export function readCurrentPersistentState(
+  doc?: Pick<Document, 'dispatchEvent'> | null
+): AppState | null {
+  if (!doc || typeof doc.dispatchEvent !== 'function') return null;
+  const detail: { state: AppState | null } = { state: null };
+  doc.dispatchEvent(new CustomEvent(CLOUD_CURRENT_STATE_EVENT, { detail }));
+  return detail.state;
 }
 
 export interface CloudRestoreVersionDetail {
@@ -83,6 +95,9 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
   let applyingRemote = false;
   let lastSyncedSignature: string | null = null;
 
+  let deferSyncToast = false;
+  let pendingDefaultSyncToast = false;
+
   const applyRemote = (remote: unknown) => {
     const validation = deps.validate(remote);
     if (!validation?.valid || !validation.normalized) {
@@ -95,11 +110,22 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
     try {
       if (deps.applyRemoteState(validation.normalized)) {
         lastSyncedSignature = stateContentSignature(deps.getPersistentState());
-        deps.notify('Dados sincronizados da nuvem.');
+        if (deferSyncToast) {
+          pendingDefaultSyncToast = true;
+        } else {
+          deps.notify('Dados sincronizados da nuvem.');
+        }
       }
     } finally {
       applyingRemote = false;
     }
+  };
+
+  const handleLocalChangesArchived = () => {
+    pendingDefaultSyncToast = false;
+    deps.notify(
+      'Dados sincronizados da nuvem. Alterações locais anteriores ficaram salvas no backup automático deste aparelho.'
+    );
   };
 
   const reconcileOptions = () => ({
@@ -108,14 +134,29 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
     onBackupBeforeApply: () => {
       deps.createSafetyBackup();
     },
+    onLocalChangesArchived: () => {
+      handleLocalChangesArchived();
+    },
   });
 
   async function syncNow(current: CloudSaaSProvider) {
     let pulled = false;
+    deferSyncToast = true;
+    pendingDefaultSyncToast = false;
     try {
       pulled = await current.reconcileWithRemote(reconcileOptions());
-    } catch {
-      return; // estado remoto inválido: já avisado, nada enviado por cima
+      if (pendingDefaultSyncToast) {
+        pendingDefaultSyncToast = false;
+        deps.notify('Dados sincronizados da nuvem.');
+      }
+    } catch (err) {
+      pendingDefaultSyncToast = false;
+      if (err instanceof Error && err.message === 'merge_conflict_deferred') {
+        return; // usuário fechou o modal de conflito sem escolher: não envia por cima da nuvem
+      }
+      return; // estado remoto inválido ou indisponível: nada enviado por cima
+    } finally {
+      deferSyncToast = false;
     }
     if ((!pulled || current.hasPendingSync?.()) && provider === current) {
       const currentState = deps.getPersistentState();
@@ -180,6 +221,11 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
   deps.document.addEventListener(CLOUD_CURRENT_SUMMARY_EVENT, event => {
     const detail = (event as CustomEvent<{ summary: CloudVersionSummary | null }>).detail;
     if (detail) detail.summary = summarizeAppState(deps.getPersistentState());
+  });
+
+  deps.document.addEventListener(CLOUD_CURRENT_STATE_EVENT, event => {
+    const detail = (event as CustomEvent<{ state: AppState | null }>).detail;
+    if (detail) detail.state = deps.getPersistentState();
   });
 
   // Restaurar: backup automático do que está no aparelho, aplica a versão e a envia como atual.

@@ -92,9 +92,7 @@ export function createStateSyncCoordinator(options: StateSyncCoordinatorOptions)
   function notifyRemoteState(serialized: string, updatedAt?: string | null) {
     if (!applyingRemoteState) {
       const nextUpdatedAt =
-        updatedAt !== undefined
-          ? updatedAt
-          : (getState().updatedAt as string | undefined) || null;
+        updatedAt !== undefined ? updatedAt : (getState().updatedAt as string | undefined) || null;
       // Payloads grandes (>250 KB) evitam clonar megabytes via postMessage; a outra aba lê do IndexedDB.
       stateChannel?.postMessage(
         serialized.length > 250_000
@@ -134,9 +132,19 @@ export function createStateSyncCoordinator(options: StateSyncCoordinatorOptions)
           ? message.serialized
           : await storageManager.get(storageKey);
       if (typeof serialized !== 'string' || !serialized) return;
+      const parsedState = normalizeAndValidateState(serialized);
       applyingRemoteState = true;
-      setState(normalizeAndValidateState(serialized));
-      writeLocalState(serialized);
+      setState(parsedState);
+      ensureStateDefaults();
+      observePlanningCapacity();
+      restoreTimerFromState();
+      const localPayload =
+        serialized.length > 1_500_000
+          ? JSON.stringify(
+              pickHotPersistentState(parsedState as unknown as Record<string, unknown>)
+            )
+          : serialized;
+      writeLocalState(localPayload);
       appStateStore.markPersisted(serialized);
       persistenceBlocked = false;
       render();

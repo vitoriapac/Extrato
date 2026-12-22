@@ -5,6 +5,7 @@ import {
   CLOUD_PROVIDER_EVENT,
   CLOUD_RESTORE_VERSION_EVENT,
   CLOUD_SYNC_NOW_EVENT,
+  readCurrentPersistentState,
   wireCloudSaaSSync,
 } from '../../src/bootstrap/wire-cloud-saas-sync.ts';
 
@@ -256,4 +257,92 @@ test('wireCloudSaaSSync — envia pendência mesclada após pull e reutiliza pr�
     })
   );
   assert.equal(scheduled.length, 0);
+});
+
+test('readCurrentPersistentState retorna o estado completo em memória incluindo coleções frias', () => {
+  const doc = new EventTarget();
+  const fullState = /** @type {any} */ ({
+    schemaVersion: 42,
+    subjects: [{ id: 's1' }],
+    archivedExamCycles: [{ id: 'cyc1' }],
+    weeklyCloseSnapshots: [{ id: 'snap1' }],
+  });
+  wireCloudSaaSSync({
+    document: /** @type {any} */ (doc),
+    isDisabled: () => false,
+    getPersistentState: () => fullState,
+    validate: raw => ({ valid: true, normalized: /** @type {any} */ (raw) }),
+    applyRemoteState: () => true,
+    createSafetyBackup: () => null,
+    notify: () => {},
+  });
+  const live = readCurrentPersistentState(/** @type {any} */ (doc));
+  assert.equal(live, fullState);
+  assert.equal(live?.archivedExamCycles?.length, 1);
+  assert.equal(live?.weeklyCloseSnapshots?.length, 1);
+  assert.equal(readCurrentPersistentState(null), null);
+});
+
+test('wireCloudSaaSSync — merge_conflict_deferred não sobrescreve a nuvem', async () => {
+  const doc = new EventTarget();
+  let flushes = 0;
+  const provider = /** @type {any} */ ({
+    setReplaceConfirmer() {},
+    bindWindowEvents: () => () => {},
+    cancelScheduledPush() {},
+    hasPendingSync: () => true,
+    async reconcileWithRemote() {
+      throw new Error('merge_conflict_deferred');
+    },
+    async flushPendingSync() {
+      flushes += 1;
+      return { success: true };
+    },
+    schedulePush() {},
+  });
+  wireCloudSaaSSync({
+    document: /** @type {any} */ (doc),
+    isDisabled: () => false,
+    getPersistentState: () => /** @type {any} */ ({ schemaVersion: 42 }),
+    validate: raw => ({ valid: true, normalized: /** @type {any} */ (raw) }),
+    applyRemoteState: () => true,
+    createSafetyBackup: () => true,
+    notify: () => {},
+  });
+  doc.dispatchEvent(new CustomEvent(CLOUD_PROVIDER_EVENT, { detail: { provider } }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(flushes, 0);
+});
+
+test('wireCloudSaaSSync — onLocalChangesArchived emite apenas um aviso mencionando backup automático', async () => {
+  const doc = new EventTarget();
+  const notes = [];
+  const provider = /** @type {any} */ ({
+    setReplaceConfirmer() {},
+    bindWindowEvents: () => () => {},
+    cancelScheduledPush() {},
+    hasPendingSync: () => false,
+    async reconcileWithRemote({ onRemoteStateApplied, onLocalChangesArchived }) {
+      await onRemoteStateApplied({ schemaVersion: 42, subjects: [{ id: 's1' }] });
+      onLocalChangesArchived?.();
+      return true;
+    },
+    async flushPendingSync() {
+      return { success: true };
+    },
+    schedulePush() {},
+  });
+  wireCloudSaaSSync({
+    document: /** @type {any} */ (doc),
+    isDisabled: () => false,
+    getPersistentState: () => /** @type {any} */ ({ schemaVersion: 42 }),
+    validate: raw => ({ valid: true, normalized: /** @type {any} */ (raw) }),
+    applyRemoteState: () => true,
+    createSafetyBackup: () => true,
+    notify: msg => notes.push(msg),
+  });
+  doc.dispatchEvent(new CustomEvent(CLOUD_PROVIDER_EVENT, { detail: { provider } }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(notes.length, 1);
+  assert.match(notes[0], /backup automático/);
 });

@@ -262,8 +262,11 @@ export function normalizeAdminDashboardPayload(
   payload: Row
 ): Pick<AdminDashboardData, 'profiles' | 'orders' | 'auditLogs'> {
   const syncedAt: Record<string, string> = payload.lastSyncedAt || {};
+  const syncMeta: Record<string, { lastSyncedAt?: string | null; storageUsageKb?: number }> =
+    payload.syncMeta || {};
   const profiles: AdminUserProfile[] = (payload.profiles || []).map((row: Row) => {
     const role = pick(row, 'role', 'role');
+    const meta = syncMeta[row.id];
     return {
       id: row.id,
       clerkUserId: pick(row, 'clerkUserId', 'clerk_user_id') || '',
@@ -280,8 +283,13 @@ export function normalizeAdminDashboardPayload(
       // No banco o papel comum é 'user'.
       role: role === 'admin' || role === 'mentor' ? role : 'student',
       createdAt: pick(row, 'createdAt', 'created_at') || '',
-      lastSyncedAt: pick(row, 'lastSyncedAt', 'last_synced_at') ?? syncedAt[row.id] ?? null,
-      storageUsageKb: Number(pick(row, 'storageUsageKb', 'storage_usage_kb')) || 0,
+      lastSyncedAt:
+        pick(row, 'lastSyncedAt', 'last_synced_at') ??
+        meta?.lastSyncedAt ??
+        syncedAt[row.id] ??
+        null,
+      storageUsageKb:
+        Number(pick(row, 'storageUsageKb', 'storage_usage_kb') ?? meta?.storageUsageKb) || 0,
     };
   });
   const emailById = new Map(profiles.map(profile => [profile.id, profile.email]));

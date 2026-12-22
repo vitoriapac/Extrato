@@ -11,6 +11,7 @@ import {
   CLERK_PROFILE_CACHE_KEY,
 } from '../../src/auth/saas-auth-service.js';
 import { determineMergeDecision } from '../../src/domain/auth/account-merge.js';
+import { resolveEntitlements } from '../../src/domain/billing/entitlements.js';
 import { ClerkUserAvatarButton } from '../../src/ui/components/ClerkUserAvatarButton.js';
 import { AccountMergeConflictModal } from '../../src/ui/components/AccountMergeConflictModal.js';
 import { AuthAccountModal } from '../../src/ui/components/AuthAccountModal.js';
@@ -323,4 +324,53 @@ test('AccountMergeConflictModal e AuthAccountModal — renderizam sem emojis e a
   assert.ok(authModalHtml.includes('Entrar ou criar conta (Google, e-mail e senha)'));
   assert.ok(authModalHtml.includes('Receber link de acesso'));
   assert.ok(!/\p{Extended_Pictographic}/u.test(authModalHtml));
+});
+
+test('resolveEntitlements — canCloudSync respeita carência de 3 dias em past_due e expiração de PIX', () => {
+  const nowMs = Date.parse('2026-12-22T12:00:00Z');
+  const baseProfile = {
+    userId: 'u_ent',
+    email: 'a@b.c',
+    displayName: 'Aluno',
+    role: /** @type {const} */ ('student'),
+    planTier: /** @type {const} */ ('pro'),
+    cachedAt: '2026-12-22T12:00:00Z',
+  };
+
+  assert.equal(
+    resolveEntitlements(
+      {
+        ...baseProfile,
+        subscriptionStatus: 'past_due',
+        subscriptionPeriodEnd: '2026-12-20T12:00:00Z',
+      },
+      nowMs
+    ).canCloudSync,
+    true
+  );
+
+  assert.equal(
+    resolveEntitlements(
+      {
+        ...baseProfile,
+        subscriptionStatus: 'past_due',
+        subscriptionPeriodEnd: '2026-12-18T12:00:00Z',
+      },
+      nowMs
+    ).canCloudSync,
+    false
+  );
+
+  assert.equal(
+    resolveEntitlements(
+      {
+        ...baseProfile,
+        subscriptionStatus: 'active',
+        paymentMethod: 'pix',
+        subscriptionPeriodEnd: '2026-12-20T12:00:00Z',
+      },
+      nowMs
+    ).canCloudSync,
+    false
+  );
 });

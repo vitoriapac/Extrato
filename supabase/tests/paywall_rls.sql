@@ -382,4 +382,110 @@ BEGIN
     'conta logada não entra no teto de visitantes';
 END $$;
 
+-- Endurecimento de sincronização (20261222040000): base_required (inclusive E2EE),
+-- replace_requires_confirmation, confirm_replace, user_cold_archives,
+-- deduplicação + summary incremental em push_user_state_delta, get_current_profile e admin_dashboard_extras.
+DO $$
+DECLARE
+  sync_id uuid := '00000000-0000-0000-0000-0000000002b2';
+  free_id uuid := '00000000-0000-0000-0000-0000000000a1';
+  r jsonb;
+  v_base timestamptz;
+  v_summary jsonb;
+  v_profile jsonb;
+  v_extras jsonb;
+BEGIN
+  PERFORM set_config('request.jwt.claims', '', true);
+  INSERT INTO auth.users (id, email) VALUES (sync_id, 'sync-hard@t.test');
+  UPDATE public.profiles
+     SET plan_tier = 'pro',
+         subscription_status = 'active',
+         subscription_period_end = now() + interval '15 days',
+         email_verified = TRUE,
+         referral_code = 'SYNCHRD1'
+   WHERE id = sync_id;
+
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', sync_id, 'role', 'authenticated', 'email', 'sync-hard@t.test')::text, true);
+  SET LOCAL ROLE authenticated;
+
+  -- Estado inicial com 1 matéria, 2 tópicos, 1 sessão, 5 questões e cold archive.
+  r := public.push_user_state(
+    42,
+    '{"subjects":[{"id":"s1","topics":[{"id":"t1"},{"id":"t2"}]}],"studySessions":[{"id":"sess-1"}],"questoes":[{"id":"q-1","resolved":5}]}'::jsonb,
+    'chk-init',
+    'dev-1',
+    now(),
+    NULL,
+    FALSE,
+    '{"archivedExamCycles":[{"id":"cyc-1"}]}'::jsonb,
+    'cold-chk-1',
+    FALSE
+  );
+  ASSERT r->>'status' = 'ok', 'push inicial com cold archive deve gravar';
+  v_base := (r->>'serverUpdatedAt')::timestamptz;
+
+  -- base_required quando p_base_version é NULL e há matérias.
+  r := public.push_user_state(42, '{"subjects":[{"id":"s2"}]}'::jsonb, 'chk-nobase', 'dev-2', now(), NULL);
+  ASSERT r->>'status' = 'base_required', 'push sem base sobre nuvem com matérias deve retornar base_required';
+
+  -- replace_requires_confirmation quando estado local encolhe demais.
+  r := public.push_user_state(42, '{"subjects":[]}'::jsonb, 'chk-shrink', 'dev-1', now(), v_base, FALSE);
+  ASSERT r->>'status' = 'replace_requires_confirmation', 'push vazio deve exigir confirmação';
+
+  -- push_user_state_delta: anexa novos itens, ignora IDs duplicados (existentes e no lote) e atualiza summary.
+  r := public.push_user_state_delta(
+    42,
+    '{"studySessions":[{"id":"sess-1"},{"id":"sess-2"},{"id":"sess-2"}],"questoes":[{"id":"q-1","resolved":5},{"id":"q-2","resolved":12},{"id":"q-2","resolved":12}]}'::jsonb,
+    'dev-1',
+    now(),
+    v_base
+  );
+  ASSERT r->>'status' = 'ok', 'delta válido deve gravar';
+  v_base := (r->>'serverUpdatedAt')::timestamptz;
+
+  SELECT summary INTO v_summary FROM public.user_study_states WHERE user_id = sync_id;
+  ASSERT jsonb_array_length((SELECT state_json->'studySessions' FROM public.user_study_states WHERE user_id = sync_id)) = 2,
+    'delta deve deduplicar studySessions por id';
+  ASSERT (v_summary->>'sessions')::numeric = 2, 'summary.sessions deve atualizar incrementalmente para 2';
+  ASSERT (v_summary->>'questions')::numeric = 17, 'summary.questions deve atualizar incrementalmente para 17';
+
+  -- get_current_profile retorna o perfil autenticado enxuto sem depender de referrals.
+  v_profile := public.get_current_profile();
+  ASSERT v_profile->>'email' = 'sync-hard@t.test' AND (v_profile->>'id')::uuid = sync_id,
+    'get_current_profile deve retornar perfil autenticado';
+
+  -- E2EE: sobrescrita com p_clear_cold = TRUE limpa user_cold_archives e exige base na sequência.
+  r := public.push_user_state(
+    42,
+    '{"encrypted":true,"envelope":{"v":1}}'::jsonb,
+    'chk-e2ee',
+    'dev-1',
+    now(),
+    v_base,
+    TRUE,
+    NULL,
+    NULL,
+    TRUE
+  );
+  ASSERT r->>'status' = 'ok', 'push E2EE com confirmReplace deve gravar e limpar cold archive';
+  ASSERT (SELECT count(*) FROM public.user_cold_archives WHERE user_id = sync_id) = 0,
+    'p_clear_cold deve remover user_cold_archives';
+
+  r := public.push_user_state(42, '{"subjects":[{"id":"x"}]}'::jsonb, 'chk-after-e2ee', 'dev-2', now(), NULL);
+  ASSERT r->>'status' = 'base_required', 'estado E2EE deve exigir base_version';
+
+  RESET ROLE;
+
+  -- admin_dashboard_extras: negado para authenticated, permitido para service_role.
+  ASSERT pg_temp.try_as(free_id, 'SELECT public.admin_dashboard_extras()') = 'denied',
+    'authenticated não deve executar admin_dashboard_extras';
+  PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  SET LOCAL ROLE service_role;
+  v_extras := public.admin_dashboard_extras();
+  RESET ROLE;
+  ASSERT v_extras ? 'cancelReasons' AND v_extras ? 'syncMeta',
+    'admin_dashboard_extras deve retornar cancelReasons e syncMeta';
+  PERFORM set_config('request.jwt.claims', '', true);
+END $$;
+
 ROLLBACK;
