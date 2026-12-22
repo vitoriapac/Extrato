@@ -300,6 +300,78 @@ serveWithAlerts('state-sync', async (req: Request) => {
     );
   }
 
+  if (req.method === 'POST' && url.pathname.endsWith('/push-delta')) {
+    let body: {
+      schemaVersion?: unknown;
+      append?: unknown;
+      clientUpdatedAt?: unknown;
+      baseServerUpdatedAt?: unknown;
+    } | null = null;
+    try {
+      const raw = await req.text();
+      if (new TextEncoder().encode(raw).length > 512 * 1024) {
+        return Response.json({ error: 'Delta grande demais.' }, { status: 413, headers: CORS_HEADERS });
+      }
+      body = JSON.parse(raw);
+    } catch {
+      return Response.json({ error: 'Payload inválido.' }, { status: 400, headers: CORS_HEADERS });
+    }
+    const schemaVersion = Number(body?.schemaVersion);
+    if (
+      !body ||
+      !Number.isInteger(schemaVersion) ||
+      schemaVersion < 1 ||
+      schemaVersion > 1000 ||
+      !body.append ||
+      typeof body.append !== 'object' ||
+      Array.isArray(body.append) ||
+      typeof body.baseServerUpdatedAt !== 'string'
+    ) {
+      return Response.json({ error: 'Payload inválido.' }, { status: 400, headers: CORS_HEADERS });
+    }
+    const deviceId = (req.headers.get('X-Device-Id') || '').slice(0, 128) || null;
+    const clientUpdatedAt =
+      typeof body.clientUpdatedAt === 'string' && !Number.isNaN(Date.parse(body.clientUpdatedAt))
+        ? new Date(body.clientUpdatedAt).toISOString()
+        : new Date().toISOString();
+
+    const { data: pushed, error: pushError } = await supabase.rpc('push_user_state_delta', {
+      p_schema_version: schemaVersion,
+      p_append: body.append,
+      p_device_id: deviceId,
+      p_client_updated_at: clientUpdatedAt,
+      p_base_version: body.baseServerUpdatedAt,
+    });
+    if (pushError) {
+      const denied = pushError.code === '42501';
+      return Response.json(
+        {
+          error: denied
+            ? 'Sincronização na nuvem requer assinatura Extrato de Estudos Pro ativa.'
+            : 'Falha ao salvar delta.',
+        },
+        { status: denied ? 403 : 500, headers: CORS_HEADERS }
+      );
+    }
+    if (pushed?.status === 'fallback_full') {
+      return Response.json({ code: 'fallback_full' }, { status: 409, headers: CORS_HEADERS });
+    }
+    if (pushed?.status === 'conflict') {
+      return Response.json(
+        {
+          error: 'Conflito: o servidor tem uma versão mais nova.',
+          serverUpdatedAt: pushed.serverUpdatedAt,
+          checksum: pushed.checksum,
+        },
+        { status: 409, headers: CORS_HEADERS }
+      );
+    }
+    return Response.json(
+      { serverUpdatedAt: pushed.serverUpdatedAt, checksum: pushed.checksum },
+      { headers: CORS_HEADERS }
+    );
+  }
+
   if (req.method === 'POST' && url.pathname.endsWith('/push')) {
     const tooBig = () =>
       Response.json({ error: 'Corpo grande demais.' }, { status: 413, headers: CORS_HEADERS });

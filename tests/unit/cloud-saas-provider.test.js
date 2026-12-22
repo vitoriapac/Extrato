@@ -1107,3 +1107,72 @@ test('reconcileWithRemote com baseIds respeita exclusões offline e não ressusc
   const removed = await provider.pruneMedia?.(['eci_keep1']);
   assert.equal(removed, 2);
 });
+
+test('pushState usa /push-delta quando apenas coleções de log recebem novos itens e faz fallback em 404', async () => {
+  const calls = [];
+  let deltaStatus = 200;
+  const mockFetch = async (url, options) => {
+    calls.push({ url: String(url), body: options?.body ? JSON.parse(options.body) : null });
+    if (String(url).includes('/push-delta')) {
+      if (deltaStatus === 404) return { ok: false, status: 404, statusText: 'Not Found' };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ serverUpdatedAt: '2026-12-20T12:05:00Z', checksum: 'delta-c2' }),
+      };
+    }
+    if (String(url).includes('/push')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ serverUpdatedAt: '2026-12-20T12:00:00Z', checksum: 'full-c1' }),
+      };
+    }
+    return { ok: false, status: 404 };
+  };
+
+  const provider = createCloudSaaSProvider({
+    config: {
+      apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+      storage: new MemoryStorage(),
+      isOnline: () => true,
+    },
+    fetch: /** @type {any} */ (mockFetch),
+  });
+
+  const baseState = /** @type {any} */ ({
+    schemaVersion: 42,
+    subjects: [{ id: 's1' }],
+    studySessions: [{ id: 'sess-1' }],
+    questoes: [],
+  });
+  await provider.pushState(baseState);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].url.endsWith('/push'));
+
+  // Apenas nova sessão anexada: usa /push-delta com payload enxuto
+  const nextState = /** @type {any} */ ({
+    schemaVersion: 42,
+    subjects: baseState.subjects,
+    studySessions: [...baseState.studySessions, { id: 'sess-2' }],
+    questoes: baseState.questoes,
+  });
+  const deltaRes = await provider.pushState(nextState);
+  assert.equal(deltaRes.success, true);
+  assert.equal(deltaRes.checksum, 'delta-c2');
+  assert.ok(calls[1].url.endsWith('/push-delta'));
+  assert.deepEqual(calls[1].body.append, { studySessions: [{ id: 'sess-2' }] });
+
+  // Se /push-delta retornar 404, faz fallback transparente para /push completo
+  deltaStatus = 404;
+  const thirdState = /** @type {any} */ ({
+    schemaVersion: 42,
+    subjects: baseState.subjects,
+    studySessions: [...nextState.studySessions, { id: 'sess-3' }],
+    questoes: baseState.questoes,
+  });
+  const fallbackRes = await provider.pushState(thirdState);
+  assert.equal(fallbackRes.success, true);
+  assert.ok(calls[2].url.endsWith('/push-delta'));
+  assert.ok(calls[3].url.endsWith('/push'));
+});

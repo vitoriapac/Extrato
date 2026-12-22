@@ -91,14 +91,16 @@ export function createStateSyncCoordinator(options: StateSyncCoordinatorOptions)
 
   function notifyRemoteState(serialized: string, updatedAt?: string | null) {
     if (!applyingRemoteState) {
-      stateChannel?.postMessage({
-        source: instanceId,
-        serialized,
-        updatedAt:
-          updatedAt !== undefined
-            ? updatedAt
-            : (getState().updatedAt as string | undefined) || null,
-      });
+      const nextUpdatedAt =
+        updatedAt !== undefined
+          ? updatedAt
+          : (getState().updatedAt as string | undefined) || null;
+      // Payloads grandes (>250 KB) evitam clonar megabytes via postMessage; a outra aba lê do IndexedDB.
+      stateChannel?.postMessage(
+        serialized.length > 250_000
+          ? { source: instanceId, updatedAt: nextUpdatedAt }
+          : { source: instanceId, serialized, updatedAt: nextUpdatedAt }
+      );
     }
   }
 
@@ -120,17 +122,22 @@ export function createStateSyncCoordinator(options: StateSyncCoordinatorOptions)
     beforePersist: options.beforePersist,
   });
 
-  stateChannel?.addEventListener('message', event => {
+  stateChannel?.addEventListener('message', async event => {
     const message = event.data;
-    if (!message || message.source === instanceId || typeof message.serialized !== 'string') return;
+    if (!message || message.source === instanceId) return;
     const remoteTime = Date.parse(message.updatedAt || 0) || 0;
     const localTime = Date.parse(String(getState().updatedAt || 0)) || 0;
     if (remoteTime <= localTime) return;
     try {
+      const serialized =
+        typeof message.serialized === 'string'
+          ? message.serialized
+          : await storageManager.get(storageKey);
+      if (typeof serialized !== 'string' || !serialized) return;
       applyingRemoteState = true;
-      setState(normalizeAndValidateState(message.serialized));
-      writeLocalState(message.serialized);
-      appStateStore.markPersisted(message.serialized);
+      setState(normalizeAndValidateState(serialized));
+      writeLocalState(serialized);
+      appStateStore.markPersisted(serialized);
       persistenceBlocked = false;
       render();
       showToast('Dados atualizados por outra aba.');

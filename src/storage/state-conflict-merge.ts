@@ -13,6 +13,80 @@ const APPEND_ONLY_COLLECTIONS = [
   'planAdjustments',
 ] as const;
 
+const DELTA_APPEND_KEYS = [
+  'studySessions',
+  'questoes',
+  'simulados',
+  'errorFlashcards',
+  'learningJournal',
+  'sleepLog',
+] as const;
+
+const DELTA_APPEND_SET = new Set<string>(DELTA_APPEND_KEYS);
+const DELTA_IGNORED_KEYS = new Set<string>(['updatedAt', 'activeTimer']);
+
+/**
+ * Calcula um delta incremental apenas quando somente itens novos foram anexados às
+ * coleções de log (`DELTA_APPEND_KEYS`) sem alterações em outras partes do estado.
+ * Retorna `null` quando um envio completo é necessário.
+ */
+export function computeAppendOnlyDelta(
+  prevState: AppState | null | undefined,
+  nextState: AppState | null | undefined
+): Record<string, unknown[]> | null {
+  if (
+    !prevState ||
+    !nextState ||
+    typeof prevState !== 'object' ||
+    typeof nextState !== 'object' ||
+    (prevState as { encrypted?: unknown }).encrypted ||
+    (nextState as { encrypted?: unknown }).encrypted
+  ) {
+    return null;
+  }
+
+  const prev = prevState as unknown as Record<string, unknown>;
+  const next = nextState as unknown as Record<string, unknown>;
+  if (prev.schemaVersion !== next.schemaVersion) return null;
+
+  const allKeys = new Set([...Object.keys(prev), ...Object.keys(next)]);
+  for (const key of allKeys) {
+    if (DELTA_IGNORED_KEYS.has(key) || DELTA_APPEND_SET.has(key)) continue;
+    if (prev[key] === next[key]) continue;
+    if (JSON.stringify(prev[key]) !== JSON.stringify(next[key])) {
+      return null;
+    }
+  }
+
+  const append: Record<string, unknown[]> = {};
+  let totalAdded = 0;
+
+  for (const key of DELTA_APPEND_KEYS) {
+    const prevList = Array.isArray(prev[key]) ? (prev[key] as unknown[]) : [];
+    const nextList = Array.isArray(next[key]) ? (next[key] as unknown[]) : [];
+    if (nextList.length < prevList.length) return null;
+    if (prevList.length === nextList.length) {
+      if (prev[key] === next[key]) continue;
+      const same = prevList.every(
+        (item, idx) => item === nextList[idx] || JSON.stringify(item) === JSON.stringify(nextList[idx])
+      );
+      if (!same) return null;
+      continue;
+    }
+    const prefixMatches = prevList.every(
+      (item, idx) => item === nextList[idx] || JSON.stringify(item) === JSON.stringify(nextList[idx])
+    );
+    if (!prefixMatches) return null;
+    const added = nextList.slice(prevList.length);
+    if (added.length > 0) {
+      append[key] = added;
+      totalAdded += added.length;
+    }
+  }
+
+  return totalAdded > 0 ? append : null;
+}
+
 export interface ConflictMergeResult {
   mergedState: AppState;
   addedCount: number;

@@ -15,7 +15,11 @@ import {
   encryptPayload,
 } from '../core/crypto-utils.js';
 import type { AppState } from '../core/types.js';
-import { extractSyncBaseIds, mergeConflictingStates } from './state-conflict-merge.js';
+import {
+  computeAppendOnlyDelta,
+  extractSyncBaseIds,
+  mergeConflictingStates,
+} from './state-conflict-merge.js';
 
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'pending' | 'offline' | 'error';
 
@@ -223,6 +227,7 @@ export function createCloudSaaSProvider({
   let lastError: string | null = null;
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   let pendingStateSnapshot: AppState | null = null;
+  let lastSyncedStateSnapshot: AppState | null = null;
 
   const listeners: Set<(event: SyncStatusEvent) => void> = new Set();
   let replaceConfirmer: ReplaceConfirmer | null = null;
@@ -317,7 +322,9 @@ export function createCloudSaaSProvider({
     return run;
   }
 
-  function buildEndpoint(path: 'push' | 'pull' | 'version' | 'versions' | 'health'): string {
+  function buildEndpoint(
+    path: 'push' | 'push-delta' | 'pull' | 'version' | 'versions' | 'health'
+  ): string {
     const rawUrl = String(config.apiUrl || '').replace(/\/+$/, '');
     if (path === 'health') {
       return `${rawUrl}/health`;
@@ -376,6 +383,77 @@ export function createCloudSaaSProvider({
     notifyStatus('syncing');
 
     try {
+      const baseVersion = currentBaseVersion();
+      if (!confirmReplace && !config.encryptionPassphrase && baseVersion && lastSyncedStateSnapshot) {
+        const appendDelta = computeAppendOnlyDelta(lastSyncedStateSnapshot, state);
+        if (appendDelta) {
+          const deltaController = new AbortController();
+          const deltaTimer = setTimeout(() => deltaController.abort(), timeoutMs);
+          try {
+            const deltaResponse = await fetch(buildEndpoint('push-delta'), {
+              method: 'POST',
+              headers: await buildHeaders(),
+              body: JSON.stringify({
+                schemaVersion: state.schemaVersion,
+                append: appendDelta,
+                clientUpdatedAt: state.updatedAt || new Date().toISOString(),
+                baseServerUpdatedAt: baseVersion,
+              }),
+              signal: deltaController.signal,
+            });
+            clearTimeout(deltaTimer);
+            if (deltaResponse.ok) {
+              const deltaData = await deltaResponse.json();
+              const confirmedServerTime = deltaData.serverUpdatedAt || new Date().toISOString();
+              pendingStateSnapshot = null;
+              lastSyncedStateSnapshot = state;
+              markPendingSync(false);
+              markLastSynced(confirmedServerTime, deltaData.checksum || null, state);
+              notifyStatus('synced');
+              return {
+                success: true,
+                serverUpdatedAt: confirmedServerTime,
+                checksum: deltaData.checksum,
+              };
+            }
+            if (deltaResponse.status === 409) {
+              const deltaErr = await deltaResponse.json().catch(() => null);
+              if (deltaErr?.code !== 'fallback_full') {
+                if (allowConflictRetry && boundWindowOptions) {
+                  try {
+                    await reconcileWithRemote({
+                      localState: boundWindowOptions.getCurrentState(),
+                      onRemoteStateApplied: boundWindowOptions.onRemoteStateApplied,
+                      onBackupBeforeApply: boundWindowOptions.onBackupBeforeApply,
+                      migrateState: boundWindowOptions.migrateState,
+                    });
+                    if (hasPendingSync()) {
+                      return pushStateNow(boundWindowOptions.getCurrentState(), false, false);
+                    }
+                    return {
+                      success: true,
+                      serverUpdatedAt: lastSyncedAt || undefined,
+                      checksum: lastSyncedChecksum || undefined,
+                    };
+                  } catch {
+                    // Segue para erro padrão de 409
+                  }
+                }
+                const errText =
+                  'Outro aparelho sincronizou antes. Baixe a versão da nuvem antes de enviar.';
+                markPendingSync(true);
+                notifyStatus('error', errText);
+                return { success: false, conflict: true, error: errText };
+              }
+            }
+            // 404/405 ou fallback_full: segue para o push completo abaixo
+          } catch {
+            clearTimeout(deltaTimer);
+            // Falha de rede ou abort no delta segue para tratamento/push padrão
+          }
+        }
+      }
+
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -486,6 +564,7 @@ export function createCloudSaaSProvider({
       const confirmedServerTime = data.serverUpdatedAt || new Date().toISOString();
 
       pendingStateSnapshot = null;
+      lastSyncedStateSnapshot = state;
       markPendingSync(false);
       markLastSynced(confirmedServerTime, data.checksum || null, state);
       notifyStatus('synced');
@@ -766,6 +845,7 @@ export function createCloudSaaSProvider({
     }
 
     if (pullResult.serverUpdatedAt) {
+      lastSyncedStateSnapshot = nextState;
       markLastSynced(pullResult.serverUpdatedAt, pullResult.checksum || null, nextState);
     }
     if (mergedPendingCount > 0) {
