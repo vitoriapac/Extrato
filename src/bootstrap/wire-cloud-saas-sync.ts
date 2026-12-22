@@ -20,11 +20,14 @@ function stateContentSignature(
   preSerialized?: string | null
 ): string | null {
   if (typeof preSerialized === 'string' && preSerialized.length > 0) {
-    return preSerialized.replace(/,"updatedAt":"[^"]*"|"updatedAt":"[^"]*",?/, '');
+    // Remove updatedAt e activeTimer para evitar pushes na nuvem por ticks/pausas do cronômetro.
+    return preSerialized
+      .replace(/,"updatedAt":"[^"]*"|"updatedAt":"[^"]*",?/, '')
+      .replace(/,"activeTimer":(?:\{[^}]*\}|null)|"activeTimer":(?:\{[^}]*\}|null),?/, '');
   }
   if (!state || typeof state !== 'object') return null;
   try {
-    return JSON.stringify({ ...state, updatedAt: undefined });
+    return JSON.stringify({ ...state, updatedAt: undefined, activeTimer: undefined });
   } catch {
     return null;
   }

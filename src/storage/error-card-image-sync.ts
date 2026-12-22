@@ -5,7 +5,9 @@ import type { ErrorCardImageStore } from './error-card-image-store.js';
 export type CloudMediaProvider = Pick<
   CloudSaaSProvider,
   'uploadMedia' | 'downloadMedia' | 'deleteMedia'
->;
+> & {
+  pruneMedia?: CloudSaaSProvider['pruneMedia'];
+};
 
 export interface ErrorCardImageSyncOptions {
   imageStore: ErrorCardImageStore;
@@ -142,11 +144,21 @@ export function createErrorCardImageSyncService(options: ErrorCardImageSyncOptio
     return uploaded;
   }
 
+  async function pruneOrphanedImages(cards: readonly ErrorFlashcard[] = []): Promise<number> {
+    if (!activeProvider?.pruneMedia) return 0;
+    const activeIds = cards
+      .map(card => card.imageId)
+      .filter((id): id is string => typeof id === 'string' && id.length > 0);
+    const removed = await activeProvider.pruneMedia(activeIds);
+    return typeof removed === 'number' ? removed : 0;
+  }
+
   return {
     setProvider,
     saveImage,
     loadImage,
     deleteImage,
     syncPendingCards,
+    pruneOrphanedImages,
   };
 }

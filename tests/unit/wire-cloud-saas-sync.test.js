@@ -246,7 +246,14 @@ test('wireCloudSaaSSync — envia pendência mesclada após pull e reutiliza pr�
   await new Promise(resolve => setTimeout(resolve, 10));
 
   assert.equal(flushed.length, 1);
-  // Mesmo pré-serializado com updatedAt diferente não dispara novo schedulePush
-  sync.onLocalSave(JSON.stringify({ schemaVersion: 42, subjects: [{ id: 's1' }], updatedAt: 't3' }));
+  // Mesmo pré-serializado com updatedAt e activeTimer diferentes não dispara novo schedulePush
+  sync.onLocalSave(
+    JSON.stringify({
+      schemaVersion: 42,
+      subjects: [{ id: 's1' }],
+      updatedAt: 't3',
+      activeTimer: { running: true, elapsedSeconds: 42 },
+    })
+  );
   assert.equal(scheduled.length, 0);
 });

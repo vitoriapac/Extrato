@@ -15,7 +15,7 @@ import {
   encryptPayload,
 } from '../core/crypto-utils.js';
 import type { AppState } from '../core/types.js';
-import { mergeConflictingStates } from './state-conflict-merge.js';
+import { extractSyncBaseIds, mergeConflictingStates } from './state-conflict-merge.js';
 
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'pending' | 'offline' | 'error';
 
@@ -128,6 +128,7 @@ export interface CloudSaaSProvider {
   uploadMedia: (imageId: string, blob: Blob) => Promise<CloudMediaUploadResult>;
   downloadMedia: (imageId: string) => Promise<Blob | null>;
   deleteMedia: (imageId: string) => Promise<boolean>;
+  pruneMedia?: (activeImageIds: readonly string[]) => Promise<number | null>;
   /** Versões diárias guardadas na nuvem (Pro), da mais nova para a mais antiga. */
   listVersions: () => Promise<CloudVersionItem[] | null>;
   /** Baixa uma versão para restaurar; null se falhar. */
@@ -156,6 +157,7 @@ export interface CloudSaaSProvider {
 export const PENDING_SYNC_KEY = 'extrato_pending_cloud_sync_v1';
 export const LAST_SYNCED_KEY = 'extrato_last_cloud_synced_at_v1';
 export const LAST_CHECKSUM_KEY = 'extrato_last_cloud_checksum_v1';
+export const LAST_BASE_IDS_KEY = 'extrato_last_cloud_base_ids_v1';
 export const DEVICE_ID_KEY = 'extrato_device_id_v1';
 
 /** Gera ou recupera um identificador estável para este navegador/aparelho. */
@@ -213,6 +215,9 @@ export function createCloudSaaSProvider({
   const pendingSyncKey = config.accountId
     ? `${PENDING_SYNC_KEY}:${config.accountId}`
     : PENDING_SYNC_KEY;
+  const lastBaseIdsKey = config.accountId
+    ? `${LAST_BASE_IDS_KEY}:${config.accountId}`
+    : LAST_BASE_IDS_KEY;
   let lastSyncedAt: string | null = storage?.getItem(lastSyncedKey) || null;
   let lastSyncedChecksum: string | null = storage?.getItem(lastChecksumKey) || null;
   let lastError: string | null = null;
@@ -266,14 +271,28 @@ export function createCloudSaaSProvider({
     }
   }
 
-  function markLastSynced(dateIso: string, checksum?: string | null) {
+  function markLastSynced(dateIso: string, checksum?: string | null, syncedState?: unknown) {
     lastSyncedAt = dateIso;
     if (checksum) lastSyncedChecksum = checksum;
     try {
       storage?.setItem(lastSyncedKey, dateIso);
       if (checksum) storage?.setItem(lastChecksumKey, checksum);
+      if (syncedState) {
+        storage?.setItem(lastBaseIdsKey, JSON.stringify(extractSyncBaseIds(syncedState)));
+      }
     } catch {
       // Ignora erro
+    }
+  }
+
+  function readBaseIds(): Record<string, string[]> | undefined {
+    try {
+      const raw = storage?.getItem(lastBaseIdsKey);
+      if (!raw) return undefined;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? (parsed as Record<string, string[]>) : undefined;
+    } catch {
+      return undefined;
     }
   }
 
@@ -468,7 +487,7 @@ export function createCloudSaaSProvider({
 
       pendingStateSnapshot = null;
       markPendingSync(false);
-      markLastSynced(confirmedServerTime, data.checksum || null);
+      markLastSynced(confirmedServerTime, data.checksum || null, state);
       notifyStatus('synced');
 
       return {
@@ -737,9 +756,9 @@ export function createCloudSaaSProvider({
 
     let mergedPendingCount = 0;
     if (hasPendingSync() && localState) {
-      const merged = mergeConflictingStates(localState, nextState);
+      const merged = mergeConflictingStates(localState, nextState, { baseIds: readBaseIds() });
       nextState = merged.mergedState;
-      mergedPendingCount = merged.addedCount;
+      mergedPendingCount = merged.addedCount + merged.deletedCount;
     }
 
     if (typeof onRemoteStateApplied === 'function') {
@@ -747,7 +766,7 @@ export function createCloudSaaSProvider({
     }
 
     if (pullResult.serverUpdatedAt) {
-      markLastSynced(pullResult.serverUpdatedAt, pullResult.checksum || null);
+      markLastSynced(pullResult.serverUpdatedAt, pullResult.checksum || null, nextState);
     }
     if (mergedPendingCount > 0) {
       pendingStateSnapshot = nextState;
@@ -928,6 +947,31 @@ export function createCloudSaaSProvider({
     }
   }
 
+  async function pruneMedia(activeImageIds: readonly string[]): Promise<number | null> {
+    if (!config.apiUrl || !checkOnline()) return null;
+    try {
+      const rawUrl = String(config.apiUrl || '').replace(/\/+$/, '');
+      const endpoint =
+        rawUrl.endsWith('/state-sync') || rawUrl.includes('/functions/v1/state-sync')
+          ? `${rawUrl}/media/prune`
+          : `${rawUrl}/v1/state/media/prune`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: await buildHeaders(),
+        body: JSON.stringify({ activeImageIds }),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (!response.ok) return null;
+      const data = await response.json().catch(() => null);
+      return typeof data?.removedCount === 'number' ? data.removedCount : 0;
+    } catch {
+      return null;
+    }
+  }
+
   return Object.freeze({
     pushState,
     pullState,
@@ -937,6 +981,7 @@ export function createCloudSaaSProvider({
     uploadMedia,
     downloadMedia,
     deleteMedia,
+    pruneMedia,
     listVersions,
     setReplaceConfirmer: (confirmer: ReplaceConfirmer | null) => {
       replaceConfirmer = confirmer;

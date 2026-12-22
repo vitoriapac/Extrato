@@ -1014,3 +1014,96 @@ test('pushState reconcilia automaticamente em 409 conflict quando bindWindowEven
     globalThis.document = origDoc;
   }
 });
+
+test('reconcileWithRemote com baseIds respeita exclusões offline e não ressuscita itens apagados', async () => {
+  const storage = new MemoryStorage();
+  let remoteCalls = 0;
+  const mockFetch = async url => {
+    if (String(url).includes('/push')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ serverUpdatedAt: '2026-12-20T10:00:00Z', checksum: 'c1' }),
+      };
+    }
+    if (String(url).includes('/version')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ serverUpdatedAt: '2026-12-20T11:00:00Z', checksum: 'c2' }),
+      };
+    }
+    if (String(url).includes('/pull')) {
+      remoteCalls += 1;
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          stateJson: {
+            schemaVersion: 42,
+            subjects: [{ id: 's1' }],
+            studySessions: [{ id: 'sess-1' }, { id: 'sess-remote-new' }],
+            questoes: [],
+          },
+          serverUpdatedAt: '2026-12-20T11:00:00Z',
+          checksum: 'c2',
+        }),
+      };
+    }
+    if (String(url).includes('/media/prune')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ ok: true, removedCount: 2 }),
+      };
+    }
+    return { ok: false, status: 404 };
+  };
+
+  const provider = createCloudSaaSProvider({
+    config: {
+      apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+      storage,
+      isOnline: () => true,
+    },
+    fetch: /** @type {any} */ (mockFetch),
+  });
+
+  // Base sincronizada tinha sess-1 e sess-deleted-remote
+  await provider.pushState(
+    /** @type {any} */ ({
+      schemaVersion: 42,
+      subjects: [{ id: 's1' }],
+      studySessions: [{ id: 'sess-1' }, { id: 'sess-deleted-remote' }],
+      questoes: [],
+    })
+  );
+
+  // Offline: usuário excluiu sess-1 localmente e criou sess-offline-new;
+  // enquanto outro aparelho excluiu sess-deleted-remote e criou sess-remote-new.
+  const localAfterOffline = /** @type {any} */ ({
+    schemaVersion: 42,
+    subjects: [{ id: 's1' }],
+    studySessions: [{ id: 'sess-deleted-remote' }, { id: 'sess-offline-new' }],
+    questoes: [],
+  });
+  provider.schedulePush(localAfterOffline, 60_000);
+
+  let merged = null;
+  await provider.reconcileWithRemote({
+    localState: localAfterOffline,
+    onRemoteStateApplied: next => {
+      merged = next;
+    },
+  });
+  provider.cancelScheduledPush();
+
+  assert.equal(remoteCalls, 1);
+  assert.deepEqual(
+    merged.studySessions.map(s => s.id),
+    ['sess-remote-new', 'sess-offline-new']
+  );
+
+  const removed = await provider.pruneMedia?.(['eci_keep1']);
+  assert.equal(removed, 2);
+});

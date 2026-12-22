@@ -98,6 +98,43 @@ serveWithAlerts('state-sync', async (req: Request) => {
     );
   }
 
+  if (req.method === 'POST' && url.pathname.endsWith('/media/prune')) {
+    const body = (await req.json().catch(() => null)) as { activeImageIds?: unknown } | null;
+    if (!body || !Array.isArray(body.activeImageIds)) {
+      return Response.json({ error: 'Lista activeImageIds inválida.' }, { status: 400, headers: CORS_HEADERS });
+    }
+    const activeSet = new Set(
+      body.activeImageIds.filter(
+        (id): id is string => typeof id === 'string' && /^eci_[a-z0-9_]{4,48}$/i.test(id)
+      )
+    );
+    const orphanPaths: string[] = [];
+    let offset = 0;
+    const PAGE_SIZE = 1000;
+    while (true) {
+      const { data: storedMedia, error: listError } = await supabase.storage
+        .from('error-card-images')
+        .list(user.id, { limit: PAGE_SIZE, offset });
+      if (listError) {
+        return Response.json({ error: 'Falha ao listar mídias.' }, { status: 500, headers: CORS_HEADERS });
+      }
+      if (!Array.isArray(storedMedia) || storedMedia.length === 0) break;
+      for (const item of storedMedia) {
+        if (item?.name && !activeSet.has(item.name)) {
+          orphanPaths.push(`${user.id}/${item.name}`);
+        }
+      }
+      if (storedMedia.length < PAGE_SIZE) break;
+      offset += PAGE_SIZE;
+    }
+    if (orphanPaths.length > 0) {
+      for (let i = 0; i < orphanPaths.length; i += 100) {
+        await supabase.storage.from('error-card-images').remove(orphanPaths.slice(i, i + 100));
+      }
+    }
+    return Response.json({ ok: true, removedCount: orphanPaths.length }, { headers: CORS_HEADERS });
+  }
+
   const mediaImageId = parseMediaRouteImageId(url.pathname);
   if (mediaImageId) {
     const objectPath = `${user.id}/${mediaImageId}`;

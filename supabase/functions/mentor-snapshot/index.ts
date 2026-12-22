@@ -78,13 +78,7 @@ serveWithAlerts('mentor-snapshot', async (req: Request) => {
       );
     }
 
-    await admin
-      .from('mentor_share_links')
-      .update({
-        view_count: Number(linkRow.view_count ?? 0) + 1,
-        last_viewed_at: nowIso,
-      })
-      .eq('id', linkRow.id);
+    await admin.rpc('increment_mentor_link_view', { p_link_id: linkRow.id });
 
     return Response.json(
       {
