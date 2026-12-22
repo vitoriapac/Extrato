@@ -15,7 +15,13 @@ export const CLOUD_RESTORE_VERSION_EVENT = 'extrato:cloud-restore-version';
 /** Mídia de flashcards restaurada de backup local: dispara envio pendente se Pro estiver ativo. */
 export const CLOUD_MEDIA_RESTORED_EVENT = 'extrato:media-restored';
 
-function stateContentSignature(state: AppState | null | undefined): string | null {
+function stateContentSignature(
+  state: AppState | null | undefined,
+  preSerialized?: string | null
+): string | null {
+  if (typeof preSerialized === 'string' && preSerialized.length > 0) {
+    return preSerialized.replace(/,"updatedAt":"[^"]*"|"updatedAt":"[^"]*",?/, '');
+  }
   if (!state || typeof state !== 'object') return null;
   try {
     return JSON.stringify({ ...state, updatedAt: undefined });
@@ -108,7 +114,7 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
     } catch {
       return; // estado remoto inválido: já avisado, nada enviado por cima
     }
-    if (!pulled && provider === current) {
+    if ((!pulled || current.hasPendingSync?.()) && provider === current) {
       const currentState = deps.getPersistentState();
       const res = await current.flushPendingSync(currentState);
       if (res?.success) {
@@ -210,10 +216,10 @@ export function wireCloudSaaSSync(deps: CloudSaaSSyncDeps) {
 
   return {
     /** Chamado a cada salvamento local agendado. */
-    onLocalSave() {
+    onLocalSave(preSerialized?: string | null) {
       if (!provider || applyingRemote) return;
       const currentState = deps.getPersistentState();
-      const sig = stateContentSignature(currentState);
+      const sig = stateContentSignature(currentState, preSerialized);
       if (sig && sig === lastSyncedSignature && !provider.hasPendingSync?.()) {
         return;
       }

@@ -70,6 +70,14 @@ export function createAppStateStore(opts: AppStateStoreOptions) {
     return saveQueue;
   }
 
+  const writeLocalBounded = (state: any, serialized: string) => {
+    const localPayload =
+      serialized.length > 1_500_000 && typeof opts.pickHotPersistentState === 'function'
+        ? JSON.stringify(opts.pickHotPersistentState(state))
+        : serialized;
+    opts.writeLocalState(localPayload);
+  };
+
   /** `silent` grava sem acender o aviso "Salvo": reconciliações feitas durante a renderização. */
   function scheduleSave(options: { silent?: boolean } = {}): void {
     const notify = !options.silent;
@@ -85,11 +93,7 @@ export function createAppStateStore(opts: AppStateStoreOptions) {
     state.updatedAt = opts.nowISO();
     const serialized = serialize(state);
     lastSerialized = serialized;
-    const localPayload =
-      serialized.length > 1_500_000 && typeof opts.pickHotPersistentState === 'function'
-        ? JSON.stringify(opts.pickHotPersistentState(state))
-        : serialized;
-    opts.writeLocalState(localPayload);
+    writeLocalBounded(state, serialized);
     clearTimeout(saveTimeout);
     pendingNotify = pendingNotify || notify;
     saveTimeout = setTimeout(() => {
@@ -145,7 +149,7 @@ export function createAppStateStore(opts: AppStateStoreOptions) {
           state.lastBackupAt = opts.nowISO();
           serialized = serialize(state);
           lastSerialized = serialized;
-          opts.writeLocalState(serialized);
+          writeLocalBounded(state, serialized);
         } else {
           backupWarning = true;
         }
@@ -220,6 +224,7 @@ export function createAppStateStore(opts: AppStateStoreOptions) {
     markPersisted: (serialized: string | null) => {
       lastSerialized = serialized;
     },
+    getLastSerialized: () => lastSerialized,
     isTransactionActive: () => stateTransactionActive,
     hasDeferredSave: () => transactionDeferredSave,
   };

@@ -7,6 +7,10 @@ const APPEND_ONLY_COLLECTIONS = [
   'errorFlashcards',
   'learningJournal',
   'sleepLog',
+  'studyMaterials',
+  'lawNotebook',
+  'jurisprudenceNotebook',
+  'planAdjustments',
 ] as const;
 
 export interface ConflictMergeResult {

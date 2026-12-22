@@ -3621,7 +3621,7 @@
         "node:assert/strict",
         "../../src/state/app-state-store.js"
       ],
-      "staticTestDeclarations": 3,
+      "staticTestDeclarations": 4,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -4656,7 +4656,7 @@
         "../../src/storage/cloud-saas-provider.js",
         "../../src/ui/components/CloudSyncBadge.js"
       ],
-      "staticTestDeclarations": 24,
+      "staticTestDeclarations": 25,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,
@@ -17786,7 +17786,7 @@
         "node:assert/strict",
         "../../src/bootstrap/wire-cloud-saas-sync.ts"
       ],
-      "staticTestDeclarations": 9,
+      "staticTestDeclarations": 10,
       "staticCountCaveat": "Declarations are not executed cases; loops and builders can generate more tests.",
       "measuredCases": 0,
       "observedCaseSeconds": null,

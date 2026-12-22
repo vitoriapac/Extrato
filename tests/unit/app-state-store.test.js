@@ -95,3 +95,36 @@ test('createAppStateStore — backup usa o estado anterior em memória, não o l
   await settle();
   assert.deepEqual(backups, ['{"count":0}', '{"count":1}']);
 });
+
+test('createAppStateStore — rotação de backup usa pickHotPersistentState no localStorage quando payload > 1.5MB', async () => {
+  const localWrites = [];
+  const largeCold = 'x'.repeat(1_600_000);
+  const state = {
+    subjects: [{ id: 's1' }],
+    archivedExamCycles: [{ id: 'c1', blob: largeCold }],
+    lastBackupAt: '2020-01-01T00:00:00.000Z',
+    updatedAt: '2026-12-22T00:00:00.000Z',
+  };
+
+  const store = createAppStateStore({
+    getState: () => state,
+    pickPersistentState: s => s,
+    pickHotPersistentState: s => ({ ...s, archivedExamCycles: [] }),
+    writeLocalState: v => {
+      localWrites.push(v);
+      return true;
+    },
+    readLocalState: () => null,
+    STORAGE_KEY: 'test-key',
+    nowISO: () => '2026-12-22T01:00:00.000Z',
+    isDemoMode: () => false,
+    rotateAutomaticBackup: async () => true,
+    writePersistentState: async () => true,
+    showToast: () => {},
+  });
+
+  await store.saveState(JSON.stringify(state), '{"subjects":[]}', true);
+  assert.equal(localWrites.length, 1);
+  assert.ok(localWrites[0].length < 1_000);
+  assert.deepEqual(JSON.parse(localWrites[0]).archivedExamCycles, []);
+});

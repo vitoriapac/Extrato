@@ -47,6 +47,7 @@ export interface CloudPushResult {
   success: boolean;
   serverUpdatedAt?: string;
   checksum?: string;
+  conflict?: boolean;
   error?: string;
 }
 
@@ -220,6 +221,12 @@ export function createCloudSaaSProvider({
 
   const listeners: Set<(event: SyncStatusEvent) => void> = new Set();
   let replaceConfirmer: ReplaceConfirmer | null = null;
+  let boundWindowOptions: {
+    getCurrentState: () => AppState;
+    onRemoteStateApplied: (remoteState: AppState) => Promise<void> | void;
+    onBackupBeforeApply?: (localState: AppState) => Promise<void> | void;
+    migrateState?: (state: unknown) => AppState;
+  } | null = null;
 
   function notifyStatus(status: SyncStatus, error: string | null = null) {
     currentStatus = status;
@@ -330,7 +337,11 @@ export function createCloudSaaSProvider({
     return buildAuthHeaders('application/json');
   }
 
-  async function pushStateNow(state: AppState, confirmReplace = false): Promise<CloudPushResult> {
+  async function pushStateNow(
+    state: AppState,
+    confirmReplace = false,
+    allowConflictRetry = true
+  ): Promise<CloudPushResult> {
     if (!config.apiUrl) {
       notifyStatus('error', 'URL da API SaaS não configurada.');
       return { success: false, error: 'URL da API SaaS não configurada.' };
@@ -423,13 +434,33 @@ export function createCloudSaaSProvider({
       }
 
       if (!response.ok) {
-        const errText =
-          response.status === 409
-            ? 'Outro aparelho sincronizou antes. Baixe a versão da nuvem antes de enviar.'
-            : `Erro HTTP ${response.status}: ${response.statusText}`;
+        const isConflict = response.status === 409;
+        if (isConflict && allowConflictRetry && boundWindowOptions) {
+          try {
+            await reconcileWithRemote({
+              localState: boundWindowOptions.getCurrentState(),
+              onRemoteStateApplied: boundWindowOptions.onRemoteStateApplied,
+              onBackupBeforeApply: boundWindowOptions.onBackupBeforeApply,
+              migrateState: boundWindowOptions.migrateState,
+            });
+            if (hasPendingSync()) {
+              return pushStateNow(boundWindowOptions.getCurrentState(), false, false);
+            }
+            return {
+              success: true,
+              serverUpdatedAt: lastSyncedAt || undefined,
+              checksum: lastSyncedChecksum || undefined,
+            };
+          } catch {
+            // Segue para tratamento padrão de erro se a reconciliação automática falhar
+          }
+        }
+        const errText = isConflict
+          ? 'Outro aparelho sincronizou antes. Baixe a versão da nuvem antes de enviar.'
+          : `Erro HTTP ${response.status}: ${response.statusText}`;
         markPendingSync(true);
         notifyStatus('error', errText);
-        return { success: false, error: errText };
+        return { success: false, conflict: isConflict || undefined, error: errText };
       }
 
       const data = await response.json();
@@ -722,6 +753,7 @@ export function createCloudSaaSProvider({
       pendingStateSnapshot = nextState;
       markPendingSync(true);
       notifyStatus('pending');
+      schedulePush(nextState);
     } else {
       notifyStatus('synced');
     }
@@ -734,8 +766,11 @@ export function createCloudSaaSProvider({
     onBackupBeforeApply?: (localState: AppState) => Promise<void> | void;
     migrateState?: (state: unknown) => AppState;
   }): () => void {
+    boundWindowOptions = options;
     if (typeof window === 'undefined') {
-      return () => {};
+      return () => {
+        if (boundWindowOptions === options) boundWindowOptions = null;
+      };
     }
 
     const handleOnline = () => {
@@ -800,6 +835,7 @@ export function createCloudSaaSProvider({
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      if (boundWindowOptions === options) boundWindowOptions = null;
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       window.removeEventListener('pagehide', handlePageHide);

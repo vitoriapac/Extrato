@@ -273,7 +273,7 @@ export function wireStorageAndSync(deps: WireStorageAndSyncDeps) {
       }
       demoController.sync();
       stateSyncCoordinator.scheduleSave(options);
-      cloudSaaSSync.onLocalSave();
+      cloudSaaSSync.onLocalSave(stateSyncCoordinator.appStateStore.getLastSerialized());
       deps.onStateChanged?.();
     },
     enqueueStateTransaction: stateSyncCoordinator.enqueueStateTransaction,

@@ -198,3 +198,55 @@ test('wireCloudSaaSSync — ignora schedulePush redundante quando apenas updated
   sync.onLocalSave();
   assert.equal(calls.pushes.length, 1);
 });
+
+test('wireCloudSaaSSync — envia pendência mesclada após pull e reutiliza pré-serializado sem updatedAt', async () => {
+  const doc = new EventTarget();
+  let state = /** @type {any} */ ({ schemaVersion: 42, subjects: [{ id: 's1' }], updatedAt: 't1' });
+  let pending = true;
+  const flushed = [];
+  const scheduled = [];
+
+  const provider = /** @type {any} */ ({
+    setReplaceConfirmer() {},
+    bindWindowEvents() {
+      return () => {};
+    },
+    cancelScheduledPush() {},
+    hasPendingSync() {
+      return pending;
+    },
+    async reconcileWithRemote({ onRemoteStateApplied }) {
+      await onRemoteStateApplied({ schemaVersion: 42, subjects: [{ id: 's1' }], updatedAt: 't2' });
+      return true;
+    },
+    async flushPendingSync(current) {
+      flushed.push(current);
+      pending = false;
+      return { success: true };
+    },
+    schedulePush(current) {
+      scheduled.push(current);
+    },
+  });
+
+  const sync = wireCloudSaaSSync({
+    document: /** @type {any} */ (doc),
+    isDisabled: () => false,
+    getPersistentState: () => state,
+    validate: raw => ({ valid: true, normalized: /** @type {any} */ (raw) }),
+    applyRemoteState: next => {
+      state = next;
+      return true;
+    },
+    createSafetyBackup: () => true,
+    notify: () => {},
+  });
+
+  doc.dispatchEvent(new CustomEvent(CLOUD_PROVIDER_EVENT, { detail: { provider } }));
+  await new Promise(resolve => setTimeout(resolve, 10));
+
+  assert.equal(flushed.length, 1);
+  // Mesmo pré-serializado com updatedAt diferente não dispara novo schedulePush
+  sync.onLocalSave(JSON.stringify({ schemaVersion: 42, subjects: [{ id: 's1' }], updatedAt: 't3' }));
+  assert.equal(scheduled.length, 0);
+});

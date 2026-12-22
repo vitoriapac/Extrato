@@ -94,7 +94,10 @@ export function createStateSyncCoordinator(options: StateSyncCoordinatorOptions)
       stateChannel?.postMessage({
         source: instanceId,
         serialized,
-        updatedAt: updatedAt !== undefined ? updatedAt : JSON.parse(serialized).updatedAt || null,
+        updatedAt:
+          updatedAt !== undefined
+            ? updatedAt
+            : (getState().updatedAt as string | undefined) || null,
       });
     }
   }

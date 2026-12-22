@@ -180,20 +180,31 @@ serveWithAlerts('state-sync', async (req: Request) => {
   if (req.method === 'GET' && url.pathname.endsWith('/versions')) {
     const versionId = url.searchParams.get('id');
     if (versionId) {
-      const { data, error } = await supabase
-        .from('user_state_snapshots')
-        .select('id, state_json, schema_version, created_at')
-        .eq('user_id', user.id)
-        .eq('id', versionId)
-        .maybeSingle();
+      const [{ data, error }, { data: coldRow }] = await Promise.all([
+        supabase
+          .from('user_state_snapshots')
+          .select('id, state_json, schema_version, created_at')
+          .eq('user_id', user.id)
+          .eq('id', versionId)
+          .maybeSingle(),
+        supabase
+          .from('user_cold_archives')
+          .select('cold_json')
+          .eq('user_id', user.id)
+          .maybeSingle(),
+      ]);
       if (error) {
         return Response.json({ error: 'Falha ao ler a versão.' }, { status: 500, headers: CORS_HEADERS });
       }
       if (!data) {
         return Response.json({ error: 'Versão não encontrada.' }, { status: 404, headers: CORS_HEADERS });
       }
+      const mergedSnapshot = mergeColdArchives(
+        (data.state_json as Record<string, unknown> | null) ?? null,
+        (coldRow?.cold_json as Record<string, unknown> | null) ?? null
+      );
       return Response.json(
-        { id: data.id, stateJson: data.state_json, createdAt: data.created_at },
+        { id: data.id, stateJson: mergedSnapshot, createdAt: data.created_at },
         { headers: CORS_HEADERS }
       );
     }
@@ -310,6 +321,7 @@ serveWithAlerts('state-sync', async (req: Request) => {
       p_confirm_replace: confirmReplace,
       p_cold_state: coldState,
       p_cold_checksum: coldChecksum,
+      p_clear_cold: !stateJson.encrypted && coldState === null,
     });
 
     if (pushError) {

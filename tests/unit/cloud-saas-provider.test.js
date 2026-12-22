@@ -916,3 +916,101 @@ test('reconcileWithRemote preserva sessões e questões criadas offline quando h
   );
   assert.equal(provider.hasPendingSync(), true);
 });
+
+test('pushState reconcilia automaticamente em 409 conflict quando bindWindowEvents está ativo', async () => {
+  let pushAttempts = 0;
+  let remotePulled = false;
+  let localState = /** @type {any} */ ({
+    schemaVersion: 42,
+    subjects: [{ id: 's1' }],
+    studySessions: [{ id: 'sess-offline' }],
+    questoes: [],
+  });
+
+  const mockFetch = async (url, options) => {
+    if (String(url).includes('/push')) {
+      pushAttempts += 1;
+      if (pushAttempts === 1) {
+        return {
+          ok: false,
+          status: 409,
+          statusText: 'Conflict',
+          json: async () => ({ serverUpdatedAt: '2026-12-20T12:00:00Z', checksum: 'c2' }),
+        };
+      }
+      const body = JSON.parse(options.body);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          serverUpdatedAt: '2026-12-20T12:05:00Z',
+          checksum: `merged-${body.stateJson.studySessions.length}`,
+        }),
+      };
+    }
+    if (String(url).includes('/version')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ serverUpdatedAt: '2026-12-20T12:00:00Z', checksum: 'c2' }),
+      };
+    }
+    if (String(url).includes('/pull')) {
+      remotePulled = true;
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          stateJson: {
+            schemaVersion: 42,
+            subjects: [{ id: 's1' }],
+            studySessions: [{ id: 'sess-remote' }],
+            questoes: [],
+          },
+          serverUpdatedAt: '2026-12-20T12:00:00Z',
+          checksum: 'c2',
+        }),
+      };
+    }
+    return { ok: false, status: 404 };
+  };
+
+  const origWindow = globalThis.window;
+  const origDoc = globalThis.document;
+  const noopTarget = () => ({ addEventListener: () => {}, removeEventListener: () => {} });
+  globalThis.window = /** @type {any} */ (noopTarget());
+  globalThis.document = /** @type {any} */ (noopTarget());
+
+  try {
+    const provider = createCloudSaaSProvider({
+      config: {
+        apiUrl: 'https://x.supabase.co/functions/v1/state-sync',
+        storage: new MemoryStorage(),
+        isOnline: () => true,
+      },
+      fetch: /** @type {any} */ (mockFetch),
+    });
+
+    const unbind = provider.bindWindowEvents({
+      getCurrentState: () => localState,
+      onRemoteStateApplied: next => {
+        localState = next;
+      },
+    });
+
+    provider.schedulePush(localState, 0);
+    const res = await provider.flushPendingSync(localState);
+    unbind();
+
+    assert.equal(res?.success, true);
+    assert.equal(remotePulled, true);
+    assert.equal(pushAttempts, 2);
+    assert.deepEqual(
+      localState.studySessions.map(s => s.id),
+      ['sess-remote', 'sess-offline']
+    );
+  } finally {
+    globalThis.window = origWindow;
+    globalThis.document = origDoc;
+  }
+});

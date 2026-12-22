@@ -55,6 +55,31 @@ serveWithAlerts('account-export', async (req: Request) => {
     return Response.json({ error: 'Não foi possível reunir seus dados agora.' }, { status: 500, headers: CORS_HEADERS });
   }
 
+  // Lista mídias do Caderno de Erros no Storage para portabilidade completa (LGPD).
+  const errorCardImages: Array<{ name: string; id: string | null; createdAt: string | null; updatedAt: string | null; sizeBytes: number | null }> = [];
+  let mediaOffset = 0;
+  const MEDIA_PAGE_SIZE = 1000;
+  while (true) {
+    const { data: storedMedia } = await admin.storage
+      .from('error-card-images')
+      .list(id, { limit: MEDIA_PAGE_SIZE, offset: mediaOffset })
+      .catch(() => ({ data: null }));
+    if (!Array.isArray(storedMedia) || storedMedia.length === 0) break;
+    for (const item of storedMedia) {
+      if (!item?.name) continue;
+      const meta = (item.metadata ?? {}) as { size?: unknown };
+      errorCardImages.push({
+        name: item.name,
+        id: typeof item.id === 'string' ? item.id : null,
+        createdAt: typeof item.created_at === 'string' ? item.created_at : null,
+        updatedAt: typeof item.updated_at === 'string' ? item.updated_at : null,
+        sizeBytes: typeof meta.size === 'number' ? meta.size : null,
+      });
+    }
+    if (storedMedia.length < MEDIA_PAGE_SIZE) break;
+    mediaOffset += MEDIA_PAGE_SIZE;
+  }
+
   return Response.json(
     {
       exportedAt: new Date().toISOString(),
@@ -62,6 +87,7 @@ serveWithAlerts('account-export', async (req: Request) => {
       cloudStudyState: studyState.data,
       cloudColdArchives: coldArchives.data,
       cloudSnapshots: snapshots.data || [],
+      errorCardImages,
       billingOrders: orders.data || [],
       billingRenewals: renewals.data || [],
       refundRequests: refunds.data || [],
