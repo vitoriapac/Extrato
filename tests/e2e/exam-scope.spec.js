@@ -6,6 +6,9 @@ test('troca e combina concursos sem reutilizar a matriz anterior', async ({ page
   await page.clock.install({ time: new Date('2026-09-29T12:00:00-03:00') });
   await page.goto('/?test=1');
   await waitForAppReady(page);
+  // A autoverificação (tests/tests.js) reseta o estado ao terminar: semear só depois do relatório.
+  await expect(page.locator('#testReport')).toBeVisible();
+  await page.locator('#testReport').evaluate(element => element.remove());
   await page.evaluate(() => {
     const api = window.__EXTRATO_TEST__,
       state = structuredClone(api.getState()),
@@ -42,7 +45,6 @@ test('troca e combina concursos sem reutilizar a matriz anterior', async ({ page
     api.renderAll();
   });
   await seedBbAndCaixaProfiles(page, { bbDate: '2026-12-01', caixaDate: '2027-03-01' });
-  await page.locator('#testReport').evaluate(element => element.remove());
   await openPlanningSubtab(page, 'prova');
   const tags = () =>
     page.evaluate(() => window.__EXTRATO_TEST__.getState().examBlueprint.activeExamTags);
